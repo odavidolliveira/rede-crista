@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rede Cristã</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fb;color:#243247;font-family:Arial,sans-serif}
+header{background:#1769aa;color:white;padding:22px 18px}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;color:#dceeff;font-size:13px}
+main{max-width:750px;margin:auto;padding:18px 14px 100px}
+h2{font-size:21px}
+.card{background:white;border:1px solid #e4eaf1;border-radius:14px;padding:16px;margin:14px 0}
+input,textarea{width:100%;padding:13px;border:1px solid #d6deea;border-radius:9px;font-size:15px;margin:6px 0}
+button{border:0;border-radius:9px;padding:11px 15px;background:#1769aa;color:white;font-weight:bold}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:9px 2px}
+nav button{background:transparent;color:#526174;padding:7px 4px;font-size:11px}
+nav button.active{color:#1769aa}
+.page{display:none}
+.page.active{display:block}
+.muted{color:#718096;font-size:13px}
+.post{background:white;border:1px solid #e4eaf1;border-radius:12px;padding:15px;margin:12px 0}
+.post p{line-height:1.5}
+.tag{color:#1769aa;font-size:12px;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>
+<h1>✝ Rede Cristã</h1>
+<p>Fé, Palavra e Comunhão.</p>
+</header>
+
+<main>
+
+<section id="inicio" class="page active">
+<h2>Comunidade</h2>
+<p class="muted">Um espaço para compartilhar sua fé.</p>
+
+<div class="card">
+<b>Compartilhe uma reflexão</b>
+<textarea id="mensagem" placeholder="O que você gostaria de compartilhar?"></textarea>
+<button onclick="publicar()">Publicar</button>
+</div>
+
+<div id="publicacoes">
+<div class="post">
+<b>Rede Cristã</b>
+<p>Que a Palavra de Deus seja o fundamento das nossas escolhas. 📖</p>
+<span class="tag">Publicação de exemplo</span>
+</div>
+</div>
+</section>
+
+<section id="biblia" class="page">
+<h2>📖 Bíblia Sagrada</h2>
+<p class="muted">Sua área de leitura e estudo bíblico.</p>
+<div class="card">
+<input id="busca" placeholder="Pesquisar livro ou versículo">
+<button onclick="pesquisar()">Pesquisar</button>
+<div id="resultado"></div>
+</div>
+<div class="card">
+<b>Antigo Testamento</b>
+<p>Gênesis · Êxodo · Levítico · Números · Deuteronômio · Salmos · Provérbios</p>
+<b>Novo Testamento</b>
+<p>Mateus · Marcos · Lucas · João · Atos · Romanos · Apocalipse</p>
+<p class="muted">A integração da Bíblia completa será realizada na próxima etapa.</p>
+</div>
+</section>
+
+<section id="cursos" class="page">
+<h2>🎓 Escola Bíblica</h2>
+<div class="card">
+<span class="tag">CURSO</span>
+<h3>Introdução à Bíblia</h3>
+<p>Conheça a história, a estrutura e os ensinamentos das Escrituras.</p>
+<button onclick="alert('Área de cursos em desenvolvimento!')">Acessar curso</button>
+</div>
+<div class="card">
+<span class="tag">DEVOCIONAL</span>
+<h3>Reflexões diárias</h3>
+<p>Um momento para estudar, refletir e aprofundar sua fé.</p>
+</div>
+</section>
+
+<section id="desafio" class="page">
+<h2>🏆 Desafio Bíblico</h2>
+<div class="card">
+<span class="tag">PERGUNTA DE DEMONSTRAÇÃO</span>
+<h3>Quem construiu a arca?</h3>
+<div id="opcoes">
+<p><button onclick="responder(false)">A) Moisés</button></p>
+<p><button onclick="responder(true)">B) Noé</button></p>
+<p><button onclick="responder(false)">C) Abraão</button></p>
+<p><button onclick="responder(false)">D) Davi</button></p>
+</div>
+<div id="resposta"></div>
+</div>
+</section>
+
+<section id="perfil" class="page">
+<h2>Meu perfil</h2>
+<div class="card">
+<div style="font-size:45px">👤</div>
+<h3>Visitante</h3>
+<p class="muted">@visitante</p>
+<hr>
+<p>Publicações: <b id="total">0</b></p>
+<p>Conquistas: 0</p>
+<p>Cursos concluídos: 0</p>
+</div>
+<div class="card">
+<h3>Minha jornada</h3>
+<p>Continue estudando e conhecendo a Palavra.</p>
+</div>
+</section>
+
+</main>
+
+<nav>
+<button class="active" onclick="abrir('inicio',this)">⌂<br>Início</button>
+<button onclick="abrir('biblia',this)">📖<br>Bíblia</button>
+<button onclick="abrir('cursos',this)">🎓<br>Cursos</button>
+<button onclick="abrir('desafio',this)">🏆<br>Desafio</button>
+<button onclick="abrir('perfil',this)">👤<br>Perfil</button>
+</nav>
+
+<script>
+function abrir(id,botao){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+botao.classList.add('active');
+}
+let total=0;
+function publicar(){
+let texto=document.getElementById('mensagem').value.trim();
+if(!texto)return alert('Escreva uma mensagem.');
+let post=document.createElement('div');
+post.className='post';
+let nome=document.createElement('b');
+nome.textContent='Visitante';
+let mensagem=document.createElement('p');
+mensagem.textContent=texto;
+post.append(nome,mensagem);
+document.getElementById('publicacoes').prepend(post);
+document.getElementById('mensagem').value='';
+total++;
+document.getElementById('total').textContent=total;
+}
+function pesquisar(){
+let termo=document.getElementById('busca').value;
+document.getElementById('resultado').textContent=
+'Busca por: '+termo+'. A Bíblia completa será conectada posteriormente.';
+}
+function responder(correto){
+document.getElementById('resposta').textContent=
+correto?'Correto! Noé construiu a arca. (Gênesis 6–7)':'Não foi dessa vez! A resposta correta é Noé. (Gênesis 6–7)';
+document.getElementById('opcoes').querySelectorAll('button').forEach(b=>b.disabled=true);
+}
+</script>
+
+</body>
+</html>
