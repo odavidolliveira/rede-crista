@@ -464,7 +464,11 @@ body.com-player main{padding-bottom:210px}
 <div class="card">
 <div class="busca-louvor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="busca-livros" placeholder="Buscar por título ou autor" oninput="renderizarLivros()"></div>
 </div>
-<div id="livros-lista"></div>
+<div id="livros-lista"><div class="card">
+<div class="livro-linha"><div class="livro-info"><b>O Peregrino</b><span class="muted">John Bunyan</span><p class="muted">A viagem do Cristão à Cidade Celestial: o clássico evangélico que atravessou os séculos.</p></div><button type="button" onclick="abrirLivroBiblioteca('peregrino')">Ler agora</button></div>
+<div class="livro-linha"><div class="livro-info"><b>Sermão de Santo António aos Peixes</b><span class="muted">Padre Antônio Vieira</span><p class="muted">“Vós sois o sal da terra”: Vieira prega aos peixes o que os homens não quiseram ouvir.</p></div><button type="button" onclick="abrirLivroBiblioteca('peixes')">Ler agora</button></div>
+<div class="livro-linha"><div class="livro-info"><b>Sermão da Sexagésima</b><span class="muted">Padre Antônio Vieira</span><p class="muted">“Saiu o semeador a semear”: a grande lição de Vieira sobre pregar e ouvir a Palavra.</p></div><button type="button" onclick="abrirLivroBiblioteca('sexagesima')">Ler agora</button></div>
+</div></div>
 <div id="livro-leitor"></div>
 <div class="card em-breve-livros">
 <h3>Você escreveu um livro cristão?</h3>
@@ -6237,7 +6241,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 // ===== Biblioteca Cristã =====
 // Livros em português, domínio público, texto buscado na fonte ao abrir.
 // Se a fonte cair, a tela avisa — nada de fingir que carregou.
-const LIVROS=[
+const LIVROS_BIBLIOTECA=[
  {id:'peregrino',titulo:'O Peregrino',autor:'John Bunyan',
   descricao:'A viagem do Cristão à Cidade Celestial: o clássico evangélico que atravessou os séculos.',
   credito:'Tradução de Guilherme dos Santos Ferreira, edição de 1916 (Livraria Evangélica, Lisboa). Fonte: Internet Archive. Domínio público.',
@@ -6280,7 +6284,7 @@ function renderizarLivros(){
  const prog=progressoLivros();
  caixa.innerHTML='';
  const card=document.createElement('div'); card.className='card';
- const lista=LIVROS.filter(l=>!busca||semAcentoLivro(l.titulo+' '+l.autor).includes(busca));
+ const lista=LIVROS_BIBLIOTECA.filter(l=>!busca||semAcentoLivro(l.titulo+' '+l.autor).includes(busca));
  if(!lista.length){
   const p=document.createElement('p'); p.className='muted';
   p.textContent='Nenhum livro encontrado com essa busca.';
@@ -6306,7 +6310,7 @@ function renderizarLivros(){
   }
   const btn=document.createElement('button');
   btn.textContent=p&&p.pagina>0?'Continuar lendo':'Ler agora';
-  btn.onclick=()=>abrirLivro(livro.id);
+  btn.onclick=()=>abrirLivroBiblioteca(livro.id);
   linha.append(capa,info,btn);
   card.appendChild(linha);
  });
@@ -6343,8 +6347,8 @@ function paginarLivro(paragrafos,livro){
  fechar();
  return paginas.length?paginas:[{rotulo:'',paragrafos:['(texto vazio)']}];
 }
-async function abrirLivro(id){
- const livro=LIVROS.find(l=>l.id===id); if(!livro) return;
+async function abrirLivroBiblioteca(id){
+ const livro=LIVROS_BIBLIOTECA.find(l=>l.id===id); if(!livro) return;
  livroAberto=livro; trechoSelecionado=null; pararAudioLivro();
  const caixa=document.getElementById('livro-leitor');
  caixa.innerHTML='<div class="card"><p class="muted">Abrindo “'+livro.titulo+'”...</p></div>';
@@ -6367,7 +6371,7 @@ async function abrirLivro(id){
   const aviso=document.createElement('p');
   aviso.textContent='Não consegui abrir este livro agora: a fonte do texto não respondeu. Confira sua internet e tente de novo daqui a pouco.';
   const tentar=document.createElement('button'); tentar.textContent='Tentar de novo';
-  tentar.onclick=()=>abrirLivro(id);
+  tentar.onclick=()=>abrirLivroBiblioteca(id);
   card.append(aviso,tentar); caixa.appendChild(card);
  }
 }
@@ -6500,6 +6504,7 @@ function pararAudioLivro(){
  const btn=document.getElementById('btn-ouvir-livro');
  if(btn) btn.textContent='Ouvir esta página';
 }
+try{ renderizarLivros(); }catch(e){}
 function avisarEmBreveLivros(){
  const aviso=document.getElementById('em-breve-livros-aviso');
  if(aviso) aviso.style.display='';
