@@ -281,6 +281,16 @@ header{position:relative;padding-left:78px;padding-right:78px}
 .chave-alarido.desligada{background:var(--fundo-suave);color:var(--texto);border:2px solid var(--borda)}
 .chave-alarido .estado-alarido{flex:none;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:5px 10px;border-radius:20px;background:rgba(127,127,127,.20)}
 .painel-alarido .acoes{margin-top:12px}
+/* Boas-vindas: termos + alarido na entrada (cartão, não bloqueia) */
+.boas-vindas-alarido{border:2px solid var(--destaque)}
+.boas-vindas-alarido h3{margin:0 0 8px;color:var(--titulo)}
+.boas-vindas-alarido p{margin:0 0 10px;line-height:1.55}
+.boas-vindas-alarido .termos-resumo{font-size:14.5px;color:var(--texto-suave)}
+.boas-vindas-alarido details{margin:0 0 12px;font-size:14px;line-height:1.55;color:var(--texto-suave)}
+.boas-vindas-alarido summary{cursor:pointer;color:var(--primaria);text-decoration:underline;padding:4px 0}
+.boas-vindas-alarido .acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.boas-vindas-alarido .btn-concordo{min-height:52px;font-size:16px}
+.boas-vindas-alarido .btn-agora-nao{background:none;border:none;color:var(--texto-suave);text-decoration:underline;cursor:pointer;min-height:44px;padding:8px 10px}
 .btn-sininho.ativo{background:#f2f8ff;color:var(--primaria)}
 .selo-sininho{position:absolute;top:-5px;right:-5px;background:#b3261e;color:#fff;border-radius:20px;min-width:22px;padding:2px 6px;font-size:11px;font-weight:bold;line-height:1.2}
 .notificacao{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;background:rgba(250,252,255,.95);color:var(--texto);border:1px solid var(--borda);border-radius:12px;padding:13px;margin:10px 0;font-weight:normal}
@@ -623,6 +633,7 @@ document.addEventListener('click',function(e){
 </div>
 
 <main>
+<div id="boas-vindas-alarido"></div>
 
 <section id="inicio" class="page active">
 <h2>🏠️ Comunidade</h2>
@@ -1283,6 +1294,7 @@ function aplicarSincronizacaoLocal(d){
     gravarLS(LS_ALARIDO,prefA);
    }
    renderizarPainelAlarido();
+   try{ verificarBoasVindasAlarido(); }catch(e){}
    if(alaridoLigado()){ prepararDevocional6h(); prepararVersiculo12h(); prepararNatal(); }
    else{ clearTimeout(timerDevocional6h); clearTimeout(timerVersiculo12h);
     cancelarAgendamentosDevocional6h(); cancelarAgendamentosVersiculo12h();
@@ -2119,6 +2131,7 @@ function definirAlarido(ligado){
  renderizarPainelAlarido();
  renderizarCartaoDevocional6h();
  fecharPainelSino();
+ verificarBoasVindasAlarido();
 }
 function alternarAlarido(){ definirAlarido(!alaridoLigado()); }
 // Painelzinho do sino: abre ali mesmo, igual ao seletor de cor
@@ -2256,6 +2269,85 @@ function renderizarPainelAlarido(){
   card.appendChild(pPerm);
  }
  caixa.appendChild(card);
+}
+
+// ===== Boas-vindas: termos + alarido na entrada =====
+// Quem entra pelo link (conta nova ou antiga) e ainda não permitiu
+// notificações NESTE aparelho vê um cartão de boas-vindas com o
+// botão "Concordo com os termos e quero ouvir o alarido 🎺": tocar
+// pede a permissão do aparelho; permitiu = tudo ativo e agendado.
+// Não aparece para quem já permitiu, para quem desligou o alarido
+// manualmente ("Não quero ouvir"), nem para visitante (só depois
+// de criar conta/entrar). Não bloqueia o app: "Agora não" adia e o
+// convite só volta depois de 7 dias neste aparelho; o sino 🔔
+// continua disponível sempre. Se a permissão for negada no
+// aparelho, o cartão some (só reativa nas configurações).
+const LS_BOAS_VINDAS='rc_boas_vindas_alarido';
+const ADIAR_BOAS_VINDAS_MS=7*24*60*60*1000;
+function registroBoasVindas(){
+ const tudo=lerLS(LS_BOAS_VINDAS,{});
+ return (tudo&&tudo[chaveProgresso()])||{};
+}
+function gravarBoasVindas(mudanca){
+ const tudo=lerLS(LS_BOAS_VINDAS,{});
+ tudo[chaveProgresso()]={...registroBoasVindas(),...mudanca};
+ gravarLS(LS_BOAS_VINDAS,tudo);
+}
+function deveMostrarBoasVindas(agora){
+ agora=agora||Date.now();
+ if(!contaAtual()) return false; // visitante: só após entrar/criar conta
+ if(!alaridoLigado()) return false; // respeita o "Não quero ouvir"
+ if(!suporteNotificacao()) return false;
+ if(Notification.permission!=='default') return false; // já permitiu ou negou
+ const reg=registroBoasVindas();
+ if(reg.termosAceitosEm) return false; // já concordou; sino resolve
+ if(reg.adiadoEm&&(agora-Number(reg.adiadoEm))<ADIAR_BOAS_VINDAS_MS) return false;
+ return true;
+}
+function verificarBoasVindasAlarido(){
+ const caixa=document.getElementById('boas-vindas-alarido'); if(!caixa) return;
+ if(!deveMostrarBoasVindas()){ caixa.innerHTML=''; return; }
+ if(caixa.firstChild) return; // já está na tela
+ const card=document.createElement('div'); card.className='card boas-vindas-alarido';
+ const h=document.createElement('h3'); h.textContent='👋 Bem-vindo à Rede Cristã!';
+ const p=document.createElement('p');
+ p.textContent='Aqui é uma comunidade cristã de fé, Palavra e comunhão. Ao concordar, você aceita tratar todos com respeito e receber as notificações da Rede Cristã neste aparelho: o devocional das 6h, o versículo do meio-dia, os comunicados das datas especiais e os avisos de mensagens do chat. Vale também para as novas atualizações do app, sem precisar concordar de novo a cada atualização. Você pode desligar quando quiser no sino 🔔, no topo da tela.';
+ const det=document.createElement('details');
+ const sum=document.createElement('summary'); sum.textContent='Ler os termos';
+ const termos=document.createElement('p');
+ termos.textContent='Termos simples: (1) respeito — nada de ofensas, spam ou conteúdo impróprio; quem desrespeitar pode ser bloqueado ou removido. (2) Notificações — devocional, versículo, comunicados e chat chegam neste aparelho enquanto o sino estiver ligado; desligar no sino para tudo. (3) Atualizações — ao concordar, você aceita também as novas atualizações do app e as melhorias que vierem nelas, sem precisar concordar de novo a cada atualização; se um dia os termos mudarem de verdade, avisamos aqui dentro. (4) Sua conta — cuide da sua senha e só publique o que é seu ou pode compartilhar.';
+ det.append(sum,termos);
+ const acoes=document.createElement('div'); acoes.className='acoes';
+ const concordo=document.createElement('button'); concordo.type='button';
+ concordo.className='btn-concordo';
+ concordo.textContent='Concordo com os termos e quero ouvir o alarido 🎺';
+ concordo.onclick=aceitarBoasVindasAlarido;
+ const agoraNao=document.createElement('button'); agoraNao.type='button';
+ agoraNao.className='btn-agora-nao'; agoraNao.textContent='Agora não';
+ agoraNao.onclick=adiarBoasVindasAlarido;
+ acoes.append(concordo,agoraNao);
+ // Passo opcional discreto: instalar o app, se o convite existir.
+ let podeInstalar=false;
+ try{ podeInstalar=typeof conviteInstalar!=='undefined'&&!!conviteInstalar; }catch(e){}
+ if(podeInstalar){
+  const instalar=document.createElement('button'); instalar.type='button';
+  instalar.className='btn-agora-nao'; instalar.textContent='📲 Instalar o app';
+  instalar.onclick=function(){ try{ instalarApp(); }catch(e){} };
+  acoes.appendChild(instalar);
+ }
+ card.append(h,p,det,acoes);
+ caixa.appendChild(card);
+}
+async function aceitarBoasVindasAlarido(){
+ gravarBoasVindas({termosAceitosEm:Date.now()});
+ const caixa=document.getElementById('boas-vindas-alarido');
+ if(caixa) caixa.innerHTML='';
+ await permitirNotificacoesNesteAparelho();
+}
+function adiarBoasVindasAlarido(){
+ gravarBoasVindas({adiadoEm:Date.now()});
+ const caixa=document.getElementById('boas-vindas-alarido');
+ if(caixa) caixa.innerHTML='';
 }
 // ===== Devocional das 6h (notificação diária) =====
 // Sem servidor de push: com a permissão aceita, agenda os próximos
@@ -2855,11 +2947,12 @@ try{
  prepararDevocional6h();
  prepararVersiculo12h();
  prepararNatal();
+ verificarBoasVindasAlarido();
  // Reconfere a cada minuto: entra/sai da janela dos comunicados e
  // acompanha a conta que terminar de carregar, sem recarregar.
- setInterval(prepararNatal,60000);
+ setInterval(function(){ prepararNatal(); verificarBoasVindasAlarido(); },60000);
  document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible'){ prepararDevocional6h(); prepararVersiculo12h(); prepararNatal(); }
+  if(document.visibilityState==='visible'){ prepararDevocional6h(); prepararVersiculo12h(); prepararNatal(); verificarBoasVindasAlarido(); }
  });
  if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message',(evento)=>{
@@ -3741,6 +3834,7 @@ function atualizarTela(){
  try{ atualizarConquistas(); }catch(e){}
  try{ mesclarVisitanteNosTempos(); renderizarTempos(); renderizarDiaria(); }catch(e){}
  renderizarCursos();
+ try{ if(typeof verificarBoasVindasAlarido==='function') verificarBoasVindasAlarido(); }catch(e){}
 }
 // ===== Conta na nuvem (Supabase Auth + banco com RLS) =====
 async function carregarPerfilNuvem(user){
