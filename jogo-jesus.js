@@ -6,10 +6,16 @@
 // Jordao ate a Santa Ceia. Textos conferidos com as referencias citadas.
 (function(){
 'use strict';
-var MUNDO={largura:260,altura:180};
+// Mapa ampliado (David achou pequeno): todas as coordenadas autorais
+// foram desenhadas num mapa 260x180 e sao escaladas por UM fator unico,
+// entao missoes, vilas, lago, rio, templo e minimapa crescem juntos.
+var ESCALA_MAPA=1.3;
+var MUNDO={largura:338,altura:234};
+function escMapa(v){ return v*ESCALA_MAPA; }
+function escPonto(p){ return [p[0]*ESCALA_MAPA,p[1]*ESCALA_MAPA]; }
 function missoesJesus(){
  // tipo: falar | coletar | entregar | ensinar | encontrar | atravessar
- return [
+ var lista=[
  // ---------- ANO 1 ----------
  {ano:1,titulo:'O batismo no Jordão',ref:'Mateus 3:13-17',tipo:'falar',categoria:'nenhuma',inicio:[196,96],alvo:[206,88],npc:'João Batista',cor:'#8a6d3b',
   objetivo:'Vá até João Batista, no rio Jordão.',
@@ -153,6 +159,11 @@ function missoesJesus(){
   falas:[['Jesus','Tomai, comei; isto é o meu corpo. Bebei dela todos; porque isto é o meu sangue, o sangue do novo testamento, que é derramado por muitos, para remissão dos pecados.'],['Jesus','Em verdade vos digo que um de vós me há de trair.'],['Judas','Porventura sou eu, Rabi?'],['Jesus','Tu o disseste. Judas, a quem você pertence? O que fazes, faze-o depressa.'],['Narrador','E Judas saiu logo. E era já noite. Fim da jornada dos 3 anos — até a Santa Ceia.']],
   versiculo:'"Isto é o meu sangue, o sangue do novo testamento." — Mateus 26:28'}
  ];
+ lista.forEach(function(m){
+  m.inicio=escPonto(m.inicio); m.alvo=escPonto(m.alvo);
+  if(m.entrega) m.entrega=escPonto(m.entrega);
+ });
+ return lista;
 }
 var SERMOES=[
  {titulo:'Sermão: a luz do mundo',ref:'Mateus 5:14-16',falas:[['Jesus','Vós sois a luz do mundo; não se pode esconder uma cidade edificada sobre um monte.'],['Jesus','Assim resplandeça a vossa luz diante dos homens, para que vejam as vossas boas obras e glorifiquem a vosso Pai, que está nos céus.']]},
@@ -166,10 +177,14 @@ var LUGARES=[
  {nome:'Deserto',x:150,y:150},{nome:'Rio Jordão',x:206,y:90},{nome:'Jericó',x:206,y:118},
  {nome:'Betânia',x:220,y:100},{nome:'Jerusalém',x:238,y:76},{nome:'Caná',x:120,y:80},{nome:'Sicar',x:176,y:104}
 ];
-var MULTIDOES=[[132,48],[104,84],[64,38],[238,80],[120,88]];
+LUGARES.forEach(function(l){ l.x=escMapa(l.x); l.y=escMapa(l.y); });
+var MULTIDOES=[[132,48],[104,84],[64,38],[238,80],[120,88]].map(escPonto);
 var CAMINHOS=[[102,76,120,80],[120,80,176,104],[176,104,206,118],[206,118,220,100],
  [220,100,238,76],[102,76,134,42],[102,76,146,110],[146,110,176,104],[206,90,206,118],
  [70,55,102,76],[238,76,220,100],[150,140,196,96]];
+CAMINHOS=CAMINHOS.map(function(c){
+ return [escMapa(c[0]),escMapa(c[1]),escMapa(c[2]),escMapa(c[3])];
+});
 function distCaminho(x,y){
  var menor=1e9;
  CAMINHOS.forEach(function(c){
@@ -201,16 +216,16 @@ function longeDeMissao(x,y,dist){
 // depois de um tempo; comer e vida (coracao), nao ponto.
 var FRUTIFERAS=(function(){
  var lista=[];
- var bases=[[102,76],[120,80],[176,104],[206,118],[220,100],[238,76],[146,110],[134,42],[206,90],[70,55]];
- for(var i=0;i<220&&lista.length<26;i++){
+ var bases=[[102,76],[120,80],[176,104],[206,118],[220,100],[238,76],[146,110],[134,42],[206,90],[70,55],[96,96],[228,92],[158,128]].map(escPonto);
+ for(var i=0;i<1400&&lista.length<62;i++){
   var base=bases[i%bases.length];
-  var ang=semear(i+401)*Math.PI*2, dist=9+semear(i+411)*16;
-  var x=Math.max(6,Math.min(254,base[0]+Math.cos(ang)*dist));
-  var y=Math.max(6,Math.min(174,base[1]+Math.sin(ang)*dist));
+  var ang=semear(i+401)*Math.PI*2, dist=8+semear(i+411)*24;
+  var x=Math.max(6,Math.min(MUNDO.largura-6,base[0]+Math.cos(ang)*dist));
+  var y=Math.max(6,Math.min(MUNDO.altura-6,base[1]+Math.sin(ang)*dist));
   if(ehLago(x,y)||ehRio(x,y)) continue;
   var perto=false;
-  lista.forEach(function(f){ if(Math.hypot(f.x-x,f.y-y)<11) perto=true; });
-  if(!longeDeMissao(x,y,5.5)||distCaminho(x,y)<3.4) perto=true;
+  lista.forEach(function(f){ if(Math.hypot(f.x-x,f.y-y)<8.5) perto=true; });
+  if(!longeDeMissao(x,y,6)||distCaminho(x,y)<3.2) perto=true;
   if(perto) continue;
   lista.push({x:x,y:y,esc:0.95+semear(i+421)*0.5});
  }
@@ -218,8 +233,8 @@ var FRUTIFERAS=(function(){
 })();
 function semear(n){ var x=Math.sin(n*127.1)*43758.5453; return x-Math.floor(x); }
 var DECOR=[];
-for(var i=0;i<860;i++){
- var x=6+semear(i+1)*248, y=6+semear(i+101)*168;
+for(var i=0;i<1500;i++){
+ var x=6+semear(i+1)*(MUNDO.largura-12), y=6+semear(i+101)*(MUNDO.altura-12);
  var tipo=semear(i+201)<0.55?'arvore':(semear(i+201)<0.8?'pedra':'arbusto');
  if(ehLago(x,y)||ehRio(x,y)) continue;
  if(ehDeserto(x,y)&&tipo==='arvore') tipo='pedra';
@@ -241,23 +256,25 @@ var CASAS=[];
    pontos.push([m.alvo[0]+Math.cos(ang)*(4+i*1.6),m.alvo[1]+Math.sin(ang)*(3+i*1.2)]);
   }
  });
- [[102,76],[120,80],[176,104],[206,118],[220,100],[238,76],[146,110]].forEach(function(c,ci){
+ [[102,76],[120,80],[176,104],[206,118],[220,100],[238,76],[146,110]].map(escPonto).forEach(function(c,ci){
   var aceitas=0;
-  for(var k=0;k<220&&aceitas<9;k++){
-   var casa={x:c[0]-12+semear(ci*977+k*3)*24,
-             y:c[1]-10+semear(ci*977+k*3+50)*20,
-             esc:0.8+semear(ci*977+k*3+90)*0.7};
+  for(var k=0;k<420&&aceitas<10;k++){
+   var casa={x:c[0]-17+semear(ci*977+k*3)*34,
+             y:c[1]-14+semear(ci*977+k*3+50)*28,
+             esc:0.8+semear(ci*977+k*3+90)*0.7,giro:0};
    if(ehLago(casa.x,casa.y)||ehRio(casa.x,casa.y)) continue;
    var longe=true;
    for(var pi=0;pi<pontos.length;pi++){
-    if(Math.hypot(casa.x-pontos[pi][0],casa.y-pontos[pi][1])<3.0*casa.esc+1.6){ longe=false; break; }
+    if(Math.hypot(casa.x-pontos[pi][0],casa.y-pontos[pi][1])<3.4*casa.esc+2.2){ longe=false; break; }
    }
    if(!longe) continue;
+   casa.giro=semear(CASAS.length*7+3)*Math.PI*2;
    for(var oi=0;oi<CASAS.length;oi++){
-    if(Math.hypot(CASAS[oi].x-casa.x,CASAS[oi].y-casa.y)<4.6){ longe=false; break; }
+    // casas nao se encostam: sobra corredor p/ passar sem espremer
+    if(distanciaAteCasa(casa.x,casa.y,CASAS[oi])<2.95*casa.esc+1.1){ longe=false; break; }
    }
    if(!longe) continue;
-   CASAS.push(casa); aceitas++;
+   CASAS.push(casa); // giro ja definido: mesmo do desenho 3D aceitas++;
   }
  });
 })();
@@ -267,73 +284,73 @@ var CASAS=[];
 // milagre +2, ensinar +3). Locais a >=6 de qualquer ponto de missao.
 var EASTER_EGGS=[
  {id:'sogra-pedro',titulo:'A sogra de Pedro',ref:'Marcos 1:29-31',categoria:'cura',
-  x:90,y:84,npc:'Sogra de Pedro',cor:'#a04a6b',botao:'💬 Falar com a sogra de Pedro',
+  x:161,y:91,npc:'Sogra de Pedro',cor:'#a04a6b',botao:'💬 Falar com a sogra de Pedro',
   falas:[['Narrador','E, chegando Jesus à casa de Pedro, viu a sogra dele deitada, e com febre.'],
    ['Jesus','Levanta-te, a febre te deixou.'],
    ['Narrador','E tocou-lhe na mão, e a febre a deixou; e levantou-se, e serviu-os.']],
   versiculo:'"E tocou-lhe na mão, e a febre a deixou." — Marcos 1:31'},
  {id:'leproso',titulo:'O leproso',ref:'Marcos 1:40-42',categoria:'cura',
-  x:132,y:92,npc:'O leproso',cor:'#9a8a6a',botao:'💬 Falar com o leproso',
+  x:168,y:152,npc:'O leproso',cor:'#9a8a6a',botao:'💬 Falar com o leproso',
   falas:[['O leproso','Se quiseres, bem podes limpar-me.'],
    ['Jesus','Quero, sê limpo.'],
    ['Narrador','E, tendo dito isto, logo a lepra desapareceu, e ficou limpo.']],
   versiculo:'"Quero, sê limpo." — Marcos 1:41'},
  {id:'fluxo-sangue',titulo:'A mulher do fluxo de sangue',ref:'Marcos 5:25-34',categoria:'cura',
-  x:98,y:78,npc:'Mulher do fluxo de sangue',cor:'#7a3b69',botao:'💬 Falar com a mulher',
+  x:116,y:114,npc:'Mulher do fluxo de sangue',cor:'#7a3b69',botao:'💬 Falar com a mulher',
   falas:[['Mulher do fluxo de sangue','Se eu tão-somente tocar o seu vestido, sararei.'],
    ['Jesus','Filha, a tua fé te salvou; vai em paz, e sê curada deste teu mal.']],
   versiculo:'"A tua fé te salvou; vai em paz." — Marcos 5:34'},
  {id:'confissao-pedro',titulo:'A confissão de Pedro',ref:'Mateus 16:13-18',categoria:'ensinar',
-  x:44,y:26,npc:'Pedro',cor:'#3a6b8a',botao:'💬 Falar com Pedro',
+  x:34,y:26,npc:'Pedro',cor:'#3a6b8a',botao:'💬 Falar com Pedro',
   falas:[['Jesus','E vós, quem dizeis que eu sou?'],
    ['Pedro','Tu és o Cristo, o Filho do Deus vivo.'],
    ['Jesus','Bem-aventurado és tu, Simão Barjonas; e sobre esta pedra edificarei a minha igreja.']],
   versiculo:'"Tu és o Cristo, o Filho do Deus vivo." — Mateus 16:16'},
  {id:'marta-maria',titulo:'Marta e Maria',ref:'Lucas 10:38-42',categoria:'ensinar',
-  x:224,y:110,npc:'Marta e Maria',cor:'#5b4a7a',botao:'💬 Falar com Marta e Maria',
+  x:304,y:152,npc:'Marta e Maria',cor:'#5b4a7a',botao:'💬 Falar com Marta e Maria',
   falas:[['Marta','Senhor, não se te dá que minha irmã me deixe servir só?'],
    ['Jesus','Marta, Marta, estás ansiosa e afadigada com muitas coisas; Maria escolheu a boa parte, a qual não lhe será tirada.']],
   versiculo:'"Maria escolheu a boa parte." — Lucas 10:42'},
  {id:'cego-nascenca',titulo:'O cego de nascença',ref:'João 9:1-7',categoria:'cura',
-  x:226,y:58,npc:'Cego de nascença',cor:'#6b5a3a',botao:'💬 Falar com o cego',
+  x:298,y:56,npc:'Cego de nascença',cor:'#6b5a3a',botao:'💬 Falar com o cego',
   falas:[['Jesus','Nem ele pecou nem seus pais; mas foi assim para que se manifestem nele as obras de Deus.'],
    ['Jesus','Vai, lava-te no tanque de Siloé.'],
    ['Narrador','Foi, pois, e lavou-se, e voltou vendo.']],
   versiculo:'"Foi, pois, e lavou-se, e voltou vendo." — João 9:7'},
  {id:'figueira-seca',titulo:'A figueira seca',ref:'Marcos 11:12-14,20-21',categoria:'milagre',
-  x:227,y:78,npc:'Pedro',cor:'#3a6b8a',botao:'🌿 Olhar a figueira',
+  x:291,y:103,npc:'Pedro',cor:'#3a6b8a',botao:'🌿 Olhar a figueira',
   falas:[['Narrador','Jesus teve fome. E, vendo de longe uma figueira que tinha folhas, foi ver se nela acharia alguma coisa; mas não achou senão folhas.'],
    ['Jesus','Nunca mais coma alguém fruto de ti.'],
    ['Pedro','Mestre, eis que a figueira que amaldiçoaste se secou.']],
   versiculo:'"Nunca mais coma alguém fruto de ti." — Marcos 11:14'},
  {id:'filho-viuva-naim',titulo:'O filho da viúva de Naim',ref:'Lucas 7:11-15',categoria:'cura',
-  x:138,y:116,npc:'Viúva de Naim',cor:'#8a7a5a',botao:'💬 Falar com a viúva',
+  x:198,y:170,npc:'Viúva de Naim',cor:'#8a7a5a',botao:'💬 Falar com a viúva',
   falas:[['Narrador','Levavam um defunto, filho único de sua mãe, que era viúva.'],
    ['Jesus','Não chores. Jovem, a ti te digo: Levanta-te.'],
    ['Narrador','E o defunto assentou-se, e começou a falar. E entregou-o à sua mãe.']],
   versiculo:'"Jovem, a ti te digo: Levanta-te." — Lucas 7:14'},
  {id:'mao-ressequida',titulo:'O homem da mão ressequida',ref:'Marcos 3:1-5',categoria:'cura',
-  x:114,y:68,npc:'Homem da mão ressequida',cor:'#5a6b7a',botao:'💬 Falar com o homem',
+  x:168,y:92,npc:'Homem da mão ressequida',cor:'#5a6b7a',botao:'💬 Falar com o homem',
   falas:[['Jesus','Estende a tua mão.'],
    ['Narrador','E ele a estendeu, e a mão lhe foi restituída sã como a outra.']],
   versiculo:'"Estende a tua mão." — Marcos 3:5'},
  {id:'mulher-encurvada',titulo:'A mulher encurvada',ref:'Lucas 13:10-13',categoria:'cura',
-  x:168,y:96,npc:'Mulher encurvada',cor:'#a04a3a',botao:'💬 Falar com a mulher',
+  x:222,y:115,npc:'Mulher encurvada',cor:'#a04a3a',botao:'💬 Falar com a mulher',
   falas:[['Jesus','Mulher, estás livre da tua enfermidade.'],
    ['Narrador','E pôs as mãos sobre ela, e logo se endireitou, e glorificava a Deus.']],
   versiculo:'"Mulher, estás livre da tua enfermidade." — Lucas 13:12'},
  {id:'moeda-peixe',titulo:'A moeda na boca do peixe',ref:'Mateus 17:24-27',categoria:'milagre',
-  x:82,y:90,npc:'Pedro',cor:'#3a6b8a',botao:'💬 Falar com Pedro',
+  x:102,y:118,npc:'Pedro',cor:'#3a6b8a',botao:'💬 Falar com Pedro',
   falas:[['Jesus','Vai ao mar, lança o anzol, e o primeiro peixe que subir, toma-o, e, abrindo-lhe a boca, acharás um estáter.'],
    ['Jesus','Toma-o, e dá-lho por mim e por ti.']],
   versiculo:'"Abrindo-lhe a boca, acharás um estáter." — Mateus 17:27'},
  {id:'dez-virgens',titulo:'As dez virgens',ref:'Mateus 25:1-13',categoria:'ensinar',
-  x:246,y:92,npc:'Discípulos',cor:'#d9c98a',botao:'📖 Ouvir a parábola',noite:true,multidao:true,
+  x:326,y:126,npc:'Discípulos',cor:'#d9c98a',botao:'📖 Ouvir a parábola',noite:true,multidao:true,
   falas:[['Jesus','O reino dos céus será semelhante a dez virgens que, tomando as suas lâmpadas, saíram ao encontro do esposo.'],
    ['Jesus','Vigiai, pois, porque não sabeis o dia nem a hora em que o Filho do homem há de vir.']],
   versiculo:'"Vigiai, pois, porque não sabeis o dia nem a hora." — Mateus 25:13'},
  {id:'templo-tres-dias',titulo:'Destruí este templo',ref:'João 2:19-21',categoria:'ensinar',
-  x:251,y:75,npc:'Judeus no templo',cor:'#6b4a2e',botao:'💬 Ouvir no pátio do templo',
+  x:326,y:98,npc:'Judeus no templo',cor:'#6b4a2e',botao:'💬 Ouvir no pátio do templo',
   falas:[['Jesus','Destruí este templo, e em três dias o levantarei.'],
    ['Judeus no templo','Em quarenta e seis anos foi edificado este templo, e tu o levantarás em três dias?'],
    ['Narrador','Mas ele falava do templo do seu corpo.']],
@@ -347,6 +364,7 @@ var VILAS_NPC=[
  {nome:'Cafarnaum',x:102,y:76},{nome:'Caná',x:120,y:80},{nome:'Sicar',x:176,y:104},
  {nome:'Jericó',x:206,y:118},{nome:'Betânia',x:220,y:100},{nome:'Jerusalém',x:238,y:76},
  {nome:'Vila',x:146,y:110}];
+VILAS_NPC.forEach(function(v){ v.x=escMapa(v.x); v.y=escMapa(v.y); });
 var CORES_NPC=['#8a6d3b','#5b7a3a','#7a3b69','#3a6b8a','#a04a3a','#6b4a2e','#4a6b8a','#7a5a2e','#2e7a5a'];
 function casaDaVila(vila,indice){
  var candidatas=CASAS.filter(function(c){
@@ -360,8 +378,8 @@ function pontoLivreVila(vila,semente,raioMin,raioMax){
  for(var t=0;t<30;t++){
   var ang=semear(semente+t*3)*Math.PI*2;
   var raio=raioMin+semear(semente+t*3+1)*(raioMax-raioMin);
-  var x=Math.max(5,Math.min(255,vila.x+Math.cos(ang)*raio));
-  var y=Math.max(5,Math.min(175,vila.y+Math.sin(ang)*raio));
+  var x=Math.max(5,Math.min(MUNDO.largura-5,vila.x+Math.cos(ang)*raio));
+  var y=Math.max(5,Math.min(MUNDO.altura-5,vila.y+Math.sin(ang)*raio));
   if(ehLago(x,y)||ehRio(x,y)) continue;
   if(!longeDeMissao(x,y,2.6)) continue;
   var dentroCasa=false;
@@ -401,14 +419,16 @@ var NPCS_AMBIENTE=(function(){
   novoNpc('crianca',vila,4,{x:centro.x+2.6,y:centro.y,centro:centro});
  });
  // pescadores nos barcos do lago (remando / lancando a rede)
- [[84,68],[88,72],[64,44]].forEach(function(barco,i){
+ [[84,68],[88,72],[64,44]].map(escPonto).forEach(function(barco,i){
   novoNpc('pescador',VILAS_NPC[0],i+5,{x:barco[0],y:barco[1],barco:true,
-   direcaoBase:Math.atan2(70-barco[0],55-barco[1])});
+   direcaoBase:Math.atan2(escMapa(70)-barco[0],escMapa(55)-barco[1])});
  });
  // gente carregando jarro: vila <-> poco / margem
  [[{x:170,y:99},{x:173.4,y:101.6},VILAS_NPC[2]],
   [{x:96,y:70},{x:91,y:74},VILAS_NPC[0]],
   [{x:201,y:113},{x:197.5,y:116},VILAS_NPC[3]]].forEach(function(rota,i){
+  rota[0]={x:escMapa(rota[0].x),y:escMapa(rota[0].y)};
+  rota[1]={x:escMapa(rota[1].x),y:escMapa(rota[1].y)};
   novoNpc('jarro',rota[2],i+8,{x:rota[0].x,y:rota[0].y,pontos:[rota[0],rota[1]]});
  });
  return lista;
@@ -430,9 +450,12 @@ var RELIGIOSOS=(function(){
   }
   return pontoLivreVila(vila,semente,3.5,10.5);
  }
- // 4 duplas fariseu+escriba: Cafarnaum, Cana, Jerico e Jerusalem
- [[0,'#e8e0cc','#3a3f4a'],[1,'#ddd2b8','#4a3a2e'],
-  [3,'#e2d8c4','#2e3a4a'],[5,'#efe6d2','#3f3348']].forEach(function(cfg,di){
+ // duplas fariseu+escriba em TODAS as vilas (David nao encontrou):
+ // Cafarnaum x2, Cana, Sicar, Jerico, Betania, Jerusalem x2 e a Vila
+ [[0,'#f3ead2','#3a3f4a'],[0,'#e8e0cc','#2e3a4a'],[1,'#ddd2b8','#4a3a2e'],
+  [2,'#efe6d2','#3f3348'],[3,'#e2d8c4','#2e3a4a'],[4,'#f3ead2','#4a3a2e'],
+  [5,'#efe6d2','#3a3f4a'],[5,'#e8e0cc','#3f3348'],[6,'#ddd2b8','#2e3a4a']
+ ].forEach(function(cfg,di){
   var vila=VILAS_NPC[cfg[0]];
   var pontos=[];
   for(var p=0;p<3;p++) pontos.push(pontoReligioso(vila,di*997+p*271+11));
@@ -449,13 +472,13 @@ var RELIGIOSOS=(function(){
  // colunatas ao norte e escadaria ao sul; templo centrado em 243,62)
  [
   {tipo:'sacerdote',cor:'#f7f2e2',faixa:'#7a2d4a',alturaExtra:1.05,altar:true,
-   pontos:[{x:232.5,y:66},{x:236,y:70.5}]},              // cuida do fogo do altar
+   pontos:[{x:302.3,y:85.8},{x:306.8,y:91.7}]},              // cuida do fogo do altar
   {tipo:'sacerdote',cor:'#f2ecda',faixa:'#5b2d6b',alturaExtra:1.05,
-   pontos:[{x:236,y:70.5},{x:248,y:72.5}]},              // atravessa o patio
+   pontos:[{x:306.8,y:91.7},{x:322.4,y:94.3}]},              // atravessa o patio
   {tipo:'levita',cor:'#efe8d4',faixa:'#2e5a8a',alturaExtra:0.55,
-   pontos:[{x:248,y:82},{x:252,y:74}]},                  // escadaria leste
+   pontos:[{x:322.4,y:106.6},{x:327.6,y:96.2}]},                  // escadaria leste
   {tipo:'levita',cor:'#f7f2e2',faixa:'#2e7a5a',alturaExtra:1.05,
-   pontos:[{x:234.5,y:63.5},{x:244,y:60}]}               // colunatas
+   pontos:[{x:304.9,y:82.6},{x:317.2,y:78}]}               // colunatas
  ].forEach(function(cfg,i){
   lista.push({tipo:cfg.tipo,vila:'Templo',dupla:-1,desloc:0,cor:cfg.cor,
    faixa:cfg.faixa,pergaminho:false,altar:!!cfg.altar,
@@ -465,10 +488,11 @@ var RELIGIOSOS=(function(){
  });
  return lista;
 })();
-function ehLago(x,y){ var dx=(x-70)/46,dy=(y-55)/29; return dx*dx+dy*dy<1; }
-function ehRio(x,y){ return Math.abs(x-(206+Math.sin(y/22)*4))<3.2; }
-function ehDeserto(x,y){ return y>136; }
-function ehMonte(x,y){ var dx=x-136,dy=y-38; return dx*dx+dy*dy<420; }
+function ehLago(x,y){ var dx=(x-91)/59.8,dy=(y-71.5)/37.7; return dx*dx+dy*dy<1; }
+function centroRio(y){ return 267.8+Math.sin(y/28.6)*5.2; }
+function ehRio(x,y){ return Math.abs(x-centroRio(y))<4.2; }
+function ehDeserto(x,y){ return y>176.8; }
+function ehMonte(x,y){ var dx=x-176.8,dy=y-49.4; return dx*dx+dy*dy<710; }
 window.JOGO_JESUS_DADOS={missoes:missoesJesus(),sermoes:SERMOES,lugares:LUGARES,multidoes:MULTIDOES};
 
 var MISSOES=missoesJesus();
@@ -711,6 +735,7 @@ var PATRULHAS_ROMANAS=[
  {pontos:[[224,94],[234,82]]},          // caminho Betania -> Jerusalem
  {pontos:[[196,112],[204,122]]},        // caminho de Jerico
  {pontos:[[90,104],[98,110]]}];         // posto de impostos (Cafarnaum)
+PATRULHAS_ROMANAS.forEach(function(p){ p.pontos=p.pontos.map(escPonto); });
 function estadoInicialSoldados(){
  var lista=[];
  PATRULHAS_ROMANAS.forEach(function(patrulha,pi){
@@ -812,7 +837,7 @@ function montarOverlay(){
 }
 function abrirJogoJesus(missaoInicial){
  montarOverlay();
- J={missao:missaoInicial,x:0,y:0,yaw:0,pitch:0.55,distCam:14,direcao:0,passo:0,vidas:6,pontos:pontosNormalizados(progressoJesus()),
+ J={missao:missaoInicial,x:0,y:0,yaw:0,pitch:0.5,distCam:13,camVelYaw:0,camVelPitch:0,vento:0,pedroAgua:null,direcao:0,passo:0,vidas:6,pontos:pontosNormalizados(progressoJesus()),
     rodando:true,pausado:false,cutscene:false,coletados:0,carregando:false,itemEntregue:false,ovelhaSegue:false,
     lobos:[],itens:[],teclas:{},joy:{x:0,y:0,ativo:false,id:null},cam:{id:null,ultimoX:0,ultimoY:0},
     correr:false,invencivelAte:0,sermoesFeitos:{},ultimoQuadro:0,tempoMissao:0,pronto3d:false,
@@ -1044,6 +1069,83 @@ function teclaCima(e){
  if(k==='shift') J.correr=false;
 }
 function distancia(x1,y1,x2,y2){ return Math.hypot(x2-x1,y2-y1); }
+// ===== Colisao com as casas (retangulo girado, nao circulo) =====
+// A casa desenhada e uma caixa 4,4 x 3,6 girada pelo giro dela; a
+// colisao antiga era um circulo de raio 1,95*esc, entao os cantos e as
+// pontas da casa ficavam FORA da colisao e Jesus atravessava a parede
+// (relato do David). Agora: circulo do personagem contra o retangulo
+// girado de cada casa, com empurrao para fora (desliza pela parede) e
+// subpassos no movimento para nao tunelar correndo.
+function localNaCasa(x,y,casa){
+ var dx=x-casa.x, dy=y-casa.y;
+ var cos=Math.cos(casa.giro||0), sen=Math.sin(casa.giro||0);
+ return {lx:dx*cos-dy*sen, lz:dx*sen+dy*cos, cos:cos, sen:sen};
+}
+function distanciaAteCasa(x,y,casa){
+ var l=localNaCasa(x,y,casa);
+ var hx=2.25*casa.esc, hz=1.85*casa.esc;
+ var qx=Math.max(-hx,Math.min(hx,l.lx)), qz=Math.max(-hz,Math.min(hz,l.lz));
+ return Math.hypot(l.lx-qx,l.lz-qz);
+}
+function resolverColisaoCasas(p,raio){
+ raio=raio||0.45;
+ for(var passagem=0;passagem<5;passagem++){
+  for(var i=0;i<CASAS.length;i++){
+   var casa=CASAS[i];
+   if(Math.abs(p.x-casa.x)>6*casa.esc+raio||Math.abs(p.y-casa.y)>6*casa.esc+raio) continue;
+   var l=localNaCasa(p.x,p.y,casa);
+   var hx=2.25*casa.esc, hz=1.85*casa.esc;
+   var qx=Math.max(-hx,Math.min(hx,l.lx)), qz=Math.max(-hz,Math.min(hz,l.lz));
+   var ddx=l.lx-qx, ddz=l.lz-qz, d=Math.hypot(ddx,ddz);
+   var nlx=l.lx, nlz=l.lz;
+   if(d>0.0001){
+    if(d>=raio) continue;
+    nlx=qx+ddx/d*raio; nlz=qz+ddz/d*raio;
+   }else{
+    // centro dentro da caixa: sai pelo lado de menor penetracao
+    var px=hx-Math.abs(l.lx), pz=hz-Math.abs(l.lz);
+    if(px<pz) nlx=(l.lx>=0?1:-1)*(hx+raio);
+    else nlz=(l.lz>=0?1:-1)*(hz+raio);
+   }
+   p.x=casa.x+nlx*l.cos+nlz*l.sen;
+   p.y=casa.y-nlx*l.sen+nlz*l.cos;
+  }
+ }
+ return p;
+}
+function moverComColisao(p,dx,dy,raio){
+ var maior=Math.max(Math.abs(dx),Math.abs(dy));
+ var passos=Math.max(1,Math.ceil(maior/0.22));
+ for(var i=0;i<passos;i++){
+  p.x+=dx/passos; p.y+=dy/passos;
+  p.x=Math.max(3,Math.min(MUNDO.largura-3,p.x));
+  p.y=Math.max(3,Math.min(MUNDO.altura-3,p.y));
+  resolverColisaoCasas(p,raio);
+ }
+ return p;
+}
+// No telhado anda por cima, mas preso dentro do retangulo do telhado:
+// nao cai atravessando nem anda no ar alem da borda.
+function prenderNoTelhado(p,casa){
+ var l=localNaCasa(p.x,p.y,casa);
+ var hx=2.3*casa.esc, hz=1.9*casa.esc;
+ var nlx=Math.max(-hx,Math.min(hx,l.lx));
+ var nlz=Math.max(-hz,Math.min(hz,l.lz));
+ p.x=casa.x+nlx*l.cos+nlz*l.sen;
+ p.y=casa.y-nlx*l.sen+nlz*l.cos;
+}
+function sairDoTelhado(casa){
+ // desce para o chao ao lado da casa, nunca dentro da parede
+ var l=localNaCasa(J.x,J.y,casa);
+ var hx=2.25*casa.esc+0.85, hz=1.85*casa.esc+0.85;
+ var nlx=l.lx, nlz=l.lz;
+ if(Math.abs(l.lx)/(2.25*casa.esc)>Math.abs(l.lz)/(1.85*casa.esc))
+  nlx=(l.lx>=0?1:-1)*hx;
+ else nlz=(l.lz>=0?1:-1)*hz;
+ J.x=casa.x+nlx*l.cos+nlz*l.sen;
+ J.y=casa.y-nlx*l.sen+nlz*l.cos;
+ resolverColisaoCasas(J,0.45);
+}
 function pertoDaMultidao(){
  for(var i=0;i<MULTIDOES.length;i++){
   if(distancia(J.x,J.y,MULTIDOES[i][0],MULTIDOES[i][1])<7) return i;
@@ -1058,9 +1160,9 @@ var ORACOES=[
  {ref:'Marcos 1:35',texto:'Pai, de madrugada eu te busco. Guia os meus passos hoje, para pregar nas aldeias vizinhas.'}
 ];
 function casaPerto(){
- var melhor=null,menor=4.4;
+ var melhor=null,menor=1.7;
  CASAS.forEach(function(c){
-  var d=distancia(J.x,J.y,c.x,c.y);
+  var d=distanciaAteCasa(J.x,J.y,c);
   if(d<menor){ menor=d; melhor=c; }
  });
  return melhor;
@@ -1069,6 +1171,7 @@ function acaoAtual(){
  if(!J||J.pausado||J.cutscene) return null;
  var m=MISSOES[J.missao];
  if(J.noTelhado) return {texto:'⬇️ Descer',fn:function(){
+  sairDoTelhado(J.noTelhado);
   J.noTelhado=null; J.alturaAlvo=0;
  }};
  // Acao da missao primeiro: o Ensinar livre da multidao nao pode roubar
@@ -1172,7 +1275,7 @@ function easterEggPerto(){
  for(var i=0;i<EASTER_EGGS.length;i++){
   var egg=EASTER_EGGS[i];
   if(J.easterEggsEncontrados.indexOf(egg.id)>=0) continue;
-  if(distancia(J.x,J.y,egg.x,egg.y)<3.6) return egg;
+  if(distancia(J.x,J.y,egg.x,egg.y)<2.6) return egg; // so bem perto
  }
  return null;
 }
@@ -1197,25 +1300,17 @@ function encontrarEasterEgg(egg){
 // Atualiza so quem esta perto de Jesus (LOD): longe fica parado e, a
 // noite, ja recolhido em casa. Ninguem bloqueia Jesus: sem colisao com
 // ele, e quem esta no caminho desvia um passo para o lado.
-function empurrarParaForaDasCasas(p){
- for(var i=0;i<CASAS.length;i++){
-  var casa=CASAS[i];
-  var dx=p.x-casa.x,dy=p.y-casa.y;
-  var raio=2.05*casa.esc, d=Math.hypot(dx,dy);
-  if(d>0.01&&d<raio){ p.x=casa.x+dx/d*raio; p.y=casa.y+dy/d*raio; }
- }
-}
+function empurrarParaForaDasCasas(p){ resolverColisaoCasas(p,0.42); }
 function andarPara(p,alvo,velocidade,dt){
  var dx=alvo.x-p.x,dy=alvo.y-p.y;
  var d=Math.hypot(dx,dy);
  if(d<0.35){ p.andando=false; return true; }
  var passo=Math.min(d,velocidade*dt);
- p.x+=dx/d*passo; p.y+=dy/d*passo;
+ moverComColisao(p,dx/d*passo,dy/d*passo,0.42);
  p.direcao=Math.atan2(dx,dy);
  p.passo+=dt*(velocidade>2.4?10.5:7.5);
  p.andando=true;
- empurrarParaForaDasCasas(p);
- return d-passo<0.35;
+ return distancia(p.x,p.y,alvo.x,alvo.y)<0.35;
 }
 function atualizarNpcsAmbiente(dt){
  if(!J||!J.npcsAmbiente) return;
@@ -1299,7 +1394,7 @@ function atualizarReligiosos(dt){
  var recolher=hora>=17||hora<6; // fariseus/escribas recolhem; templo fica
  J.religiosos.forEach(function(rel){
   var distJesus=distancia(J.x,J.y,rel.x,rel.y);
-  rel.lod=distJesus>55;
+  rel.lod=distJesus>72; // fariseu nao some cedo: David nao os encontrava
   rel.acenando=false; // religioso nao acena: observa
   if(rel.lod){
    rel.andando=false; rel.olhandoJesus=false; rel.cochichando=false;
@@ -1337,7 +1432,7 @@ function atualizarReligiosos(dt){
     })[0];
     if(parceiro) rel.direcao=Math.atan2(parceiro.x-rel.x,parceiro.y-rel.y);
    }else if(rel.altar){
-    rel.direcao=Math.atan2(234.1-rel.x,67.5-rel.y); // virado para o altar
+    rel.direcao=Math.atan2(304.3-rel.x,87.8-rel.y); // virado para o altar
    }
    return;
   }
@@ -1359,35 +1454,98 @@ function atualizarReligiosos(dt){
   }
  });
 }
+function ehMissaoTempestade(m){ return m&&m.titulo==='A tempestade acalmada'; }
+function ehMissaoAguas(m){ return m&&m.titulo==='Andando sobre as águas'; }
 function atualizarDiscipulos(dt){
  if(!J||!J.discipulos) return;
  var ativos=discipulosAtivos();
  var frenteX=Math.sin(J.direcao),frenteY=Math.cos(J.direcao);
  var ladoX=Math.cos(J.direcao),ladoY=-Math.sin(J.direcao);
  var m=MISSOES[J.missao];
+ var tempestade=ehMissaoTempestade(m), aguas=ehMissaoAguas(m);
+ // vento/emocao: tempestade e aguas agitadas; fora disso, calma
+ var ventoAlvo=(tempestade||aguas)&&ehLago(J.x,J.y)?1:0;
+ J.vento+=(ventoAlvo-J.vento)*Math.min(1,dt*0.9);
+ // Jesus entrou no lago (fora das missoes do barco): discipulos esperam
+ // na margem — sobre as aguas, so Jesus (e Pedro, na missao dele).
+ if(!ehLago(J.x,J.y)) J.margemDiscipulos={x:J.x,y:J.y};
+ var baseFormacao=(ehLago(J.x,J.y)&&!tempestade&&!aguas&&J.margemDiscipulos)
+  ?J.margemDiscipulos:J;
  J.discipulos.forEach(function(discipulo,i){
   var deveSeguir=ativos.indexOf(DISCIPULOS[i])>=0;
   if(!deveSeguir){ discipulo.ativo=false; discipulo.andando=false; return; }
-  var fileira=Math.floor(i/2), lado=(i%2===0?-0.78:0.78);
-  var alvo;
+  var fileira=Math.floor(i/2), lado=(i%2===0?-0.62:0.62);
+  var alvo, noBarco=false;
+  discipulo.alturaExtra=0; discipulo.afundando=false; discipulo.comMedo=false;
   if(m&&m.final){
-   // Santa Ceia: ao redor da mesa
    var ang=i/12*Math.PI*2;
    alvo={x:m.alvo[0]+Math.cos(ang)*2.7,y:m.alvo[1]+Math.sin(ang)*2.7};
+  }else if(tempestade){
+   // todos no barco com Jesus, balancando na tempestade, com medo
+   var angB=i/12*Math.PI*2;
+   alvo={x:J.x+Math.cos(angB)*1.35,y:J.y+Math.sin(angB)*1.35};
+   noBarco=true; discipulo.comMedo=J.vento>0.35;
+  }else if(aguas&&i!==0){
+   // os outros ficam no barco (no alvo), gritando de medo
+   var angA=i/12*Math.PI*2;
+   alvo={x:m.alvo[0]+Math.cos(angA)*1.35,y:m.alvo[1]+Math.sin(angA)*1.35};
+   noBarco=true; discipulo.comMedo=true;
+  }else if(aguas&&i===0){
+   // Pedro: sai do barco, anda sobre as aguas, duvida e afunda
+   var dJesus=distancia(J.x,J.y,m.alvo[0],m.alvo[1]);
+   if(dJesus>20){
+    alvo={x:m.alvo[0]-1.2,y:m.alvo[1]}; noBarco=true;
+    J.pedroAgua='barco';
+   }else if(dJesus>7.5){
+    alvo={x:J.x+(m.alvo[0]-J.x)*0.45,y:J.y+(m.alvo[1]-J.y)*0.45};
+    J.pedroAgua='andando';
+   }else{
+    alvo={x:J.x+(m.alvo[0]-J.x)*0.32,y:J.y+(m.alvo[1]-J.y)*0.32};
+    J.pedroAgua='afundando';
+    discipulo.afundando=true; discipulo.comMedo=true;
+    discipulo.alturaExtra=-0.62+Math.sin(performance.now()/280)*0.08;
+   }
+  }else if(J.noTelhado){
+   // espera embaixo, ao lado da casa
+   alvo={x:J.noTelhado.x+ladoX*lado*2,y:J.noTelhado.y+ladoY*lado*2};
+   resolverColisaoCasas(alvo,0.6);
   }else{
-   var atras=1.75+fileira*1.35;
-   alvo={x:J.x-frenteX*atras+ladoX*lado,y:J.y-frenteY*atras+ladoY*lado};
+   var atras=1.45+fileira*1.05;
+   alvo={x:baseFormacao.x-frenteX*atras+ladoX*lado,
+         y:baseFormacao.y-frenteY*atras+ladoY*lado};
+   if(ehLago(alvo.x,alvo.y)&&baseFormacao!==J){
+    alvo.x=baseFormacao.x+ladoX*lado; alvo.y=baseFormacao.y+ladoY*lado;
+   }
   }
+  discipulo.noBarco=noBarco;
   if(!discipulo.ativo){
-   // acabou de ser chamado (ou abriu o jogo avancado): surge no grupo
    discipulo.x=alvo.x; discipulo.y=alvo.y; discipulo.ativo=true;
+   resolverColisaoCasas(discipulo,0.42);
   }
   var d=distancia(discipulo.x,discipulo.y,alvo.x,alvo.y);
-  if(d>36){ discipulo.x=alvo.x; discipulo.y=alvo.y; d=0; } // nao fica p/ tras
-  var velocidade=Math.min(J.correr?13.5:8.5,Math.max(2.2,d*2.3));
-  var chegou=andarPara(discipulo,alvo,velocidade,dt);
-  if(chegou){
-   discipulo.andando=false;
+  if(d>26&&!noBarco){ // ficou longe demais: reaparece discreto atras
+   discipulo.x=alvo.x; discipulo.y=alvo.y; d=0;
+   resolverColisaoCasas(discipulo,0.42);
+  }
+  if(noBarco||(aguas&&i===0)){
+   // no barco / sobre as aguas: acompanha a posicao sem andar no lago
+   var k=Math.min(1,dt*(aguas&&i===0?1.6:5));
+   discipulo.x+=(alvo.x-discipulo.x)*k;
+   discipulo.y+=(alvo.y-discipulo.y)*k;
+   discipulo.andando=aguas&&i===0&&J.pedroAgua==='andando';
+   if(discipulo.andando) discipulo.passo+=dt*7;
+   discipulo.direcao=Math.atan2(J.x-discipulo.x,J.y-discipulo.y);
+   return;
+  }
+  // velocidade casada com Jesus; parado com Jesus, para junto (sem vagar)
+  var velJesus=J.andando?(J.correr?14.5:8.2):0;
+  var velocidade=d<0.3?0:Math.min(15,Math.max(velJesus,Math.min(9.5,d*2.8)));
+  if(velocidade<=0){ discipulo.andando=false; }
+  else{
+   var chegou=andarPara(discipulo,alvo,velocidade,dt);
+   if(chegou) discipulo.andando=false;
+  }
+  if(!discipulo.andando){
    var olharPara=(m&&m.final)?m.alvo:[J.x,J.y];
    discipulo.direcao=Math.atan2(olharPara[0]-discipulo.x,olharPara[1]-discipulo.y);
   }
@@ -1426,6 +1584,7 @@ function atualizarPerguntas(dt){
 }
 function mostrarPerguntaDiscipulo(pergunta){
  J.pausado=true;
+ hudEmCena(true);
  var opcoes=pergunta.opcoes.map(function(texto,i){
   return {texto:texto,certa:i===0};
  });
@@ -1566,7 +1725,7 @@ function posicaoOvelhaLivre(pertoDe){
   if(ehLago(x,y)||ehRio(x,y)) continue;
   var dentroDeCasa=false;
   for(var i=0;i<CASAS.length;i++)
-   if(distancia(x,y,CASAS[i].x,CASAS[i].y)<3.2*CASAS[i].esc){ dentroDeCasa=true; break; }
+   if(distanciaAteCasa(x,y,CASAS[i])<1.2){ dentroDeCasa=true; break; }
   if(!dentroDeCasa) return {x:x,y:y};
  }
  return null;
@@ -1639,43 +1798,29 @@ function atualizar(dt){
  if(J.joy.ativo){ frente+=-J.joy.y; lado+=J.joy.x; }
  var mag=Math.hypot(frente,lado);
  if(mag>1){ frente/=mag; lado/=mag; mag=1; }
- var vel=(J.correr?13:7.5)*(J.ovelhaSegue?0.85:1)*(naAguaDoRio(J.x,J.y)&&!J.noTelhado?0.72:1); // correnteza segura um pouco
+ var vel=(J.correr?14.5:8.2)*(J.ovelhaSegue?0.85:1)*(naAguaDoRio(J.x,J.y)&&!J.noTelhado?0.72:1); // correnteza segura um pouco
  if(mag>0.08){
   // frente = direcao da camera; lado = direita da camera (joystick nao gira)
   var vetor=vetorMovimento(J.yaw,frente,lado);
   var vx=vetor.x*vel*dt;
   var vy=vetor.y*vel*dt;
-  J.x=Math.max(3,Math.min(MUNDO.largura-3,J.x+vx));
-  J.y=Math.max(3,Math.min(MUNDO.altura-3,J.y+vy));
+  if(J.noTelhado){
+   J.x+=vx; J.y+=vy;
+   prenderNoTelhado(J,J.noTelhado);
+  }else moverComColisao(J,vx,vy,0.45);
   J.direcao=Math.atan2(vetor.x,vetor.y);
   J.passo+=dt*(J.correr?11:8);
   J.andando=true;
   if(lado>0.25) J.virado=1; else if(lado<-0.25) J.virado=-1;
  }else J.andando=false;
- // nao atravessa as casas (no telhado, anda por cima)
- if(!J.noTelhado){
-  for(var ci=0;ci<CASAS.length;ci++){
-   var casaCol=CASAS[ci];
-   var dxCol=J.x-casaCol.x, dyCol=J.y-casaCol.y;
-   var raioCol=1.95*casaCol.esc;
-   var distCol=Math.hypot(dxCol,dyCol);
-   if(distCol>0.01&&distCol<raioCol){
-    J.x=casaCol.x+dxCol/distCol*raioCol;
-    J.y=casaCol.y+dyCol/distCol*raioCol;
-   }
-  }
- }
- // altura: subir/descer do telhado com animacao
+ // altura: subir/descer do telhado com animacao (no telhado fica preso
+ // ao retangulo dele; so desce pelo botao Descer)
  J.altura+=(J.alturaAlvo-J.altura)*Math.min(1,dt*4);
- if(J.noTelhado&&distancia(J.x,J.y,J.noTelhado.x,J.noTelhado.y)>2.7*J.noTelhado.esc+0.5){
-  J.noTelhado=null; J.alturaAlvo=0; // pulou do telhado
- }
  // lobos perseguem
  J.lobos.forEach(function(lobo){
   var d=distancia(lobo.x,lobo.y,J.x,J.y);
-  if(d<26&&d>0.1){
-   lobo.x+=(J.x-lobo.x)/d*lobo.vel*dt;
-   lobo.y+=(J.y-lobo.y)/d*lobo.vel*dt;
+  if(d<26&&d>0.1&&!J.noTelhado){
+   moverComColisao(lobo,(J.x-lobo.x)/d*lobo.vel*dt,(J.y-lobo.y)/d*lobo.vel*dt,0.4);
   }
   lobo.fase+=dt*7;
   if(d<1.7&&!J.noTelhado) machucar('Um lobo alcançou você!');
@@ -1687,10 +1832,10 @@ function atualizar(dt){
  });
  if(frutaVoltou) sincronizarFrutiferas3D();
  // atravessar o Jordao andando na agua, de uma margem a outra
- var centroRio=206+Math.sin(J.y/22)*4;
+ var centroRioAtual=centroRio(J.y);
  if(ehRio(J.x,J.y)){ J.dentroRio=true; }
  else{
-  var ladoAgora=J.x<centroRio?-1:1;
+  var ladoAgora=J.x<centroRioAtual?-1:1;
   if(J.dentroRio&&J.ladoRio&&ladoAgora!==J.ladoRio&&!J.bonusSessao.atravessouJordao){
    J.bonusSessao.atravessouJordao=true; ganharPontos(1,'💧');
   }
@@ -1960,16 +2105,39 @@ function ligarMusica(){
  atualizarPainelMusica();
 }
 
-function falarVoz(texto,quem){
+// ===== Voz das cutscenes: UMA fonte por fala, nunca repete =====
+// Cada fala ganha um numero de geracao. So a geracao atual pode tocar;
+// MP3 que ja comecou a tocar nunca cai para o TTS (era isso que fazia a
+// voz repetir: o play() rejeitava/erro tardio e o TTS falava a mesma
+// linha por cima do MP3). Avancar/fechar invalida a geracao e para tudo.
+var geracaoVoz=0, audioFalaAtual=null, ttsAtual=null;
+function pararAudioFala(){
+ if(audioFalaAtual){
+  var antigo=audioFalaAtual;
+  audioFalaAtual=null;
+  antigo._descartado=true; // erro tardio do load() nao vira TTS
+  try{ antigo.pause(); antigo.removeAttribute('src'); antigo.load(); }catch(e){}
+ }
+}
+function pararVoz(){
+ geracaoVoz++; // invalida qualquer fala pendente (MP3 carregando ou TTS)
+ definirDucking(false);
+ pararAudioFala();
+ ttsAtual=null;
+ try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){}
+}
+function falarVoz(texto,quem,geracao){
  try{
   if(!('speechSynthesis' in window)) return;
+  if(geracao!==undefined&&geracao!==geracaoVoz) return;
   window.speechSynthesis.cancel();
   var u=new SpeechSynthesisUtterance(texto);
   u.lang='pt-BR';
   u.volume=VOL.vozes;
+  u._geracao=geracao;
   definirDucking(true);
-  u.onend=function(){ if(!audioFalaAtual) definirDucking(false); };
-  u.onerror=function(){ if(!audioFalaAtual) definirDucking(false); };
+  u.onend=function(){ if(ttsAtual===u){ ttsAtual=null; definirDucking(false); } };
+  u.onerror=function(){ if(ttsAtual===u){ ttsAtual=null; definirDucking(false); } };
   var ehJesus=quem==='Jesus';
   u.rate=ehJesus?0.88:0.95;
   u.pitch=ehJesus?0.72:(quem==='Narrador'?0.85:0.92);
@@ -1979,18 +2147,18 @@ function falarVoz(texto,quem){
   for(var i=0;i<vozes.length;i++){ if(nomesHomem.test(vozes[i].name)){ escolhida=vozes[i]; break; } }
   if(!escolhida&&vozes.length) escolhida=vozes[0];
   if(escolhida) u.voice=escolhida;
+  ttsAtual=u;
   window.speechSynthesis.speak(u);
  }catch(e){ definirDucking(false); }
 }
-var audioFalaAtual=null;
 function nomeArquivoVoz(base,indice){
  if(!base) return null;
  if(base.indexOf('oracao-')===0) return base;
  if(/^o[1-5]$/.test(base)&&indice===1) return 'oracao-narrador';
  return base+'-'+(indice+1);
 }
-// As vozes gravadas viajam em vozes.js (base64), carregado so ao abrir o jogo,
-// porque a publicacao no GitHub aceita apenas arquivos de texto.
+// As vozes gravadas viajam em vozes-N.js (base64), carregadas so ao
+// abrir o jogo, porque a publicacao no GitHub aceita apenas texto.
 var vozesCarregando=null, urlsVoz={};
 function carregarVozes(){
  if(window.VOZES_JOGO&&window.VOZES_JOGO['m32-4']) return Promise.resolve(true);
@@ -2017,45 +2185,45 @@ function urlVoz(chave){
   return urlsVoz[chave];
  }catch(e){ return null; }
 }
-function pararAudioFala(){
- if(audioFalaAtual){
-  try{ audioFalaAtual.pause(); audioFalaAtual.removeAttribute('src'); audioFalaAtual.load(); }catch(e){}
-  audioFalaAtual=null;
- }
-}
-// Toca o MP3 gerado da fala; se faltar/falhar, usa a voz do aparelho.
+// Toca o MP3 gravado da fala; so cai para a voz do aparelho se o MP3
+// NUNCA comecou a tocar. Exatamente uma fonte por linha.
 function tocarFala(base,indice,texto,quem,total){
- pararAudioFala();
- try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){}
+ pararVoz(); // para a fala anterior (MP3 e TTS) e invalida pendencias
+ var geracao=geracaoVoz;
  var chave=nomeArquivoVoz(base,indice);
- if(!chave||typeof Audio==='undefined'){ falarVoz(texto,quem); return; }
+ if(!chave||typeof Audio==='undefined'){ falarVoz(texto,quem,geracao); return; }
  var audio=new Audio();
  audio._chaveVoz=chave;
  audio.preload='auto';
+ audio.loop=false;
  audio.volume=VOL.vozes;
- definirDucking(true);
- audio.addEventListener('ended',function(){ if(audioFalaAtual===audio) definirDucking(false); });
- audioFalaAtual=audio;
- var caiu=false;
+ var comecou=false, caiu=false;
  function reserva(){
-  if(caiu||audioFalaAtual!==audio) return;
+  // TTS so se o MP3 nunca tocou, a fala ainda e a atual e nao foi
+  // descartada — senao a linha repetiria por cima do MP3.
+  if(caiu||comecou||audio._descartado) return;
+  if(geracao!==geracaoVoz||audioFalaAtual!==audio) return;
   caiu=true; audioFalaAtual=null;
-  falarVoz(texto,quem);
+  falarVoz(texto,quem,geracao);
  }
+ audio.addEventListener('playing',function(){ comecou=true; });
+ audio.addEventListener('ended',function(){
+  if(audioFalaAtual===audio){ audioFalaAtual=null; definirDucking(false); }
+ });
  audio.addEventListener('error',reserva);
+ audioFalaAtual=audio;
+ definirDucking(true);
  carregarVozes().then(function(ok){
-  if(caiu||audioFalaAtual!==audio) return;
+  if(geracao!==geracaoVoz||audioFalaAtual!==audio||audio._descartado) return;
   var url=ok?urlVoz(chave):null;
   if(!url){ reserva(); return; }
   audio.src=url;
   var promessa=audio.play();
-  if(promessa&&promessa.catch) promessa.catch(reserva);
+  if(promessa&&promessa.catch) promessa.catch(function(){
+   // rejeicao depois de comecar a tocar nao e falha: nao repete no TTS
+   if(!comecou&&audio.paused) reserva();
+  });
  });
-}
-function pararVoz(){
- definirDucking(false);
- pararAudioFala();
- try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){}
 }
 function mostrarPainel(html,botoes){
  var painel=document.getElementById('jj-painel'); if(!painel) return;
@@ -2080,6 +2248,7 @@ function esconderPainel(){
 function fecharPainelVoltar(){
  esconderPainel();
  if(J){ J.pausado=false; J.cutscene=false; J.cena=null; }
+ hudEmCena(false); // HUD volta exatamente como estava
  pararVoz();
 }
 function mostrarAberturaMissao(){
@@ -2089,9 +2258,20 @@ function mostrarAberturaMissao(){
   +'<h3>'+m.titulo+'</h3><p class="jj-ref">'+m.ref+'</p><p>'+m.objetivo+'</p>',
   [{texto:'Começar',classe:'jj-azul',fn:function(){ fecharPainelVoltar(); }}]);
 }
+// Cutscene limpa de cinema (pedido do David): durante a cena some TODO
+// o HUD — coracoes, pontos, nome/objetivo da missao, relogio, botao da
+// pasta, joystick, Orar/Correr/contextual/pausa e o balao bee. O
+// minimapa ja nao desenha em cena (desenharOverlay2D). So ficam a cena,
+// o balao de fala discreto e o Continuar pequeno no canto. Ao fechar,
+// a classe sai e o HUD volta exatamente como estava.
+function hudEmCena(ligado){
+ var tela=document.getElementById('jogo-jesus-tela');
+ if(tela&&tela.classList) tela.classList.toggle('jj-em-cena',!!ligado);
+}
 function mostrarCutscene(titulo,ref,falas,aoTerminar,pontosBonus,opcoes){
  opcoes=opcoes||{};
  J.cutscene=true;
+ hudEmCena(true);
  // a pasta de louvores sai da frente da cena (a musica continua tocando)
  if(typeof alternarPainelMusica==='function') alternarPainelMusica(false);
  var m=MISSOES[J.missao];
@@ -2102,8 +2282,10 @@ function mostrarCutscene(titulo,ref,falas,aoTerminar,pontosBonus,opcoes){
   cor:opcoes.cor||(m&&m.cor)||'#7a5a2e',multidao:!!opcoes.multidao,oracao:!!opcoes.oracao,comendo:!!opcoes.comendo,
   acampamento:!!opcoes.acampamento,
   noite:opcoes.noite!==undefined?!!opcoes.noite:!!((m&&m.noite)||ehNoiteJogo(J.horaJogo))};
- var indice=0;
+ var indice=0, linhaTocada=-1, avancando=false;
  function mostrarFala(){
+  if(linhaTocada===indice) return; // re-render nao repete a voz
+  linhaTocada=indice;
   var fala=falas[indice];
   J.cena.indice=indice; J.cena.falaInicio=performance.now();
   tocarFala(opcoes.audioBase,indice,fala[1],fala[0],falas.length);
@@ -2117,6 +2299,9 @@ function mostrarCutscene(titulo,ref,falas,aoTerminar,pontosBonus,opcoes){
   var btn=el('button','jj-azul jj-btn-cena',indice<falas.length-1?'Continuar ▶':'Amém');
   btn.type='button';
   btn.onclick=function(){
+   if(avancando||btn.disabled) return; // toque duplo nao pula/repete
+   btn.disabled=true; avancando=true;
+   setTimeout(function(){ avancando=false; },120);
    pararVoz();
    indice++;
    if(indice<falas.length) mostrarFala();
@@ -2164,6 +2349,7 @@ function concluirMissao(){
 }
 function mostrarFimDeFase(m){
  pararVoz();
+ hudEmCena(false);
  J.cutscene=true;
  var ultima=!!m.final;
  var ganho=J.ultimoGanhoMissao||{missao:1,valorCategoria:0};
@@ -2182,6 +2368,7 @@ function mostrarFimDeFase(m){
 }
 function abrirPause(){
  if(!J||J.cutscene) return;
+ hudEmCena(false);
  pararVoz();
  J.pausado=true;
  mostrarPainel('<h3>Pausado</h3><p class="jj-ref">'+MISSOES[J.missao].titulo+' · '+MISSOES[J.missao].ref+'</p>',
@@ -2246,12 +2433,12 @@ function corChao(x,y){
  var variacao=semear(Math.floor(x/2)*31+Math.floor(y/2)*17);
  if(ehLago(x,y)||ehRio(x,y))
   return variacao>0.5?'#3f92c9':'#3583ba';
- var dl=Math.hypot((x-70)/48,(y-55)/31);
- if((dl>0.98&&dl<1.14)||Math.abs(x-(206+Math.sin(y/22)*4))<5.4) return '#e2cf9e';
+ var dl=Math.hypot((x-91)/62.4,(y-71.5)/40.3);
+ if((dl>0.98&&dl<1.14)||Math.abs(x-centroRio(y))<7) return '#e2cf9e';
  if(distCaminho(x,y)<2.1) return variacao>0.5?'#c9a96f':'#bd9c62';
  if(ehDeserto(x,y)) return Math.sin(y*0.55+x*0.12)>0.35?'#e3c07e':'#d9b878';
  if(ehMonte(x,y)) return variacao>0.5?'#7fae60':'#729e54';
- if(x>214&&y>52&&y<112) return variacao>0.5?'#d3ba8f':'#c9b18a';
+ if(x>278&&y>68&&y<146) return variacao>0.5?'#d3ba8f':'#c9b18a';
  var base=((Math.floor(x/3)+Math.floor(y/3))%2===0);
  return base?(variacao>0.6?'#74b25a':'#69a854'):(variacao>0.6?'#639e4e':'#598f45');
 }
@@ -2280,8 +2467,11 @@ function vetorMovimento(yaw,frente,lado){
 }
 // Arrasto de camera (funcao pura): so muda yaw/pitch, nunca a posicao.
 function aplicarArrastoCamera(estado,dx,dy){
- estado.yaw+=dx*0.0055;
- estado.pitch=Math.max(0.16,Math.min(1.05,estado.pitch+dy*0.004));
+ estado.yaw+=dx*0.0052;
+ estado.pitch=Math.max(0.18,Math.min(1.0,estado.pitch+dy*0.0038));
+ // velocidade do arrasto guardada para a inercia leve ao soltar o dedo
+ estado.camVelYaw=dx*0.0052*14;
+ estado.camVelPitch=dy*0.0038*14;
  return estado;
 }
 function suave(a,b,x){ var t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); }
@@ -2290,23 +2480,23 @@ function alturaTerreno(x,z){
  var h=0.55*Math.sin(x*0.045+1.7)*Math.cos(z*0.05)
       +0.35*Math.sin(x*0.11+0.6)*Math.sin(z*0.09+2.0);
  // monte (Sermao do Monte / transfiguracao) e colina de Jerusalem
- var dm=Math.hypot(x-136,z-38);
- h+=11*Math.exp(-(dm*dm)/(2*17*17));
- var dj=Math.hypot(x-240,z-72);
- h+=3.2*Math.exp(-(dj*dj)/(2*20*20));
- var dgal=Math.hypot(x-96,z-92);
- h+=1.6*Math.exp(-(dgal*dgal)/(2*16*16));
+ var dm=Math.hypot(x-176.8,z-49.4);
+ h+=11*Math.exp(-(dm*dm)/(2*22*22));
+ var dj=Math.hypot(x-312,z-93.6);
+ h+=3.2*Math.exp(-(dj*dj)/(2*26*26));
+ var dgal=Math.hypot(x-124.8,z-119.6);
+ h+=1.6*Math.exp(-(dgal*dgal)/(2*21*21));
  // dunas do deserto
- if(z>132){
-  var td=suave(132,152,z);
+ if(z>171.6){
+  var td=suave(171.6,197.6,z);
   h=misturar(h,1.1+0.95*Math.sin(x*0.16+z*0.34)+0.4*Math.sin(x*0.05-z*0.2),td*0.85);
  }
  // depressao do Lago da Galileia
- var dl=Math.hypot((x-70)/46,(z-55)/29);
+ var dl=Math.hypot((x-91)/59.8,(z-71.5)/37.7);
  if(dl<1.3) h=misturar(-2.5,h,suave(0.82,1.3,dl));
  // canal do Rio Jordao
- var dr=Math.abs(x-(206+Math.sin(z/22)*4));
- if(dr<8) h=misturar(-1.8,h,suave(2.6,8,dr));
+ var dr=Math.abs(x-centroRio(z));
+ if(dr<10.4) h=misturar(-1.8,h,suave(3.4,10.4,dr));
  // bordas do mundo sobem um pouco (montanhas ao fundo)
  var borda=Math.min(x,z,MUNDO.largura-x,MUNDO.altura-z);
  if(borda<9) h+=(9-borda)*0.55;
@@ -2318,8 +2508,8 @@ function alturaChao(x,z){
  if(ehLago(x,z)) h=Math.max(h,NIVEL_LAGO); // anda sobre as aguas nas missoes do lago
  // Rio Jordao: atravessa andando NA agua, molhando ate a canela
  // (0,35 abaixo da superficie), com entrada suave pela margem.
- var dr=Math.abs(x-(206+Math.sin(z/22)*4));
- if(dr<6) h=Math.max(h,misturar(NIVEL_RIO-0.35,h,suave(3.4,6,dr)));
+ var dr=Math.abs(x-centroRio(z));
+ if(dr<7.8) h=Math.max(h,misturar(NIVEL_RIO-0.35,h,suave(4.4,7.8,dr)));
  return h;
 }
 function naAguaDoRio(x,z){ return ehRio(x,z); }
@@ -2590,13 +2780,17 @@ function criarReligioso3D(rel){
  }
  // tunica longa ate perto dos pes, por cima das pernas
  peca(new THREE.CylinderGeometry(0.3,0.54,1.34,10),tunica,0,0.8,0);
- // franjas na barra da tunica
- var franjaMat=material(rel.templo?0xd9c98a:0x8a7a5a);
- for(var f=0;f<10;f++){
-  var ang=f/10*Math.PI*2;
-  peca(new THREE.BoxGeometry(0.045,0.2,0.045),franjaMat,
-   Math.cos(ang)*0.52,0.06,Math.sin(ang)*0.52);
+ // franjas longas na barra (borlas com cordao azul, Nm 15:38)
+ var franjaMat=material(rel.templo?0xd9c98a:0x2e5a8a);
+ for(var f=0;f<12;f++){
+  var ang=f/12*Math.PI*2;
+  peca(new THREE.BoxGeometry(0.055,0.3,0.055),franjaMat,
+   Math.cos(ang)*0.53,0.02,Math.sin(ang)*0.53);
  }
+ // faixa larga no peito: fariseu dourada, escriba escura (bem distinto)
+ var faixaPeito=peca(new THREE.BoxGeometry(0.3,0.85,0.07),
+  material(rel.tipo==='fariseu'?0xc9a227:0x2a2118),0,1.18,0.34);
+ faixaPeito.rotation.z=0.18;
  // barba mais cheia e grisalha
  var barba=peca(new THREE.SphereGeometry(0.17,10,8),
   material(rel.tipo==='escriba'?0x6b625a:0x4a3a2e),0,1.5,0.11);
@@ -2618,7 +2812,7 @@ function criarReligioso3D(rel){
   correia.rotation.x=0.12;
   // manto por cima dos ombros
   var manto=peca(new THREE.CylinderGeometry(0.36,0.46,0.55,10),
-   material(rel.tipo==='fariseu'?0xd9cdb2:0x565d68),0,1.32,0);
+   material(rel.tipo==='fariseu'?0xe8dcc0:0x3f4652),0,1.32,0);
   manto.scale.set(1,1,0.88);
  }
  if(rel.pergaminho){
@@ -2803,14 +2997,14 @@ function criarFrutifera3D(esc,indice){
  // mesmo padrao novo: tronco + galhos + copa, frutinhas na borda da copa
  var g=criarArvore3D(esc*1.08,false,900+(indice||0)*13);
  var frutas=new THREE.Group();
- var coresFruta=[0xd93a2b,0xe85d26,0xf2b134];
+ var coresFruta=[0xe02818,0xf26a1b,0xffc21c,0xd93a6b];
  var n=0;
  g.userData.copas.forEach(function(copa,ci){
-  for(var i=0;i<3;i++){
-   var ang=(ci*3+i)/Math.max(1,g.userData.copas.length*3)*Math.PI*2;
+  for(var i=0;i<4;i++){
+   var ang=(ci*4+i)/Math.max(1,g.userData.copas.length*4)*Math.PI*2;
    var fruta=new THREE.Mesh(
-    geoArvore('fruta',function(){ return new THREE.SphereGeometry(0.17,8,7); }),
-    matArvore(coresFruta[n%3]));
+    geoArvore('fruta',function(){ return new THREE.SphereGeometry(0.28,9,8); }),
+    new THREE.MeshBasicMaterial({color:coresFruta[n%4]}));
    fruta.position.set(copa.x+Math.cos(ang)*copa.sx*0.78,
     copa.y-copa.sy*0.62,copa.z+Math.sin(ang)*copa.sz*0.78);
    fruta.scale.set(esc,esc,esc);
@@ -3014,8 +3208,8 @@ function construirMundo3D(){
  renderer.outputEncoding=THREE.sRGBEncoding;
  tela.appendChild(renderer.domElement);
  var scene=new THREE.Scene();
- scene.fog=new THREE.Fog(0xcfe4f2,70,190);
- var camera=new THREE.PerspectiveCamera(58,window.innerWidth/window.innerHeight,0.1,420);
+ scene.fog=new THREE.Fog(0xcfe4f2,85,250);
+ var camera=new THREE.PerspectiveCamera(58,window.innerWidth/window.innerHeight,0.1,620);
  T3={renderer:renderer,scene:scene,camera:camera,tempo:0};
  // ceu em gradiente (domo com shader simples)
  var ceuMat=new THREE.ShaderMaterial({
@@ -3025,7 +3219,7 @@ function construirMundo3D(){
   fragmentShader:'uniform vec3 topo; uniform vec3 baixo; varying vec3 vP;'
    +'void main(){ float t=clamp(normalize(vP).y*1.6+0.25,0.0,1.0); gl_FragColor=vec4(mix(baixo,topo,t),1.0); }'
  });
- scene.add(new THREE.Mesh(new THREE.SphereGeometry(380,20,14),ceuMat));
+ scene.add(new THREE.Mesh(new THREE.SphereGeometry(520,20,14),ceuMat));
  T3.ceuMat=ceuMat;
  // luzes
  T3.ambiente=new THREE.HemisphereLight(0xcfe8ff,0x8a9a6a,0.85);
@@ -3048,7 +3242,7 @@ function construirMundo3D(){
  var posEstrelas=[];
  for(var e=0;e<500;e++){
   var ang=semear(e+3)*Math.PI*2, alt=0.25+semear(e+13)*1.2;
-  posEstrelas.push(Math.cos(ang)*340*Math.cos(alt),Math.sin(alt)*340,Math.sin(ang)*340*Math.cos(alt));
+  posEstrelas.push(Math.cos(ang)*460*Math.cos(alt),Math.sin(alt)*460,Math.sin(ang)*460*Math.cos(alt));
  }
  var geoEstrelas=new THREE.BufferGeometry();
  geoEstrelas.setAttribute('position',new THREE.Float32BufferAttribute(posEstrelas,3));
@@ -3056,7 +3250,7 @@ function construirMundo3D(){
   {color:0xffffff,size:1.6,sizeAttenuation:false,fog:false,transparent:true,opacity:0.9}));
  T3.estrelas.visible=false; scene.add(T3.estrelas);
  // terreno com relevo e cor por vertice
- var segX=156, segZ=108;
+ var segX=190, segZ=132;
  var geoTerreno=new THREE.PlaneGeometry(MUNDO.largura,MUNDO.altura,segX,segZ);
  geoTerreno.rotateX(-Math.PI/2);
  var pos=geoTerreno.attributes.position;
@@ -3124,14 +3318,14 @@ function construirMundo3D(){
  T3.aguaMat=materialAgua(0);
  var lago=new THREE.Mesh(new THREE.CircleGeometry(1,48),T3.aguaMat);
  lago.rotation.x=-Math.PI/2;
- lago.scale.set(46,29,1);
- lago.position.set(70,NIVEL_LAGO,55);
+ lago.scale.set(59.8,37.7,1);
+ lago.position.set(91,NIVEL_LAGO,71.5);
  scene.add(lago); T3.lago=lago;
  // rio: fita seguindo a curva, com uv (u = largura, v = rio abaixo)
  var pontosRio=[],uvRio=[];
  for(var rz=0;rz<=MUNDO.altura;rz+=3){
-  var centro=206+Math.sin(rz/22)*4;
-  pontosRio.push([centro-3.7,rz],[centro+3.7,rz]);
+  var centro=centroRio(rz);
+  pontosRio.push([centro-4.8,rz],[centro+4.8,rz]);
   uvRio.push(0,rz/4, 1,rz/4);
  }
  var idxRio=[];
@@ -3153,8 +3347,8 @@ function construirMundo3D(){
   var esp=new THREE.Mesh(new THREE.RingGeometry(0.95,1.0,48),
    new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.3,depthWrite:false}));
   esp.rotation.x=-Math.PI/2;
-  esp.scale.set(46,29,1);
-  esp.position.set(70,NIVEL_LAGO+0.06,55);
+  esp.scale.set(59.8,37.7,1);
+  esp.position.set(91,NIVEL_LAGO+0.06,71.5);
   esp.userData.fase=fase;
   scene.add(esp); T3.espumas.push(esp);
  });
@@ -3164,9 +3358,9 @@ function construirMundo3D(){
   var pedrasRio=[],segmentosRio=[],folhasRio=[],coresFolhaRio=[],tamarasRio=[];
   var posicoesRio=[];
   for(var mz=4;mz<MUNDO.altura-2;mz+=4.5){
-   var cen=206+Math.sin(mz/22)*4;
+   var cen=centroRio(mz);
    [-1,1].forEach(function(lado){
-    var px=cen+lado*(4.4+semear(mz*3+lado)*1.6);
+    var px=cen+lado*(5.6+semear(mz*3+lado)*1.8);
     var pz=mz+(semear(mz*5+lado)-0.5)*3;
     pedrasRio.push(matriz(px,alturaTerreno(px,pz)+0.22,pz,
      semear(mz+lado)*3,semear(mz*2+lado)*3,0,
@@ -3174,7 +3368,7 @@ function construirMundo3D(){
    });
    if(Math.floor(mz/4.5)%3===0){
     var ladoP=(Math.floor(mz/4.5)%2===0)?-1:1;
-    var tx=cen+ladoP*(6.2+semear(mz*17)*2), tz=mz+1;
+    var tx=cen+ladoP*(7.6+semear(mz*17)*2.4), tz=mz+1;
     if(distCaminho(tx,tz)<3.4||!longeDeMissao(tx,tz,4.4)) continue;
     var th=alturaTerreno(tx,tz), escP=0.95+semear(mz*19)*0.4;
     var giroP=semear(mz*23)*Math.PI*2;
@@ -3213,13 +3407,13 @@ function construirMundo3D(){
  construirMultidoes3D();
  construirLugares3D();
  // barcos e figueiras grandes
- [[84,68,0.7],[64,44,2.4],[88,72,1.2]].forEach(function(b){
+ [[109.2,88.4,0.7],[83.2,57.2,2.4],[114.4,93.6,1.2]].forEach(function(b){
   var barco=criarBarco3D();
   barco.position.set(b[0],NIVEL_LAGO-0.15,b[1]);
   barco.rotation.y=b[2];
   scene.add(barco);
  });
- [[124,104],[212,110]].forEach(function(f,fi){
+ [[161.2,135.2],[275.6,143]].forEach(function(f,fi){
   var fig=criarArvore3D(2.3,true,77+fi*31);
   // tronco ao lado do ponto da missao; a copa larga cobre Natanael/Zaqueu
   fig.position.set(f[0]+1.6,alturaTerreno(f[0]+1.6,f[1]-1.1),f[1]-1.1);
@@ -3236,7 +3430,7 @@ function construirMundo3D(){
  });
  var travessa=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,2.4,7),material(0x6b4a2e));
  travessa.rotation.z=Math.PI/2; travessa.position.y=2.15; poco.add(travessa);
- poco.position.set(176,alturaTerreno(176,104),104);
+ poco.position.set(228.8,alturaTerreno(228.8,135.2),135.2);
  scene.add(poco);
  // nuvens 3D andando (esferas achatadas instanciadas num grupo)
  T3.nuvens=new THREE.Group();
@@ -3244,7 +3438,7 @@ function construirMundo3D(){
   transparent:true,opacity:0.92,flatShading:true});
  var bolhasNuvem=[];
  for(var n=0;n<16;n++){
-  var nx=semear(n+31)*300-20, ny=42+semear(n+41)*22, nz=semear(n+51)*220-20;
+  var nx=semear(n+31)*390-25, ny=42+semear(n+41)*22, nz=semear(n+51)*285-25;
   var nr=3.5+semear(n+61)*4;
   bolhasNuvem.push(matriz(nx,ny,nz,0,0,0,nr*1.5,nr*0.55,nr));
   bolhasNuvem.push(matriz(nx+nr*1.2,ny-nr*0.12,nz,0,0,0,nr,nr*0.45,nr*0.8));
@@ -3259,10 +3453,10 @@ function construirMundo3D(){
  for(var mm=0;mm<44;mm++){
   var lado=mm%4, t=semear(mm+71);
   var mx,mz;
-  if(lado===0){ mx=t*320-30; mz=-34-semear(mm+81)*30; }
-  else if(lado===1){ mx=t*320-30; mz=MUNDO.altura+34+semear(mm+81)*30; }
-  else if(lado===2){ mx=-34-semear(mm+81)*30; mz=t*240-30; }
-  else{ mx=MUNDO.largura+34+semear(mm+81)*30; mz=t*240-30; }
+  if(lado===0){ mx=t*420-40; mz=-34-semear(mm+81)*30; }
+  else if(lado===1){ mx=t*420-40; mz=MUNDO.altura+34+semear(mm+81)*30; }
+  else if(lado===2){ mx=-34-semear(mm+81)*30; mz=t*315-40; }
+  else{ mx=MUNDO.largura+34+semear(mm+81)*30; mz=t*315-40; }
   var mh=26+semear(mm+91)*30;
   montanhas.push(matriz(mx,mh/2-3,mz,0,semear(mm+101)*3,0,24+semear(mm+111)*20,mh,24+semear(mm+121)*20));
   coresMont.push(new THREE.Color().setHSL(0.58,0.22,0.42+semear(mm+131)*0.2));
@@ -3284,6 +3478,19 @@ function construirMundo3D(){
   var lobo=criarLobo3D(); lobo.grupo.visible=false;
   scene.add(lobo.grupo); T3.lobos.push(lobo);
  }
+ T3.barcoMissao=criarBarco3D();
+ T3.barcoMissao.visible=false;
+ T3.barcoMissao.scale.set(1.5,1.5,1.5);
+ scene.add(T3.barcoMissao);
+ // rajadas de vento (pontos brancos correndo) p/ tempestade e aguas
+ var posVento=[];
+ for(var v=0;v<130;v++) posVento.push((semear(v+7)-0.5)*46,semear(v+17)*5+0.4,(semear(v+27)-0.5)*46);
+ var geoVento=new THREE.BufferGeometry();
+ geoVento.setAttribute('position',new THREE.Float32BufferAttribute(posVento,3));
+ T3.ventoPontos=new THREE.Points(geoVento,new THREE.PointsMaterial(
+  {color:0xffffff,size:0.32,transparent:true,opacity:0}));
+ T3.ventoPontos.visible=false;
+ scene.add(T3.ventoPontos);
  T3.frutiferas=FRUTIFERAS.map(function(arvore,indiceFrutifera){
   var mesh=criarFrutifera3D(arvore.esc,indiceFrutifera);
   mesh.position.set(arvore.x,alturaChao(arvore.x,arvore.y),arvore.y);
@@ -3365,8 +3572,8 @@ function construirDecoracao3D(){
   var giro=semear(i+401)*Math.PI*2;
   if(d.tipo==='arvore'){
    if(casaMuitoPerto(d.x,d.y)) return; // tronco nao atravessa telhado
-   var pertoAgua=Math.hypot((d.x-70)/52,(d.y-55)/35)<1.25
-    ||Math.abs(d.x-(206+Math.sin(d.y/22)*4))<11;
+   var pertoAgua=Math.hypot((d.x-91)/67.6,(d.y-71.5)/45.5)<1.25
+    ||Math.abs(d.x-centroRio(d.y))<14;
    if(pertoAgua){
     // palmeira: tronco curvo segmentado + folhas em leque caindo
     var pal=dadosPalmeira(d.esc,giro,i*7+11);
@@ -3404,8 +3611,8 @@ function construirDecoracao3D(){
   }
  });
  // tufos de grama e flores espalhados (fora da agua e do deserto)
- for(var gi=0;gi<900;gi++){
-  var gx=4+semear(gi+1001)*252, gz=4+semear(gi+1101)*172;
+ for(var gi=0;gi<1400;gi++){
+  var gx=4+semear(gi+1001)*(MUNDO.largura-8), gz=4+semear(gi+1101)*(MUNDO.altura-8);
   if(ehLago(gx,gz)||ehRio(gx,gz)||ehDeserto(gx,gz)) continue;
   if(distCaminho(gx,gz)<2.4) continue;
   var gh=alturaTerreno(gx,gz);
@@ -3605,7 +3812,8 @@ function construirTemplo3D(){
   peca(new THREE.BoxGeometry(0.7,1.25,0.14),
    new THREE.MeshBasicMaterial({color:0xffd98a}),xTorre,6.8,-3.9);
  });
- g.position.set(243,alturaTerreno(243,62),62);
+ g.position.set(315.9,alturaTerreno(315.9,80.6),80.6);
+ g.scale.set(1.18,1.12,1.18);
  g.rotation.y=-0.35;
  g.userData.templo={colunas:colunas,degraus:4,torres:2,altar:true,veu:true,
   portaDourada:true,patio:true};
@@ -3652,13 +3860,13 @@ function aplicarHoraDoDia(hora){
  var angSol=(hora-6)/12*Math.PI;
  var solAcima=Math.sin(angSol)>-0.06;
  T3.solDisco.visible=solAcima;
- T3.solDisco.position.set(130+Math.cos(angSol)*300,
+ T3.solDisco.position.set(169+Math.cos(angSol)*390,
   Math.max(-16,Math.sin(angSol)*255),-190);
  T3.solDisco.material.color.set(hora>16.5||hora<7.5?0xffa04a:0xffd94d);
  // lua faz o caminho contrario a noite
  var angLua=((hora+24-18)%24)/12*Math.PI;
  T3.luaDisco.visible=noite||Math.sin(angLua)>0.25;
- T3.luaDisco.position.set(130+Math.cos(angLua)*300,
+ T3.luaDisco.position.set(169+Math.cos(angLua)*390,
   Math.max(-16,Math.sin(angLua)*245),-210);
  T3.estrelas.visible=noite;
  T3.nuvens.visible=!noite;
@@ -3704,7 +3912,7 @@ function construirNpcs3D(){
  T3.religiosos=RELIGIOSOS.map(function(rel){
   var pessoa=criarReligioso3D(rel);
   pessoa.grupo.position.set(rel.x,alturaChao(rel.x,rel.y)+(rel.alturaExtra||0),rel.y);
-  if(rel.dupla>=0&&rel.tipo==='fariseu'){
+  if(rel.dupla>=0){
    var balao=textoSprite('💬','rgba(255,252,244,0.94)','#26303a',1.15,0.58);
    balao.position.y=2.45; balao.visible=false;
    pessoa.grupo.add(balao);
@@ -3714,7 +3922,7 @@ function construirNpcs3D(){
   return pessoa;
  });
  // estandartes romanos: Jerusalem (2) e posto de impostos
- T3.estandartes=[[250,80],[236,69],[88,108]].map(function(p){
+ T3.estandartes=[[325,104],[306.8,89.7],[114.4,140.4]].map(function(p){
   var estandarte=criarEstandarte3D();
   estandarte.position.set(p[0],alturaChao(p[0],p[1]),p[1]);
   estandarte.rotation.y=0.5;
@@ -3746,7 +3954,7 @@ function construirNpcs3D(){
  var placaPosto=textoSprite('Impostos','rgba(90,20,20,0.92)','#ffe9b0',3.6,0.9);
  placaPosto.position.set(0,2.9,0);
  posto.add(placaPosto);
- posto.position.set(88,alturaChao(88,108),108);
+ posto.position.set(114.4,alturaChao(114.4,140.4),140.4);
  posto.rotation.y=0.45;
  posto.userData.postoImpostos={coletores:coletores.length,fila:fila.length,
   mesa:true,sacosMoedas:true};
@@ -3761,6 +3969,11 @@ function construirNpcs3D(){
   nome.position.y=2.35; nome.visible=false;
   pessoa.grupo.add(nome);
   pessoa.nomeMesh=nome;
+  var balaoMedo=textoSprite(discipulo.nome==='Simão Pedro'?'😨 Senhor, salva-me!':'😨',
+   'rgba(255,252,244,0.94)','#26303a',discipulo.nome==='Simão Pedro'?4.4:1.15,0.62);
+  balaoMedo.position.y=2.5; balaoMedo.visible=false;
+  pessoa.grupo.add(balaoMedo);
+  pessoa.balaoMedo=balaoMedo;
   T3.scene.add(pessoa.grupo);
   return pessoa;
  });
@@ -3821,7 +4034,10 @@ function construirEasterEggs3D(){
    item.moedaEgg=moeda;
    var peixe=criarModeloItem3D('peixe');
    peixe.position.set(1.15,0.12,1.15);
+   peixe.visible=false; // moeda e peixe so aparecem depois de achar
    grupo.add(peixe);
+   item.peixeEgg=peixe;
+   moeda.visible=false;
   }
   if(egg.id==='dez-virgens'){
    item.virgens=[];
@@ -3910,7 +4126,7 @@ function sincronizarReligiosos3D(dt){
  T3.religiosos.forEach(function(mesh,i){
   var rel=J.religiosos[i];
   var distJesus=distancia(J.x,J.y,rel.x,rel.y);
-  mesh.grupo.visible=distJesus<95;
+  mesh.grupo.visible=distJesus<125;
   if(!mesh.grupo.visible) return;
   var baseY=alturaChao(rel.x,rel.y)+(rel.alturaExtra||0);
   mesh.grupo.position.set(rel.x,baseY,rel.y);
@@ -3945,12 +4161,20 @@ function sincronizarDiscipulos3D(dt){
    mesh.nomeMesh.visible=mesh.grupo.visible&&!J.andando&&
     distancia(J.x,J.y,discipulo.x,discipulo.y)<5;
   if(!mesh.grupo.visible) return;
-  var baseY=alturaChao(discipulo.x,discipulo.y);
+  var baseY=alturaChao(discipulo.x,discipulo.y)+(discipulo.noBarco?0.62:0)
+   +(discipulo.alturaExtra||0);
   mesh.grupo.position.set(discipulo.x,baseY,discipulo.y);
+  if(mesh.balaoMedo) mesh.balaoMedo.visible=!!discipulo.comMedo&&
+   distancia(J.x,J.y,discipulo.x,discipulo.y)<30;
   var rot=mesh.grupo.rotation.y;
   mesh.grupo.rotation.y=rot+anguloCurto(rot,discipulo.direcao)*Math.min(1,dt*8);
   animarPessoa(mesh,discipulo.passo,discipulo.andando,T3.tempo+i*0.7,false);
   mesh.grupo.position.y=baseY+(discipulo.andando?Math.abs(Math.cos(discipulo.passo))*0.06:0);
+  if(discipulo.comMedo){ // bracos para cima, tremendo de medo
+   mesh.bracoE.rotation.x=-2.7+Math.sin(T3.tempo*9+i)*0.25;
+   mesh.bracoD.rotation.x=-2.7+Math.cos(T3.tempo*9+i)*0.25;
+  }
+  mesh.grupo.rotation.z=discipulo.noBarco?Math.sin(T3.tempo*2.1+i)*0.05*(1+(J.vento||0)*2):0;
  });
 }
 function sincronizarEasterEggs3D(){
@@ -3980,6 +4204,8 @@ function sincronizarEasterEggs3D(){
    });
   }
   if(item.coracao) item.coracao.visible=achado;
+  if(item.moedaEgg) item.moedaEgg.visible=achado;
+  if(item.peixeEgg) item.peixeEgg.visible=achado;
  });
 }
 function atualizarEasterEggs3D(dt){
@@ -3987,9 +4213,9 @@ function atualizarEasterEggs3D(dt){
  var t=T3.tempo;
  T3.easterEggs.forEach(function(item){
   var distJesus=distancia(J.x,J.y,item.egg.x,item.egg.y);
-  item.grupo.visible=distJesus<95;
+  item.grupo.visible=distJesus<70; // longe nem desenha: nao denuncia
   if(!item.grupo.visible) return;
-  if(item.nomeMesh) item.nomeMesh.visible=distJesus<14;
+  if(item.nomeMesh) item.nomeMesh.visible=distJesus<6; // nome so de perto
   if(item.pessoa&&item.egg.id!=='sogra-pedro'){
    var alvo=distJesus<9?Math.atan2(J.x-item.egg.x,J.y-item.egg.y):item.direcaoBase;
    var rot=item.pessoa.grupo.rotation.y;
@@ -4002,7 +4228,7 @@ function atualizarEasterEggs3D(dt){
   if(item.segunda) animarPessoa(item.segunda,0,false,t+item.fase+2,false);
   if(item.coracao&&item.coracao.visible)
    item.coracao.position.y=2.5+Math.sin(t*2.6+item.fase)*0.15;
-  if(item.moedaEgg) item.moedaEgg.rotation.y=t*1.8;
+  if(item.moedaEgg&&item.moedaEgg.visible) item.moedaEgg.rotation.y=t*1.8;
  });
 }
 function sincronizarOvelhasLivres3D(){
@@ -4243,13 +4469,34 @@ function atualizarCena3D(dt){
   T3.marcadorDiamante.position.y=3.4+Math.sin(t*2.8)*0.35;
  }else T3.marcador.visible=false;
  // agua viva: correnteza do rio, ondas do lago, espuma e respingos
- if(T3.aguaUniforms) T3.aguaUniforms.forEach(function(u){ u.uTempo.value=t; });
- T3.lago.position.y=NIVEL_LAGO+Math.sin(t*1.4)*0.04;
+ var vento=J.vento||0;
+ T3.tempoAgua=(T3.tempoAgua||0)+dt*(1+vento*2.6);
+ if(T3.aguaUniforms) T3.aguaUniforms.forEach(function(u){ u.uTempo.value=T3.tempoAgua; });
+ T3.lago.position.y=NIVEL_LAGO+Math.sin(t*(1.4+vento*2.2))*(0.04+vento*0.16);
+ if(T3.barcoMissao){
+  var mostrarBarco=ehMissaoTempestade(m)||ehMissaoAguas(m);
+  T3.barcoMissao.visible=mostrarBarco;
+  if(mostrarBarco){
+   var bx=ehMissaoTempestade(m)?J.x:m.alvo[0];
+   var bz=ehMissaoTempestade(m)?J.y:m.alvo[1];
+   T3.barcoMissao.position.set(bx,NIVEL_LAGO-0.1+Math.sin(t*2.3)*0.09*(1+vento*2.4),bz);
+   T3.barcoMissao.rotation.z=Math.sin(t*1.9)*0.05*(1+vento*3.2);
+   T3.barcoMissao.rotation.x=Math.cos(t*1.6)*0.04*(1+vento*3);
+   T3.barcoMissao.rotation.y=ehMissaoTempestade(m)?J.direcao:0.7;
+  }
+ }
+ if(T3.ventoPontos){
+  T3.ventoPontos.visible=vento>0.04;
+  if(T3.ventoPontos.visible){
+   T3.ventoPontos.position.set(J.x+((t*17)%14)-7,jesusY+0.4,J.y);
+   T3.ventoPontos.material.opacity=vento*0.75;
+  }
+ }
  if(T3.espumas) T3.espumas.forEach(function(esp){
   var onda=Math.sin(t*1.4+esp.userData.fase);
-  esp.material.opacity=0.16+Math.abs(onda)*0.3;
+  esp.material.opacity=0.16+Math.abs(onda)*0.3+(J.vento||0)*0.3;
   var escalaEspuma=1+onda*0.014;
-  esp.scale.set(46*escalaEspuma,29*escalaEspuma,1);
+  esp.scale.set(59.8*escalaEspuma,37.7*escalaEspuma,1);
   esp.position.y=NIVEL_LAGO+0.06+Math.sin(t*1.4)*0.04;
  });
  if(T3.respingos){
@@ -4265,7 +4512,7 @@ function atualizarCena3D(dt){
   });
  }
  if(T3.nuvens.visible){
-  T3.nuvens.position.x=(t*1.15)%340-40;
+  T3.nuvens.position.x=(t*1.15)%440-50;
  }
  // sol acompanha o jogador e o arco do dia (sombra sempre nitida perto)
  var angSol=T3.anguloSol!==undefined?T3.anguloSol:1.2;
@@ -4273,18 +4520,49 @@ function atualizarCena3D(dt){
  T3.sol.position.set(J.x+Math.cos(angSol)*72,solAltura,J.y-38);
  T3.sol.target.position.set(J.x,0,J.y);
  T3.sol.target.updateMatrixWorld();
- // camera orbital atras de Jesus: distancia ~14, altura ~7-9
- var dist=J.distCam||14;
- var horiz=Math.cos(J.pitch)*dist;
+ // camera orbital atras de Jesus, SUAVE: inercia leve ao soltar o dedo,
+ // posicao e alvo com amortecimento exponencial (sem tremor ao andar),
+ // e aproxima sozinha quando casa/arvore/terreno ficaria no caminho.
+ if(!J.cam.id&&(Math.abs(J.camVelYaw||0)>0.001||Math.abs(J.camVelPitch||0)>0.001)){
+  J.yaw+=J.camVelYaw*dt;
+  J.pitch=Math.max(0.18,Math.min(1.0,J.pitch+J.camVelPitch*dt));
+  var freio=Math.exp(-dt*3.4);
+  J.camVelYaw*=freio; J.camVelPitch*=freio;
+ }
+ var dist=J.distCam||13;
  var frenteX=Math.sin(J.yaw), frenteZ=-Math.cos(J.yaw);
+ // obstaculo atras: encurta a distancia ate sair da casa/terreno
+ var fracaoLivre=1;
+ for(var amostra=1;amostra>=0.25;amostra-=0.125){
+  var ax=J.x-frenteX*Math.cos(J.pitch)*dist*amostra;
+  var az=J.y-frenteZ*Math.cos(J.pitch)*dist*amostra;
+  var ay=jesusY+Math.sin(J.pitch)*dist*amostra+1.2;
+  var bloqueado=ay<alturaTerreno(Math.max(0,Math.min(MUNDO.largura,ax)),
+   Math.max(0,Math.min(MUNDO.altura,az)))+1.1;
+  if(!bloqueado) for(var hc=0;hc<CASAS.length;hc++){
+   if(distanciaAteCasa(ax,az,CASAS[hc])<0.7&&
+      ay<(CASAS[hc].altura||0)+3.1*CASAS[hc].esc){ bloqueado=true; break; }
+  }
+  if(!bloqueado){ fracaoLivre=amostra; break; }
+  fracaoLivre=0.25;
+ }
+ var horiz=Math.cos(J.pitch)*dist*fracaoLivre;
  var camX=J.x-frenteX*horiz;
  var camZ=J.y-frenteZ*horiz;
- var camY=jesusY+Math.sin(J.pitch)*dist+1.2;
+ var camY=jesusY+Math.sin(J.pitch)*dist*fracaoLivre+1.2;
  camY=Math.max(camY,alturaTerreno(
   Math.max(0,Math.min(MUNDO.largura,camX)),
   Math.max(0,Math.min(MUNDO.altura,camZ)))+1.4);
- T3.camera.position.set(camX,camY,camZ);
- T3.camera.lookAt(J.x+frenteX*2.2,jesusY+1.7,J.y+frenteZ*2.2);
+ var alvoX=J.x+frenteX*2.2, alvoY=jesusY+1.7, alvoZ=J.y+frenteZ*2.2;
+ if(!T3.camSuave){
+  T3.camSuave={x:camX,y:camY,z:camZ,ax:alvoX,ay:alvoY,az:alvoZ};
+ }
+ var kCam=1-Math.exp(-dt*6.5), kAlvo=1-Math.exp(-dt*9);
+ var cs=T3.camSuave;
+ cs.x+=(camX-cs.x)*kCam; cs.y+=(camY-cs.y)*kCam; cs.z+=(camZ-cs.z)*kCam;
+ cs.ax+=(alvoX-cs.ax)*kAlvo; cs.ay+=(alvoY-cs.ay)*kAlvo; cs.az+=(alvoZ-cs.az)*kAlvo;
+ T3.camera.position.set(cs.x,cs.y,cs.z);
+ T3.camera.lookAt(cs.ax,cs.ay,cs.az);
  T3.renderer.render(T3.scene,T3.camera);
 }
 function desenharOverlay2D(){
@@ -4318,13 +4596,13 @@ function desenharMinimapa(ctx,W,H,destino){
  ctx.strokeStyle='rgba(255,255,255,.65)'; ctx.lineWidth=2;
  ctx.beginPath(); ctx.roundRect(x0,y0,tam,tam*0.72,10); ctx.fill(); ctx.stroke();
  function mp(x,y){ return [x0+x/MUNDO.largura*tam,y0+y/MUNDO.altura*tam*0.72]; }
- var lago=mp(70,55);
+ var lago=mp(91,71.5);
  ctx.fillStyle='#3a8ac2';
- ctx.beginPath(); ctx.ellipse(lago[0],lago[1],tam*0.17,tam*0.11,0,0,Math.PI*2); ctx.fill();
+ ctx.beginPath(); ctx.ellipse(lago[0],lago[1],tam*0.177,tam*0.116,0,0,Math.PI*2); ctx.fill();
  ctx.strokeStyle='rgba(120,190,240,.9)'; ctx.lineWidth=2.5;
  ctx.beginPath();
  for(var rz=0;rz<=MUNDO.altura;rz+=8){
-  var pr=mp(206+Math.sin(rz/22)*4,rz);
+  var pr=mp(centroRio(rz),rz);
   if(rz===0) ctx.moveTo(pr[0],pr[1]); else ctx.lineTo(pr[0],pr[1]);
  }
  ctx.stroke();
@@ -4753,6 +5031,7 @@ var CSS_JJ=[
 '.jj-3d{position:absolute;inset:0}.jj-3d canvas{display:block}',
 '#jj-canvas{position:absolute;inset:0;display:block;pointer-events:none;z-index:2}',
 '.jj-hud{z-index:3}.jj-joy{z-index:3}.jj-botoes{z-index:3}.jj-bee{z-index:3}',
+'.jj-em-cena .jj-hud,.jj-em-cena .jj-joy,.jj-em-cena .jj-botoes,.jj-em-cena .jj-bee,.jj-em-cena .jj-flutuantes{display:none!important}',
 '.jj-hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 12px;pointer-events:none;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.65)}',
 '.jj-hud-esq{display:flex;flex-direction:column;gap:2px;max-width:62%}',
 '.jj-hud-esq b{font-size:16px}.jj-hud-esq span{font-size:13.5px}',
@@ -4845,6 +5124,19 @@ window.JOGO_JESUS_DADOS.podeAcampar=podeAcampar;
 window.JOGO_JESUS_DADOS.acampar=acampar;
 window.JOGO_JESUS_DADOS.migrarProgresso=migrarProgressoJesus;
 window.JOGO_JESUS_DADOS.acaoAtual=acaoAtual;
+window.JOGO_JESUS_DADOS.hudEmCena=hudEmCena;
+window.JOGO_JESUS_DADOS.mostrarCutscene=mostrarCutscene;
+window.JOGO_JESUS_DADOS.fecharPainelVoltar=fecharPainelVoltar;
+window.JOGO_JESUS_DADOS.tocarFala=tocarFala;
+window.JOGO_JESUS_DADOS.pararVoz=pararVoz;
+window.JOGO_JESUS_DADOS.moverComColisao=moverComColisao;
+window.JOGO_JESUS_DADOS.distanciaAteCasa=distanciaAteCasa;
+window.JOGO_JESUS_DADOS.resolverColisaoCasas=resolverColisaoCasas;
+window.JOGO_JESUS_DADOS.atualizarDiscipulos=atualizarDiscipulos;
+window.JOGO_JESUS_DADOS.easterEggPerto=easterEggPerto;
+window.JOGO_JESUS_DADOS.mundo=MUNDO;
+window.JOGO_JESUS_DADOS.abrirJogoJesus=abrirJogoJesus;
+window.JOGO_JESUS_DADOS.fecharJogoJesus=fecharJogoJesus;
 window.JOGO_JESUS_DADOS.perguntas=PERGUNTAS_DISCIPULOS;
 window.JOGO_JESUS_DADOS.perguntaElegivel=perguntaElegivel;
 window.JOGO_JESUS_DADOS.musica={tocarMusica:tocarMusica,alternarPlayPauseMusica:alternarPlayPauseMusica,pararMusica:pararMusica,alternarPainelMusica:alternarPainelMusica,aplicarVolumes:aplicarVolumes,definirDucking:definirDucking,volumes:function(){ return VOL; },estado:function(){ return MUS; }};
