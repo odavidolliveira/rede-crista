@@ -594,3 +594,6 @@ drop policy if exists "criador le os avisos" on public.avisos_criador;
 create policy "criador le os avisos" on public.avisos_criador for select using (
   exists (select 1 from public.perfis pf where pf.id = auth.uid()
     and lower(pf.usuario) = 'odavidolliveira'));
+
+-- Minha pasta de louvores: louvores guardados acompanham a conta
+alter table public.perfis add column if not exists pasta_louvores jsonb default '[]'::jsonb;

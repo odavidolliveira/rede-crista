@@ -132,6 +132,40 @@ select{width:100%;padding:13px;border:1px solid var(--borda);border-radius:9px;f
 .chat-caixa{overflow:hidden}
 .chat-envio{display:flex;gap:8px;align-items:flex-end;clear:both}
 .chat-envio textarea{flex:1}
+.btn-chat-ferramenta{flex:none;padding:11px 12px;background:var(--fundo-claro);color:var(--primaria)}
+.chat-painel{clear:both;margin-top:10px;border:1px solid var(--borda);border-radius:12px;padding:12px;background:var(--fundo-suave)}
+.chat-painel h4{margin:0 0 8px;color:var(--titulo)}
+.grade-emojis{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.grade-emojis button{background:var(--cartao);font-size:22px;padding:8px 0;border:1px solid var(--borda-suave)}
+.abas-compartilhar{display:flex;gap:6px;margin:8px 0}
+.abas-compartilhar button{flex:1;background:var(--fundo-claro);color:var(--primaria);padding:9px 4px}
+.abas-compartilhar button.ativo{background:var(--primaria);color:var(--sobre-primaria)}
+.lista-compartilhar{max-height:320px;overflow:auto}
+.item-compartilhar{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--cartao);color:var(--texto);border:1px solid var(--borda-suave);margin:6px 0;padding:10px}
+.item-compartilhar img{width:64px;height:36px;object-fit:cover;border-radius:6px;flex:none}
+.item-compartilhar .info{flex:1;min-width:0}
+.item-compartilhar b{display:block}
+.cartao-compartilhado{margin-top:6px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:10px;min-width:210px}
+.balao.recebida .cartao-compartilhado{background:var(--cartao);border-color:var(--borda)}
+.cartao-compartilhado .tipo{font-size:11px;font-weight:bold;letter-spacing:.04em;text-transform:uppercase;opacity:.8}
+.cartao-compartilhado b{display:block;margin:3px 0}
+.cartao-compartilhado button{margin-top:8px;padding:8px 12px}
+.amostras-chat{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.amostra-chat{width:42px;height:42px;border-radius:50%;padding:0;border:3px solid transparent}
+.amostra-chat.ativo{border-color:var(--destaque);outline:2px solid var(--primaria)}
+.chat-caixa[data-fundo="azul"]{background:linear-gradient(160deg,#dceeff,#f4faff)}
+.chat-caixa[data-fundo="rosa"]{background:linear-gradient(160deg,#ffe3ef,#fff7fa)}
+.chat-caixa[data-fundo="verde"]{background:linear-gradient(160deg,#dcf3e2,#f6fff8)}
+.chat-caixa[data-fundo="papel"]{background:linear-gradient(160deg,#f7ecd2,#fffaf0)}
+.chat-caixa[data-fundo="noite"]{background:linear-gradient(160deg,#16263c,#24344a);color:#eef4fb}
+.chat-caixa[data-fundo="noite"] .muted{color:#b9c9da}
+.chat-caixa[data-bolha="azul"] .balao.enviada{background:#1668b4;color:#fff}
+.chat-caixa[data-bolha="rosa"] .balao.enviada{background:#c2185b;color:#fff}
+.chat-caixa[data-bolha="verde"] .balao.enviada{background:#1e7d46;color:#fff}
+.chat-caixa[data-bolha="roxo"] .balao.enviada{background:#6a3fb5;color:#fff}
+.chat-caixa[data-bolha="dourado"] .balao.enviada{background:#b8860b;color:#fff}
+.btn-pasta{flex:none;background:var(--fundo-claro);color:var(--primaria);padding:9px 11px}
+.btn-pasta.guardado{background:#e6f4ea;color:#14532d}
 nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 6px;font-size:11px;margin-left:3px}
 @media (max-width:767px){nav button{font-size:10px;padding:7px 1px}}
 .perfil-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -590,6 +624,7 @@ document.addEventListener('click',function(e){
 <p class="muted" id="youtube-aviso">Busque pelo nome: os vídeos aparecem aqui embaixo e tocam aqui dentro, sem abrir o YouTube.</p>
 <div id="youtube-resultado"></div>
 </div>
+<div id="pasta-louvores"></div>
 <div id="louvor-lista"></div>
 <div class="card composer-card">
 <button type="button" class="composer-fechado" id="composer-louvor-fechado" onclick="abrirPublicarLouvor()"><span class="composer-avatar" id="avatar-composer-louvor">?</span><span>Publicar meu louvor</span></button>
@@ -898,7 +933,7 @@ if(sininho) sininho.classList.toggle('ativo',id==='notificacoes');
 if(id==='circulo') renderizarCirculo();
 if(id==='notificacoes'){ renderizarNotificacoes(); carregarNotificacoes().then(()=>renderizarNotificacoes()); }
 if(id==='biblia'){ try{ renderizarDiaria(); }catch(e){} carregarMarcacoesDiario().then(()=>{ if(BIBLIA&&document.querySelector('#biblia-conteudo .verso')) reabrirCapituloAtual(); }); }
-if(id==='louvor'){ try{ renderizarLouvor(); carregarLouvores().then(()=>renderizarLouvor()); }catch(e){} }
+if(id==='louvor'){ try{ renderizarLouvor(); renderizarPastaLouvores(); carregarPastaNuvem().then(()=>renderizarPastaLouvores()); carregarLouvores().then(()=>renderizarLouvor()); }catch(e){} }
 if(id==='livros'){ try{ renderizarLivros(); }catch(e){} }
 if(id==='conversas'){ carregarBloqueios(); carregarConversasApagadas().then(()=>renderizarConversas()); carregarMensagens().then(()=>renderizarConversas()); renderizarConversas(); }
 }
@@ -971,6 +1006,7 @@ async function carregarProgressoNuvem(){
  carregarAnotacoesNuvem();
  try{ carregarTemposNuvem(); }catch(e){}
  try{ carregarDesafioNuvem(); }catch(e){}
+ try{ carregarPastaNuvem().then(()=>renderizarPastaLouvores()); }catch(e){}
  atualizarContadorCursos(); renderizarCursos();
  try{ renderizarCursosPerfil(); }catch(e){}
 }
@@ -3636,7 +3672,8 @@ function abrirConversa(pessoa){
  irParaAba('conversas');
  carregarBloqueios().then(()=>renderizarConversas());
  carregarConversasApagadas().then(()=>renderizarConversas());
- carregarMensagens().then(async()=>{ await marcarLidas(pessoa.id); renderizarConversas(); });
+ carregarMensagens().then(async()=>{ await marcarLidas(pessoa.id); renderizarConversas();
+  if(compartilhamentoPendente){ const pend=compartilhamentoPendente; compartilhamentoPendente=null; await enviarMensagem(pend); } });
  renderizarConversas();
 }
 async function enviarMensagem(texto){
@@ -3678,8 +3715,190 @@ function iniciarPollingChat(){
   await carregarMensagens();
   await carregarConversasApagadas();
   if(conversaAberta) await marcarLidas(conversaAberta);
-  if(minhasMensagens().length!==antes||conversaAberta) renderizarConversas(true);
+  if(minhasMensagens().length!==antes) renderizarConversas(true);
  },5000);
+}
+// ===== Chat: emojis cristãos, compartilhar e editar a página =====
+const EMOJIS_CRISTAOS=['🙏','✝️','🕊️','📖','🔥','❤️','🙌','⛪','👑','🌿','☀️','🐑','⭐','💛','🤲','🎶','🛐','✨','🌈','🍞','🍇','🕯️','👼','💒'];
+let chatPainel=''; // '' | 'emoji' | 'compartilhar' | 'editar'
+let abaCompartilharChat='louvor', buscaCompartilharChat='';
+let compartilhamentoPendente=null;
+const LS_CHAT_ESTILO='rc_chat_estilo';
+function estiloChat(){
+ const e=lerLS(LS_CHAT_ESTILO,{});
+ return {fundo:e.fundo||'padrao',bolha:e.bolha||'padrao'};
+}
+function salvarEstiloChat(parte,valor){
+ const e=estiloChat(); e[parte]=valor; gravarLS(LS_CHAT_ESTILO,e); renderizarConversas(true);
+}
+function codificarParteChat(t){ return encodeURIComponent(String(t||'').slice(0,220)); }
+function textoCompartilhadoChat(tipo,id,titulo,subtitulo){
+ return '[[RC:'+tipo+'|'+codificarParteChat(id)+'|'+codificarParteChat(titulo)+'|'+codificarParteChat(subtitulo)+']]';
+}
+function lerCompartilhadoChat(texto){
+ const m=String(texto||'').trim().match(/^\[\[RC:(louvor|curso|livro)\|([^\]]*)\]\]$/);
+ if(!m) return null;
+ const partes=m[2].split('|').map(x=>{ try{ return decodeURIComponent(x); }catch(e){ return x; } });
+ return {tipo:m[1],id:partes[0]||'',titulo:partes[1]||'',subtitulo:partes[2]||''};
+}
+function previaMensagemChat(texto){
+ const c=lerCompartilhadoChat(texto);
+ if(!c) return texto;
+ const icone=c.tipo==='louvor'?'🎵':(c.tipo==='curso'?'🎓':'📖');
+ return icone+' '+c.titulo;
+}
+async function abrirCompartilhadoChat(c){
+ if(c.tipo==='louvor'){
+  const videoId=idYoutubeDe(c.id);
+  if(videoId){ tocarYoutubeAqui(videoId,c.titulo,c.subtitulo,false); return; }
+  irParaAba('louvor');
+  tocarLouvor({id:'compartilhado-'+c.id,titulo:c.titulo,autor:c.subtitulo,audio:c.id},[]);
+  return;
+ }
+ if(c.tipo==='curso'){
+  await carregarCursosNuvem();
+  const i=todosCursos().findIndex(x=>String(x.id)===String(c.id));
+  if(i<0){ alert('Este curso não está mais disponível.'); return; }
+  cursoAberto=i; aulaAberta=null; irParaAba('cursos'); renderizarCursos();
+  return;
+ }
+ if(c.tipo==='livro'){
+  irParaAba('livros'); abrirLivroBiblioteca(c.id);
+ }
+}
+function cartaoCompartilhadoChat(c){
+ const caixa=document.createElement('div'); caixa.className='cartao-compartilhado';
+ const tipo=document.createElement('span'); tipo.className='tipo';
+ tipo.textContent=c.tipo==='louvor'?'🎵 Louvor':(c.tipo==='curso'?'🎓 Curso':'📖 Livro');
+ const titulo=document.createElement('b'); titulo.textContent=c.titulo;
+ caixa.append(tipo,titulo);
+ if(c.subtitulo){
+  const sub=document.createElement('span'); sub.className='muted'; sub.textContent=c.subtitulo;
+  caixa.appendChild(sub);
+ }
+ const btn=document.createElement('button');
+ btn.textContent=c.tipo==='louvor'?'▶ Tocar aqui':(c.tipo==='curso'?'Abrir curso':'Ler livro');
+ btn.onclick=()=>abrirCompartilhadoChat(c);
+ caixa.appendChild(document.createElement('br')); caixa.appendChild(btn);
+ return caixa;
+}
+function itensCompartilharChat(){
+ const busca=normLouvor(buscaCompartilharChat);
+ const combina=t=>!busca||normLouvor(t).includes(busca);
+ if(abaCompartilharChat==='louvor'){
+  const vistos=new Set(), itens=[];
+  const juntar=(id,titulo,subtitulo,videoId)=>{
+   const chave=String(id); if(vistos.has(chave)||!combina(titulo+' '+subtitulo)) return;
+   vistos.add(chave); itens.push({id,titulo,subtitulo,videoId:videoId||idYoutubeDe(id)});
+  };
+  minhaPastaLouvores().forEach(l=>juntar(l.videoId||l.audio,l.titulo,l.autor||'',l.videoId));
+  todosLouvores().filter(l=>!l.oculto).forEach(l=>juntar(idYoutubeDe(l.audio)||l.audio,l.titulo,l.autor+(l.usuario?' · @'+l.usuario:'')));
+  return itens;
+ }
+ if(abaCompartilharChat==='curso')
+  return todosCursos().filter(c=>combina(c.titulo+' '+(c.descricao||'')))
+   .map(c=>({id:c.id,titulo:c.titulo,subtitulo:(c.aulas?c.aulas.length:0)+' aulas'+(c.descricao?' · '+c.descricao:'')}));
+ return LIVROS_BIBLIOTECA.filter(l=>combina(l.titulo+' '+l.autor))
+  .map(l=>({id:l.id,titulo:l.titulo,subtitulo:l.autor}));
+}
+function painelCompartilharChat(){
+ const painel=document.createElement('div'); painel.className='chat-painel';
+ const h=document.createElement('h4'); h.textContent='📁 Compartilhar na conversa'; painel.appendChild(h);
+ const busca=document.createElement('input');
+ busca.placeholder='Buscar na minha pasta e no app...'; busca.value=buscaCompartilharChat;
+ busca.oninput=()=>{ buscaCompartilharChat=busca.value; renderizarConversas(true);
+  const novo=document.getElementById('busca-compartilhar-chat');
+  if(novo){ novo.focus(); novo.setSelectionRange(novo.value.length,novo.value.length); } };
+ busca.id='busca-compartilhar-chat'; painel.appendChild(busca);
+ const abas=document.createElement('div'); abas.className='abas-compartilhar';
+ [['louvor','🎵 Louvor'],['curso','🎓 Curso'],['livro','📖 Livro']].forEach(([id,rotulo])=>{
+  const b=document.createElement('button'); b.textContent=rotulo;
+  if(abaCompartilharChat===id) b.className='ativo';
+  b.onclick=()=>{ abaCompartilharChat=id;
+   if(id==='curso') carregarCursosNuvem().then(()=>renderizarConversas(true));
+   renderizarConversas(true); };
+  abas.appendChild(b);
+ });
+ painel.appendChild(abas);
+ const lista=document.createElement('div'); lista.className='lista-compartilhar';
+ const itens=itensCompartilharChat();
+ if(!itens.length){
+  const p=document.createElement('p'); p.className='muted';
+  p.textContent=abaCompartilharChat==='louvor'&&!buscaCompartilharChat
+   ? 'Sua pasta ainda está vazia. Guarde louvores na aba Louvor, ou busque aqui pelo nome.'
+   : 'Nada encontrado com essa busca.';
+  lista.appendChild(p);
+ }
+ itens.slice(0,40).forEach(item=>{
+  const b=document.createElement('button'); b.className='item-compartilhar';
+  if(item.videoId){
+   const img=document.createElement('img');
+   img.src='https://i.ytimg.com/vi/'+item.videoId+'/hqdefault.jpg'; img.alt=''; img.loading='lazy';
+   b.appendChild(img);
+  }
+  const info=document.createElement('span'); info.className='info';
+  const t=document.createElement('b'); t.textContent=item.titulo;
+  const sub=document.createElement('span'); sub.className='muted'; sub.textContent=item.subtitulo||'';
+  info.append(t,sub); b.appendChild(info);
+  const enviar=document.createElement('span'); enviar.textContent='Enviar ➤'; b.appendChild(enviar);
+  b.onclick=async()=>{
+   chatPainel='';
+   await enviarMensagem(textoCompartilhadoChat(abaCompartilharChat,item.id,item.titulo,item.subtitulo));
+  };
+  lista.appendChild(b);
+ });
+ painel.appendChild(lista);
+ return painel;
+}
+function painelEmojisChat(area){
+ const painel=document.createElement('div'); painel.className='chat-painel';
+ const h=document.createElement('h4'); h.textContent='🙏 Emojis cristãos'; painel.appendChild(h);
+ const grade=document.createElement('div'); grade.className='grade-emojis';
+ EMOJIS_CRISTAOS.forEach(emoji=>{
+  const b=document.createElement('button'); b.type='button'; b.textContent=emoji;
+  b.setAttribute('aria-label','Inserir '+emoji);
+  b.onclick=()=>{
+   const ini=area.selectionStart==null?area.value.length:area.selectionStart;
+   const fim=area.selectionEnd==null?ini:area.selectionEnd;
+   area.value=area.value.slice(0,ini)+emoji+area.value.slice(fim);
+   area.focus();
+   const pos=ini+emoji.length; area.setSelectionRange(pos,pos);
+  };
+  grade.appendChild(b);
+ });
+ painel.appendChild(grade);
+ return painel;
+}
+function painelEditarChat(){
+ const painel=document.createElement('div'); painel.className='chat-painel';
+ const h=document.createElement('h4'); h.textContent='🎨 Editar a página do chat'; painel.appendChild(h);
+ const atual=estiloChat();
+ function grupo(rotulo,parte,opcoes){
+  const p=document.createElement('p'); p.className='muted'; p.textContent=rotulo; painel.appendChild(p);
+  const caixa=document.createElement('div'); caixa.className='amostras-chat';
+  opcoes.forEach(([valor,cor,nome])=>{
+   const b=document.createElement('button'); b.className='amostra-chat'+(atual[parte]===valor?' ativo':'');
+   b.style.background=cor; b.title=nome; b.setAttribute('aria-label',nome);
+   b.onclick=()=>salvarEstiloChat(parte,valor);
+   caixa.appendChild(b);
+  });
+  painel.appendChild(caixa);
+ }
+ grupo('Fundo da conversa','fundo',[
+  ['padrao','linear-gradient(160deg,#fff,#dceeff)','Padrão do tema'],
+  ['azul','linear-gradient(160deg,#a8d0f0,#eaf5ff)','Azul céu'],
+  ['rosa','linear-gradient(160deg,#f7a8c4,#fff0f6)','Rosa'],
+  ['verde','linear-gradient(160deg,#9fd8ae,#effff2)','Verde'],
+  ['papel','linear-gradient(160deg,#e8d5a8,#fffaf0)','Papel antigo'],
+  ['noite','linear-gradient(160deg,#101c2a,#33475f)','Azul noite']]);
+ grupo('Cor das suas mensagens','bolha',[
+  ['padrao','linear-gradient(160deg,#7cc0f5,#1668b4)','Padrão do tema'],
+  ['azul','#1668b4','Azul'],['rosa','#c2185b','Rosa'],['verde','#1e7d46','Verde'],
+  ['roxo','#6a3fb5','Roxo'],['dourado','#b8860b','Dourado']]);
+ const nota=document.createElement('p'); nota.className='muted';
+ nota.textContent='A edição fica salva neste aparelho, do seu jeito.';
+ painel.appendChild(nota);
+ return painel;
 }
 function renderizarConversas(manterTexto){
  const caixa=document.getElementById('conversas-conteudo'); if(!caixa) return;
@@ -3721,6 +3940,10 @@ function renderizarConversas(manterTexto){
   btnBloquear.className=bloqueado?'secundario':'perigo';
   btnBloquear.textContent=bloqueado?'Desbloquear':'Bloquear';
   btnBloquear.onclick=()=>alternarBloqueio(pessoa);
+  const btnEditarChat=document.createElement('button'); btnEditarChat.className='secundario';
+  btnEditarChat.textContent='🎨 Editar chat';
+  btnEditarChat.onclick=()=>{ chatPainel=chatPainel==='editar'?'':'editar'; renderizarConversas(true); };
+  acoesChat.appendChild(btnEditarChat);
   acoesChat.appendChild(btnBloquear);
   acoesChat.appendChild(botaoLixeira(pessoa,true));
   cab.appendChild(acoesChat);
@@ -3736,6 +3959,10 @@ function renderizarConversas(manterTexto){
   }
   caixa.appendChild(cab);
   const chat=document.createElement('div'); chat.className='card chat-caixa';
+  const estiloAtualChat=estiloChat();
+  if(estiloAtualChat.fundo!=='padrao') chat.dataset.fundo=estiloAtualChat.fundo;
+  if(estiloAtualChat.bolha!=='padrao') chat.dataset.bolha=estiloAtualChat.bolha;
+  if(chatPainel==='editar') chat.appendChild(painelEditarChat());
   const msgs=minhasMensagens().filter(m=>
    (m.remetente_id===conta.id&&m.destinatario_id===conversaAberta)||
    (m.remetente_id===conversaAberta&&m.destinatario_id===conta.id));
@@ -3747,7 +3974,10 @@ function renderizarConversas(manterTexto){
   msgs.forEach(m=>{
    const balao=document.createElement('div');
    balao.className='balao '+(m.remetente_id===conta.id?'enviada':'recebida');
-   const t=document.createElement('span'); t.textContent=m.texto;
+   const compartilhado=lerCompartilhadoChat(m.texto);
+   const t=document.createElement('span');
+   if(compartilhado) t.appendChild(cartaoCompartilhadoChat(compartilhado));
+   else t.textContent=m.texto;
    const hora=document.createElement('span'); hora.className='hora';
    hora.textContent=new Date(m.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
     +(m.remetente_id===conta.id?(m.lida?' · lida':' · enviada'):'');
@@ -3766,7 +3996,20 @@ function renderizarConversas(manterTexto){
   const enviar=document.createElement('button'); enviar.textContent='Enviar';
   enviar.onclick=async()=>{ if(await enviarMensagem(area.value)) area.value=''; };
   area.onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); enviar.onclick(); } };
-  envio.append(area,enviar); chat.appendChild(envio);
+  const btnEmoji=document.createElement('button'); btnEmoji.type='button';
+  btnEmoji.className='btn-chat-ferramenta'; btnEmoji.textContent='🙏';
+  btnEmoji.title='Emojis cristãos'; btnEmoji.setAttribute('aria-label','Emojis cristãos');
+  btnEmoji.onclick=()=>{ chatPainel=chatPainel==='emoji'?'':'emoji'; renderizarConversas(true); };
+  const btnCompartilhar=document.createElement('button'); btnCompartilhar.type='button';
+  btnCompartilhar.className='btn-chat-ferramenta'; btnCompartilhar.textContent='＋';
+  btnCompartilhar.title='Compartilhar louvor, curso ou livro';
+  btnCompartilhar.setAttribute('aria-label','Compartilhar louvor, curso ou livro');
+  btnCompartilhar.onclick=()=>{ chatPainel=chatPainel==='compartilhar'?'':'compartilhar';
+   if(chatPainel==='compartilhar'){ carregarPastaNuvem(); carregarCursosNuvem(); }
+   renderizarConversas(true); };
+  envio.append(btnEmoji,btnCompartilhar,area,enviar); chat.appendChild(envio);
+  if(chatPainel==='emoji') chat.appendChild(painelEmojisChat(area));
+  if(chatPainel==='compartilhar') chat.appendChild(painelCompartilharChat());
   caixa.appendChild(chat);
   return;
  }
@@ -3785,6 +4028,12 @@ function renderizarConversas(manterTexto){
   btn.onclick=()=>irParaAba('circulo');
   card.append(p,btn); caixa.appendChild(card); return;
  }
+ if(compartilhamentoPendente){
+  const avisoPend=document.createElement('div'); avisoPend.className='card';
+  const pPend=document.createElement('p'); pPend.style.margin='0';
+  pPend.textContent='📁 '+previaMensagemChat(compartilhamentoPendente)+' — toque numa conversa para enviar para essa pessoa.';
+  avisoPend.appendChild(pPend); caixa.appendChild(avisoPend);
+ }
  const card=document.createElement('div'); card.className='card';
  ids.forEach(id=>{
   const pessoa=pessoaConhecida(id), ultima=porPessoa[id], nl=naoLidasDe(id);
@@ -3794,7 +4043,7 @@ function renderizarConversas(manterTexto){
   const quem=document.createElement('div'); quem.className='quem';
   const nome=document.createElement('b'); nome.textContent=pessoa.nome;
   const prev=document.createElement('div'); prev.className='muted ultima';
-  prev.textContent=(estaBloqueado(id)?'Bloqueado · ':'')+(ultima.remetente_id===conta.id?'Você: ':'')+ultima.texto;
+  prev.textContent=(estaBloqueado(id)?'Bloqueado · ':'')+(ultima.remetente_id===conta.id?'Você: ':'')+previaMensagemChat(ultima.texto);
   quem.append(nome,prev); linha.appendChild(quem);
   if(nl){ const selo=document.createElement('span'); selo.className='nao-lidas'; selo.textContent=nl; linha.appendChild(selo); }
   linha.onclick=()=>abrirConversa(pessoa);
@@ -6166,6 +6415,143 @@ function idYoutubeDe(url){
  if(m) return m[1];
  return /^[A-Za-z0-9_-]{11}$/.test(String(url||'').trim())?String(url).trim():null;
 }
+// ===== Minha pasta de louvores =====
+// Guardar uma vez, ouvir sempre: a pasta fica na conta (coluna
+// pasta_louvores em perfis) e tambem neste aparelho, para nao perder
+// nada enquanto o SQL da pasta nao roda no Supabase.
+const LS_PASTA_LOUVORES='rc_pasta_louvores';
+let pastaSemColuna=false, pastaNuvemCarregada=false, buscaPasta='';
+function minhaPastaLouvores(){
+ const tudo=lerLS(LS_PASTA_LOUVORES,{});
+ const lista=tudo[chaveProgresso()];
+ return Array.isArray(lista)?lista:[];
+}
+function gravarPastaLocal(lista){
+ const tudo=lerLS(LS_PASTA_LOUVORES,{});
+ tudo[chaveProgresso()]=lista; gravarLS(LS_PASTA_LOUVORES,tudo);
+}
+function chaveItemPasta(item){ return item.videoId||item.audio||item.id; }
+function estaNaPasta(item){
+ const chave=chaveItemPasta(item);
+ return minhaPastaLouvores().some(x=>chaveItemPasta(x)===chave);
+}
+async function salvarPastaNuvem(){
+ if(!MODO_NUVEM||!perfilNuvem||!sb||pastaSemColuna||!pastaNuvemCarregada) return;
+ const {error}=await sb.from('perfis').update({pasta_louvores:minhaPastaLouvores()}).eq('id',perfilNuvem.id);
+ if(error&&/pasta_louvores/.test(error.message||'')) pastaSemColuna=true;
+}
+async function carregarPastaNuvem(){
+ if(!MODO_NUVEM||!perfilNuvem||!sb||pastaSemColuna) return;
+ try{
+  const {data,error}=await sb.from('perfis').select('pasta_louvores').eq('id',perfilNuvem.id).single();
+  if(error){
+   if(/pasta_louvores/.test(error.message||'')) pastaSemColuna=true;
+   return;
+  }
+  const nuvem=Array.isArray(data&&data.pasta_louvores)?data.pasta_louvores:[];
+  const junto=minhaPastaLouvores().slice();
+  nuvem.forEach(item=>{
+   if(item&&item.titulo&&!junto.some(x=>chaveItemPasta(x)===chaveItemPasta(item))) junto.push(item);
+  });
+  gravarPastaLocal(junto);
+  pastaNuvemCarregada=true;
+  salvarPastaNuvem();
+ }catch(e){}
+}
+function alternarPastaLouvor(item){
+ if(!contaAtual()){
+  alert('Entre na sua conta (aba Perfil) para guardar louvores na sua pasta.');
+  irParaAba('perfil'); return;
+ }
+ let lista=minhaPastaLouvores();
+ if(estaNaPasta(item)) lista=lista.filter(x=>chaveItemPasta(x)!==chaveItemPasta(item));
+ else lista.unshift({id:item.id||chaveItemPasta(item),titulo:item.titulo,autor:item.autor||'',
+  videoId:item.videoId||idYoutubeDe(item.audio)||'',audio:item.audio||'',
+  guardadoEm:new Date().toISOString()});
+ gravarPastaLocal(lista.slice(0,200));
+ carregarPastaNuvem().then(()=>salvarPastaNuvem());
+ renderizarPastaLouvores(); renderizarLouvor();
+}
+function botaoPastaLouvor(item){
+ const b=document.createElement('button'); b.type='button';
+ const guardado=estaNaPasta(item);
+ b.className='btn-pasta'+(guardado?' guardado':'');
+ b.textContent=guardado?'✓ Na pasta':'📁 Guardar';
+ b.title=guardado?'Tirar da minha pasta':'Guardar na minha pasta';
+ b.onclick=e=>{ e.stopPropagation(); alternarPastaLouvor(item);
+  const agora=estaNaPasta(item);
+  b.className='btn-pasta'+(agora?' guardado':'');
+  b.textContent=agora?'✓ Na pasta':'📁 Guardar'; };
+ return b;
+}
+function renderizarPastaLouvores(){
+ const caixa=document.getElementById('pasta-louvores'); if(!caixa) return;
+ caixa.innerHTML='';
+ const card=document.createElement('div'); card.className='card';
+ const h=document.createElement('h3'); h.textContent='📁 Minha pasta de louvores'; card.appendChild(h);
+ if(!contaAtual()){
+  const p=document.createElement('p'); p.className='muted';
+  p.textContent='Entre na sua conta e guarde aqui os louvores que você ama: entrou no app, eles estão aqui, sem buscar de novo.';
+  card.appendChild(p); caixa.appendChild(card); return;
+ }
+ const lista=minhaPastaLouvores();
+ const busca=normLouvor(buscaPasta);
+ const visiveis=lista.filter(l=>!busca||normLouvor(l.titulo+' '+(l.autor||'')).includes(busca));
+ if(lista.length>3){
+  const campo=document.createElement('input');
+  campo.placeholder='Buscar na minha pasta...'; campo.value=buscaPasta; campo.id='busca-pasta';
+  campo.oninput=()=>{ buscaPasta=campo.value; renderizarPastaLouvores();
+   const novo=document.getElementById('busca-pasta');
+   if(novo){ novo.focus(); novo.setSelectionRange(novo.value.length,novo.value.length); } };
+  card.appendChild(campo);
+ }
+ if(!lista.length){
+  const p=document.createElement('p'); p.className='muted';
+  p.textContent='Sua pasta está vazia. Busque um louvor aqui em cima e toque em 📁 Guardar: ele fica salvo na sua conta, pronto para ouvir e compartilhar no chat.';
+  card.appendChild(p);
+ }else if(!visiveis.length){
+  const p=document.createElement('p'); p.className='muted';
+  p.textContent='Nenhum louvor da pasta com esse nome.';
+  card.appendChild(p);
+ }
+ visiveis.forEach(item=>{
+  const linha=document.createElement('div'); linha.className='louvor-linha';
+  if(item.videoId){
+   const img=document.createElement('img'); img.className='youtube-thumb';
+   img.src='https://i.ytimg.com/vi/'+item.videoId+'/hqdefault.jpg'; img.alt=''; img.loading='lazy';
+   linha.appendChild(img);
+  }else linha.appendChild(iconeCD());
+  const info=document.createElement('div'); info.className='louvor-info';
+  const t=document.createElement('b'); t.textContent=item.titulo;
+  const a=document.createElement('span'); a.className='muted'; a.textContent=item.autor||'';
+  info.append(t,a); linha.appendChild(info);
+  const compartilhar=document.createElement('button'); compartilhar.className='secundario';
+  compartilhar.textContent='Compartilhar';
+  compartilhar.onclick=()=>{
+   compartilhamentoPendente=textoCompartilhadoChat('louvor',item.videoId||item.audio,item.titulo,item.autor||'');
+   conversaAberta=null; irParaAba('conversas'); renderizarConversas();
+  };
+  linha.appendChild(compartilhar);
+  const remover=document.createElement('button'); remover.className='perigo';
+  remover.textContent='Remover';
+  remover.onclick=()=>alternarPastaLouvor(item);
+  linha.appendChild(remover);
+  const play=document.createElement('button'); play.className='btn-play-louvor';
+  play.innerHTML=svgPlay(); play.title='Tocar'; play.setAttribute('aria-label','Tocar '+item.titulo);
+  play.onclick=()=>{
+   if(item.videoId) tocarYoutubeAqui(item.videoId,item.titulo,item.autor||'',false);
+   else tocarLouvor({id:item.id,titulo:item.titulo,autor:item.autor||'',audio:item.audio},lista);
+  };
+  linha.appendChild(play);
+  card.appendChild(linha);
+ });
+ if(MODO_NUVEM&&pastaSemColuna){
+  const aviso=document.createElement('p'); aviso.className='muted';
+  aviso.textContent='Por enquanto a pasta está salva neste aparelho. Para ela acompanhar sua conta em qualquer aparelho, o dono do projeto precisa rodar o SQL da pasta no Supabase.';
+  card.appendChild(aviso);
+ }
+ caixa.appendChild(card);
+}
 function louvoresFiltrados(){
  const campo=document.getElementById('busca-louvor');
  const termo=normLouvor(campo?campo.value:'').replace(/^@/,'');
@@ -6259,6 +6645,7 @@ function linhaLouvor(l,lista){
   den.onclick=()=>denunciarLouvorDireitos(l);
   linha.appendChild(den);
  }
+ linha.appendChild(botaoPastaLouvor({id:l.id,titulo:l.titulo,autor:l.autor+(l.usuario?' · @'+l.usuario:''),audio:l.audio}));
  const play=document.createElement('button'); play.className='btn-play-louvor';
  const tocando=tocandoAgora(l)&&!idYoutubeDe(l.audio);
  play.innerHTML=tocando?svgPause():svgPlay();
@@ -6400,6 +6787,11 @@ async function tocarYoutubeAqui(videoId,titulo,autorTexto,publicavel){
   caixa.appendChild(t);
  }
  avisoYoutube('Tocando aqui dentro, pelo player do YouTube, sem sair da Rede Cristã.'+(publicavel?' Se este vídeo é do seu canal, você pode publicar ele como seu louvor aqui embaixo, aceitando a política de autoria.':''));
+ {
+  const acoesPasta=document.createElement('div'); acoesPasta.className='acoes';
+  acoesPasta.appendChild(botaoPastaLouvor({titulo:titulo||'Louvor',autor:autorTexto||'',videoId:videoId}));
+  caixa.appendChild(acoesPasta);
+ }
  if(publicavel){
   const acoes=document.createElement('div'); acoes.className='acoes';
   const pub=document.createElement('button'); pub.className='secundario';
@@ -6476,7 +6868,7 @@ function renderizarResultadosYoutube(resultados){
   const tocar=()=>tocarYoutubeAqui(v.videoId,v.titulo,v.autor,true);
   play.onclick=tocar; img.style.cursor='pointer'; img.onclick=tocar;
   info.style.cursor='pointer'; info.onclick=tocar;
-  linha.append(img,info,play); caixa.appendChild(linha);
+  linha.append(img,info,botaoPastaLouvor({titulo:v.titulo,autor:v.autor,videoId:v.videoId}),play); caixa.appendChild(linha);
  });
  caixa.scrollIntoView({behavior:'smooth',block:'start'});
 }

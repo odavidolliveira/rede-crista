@@ -946,3 +946,14 @@ Sem rodar esse SQL, apagar funciona e editar avisa na tela que falta
 ligar no banco, mantendo o texto digitado. Editando, o autor não desfaz
 a moderação (post derrubado por denúncias continua derrubado) nem troca
 dono ou data do post/comentário.
+
+## Minha pasta de louvores
+
+Para a pasta de louvores guardados acompanhar a conta em qualquer
+aparelho, rode uma vez no SQL Editor:
+
+```sql
+alter table public.perfis add column if not exists pasta_louvores jsonb default '[]'::jsonb;
+```
+
+Sem rodar, a pasta funciona salva neste aparelho e o site avisa na tela.
