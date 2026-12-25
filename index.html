@@ -82,6 +82,22 @@ label{font-size:13px;color:var(--texto-suave);font-weight:bold}
 .link-autor{background:none;color:var(--texto);padding:0;font-size:15px;text-align:left;cursor:pointer}
 .link-autor:hover{color:var(--primaria);text-decoration:underline}
 .estado-circulo{font-size:12px;font-weight:bold;color:var(--primaria)}
+/* Celular: cartao de pessoa do circulo (busca, pedidos recebidos,
+   membros, pedidos enviados) com foto + nome/@ na primeira fileira,
+   status em largura total e TODOS os botoes na fileira de baixo,
+   lado a lado, sem cair por cima do nome. Sem isso, a linha flex sem
+   wrap espremia o nome a quase zero e os botoes cobriam o texto. */
+@media (max-width:767px){
+ .pessoa-linha{flex-wrap:wrap;gap:10px}
+ /* Base larga de proposito: foto(38) + nome + gap(10) fecham a
+    primeira fileira, entao o bloco de botoes desce inteiro. */
+ .pessoa-linha .quem{flex:1 1 calc(100% - 48px);min-width:0}
+ .pessoa-linha .link-autor{display:block;max-width:100%;line-height:1.3;overflow-wrap:break-word;word-break:normal}
+ .pessoa-linha .quem .muted{overflow-wrap:break-word;word-break:normal}
+ .pessoa-linha>.acoes{flex:1 1 100%;order:2;margin-top:0;gap:8px}
+ .pessoa-linha>.acoes .estado-circulo{flex:1 1 100%;font-size:12.5px;line-height:1.35}
+ .pessoa-linha>.acoes>button{flex:1 1 40%;min-height:44px;padding:10px 8px}
+}
 select{width:100%;padding:13px;border:1px solid var(--borda);border-radius:9px;font-size:15px;margin:6px 0;background:var(--fundo-suave);color:var(--texto)}
 .video-aula{position:relative;padding-top:56.25%;margin:12px 0;border-radius:12px;overflow:hidden;background:var(--primaria-escura)}
 .video-aula iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
@@ -536,6 +552,7 @@ document.addEventListener('click',function(e){
 <button data-aba="desafio" onclick="abrir('desafio',this)"><span class="emoji-nav">🏆️</span>Desafios</button>
 <button data-aba="jogos" onclick="abrir('jogos',this)"><span class="emoji-nav">🎮️</span>Jogos</button>
 <button data-aba="conversas" onclick="abrir('conversas',this)"><span class="emoji-nav">💬️</span>Conversas<span class="selo-nav" id="selo-conversas" style="display:none"></span></button>
+<button data-aba="circulo" onclick="abrir('circulo',this)"><span class="emoji-nav">👥️</span>Círculo</button>
 <button data-aba="perfil" onclick="abrir('perfil',this)"><span class="emoji-nav">👤️</span>Perfil</button>
 </nav>
 
@@ -722,7 +739,7 @@ document.addEventListener('click',function(e){
 </section>
 
 <section id="circulo" class="page">
-<h2>Meu Círculo</h2>
+<h2>👥️ Meu Círculo</h2>
 <div id="circulo-conteudo"></div>
 </section>
 
@@ -976,7 +993,7 @@ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 document.getElementById(id).classList.add('active');
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
 if(botao) botao.classList.add('active');
-else if(id==='circulo'){ const bp=document.querySelector('nav button[data-aba="perfil"]'); if(bp) bp.classList.add('active'); }
+else if(id==='circulo'){ const bp=document.querySelector('nav button[data-aba="circulo"]'); if(bp) bp.classList.add('active'); }
 try{ tempoTrocarAba(id); }catch(e){}
 const sininho=document.getElementById('btn-notificacoes');
 if(sininho) sininho.classList.toggle('ativo',id==='notificacoes');
