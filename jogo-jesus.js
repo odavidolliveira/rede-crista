@@ -1457,7 +1457,7 @@ function renderizarAvisosCriador(){
  }
 }
 var CSS_JJ=[
-'.jj-tela{position:fixed;inset:0;z-index:999;background:#79b5dd;overflow:hidden;touch-action:none;font-family:Arial,sans-serif}',
+'.jj-tela{position:fixed;inset:0;z-index:999;background:#79b5dd;overflow:hidden;touch-action:none;font-family:Arial,'Segoe UI Emoji','Noto Color Emoji','Apple Color Emoji',sans-serif}',
 '#jj-canvas{position:absolute;inset:0;display:block}',
 '.jj-hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 12px;pointer-events:none;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.65)}',
 '.jj-hud-esq{display:flex;flex-direction:column;gap:2px;max-width:62%}',
