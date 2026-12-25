@@ -435,6 +435,11 @@ button.perfil-numero:active{background:var(--fundo-claro)}
 .livro-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px}
 .livro-nav button{min-height:36px;padding:7px 12px;font-size:13.5px}
 .livro-nav button:disabled{opacity:.45}
+nav{overflow-x:auto;overflow-y:hidden;justify-content:flex-start;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;min-width:70px}
+nav button .emoji-nav{display:block;font-size:21px;line-height:1.15;margin:0 auto 2px}
+@media (min-width:768px){nav button{min-width:0}nav button .emoji-nav{display:inline;font-size:17px;margin:0 6px 0 0}}
 </style>
 </head>
 <body>
@@ -499,7 +504,8 @@ document.addEventListener('click',function(e){
 <button data-aba="livros" onclick="abrir('livros',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg>Livros</button>
 <button data-aba="louvor" onclick="abrir('louvor',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="14" r="7.5"/><circle cx="10" cy="14" r="2.2"/><path d="M17.5 3v8.5"/><path d="M17.5 3c1.8.4 3 1.6 3.2 3.4-1.2-.9-2.2-1.2-3.2-1.1"/><circle cx="15.3" cy="11.7" r="2.1" fill="currentColor" stroke="none"/><path d="M21 9.5v6"/><circle cx="18.9" cy="15.7" r="2" fill="currentColor" stroke="none"/></svg>Louvor</button>
 <button data-aba="cursos" onclick="abrir('cursos',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v6"/></svg>Cursos</button>
-<button data-aba="desafio" onclick="abrir('desafio',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 21h8M10 17h4l.5 4h-5z"/></svg>Desafio</button>
+<button data-aba="desafio" onclick="abrir('desafio',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 21h8M10 17h4l.5 4h-5z"/></svg>Desafios</button>
+<button data-aba="jogos" onclick="abrir('jogos',this)"><span class="emoji-nav">🕹️🎮</span>Jogos</button>
 <button data-aba="conversas" onclick="abrir('conversas',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8 11h8M8 14h5"/></svg>Conversas<span class="selo-nav" id="selo-conversas" style="display:none"></span></button>
 <button data-aba="perfil" onclick="abrir('perfil',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Perfil</button>
 </nav>
@@ -602,9 +608,24 @@ document.addEventListener('click',function(e){
 </section>
 
 <section id="desafio" class="page">
-<h2>Desafio Bíblico</h2>
-<p class="muted">Quiz de perguntas da Bíblia: 10 por rodada, com pontos e recorde no seu perfil. Para jogar, entre na sua conta.</p>
+<h2>Desafios</h2>
+<p class="muted">Quiz, desafio de leitura e compartilhar o app: cresça na Palavra e chame mais gente pra rede.</p>
 <div id="desafio-conteudo"></div>
+<div class="card">
+<h3>📖 Desafio de leitura</h3>
+<p class="muted">Leia a Bíblia um pouco todos os dias e some tempo de leitura no seu perfil. Comece hoje pelo capítulo do dia.</p>
+<div class="acoes"><button type="button" onclick="irParaAba('biblia')">Ler a Bíblia agora</button></div>
+</div>
+<div class="card">
+<h3>📣 Compartilhar o app</h3>
+<p class="muted">Convide um amigo ou alguém da família para a Rede Cristã: comunidade, Bíblia, louvores, cursos e jogos num lugar só.</p>
+<div class="acoes"><button type="button" onclick="compartilharApp()">Compartilhar o app</button></div>
+</div>
+</section>
+
+<section id="jogos" class="page">
+<h2>🕹️🎮 Jogos</h2>
+<p class="muted">Todos os jogos da Rede Cristã num lugar só. Entre na sua conta para o progresso ficar salvo no seu perfil.</p>
 <div id="jogo-jesus-conteudo"></div>
 <div id="jogos-conteudo"></div>
 </section>
@@ -935,6 +956,7 @@ if(id==='notificacoes'){ renderizarNotificacoes(); carregarNotificacoes().then((
 if(id==='biblia'){ try{ renderizarDiaria(); }catch(e){} carregarMarcacoesDiario().then(()=>{ if(BIBLIA&&document.querySelector('#biblia-conteudo .verso')) reabrirCapituloAtual(); }); }
 if(id==='louvor'){ try{ renderizarLouvor(); renderizarPastaLouvores(); carregarPastaNuvem().then(()=>renderizarPastaLouvores()); carregarLouvores().then(()=>renderizarLouvor()); }catch(e){} }
 if(id==='livros'){ try{ renderizarLivros(); }catch(e){} }
+if(id==='jogos'){ try{ if(typeof renderizarCardJesus==='function') renderizarCardJesus(); if(typeof renderizarJogoDavi==='function') renderizarJogoDavi(); }catch(e){} }
 if(id==='conversas'){ carregarBloqueios(); carregarConversasApagadas().then(()=>renderizarConversas()); carregarMensagens().then(()=>renderizarConversas()); renderizarConversas(); }
 }
 function irParaAba(id){ if(id==='diario'){ abrirDiarioPerfil(); return; } const b=document.querySelector('nav button[data-aba="'+id+'"]'); if(b) b.click(); else abrir(id,null); }
@@ -5912,7 +5934,7 @@ let temposNuvemCarregados=false, temposUltimaTentativaCarga=0;
 let tempoSemFuncaoSoma=false, tempoSincronizacaoPromise=null, temposContaCarregada=null;
 let estrelaCelebradaEm='';
 let calAno=new Date().getFullYear(), calMes=new Date().getMonth(), diaSelecionado=null, chaveCalendarioRender='';
-function categoriaTempo(id){ return ['inicio','biblia','cursos','desafio'].includes(id)?id:'resto'; }
+function categoriaTempo(id){ if(id==='jogos') return 'desafio'; return ['inicio','biblia','cursos','desafio'].includes(id)?id:'resto'; }
 function chaveDia(d){ d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function diaVazio(){ return {app:0,inicio:0,biblia:0,cursos:0,desafio:0,resto:0}; }
 function normalizarTempos(fonte){
