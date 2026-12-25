@@ -273,6 +273,27 @@ body.com-player main{padding-bottom:210px}
 .curso-perfil-linha:last-child{border-bottom:0}
 .curso-perfil-linha .quem{flex:1;min-width:0}
 .perfil-botoes-topo{flex-wrap:wrap;justify-content:flex-end}
+
+/* ===== Biblioteca cristã ===== */
+@media (max-width:767px){nav button{font-size:8.8px;padding:7px 0}nav button svg{width:19px;height:19px}}
+.livro-linha{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid #dcebf7}
+.livro-linha:last-child{border-bottom:0}
+.livro-capa{width:52px;height:68px;border-radius:6px;background:linear-gradient(160deg,#12568f,#0b2f52);color:#c9a227;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:inset 4px 0 0 rgba(201,162,39,.55)}
+.livro-capa svg{width:30px;height:30px}
+.livro-info{flex:1;min-width:0}
+.livro-info b{display:block;font-size:17px;color:#0b2f52}
+.livro-progresso{height:8px;background:#e1edf9;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.livro-progresso div{height:100%;background:#c9a227;border-radius:99px}
+.leitor-livro{line-height:1.85;font-size:17px;color:#173653}
+.leitor-livro p{margin:0 0 14px;cursor:pointer;border-radius:8px;padding:3px 6px}
+.leitor-livro p.selecionado{outline:2px solid #12568f}
+.leitor-livro p.marca-amarelo{background:#fff0a6}.leitor-livro p.marca-verde{background:#c9f0d2}
+.leitor-livro p.marca-azul{background:#c4e2fb}.leitor-livro p.marca-rosa{background:#ffd6e7}
+.leitor-barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.leitor-barra button{padding:10px 14px}
+.painel-trecho{background:#f7fbff;border:1px solid #b4cde6;border-radius:12px;padding:14px;margin:12px 0}
+.em-breve-livros{background:linear-gradient(160deg,#fdf6dd,#fffaf0);border:1px solid #c9a227}
+.btn-em-breve{background:#c9a227;color:#0b2f52}
 </style>
 </head>
 <body>
@@ -297,6 +318,7 @@ body.com-player main{padding-bottom:210px}
 <button data-aba="cursos" onclick="abrir('cursos',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v6"/></svg>Cursos</button>
 <button data-aba="desafio" onclick="abrir('desafio',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 21h8M10 17h4l.5 4h-5z"/></svg>Desafio</button>
 <button data-aba="louvor" onclick="abrir('louvor',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="14" r="7.5"/><circle cx="10" cy="14" r="2.2"/><path d="M17.5 3v8.5"/><path d="M17.5 3c1.8.4 3 1.6 3.2 3.4-1.2-.9-2.2-1.2-3.2-1.1"/><circle cx="15.3" cy="11.7" r="2.1" fill="currentColor" stroke="none"/><path d="M21 9.5v6"/><circle cx="18.9" cy="15.7" r="2" fill="currentColor" stroke="none"/></svg>Louvor</button>
+<button data-aba="livros" onclick="abrir('livros',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg>Livros</button>
 <button data-aba="conversas" onclick="abrir('conversas',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8 11h8M8 14h5"/></svg>Conversas<span class="selo-nav" id="selo-conversas" style="display:none"></span></button>
 <button data-aba="perfil" onclick="abrir('perfil',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Perfil</button>
 </nav>
@@ -433,6 +455,24 @@ body.com-player main{padding-bottom:210px}
 </div>
 </div>
 <p class="muted">Hinos clássicos livres: as gravações em português da Harpa Cristã encontradas na internet não declaram licença, então começamos com gravações de licença clara (crédito em cada faixa). Os louvores da rede são de quem publicou.</p>
+</section>
+
+
+<section id="livros" class="page">
+<h2>Biblioteca Cristã</h2>
+<p class="muted">Livros cristãos em português, gratuitos e de domínio público, para ler e ouvir aqui dentro do app. Toque num parágrafo para marcar com cor ou guardar no seu diário.</p>
+<div class="card">
+<div class="busca-louvor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="busca-livros" placeholder="Buscar por título ou autor" oninput="renderizarLivros()"></div>
+</div>
+<div id="livros-lista"></div>
+<div id="livro-leitor"></div>
+<div class="card em-breve-livros">
+<h3>Você escreveu um livro cristão?</h3>
+<p>Em breve, autores da Rede Cristã poderão publicar o seu próprio material aqui na biblioteca — para compartilhar de graça com a comunidade ou vender para quem quiser ler. A sua palavra pode alcançar quem precisa dela.</p>
+<div class="acoes"><button type="button" class="btn-em-breve" id="btn-em-breve-livros" onclick="avisarEmBreveLivros()">Em breve</button></div>
+<p class="muted" id="em-breve-livros-aviso" style="display:none">Estamos preparando esse espaço com carinho. Por enquanto, aproveite os clássicos gratuitos da biblioteca — e vá escrevendo o seu.</p>
+</div>
+<p class="muted">Textos em domínio público, com crédito da fonte em cada livro. A leitura por áudio usa a voz do seu aparelho.</p>
 </section>
 
 <section id="circulo" class="page">
@@ -695,6 +735,7 @@ if(id==='circulo') renderizarCirculo();
 if(id==='notificacoes'){ renderizarNotificacoes(); carregarNotificacoes().then(()=>renderizarNotificacoes()); }
 if(id==='biblia'){ try{ renderizarDiaria(); }catch(e){} carregarMarcacoesDiario().then(()=>{ if(BIBLIA&&document.querySelector('#biblia-conteudo .verso')) reabrirCapituloAtual(); }); }
 if(id==='louvor'){ try{ renderizarLouvor(); carregarLouvores().then(()=>renderizarLouvor()); }catch(e){} }
+if(id==='livros'){ try{ renderizarLivros(); }catch(e){} }
 if(id==='conversas'){ carregarBloqueios(); carregarConversasApagadas().then(()=>renderizarConversas()); carregarMensagens().then(()=>renderizarConversas()); renderizarConversas(); }
 }
 function irParaAba(id){ if(id==='diario'){ abrirDiarioPerfil(); return; } const b=document.querySelector('nav button[data-aba="'+id+'"]'); if(b) b.click(); else abrir(id,null); }
@@ -6189,6 +6230,279 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
       registro.update().catch(()=>{});
     }).catch(()=>{});
   });
+}
+</script>
+
+<script>
+// ===== Biblioteca Cristã =====
+// Livros em português, domínio público, texto buscado na fonte ao abrir.
+// Se a fonte cair, a tela avisa — nada de fingir que carregou.
+const LIVROS=[
+ {id:'peregrino',titulo:'O Peregrino',autor:'John Bunyan',
+  descricao:'A viagem do Cristão à Cidade Celestial: o clássico evangélico que atravessou os séculos.',
+  credito:'Tradução de Guilherme dos Santos Ferreira, edição de 1916 (Livraria Evangélica, Lisboa). Fonte: Internet Archive. Domínio público.',
+  url:'https://archive.org/stream/o-peregrino-ou-a-viagem-do-christao-a-ci/O_peregrino_ou_A_Viagem_do_christao_a_ci_djvu.txt',
+  inicio:'CAPITULO 1',capitulos:true},
+ {id:'peixes',titulo:'Sermão de Santo António aos Peixes',autor:'Padre Antônio Vieira',
+  descricao:'“Vós sois o sal da terra”: Vieira prega aos peixes o que os homens não quiseram ouvir.',
+  credito:'Padre Antônio Vieira (1608–1697). Fonte: Internet Archive. Domínio público.',
+  url:'https://archive.org/stream/sermao-de-st-antonio-aos-peixes-lusolivros/Vieira%2C%20Ant%C3%B3nio%20-%20Serm%C3%A3o-de-St-Ant%C3%B3nio-aos-Peixes_djvu.txt',
+  inicio:'Vos estis sal terra',capitulos:false},
+ {id:'sexagesima',titulo:'Sermão da Sexagésima',autor:'Padre Antônio Vieira',
+  descricao:'“Saiu o semeador a semear”: a grande lição de Vieira sobre pregar e ouvir a Palavra.',
+  credito:'Padre Antônio Vieira (1608–1697), pregado na Capela Real em 1655. Fonte: Internet Archive. Domínio público.',
+  url:'https://archive.org/stream/VieiraAntonio.SermaoSexagesima/vieira-antonio-sermao-sexagesima_djvu.txt',
+  inicio:'Semen est verbum Dei',capitulos:false}
+];
+const LS_LIVROS_PROG='rc_livros_progresso', LS_LIVROS_MARCAS='rc_livros_marcas';
+let livroAberto=null, livroPaginas=[], livroPaginaAtual=0, trechoSelecionado=null;
+const livrosCache={};
+function chaveLeitor(){ const c=contaAtual(); return c?c.id:'visitante'; }
+function progressoLivros(){ const t=lerLS(LS_LIVROS_PROG,{}); return t[chaveLeitor()]||{}; }
+function salvarProgressoLivro(id,pagina,total){
+ const t=lerLS(LS_LIVROS_PROG,{}); const meu=t[chaveLeitor()]||{};
+ meu[id]={pagina,total,atualizadoEm:new Date().toISOString()};
+ t[chaveLeitor()]=meu; gravarLS(LS_LIVROS_PROG,t);
+}
+function marcasLivros(){ const t=lerLS(LS_LIVROS_MARCAS,{}); return t[chaveLeitor()]||{}; }
+function salvarMarcaLivro(chave,cor){
+ const t=lerLS(LS_LIVROS_MARCAS,{}); const meu=t[chaveLeitor()]||{};
+ if(cor) meu[chave]=cor; else delete meu[chave];
+ t[chaveLeitor()]=meu; gravarLS(LS_LIVROS_MARCAS,t);
+}
+function semAcentoLivro(txt){ return String(txt||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+function iconeLivroSVG(){
+ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg>';
+}
+function renderizarLivros(){
+ const caixa=document.getElementById('livros-lista'); if(!caixa) return;
+ const busca=semAcentoLivro((document.getElementById('busca-livros')||{}).value||'');
+ const prog=progressoLivros();
+ caixa.innerHTML='';
+ const card=document.createElement('div'); card.className='card';
+ const lista=LIVROS.filter(l=>!busca||semAcentoLivro(l.titulo+' '+l.autor).includes(busca));
+ if(!lista.length){
+  const p=document.createElement('p'); p.className='muted';
+  p.textContent='Nenhum livro encontrado com essa busca.';
+  card.appendChild(p);
+ }
+ lista.forEach(livro=>{
+  const linha=document.createElement('div'); linha.className='livro-linha';
+  const capa=document.createElement('div'); capa.className='livro-capa'; capa.innerHTML=iconeLivroSVG();
+  const info=document.createElement('div'); info.className='livro-info';
+  const titulo=document.createElement('b'); titulo.textContent=livro.titulo;
+  const autor=document.createElement('span'); autor.className='muted'; autor.textContent=livro.autor;
+  const desc=document.createElement('p'); desc.className='muted'; desc.textContent=livro.descricao;
+  info.append(titulo,autor,desc);
+  const p=prog[livro.id];
+  if(p&&p.total>1){
+   const barra=document.createElement('div'); barra.className='livro-progresso';
+   const dentro=document.createElement('div');
+   dentro.style.width=Math.min(100,Math.round(((p.pagina+1)/p.total)*100))+'%';
+   barra.appendChild(dentro);
+   const onde=document.createElement('span'); onde.className='muted';
+   onde.textContent='Você parou na página '+(p.pagina+1)+' de '+p.total+'.';
+   info.append(barra,onde);
+  }
+  const btn=document.createElement('button');
+  btn.textContent=p&&p.pagina>0?'Continuar lendo':'Ler agora';
+  btn.onclick=()=>abrirLivro(livro.id);
+  linha.append(capa,info,btn);
+  card.appendChild(linha);
+ });
+ caixa.appendChild(card);
+}
+function limparTextoLivro(texto,livro){
+ let t=String(texto||'').replace(/\r/g,'');
+ const pos=t.indexOf(livro.inicio);
+ if(pos>0) t=t.slice(pos);
+ const linhas=t.split('\n').map(l=>l.trim());
+ const paragrafos=[]; let atual='';
+ const fechar=()=>{ if(atual.trim().length>1) paragrafos.push(atual.trim().replace(/\s+/g,' ')); atual=''; };
+ linhas.forEach(linha=>{
+  if(!linha){ fechar(); return; }
+  if(/^(O PEREGRINO|PADRE ANTONIO VIEIRA|www\.bocc)/i.test(linha)) return;
+  if(/^\d{1,3}$/.test(linha)) return;
+  if(atual.endsWith('-')) atual=atual.slice(0,-1)+linha;
+  else atual+=(atual?' ':'')+linha;
+  if(atual.length>900) fechar();
+ });
+ fechar();
+ return paragrafos.filter(p=>p.length>2);
+}
+function paginarLivro(paragrafos,livro){
+ const paginas=[]; let pagina=[],tamanho=0,rotulo='';
+ const fechar=()=>{ if(pagina.length) paginas.push({rotulo,paragrafos:pagina}); pagina=[];tamanho=0; };
+ paragrafos.forEach(p=>{
+  const cap=livro.capitulos&&/^CAP[IÍ]TULO\s+([0-9IVX]+)/i.test(p);
+  if(cap&&pagina.length) fechar();
+  if(cap) rotulo=p.slice(0,90);
+  pagina.push(p); tamanho+=p.length;
+  if(tamanho>4200) fechar();
+ });
+ fechar();
+ return paginas.length?paginas:[{rotulo:'',paragrafos:['(texto vazio)']}];
+}
+async function abrirLivro(id){
+ const livro=LIVROS.find(l=>l.id===id); if(!livro) return;
+ livroAberto=livro; trechoSelecionado=null; pararAudioLivro();
+ const caixa=document.getElementById('livro-leitor');
+ caixa.innerHTML='<div class="card"><p class="muted">Abrindo “'+livro.titulo+'”...</p></div>';
+ caixa.scrollIntoView({behavior:'smooth',block:'start'});
+ try{
+  if(!livrosCache[id]){
+   const resp=await fetch(livro.url);
+   if(!resp.ok) throw new Error('fonte respondeu '+resp.status);
+   const texto=await resp.text();
+   if(!texto||texto.length<500) throw new Error('texto vazio');
+   livrosCache[id]=paginarLivro(limparTextoLivro(texto,livro),livro);
+  }
+  livroPaginas=livrosCache[id];
+  const p=progressoLivros()[id];
+  livroPaginaAtual=p?Math.min(p.pagina,livroPaginas.length-1):0;
+  renderizarPaginaLivro();
+ }catch(e){
+  caixa.innerHTML='';
+  const card=document.createElement('div'); card.className='card';
+  const aviso=document.createElement('p');
+  aviso.textContent='Não consegui abrir este livro agora: a fonte do texto não respondeu. Confira sua internet e tente de novo daqui a pouco.';
+  const tentar=document.createElement('button'); tentar.textContent='Tentar de novo';
+  tentar.onclick=()=>abrirLivro(id);
+  card.append(aviso,tentar); caixa.appendChild(card);
+ }
+}
+function renderizarPaginaLivro(){
+ const caixa=document.getElementById('livro-leitor'); if(!caixa||!livroAberto) return;
+ pararAudioLivro(); trechoSelecionado=null;
+ const pagina=livroPaginas[livroPaginaAtual];
+ salvarProgressoLivro(livroAberto.id,livroPaginaAtual,livroPaginas.length);
+ caixa.innerHTML='';
+ const card=document.createElement('div'); card.className='card';
+ const titulo=document.createElement('h3'); titulo.textContent=livroAberto.titulo;
+ const autor=document.createElement('p'); autor.className='muted'; autor.textContent=livroAberto.autor;
+ card.append(titulo,autor);
+ if(pagina.rotulo){
+  const rot=document.createElement('p'); rot.innerHTML='<b></b>';
+  rot.firstChild.textContent=pagina.rotulo; card.appendChild(rot);
+ }
+ const onde=document.createElement('p'); onde.className='muted';
+ onde.textContent='Página '+(livroPaginaAtual+1)+' de '+livroPaginas.length+' — seu lugar fica guardado.';
+ card.appendChild(onde);
+ const barra=document.createElement('div'); barra.className='leitor-barra';
+ const ouvir=document.createElement('button'); ouvir.id='btn-ouvir-livro';
+ ouvir.textContent='Ouvir esta página';
+ ouvir.onclick=alternarAudioLivro;
+ const parar=document.createElement('button'); parar.className='secundario';
+ parar.textContent='Parar áudio'; parar.onclick=pararAudioLivro;
+ barra.append(ouvir,parar);
+ card.appendChild(barra);
+ const leitor=document.createElement('div'); leitor.className='leitor-livro';
+ const marcas=marcasLivros();
+ pagina.paragrafos.forEach((texto,i)=>{
+  const p=document.createElement('p'); p.textContent=texto;
+  const chave=livroAberto.id+':'+livroPaginaAtual+':'+i;
+  if(marcas[chave]) p.classList.add('marca-'+marcas[chave]);
+  p.onclick=()=>selecionarTrechoLivro(p,texto,chave);
+  leitor.appendChild(p);
+ });
+ card.appendChild(leitor);
+ const painel=document.createElement('div'); painel.id='painel-trecho-livro';
+ card.appendChild(painel);
+ const nav=document.createElement('div'); nav.className='navcap';
+ const ant=document.createElement('button'); ant.className='secundario'; ant.textContent='Página anterior';
+ ant.disabled=livroPaginaAtual===0;
+ ant.onclick=()=>{ livroPaginaAtual--; renderizarPaginaLivro(); caixa.scrollIntoView({block:'start'}); };
+ const fechar=document.createElement('button'); fechar.className='secundario'; fechar.textContent='Fechar livro';
+ fechar.onclick=()=>{ pararAudioLivro(); livroAberto=null; caixa.innerHTML=''; renderizarLivros(); };
+ const prox=document.createElement('button'); prox.textContent='Próxima página';
+ prox.disabled=livroPaginaAtual>=livroPaginas.length-1;
+ prox.onclick=()=>{ livroPaginaAtual++; renderizarPaginaLivro(); caixa.scrollIntoView({block:'start'}); };
+ nav.append(ant,fechar,prox);
+ card.appendChild(nav);
+ const credito=document.createElement('p'); credito.className='muted'; credito.textContent=livroAberto.credito;
+ card.appendChild(credito);
+ caixa.appendChild(card);
+ renderizarLivros();
+}
+function selecionarTrechoLivro(elemento,texto,chave){
+ document.querySelectorAll('.leitor-livro p.selecionado').forEach(p=>p.classList.remove('selecionado'));
+ elemento.classList.add('selecionado');
+ trechoSelecionado={texto,chave,elemento};
+ const painel=document.getElementById('painel-trecho-livro'); if(!painel) return;
+ painel.innerHTML='';
+ const caixa=document.createElement('div'); caixa.className='painel-trecho';
+ const titulo=document.createElement('b'); titulo.textContent='Trecho selecionado';
+ const cores=document.createElement('div'); cores.className='cores-marca';
+ [['amarelo','Amarelo'],['verde','Verde'],['azul','Azul'],['rosa','Rosa']].forEach(([cor,nome])=>{
+  const b=document.createElement('button'); b.type='button';
+  b.className='btn-cor '+cor; b.title='Marcar de '+nome.toLowerCase();
+  b.setAttribute('aria-label','Marcar de '+nome.toLowerCase());
+  b.onclick=()=>{
+   salvarMarcaLivro(chave,cor);
+   elemento.className='selecionado marca-'+cor;
+  };
+  cores.appendChild(b);
+ });
+ const desmarcar=document.createElement('button'); desmarcar.className='secundario';
+ desmarcar.textContent='Desmarcar';
+ desmarcar.onclick=()=>{ salvarMarcaLivro(chave,null); elemento.className='selecionado'; };
+ cores.appendChild(desmarcar);
+ const nota=document.createElement('textarea');
+ nota.placeholder='Texto opcional para o diário (o que esse trecho falou com você?)';
+ nota.rows=2;
+ const guardar=document.createElement('button'); guardar.textContent='Adicionar ao diário';
+ guardar.onclick=async()=>{
+  const ref=livroAberto.titulo+' — '+livroAberto.autor+', página '+(livroPaginaAtual+1);
+  await adicionarAoDiario(ref,texto,nota.value);
+ };
+ caixa.append(titulo,cores,nota,guardar);
+ painel.appendChild(caixa);
+ painel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function vozPortuguesLivro(){
+ try{
+  const vozes=window.speechSynthesis.getVoices()||[];
+  return vozes.find(v=>/^pt[-_]BR/i.test(v.lang))||vozes.find(v=>/^pt/i.test(v.lang))||null;
+ }catch(e){ return null; }
+}
+function alternarAudioLivro(){
+ if(!('speechSynthesis' in window)){
+  alert('Este aparelho não tem leitura por áudio no navegador.'); return;
+ }
+ const btn=document.getElementById('btn-ouvir-livro');
+ if(window.speechSynthesis.speaking&&!window.speechSynthesis.paused){
+  window.speechSynthesis.pause();
+  if(btn) btn.textContent='Continuar ouvindo';
+  return;
+ }
+ if(window.speechSynthesis.paused){
+  window.speechSynthesis.resume();
+  if(btn) btn.textContent='Pausar áudio';
+  return;
+ }
+ const pagina=livroPaginas[livroPaginaAtual]; if(!pagina) return;
+ const texto=pagina.paragrafos.join(' ');
+ const frases=texto.match(/[^.!?]+[.!?]+["”)]?\s*/g)||[texto];
+ window.speechSynthesis.cancel();
+ frases.forEach(frase=>{
+  const u=new SpeechSynthesisUtterance(frase.trim());
+  u.lang='pt-BR'; u.rate=0.95;
+  const voz=vozPortuguesLivro(); if(voz) u.voice=voz;
+  u.onend=()=>{
+   if(!window.speechSynthesis.speaking&&btn) btn.textContent='Ouvir esta página';
+  };
+  window.speechSynthesis.speak(u);
+ });
+ if(btn) btn.textContent='Pausar áudio';
+}
+function pararAudioLivro(){
+ try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){}
+ const btn=document.getElementById('btn-ouvir-livro');
+ if(btn) btn.textContent='Ouvir esta página';
+}
+function avisarEmBreveLivros(){
+ const aviso=document.getElementById('em-breve-livros-aviso');
+ if(aviso) aviso.style.display='';
 }
 </script>
 </body>
