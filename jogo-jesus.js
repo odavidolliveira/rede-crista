@@ -4748,7 +4748,8 @@ function renderizarAvisosCriador(){
  }
 }
 var CSS_JJ=[
-'.jj-tela{position:fixed;inset:0;z-index:999;background:#79b5dd;overflow:hidden;touch-action:none;font-family:Arial,Segoe UI Emoji,Noto Color Emoji,Apple Color Emoji,sans-serif}',
+'.jj-tela{position:fixed;inset:0;z-index:999;background:#79b5dd;overflow:hidden;touch-action:none;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif}',
+'.jj-tela button,.jj-tela input,.jj-tela textarea,.jj-tela select{font-family:inherit;font-weight:600}',
 '.jj-3d{position:absolute;inset:0}.jj-3d canvas{display:block}',
 '#jj-canvas{position:absolute;inset:0;display:block;pointer-events:none;z-index:2}',
 '.jj-hud{z-index:3}.jj-joy{z-index:3}.jj-botoes{z-index:3}.jj-bee{z-index:3}',
@@ -4771,7 +4772,7 @@ var CSS_JJ=[
 '.jj-ano{letter-spacing:2px;font-size:12px;font-weight:bold;color:#ffd94d;margin:0}',
 '.jj-ref{color:#b9c9da;font-size:13.5px}',
 '.jj-fala{font-size:19px;line-height:1.5}',
-'.jj-versiculo{font-size:19px;line-height:1.5;color:#ffe9b0}',
+'.jj-versiculo{font-family:Lora,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Georgia,serif;font-style:italic;font-size:19px;line-height:1.5;color:#ffe9b0}',
 '.jj-linha-botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}',
 '.jj-linha-botoes button{flex:1;min-width:140px;border:0;border-radius:12px;padding:15px 16px;font-size:16.5px;font-weight:bold;cursor:pointer;color:#fff}',
 '.jj-azul{background:#1a73c9}.jj-vermelho{background:#c92b3a}.jj-amarelo{background:#e8b93d;color:#3a2c00!important}.jj-preto{background:#111}',

@@ -1,7 +1,7 @@
 // Rede Cristã — service worker leve.
 // Estratégia: rede primeiro para a página e os arquivos do site, para nunca
 // prender ninguém numa versão velha; o cache só entra quando está offline.
-const CACHE = 'rede-crista-v28';
+const CACHE = 'rede-crista-v29';
 const ESSENCIAL = [
   './',
   './index.html',
@@ -36,11 +36,26 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   // Motor 3D do jogo (Three.js na CDN): cache primeiro, para o jogo abrir
-  // offline depois da primeira vez. E a unica coisa de fora que guardamos.
+  // offline depois da primeira vez.
   if (url.href === 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js') {
     event.respondWith(
       caches.match(req).then((guardado) => guardado || fetch(req).then((resposta) => {
         if (resposta && resposta.status === 200) {
+          const copia = resposta.clone();
+          caches.open(CACHE).then((cache) => cache.put(req, copia));
+        }
+        return resposta;
+      }))
+    );
+    return;
+  }
+  // Fontes do Google (Poppins, Lora e Noto Color Emoji): cache primeiro,
+  // para a letra bonita e os emojis coloridos funcionarem offline depois
+  // da primeira abertura. Respostas opacas (no-cors) tambem sao guardadas.
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(
+      caches.match(req).then((guardado) => guardado || fetch(req).then((resposta) => {
+        if (resposta && (resposta.status === 200 || resposta.type === 'opaque')) {
           const copia = resposta.clone();
           caches.open(CACHE).then((cache) => cache.put(req, copia));
         }
