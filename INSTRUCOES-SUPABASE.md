@@ -240,3 +240,17 @@ Conversas avisa que falta ligar no banco.
 
 Videoaula e quiz de curso **não** precisam de SQL novo: ficam dentro das
 aulas do curso (link do YouTube/Vimeo + perguntas), que já são salvas no banco.
+
+## Foto na publicação (rodar uma vez)
+
+O compositor da Comunidade aceita foto (prévia, remoção antes de publicar,
+redimensionada no navegador para no máximo 1080px). A foto fica guardada na
+própria publicação, na coluna `foto`. Rode no **SQL Editor** (nova consulta
+→ colar → Run):
+
+```sql
+alter table public.publicacoes add column if not exists foto text;
+```
+
+Sem rodar: publicar com foto é bloqueado com aviso e o texto continua no
+compositor (nada se perde); publicar só texto continua normal.

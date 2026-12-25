@@ -78,6 +78,9 @@ select{width:100%;padding:13px;border:1px solid #b4cde6;border-radius:9px;font-s
 .quiz-opcao:disabled{opacity:.85}
 .selo-tipo{display:inline-block;background:#e1edf9;color:#12568f;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:bold;margin:4px 4px 4px 0}
 .selo-tipo.circulo{background:#f3e5bd;color:#6b5410}
+.foto-post{width:100%;max-height:520px;object-fit:cover;border-radius:12px;margin:8px 0;display:block}
+.previa-foto{display:none;margin:8px 0}
+.previa-foto img{width:100%;max-height:320px;object-fit:cover;border-radius:12px;display:block}
 .btn-orando{background:#e1edf9;color:#12568f}
 .btn-orando.ativo{background:#12568f;color:#f2f8ff}
 .pergunta-editor{border:1px dashed #b4cde6;border-radius:10px;padding:10px;margin:10px 0}
@@ -127,6 +130,12 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 <b>Compartilhe uma reflexão</b>
 <p class="muted" id="quem-publica"></p>
 <textarea id="mensagem" placeholder="O que você gostaria de compartilhar?"></textarea>
+<label>Foto (opcional)</label>
+<input id="post-foto" type="file" accept="image/*" onchange="escolherFotoPost(this)">
+<div class="previa-foto" id="previa-foto-post">
+<img id="previa-foto-img" alt="Foto escolhida">
+<button class="secundario" onclick="removerFotoPost()">Remover foto</button>
+</div>
 <label>Tipo de publicação</label>
 <select id="post-tipo">
 <option value="reflexao">Reflexão</option>
@@ -1034,13 +1043,13 @@ function normalizarPost(p){
   const ors=oracoesNuvem.filter(o=>o.publicacao_id===p.id);
   const conta=contaAtual();
   return {id:p.id,autorId:p.autor_id,texto:p.texto,data:p.criado_em,autor:p.perfis,
-   tipo:p.tipo||'reflexao',visibilidade:p.visibilidade||'todos',
+   tipo:p.tipo||'reflexao',visibilidade:p.visibilidade||'todos',foto:p.foto||'',
    oracoes:ors.length,orando:!!(conta&&ors.some(o=>o.usuario_id===conta.id))};
  }
  const conta=contaAtual();
  return {id:p.id,autorId:p.autorId,texto:p.texto,data:p.data,
   autor:contas().find(c=>c.id===p.autorId),
-  tipo:p.tipo||'reflexao',visibilidade:p.visibilidade||'todos',
+  tipo:p.tipo||'reflexao',visibilidade:p.visibilidade||'todos',foto:p.foto||'',
   oracoes:(p.oracoes||[]).length,orando:!!(conta&&(p.oracoes||[]).includes(conta.id))};
 }
 function todosPosts(){
@@ -1088,9 +1097,11 @@ function elementoPost(post){
   sc.textContent='Só meu círculo'; selos.appendChild(sc);
  }
  const mensagem=document.createElement('p'); mensagem.textContent=post.texto;
+ let fotoEl=null;
+ if(post.foto&&/^data:image\//.test(post.foto)){ fotoEl=document.createElement('img'); fotoEl.className='foto-post'; fotoEl.src=post.foto; fotoEl.alt='Foto da publicação'; fotoEl.loading='lazy'; }
  const data=document.createElement('span'); data.className='tag';
  data.textContent=new Date(post.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
- el.append(cab,selos,mensagem,data);
+ el.append(cab,selos,mensagem); if(fotoEl) el.appendChild(fotoEl); el.appendChild(data);
  if(post.tipo==='oracao'){
   const acoes=document.createElement('div'); acoes.className='acoes';
   const btn=document.createElement('button'); btn.className='btn-orando'+(post.orando?' ativo':'');
@@ -1126,14 +1137,49 @@ function renderizarPosts(){
  const tag=document.createElement('span'); tag.className='tag'; tag.textContent='Publicação de exemplo';
  exemplo.append(b,t,tag); caixa.appendChild(exemplo);
 }
+let fotoPostPendente='';
+function fotoPostParaDataURL(arquivo){
+ return new Promise((resolve,reject)=>{
+  const img=new Image(), url=URL.createObjectURL(arquivo);
+  img.onload=()=>{
+   const escala=Math.min(1,1080/Math.max(img.width,img.height));
+   const cv=document.createElement('canvas');
+   cv.width=Math.max(1,Math.round(img.width*escala)); cv.height=Math.max(1,Math.round(img.height*escala));
+   cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+   URL.revokeObjectURL(url); resolve(cv.toDataURL('image/jpeg',0.82));
+  };
+  img.onerror=reject; img.src=url;
+ });
+}
+async function escolherFotoPost(input){
+ const arquivo=input.files&&input.files[0]; if(!arquivo) return;
+ try{ fotoPostPendente=await fotoPostParaDataURL(arquivo); }
+ catch(e){ alert('Não consegui ler essa foto.'); input.value=''; return; }
+ document.getElementById('previa-foto-img').src=fotoPostPendente;
+ document.getElementById('previa-foto-post').style.display='block';
+}
+function removerFotoPost(){
+ fotoPostPendente='';
+ const input=document.getElementById('post-foto'); if(input) input.value='';
+ const previa=document.getElementById('previa-foto-post'); if(previa) previa.style.display='none';
+}
 async function publicarTexto(texto,opcoes){
  texto=(texto||'').trim();
  const tipo=(opcoes&&opcoes.tipo)||'reflexao';
  const visibilidade=(opcoes&&opcoes.visibilidade)||'todos';
- if(!texto){ alert('Escreva uma mensagem.'); return false; }
+ const foto=(opcoes&&opcoes.foto)||'';
+ if(!texto&&!foto){ alert('Escreva uma mensagem ou escolha uma foto.'); return false; }
  if(MODO_NUVEM){
   if(!perfilNuvem){ alert('Entre na sua conta (aba Perfil) para publicar.'); irParaAba('perfil'); return false; }
-  let resp=await sb.from('publicacoes').insert({autor_id:perfilNuvem.id,texto,tipo,visibilidade});
+  const registro={autor_id:perfilNuvem.id,texto,tipo,visibilidade};
+  if(foto) registro.foto=foto;
+  let resp=await sb.from('publicacoes').insert(registro);
+  if(resp.error&&foto){
+   // Sem a coluna foto, não publica sem a foto nem perde o texto:
+   // o compositor mantém texto e prévia para tentar de novo.
+   alert('Não consegui publicar com foto. Falta rodar o SQL da foto no Supabase (instruções do projeto). Nada foi publicado e seu texto continua aqui. ('+resp.error.message+')');
+   return false;
+  }
   if(resp.error&&(tipo!=='reflexao'||visibilidade!=='todos')){
    // NUNCA rebaixar post só-círculo para público sem avisar: privacidade primeiro.
    alert('Não consegui publicar como '+(visibilidade==='circulo'?'só meu círculo':ROTULO_TIPO[tipo])+'. Falta rodar o SQL de tipo/visibilidade no Supabase (instruções do projeto). Nada foi publicado. ('+resp.error.message+')');
@@ -1148,15 +1194,16 @@ async function publicarTexto(texto,opcoes){
  const conta=contaLogada();
  if(!conta){ alert('Entre na sua conta (aba Perfil) para publicar.'); irParaAba('perfil'); return false; }
  const posts=lerLS(LS_POSTS,[]);
- posts.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),autorId:conta.id,texto,tipo,visibilidade,oracoes:[],data:new Date().toISOString()});
+ posts.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),autorId:conta.id,texto,tipo,visibilidade,foto,oracoes:[],data:new Date().toISOString()});
  if(!gravarLS(LS_POSTS,posts)){ alert('Não consegui salvar a publicação neste aparelho.'); return false; }
  atualizarTela(); return true;
 }
 async function publicar(){
  const tipo=document.getElementById('post-tipo').value;
  const visibilidade=document.getElementById('post-visibilidade').value;
- if(await publicarTexto(document.getElementById('mensagem').value,{tipo,visibilidade}))
-  document.getElementById('mensagem').value='';
+ if(await publicarTexto(document.getElementById('mensagem').value,{tipo,visibilidade,foto:fotoPostPendente})){
+  document.getElementById('mensagem').value=''; removerFotoPost();
+ }
 }
 function atualizarTela(){
  const conta=contaAtual();
@@ -1206,15 +1253,37 @@ async function carregarPerfilNuvem(user){
  carregarMensagens();
 }
 async function carregarPostsNuvem(){
+ // A FK precisa ser nomeada: a tabela oracoes criou uma segunda relação
+ // publicacoes<->perfis e o embed simples fica ambíguo (PGRST201),
+ // o que esvaziava o feed mesmo com posts publicados.
  let resp=await sb.from('publicacoes')
-  .select('id,autor_id,texto,tipo,visibilidade,criado_em,perfis(id,nome,usuario,foto)')
+  .select('id,autor_id,texto,tipo,visibilidade,foto,criado_em,perfis!publicacoes_autor_id_fkey(id,nome,usuario,foto)')
   .order('criado_em',{ascending:false}).limit(100);
+ if(resp.error){
+  // Pode faltar só a coluna foto: tenta de novo com tipo/visibilidade.
+  resp=await sb.from('publicacoes')
+   .select('id,autor_id,texto,tipo,visibilidade,criado_em,perfis!publicacoes_autor_id_fkey(id,nome,usuario,foto)')
+   .order('criado_em',{ascending:false}).limit(100);
+ }
  if(resp.error){
   postsSemColunas=true;
   resp=await sb.from('publicacoes')
-   .select('id,autor_id,texto,criado_em,perfis(id,nome,usuario,foto)')
+   .select('id,autor_id,texto,criado_em,perfis!publicacoes_autor_id_fkey(id,nome,usuario,foto)')
    .order('criado_em',{ascending:false}).limit(100);
  }else postsSemColunas=false;
+ if(resp.error){
+  // Último recurso: sem embed, busca os perfis dos autores à parte.
+  const simples=await sb.from('publicacoes')
+   .select('id,autor_id,texto,tipo,visibilidade,criado_em')
+   .order('criado_em',{ascending:false}).limit(100);
+  if(!simples.error&&simples.data){
+   const ids=[...new Set(simples.data.map(p=>p.autor_id))];
+   const rp=ids.length?await sb.from('perfis').select('id,nome,usuario,foto').in('id',ids):{data:[]};
+   const porId={}; (rp.data||[]).forEach(p=>porId[p.id]=p);
+   simples.data.forEach(p=>p.perfis=porId[p.autor_id]||null);
+   resp=simples;
+  }
+ }
  if(!resp.error&&resp.data) postsNuvem=resp.data;
  try{
   const ro=await sb.from('oracoes').select('publicacao_id,usuario_id').limit(2000);

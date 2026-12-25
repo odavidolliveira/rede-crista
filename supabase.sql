@@ -98,3 +98,6 @@ create policy "enviar mensagem" on public.mensagens for insert
 create policy "marcar lida" on public.mensagens for update
   using (auth.uid() = destinatario_id)
   with check (auth.uid() = destinatario_id);
+
+-- Foto na publicacao (Comunidade)
+alter table public.publicacoes add column if not exists foto text;
