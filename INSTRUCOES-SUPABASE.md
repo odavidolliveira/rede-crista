@@ -609,3 +609,41 @@ enxerga o bloqueio mesmo sem expor a lista para quem foi bloqueado). Sem
 rodar esse SQL, o site avisa na tela da conversa que o bloqueio vale só
 neste aparelho; depois de rodar, os bloqueios feitos no aparelho sobem
 sozinhos para a conta.
+
+## Apagar conversa (lixeirinha)
+
+Na lista de conversas e dentro da conversa há uma lixeirinha para apagar a
+conversa, com confirmação. Cada um é dono do seu chat: apagar apaga **só
+para quem apagou** — a conversa some da lista e do histórico dessa pessoa,
+e a outra pessoa continua vendo tudo. Se chegar (ou a pessoa mandar)
+mensagem nova depois do apagamento, a conversa reaparece só com as
+mensagens novas, igual ao apagar conversa do WhatsApp.
+
+Rode este SQL (Editor SQL → nova consulta → colar → Run) para ligar no banco:
+
+```sql
+create table if not exists public.conversas_apagadas (
+  usuario_id uuid not null references public.perfis(id) on delete cascade,
+  outro_id uuid not null references public.perfis(id) on delete cascade,
+  apagado_em timestamptz not null default now(),
+  primary key (usuario_id, outro_id),
+  check (usuario_id <> outro_id));
+alter table public.conversas_apagadas enable row level security;
+drop policy if exists "ver minhas conversas apagadas" on public.conversas_apagadas;
+create policy "ver minhas conversas apagadas" on public.conversas_apagadas for select
+  using (auth.uid() = usuario_id);
+drop policy if exists "apagar conversa para mim" on public.conversas_apagadas;
+create policy "apagar conversa para mim" on public.conversas_apagadas for insert
+  with check (auth.uid() = usuario_id);
+drop policy if exists "atualizar meu apagamento" on public.conversas_apagadas;
+create policy "atualizar meu apagamento" on public.conversas_apagadas for update
+  using (auth.uid() = usuario_id)
+  with check (auth.uid() = usuario_id);
+```
+
+As regras: a tabela guarda, para cada conta, até quando ela apagou cada
+conversa (`apagado_em`); o site esconde as mensagens até esse momento só
+para essa conta. Só o dono vê, cria e atualiza os próprios apagamentos —
+ninguém fica sabendo que o outro apagou. Sem rodar esse SQL, o site avisa
+na tela da conversa que apagar vale só neste aparelho; depois de rodar, os
+apagamentos feitos no aparelho sobem sozinhos para a conta.

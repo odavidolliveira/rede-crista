@@ -104,6 +104,11 @@ select{width:100%;padding:13px;border:1px solid #b4cde6;border-radius:9px;font-s
 .conversa-linha:last-child{border-bottom:0}
 .conversa-linha .quem{flex:1;min-width:0}
 .conversa-linha .ultima{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conversa-item{display:flex;align-items:center;gap:6px;border-bottom:1px solid #dcebf7}
+.conversa-item:last-child{border-bottom:0}
+.conversa-item .conversa-linha{border-bottom:0;flex:1;min-width:0}
+.btn-lixeira{background:#fdecec;color:#b3261e;padding:8px;border-radius:10px;display:inline-flex;align-items:center;gap:6px}
+.btn-lixeira svg{width:18px;height:18px;flex:none}
 .nao-lidas{background:#12568f;color:#fff;border-radius:20px;min-width:24px;text-align:center;padding:2px 7px;font-size:12px;font-weight:bold}
 .balao{max-width:82%;padding:10px 13px;border-radius:16px;margin:8px 0;line-height:1.45;clear:both}
 .balao.recebida{background:#e1edf9;color:#1c2c40;float:left;border-bottom-left-radius:4px}
@@ -417,6 +422,7 @@ let postsSemColunas=false, oracoesNuvem=[], amensNuvem=[], comentariosNuvem=[];
 let amensSemTabela=false, comentariosSemTabela=false, destinoSemColuna=false;
 let notificacoes=[], notificacoesSemTabela=false, pollingNotificacoes=null, modoRecuperacaoSenha=false;
 let bloqueiosNuvem=[], bloqueiosSemTabela=false;
+let conversasApagadasNuvem=[], conversasApagadasSemTabela=false;
 let denunciasNuvem=[], denunciasSemTabela=false, moderacaoSemColunas=false;
 const LIMITE_DENUNCIAS=(typeof window!=='undefined'&&window.__RC_LIMITE_DENUNCIAS)||50;
 const comentariosAbertos=new Set(), rascunhosComentario={};
@@ -434,7 +440,7 @@ const sininho=document.getElementById('btn-notificacoes');
 if(sininho) sininho.classList.toggle('ativo',id==='notificacoes');
 if(id==='circulo') renderizarCirculo();
 if(id==='notificacoes'){ renderizarNotificacoes(); carregarNotificacoes().then(()=>renderizarNotificacoes()); }
-if(id==='conversas'){ carregarBloqueios(); carregarMensagens().then(()=>renderizarConversas()); renderizarConversas(); }
+if(id==='conversas'){ carregarBloqueios(); carregarConversasApagadas().then(()=>renderizarConversas()); carregarMensagens().then(()=>renderizarConversas()); renderizarConversas(); }
 }
 function irParaAba(id){ const b=document.querySelector('nav button[data-aba="'+id+'"]'); if(b) b.click(); else abrir(id,null); }
 // ===== Escola Bíblica (cursos) =====
@@ -1121,7 +1127,7 @@ async function entrar(){
  atualizarTela();
 }
 async function sair(){
- if(MODO_NUVEM){ try{ await salvarTemposNuvem(); }catch(e){} await sb.auth.signOut(); perfilNuvem=null; amizades=[]; notificacoes=[]; bloqueiosNuvem=[]; perfilPublico=null; filtroFeed='todos'; atualizarTela(); return; }
+ if(MODO_NUVEM){ try{ await salvarTemposNuvem(); }catch(e){} await sb.auth.signOut(); perfilNuvem=null; amizades=[]; notificacoes=[]; bloqueiosNuvem=[]; conversasApagadasNuvem=[]; perfilPublico=null; filtroFeed='todos'; atualizarTela(); return; }
  localStorage.removeItem(LS_SESSAO); notificacoes=[]; atualizarTela();
 }
 async function excluirConta(){
@@ -1723,7 +1729,7 @@ function atualizarTela(){
 }
 // ===== Conta na nuvem (Supabase Auth + banco com RLS) =====
 async function carregarPerfilNuvem(user){
- if(!user){ perfilNuvem=null; amizades=[]; notificacoes=[]; bloqueiosNuvem=[]; atualizarSeloNotificacoes(); return; }
+ if(!user){ perfilNuvem=null; amizades=[]; notificacoes=[]; bloqueiosNuvem=[]; conversasApagadasNuvem=[]; atualizarSeloNotificacoes(); return; }
  let {data,error}=await sb.from('perfis').select('*').eq('id',user.id).single();
  if(error||!data){
   const meta=user.user_metadata||{};
@@ -1737,6 +1743,7 @@ async function carregarPerfilNuvem(user){
  carregarMensagens();
  carregarNotificacoes();
  carregarBloqueios();
+ carregarConversasApagadas();
 }
 async function carregarPostsNuvem(){
  // A FK precisa ser nomeada: a tabela oracoes criou uma segunda relação
@@ -2347,12 +2354,123 @@ function renderizarCirculo(){
 const LS_MENSAGENS='rc_mensagens';
 let mensagensNuvem=[], conversaAberta=null, mensagensSemTabela=false, pollingChat=null;
 function mensagensLocais(){ return lerLS(LS_MENSAGENS,[]); }
+
+// ===== Apagar conversa (lixeirinha) =====
+// Cada um e dono do seu chat: apagar some so para quem apagou. Guardamos
+// ate quando a conversa foi apagada (apagado_em); o site esconde as
+// mensagens ate esse momento so para essa conta. Mensagem nova depois
+// disso faz a conversa reaparecer so com o que veio depois. O outro lado
+// nao perde nada. Na nuvem, a tabela conversas_apagadas tem RLS: so o
+// dono ve, cria e atualiza os proprios apagamentos.
+const LS_CONVERSAS_APAGADAS='rc_conversas_apagadas';
+function conversasApagadasLocais(){ return lerLS(LS_CONVERSAS_APAGADAS,[]); }
+function meusApagamentos(){
+ const conta=contaAtual(); const mapa={}; if(!conta) return mapa;
+ const guardar=(outroId,apagadoEm)=>{
+  if(!outroId||!apagadoEm) return;
+  if(!mapa[outroId]||apagadoEm>mapa[outroId]) mapa[outroId]=apagadoEm;
+ };
+ if(MODO_NUVEM&&!conversasApagadasSemTabela)
+  conversasApagadasNuvem.forEach(a=>guardar(a.outro_id,a.apagado_em));
+ conversasApagadasLocais().filter(a=>a.usuarioId===conta.id)
+  .forEach(a=>guardar(a.outroId,a.apagadoEm));
+ return mapa;
+}
+function mensagemVisivelParaMim(m,conta,apagamentos){
+ const outro=m.remetente_id===conta.id?m.destinatario_id:m.remetente_id;
+ const apagadoEm=(apagamentos||meusApagamentos())[outro];
+ if(!apagadoEm) return true;
+ return new Date(m.criado_em).getTime()>new Date(apagadoEm).getTime();
+}
+function tabelaConversasApagadasFaltando(error){
+ if(!error) return false;
+ const m=(error.message||'')+' '+(error.code||'');
+ return /conversas_apagadas/.test(m)&&(/does not exist|schema cache|42P01|PGRST205|not find/i.test(m));
+}
+async function carregarConversasApagadas(){
+ if(!MODO_NUVEM||!sb||!perfilNuvem) return;
+ const {data,error}=await sb.from('conversas_apagadas').select('outro_id,apagado_em')
+  .eq('usuario_id',perfilNuvem.id);
+ if(error){
+  conversasApagadasSemTabela=tabelaConversasApagadasFaltando(error);
+  if(conversasApagadasSemTabela) conversasApagadasNuvem=[];
+  return;
+ }
+ conversasApagadasSemTabela=false;
+ conversasApagadasNuvem=data||[];
+ // Apagamentos feitos neste aparelho enquanto a tabela nao existia sobem agora.
+ const simulados=conversasApagadasLocais().filter(a=>a.usuarioId===perfilNuvem.id);
+ if(simulados.length){
+  for(const a of simulados){
+   const atual=conversasApagadasNuvem.find(x=>x.outro_id===a.outroId);
+   if(!atual||a.apagadoEm>atual.apagado_em){
+    const up=await sb.from('conversas_apagadas')
+     .upsert({usuario_id:perfilNuvem.id,outro_id:a.outroId,apagado_em:a.apagadoEm},
+      {onConflict:'usuario_id,outro_id'});
+    if(!up.error){
+     if(atual) atual.apagado_em=a.apagadoEm;
+     else conversasApagadasNuvem.push({outro_id:a.outroId,apagado_em:a.apagadoEm});
+    }
+   }
+  }
+  gravarLS(LS_CONVERSAS_APAGADAS,conversasApagadasLocais().filter(a=>a.usuarioId!==perfilNuvem.id));
+ }
+ atualizarSeloConversas();
+}
+const SVG_LIXEIRA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+function botaoLixeira(pessoa,comTexto){
+ const btn=document.createElement('button');
+ btn.className='btn-lixeira'; btn.type='button';
+ btn.title='Apagar conversa com '+pessoa.nome;
+ btn.setAttribute('aria-label','Apagar conversa com '+pessoa.nome);
+ btn.innerHTML=SVG_LIXEIRA+(comTexto?'<span>Apagar conversa</span>':'');
+ btn.onclick=e=>{ e.stopPropagation(); apagarConversa(pessoa); };
+ return btn;
+}
+async function apagarConversa(pessoa){
+ const conta=contaAtual(); if(!conta||!pessoa||pessoa.id===conta.id) return;
+ const pergunta='Apagar a conversa com '+pessoa.nome+'? Ela some só para você: a outra pessoa continua vendo a conversa dela. Se chegar mensagem nova, a conversa volta só com as mensagens novas.';
+ if(!confirm(pergunta)) return;
+ const daConversa=minhasMensagens().filter(m=>
+  (m.remetente_id===conta.id&&m.destinatario_id===pessoa.id)||
+  (m.remetente_id===pessoa.id&&m.destinatario_id===conta.id));
+ const apagadoEm=daConversa.length
+  ? daConversa.map(m=>m.criado_em).sort().slice(-1)[0]
+  : new Date().toISOString();
+ if(MODO_NUVEM&&!conversasApagadasSemTabela){
+  const resp=await sb.from('conversas_apagadas')
+   .upsert({usuario_id:conta.id,outro_id:pessoa.id,apagado_em:apagadoEm},
+    {onConflict:'usuario_id,outro_id'});
+  if(resp.error){
+   if(tabelaConversasApagadasFaltando(resp.error)){ conversasApagadasSemTabela=true; }
+   else return alert('Não consegui apagar a conversa: '+resp.error.message);
+  }else{
+   const atual=conversasApagadasNuvem.find(x=>x.outro_id===pessoa.id);
+   if(atual) atual.apagado_em=apagadoEm;
+   else conversasApagadasNuvem.push({outro_id:pessoa.id,apagado_em:apagadoEm});
+  }
+ }
+ if(!MODO_NUVEM||conversasApagadasSemTabela){
+  let lista=conversasApagadasLocais()
+   .filter(a=>!(a.usuarioId===conta.id&&a.outroId===pessoa.id));
+  lista.push({usuarioId:conta.id,outroId:pessoa.id,apagadoEm});
+  gravarLS(LS_CONVERSAS_APAGADAS,lista);
+  if(MODO_NUVEM&&conversasApagadasSemTabela)
+   alert('Conversa apagada neste aparelho. Para valer na nuvem, o dono do projeto precisa rodar o SQL de Apagar conversa (está nas instruções do projeto) no Editor SQL. Depois disso, o apagamento sobe sozinho.');
+ }
+ if(conversaAberta===pessoa.id) conversaAberta=null;
+ atualizarSeloConversas();
+ renderizarConversas();
+}
+
 function minhasMensagens(){
  const conta=contaAtual(); if(!conta) return [];
- if(MODO_NUVEM) return mensagensNuvem;
+ const apagamentos=meusApagamentos();
+ if(MODO_NUVEM) return mensagensNuvem.filter(m=>mensagemVisivelParaMim(m,conta,apagamentos));
  return mensagensLocais()
   .filter(m=>m.de===conta.id||m.para===conta.id)
-  .map(m=>({id:m.id,remetente_id:m.de,destinatario_id:m.para,texto:m.texto,criado_em:m.data,lida:m.lida}));
+  .map(m=>({id:m.id,remetente_id:m.de,destinatario_id:m.para,texto:m.texto,criado_em:m.data,lida:m.lida}))
+  .filter(m=>mensagemVisivelParaMim(m,conta,apagamentos));
 }
 function tabelaMensagensFaltando(error){
  if(!error) return false;
@@ -2477,6 +2595,7 @@ function abrirConversa(pessoa){
  conversaAberta=pessoa.id;
  irParaAba('conversas');
  carregarBloqueios().then(()=>renderizarConversas());
+ carregarConversasApagadas().then(()=>renderizarConversas());
  carregarMensagens().then(async()=>{ await marcarLidas(pessoa.id); renderizarConversas(); });
  renderizarConversas();
 }
@@ -2517,6 +2636,7 @@ function iniciarPollingChat(){
   if(!ativa||!contaAtual()) return;
   const antes=minhasMensagens().length;
   await carregarMensagens();
+  await carregarConversasApagadas();
   if(conversaAberta) await marcarLidas(conversaAberta);
   if(minhasMensagens().length!==antes||conversaAberta) renderizarConversas(true);
  },5000);
@@ -2562,11 +2682,17 @@ function renderizarConversas(manterTexto){
   btnBloquear.textContent=bloqueado?'Desbloquear':'Bloquear';
   btnBloquear.onclick=()=>alternarBloqueio(pessoa);
   acoesChat.appendChild(btnBloquear);
+  acoesChat.appendChild(botaoLixeira(pessoa,true));
   cab.appendChild(acoesChat);
   if(MODO_NUVEM&&bloqueiosSemTabela){
    const avisoBloq=document.createElement('p'); avisoBloq.className='muted';
    avisoBloq.textContent='O bloqueio ainda não foi ligado no banco: por enquanto ele vale só neste aparelho. O dono do projeto precisa rodar o SQL de Bloqueio (está nas instruções do projeto) no Editor SQL.';
    cab.appendChild(avisoBloq);
+  }
+  if(MODO_NUVEM&&conversasApagadasSemTabela){
+   const avisoApagar=document.createElement('p'); avisoApagar.className='muted';
+   avisoApagar.textContent='Apagar conversa ainda não foi ligado no banco: por enquanto apagar vale só neste aparelho. O dono do projeto precisa rodar o SQL de Apagar conversa (está nas instruções do projeto) no Editor SQL.';
+   cab.appendChild(avisoApagar);
   }
   caixa.appendChild(cab);
   const chat=document.createElement('div'); chat.className='card chat-caixa';
@@ -2622,6 +2748,7 @@ function renderizarConversas(manterTexto){
  const card=document.createElement('div'); card.className='card';
  ids.forEach(id=>{
   const pessoa=pessoaConhecida(id), ultima=porPessoa[id], nl=naoLidasDe(id);
+  const item=document.createElement('div'); item.className='conversa-item';
   const linha=document.createElement('button'); linha.className='conversa-linha';
   linha.appendChild(montarAvatar(pessoa,true));
   const quem=document.createElement('div'); quem.className='quem';
@@ -2631,7 +2758,8 @@ function renderizarConversas(manterTexto){
   quem.append(nome,prev); linha.appendChild(quem);
   if(nl){ const selo=document.createElement('span'); selo.className='nao-lidas'; selo.textContent=nl; linha.appendChild(selo); }
   linha.onclick=()=>abrirConversa(pessoa);
-  card.appendChild(linha);
+  item.append(linha,botaoLixeira(pessoa,false));
+  card.appendChild(item);
  });
  caixa.appendChild(card);
 }

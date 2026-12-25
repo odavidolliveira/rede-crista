@@ -338,3 +338,26 @@ drop policy if exists "enviar mensagem" on public.mensagens;
 create policy "enviar mensagem" on public.mensagens for insert
   with check (auth.uid() = remetente_id
     and public.sem_bloqueio_entre(remetente_id, destinatario_id));
+
+-- Apagar conversa (lixeirinha): cada um e dono do seu chat. Apagar guarda
+-- ate quando a conversa foi apagada so para quem apagou; o site esconde as
+-- mensagens ate esse momento para essa conta. Mensagem nova depois disso
+-- faz a conversa reaparecer so com o que veio depois. O outro lado nao
+-- perde nada e nao ve o apagamento de ninguem.
+create table if not exists public.conversas_apagadas (
+  usuario_id uuid not null references public.perfis(id) on delete cascade,
+  outro_id uuid not null references public.perfis(id) on delete cascade,
+  apagado_em timestamptz not null default now(),
+  primary key (usuario_id, outro_id),
+  check (usuario_id <> outro_id));
+alter table public.conversas_apagadas enable row level security;
+drop policy if exists "ver minhas conversas apagadas" on public.conversas_apagadas;
+create policy "ver minhas conversas apagadas" on public.conversas_apagadas for select
+  using (auth.uid() = usuario_id);
+drop policy if exists "apagar conversa para mim" on public.conversas_apagadas;
+create policy "apagar conversa para mim" on public.conversas_apagadas for insert
+  with check (auth.uid() = usuario_id);
+drop policy if exists "atualizar meu apagamento" on public.conversas_apagadas;
+create policy "atualizar meu apagamento" on public.conversas_apagadas for update
+  using (auth.uid() = usuario_id)
+  with check (auth.uid() = usuario_id);
