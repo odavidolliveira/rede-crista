@@ -3677,9 +3677,9 @@ function passoJogoBiblico(){
 }
 // --- desenho 3D (projeção em perspectiva) ---
 function projetarJogo(x,y,z){
- const camX=jogoDavi.x*0.55, camY=3.4, camZ=jogoDavi.z-9;
+ const camX=jogoDavi.x*0.55, camY=3.1, camZ=jogoDavi.z-9;
  const dz=Math.max(0.6,z-camZ), f=400;
- return [360+(x-camX)*f/dz, 215-(y-camY)*f/dz, f/dz];
+ return [360+(x-camX)*f/dz, 190-(y-camY)*f/dz, f/dz];
 }
 function poligonoJogo(ctx,pontos,cor){
  ctx.fillStyle=cor; ctx.beginPath();
