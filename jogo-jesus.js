@@ -11,133 +11,133 @@ function missoesJesus(){
  // tipo: falar | coletar | entregar | ensinar | encontrar | atravessar
  return [
  // ---------- ANO 1 ----------
- {ano:1,titulo:'O batismo no Jordão',ref:'Mateus 3:13-17',tipo:'falar',inicio:[196,96],alvo:[206,88],npc:'João Batista',cor:'#8a6d3b',
+ {ano:1,titulo:'O batismo no Jordão',ref:'Mateus 3:13-17',tipo:'falar',categoria:'nenhuma',inicio:[196,96],alvo:[206,88],npc:'João Batista',cor:'#8a6d3b',
   objetivo:'Vá até João Batista, no rio Jordão.',
   falas:[['João Batista','Eu preciso ser batizado por ti, e tu vens a mim?'],['Jesus','Deixa por agora, porque assim nos convém cumprir toda a justiça.'],['Narrador','E eis uma voz dos céus, que dizia: Este é o meu Filho amado, em quem me comprazo.']],
   versiculo:'"Este é o meu Filho amado, em quem me comprazo." — Mateus 3:17'},
- {ano:1,titulo:'A tentação no deserto',ref:'Mateus 4:1-11',tipo:'coletar',inicio:[150,140],alvo:[150,150],itens:3,itemNome:'"Está escrito"',perigo:2,
+ {ano:1,titulo:'A tentação no deserto',ref:'Mateus 4:1-11',tipo:'coletar',categoria:'nenhuma',inicio:[150,140],alvo:[150,150],itens:3,itemNome:'"Está escrito"',perigo:2,
   objetivo:'No deserto, colete os 3 "Está escrito" e desvie das tentações.',
   falas:[['Jesus','Nem só de pão viverá o homem, mas de toda palavra que sai da boca de Deus.'],['Jesus','Também está escrito: Não tentarás o Senhor teu Deus.'],['Jesus','Vai-te, Satanás, porque está escrito: Ao Senhor teu Deus adorarás, e só a ele servirás.']],
   versiculo:'"Ao Senhor teu Deus adorarás, e só a ele servirás." — Mateus 4:10'},
- {ano:1,titulo:'Simão e André no barco',ref:'Mateus 4:18-20',tipo:'falar',inicio:[96,84],alvo:[88,72],npc:'Simão e André',cor:'#3a6b8a',
+ {ano:1,titulo:'Simão e André no barco',ref:'Mateus 4:18-20',tipo:'falar',categoria:'nenhuma',inicio:[96,84],alvo:[88,72],npc:'Simão e André',cor:'#3a6b8a',
   objetivo:'Chegue ao barco no lago e chame Simão e André.',
   falas:[['Jesus','Vinde após mim, e eu vos farei pescadores de homens.'],['Narrador','E eles, deixando logo as redes, seguiram-no.']],
   versiculo:'"Vinde após mim, e eu vos farei pescadores de homens." — Mateus 4:19'},
- {ano:1,titulo:'Tiago e João remendam as redes',ref:'Mateus 4:21-22',tipo:'falar',inicio:[88,72],alvo:[76,64],npc:'Tiago e João',cor:'#5b7a3a',
+ {ano:1,titulo:'Tiago e João remendam as redes',ref:'Mateus 4:21-22',tipo:'falar',categoria:'nenhuma',inicio:[88,72],alvo:[76,64],npc:'Tiago e João',cor:'#5b7a3a',
   objetivo:'Chame Tiago e João, filhos de Zebedeu.',
   falas:[['Jesus','Segui-me.'],['Narrador','E eles, deixando logo o barco e seu pai, seguiram-no.']],
   versiculo:'"Deixando logo o barco e seu pai, seguiram-no." — Mateus 4:22'},
- {ano:1,titulo:'Filipe e Natanael debaixo da figueira',ref:'João 1:43-51',tipo:'encontrar',inicio:[112,96],alvo:[124,104],npc:'Natanael',cor:'#7a5a2e',
+ {ano:1,titulo:'Filipe e Natanael debaixo da figueira',ref:'João 1:43-51',tipo:'encontrar',categoria:'nenhuma',inicio:[112,96],alvo:[124,104],npc:'Natanael',cor:'#7a5a2e',
   objetivo:'Encontre Natanael debaixo da figueira.',
   falas:[['Filipe','Achamos aquele de quem Moisés escreveu na lei: Jesus, o filho de José, de Nazaré.'],['Natanael','Pode vir alguma coisa boa de Nazaré?'],['Jesus','Eis aqui um verdadeiro israelita, em quem não há dolo. Antes que Filipe te chamasse, estando tu debaixo da figueira, te vi.'],['Natanael','Rabi, tu és o Filho de Deus; tu és o Rei de Israel.']],
   versiculo:'"Antes que Filipe te chamasse, estando tu debaixo da figueira, te vi." — João 1:48'},
- {ano:1,titulo:'As bodas de Caná',ref:'João 2:1-11',tipo:'entregar',inicio:[118,84],alvo:[112,78],itens:3,itemNome:'talha de água',entrega:[126,76],npc:'Mestre-sala',cor:'#7a3b69',
+ {ano:1,titulo:'As bodas de Caná',ref:'João 2:1-11',tipo:'entregar',categoria:'milagre',inicio:[118,84],alvo:[112,78],itens:3,itemNome:'talha de água',entrega:[126,76],npc:'Mestre-sala',cor:'#7a3b69',
   objetivo:'Encha as 3 talhas de água e leve ao mestre-sala da festa.',
   falas:[['Maria','Eles não têm vinho. Fazei tudo quanto ele vos disser.'],['Jesus','Enchei de água estas talhas. Agora tirai e levai ao mestre-sala.'],['Narrador','E o mestre-sala provou a água feita vinho. Este princípio de sinais fez Jesus em Caná da Galileia.']],
   versiculo:'"Este princípio de sinais fez Jesus em Caná da Galileia, e manifestou a sua glória." — João 2:11'},
- {ano:1,titulo:'Nicodemos à noite',ref:'João 3:1-21',tipo:'falar',inicio:[222,70],alvo:[230,64],npc:'Nicodemos',cor:'#4a4a6b',noite:true,
+ {ano:1,titulo:'Nicodemos à noite',ref:'João 3:1-21',tipo:'falar',categoria:'ensinar',inicio:[222,70],alvo:[230,64],npc:'Nicodemos',cor:'#4a4a6b',noite:true,
   objetivo:'Receba Nicodemos, que veio de noite.',
   falas:[['Nicodemos','Rabi, bem sabemos que és Mestre, vindo de Deus.'],['Jesus','Na verdade, na verdade te digo que aquele que não nascer de novo não pode ver o reino de Deus.'],['Jesus','Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna.']],
   versiculo:'"Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito." — João 3:16'},
- {ano:1,titulo:'A samaritana no poço',ref:'João 4:5-30',tipo:'falar',inicio:[170,110],alvo:[176,104],npc:'Mulher samaritana',cor:'#a04a6b',
+ {ano:1,titulo:'A samaritana no poço',ref:'João 4:5-30',tipo:'falar',categoria:'ensinar',inicio:[170,110],alvo:[176,104],npc:'Mulher samaritana',cor:'#a04a6b',
   objetivo:'Vá ao poço de Jacó e fale com a samaritana.',
   falas:[['Jesus','Dá-me de beber. Se tu conheceras o dom de Deus, tu lhe pedirias, e ele te daria água viva.'],['Jesus','Aquele que beber da água que eu lhe der nunca terá sede; porque a água que eu lhe der se fará nele uma fonte de água que salte para a vida eterna.'],['Mulher samaritana','Senhor, dá-me dessa água, para que eu não tenha sede.']],
   versiculo:'"A água que eu lhe der se fará nele uma fonte de água que salte para a vida eterna." — João 4:14'},
- {ano:1,titulo:'A pesca milagrosa',ref:'Lucas 5:1-11',tipo:'coletar',inicio:[84,80],alvo:[70,62],itens:5,itemNome:'peixe',
+ {ano:1,titulo:'A pesca milagrosa',ref:'Lucas 5:1-11',tipo:'coletar',categoria:'milagre',inicio:[84,80],alvo:[70,62],itens:5,itemNome:'peixe',
   objetivo:'Lance a rede: colete os peixes no lago.',
   falas:[['Simão Pedro','Mestre, havendo trabalhado toda a noite, nada apanhamos; mas, sobre a tua palavra, lançarei a rede.'],['Narrador','E, fazendo assim, colheram uma grande quantidade de peixes, e rompia-se-lhes a rede.'],['Jesus','Não temas; de agora em diante serás pescador de homens.']],
   versiculo:'"Sobre a tua palavra, lançarei a rede." — Lucas 5:5'},
- {ano:1,titulo:'O paralítico pelo telhado',ref:'Marcos 2:1-12',tipo:'falar',inicio:[104,92],alvo:[110,88],npc:'Paralítico',cor:'#6b4a2e',
+ {ano:1,titulo:'O paralítico pelo telhado',ref:'Marcos 2:1-12',tipo:'falar',categoria:'cura',inicio:[104,92],alvo:[110,88],npc:'Paralítico',cor:'#6b4a2e',
   objetivo:'Receba o paralítico descido pelo telhado.',
   falas:[['Jesus','Filho, perdoados estão os teus pecados.'],['Jesus','Para que saibais que o Filho do homem tem na terra poder para perdoar pecados: a ti te digo, levanta-te, toma o teu leito, e vai para tua casa.'],['Narrador','E ele se levantou, tomou o leito e saiu diante de todos.']],
   versiculo:'"Levanta-te, toma o teu leito, e vai para tua casa." — Marcos 2:11'},
- {ano:1,titulo:'O chamado de Mateus',ref:'Mateus 9:9-13',tipo:'falar',inicio:[100,100],alvo:[94,104],npc:'Mateus',cor:'#2e5a6b',
+ {ano:1,titulo:'O chamado de Mateus',ref:'Mateus 9:9-13',tipo:'falar',categoria:'nenhuma',inicio:[100,100],alvo:[94,104],npc:'Mateus',cor:'#2e5a6b',
   objetivo:'Chame Mateus na coletoria.',
   falas:[['Jesus','Segue-me.'],['Narrador','E ele, levantando-se, o seguiu.'],['Jesus','Não necessitam de médico os sãos, mas sim os doentes. Eu não vim a chamar os justos, mas os pecadores, ao arrependimento.']],
   versiculo:'"Eu não vim a chamar os justos, mas os pecadores, ao arrependimento." — Mateus 9:13'},
- {ano:1,titulo:'Os doze apóstolos',ref:'Mateus 10:1-4',tipo:'ensinar',inicio:[120,60],alvo:[128,52],
+ {ano:1,titulo:'Os doze apóstolos',ref:'Mateus 10:1-4',tipo:'ensinar',categoria:'ensinar',inicio:[120,60],alvo:[128,52],
   objetivo:'Suba ao monte, junte a multidão e aperte Ensinar.',
   falas:[['Narrador','E, chamando os seus doze discípulos, deu-lhes poder sobre os espíritos imundos, para os expulsarem, e para curarem toda enfermidade.'],['Jesus','Não ireis pelo caminho dos gentios; mas ide antes às ovelhas perdidas da casa de Israel. E, indo, pregai, dizendo: É chegado o reino dos céus.']],
   versiculo:'"É chegado o reino dos céus." — Mateus 10:7'},
  // ---------- ANO 2 ----------
- {ano:2,titulo:'O Sermão do Monte',ref:'Mateus 5-7',tipo:'ensinar',inicio:[122,58],alvo:[132,46],
+ {ano:2,titulo:'O Sermão do Monte',ref:'Mateus 5-7',tipo:'ensinar',categoria:'ensinar',inicio:[122,58],alvo:[132,46],
   objetivo:'A multidão espera no monte. Aperte Ensinar.',
   falas:[['Jesus','Bem-aventurados os pobres de espírito, porque deles é o reino dos céus. Bem-aventurados os que choram, porque eles serão consolados.'],['Jesus','Vós sois a luz do mundo. Assim resplandeça a vossa luz diante dos homens.'],['Jesus','Buscai primeiro o reino de Deus, e a sua justiça, e todas estas coisas vos serão acrescentadas.']],
   versiculo:'"Buscai primeiro o reino de Deus, e a sua justiça." — Mateus 6:33'},
- {ano:2,titulo:'O servo do centurião',ref:'Mateus 8:5-13',tipo:'falar',inicio:[108,78],alvo:[102,72],npc:'Centurião',cor:'#6b2d2d',
+ {ano:2,titulo:'O servo do centurião',ref:'Mateus 8:5-13',tipo:'falar',categoria:'cura',inicio:[108,78],alvo:[102,72],npc:'Centurião',cor:'#6b2d2d',
   objetivo:'Ouça o centurião em Cafarnaum.',
   falas:[['Centurião','Senhor, não sou digno de que entres debaixo do meu telhado, mas dize somente uma palavra, e o meu criado há de sarar.'],['Jesus','Em verdade vos digo que nem mesmo em Israel encontrei tanta fé. Vai, e como creste te seja feito.']],
   versiculo:'"Nem mesmo em Israel encontrei tanta fé." — Mateus 8:10'},
- {ano:2,titulo:'A tempestade acalmada',ref:'Marcos 4:35-41',tipo:'atravessar',inicio:[92,66],alvo:[52,44],perigo:3,
+ {ano:2,titulo:'A tempestade acalmada',ref:'Marcos 4:35-41',tipo:'atravessar',categoria:'milagre',inicio:[92,66],alvo:[52,44],perigo:3,
   objetivo:'Atravesse o lago em meio à tempestade até o outro lado.',
   falas:[['Discípulos','Mestre, não se te dá que pereçamos?'],['Jesus','Cala-te, aquieta-te.'],['Narrador','E o vento se aquietou, e houve grande bonança. Por que sois tão tímidos? Ainda não tendes fé?']],
   versiculo:'"Cala-te, aquieta-te." — Marcos 4:39'},
- {ano:2,titulo:'A filha de Jairo',ref:'Marcos 5:21-43',tipo:'falar',inicio:[98,88],alvo:[104,94],npc:'Jairo',cor:'#3a5a3a',
+ {ano:2,titulo:'A filha de Jairo',ref:'Marcos 5:21-43',tipo:'falar',categoria:'cura',inicio:[98,88],alvo:[104,94],npc:'Jairo',cor:'#3a5a3a',
   objetivo:'Vá com Jairo até a casa dele.',
   falas:[['Jairo','Minha filha está morrendo; rogo-te que venhas e lhe imponhas as mãos, para que sare, e viva.'],['Jesus','Não temas, crê somente. Talita cumi: Menina, a ti te digo, levanta-te.'],['Narrador','E logo a menina se levantou, e andava, pois já tinha doze anos.']],
   versiculo:'"Não temas, crê somente." — Marcos 5:36'},
- {ano:2,titulo:'A multiplicação dos pães',ref:'João 6:1-14',tipo:'entregar',inicio:[60,36],alvo:[56,32],itens:5,itemNome:'pão e peixe',entrega:[68,40],npc:'Multidão',cor:'#8a6d3b',
+ {ano:2,titulo:'A multiplicação dos pães',ref:'João 6:1-14',tipo:'entregar',categoria:'milagre',inicio:[60,36],alvo:[56,32],itens:5,itemNome:'pão e peixe',entrega:[68,40],npc:'Multidão',cor:'#8a6d3b',
   objetivo:'Recolha os pães e peixes e distribua à multidão.',
   falas:[['André','Está aqui um rapaz que tem cinco pães de cevada e dois peixinhos; mas que é isto para tantos?'],['Jesus','Fazei assentar os homens.'],['Narrador','E Jesus tomou os pães, e, havendo dado graças, repartiu-os. E comeram cerca de cinco mil homens.']],
   versiculo:'"E comeram cerca de cinco mil homens." — João 6:10'},
- {ano:2,titulo:'Andando sobre as águas',ref:'Mateus 14:22-33',tipo:'atravessar',inicio:[56,44],alvo:[86,66],perigo:3,noite:true,
+ {ano:2,titulo:'Andando sobre as águas',ref:'Mateus 14:22-33',tipo:'atravessar',categoria:'milagre',inicio:[56,44],alvo:[86,66],perigo:3,noite:true,
   objetivo:'Atravesse o mar andando sobre as águas até o barco.',
   falas:[['Discípulos','É um fantasma!'],['Jesus','Tende bom ânimo, sou eu, não temais.'],['Pedro','Senhor, salva-me!'],['Jesus','Homem de pouca fé, por que duvidaste?']],
   versiculo:'"Tende bom ânimo, sou eu, não temais." — Mateus 14:27'},
- {ano:2,titulo:'A transfiguração',ref:'Mateus 17:1-8',tipo:'falar',inicio:[136,40],alvo:[142,30],npc:'Pedro, Tiago e João',cor:'#d9c98a',
+ {ano:2,titulo:'A transfiguração',ref:'Mateus 17:1-8',tipo:'falar',categoria:'milagre',inicio:[136,40],alvo:[142,30],npc:'Pedro, Tiago e João',cor:'#d9c98a',
   objetivo:'Suba ao alto monte com Pedro, Tiago e João.',
   falas:[['Narrador','E transfigurou-se diante deles; e o seu rosto resplandeceu como o sol, e as suas vestes se tornaram brancas como a luz.'],['Pedro','Senhor, bom é estarmos aqui.'],['Narrador','Eis uma voz da nuvem, que dizia: Este é o meu Filho amado, em quem me comprazo; escutai-o.']],
   versiculo:'"Este é o meu Filho amado, em quem me comprazo; escutai-o." — Mateus 17:5'},
- {ano:2,titulo:'O bom samaritano',ref:'Lucas 10:25-37',tipo:'entregar',inicio:[196,120],alvo:[188,126],itens:1,itemNome:'azeite e vinho',entrega:[202,132],npc:'Homem ferido',cor:'#7a4a21',
+ {ano:2,titulo:'O bom samaritano',ref:'Lucas 10:25-37',tipo:'entregar',categoria:'ajudar',inicio:[196,120],alvo:[188,126],itens:1,itemNome:'azeite e vinho',entrega:[202,132],npc:'Homem ferido',cor:'#7a4a21',
   objetivo:'Pegue o azeite e o vinho e socorra o homem ferido no caminho.',
   falas:[['Jesus','Certo homem descia de Jerusalém para Jericó, e caiu nas mãos dos salteadores. Um samaritano, que ia de viagem, chegou ao pé dele e, vendo-o, moveu-se de íntima compaixão.'],['Jesus','Qual, pois, destes três te parece que foi o próximo daquele que caiu nas mãos dos salteadores? Vai, e faze da mesma maneira.']],
   versiculo:'"Vai, e faze da mesma maneira." — Lucas 10:37'},
- {ano:2,titulo:'A ovelha perdida',ref:'Lucas 15:3-7',tipo:'encontrar',inicio:[140,96],alvo:[158,84],npc:'Ovelha perdida',cor:'#f2ead8',ovelha:true,
+ {ano:2,titulo:'A ovelha perdida',ref:'Lucas 15:3-7',tipo:'encontrar',categoria:'ovelha',inicio:[140,96],alvo:[158,84],npc:'Ovelha perdida',cor:'#f2ead8',ovelha:true,
   objetivo:'Encontre a ovelha perdida guiado pelo "bééé" e carregue-a de volta.',
   falas:[['Jesus','Qual de vós, tendo cem ovelhas, e perdendo uma delas, não deixa no deserto as noventa e nove, e não vai após a perdida até que venha a achá-la?'],['Jesus','Achei a minha ovelha perdida. Digo-vos que assim haverá maior alegria no céu por um pecador que se arrepende.']],
   versiculo:'"Haverá maior alegria no céu por um pecador que se arrepende." — Lucas 15:7'},
- {ano:2,titulo:'O filho pródigo',ref:'Lucas 15:11-32',tipo:'falar',inicio:[146,108],alvo:[152,114],npc:'Pai do pródigo',cor:'#5a6b7a',
+ {ano:2,titulo:'O filho pródigo',ref:'Lucas 15:11-32',tipo:'falar',categoria:'ensinar',inicio:[146,108],alvo:[152,114],npc:'Pai do pródigo',cor:'#5a6b7a',
   objetivo:'Conte a parábola junto à casa do pai.',
   falas:[['Jesus','Um homem tinha dois filhos. O mais novo partiu para uma terra longínqua e ali desperdiçou os seus bens. Caindo em si, disse: Levantar-me-ei, e irei ter com meu pai.'],['Jesus','E, levantando-se, foi para seu pai; e, quando ainda estava longe, avistou-o seu pai, e moveu-se de íntima compaixão, e, correndo, lançou-se-lhe ao pescoço, e o beijou.'],['Jesus','Porque este meu filho estava morto, e reviveu; tinha-se perdido, e foi achado.']],
   versiculo:'"Este meu filho estava morto, e reviveu; tinha-se perdido, e foi achado." — Lucas 15:24'},
- {ano:2,titulo:'Os dez leprosos',ref:'Lucas 17:11-19',tipo:'falar',inicio:[182,96],alvo:[188,90],npc:'Dez leprosos',cor:'#9a8a6a',
+ {ano:2,titulo:'Os dez leprosos',ref:'Lucas 17:11-19',tipo:'falar',categoria:'cura',inicio:[182,96],alvo:[188,90],npc:'Dez leprosos',cor:'#9a8a6a',
   objetivo:'Ouça os dez leprosos no caminho.',
   falas:[['Dez leprosos','Jesus, Mestre, tem misericórdia de nós!'],['Jesus','Ide, e mostrai-vos aos sacerdotes.'],['Narrador','E aconteceu que, indo eles, ficaram limpos. E um deles, vendo que estava são, voltou, glorificando a Deus em alta voz.'],['Jesus','Não foram dez os limpos? E onde estão os nove? A tua fé te salvou.']],
   versiculo:'"A tua fé te salvou." — Lucas 17:19'},
- {ano:2,titulo:'O jovem rico',ref:'Marcos 10:17-27',tipo:'falar',inicio:[190,132],alvo:[196,138],npc:'Jovem rico',cor:'#7a2d5b',
+ {ano:2,titulo:'O jovem rico',ref:'Marcos 10:17-27',tipo:'falar',categoria:'ensinar',inicio:[190,132],alvo:[196,138],npc:'Jovem rico',cor:'#7a2d5b',
   objetivo:'Ouça o jovem rico no caminho.',
   falas:[['Jovem rico','Bom Mestre, que farei para herdar a vida eterna?'],['Jesus','Falta-te uma coisa: vai, vende tudo quanto tens, e dá-o aos pobres, e terás um tesouro no céu; e vem, toma a cruz, e segue-me.'],['Jesus','Para os homens é impossível, mas não para Deus, porque para Deus todas as coisas são possíveis.']],
   versiculo:'"Para Deus todas as coisas são possíveis." — Marcos 10:27'},
  // ---------- ANO 3 ----------
- {ano:3,titulo:'Lázaro, vem para fora',ref:'João 11:1-44',tipo:'falar',inicio:[214,96],alvo:[220,102],npc:'Marta e Maria',cor:'#5b4a7a',
+ {ano:3,titulo:'Lázaro, vem para fora',ref:'João 11:1-44',tipo:'falar',categoria:'cura',inicio:[214,96],alvo:[220,102],npc:'Marta e Maria',cor:'#5b4a7a',
   objetivo:'Vá a Betânia, à casa de Marta e Maria.',
   falas:[['Marta','Senhor, se tu estivesses aqui, meu irmão não teria morrido.'],['Jesus','Eu sou a ressurreição e a vida; quem crê em mim, ainda que esteja morto, viverá.'],['Narrador','Jesus chorou. E clamou com grande voz: Lázaro, vem para fora! E o defunto saiu.']],
   versiculo:'"Eu sou a ressurreição e a vida." — João 11:25'},
- {ano:3,titulo:'Zaqueu na árvore',ref:'Lucas 19:1-10',tipo:'encontrar',inicio:[204,116],alvo:[212,110],npc:'Zaqueu',cor:'#2e7a5a',
+ {ano:3,titulo:'Zaqueu na árvore',ref:'Lucas 19:1-10',tipo:'encontrar',categoria:'ajudar',inicio:[204,116],alvo:[212,110],npc:'Zaqueu',cor:'#2e7a5a',
   objetivo:'Encontre Zaqueu escondido na figueira brava.',
   falas:[['Jesus','Zaqueu, desce depressa, porque hoje me convém pousar em tua casa.'],['Zaqueu','Senhor, eis que eu dou aos pobres metade dos meus bens; e, se nalguma coisa tenho defraudado alguém, o restituo quadruplicado.'],['Jesus','Hoje veio a salvação a esta casa, porque o Filho do homem veio buscar e salvar o que se havia perdido.']],
   versiculo:'"O Filho do homem veio buscar e salvar o que se havia perdido." — Lucas 19:10'},
- {ano:3,titulo:'Bartimeu, o cego',ref:'Marcos 10:46-52',tipo:'falar',inicio:[200,124],alvo:[206,120],npc:'Bartimeu',cor:'#6b5a3a',
+ {ano:3,titulo:'Bartimeu, o cego',ref:'Marcos 10:46-52',tipo:'falar',categoria:'cura',inicio:[200,124],alvo:[206,120],npc:'Bartimeu',cor:'#6b5a3a',
   objetivo:'Ouça Bartimeu à beira do caminho.',
   falas:[['Bartimeu','Jesus, Filho de Davi, tem misericórdia de mim!'],['Jesus','Que queres que te faça?'],['Bartimeu','Mestre, que eu tenha vista.'],['Jesus','Vai, a tua fé te salvou.']],
   versiculo:'"Vai, a tua fé te salvou." — Marcos 10:52'},
- {ano:3,titulo:'A entrada em Jerusalém',ref:'Mateus 21:1-11',tipo:'atravessar',inicio:[216,84],alvo:[238,76],perigo:2,
+ {ano:3,titulo:'A entrada em Jerusalém',ref:'Mateus 21:1-11',tipo:'atravessar',categoria:'nenhuma',inicio:[216,84],alvo:[238,76],perigo:2,
   objetivo:'Entre em Jerusalém pelo caminho de palmas.',
   falas:[['Multidão','Hosana ao Filho de Davi! Bendito o que vem em nome do Senhor! Hosana nas alturas!'],['Narrador','E, entrando ele em Jerusalém, toda a cidade se alvoroçou, dizendo: Quem é este?']],
   versiculo:'"Bendito o que vem em nome do Senhor!" — Mateus 21:9'},
- {ano:3,titulo:'As mesas do templo',ref:'Mateus 21:12-13',tipo:'coletar',inicio:[232,72],alvo:[240,66],itens:3,itemNome:'mesa dos cambistas',
+ {ano:3,titulo:'As mesas do templo',ref:'Mateus 21:12-13',tipo:'coletar',categoria:'nenhuma',inicio:[232,72],alvo:[240,66],itens:3,itemNome:'mesa dos cambistas',
   objetivo:'No templo, derrube as 3 mesas dos cambistas.',
   falas:[['Jesus','Está escrito: A minha casa será chamada casa de oração; mas vós a tendes convertido em covil de ladrões.']],
   versiculo:'"A minha casa será chamada casa de oração." — Mateus 21:13'},
- {ano:3,titulo:'A viúva pobre',ref:'Marcos 12:41-44',tipo:'falar',inicio:[236,80],alvo:[242,84],npc:'Viúva pobre',cor:'#8a7a5a',
+ {ano:3,titulo:'A viúva pobre',ref:'Marcos 12:41-44',tipo:'falar',categoria:'ajudar',inicio:[236,80],alvo:[242,84],npc:'Viúva pobre',cor:'#8a7a5a',
   objetivo:'Veja a viúva junto ao gazofilácio.',
   falas:[['Narrador','E veio uma pobre viúva, e lançou duas pequenas moedas.'],['Jesus','Em verdade vos digo que esta pobre viúva lançou mais do que todos os que lançaram no gazofilácio; porque ela, da sua pobreza, lançou tudo o que tinha.']],
   versiculo:'"Ela, da sua pobreza, lançou tudo o que tinha." — Marcos 12:44'},
- {ano:3,titulo:'O lava-pés',ref:'João 13:1-17',tipo:'entregar',inicio:[228,92],alvo:[222,88],itens:1,itemNome:'bacia com água',entrega:[234,96],npc:'Discípulos',cor:'#4a6b8a',noite:true,
+ {ano:3,titulo:'O lava-pés',ref:'João 13:1-17',tipo:'entregar',categoria:'ajudar',inicio:[228,92],alvo:[222,88],itens:1,itemNome:'bacia com água',entrega:[234,96],npc:'Discípulos',cor:'#4a6b8a',noite:true,
   objetivo:'Pegue a bacia e lave os pés dos discípulos.',
   falas:[['Pedro','Senhor, tu lavas-me os pés a mim?'],['Jesus','Se eu te não lavar, não tens parte comigo.'],['Jesus','Se eu, vosso Senhor e Mestre, vos lavei os pés, vós deveis também lavar os pés uns aos outros.']],
   versiculo:'"Vós deveis também lavar os pés uns aos outros." — João 13:14'},
- {ano:3,titulo:'A Santa Ceia',ref:'Mateus 26:26-28; João 13:21-30',tipo:'falar',inicio:[230,98],alvo:[238,100],npc:'Os doze',cor:'#7a2d2d',noite:true,final:true,
+ {ano:3,titulo:'A Santa Ceia',ref:'Mateus 26:26-28; João 13:21-30',tipo:'falar',categoria:'nenhuma',inicio:[230,98],alvo:[238,100],npc:'Os doze',cor:'#7a2d2d',noite:true,final:true,
   objetivo:'Sente-se à mesa com os doze para a Santa Ceia.',
   falas:[['Jesus','Tomai, comei; isto é o meu corpo. Bebei dela todos; porque isto é o meu sangue, o sangue do novo testamento, que é derramado por muitos, para remissão dos pecados.'],['Jesus','Em verdade vos digo que um de vós me há de trair.'],['Judas','Porventura sou eu, Rabi?'],['Jesus','Tu o disseste. Judas, a quem você pertence? O que fazes, faze-o depressa.'],['Narrador','E Judas saiu logo. E era já noite. Fim da jornada dos 3 anos — até a Santa Ceia.']],
   versiculo:'"Isto é o meu sangue, o sangue do novo testamento." — Mateus 26:28'}
@@ -156,6 +156,30 @@ var LUGARES=[
  {nome:'Betânia',x:220,y:100},{nome:'Jerusalém',x:238,y:76},{nome:'Caná',x:120,y:80},{nome:'Sicar',x:176,y:104}
 ];
 var MULTIDOES=[[132,48],[104,84],[64,38],[238,80],[120,88]];
+// Arvores frutiferas: figueiras e frutiferas perto das vilas, dos caminhos
+// e do rio, longe dos pontos de missao e fora da agua. A fruta volta
+// depois de um tempo; comer e vida (coracao), nao ponto.
+var FRUTIFERAS=(function(){
+ var lista=[];
+ var bases=[[102,76],[120,80],[176,104],[206,118],[220,100],[238,76],[146,110],[134,42],[206,90],[70,55]];
+ for(var i=0;i<90&&lista.length<26;i++){
+  var base=bases[i%bases.length];
+  var ang=semear(i+401)*Math.PI*2, dist=9+semear(i+411)*16;
+  var x=Math.max(6,Math.min(254,base[0]+Math.cos(ang)*dist));
+  var y=Math.max(6,Math.min(174,base[1]+Math.sin(ang)*dist));
+  if(ehLago(x,y)||ehRio(x,y)) continue;
+  var perto=false;
+  lista.forEach(function(f){ if(Math.hypot(f.x-x,f.y-y)<11) perto=true; });
+  missoesJesus().forEach(function(m){
+   [m.inicio,m.alvo,m.entrega].forEach(function(pt){
+    if(pt&&Math.hypot(pt[0]-x,pt[1]-y)<5.5) perto=true;
+   });
+  });
+  if(perto) continue;
+  lista.push({x:x,y:y,esc:0.95+semear(i+421)*0.5});
+ }
+ return lista;
+})();
 function semear(n){ var x=Math.sin(n*127.1)*43758.5453; return x-Math.floor(x); }
 var DECOR=[];
 for(var i=0;i<720;i++){
@@ -217,6 +241,59 @@ function salvarProgressoJesus(p){
  var d=dadosDesafio(); d.jogos=d.jogos||{}; d.jogos.jesus=p;
  salvarDadosDesafio(d);
 }
+// ===== Pontos e evolucao =====
+// Missao +1; categoria soma por cima (ensinar/cura +3, milagre +2,
+// ajudar/ovelha +5). Bonus secretos existem, mas o jogo nao os explica:
+// so aparece o "+N" flutuando quando acontece. Descobrir faz parte.
+var VALOR_CATEGORIA={ensinar:3,cura:3,milagre:2,ajudar:5,ovelha:5,nenhuma:0};
+var ROTULO_CATEGORIA={ensinar:'ensinar',cura:'cura',milagre:'milagre',ajudar:'ajudar',ovelha:'ovelha salva'};
+var NIVEIS_JESUS=[
+ {pontos:0,titulo:'Aprendiz'},{pontos:10,titulo:'Discípulo'},
+ {pontos:25,titulo:'Pescador de homens'},{pontos:45,titulo:'Servo'},
+ {pontos:70,titulo:'Bom Pastor'},{pontos:100,titulo:'Mestre'}];
+function nivelDePontos(pontos){
+ var atual=NIVEIS_JESUS[0];
+ NIVEIS_JESUS.forEach(function(n){ if(pontos>=n.pontos) atual=n; });
+ return atual;
+}
+// Pontos da escala antiga (centenas) viram o equivalente na nova escala:
+// o que as missoes ja concluidas valeriam hoje. Depois disso, pontosV2=1.
+function pontosNormalizados(p){
+ if(!p) return 0;
+ if(p.pontosV2) return Math.max(0,p.pontos||0);
+ if(!(p.pontos>0)) return 0;
+ var concluidas=p.concluiu>0?MISSOES.length:Math.min(MISSOES.length,p.faseMaxima||0);
+ var total=0;
+ for(var i=0;i<concluidas;i++) total+=1+(VALOR_CATEGORIA[MISSOES[i].categoria]||0);
+ return total;
+}
+function flutuarTexto(texto,classe){
+ var caixa=document.getElementById('jj-flutuantes'); if(!caixa) return;
+ var span=el('span','jj-flutua'+(classe?' '+classe:''),texto);
+ span.style.left=(44+Math.random()*12)+'%';
+ caixa.appendChild(span);
+ setTimeout(function(){ if(span.parentNode) span.parentNode.removeChild(span); },1700);
+}
+function ganharPontos(n,icone){
+ if(!J||!n) return;
+ var nivelAntes=nivelDePontos(J.pontos);
+ J.pontos=Math.max(0,J.pontos+n);
+ flutuarTexto((icone?icone+' ':'')+(n>0?'+':'')+n,n<0?'jj-flutua-neg':'');
+ var nivelDepois=nivelDePontos(J.pontos);
+ if(nivelDepois.pontos>nivelAntes.pontos)
+  flutuarTexto('⭐ Novo nível: '+nivelDepois.titulo,'jj-flutua-nivel');
+ atualizarHud();
+}
+// Resgate de ovelha (missao ou livre): +5 e, sem explicar nada, bonus
+// quando duas vidas sao salvas em curtissimo tempo.
+function registrarResgateOvelha(){
+ ganharPontos(5,'🐑');
+ var agora=performance.now();
+ if(J.ultimoResgateOvelha&&agora-J.ultimoResgateOvelha<5000){
+  J.ultimoResgateOvelha=0;
+  ganharPontos(2,'🐑🐑');
+ }else J.ultimoResgateOvelha=agora;
+}
 function el(tag,classe,texto){
  var e=document.createElement(tag);
  if(classe) e.className=classe;
@@ -234,8 +311,8 @@ function renderizarCardJesus(){
  var p=progressoJesus();
  var prog=el('p','muted');
  if(!conta) prog.textContent='Para jogar, entre na sua conta — assim seu progresso fica salvo.';
- else if(p.concluiu>0) prog.textContent='Você já completou a jornada '+p.concluiu+(p.concluiu===1?' vez':' vezes')+' · '+p.pontos+' pontos. Pode jogar de novo.';
- else if(p.faseMaxima>0) prog.textContent='Sua jornada: missão '+(p.faseMaxima+1)+' de '+MISSOES.length+' · '+p.pontos+' pontos.';
+ else if(p.concluiu>0) prog.textContent='Você já completou a jornada '+p.concluiu+(p.concluiu===1?' vez':' vezes')+' · ⭐ '+pontosNormalizados(p)+' pontos · '+nivelDePontos(pontosNormalizados(p)).titulo+'. Pode jogar de novo.';
+ else if(p.faseMaxima>0) prog.textContent='Sua jornada: missão '+(p.faseMaxima+1)+' de '+MISSOES.length+' · ⭐ '+pontosNormalizados(p)+' pontos · '+nivelDePontos(pontosNormalizados(p)).titulo+'.';
  else prog.textContent='';
  if(prog.textContent) card.appendChild(prog);
  var acoes=el('div','acoes');
@@ -268,6 +345,7 @@ function montarOverlay(){
   +'<button type="button" id="jj-pause" aria-label="Pausar">❚❚</button></div>';
  tela.appendChild(hud);
  var bee=el('div','jj-bee'); bee.id='jj-bee'; bee.style.display='none'; tela.appendChild(bee);
+ var flutuantes=el('div','jj-flutuantes'); flutuantes.id='jj-flutuantes'; tela.appendChild(flutuantes);
  var joy=el('div','jj-joy'); joy.id='jj-joy';
  var knob=el('div','jj-knob'); knob.id='jj-knob'; joy.appendChild(knob);
  tela.appendChild(joy);
@@ -296,11 +374,14 @@ function montarOverlay(){
 }
 function abrirJogoJesus(missaoInicial){
  montarOverlay();
- J={missao:missaoInicial,x:0,y:0,yaw:0,pitch:0.55,distCam:14,direcao:0,passo:0,vidas:5,pontos:progressoJesus().pontos||0,
+ J={missao:missaoInicial,x:0,y:0,yaw:0,pitch:0.55,distCam:14,direcao:0,passo:0,vidas:6,pontos:pontosNormalizados(progressoJesus()),
     rodando:true,pausado:false,cutscene:false,coletados:0,carregando:false,ovelhaSegue:false,
     lobos:[],itens:[],teclas:{},joy:{x:0,y:0,ativo:false,id:null},cam:{id:null,ultimoX:0,ultimoY:0},
     correr:false,invencivelAte:0,sermoesFeitos:{},ultimoQuadro:0,tempoMissao:0,pronto3d:false,
-    altura:0,alturaAlvo:0,noTelhado:null,virado:1,andando:false,cena:null,orandoAte:0,ultimaOracao:-60000,oracoesFeitas:{}};
+    altura:0,alturaAlvo:0,noTelhado:null,virado:1,andando:false,cena:null,orandoAte:0,ultimaOracao:-60000,oracoesFeitas:{},
+    ovelhasLivres:[],tempoProximaOvelha:40,ultimoResgateOvelha:0,perdeuCoracaoMissao:false,morto:false,
+    bonusSessao:{},ladoRio:0,dentroRio:false,ultimoGanhoMissao:null,
+    frutasEstado:FRUTIFERAS.map(function(){ return {temFruta:true,voltaEm:0}; })};
  prepararMissao(missaoInicial,true);
  ligarControles();
  ligarMusica();
@@ -355,7 +436,7 @@ function salvarJogo(){
  if(!J) return;
  var p=progressoJesus();
  p.faseMaxima=Math.max(p.faseMaxima||0,J.missao);
- p.pontos=Math.max(p.pontos||0,J.pontos);
+ p.pontos=J.pontos; p.pontosV2=1;
  p.tentativas=(p.tentativas||0)+1;
  salvarProgressoJesus(p);
 }
@@ -374,7 +455,7 @@ function prepararMissao(indice,posicionar){
  J.yaw=Math.atan2(m.alvo[0]-J.x,-(m.alvo[1]-J.y));
  J.direcao=Math.atan2(m.alvo[0]-J.x,m.alvo[1]-J.y);
  J.coletados=0; J.carregando=false; J.ovelhaSegue=false; J.tempoMissao=0;
- J.vidas=5;
+ J.vidas=6; J.perdeuCoracaoMissao=false; J.morto=false;
  J.itens=[];
  if(m.itens){
   for(var i=0;i<m.itens;i++){
@@ -402,7 +483,7 @@ function atualizarHud(){
  if(em) em.textContent='Ano '+m.ano+' · Missão '+(J.missao+1)+'/'+MISSOES.length+' — '+m.titulo;
  if(eo) eo.textContent=objetivoAtual();
  if(ev) ev.textContent='❤️'.repeat(Math.max(0,J.vidas));
- if(ep) ep.textContent=J.pontos+' pts';
+ if(ep) ep.textContent=J.pontos+' pts ⭐ '+nivelDePontos(J.pontos).titulo;
 }
 function objetivoAtual(){
  var m=MISSOES[J.missao];
@@ -557,20 +638,43 @@ function acaoAtual(){
    if(!item.pego&&distancia(J.x,J.y,item.x,item.y)<2.8) itemPerto=item;
   });
   if(itemPerto) return {texto:'✨ Pegar '+(m.itemNome||'item'),fn:function(){
-   itemPerto.pego=true; J.coletados++; J.pontos+=25; atualizarHud();
+   itemPerto.pego=true; J.coletados++; atualizarHud();
    if(J.coletados>=m.itens){
     if(m.tipo==='coletar') concluirMissao();
     else if(m.tipo==='entregar'){ J.carregando=true; atualizarHud(); }
    }
   }};
  }
+ var ovelhaLivrePerto=null;
+ J.ovelhasLivres.forEach(function(ov){
+  if(distancia(J.x,J.y,ov.x,ov.y)<3.2) ovelhaLivrePerto=ov;
+ });
+ if(ovelhaLivrePerto) return {texto:'🐑 Salvar a ovelha',fn:function(){
+  salvarOvelhaLivre(ovelhaLivrePerto);
+ }};
  var idxMultidao=pertoDaMultidao();
  if(idxMultidao>=0) return {texto:'📖 Ensinar',fn:function(){
   var sermao=SERMOES[idxMultidao%SERMOES.length];
   var primeira=!J.sermoesFeitos[idxMultidao];
   J.sermoesFeitos[idxMultidao]=true;
-  mostrarCutscene(sermao.titulo,sermao.ref,sermao.falas,null,primeira?50:0,
+  mostrarCutscene(sermao.titulo,sermao.ref,sermao.falas,function(){
+   var ensinadas=Object.keys(J.sermoesFeitos).length;
+   if(ensinadas>=3&&!J.bonusSessao.tresMultidoes){
+    J.bonusSessao.tresMultidoes=true; ganharPontos(2,'📖');
+   }
+   fecharPainelVoltar();
+  },primeira?3:0,
    {multidao:true,audioBase:'s'+((idxMultidao%SERMOES.length)+1)});
+ }};
+ // fruta: abaixo das acoes de missao, da ovelha e do Ensinar livre
+ // (nao rouba nenhum deles), acima de subir no telhado
+ var frutiferaPerto=null;
+ FRUTIFERAS.forEach(function(arvore,i){
+  if(J.frutasEstado[i].temFruta&&distancia(J.x,J.y,arvore.x,arvore.y)<3.6)
+   frutiferaPerto=i;
+ });
+ if(frutiferaPerto!==null) return {texto:'🍎 Apanhar fruta',fn:function(){
+  apanharFruta(frutiferaPerto);
  }};
  var casa=casaPerto();
  if(casa) return {texto:'⬆️ Subir no telhado',fn:function(){
@@ -596,6 +700,23 @@ function atualizarAcao(){
  btn.style.display=acao?'block':'none';
  if(acao) btn.textContent=acao.texto;
 }
+function apanharFruta(indice){
+ if(!J||J.pausado||J.cutscene) return;
+ var estado=J.frutasEstado[indice];
+ if(!estado||!estado.temFruta) return;
+ estado.temFruta=false;
+ estado.voltaEm=performance.now()+150000; // a fruta volta em 2,5 min
+ sincronizarFrutiferas3D();
+ mostrarCutscene('🍎 Jesus agradece ao Pai','Salmos 104:14-15',
+  [['Jesus','Pai, obrigado pela fruta que a terra deu. Tu fazes crescer o alimento para o homem, e o fruto alegra o coração.'],
+   ['Narrador','Jesus agradeceu, comeu a fruta e renovou as forças para o caminho.']],
+  function(){
+   if(J.vidas<6) J.vidas++;
+   flutuarTexto('❤️','jj-flutua-coracao');
+   atualizarHud();
+   fecharPainelVoltar();
+  },0,{comendo:true}); // sem audioBase: voz do aparelho (falarVoz)
+}
 function orar(){
  if(!J||J.pausado||J.cutscene) return;
  var agora=performance.now();
@@ -609,10 +730,16 @@ function orar(){
  var oracao=ORACOES[indiceOracao];
  var primeira=!J.oracoesFeitas[J.missao];
  J.oracoesFeitas[J.missao]=true;
- if(J.vidas<5){ J.vidas++; atualizarHud(); }
+ if(J.vidas<6){ J.vidas++; atualizarHud(); }
+ var lugarDeOracao=ehMonte(J.x,J.y)||ehDeserto(J.x,J.y);
  mostrarCutscene('Jesus ora ao Pai',oracao.ref,
   [['Jesus',oracao.texto],['Narrador','E uma luz do céu desceu sobre ele, e o coração se encheu de paz.']],
-  null,primeira?10:0,{oracao:true,audioBase:'o'+(indiceOracao+1)});
+  function(){
+   if(lugarDeOracao&&!J.bonusSessao.oracaoRetiro){
+    J.bonusSessao.oracaoRetiro=true; ganharPontos(1,'🙏');
+   }
+   fecharPainelVoltar();
+  },0,{oracao:true,audioBase:'o'+(indiceOracao+1)});
 }
 function quadro(agora){
  if(!J||!J.rodando) return;
@@ -623,6 +750,76 @@ function quadro(agora){
  desenharOverlay2D();
  atualizarAcao();
  requestAnimationFrame(quadro);
+}
+// ===== Ovelhas perdidas livres pelo mapa =====
+// De vez em quando uma ovelhinha aparece perto do caminho (as vezes duas,
+// as vezes com um lobo rondando). Chegar perto e salvar vale pontos —
+// o jogo nao anuncia nem explica, quem anda pelo mapa descobre.
+function posicaoOvelhaLivre(pertoDe){
+ for(var tent=0;tent<24;tent++){
+  var ang=Math.random()*Math.PI*2;
+  var dist=pertoDe?3.5+Math.random()*2:20+Math.random()*15;
+  var base=pertoDe||J;
+  var x=Math.max(5,Math.min(MUNDO.largura-5,base.x+Math.cos(ang)*dist));
+  var y=Math.max(5,Math.min(MUNDO.altura-5,base.y+Math.sin(ang)*dist));
+  if(ehLago(x,y)||ehRio(x,y)) continue;
+  var dentroDeCasa=false;
+  for(var i=0;i<CASAS.length;i++)
+   if(distancia(x,y,CASAS[i].x,CASAS[i].y)<3.2*CASAS[i].esc){ dentroDeCasa=true; break; }
+  if(!dentroDeCasa) return {x:x,y:y};
+ }
+ return null;
+}
+function gerarOvelhaLivre(forcarPar){
+ if(!J||J.ovelhasLivres.length>=2) return null;
+ if(MISSOES[J.missao].ovelha) return null; // nao durante a missao da ovelha
+ var pos=posicaoOvelhaLivre(null);
+ if(!pos) return null;
+ var primeira={x:pos.x,y:pos.y,idade:0,fase:Math.random()*6};
+ J.ovelhasLivres.push(primeira);
+ // ocasionalmente vem uma segunda bem pertinho (e um lobo rondando)
+ var par=forcarPar||Math.random()<0.35;
+ if(par&&J.ovelhasLivres.length<2){
+  var pos2=posicaoOvelhaLivre(primeira);
+  if(pos2) J.ovelhasLivres.push({x:pos2.x,y:pos2.y,idade:0,fase:Math.random()*6});
+ }
+ if(Math.random()<0.45&&J.lobos.length<5){
+  J.lobos.push({x:primeira.x+6,y:primeira.y+4,vel:2.0,fase:0,livre:true,ovelhaRef:primeira});
+ }
+ sincronizarOvelhasLivres3D();
+ return primeira;
+}
+function salvarOvelhaLivre(ov){
+ var idx=J.ovelhasLivres.indexOf(ov);
+ if(idx<0) return;
+ J.ovelhasLivres.splice(idx,1);
+ J.lobos=J.lobos.filter(function(l){ return l.ovelhaRef!==ov; });
+ flutuarTexto('💛','jj-flutua-coracao');
+ registrarResgateOvelha();
+ if(!J.ovelhasLivres.length) J.tempoProximaOvelha=45+Math.random()*45;
+ sincronizarOvelhasLivres3D();
+ atualizarHud();
+}
+function atualizarOvelhasLivres(dt){
+ // so em gameplay livre: atualizar() ja nao roda em cutscene/pause
+ if(MISSOES[J.missao].ovelha) return;
+ if(J.ovelhasLivres.length<2){
+  J.tempoProximaOvelha-=dt;
+  if(J.tempoProximaOvelha<=0){
+   gerarOvelhaLivre(false);
+   J.tempoProximaOvelha=45+Math.random()*45;
+  }
+ }
+ for(var i=J.ovelhasLivres.length-1;i>=0;i--){
+  var ov=J.ovelhasLivres[i];
+  ov.idade+=dt; ov.fase+=dt;
+  // some se ficar para tras demais; outra aparece mais adiante
+  if(ov.idade>180||distancia(J.x,J.y,ov.x,ov.y)>85){
+   J.ovelhasLivres.splice(i,1);
+   J.lobos=J.lobos.filter(function(l){ return l.ovelhaRef!==ov; });
+   sincronizarOvelhasLivres3D();
+  }
+ }
 }
 function atualizar(dt){
  var m=MISSOES[J.missao];
@@ -676,6 +873,22 @@ function atualizar(dt){
   lobo.fase+=dt*7;
   if(d<1.7&&!J.noTelhado) machucar('Um lobo alcançou você!');
  });
+ atualizarOvelhasLivres(dt);
+ var agoraFruta=performance.now(), frutaVoltou=false;
+ J.frutasEstado.forEach(function(estado){
+  if(!estado.temFruta&&agoraFruta>=estado.voltaEm){ estado.temFruta=true; frutaVoltou=true; }
+ });
+ if(frutaVoltou) sincronizarFrutiferas3D();
+ // atravessar o Jordao andando na agua, de uma margem a outra
+ var centroRio=206+Math.sin(J.y/22)*4;
+ if(ehRio(J.x,J.y)){ J.dentroRio=true; }
+ else{
+  var ladoAgora=J.x<centroRio?-1:1;
+  if(J.dentroRio&&J.ladoRio&&ladoAgora!==J.ladoRio&&!J.bonusSessao.atravessouJordao){
+   J.bonusSessao.atravessouJordao=true; ganharPontos(1,'💧');
+  }
+  J.dentroRio=false; J.ladoRio=ladoAgora;
+ }
  // espinhos no deserto e nas margens
  if(ehDeserto(J.x,J.y)&&Math.sin(J.x*2.7)*Math.cos(J.y*2.3)>0.93) machucar('Espinhos no caminho!');
  if(m.tipo==='atravessar'&&distancia(J.x,J.y,m.alvo[0],m.alvo[1])<3.2) concluirMissao();
@@ -696,12 +909,15 @@ function machucar(motivo){
  var agora=performance.now();
  if(agora<J.invencivelAte||J.cutscene||J.pausado) return;
  J.invencivelAte=agora+1600;
- J.vidas--;
+ J.vidas--; // cada golpe tira exatamente 1 coracao (de 6)
+ J.perdeuCoracaoMissao=true;
  atualizarHud();
- if(J.vidas<=0){
+ if(J.vidas<=0&&!J.morto){
+  J.morto=true;
+  ganharPontos(-2);
   var m=MISSOES[J.missao];
   mostrarPainel('<h3>Você caiu no caminho</h3><p>'+motivo+'</p><p class="jj-ref">Mas o Bom Pastor não desiste: tente a missão de novo.</p>',
-   [{texto:'Tentar de novo',classe:'jj-azul',fn:function(){ J.pontos=Math.max(0,J.pontos-50); prepararMissao(J.missao,true); }}]);
+   [{texto:'Tentar de novo',classe:'jj-azul',fn:function(){ prepararMissao(J.missao,true); }}]);
  }
 }
 
@@ -1076,7 +1292,7 @@ function mostrarCutscene(titulo,ref,falas,aoTerminar,pontosBonus,opcoes){
  falas.forEach(function(f){ if(!outro&&f[0]!=='Jesus'&&f[0]!=='Narrador') outro=f[0]; });
  J.cena={titulo:titulo,ref:ref,falas:falas,indice:0,inicio:performance.now(),
   falaInicio:performance.now(),outro:outro||(m?m.npc:null)||'Discípulo',
-  cor:(m&&m.cor)||'#7a5a2e',multidao:!!opcoes.multidao,oracao:!!opcoes.oracao,
+  cor:(m&&m.cor)||'#7a5a2e',multidao:!!opcoes.multidao,oracao:!!opcoes.oracao,comendo:!!opcoes.comendo,
   noite:!!(m&&m.noite)};
  var indice=0;
  function mostrarFala(){
@@ -1099,7 +1315,7 @@ function mostrarCutscene(titulo,ref,falas,aoTerminar,pontosBonus,opcoes){
    else{
     pararVoz(); J.cena=null;
     painel.className='jj-painel';
-    if(pontosBonus){ J.pontos+=pontosBonus; atualizarHud(); }
+    if(pontosBonus) ganharPontos(pontosBonus);
     if(aoTerminar) aoTerminar();
     else fecharPainelVoltar();
    }
@@ -1113,25 +1329,36 @@ function mostrarCutscene(titulo,ref,falas,aoTerminar,pontosBonus,opcoes){
 function concluirMissao(){
  if(J.cutscene) return;
  var m=MISSOES[J.missao];
- var bonusTempo=Math.max(0,Math.round(120-J.tempoMissao));
- J.pontos+=100+bonusTempo;
+ var valorCategoria=VALOR_CATEGORIA[m.categoria]||0;
+ J.ultimoGanhoMissao={missao:1,categoria:m.categoria,valorCategoria:valorCategoria};
+ ganharPontos(1);
+ if(m.categoria==='ovelha') registrarResgateOvelha();
+ else if(valorCategoria) ganharPontos(valorCategoria);
+ if(!J.perdeuCoracaoMissao&&!J.bonusSessao.semDanoMissao){
+  // bonus secreto: terminar a missao sem perder coracao (1x por sessao)
+  J.bonusSessao.semDanoMissao=true; ganharPontos(1,'❤️');
+ }
  mostrarCutscene(m.titulo,m.ref,m.falas,function(){
   var p=progressoJesus();
   p.faseMaxima=Math.max(p.faseMaxima||0,J.missao+1);
-  p.pontos=Math.max(p.pontos||0,J.pontos);
+  p.pontos=J.pontos; p.pontosV2=1;
   if(m.final) p.concluiu=(p.concluiu||0)+1;
   salvarProgressoJesus(p);
   atualizarHud();
-  mostrarFimDeFase(m,bonusTempo);
+  mostrarFimDeFase(m);
  },0,{audioBase:'m'+String(J.missao+1).padStart(2,'0')});
 }
-function mostrarFimDeFase(m,bonusTempo){
+function mostrarFimDeFase(m){
  pararVoz();
  J.cutscene=true;
  var ultima=!!m.final;
+ var ganho=J.ultimoGanhoMissao||{missao:1,valorCategoria:0};
+ var detalhe='+1 missão';
+ if(ganho.valorCategoria) detalhe+=' · +'+ganho.valorCategoria+' '+(ROTULO_CATEGORIA[ganho.categoria]||'');
+ detalhe+=' · Total: ⭐ '+J.pontos+' pts · '+nivelDePontos(J.pontos).titulo;
  mostrarPainel('<p class="jj-ano">'+(ultima?'FIM DA JORNADA':'MISSÃO CUMPRIDA')+'</p>'
   +'<h3>'+m.titulo+'</h3><p class="jj-versiculo">'+m.versiculo+'</p>'
-  +'<p class="jj-ref">+100 pontos da missão'+(bonusTempo?' · +'+bonusTempo+' pelo tempo':'' )+' · Total: '+J.pontos+' pts</p>',
+  +'<p class="jj-ref">'+detalhe+'</p>',
   [{texto:ultima?'Voltar ao app':'Continuar',classe:'jj-azul',fn:function(){
      if(ultima){ fecharJogoJesus(true); }
      else{ J.cutscene=false; prepararMissao(J.missao+1); }
@@ -1485,6 +1712,39 @@ function criarLobo3D(){
  g.scale.set(1.18,1.18,1.18); // lobo grande o bastante para se ver de longe
  return {grupo:g,pernas:pernas};
 }
+function criarFrutifera3D(esc){
+ var g=new THREE.Group();
+ var tronco=new THREE.Mesh(new THREE.CylinderGeometry(0.24*esc,0.38*esc,2.4*esc,7),
+  material(0x6b4a2e));
+ tronco.position.y=1.2*esc; tronco.castShadow=true; g.add(tronco);
+ var copaMat=material(0x3f7d3a,{flatShading:true});
+ [[0,3.4,0,1.6],[-1.05,2.8,0.3,1.1],[1.05,2.8,-0.3,1.1],[0.2,2.75,0.95,1.0],[-0.2,2.75,-0.95,1.0]].forEach(function(c){
+  var copa=new THREE.Mesh(new THREE.IcosahedronGeometry(c[3]*esc,0),copaMat);
+  copa.position.set(c[0]*esc,c[1]*esc,c[2]*esc);
+  copa.castShadow=true; g.add(copa);
+ });
+ // frutinhas vermelhas/douradas penduradas, bem visiveis
+ var frutas=new THREE.Group();
+ var coresFruta=[0xd93a2b,0xe85d26,0xf2b134];
+ for(var i=0;i<14;i++){
+  var ang=i/14*Math.PI*2, raio=(1.15+semear(i+501)*0.75)*esc;
+  var fruta=new THREE.Mesh(new THREE.SphereGeometry(0.17*esc,8,7),
+   material(coresFruta[i%3],{emissive:0x551100}));
+  fruta.position.set(Math.cos(ang)*raio,(2.35+semear(i+511)*1.5)*esc,Math.sin(ang)*raio);
+  fruta.castShadow=true;
+  frutas.add(fruta);
+ }
+ g.add(frutas);
+ g.userData.frutas=frutas;
+ return g;
+}
+function sincronizarFrutiferas3D(){
+ if(!T3||!T3.frutiferas||!J) return;
+ T3.frutiferas.forEach(function(mesh,i){
+  if(mesh.userData.frutas)
+   mesh.userData.frutas.visible=!!(J.frutasEstado[i]&&J.frutasEstado[i].temFruta);
+ });
+}
 function criarBarco3D(){
  var g=new THREE.Group();
  var madeira=material(0x7a5230);
@@ -1770,11 +2030,23 @@ function construirMundo3D(){
  scene.add(T3.jesus.grupo);
  T3.npc=null; T3.nomeNpc=null;
  T3.ovelha=criarOvelha3D(); T3.ovelha.visible=false; scene.add(T3.ovelha);
+ T3.ovelhasLivres=[];
+ for(var ol=0;ol<2;ol++){
+  var ovMesh=criarOvelha3D(); ovMesh.visible=false;
+  scene.add(ovMesh); T3.ovelhasLivres.push(ovMesh);
+ }
  T3.lobos=[];
- for(var l=0;l<3;l++){
+ for(var l=0;l<5;l++){
   var lobo=criarLobo3D(); lobo.grupo.visible=false;
   scene.add(lobo.grupo); T3.lobos.push(lobo);
  }
+ T3.frutiferas=FRUTIFERAS.map(function(arvore){
+  var mesh=criarFrutifera3D(arvore.esc);
+  mesh.position.set(arvore.x,alturaChao(arvore.x,arvore.y),arvore.y);
+  scene.add(mesh);
+  return mesh;
+ });
+ sincronizarFrutiferas3D();
  T3.itensGrupo=new THREE.Group(); scene.add(T3.itensGrupo);
  T3.itensMeshes=[];
  // feixe de luz dourado do objetivo
@@ -1791,6 +2063,7 @@ function construirMundo3D(){
  anelMarc.rotation.x=-Math.PI/2; anelMarc.position.y=0.14; T3.marcador.add(anelMarc);
  scene.add(T3.marcador);
  sincronizarMissao3D();
+ sincronizarOvelhasLivres3D();
 }
 function criarArvore3D(esc,figueira){
  var g=new THREE.Group();
@@ -1977,6 +2250,18 @@ function aplicarAmbiente(noite){
   T3.nuvens.visible=true;
  }
 }
+function sincronizarOvelhasLivres3D(){
+ if(!T3||!T3.ovelhasLivres) return;
+ T3.ovelhasLivres.forEach(function(mesh,i){
+  var ov=J&&J.ovelhasLivres[i];
+  mesh.visible=!!ov;
+  if(!ov) return;
+  mesh.userData.baseY=alturaChao(ov.x,ov.y);
+  mesh.position.set(ov.x,mesh.userData.baseY,ov.y);
+  if(mesh.userData.anel) mesh.userData.anel.visible=true;
+  if(mesh.userData.icone) mesh.userData.icone.visible=true;
+ });
+}
 function sincronizarMissao3D(){
  if(!T3||!J) return;
  var m=MISSOES[J.missao];
@@ -2078,6 +2363,21 @@ function atualizarCena3D(dt){
    T3.ovelha.userData.anel.scale.set(pulso,pulso,1);
   }
  }
+ // ovelhas livres pastando (anel + icone, igual a da missao)
+ if(T3.ovelhasLivres) T3.ovelhasLivres.forEach(function(mesh,i){
+  var ov=J.ovelhasLivres[i];
+  mesh.visible=!!ov;
+  if(!ov) return;
+  mesh.position.set(ov.x,(mesh.userData.baseY||alturaChao(ov.x,ov.y))+Math.abs(Math.sin(t*2.2+ov.fase))*0.045,ov.y);
+  mesh.rotation.y=Math.sin(t*0.45+ov.fase)*0.9;
+  if(mesh.userData.cabeca)
+   mesh.userData.cabeca.rotation.z=-0.55*(0.5+0.5*Math.sin(t*0.9+ov.fase));
+  if(mesh.userData.icone) mesh.userData.icone.position.y=2.05+Math.sin(t*2.6+ov.fase)*0.14;
+  if(mesh.userData.anel){
+   var pulsoL=1+Math.sin(t*3.2+ov.fase)*0.09;
+   mesh.userData.anel.scale.set(pulsoL,pulsoL,1);
+  }
+ });
  // lobos
  T3.lobos.forEach(function(loboMesh,i){
   var lobo=J.lobos[i];
@@ -2289,7 +2589,15 @@ function desenharPessoa(ctx,x,y,esc,cor,jesus,passo,opcoes){
  ctx.fillRect(-esc*0.37,-alt*0.5,esc*0.74,esc*0.11);
  // bracos: andando balancam, falando gesticulam, orando levantam
  var maoEsq,maoDir;
- if(ajoelhado||opcoes.orando){
+ if(opcoes.comendo!==undefined&&opcoes.comendo<0){
+  // agradecendo: maos juntas no peito, segurando a fruta
+  maoEsq=[-esc*0.12,-alt*0.58]; maoDir=[esc*0.16,-alt*0.58];
+ }else if(opcoes.comendo!==undefined){
+  // comendo: mao direita sobe ate a boca em mordidas
+  var mordida=Math.abs(Math.sin(performance.now()/420));
+  maoEsq=[-esc*0.6,-alt*0.34];
+  maoDir=[esc*0.3,-alt*(0.58+0.3*mordida)];
+ }else if(ajoelhado||opcoes.orando){
   maoEsq=[-esc*0.62,-alt*0.92+gesto]; maoDir=[esc*0.62,-alt*0.92-gesto];
  }else if(opcoes.gesto){
   maoEsq=[-esc*0.72,-alt*0.62+gesto]; maoDir=[esc*0.72,-alt*0.78-gesto];
@@ -2306,6 +2614,18 @@ function desenharPessoa(ctx,x,y,esc,cor,jesus,passo,opcoes){
  ctx.fillStyle='#c98d5f';
  ctx.beginPath(); ctx.arc(maoEsq[0],maoEsq[1],esc*0.11,0,Math.PI*2); ctx.fill();
  ctx.beginPath(); ctx.arc(maoDir[0],maoDir[1],esc*0.11,0,Math.PI*2); ctx.fill();
+ if(opcoes.comendo!==undefined){
+  var progresso=opcoes.comendo<0?0:opcoes.comendo;
+  var raioFruta=esc*0.19*(1-progresso*0.55);
+  ctx.fillStyle='#d93a2b';
+  ctx.beginPath(); ctx.arc(maoDir[0],maoDir[1]-esc*0.08,raioFruta,0,Math.PI*2); ctx.fill();
+  if(progresso>0.15){ // mordida
+   ctx.fillStyle='#f7e3b0';
+   ctx.beginPath(); ctx.arc(maoDir[0]+raioFruta*0.62,maoDir[1]-esc*0.08-raioFruta*0.4,raioFruta*0.55,0,Math.PI*2); ctx.fill();
+  }
+  ctx.fillStyle='#3f7d3a';
+  ctx.beginPath(); ctx.ellipse(maoDir[0]+esc*0.05,maoDir[1]-esc*0.08-raioFruta,esc*0.09,esc*0.045,-0.6,0,Math.PI*2); ctx.fill();
+ }
  // cabeca com rosto, cabelo e barba
  var cabY=-alt*0.88+(ajoelhado?esc*0.12:0);
  ctx.fillStyle='#c98d5f';
@@ -2404,7 +2724,23 @@ function desenharCena(ctx,W,H){
  // personagem da cena, frente a frente
  var outroX=cena.multidao?W*0.52:W*0.66;
  var escOutro=H*0.085;
- if(!cena.oracao){
+ if(cena.comendo){
+  // a frutifera ao lado de Jesus
+  var arvX=W*0.7, arvE=H*0.11;
+  ctx.fillStyle='#5a4028'; ctx.fillRect(arvX-arvE*0.09,chaoY-arvE*1.7,arvE*0.18,arvE*1.7);
+  ctx.fillStyle='#3f7d3a';
+  [[0,-2.15,0.95],[-0.62,-1.7,0.68],[0.62,-1.7,0.68],[0,-1.55,0.72]].forEach(function(c){
+   ctx.beginPath(); ctx.arc(arvX+c[0]*arvE,chaoY+c[1]*arvE,c[2]*arvE,0,Math.PI*2); ctx.fill();
+  });
+  ctx.fillStyle='#d93a2b';
+  for(var fr=0;fr<9;fr++){
+   var fang=fr/9*Math.PI*2;
+   ctx.beginPath();
+   ctx.arc(arvX+Math.cos(fang)*arvE*0.85,chaoY-arvE*(1.85+Math.sin(fang)*0.45),arvE*0.11,0,Math.PI*2);
+   ctx.fill();
+  }
+ }
+ if(!cena.oracao&&!cena.comendo){
   desenharPessoa(ctx,outroX,chaoY,escOutro,cena.cor,false,0,{
    virado:-1,
    gesto:quemFala===cena.outro,
@@ -2432,13 +2768,15 @@ function desenharCena(ctx,W,H){
   ctx.closePath(); ctx.fill();
   jesusX=W*0.5;
  }
+ if(cena.comendo) jesusX=W*0.42;
  desenharPessoa(ctx,jesusX,chaoY,escJesus,'#f5efe0',true,
   entrada<1?agora/110:0,{
    virado:1,
-   gesto:entrada>=1&&quemFala==='Jesus'&&!cena.oracao,
+   gesto:entrada>=1&&quemFala==='Jesus'&&!cena.oracao&&!cena.comendo,
    falando:quemFala==='Jesus',
    ajoelhado:cena.oracao,
-   orando:cena.oracao
+   orando:cena.oracao,
+   comendo:cena.comendo?(cena.indice===0?-1:Math.min(1,(agora-cena.falaInicio)/3200)):undefined
   });
  // poeira dourada no ar (efeito de imagem)
  ctx.fillStyle='rgba(255,225,150,.75)';
@@ -2581,7 +2919,13 @@ var CSS_JJ=[
 '.jj-musica-autor{font-size:12px;color:#b9c9da}',
 '.jj-musica-vazia{font-size:13.5px;color:#b9c9da;line-height:1.5;margin:4px 0}',
 '.jj-volume{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;font-weight:bold}',
-'.jj-volume input{flex:1;accent-color:#ffd94d;height:28px}'
+'.jj-volume input{flex:1;accent-color:#ffd94d;height:28px}',
+'.jj-flutuantes{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}',
+'.jj-flutua{position:absolute;top:34%;transform:translateX(-50%);font-size:30px;font-weight:bold;color:#ffd94d;text-shadow:0 2px 8px rgba(0,0,0,.75);animation:jj-subir 1.6s ease-out forwards;white-space:nowrap}',
+'.jj-flutua-neg{color:#ff6b5e}',
+'.jj-flutua-nivel{top:22%;font-size:24px;color:#ffe9a0;background:rgba(10,22,38,.55);border-radius:999px;padding:6px 18px}',
+'.jj-flutua-coracao{font-size:26px}',
+'@keyframes jj-subir{0%{opacity:0;margin-top:26px}18%{opacity:1}100%{opacity:0;margin-top:-64px}}'
 ].join('\n');
 var estilo=document.createElement('style');
 estilo.textContent=CSS_JJ;
@@ -2595,6 +2939,14 @@ window.JOGO_JESUS_DADOS.casas=CASAS;
 window.JOGO_JESUS_DADOS.estado=function(){ return J; };
 window.JOGO_JESUS_DADOS.cena3d=function(){ return T3; };
 window.JOGO_JESUS_DADOS.nomeArquivoVoz=nomeArquivoVoz;
+window.JOGO_JESUS_DADOS.nivelDePontos=nivelDePontos;
+window.JOGO_JESUS_DADOS.pontosNormalizados=pontosNormalizados;
+window.JOGO_JESUS_DADOS.valorCategoria=VALOR_CATEGORIA;
+window.JOGO_JESUS_DADOS.gerarOvelhaLivre=gerarOvelhaLivre;
+window.JOGO_JESUS_DADOS.salvarOvelhaLivre=salvarOvelhaLivre;
+window.JOGO_JESUS_DADOS.ganharPontos=ganharPontos;
+window.JOGO_JESUS_DADOS.frutiferas=FRUTIFERAS;
+window.JOGO_JESUS_DADOS.apanharFruta=apanharFruta;
 window.JOGO_JESUS_DADOS.musica={tocarMusica:tocarMusica,alternarPlayPauseMusica:alternarPlayPauseMusica,pararMusica:pararMusica,alternarPainelMusica:alternarPainelMusica,aplicarVolumes:aplicarVolumes,definirDucking:definirDucking,volumes:function(){ return VOL; },estado:function(){ return MUS; }};
 window.renderizarCardJesus=renderizarCardJesus;
 window.renderizarAvisosCriador=renderizarAvisosCriador;

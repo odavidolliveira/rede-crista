@@ -4424,6 +4424,13 @@ function mesclarDadosDesafio(local,nuvem){
    concluiu:Math.max(jl.concluiu||0,jn.concluiu||0),
    tentativas:Math.max(jl.tentativas||0,jn.tentativas||0),
    pontos:Math.max(jl.pontos||0,jn.pontos||0)};
+  // Ministerio de Jesus, escala nova de pontos (pontosV2): quem salvou por
+  // ultimo manda nos pontos (morrer tira 2 e precisa persistir); valor
+  // legado em centenas nao pode ressuscitar por cima da escala nova.
+  if(id==='jesus'&&(jl.pontosV2||jn.pontosV2)){
+   jogosJunto[id].pontos=jn.pontosV2?(jn.pontos||0):(jl.pontos||0);
+   jogosJunto[id].pontosV2=1;
+  }
  });
  const recordes={...(nuvem.recordes||{})};
  Object.keys(local.recordes||{}).forEach(k=>{ recordes[k]=Math.max(recordes[k]||0,local.recordes[k]||0); });
