@@ -126,6 +126,16 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 .verso-desafio{background:#f7fbff;border-left:4px solid #c9a227;border-radius:8px;padding:12px 14px;margin:12px 0;line-height:1.65}
 .verso-desafio .ref{color:#12568f;font-weight:bold;font-size:13px}
 .verso-desafio p{margin:6px 0}
+.jogo-card canvas{width:100%;height:auto;display:block;border:2px solid #12568f;border-radius:12px;background:#a8d0f0;touch-action:none}
+.jogo-objetivo{font-size:13px;color:#12568f;font-weight:bold}
+.jogo-controles{display:flex;gap:8px;margin:10px 0}
+.jogo-controles button{flex:1;padding:16px 6px;font-size:16px;touch-action:none;-webkit-user-select:none;user-select:none}
+.jogo-pergunta{font-weight:bold;font-size:17px;color:#0b2f52}
+.jogo-opcoes{display:grid;gap:8px;margin:10px 0}
+.jogo-opcao{text-align:left;padding:15px;font-size:15px;line-height:1.45}
+.jogo-resultado{font-weight:bold;line-height:1.55;border-radius:9px;padding:12px}
+.jogo-resultado.certo{background:#e6f4ea;color:#14532d}
+.jogo-resultado.errado{background:#fdecec;color:#7a1f1a}
 .grade-fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
 .grade-fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
 .painel-trancado{text-align:center;padding:18px 12px}
@@ -243,6 +253,7 @@ header{position:relative;padding-left:64px;padding-right:64px}
 <h2>Desafio Bíblico</h2>
 <p class="muted">Quiz de perguntas da Bíblia: 10 por rodada, com pontos e recorde no seu perfil. Para jogar, entre na sua conta.</p>
 <div id="desafio-conteudo"></div>
+<div id="jogos-conteudo"></div>
 </section>
 
 <section id="circulo" class="page">
@@ -3095,7 +3106,9 @@ async function carregarDesafioNuvem(){
   const {data,error}=await sb.from('perfis').select('desafio_recorde').eq('id',perfilNuvem.id).single();
   if(error||!data||!data.desafio_recorde) return;
   const local=dadosDesafio(), nuvem=data.desafio_recorde;
+  const daviLocal=(local.jogos&&local.jogos.davi)||{}, daviNuvem=(nuvem.jogos&&nuvem.jogos.davi)||{};
   const junto={recordes:{...(nuvem.recordes||{})},rodadas:Math.max(local.rodadas||0,nuvem.rodadas||0),
+   jogos:{...(nuvem.jogos||{}),...(local.jogos||{}),davi:{faseMaxima:Math.max(daviLocal.faseMaxima||0,daviNuvem.faseMaxima||0),concluiu:Math.max(daviLocal.concluiu||0,daviNuvem.concluiu||0),tentativas:Math.max(daviLocal.tentativas||0,daviNuvem.tentativas||0)}},
    melhorAcertos:Math.max(local.melhorAcertos||0,nuvem.melhorAcertos||0),
    melhorPontos:Math.max(local.melhorPontos||0,nuvem.melhorPontos||0),
    temas:{...(nuvem.temas||{}),...(local.temas||{})}};
@@ -3171,6 +3184,7 @@ function renderizarDesafio(temaPre,nivelPre){
  acoes.appendChild(jogar);
  card.append(rotTema,selTema,rotNivel,selNivel,rotTempo,recorde,aviso,acoes);
  caixa.appendChild(card);
+ try{ if(typeof renderizarJogoDavi==='function'&&!jogoDavi.rodando) renderizarJogoDavi(); }catch(e){}
 }
 function iniciarRodada(tema,nivel,comTempo){
  const pool=PERGUNTAS.filter(p=>(tema==='todos'||p[0]===tema)&&(nivel==='todos'||p[1]===nivel));
@@ -3366,8 +3380,346 @@ function finalizarRodada(){
  caixa.appendChild(card);
  rodada=null;
 }
+
+// ===== Jogos bíblicos: Davi fugindo de Saul =====
+const FASES_DAVI=[
+ {titulo:'Fase 1 — A lança no palácio',cenario:'palacio',ref:'1 Samuel 18:10-11',
+  historia:'Saul está atormentado e Davi toca harpa para acalmá-lo. De repente, Saul pega a lança para encravar Davi na parede. Ande até a porta e escolha o que Davi fez.',
+  pergunta:'O que Davi fez quando Saul lançou a lança?',
+  opcoes:[
+   {texto:'Ficou sentado tocando, sem se mexer',certa:false,consequencia:'A lança acerta Davi. No texto, ele se desviou duas vezes e escapou.'},
+   {texto:'Desviou-se da lança e fugiu',certa:true,consequencia:'Isso mesmo: Davi se desviou e a lança fincou na parede.'}]},
+ {titulo:'Fase 2 — A janela de Mical',cenario:'casa',ref:'1 Samuel 19:11-12',
+  historia:'Saul manda mensageiros vigiarem a casa de Davi para matá-lo pela manhã. Mical, esposa de Davi, avisa do perigo. Ande até a janela e escolha a saída.',
+  pergunta:'Como Davi escapou da casa vigiada?',
+  opcoes:[
+   {texto:'Saiu pela porta, na frente dos mensageiros',certa:false,consequencia:'Os mensageiros pegam Davi na porta. Não foi assim que ele escapou.'},
+   {texto:'Mical o desceu pela janela e ele fugiu',certa:true,consequencia:'Isso mesmo: Mical desceu Davi pela janela, e ele escapou e fugiu.'}]},
+ {titulo:'Fase 3 — Refúgio com Samuel',cenario:'campo',ref:'1 Samuel 19:18',
+  historia:'Davi escapou, mas Saul continua procurando por ele. Davi precisa de um lugar seguro e de direção de Deus. Ande pelo caminho e escolha para onde fugir.',
+  pergunta:'Para onde Davi fugiu depois de escapar de Saul?',
+  opcoes:[
+   {texto:'Voltou sozinho para o palácio de Saul',certa:false,consequencia:'Saul prende Davi no palácio. Davi não voltou para as mãos de quem queria matá-lo.'},
+   {texto:'Foi até Samuel, em Ramá, e contou tudo',certa:true,consequencia:'Isso mesmo: Davi fugiu para Samuel em Ramá e lhe contou tudo o que Saul tinha feito.'}]},
+ {titulo:'Fase 4 — Onde se esconder?',cenario:'caverna-fora',ref:'1 Samuel 24:3',
+  historia:'Saul vem com três mil homens escolhidos procurar Davi no deserto de En-Gedi. Davi e seus homens estão por perto. Ande até o esconderijo e escolha onde ficar.',
+  pergunta:'Onde Davi e seus homens estavam escondidos?',
+  opcoes:[
+   {texto:'Na margem aberta do Rio Jordão, à vista de todos',certa:false,consequencia:'Os homens de Saul veem Davi de longe e o capturam. No texto, ele estava escondido.'},
+   {texto:'No fundo da caverna de En-Gedi',certa:true,consequencia:'Isso mesmo: Saul entrou na caverna sem saber que Davi e seus homens estavam no fundo dela.'}]},
+ {titulo:'Fase 5 — A ponta da capa',cenario:'caverna-dentro',ref:'1 Samuel 24:4-7',
+  historia:'Dentro da caverna, Saul está dormindo e indefeso. Os homens de Davi dizem: “Hoje Deus entregou o seu inimigo nas suas mãos”. Ande com cuidado até Saul e escolha o que fazer.',
+  pergunta:'O que Davi fez com Saul dormindo na caverna?',
+  opcoes:[
+   {texto:'Tentou matar o rei Saul',certa:false,consequencia:'Saul acorda, luta com Davi e o mata. Davi não levantou a mão contra o ungido do Senhor.'},
+   {texto:'Cortou só a ponta da capa de Saul',certa:true,consequencia:'Isso mesmo: Davi cortou a ponta da capa e impediu seus homens de ferir Saul, o ungido do Senhor.'}]},
+ {titulo:'Fase 6 — Mostrar a capa',cenario:'monte',ref:'1 Samuel 24:10-12',
+  historia:'Saul sai da caverna sem saber de nada. Davi tem na mão a ponta da capa: a prova de que pôde matar Saul e não matou. Ande até o alto e escolha como terminar.',
+  pergunta:'O que Davi fez depois que Saul saiu da caverna?',
+  opcoes:[
+   {texto:'Atacou Saul pelas costas',certa:false,consequencia:'Os três mil homens de Saul cercam Davi. Não foi vingança que Davi escolheu.'},
+   {texto:'Chamou Saul, mostrou a capa e poupou o rei',certa:true,consequencia:'Isso mesmo: Davi mostrou a ponta da capa e disse que não levantaria a mão contra o ungido do Senhor. Saul reconheceu a justiça de Davi.'}]}
+];
+let jogoDavi={fase:0,x:40,y:238,vy:0,noChao:true,rodando:false,escolhendo:false,quadro:0,passo:0,teclas:{esq:false,dir:false}};
+function dadosJogoDavi(){
+ const d=dadosDesafio();
+ return (d.jogos&&d.jogos.davi)||{faseMaxima:0,concluiu:0,tentativas:0};
+}
+function salvarJogoDavi(p){
+ const d=dadosDesafio();
+ d.jogos=d.jogos||{}; d.jogos.davi=p;
+ salvarDadosDesafio(d);
+}
+function renderizarJogoDavi(){
+ const caixa=document.getElementById('jogos-conteudo'); if(!caixa) return;
+ caixa.innerHTML='';
+ const card=document.createElement('div'); card.className='card jogo-card';
+ const rotulo=document.createElement('p'); rotulo.className='tag'; rotulo.textContent='JOGOS BÍBLICOS';
+ const titulo=document.createElement('h3'); titulo.textContent='Davi fugindo de Saul';
+ const texto=document.createElement('p'); texto.className='muted';
+ texto.textContent='Jogo de história com escolhas: ande e pule com Davi, chegue ao ponto da fase e escolha o que aconteceu na Bíblia. Escolha errada tem consequência; a do texto faz você passar de fase.';
+ card.append(rotulo,titulo,texto);
+ const conta=contaAtual();
+ const prog=document.createElement('p'); prog.className='muted'; prog.id='jogo-davi-progresso';
+ if(conta){
+  const p=dadosJogoDavi();
+  prog.textContent=p.concluiu>0
+   ?'Você já completou a fuga de Davi '+p.concluiu+(p.concluiu===1?' vez':' vezes')+'. Pode jogar de novo.'
+   :(p.faseMaxima>0?'Seu progresso: fase '+(p.faseMaxima+1)+' de '+FASES_DAVI.length+'.':'São '+FASES_DAVI.length+' fases curtas, de 1 Samuel 18 a 24.');
+ }else{
+  prog.textContent='Para jogar, entre na sua conta — assim seu progresso fica salvo.';
+ }
+ card.appendChild(prog);
+ const aviso=document.createElement('div'); aviso.id='jogo-davi-aviso';
+ const acoes=document.createElement('div'); acoes.className='acoes';
+ const jogar=document.createElement('button');
+ const p0=conta?dadosJogoDavi():null;
+ jogar.textContent=(p0&&p0.faseMaxima>0&&p0.concluiu===0)?'Continuar Davi e Saul':'Jogar Davi e Saul';
+ jogar.onclick=()=>{
+  if(!contaAtual()){
+   aviso.innerHTML='';
+   const pp=document.createElement('p');
+   pp.innerHTML='<b>Para jogar, você precisa de uma conta.</b> Crie sua conta ou entre na aba Perfil.';
+   const b=document.createElement('button'); b.textContent='Ir para o Perfil'; b.onclick=irParaPerfil;
+   aviso.append(pp,b); return;
+  }
+  const p=dadosJogoDavi();
+  iniciarFaseDavi(p.concluiu>0?0:Math.min(p.faseMaxima,FASES_DAVI.length-1));
+ };
+ acoes.appendChild(jogar);
+ if(p0&&p0.faseMaxima>0){
+  const reiniciar=document.createElement('button'); reiniciar.className='secundario';
+  reiniciar.textContent='Começar da fase 1';
+  reiniciar.onclick=()=>{ if(contaAtual()) iniciarFaseDavi(0); };
+  acoes.appendChild(reiniciar);
+ }
+ card.append(aviso,acoes);
+ caixa.appendChild(card);
+}
+function iniciarFaseDavi(indice){
+ const caixa=document.getElementById('jogos-conteudo'); if(!caixa) return;
+ const fase=FASES_DAVI[indice];
+ jogoDavi={fase:indice,x:40,y:238,vy:0,noChao:true,rodando:true,escolhendo:false,quadro:0,passo:0,teclas:{esq:false,dir:false}};
+ caixa.innerHTML='';
+ const card=document.createElement('div'); card.className='card jogo-card';
+ const titulo=document.createElement('h3'); titulo.textContent=fase.titulo;
+ const historia=document.createElement('p'); historia.className='muted'; historia.textContent=fase.historia;
+ const objetivo=document.createElement('p'); objetivo.className='jogo-objetivo';
+ objetivo.textContent='Ande até a bandeira dourada. Setas ou A/D para andar, espaço ou seta para cima para pular — no celular, use os botões.';
+ const canvas=document.createElement('canvas');
+ canvas.id='jogo-davi-canvas'; canvas.width=720; canvas.height=300;
+ canvas.setAttribute('aria-label','Cenário do jogo Davi fugindo de Saul');
+ const controles=document.createElement('div'); controles.className='jogo-controles';
+ [['◀ Esquerda','esq'],['Pular','pular'],['Direita ▶','dir']].forEach(par=>{
+  const b=document.createElement('button'); b.className='secundario'; b.textContent=par[0];
+  b.setAttribute('aria-label',par[0]);
+  const apertar=e=>{ e.preventDefault(); if(par[1]==='pular') pularDavi(); else jogoDavi.teclas[par[1]]=true; };
+  const soltar=e=>{ e.preventDefault(); if(par[1]!=='pular') jogoDavi.teclas[par[1]]=false; };
+  b.addEventListener('pointerdown',apertar);
+  b.addEventListener('pointerup',soltar);
+  b.addEventListener('pointerleave',soltar);
+  b.addEventListener('pointercancel',soltar);
+  controles.appendChild(b);
+ });
+ const painel=document.createElement('div'); painel.id='jogo-davi-painel';
+ const sair=document.createElement('button'); sair.className='secundario'; sair.textContent='Sair do jogo';
+ sair.onclick=()=>{ jogoDavi.rodando=false; renderizarJogoDavi(); };
+ const acoes=document.createElement('div'); acoes.className='acoes'; acoes.appendChild(sair);
+ card.append(titulo,historia,objetivo,canvas,controles,painel,acoes);
+ caixa.appendChild(card);
+ desenharCenaDavi();
+ if(typeof requestAnimationFrame==='function') requestAnimationFrame(passoJogoDavi);
+}
+function pularDavi(){
+ if(jogoDavi.rodando&&!jogoDavi.escolhendo&&jogoDavi.noChao){
+  jogoDavi.vy=-11; jogoDavi.noChao=false;
+ }
+}
+function passoJogoDavi(){
+ if(!jogoDavi.rodando||jogoDavi.escolhendo) return;
+ const pedras=[265,455];
+ let dx=0;
+ if(jogoDavi.teclas.esq) dx-=3.4;
+ if(jogoDavi.teclas.dir) dx+=3.4;
+ jogoDavi.x=Math.max(24,Math.min(660,jogoDavi.x+dx));
+ if(dx!==0) jogoDavi.passo+=0.28;
+ if(!jogoDavi.noChao){
+  jogoDavi.y+=jogoDavi.vy; jogoDavi.vy+=0.55;
+  if(jogoDavi.y>=238){ jogoDavi.y=238; jogoDavi.vy=0; jogoDavi.noChao=true; }
+ }
+ pedras.forEach(px=>{
+  if(jogoDavi.x>px-26&&jogoDavi.x<px+34&&jogoDavi.y>206){
+   jogoDavi.x=dx>0?px-26:px+34;
+  }
+ });
+ jogoDavi.quadro++;
+ desenharCenaDavi();
+ if(jogoDavi.x>=632){ mostrarEscolhaDavi(); return; }
+ if(typeof requestAnimationFrame==='function') requestAnimationFrame(passoJogoDavi);
+}
+function desenharPessoa(ctx,x,pe,roupa,cabelo,coroa,passo){
+ const balanco=Math.sin(passo)*7;
+ ctx.strokeStyle='#8a5a33'; ctx.lineWidth=5; ctx.lineCap='round';
+ ctx.beginPath(); ctx.moveTo(x,pe-34); ctx.lineTo(x-7+balanco,pe); ctx.stroke();
+ ctx.beginPath(); ctx.moveTo(x,pe-34); ctx.lineTo(x+7-balanco,pe); ctx.stroke();
+ ctx.fillStyle=roupa;
+ ctx.beginPath(); ctx.moveTo(x-13,pe-34); ctx.lineTo(x+13,pe-34); ctx.lineTo(x+9,pe-68); ctx.lineTo(x-9,pe-68); ctx.closePath(); ctx.fill();
+ ctx.strokeStyle='#c98a54'; ctx.lineWidth=5;
+ ctx.beginPath(); ctx.moveTo(x-8,pe-62); ctx.lineTo(x-16,pe-42-balanco*0.5); ctx.stroke();
+ ctx.beginPath(); ctx.moveTo(x+8,pe-62); ctx.lineTo(x+16,pe-42+balanco*0.5); ctx.stroke();
+ ctx.fillStyle='#c98a54'; ctx.beginPath(); ctx.arc(x,pe-80,12,0,Math.PI*2); ctx.fill();
+ ctx.fillStyle=cabelo; ctx.beginPath(); ctx.arc(x,pe-86,12,Math.PI,Math.PI*2); ctx.fill();
+ if(coroa){
+  ctx.fillStyle='#c9a227';
+  ctx.fillRect(x-11,pe-100,22,7);
+  [-11,-4,3].forEach(dx=>{ ctx.beginPath(); ctx.moveTo(x+dx,pe-100); ctx.lineTo(x+dx+4,pe-110); ctx.lineTo(x+dx+8,pe-100); ctx.closePath(); ctx.fill(); });
+ }
+}
+function desenharCenaDavi(){
+ const canvas=document.getElementById('jogo-davi-canvas');
+ if(!canvas||!canvas.getContext) return;
+ let ctx=null;
+ try{ ctx=canvas.getContext('2d'); }catch(e){}
+ if(!ctx) return;
+ const fase=FASES_DAVI[jogoDavi.fase];
+ const cenario=fase.cenario;
+ const dentro=cenario==='caverna-dentro';
+ ctx.fillStyle=dentro?'#2b2118':(cenario==='palacio'?'#e8dcc0':'#a8d0f0');
+ ctx.fillRect(0,0,720,300);
+ if(!dentro&&cenario!=='palacio'){
+  ctx.fillStyle='#f6d365'; ctx.beginPath(); ctx.arc(650,48,26,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.9)';
+  [[110,52],[300,38],[520,66]].forEach(n=>{ ctx.beginPath(); ctx.arc(n[0],n[1],20,0,Math.PI*2); ctx.arc(n[0]+24,n[1]+4,16,0,Math.PI*2); ctx.fill(); });
+ }
+ if(cenario==='palacio'){
+  ctx.fillStyle='#d9c49a';
+  [60,210,360,510].forEach(x=>{ ctx.fillRect(x,40,34,198); ctx.fillRect(x-8,30,50,14); });
+  ctx.fillStyle='#8a2f2b'; ctx.fillRect(628,92,58,146);
+  ctx.fillStyle='#c9a227'; ctx.fillRect(628,92,58,10);
+  desenharPessoa(ctx,120,238,'#6b2d5b','#3a2a1a',true,0);
+  ctx.strokeStyle='#7a4a21'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(140,150); ctx.lineTo(215,132); ctx.stroke();
+ }
+ if(cenario==='casa'){
+  ctx.fillStyle='#e6d3ae'; ctx.fillRect(500,92,170,146);
+  ctx.fillStyle='#9c4a2f'; ctx.beginPath(); ctx.moveTo(485,96); ctx.lineTo(585,42); ctx.lineTo(685,96); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#274b73'; ctx.fillRect(596,118,52,64);
+  ctx.strokeStyle='#7a4a21'; ctx.lineWidth=4; ctx.strokeRect(596,118,52,64);
+  ctx.beginPath(); ctx.moveTo(622,182); ctx.lineTo(622,238); ctx.stroke();
+  desenharPessoa(ctx,622,150,'#7a3b69','#2b1c12',false,0);
+ }
+ if(cenario==='campo'||cenario==='monte'){
+  ctx.fillStyle='#7fae5a';
+  ctx.beginPath(); ctx.moveTo(0,238); ctx.quadraticCurveTo(180,170,380,226); ctx.quadraticCurveTo(560,160,720,220); ctx.lineTo(720,300); ctx.lineTo(0,300); ctx.closePath(); ctx.fill();
+  if(cenario==='campo') desenharPessoa(ctx,640,238,'#f2ead8','#e8e2d2',false,0);
+  else desenharPessoa(ctx,642,238,'#6b2d5b','#3a2a1a',true,0);
+ }
+ if(cenario==='caverna-fora'||dentro){
+  ctx.fillStyle=dentro?'#3a2d20':'#9a7b55';
+  ctx.beginPath(); ctx.moveTo(430,238); ctx.quadraticCurveTo(520,60,720,90); ctx.lineTo(720,300); ctx.lineTo(430,300); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#171008';
+  ctx.beginPath(); ctx.ellipse(622,178,58,62,0,0,Math.PI*2); ctx.fill();
+  if(dentro){
+   ctx.fillStyle='#6b2d5b'; ctx.fillRect(588,214,76,20);
+   ctx.fillStyle='#c98a54'; ctx.beginPath(); ctx.arc(588,220,13,0,Math.PI*2); ctx.fill();
+   ctx.fillStyle='#c9a227'; ctx.fillRect(576,202,24,7);
+   ctx.fillStyle='#f2f8ff'; ctx.font='bold 20px Arial'; ctx.fillText('Z z z',620,190);
+  }
+ }
+ ctx.fillStyle=dentro?'#241a11':(cenario==='palacio'?'#b89b6a':'#5d8a45');
+ ctx.fillRect(0,238,720,62);
+ ctx.fillStyle='#8d8d8d';
+ [265,455].forEach(px=>{
+  ctx.beginPath(); ctx.ellipse(px+4,230,30,18,0,Math.PI,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#a8a8a8'; ctx.beginPath(); ctx.ellipse(px-6,224,16,11,0,Math.PI,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#8d8d8d';
+ });
+ ctx.strokeStyle='#7a4a21'; ctx.lineWidth=4;
+ ctx.beginPath(); ctx.moveTo(648,238); ctx.lineTo(648,158); ctx.stroke();
+ ctx.fillStyle='#c9a227';
+ ctx.beginPath(); ctx.moveTo(648,158); ctx.lineTo(692,170); ctx.lineTo(648,184); ctx.closePath(); ctx.fill();
+ desenharPessoa(ctx,jogoDavi.x,jogoDavi.y,'#12568f','#4a2c14',false,jogoDavi.passo);
+ ctx.fillStyle=dentro?'#f2e5bd':'#0b2f52'; ctx.font='bold 15px Arial';
+ ctx.fillText('Davi',jogoDavi.x-14,jogoDavi.y-112);
+}
+function mostrarEscolhaDavi(){
+ jogoDavi.escolhendo=true;
+ desenharCenaDavi();
+ const fase=FASES_DAVI[jogoDavi.fase];
+ const painel=document.getElementById('jogo-davi-painel'); if(!painel) return;
+ painel.innerHTML='';
+ const pergunta=document.createElement('p'); pergunta.className='jogo-pergunta';
+ pergunta.textContent=fase.pergunta;
+ painel.appendChild(pergunta);
+ const lista=document.createElement('div'); lista.className='jogo-opcoes';
+ embaralhar(fase.opcoes).forEach(op=>{
+  const b=document.createElement('button'); b.className='secundario jogo-opcao';
+  b.textContent=op.texto;
+  b.onclick=()=>responderJogoDavi(op);
+  lista.appendChild(b);
+ });
+ painel.appendChild(lista);
+}
+function responderJogoDavi(op){
+ const fase=FASES_DAVI[jogoDavi.fase];
+ const painel=document.getElementById('jogo-davi-painel'); if(!painel) return;
+ const p=dadosJogoDavi(); p.tentativas=(p.tentativas||0)+1;
+ painel.innerHTML='';
+ const msg=document.createElement('p'); msg.className='jogo-resultado '+(op.certa?'certo':'errado');
+ msg.textContent=(op.certa?'Você passou de fase! ':'Não foi assim... ')+op.consequencia;
+ painel.appendChild(msg);
+ const versoBox=document.createElement('div'); versoBox.className='verso-desafio';
+ const ref=document.createElement('p'); ref.className='ref';
+ ref.textContent='Está escrito em '+fase.ref;
+ const corpo=document.createElement('div'); corpo.textContent='Carregando o versículo…';
+ versoBox.append(ref,corpo);
+ painel.appendChild(versoBox);
+ mostrarVersoDesafio(fase.ref,corpo);
+ const acoes=document.createElement('div'); acoes.className='acoes';
+ if(op.certa){
+  const ultima=jogoDavi.fase>=FASES_DAVI.length-1;
+  if(ultima){ p.concluiu=(p.concluiu||0)+1; p.faseMaxima=FASES_DAVI.length-1; }
+  else p.faseMaxima=Math.max(p.faseMaxima||0,jogoDavi.fase+1);
+  salvarJogoDavi(p);
+  const proxima=document.createElement('button');
+  proxima.textContent=ultima?'Ver o final':'Próxima fase';
+  proxima.onclick=()=>{
+   if(ultima) finalizarJogoDavi();
+   else iniciarFaseDavi(jogoDavi.fase+1);
+  };
+  acoes.appendChild(proxima);
+ }else{
+  salvarJogoDavi(p);
+  const tentar=document.createElement('button'); tentar.textContent='Tentar de novo';
+  tentar.onclick=()=>iniciarFaseDavi(jogoDavi.fase);
+  acoes.appendChild(tentar);
+ }
+ painel.appendChild(acoes);
+}
+function finalizarJogoDavi(){
+ jogoDavi.rodando=false;
+ const caixa=document.getElementById('jogos-conteudo'); if(!caixa) return;
+ const p=dadosJogoDavi();
+ caixa.innerHTML='';
+ const card=document.createElement('div'); card.className='card jogo-card';
+ const titulo=document.createElement('h3'); titulo.textContent='Você completou a fuga de Davi!';
+ const texto=document.createElement('p'); texto.className='muted';
+ texto.textContent='Davi teve Saul nas mãos duas vezes e escolheu não se vingar: respeitou o ungido do Senhor e deixou o julgamento com Deus. Saul reconheceu: “Mais justo és tu do que eu”.';
+ const versoBox=document.createElement('div'); versoBox.className='verso-desafio';
+ const ref=document.createElement('p'); ref.className='ref'; ref.textContent='Está escrito em 1 Samuel 24:17';
+ const corpo=document.createElement('div'); corpo.textContent='Carregando o versículo…';
+ versoBox.append(ref,corpo);
+ const recorde=document.createElement('p'); recorde.className='muted';
+ recorde.textContent='Progresso salvo no seu perfil: '+(p.concluiu||1)+' vitória(s) · '+(p.tentativas||0)+' escolhas feitas.';
+ const acoes=document.createElement('div'); acoes.className='acoes';
+ const deNovo=document.createElement('button'); deNovo.textContent='Jogar de novo';
+ deNovo.onclick=()=>iniciarFaseDavi(0);
+ const voltar=document.createElement('button'); voltar.className='secundario';
+ voltar.textContent='Voltar aos jogos';
+ voltar.onclick=renderizarJogoDavi;
+ acoes.append(deNovo,voltar);
+ card.append(titulo,texto,versoBox,recorde,acoes);
+ caixa.appendChild(card);
+ mostrarVersoDesafio('1 Samuel 24:17',corpo);
+}
+document.addEventListener('keydown',e=>{
+ if(!jogoDavi.rodando||jogoDavi.escolhendo) return;
+ const alvo=e.target;
+ if(alvo&&(['INPUT','TEXTAREA','SELECT'].includes(alvo.tagName)||alvo.isContentEditable)) return;
+ const pagina=document.getElementById('desafio');
+ if(!pagina||!pagina.classList.contains('active')) return;
+ if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){ jogoDavi.teclas.esq=true; e.preventDefault(); }
+ else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){ jogoDavi.teclas.dir=true; e.preventDefault(); }
+ else if(e.key==='ArrowUp'||e.key==='w'||e.key==='W'||e.key===' '){ pularDavi(); e.preventDefault(); }
+});
+document.addEventListener('keyup',e=>{
+ if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A') jogoDavi.teclas.esq=false;
+ if(e.key==='ArrowRight'||e.key==='d'||e.key==='D') jogoDavi.teclas.dir=false;
+});
+
 renderizarDesafio();
 atualizarConquistas();
+renderizarJogoDavi();
 
 
 const LIVROS=["Gênesis","Êxodo","Levítico","Números","Deuteronômio","Josué","Juízes","Rute","1 Samuel","2 Samuel","1 Reis","2 Reis","1 Crônicas","2 Crônicas","Esdras","Neemias","Ester","Jó","Salmos","Provérbios","Eclesiastes","Cantares","Isaías","Jeremias","Lamentações","Ezequiel","Daniel","Oséias","Joel","Amós","Obadias","Jonas","Miquéias","Naum","Habacuque","Sofonias","Ageu","Zacarias","Malaquias","Mateus","Marcos","Lucas","João","Atos","Romanos","1 Coríntios","2 Coríntios","Gálatas","Efésios","Filipenses","Colossenses","1 Tessalonicenses","2 Tessalonicenses","1 Timóteo","2 Timóteo","Tito","Filemom","Hebreus","Tiago","1 Pedro","2 Pedro","1 João","2 João","3 João","Judas","Apocalipse"];
