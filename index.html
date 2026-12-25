@@ -207,8 +207,11 @@ header{position:relative;padding-left:64px;padding-right:64px}
 .diario-entrada .ref{color:#12568f;font-weight:bold}
 .diario-entrada .texto-verso{font-style:italic;line-height:1.6}
 .diario-entrada .quando{color:#4f637c;font-size:12px}
-.btn-instalar{margin-top:14px;background:#c9a227;color:#0b2f52;display:inline-flex;align-items:center;gap:8px;min-height:44px}
-.btn-instalar svg{width:19px;height:19px;flex:none}
+.acoes-app-topo{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn-instalar,.btn-compartilhar-app{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.btn-instalar{background:#c9a227;color:#0b2f52}
+.btn-compartilhar-app{background:rgba(250,252,255,.16);color:#f2f8ff;border:1px solid rgba(242,248,255,.55)}
+.btn-instalar svg,.btn-compartilhar-app svg{width:19px;height:19px;flex:none}
 .instalar-ajuda{color:#f3e5bd;font-size:13px;line-height:1.55;margin:10px auto 0;max-width:480px}
 </style>
 </head>
@@ -220,7 +223,10 @@ header{position:relative;padding-left:64px;padding-right:64px}
 <p>Fé, Palavra e Comunhão.</p>
 <p class="verso-cab">“Vinde a mim, todos os que estais cansados e oprimidos, e eu vos aliviarei.” — Mateus 11:28</p>
 </div>
+<div class="acoes-app-topo">
 <button class="btn-instalar" id="btn-instalar" onclick="instalarApp()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg>Instalar app</button>
+<button class="btn-compartilhar-app" id="btn-compartilhar-app" onclick="compartilharApp()" title="Compartilhar o app" aria-label="Compartilhar o app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg>Compartilhar o app</button>
+</div>
 <p class="instalar-ajuda" id="instalar-ajuda" style="display:none"></p>
 <button class="btn-sininho" id="btn-notificacoes" onclick="abrirNotificacoes()" title="Notificações" aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="selo-sininho" id="selo-notificacoes" style="display:none"></span></button>
 </header>
@@ -1060,6 +1066,7 @@ function renderizarCertificado(caixa,curso){
 // Só conteúdo público entra no texto. Post só-círculo ou de perfil privado
 // nem ganha botão: nada privado vaza para fora da Rede Cristã.
 const ENDERECO_REDE='https://odavidolliveira.github.io/rede-crista/';
+const ENDERECO_CRIAR_CONTA=ENDERECO_REDE+'?criar-conta';
 const SVG_COMPARTILHAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg>';
 function trechoCompartilhar(texto,limite){
  const limpo=String(texto||'').replace(/\s+/g,' ').trim();
@@ -1068,6 +1075,36 @@ function trechoCompartilhar(texto,limite){
 }
 function textoConviteRede(corpo){
  return corpo+'\n\nVem pra Rede Cristã, uma rede social cristã com Bíblia, devocional, cursos e comunidade: '+ENDERECO_REDE;
+}
+function textoCompartilharApp(){
+ return '"E disse-lhes: Vinde após mim, e eu vos farei pescadores de homens." — Mateus 4:19'
+  +'\n\nCrie sua conta na Rede Cristã e venha para a comunidade, a Bíblia e o devocional de todo dia:'
+  +'\n'+ENDERECO_CRIAR_CONTA;
+}
+function compartilharApp(){ return compartilharWhatsApp(textoCompartilharApp()); }
+let rotaCriarContaAplicada=false;
+function chegouParaCriarConta(){
+ const busca=new URLSearchParams(location.search||'');
+ const hashBruto=(location.hash||'').replace(/^#/,'');
+ const hash=new URLSearchParams(hashBruto);
+ // Link de recuperação/confirmação do e-mail manda no retorno: a rota de
+ // convite nunca pode passar por cima dele.
+ if(modoRecuperacaoSenha||busca.has('error')||hash.has('error')
+  ||busca.get('type')==='recovery'||hash.get('type')==='recovery'
+  ||hash.has('access_token')) return false;
+ return busca.has('criar-conta')||hashBruto==='criar-conta';
+}
+function abrirCriarContaPeloLink(){
+ if(rotaCriarContaAplicada||!chegouParaCriarConta()) return false;
+ rotaCriarContaAplicada=true;
+ irParaAba('perfil');
+ if(!contaAtual()){
+  alternarForm(true);
+  const form=document.getElementById('form-criar');
+  if(form) setTimeout(()=>form.scrollIntoView({behavior:'smooth',block:'start'}),50);
+ }
+ try{ history.replaceState(null,'',location.pathname); }catch(e){}
+ return true;
 }
 async function compartilharWhatsApp(texto){
  const ehCelular=(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)
@@ -2111,6 +2148,7 @@ async function iniciarNuvem(){
 }
 iniciarNuvem();
 atualizarTela();
+abrirCriarContaPeloLink();
 // ===== Círculo (amizade mútua da Rede Cristã) =====
 // Ninguém segue ninguém: um pede, o outro aceita, e aí os dois estão
 // no círculo um do outro. Sem aceite dos dois, não há círculo.
