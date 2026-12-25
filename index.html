@@ -93,11 +93,7 @@ label{font-size:13px;color:#526174;font-weight:bold}
 <h2>🎓 Escola Bíblica</h2>
 <p class="muted">Cursos curtos e gratuitos. Seu progresso fica salvo neste aparelho e, com conta na nuvem, também no seu perfil.</p>
 <div id="cursos-conteudo"></div>
-<div class="card">
-<span class="tag">DEVOCIONAL</span>
-<h3>Reflexões diárias</h3>
-<p>Um momento para estudar, refletir e aprofundar sua fé. Leia um Salmo por dia na aba Bíblia e compartilhe sua reflexão na Comunidade.</p>
-</div>
+<div id="devocional-conteudo"></div>
 </section>
 
 <section id="desafio" class="page">
@@ -262,6 +258,7 @@ async function carregarProgressoNuvem(){
 }
 function renderizarCursos(){
  const caixa=document.getElementById('cursos-conteudo'); if(!caixa) return;
+ renderizarDevocional();
  caixa.innerHTML='';
  const prog=progressoCursos();
  if(aulaAberta!==null&&cursoAberto!==null) return renderizarAula(caixa,prog);
@@ -355,6 +352,113 @@ function renderizarCertificado(caixa,curso){
  voltar.onclick=()=>renderizarCursos();
  caixa.append(cert,voltar);
  caixa.scrollIntoView();
+}
+
+
+
+// ===== Devocional diário (30 reflexões, rotação por data) =====
+const DEVOCIONAIS=[
+{titulo:"O Pastor que não falta",ref:"Salmos 23:1",versiculo:"O Senhor é o meu pastor, nada me faltará.",reflexao:"Davi não diz que nunca faltará problema; diz que, com o Pastor presente, não falta o essencial. Comece o dia lembrando quem cuida de você, antes de olhar para o que falta.",oracao:"Senhor, obrigado por seres meu Pastor. Aquieta meu coração e guia meus passos hoje. Amém."},
+{titulo:"Força para o cansado",ref:"Isaías 40:31",versiculo:"Os que esperam no Senhor renovarão as suas forças e subirão com asas como águias.",reflexao:"Esperar em Deus não é ficar parado: é trocar a força limitada pela força dele. Quem se apoia no Senhor não depende só do próprio fôlego.",oracao:"Pai, renova minhas forças hoje. Ensina-me a esperar em Ti sem desanimar. Amém."},
+{titulo:"Não temas",ref:"Isaías 41:10",versiculo:"Não temas, porque eu sou contigo; não te assombres, porque eu sou o teu Deus.",reflexao:"O remédio de Deus para o medo não é uma explicação, é a presença dele: 'eu sou contigo'. O medo diminui quando lembramos quem está ao nosso lado.",oracao:"Senhor, tira o medo do meu coração e firma-me na Tua presença. Amém."},
+{titulo:"Alegria em todo tempo",ref:"Filipenses 4:4",versiculo:"Regozijai-vos sempre no Senhor; outra vez digo: regozijai-vos.",reflexao:"Paulo escreveu isso preso. A alegria cristã não depende do lugar nem da circunstância, mas de quem está conosco em qualquer lugar.",oracao:"Jesus, enche meu coração de alegria hoje, independente das circunstâncias. Amém."},
+{titulo:"Paz que guarda",ref:"Filipenses 4:6-7",versiculo:"Não estejais inquietos por coisa alguma... e a paz de Deus guardará os vossos corações.",reflexao:"Ansiedade se troca por oração: apresente a Deus, com gratidão, aquilo que está pesando. A paz dele faz guarda na porta do coração e da mente.",oracao:"Pai, entrego a Ti minhas preocupações. Guarda meu coração com a Tua paz. Amém."},
+{titulo:"Lâmpada para os pés",ref:"Salmos 119:105",versiculo:"Lâmpada para os meus pés é a tua palavra, e luz, para o meu caminho.",reflexao:"A Palavra nem sempre mostra a estrada inteira; mostra o próximo passo. Quem anda um passo de cada vez, na luz, não tropeça no escuro.",oracao:"Senhor, ilumina meu próximo passo hoje pela Tua Palavra. Amém."},
+{titulo:"Deus é refúgio",ref:"Salmos 46:1",versiculo:"Deus é o nosso refúgio e fortaleza, socorro bem presente na angústia.",reflexao:"Refúgio é lugar para onde se corre. Deus não é socorro distante: é 'bem presente', perto na hora da angústia.",oracao:"Deus, sê meu refúgio hoje. Corro para Ti e descanso em Ti. Amém."},
+{titulo:"Confiança de todo o coração",ref:"Provérbios 3:5-6",versiculo:"Confia no Senhor de todo o teu coração e não te apoies no teu próprio entendimento.",reflexao:"Nosso entendimento enxerga pouco; Deus enxerga tudo. Reconhecê-lo em todos os caminhos é deixar que Ele endireite a rota.",oracao:"Senhor, confio em Ti de todo o coração. Endireita os meus caminhos. Amém."},
+{titulo:"O amor que não falha",ref:"Lamentações 3:22-23",versiculo:"As misericórdias do Senhor são a causa de não sermos consumidos... novas são cada manhã.",reflexao:"Jeremias escreveu isso no meio da ruína, e mesmo assim enxergou misericórdia nova a cada manhã. Hoje também há misericórdia nova para você.",oracao:"Pai, obrigado pela Tua misericórdia nova nesta manhã. Sustenta-me hoje. Amém."},
+{titulo:"Jesus, o pão da vida",ref:"João 6:35",versiculo:"Eu sou o pão da vida; aquele que vem a mim não terá fome.",reflexao:"Há fomes que comida nenhuma sacia: sentido, perdão, paz. Jesus se oferece como alimento da alma para quem vem a Ele.",oracao:"Jesus, alimenta minha alma hoje. Tu és o pão da minha vida. Amém."},
+{titulo:"Vinde a mim",ref:"Mateus 11:28",versiculo:"Vinde a mim, todos os que estais cansados e oprimidos, e eu vos aliviarei.",reflexao:"O convite de Jesus é para os cansados, não para os perfeitos. Alívio começa indo a Ele do jeito que estamos.",oracao:"Jesus, estou cansado e venho a Ti. Dá-me o Teu descanso. Amém."},
+{titulo:"Fé que move",ref:"Hebreus 11:1",versiculo:"A fé é o firme fundamento das coisas que se esperam, e a prova das coisas que se não veem.",reflexao:"Fé não é torcida: é fundamento. Ela se apoia no caráter de Deus, mesmo quando os olhos ainda não veem a resposta.",oracao:"Senhor, fortalece minha fé para crer no que ainda não vejo. Amém."},
+{titulo:"Perdão que liberta",ref:"1 João 1:9",versiculo:"Se confessarmos os nossos pecados, ele é fiel e justo para nos perdoar.",reflexao:"Confessar não é se humilhar diante de um juiz frio; é abrir a porta para um Pai fiel que perdoa e purifica.",oracao:"Pai, confesso meus pecados e recebo o Teu perdão. Purifica meu coração. Amém."},
+{titulo:"Coração puro",ref:"Salmos 51:10",versiculo:"Cria em mim, ó Deus, um coração puro, e renova em mim um espírito reto.",reflexao:"Davi sabia que não bastava mudar o comportamento; era preciso um coração novo. Só Deus cria o que não conseguimos fabricar.",oracao:"Deus, cria em mim um coração puro e renova meu espírito. Amém."},
+{titulo:"O Senhor é bom",ref:"Salmos 34:8",versiculo:"Provai e vede que o Senhor é bom; bem-aventurado o homem que nele se refugia.",reflexao:"A bondade de Deus não é teoria: é para provar. Quem se refugia nele descobre, na prática, que Ele é bom.",oracao:"Senhor, quero provar a Tua bondade hoje. Refugio-me em Ti. Amém."},
+{titulo:"Esperança que não confunde",ref:"Romanos 5:5",versiculo:"A esperança não traz confusão, porquanto o amor de Deus está derramado em nossos corações.",reflexao:"Esperança em Deus não é ilusão: ela se apoia no amor já derramado pelo Espírito Santo. Quem espera nele não fica envergonhado.",oracao:"Pai, firma minha esperança no Teu amor derramado em mim. Amém."},
+{titulo:"Deus cuida das aves — e de você",ref:"Mateus 6:26",versiculo:"Olhai para as aves do céu... vosso Pai celestial as alimenta. Não tendes vós muito mais valor do que elas?",reflexao:"Jesus manda olhar para as aves para curar a ansiedade. Se o Pai alimenta passarinhos, quanto mais cuidará dos filhos.",oracao:"Pai, descanso no Teu cuidado. Tu sabes do que preciso. Amém."},
+{titulo:"Força na fraqueza",ref:"2 Coríntios 12:9",versiculo:"A minha graça te basta, porque o meu poder se aperfeiçoa na fraqueza.",reflexao:"Paulo pediu a retirada do espinho e recebeu graça. Às vezes Deus não tira a fraqueza; enche a fraqueza de poder.",oracao:"Senhor, Tua graça me basta. Mostra Teu poder na minha fraqueza. Amém."},
+{titulo:"Alegria da salvação",ref:"Salmos 51:12",versiculo:"Torna a dar-me a alegria da tua salvação, e sustém-me com um espírito voluntário.",reflexao:"A alegria do cristão tem endereço: a salvação. Quando ela esfria, pede-se a Deus que a restaure, como Davi pediu.",oracao:"Deus, devolve-me a alegria da Tua salvação e sustenta-me. Amém."},
+{titulo:"O caminho, a verdade e a vida",ref:"João 14:6",versiculo:"Eu sou o caminho, e a verdade e a vida; ninguém vem ao Pai senão por mim.",reflexao:"Jesus não aponta o caminho: Ele é o caminho. Nele há direção, verdade para a mente e vida para a alma.",oracao:"Jesus, guia-me hoje. Tu és meu caminho, verdade e vida. Amém."},
+{titulo:"Deus ouve",ref:"Salmos 34:17",versiculo:"Os justos clamam, e o Senhor os ouve, e os livra de todas as suas angústias.",reflexao:"Nenhuma oração sincera cai no vazio. Deus ouve o clamor e livra — no tempo e do jeito dele.",oracao:"Senhor, ouve meu clamor hoje e livra-me das angústias. Amém."},
+{titulo:"Sede fortes e corajosos",ref:"Josué 1:9",versiculo:"Sê forte e corajoso... porque o Senhor teu Deus é contigo por onde quer que andares.",reflexao:"Coragem bíblica não é ausência de medo; é obedecer mesmo tremendo, porque Deus vai junto.",oracao:"Deus, dá-me coragem para obedecer hoje, sabendo que vais comigo. Amém."},
+{titulo:"O fruto do Espírito",ref:"Gálatas 5:22-23",versiculo:"O fruto do Espírito é: amor, gozo, paz, longanimidade, benignidade, bondade, fé, mansidão, temperança.",reflexao:"Fruto não se fabrica com esforço; nasce de uma vida ligada à videira. Peça ao Espírito que produza em você o que a carne não produz.",oracao:"Espírito Santo, produz em mim o Teu fruto hoje. Amém."},
+{titulo:"Gratidão em tudo",ref:"1 Tessalonicenses 5:18",versiculo:"Em tudo dai graças, porque esta é a vontade de Deus em Cristo Jesus para convosco.",reflexao:"Dar graças 'em tudo' não é fingir que tudo é bom; é reconhecer que Deus continua bom e presente em qualquer situação.",oracao:"Pai, obrigado por estares comigo em tudo. Ensina-me a agradecer. Amém."},
+{titulo:"Deus é amor",ref:"1 João 4:8",versiculo:"Aquele que não ama não conhece a Deus; porque Deus é amor.",reflexao:"Conhecer a Deus aparece no jeito de tratar as pessoas. Quem foi amado por Ele aprende a amar.",oracao:"Deus de amor, enche meu coração para amar quem está perto de mim. Amém."},
+{titulo:"A oração do justo",ref:"Tiago 5:16",versiculo:"A oração feita por um justo pode muito em seus efeitos.",reflexao:"Orar não é ritual vazio: Deus age em resposta à oração do seu povo. Não subestime o que uma oração sincera pode mover.",oracao:"Senhor, ouve minha oração e age com Teu poder hoje. Amém."},
+{titulo:"Descanso para a alma",ref:"Salmos 62:1",versiculo:"A minha alma espera somente em Deus; dele vem a minha salvação.",reflexao:"Alma agitada procura descanso em mil lugares. Davi aprendeu: o descanso verdadeiro vem só de Deus.",oracao:"Deus, minha alma descansa só em Ti. Acalma meu interior. Amém."},
+{titulo:"O Senhor pelejará por vós",ref:"Êxodo 14:14",versiculo:"O Senhor pelejará por vós, e vós vos calareis.",reflexao:"Diante do mar e do exército, Israel não tinha saída — mas tinha Deus. Há batalhas que se vencem aquietando e confiando.",oracao:"Senhor, peleja por mim hoje. Aquieto-me e confio em Ti. Amém."},
+{titulo:"Nova criatura",ref:"2 Coríntios 5:17",versiculo:"Se alguém está em Cristo, nova criatura é: as coisas velhas já passaram; eis que tudo se fez novo.",reflexao:"Em Cristo, o passado não manda mais. Deus não remenda a vida velha: faz tudo novo.",oracao:"Jesus, obrigado pela vida nova. Ajuda-me a viver como nova criatura. Amém."},
+{titulo:"Ele vem",ref:"Apocalipse 22:20",versiculo:"Aquele que testifica estas coisas diz: Certamente cedo venho. Amém. Ora vem, Senhor Jesus.",reflexao:"A Bíblia termina com promessa e oração: Jesus vem. Viver esperando a volta dele muda as prioridades de hoje.",oracao:"Ora vem, Senhor Jesus. Prepara meu coração para a Tua vinda. Amém."}
+];
+const LS_DEVOCIONAL='rc_devocional_lidos';
+let devocionalAberto=false, devocionalDeslocamento=0;
+function dataDevocional(deslocamento){
+ const d=new Date(); d.setDate(d.getDate()+(deslocamento||0)); return d;
+}
+function chaveDataDevocional(d){
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function indiceDevocional(d){
+ const dias=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
+ return ((dias%DEVOCIONAIS.length)+DEVOCIONAIS.length)%DEVOCIONAIS.length;
+}
+function devocionaisLidos(){ const tudo=lerLS(LS_DEVOCIONAL,{}); return tudo[chaveProgresso()]||[]; }
+function marcarDevocionalLido(chave){
+ const tudo=lerLS(LS_DEVOCIONAL,{}); const lista=tudo[chaveProgresso()]||[];
+ if(!lista.includes(chave)) lista.push(chave);
+ tudo[chaveProgresso()]=lista; gravarLS(LS_DEVOCIONAL,tudo);
+ if(MODO_NUVEM&&perfilNuvem&&sb){
+  sb.from('perfis').update({devocional_lidos:lista}).eq('id',perfilNuvem.id).then(()=>{},()=>{});
+ }
+}
+function renderizarDevocional(){
+ const caixa=document.getElementById('devocional-conteudo'); if(!caixa) return;
+ caixa.innerHTML='';
+ if(cursoAberto!==null) return; // dentro de um curso, o devocional sai da frente
+ const data=dataDevocional(devocionalDeslocamento);
+ const dev=DEVOCIONAIS[indiceDevocional(data)];
+ const chave=chaveDataDevocional(data);
+ const lido=devocionaisLidos().includes(chave);
+ const rotulo=devocionalDeslocamento===0?'DEVOCIONAL DE HOJE':(devocionalDeslocamento===-1?'DEVOCIONAL DE ONTEM':(devocionalDeslocamento===1?'DEVOCIONAL DE AMANHÃ':'DEVOCIONAL'));
+ const card=document.createElement('div'); card.className='card';
+ const tag=document.createElement('span'); tag.className='tag';
+ tag.textContent=rotulo+' · '+data.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+(lido?' · LIDO ✓':'');
+ const h=document.createElement('h3'); h.textContent=dev.titulo;
+ card.append(tag,h);
+ if(!devocionalAberto){
+  const p=document.createElement('p'); p.className='muted';
+  p.textContent='"'+dev.versiculo+'" — '+dev.ref;
+  const btn=document.createElement('button');
+  btn.textContent=lido?'Reler devocional':'Ler devocional';
+  btn.onclick=()=>{ devocionalAberto=true; renderizarDevocional(); };
+  card.append(p,btn); caixa.appendChild(card); return;
+ }
+ const verso=document.createElement('p'); verso.className='texto-aula';
+ verso.textContent='"'+dev.versiculo+'" — '+dev.ref;
+ const refl=document.createElement('p'); refl.className='texto-aula'; refl.textContent=dev.reflexao;
+ const oracao=document.createElement('p'); oracao.className='texto-aula';
+ const rotOr=document.createElement('b'); rotOr.textContent='Oração: ';
+ oracao.append(rotOr,document.createTextNode(dev.oracao));
+ card.append(verso,refl,oracao);
+ const acoes=document.createElement('div'); acoes.className='acoes';
+ const marcar=document.createElement('button');
+ marcar.textContent=lido?'✓ Lido':'Marcar como lido'; marcar.disabled=lido;
+ marcar.onclick=()=>{ marcarDevocionalLido(chave); renderizarDevocional(); };
+ acoes.appendChild(marcar);
+ const fechar=document.createElement('button'); fechar.className='secundario'; fechar.textContent='Fechar';
+ fechar.onclick=()=>{ devocionalAberto=false; renderizarDevocional(); };
+ acoes.appendChild(fechar);
+ card.appendChild(acoes);
+ const nav=document.createElement('div'); nav.className='navcap';
+ const ontem=document.createElement('button'); ontem.className='secundario'; ontem.textContent='← Ontem';
+ ontem.onclick=()=>{ devocionalDeslocamento--; renderizarDevocional(); };
+ const hoje=document.createElement('button'); hoje.className='secundario'; hoje.textContent='Hoje';
+ hoje.disabled=devocionalDeslocamento===0;
+ hoje.onclick=()=>{ devocionalDeslocamento=0; renderizarDevocional(); };
+ const amanha=document.createElement('button'); amanha.className='secundario'; amanha.textContent='Amanhã →';
+ amanha.onclick=()=>{ devocionalDeslocamento++; renderizarDevocional(); };
+ nav.append(ontem,hoje,amanha);
+ card.appendChild(nav);
+ caixa.appendChild(card);
 }
 
 
