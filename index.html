@@ -262,6 +262,8 @@ body.com-player main{padding-bottom:210px}
 .caixa-selo span{display:block;font-weight:normal;color:#173653;font-size:13px;line-height:1.5;margin-top:2px}
 .youtube-player{position:relative;padding-top:56.25%;margin:12px 0;border-radius:12px;overflow:hidden;background:#0b2f52}
 .youtube-player iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.youtube-thumb{width:96px;height:54px;object-fit:cover;border-radius:8px;flex:none;background:#0b2f52}
+@media(max-width:520px){.youtube-thumb{width:76px;height:43px}}
 .louvor-oculto{background:#fdecec;border:1px solid #f0b4b4;border-radius:12px;padding:12px;margin:10px 0}
 .btn-denuncia-direitos{background:#fdecec;color:#9c2b2b;padding:9px 11px;font-size:12px;flex:none}
 .conquista-linha{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #eef4fb}
@@ -403,10 +405,10 @@ body.com-player main{padding-bottom:210px}
 </div>
 <div class="card">
 <h3>Louvor no YouTube, tocando aqui dentro</h3>
-<p class="muted">Cole o link de um vídeo do YouTube e ele toca aqui no app, pelo player do próprio YouTube, sem baixar nada e sem sair da Rede Cristã. Quem cuida dos direitos do vídeo é o YouTube.</p>
-<div class="busca-louvor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="busca-youtube" placeholder="Cole o link do YouTube ou escreva o nome do louvor"></div>
-<div class="acoes"><button onclick="buscarYoutubeLouvor()">Buscar / tocar aqui</button></div>
-<p class="muted" id="youtube-aviso">A busca livre dentro do YouTube exige a chave oficial do YouTube, que a Rede ainda não tem. Por isso: escreva o nome, toque em buscar e a gente abre a procura no YouTube; achou o vídeo, copie o link dele e cole aqui — aí ele toca aqui dentro.</p>
+<p class="muted">Escreva o nome do louvor ou cole o link do vídeo. Os resultados aparecem aqui e o vídeo toca aqui no app, pelo player do próprio YouTube, sem baixar nada e sem sair da Rede Cristã. Quem cuida dos direitos do vídeo é o YouTube.</p>
+<div class="busca-louvor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="busca-youtube" placeholder="Escreva o nome do louvor ou cole o link" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarYoutubeLouvor();}"></div>
+<div class="acoes"><button id="btn-buscar-youtube" onclick="buscarYoutubeLouvor()">Buscar aqui dentro</button></div>
+<p class="muted" id="youtube-aviso">Busque pelo nome: os vídeos aparecem aqui embaixo e tocam aqui dentro, sem abrir o YouTube.</p>
 <div id="youtube-resultado"></div>
 </div>
 <div id="louvor-lista"></div>
@@ -5760,60 +5762,162 @@ function atualizarPlayer(){
  if(audioLouvor.duration>0&&document.activeElement!==barra)
   barra.value=String(audioLouvor.currentTime/audioLouvor.duration*100);
 }
-function mostrarYoutubeVideo(videoId,titulo,autorTexto){
+function avisoYoutube(texto){
+ const aviso=document.getElementById('youtube-aviso');
+ if(aviso) aviso.textContent=texto;
+}
+async function fetchComTempo(url,ms){
+ const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+ const timer=ctrl?setTimeout(()=>ctrl.abort(),ms):null;
+ try{ return await fetch(url,ctrl?{signal:ctrl.signal}:undefined); }
+ finally{ if(timer) clearTimeout(timer); }
+}
+async function tocarYoutubeAqui(videoId,titulo,autorTexto,publicavel){
  const caixa=document.getElementById('youtube-resultado'); if(!caixa||!videoId) return;
+ // Louvor publicado pode ser tocado do perfil: traz a pessoa para a aba
+ // Louvor, onde o player incorporado fica, sem sair do app.
+ const secao=document.getElementById('louvor');
+ if(secao&&!secao.classList.contains('active')&&typeof irParaAba==='function') irParaAba('louvor');
  if(audioLouvor) audioLouvor.pause();
  caixa.innerHTML='';
+ avisoYoutube('Carregando o vídeo aqui dentro...');
+ // O oEmbed do YouTube responde 401/403 quando o dono do vídeo não
+ // permite tocar incorporado. Nesse caso avisamos aqui mesmo, sem
+ // mandar a pessoa para fora do app.
+ let dados=null, naoIncorpora=false;
+ try{
+  const resp=await fetchComTempo('https://www.youtube.com/oembed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+videoId)+'&format=json',8000);
+  if(resp.ok) dados=await resp.json();
+  else if(resp.status===401||resp.status===403) naoIncorpora=true;
+ }catch(e){}
+ if(naoIncorpora){
+  const p=document.createElement('p'); p.className='louvor-oculto';
+  p.textContent='Este vídeo não permite tocar incorporado aqui dentro (o dono do vídeo desligou essa opção no YouTube). Escolha outro resultado da busca — você não precisa sair do app.';
+  caixa.appendChild(p);
+  avisoYoutube('Vídeo sem permissão de incorporação. Busque outro louvor aqui em cima.');
+  caixa.scrollIntoView({behavior:'smooth',block:'center'});
+  return;
+ }
+ titulo=titulo||(dados&&dados.title)||'';
+ autorTexto=autorTexto||(dados&&dados.author_name)||'';
  const moldura=document.createElement('div'); moldura.className='youtube-player';
  const frame=document.createElement('iframe');
  frame.src='https://www.youtube-nocookie.com/embed/'+videoId+'?rel=0&autoplay=1';
  frame.title=titulo||'Vídeo do YouTube';
  frame.allow='accelerometer; autoplay; encrypted-media; picture-in-picture';
  frame.allowFullscreen=true;
+ frame.referrerPolicy='strict-origin-when-cross-origin';
  moldura.appendChild(frame); caixa.appendChild(moldura);
  if(titulo){
-  const t=document.createElement('p'); t.innerHTML='';
+  const t=document.createElement('p');
   const b=document.createElement('b'); b.textContent=titulo; t.appendChild(b);
   if(autorTexto){ const sp=document.createElement('span'); sp.className='muted'; sp.textContent=' · '+autorTexto; t.appendChild(sp); }
   caixa.appendChild(t);
  }
+ avisoYoutube('Tocando aqui dentro, pelo player do YouTube, sem sair da Rede Cristã.'+(publicavel?' Se este vídeo é do seu canal, você pode publicar ele como seu louvor aqui embaixo, aceitando a política de autoria.':''));
+ if(publicavel){
+  const acoes=document.createElement('div'); acoes.className='acoes';
+  const pub=document.createElement('button'); pub.className='secundario';
+  pub.textContent='Publicar este louvor como meu';
+  pub.onclick=()=>{
+   if(!abrirPublicarLouvor()) return;
+   const t=document.getElementById('louvor-titulo');
+   const link=document.getElementById('louvor-link');
+   if(t&&titulo) t.value=titulo;
+   if(link) link.value='https://www.youtube.com/watch?v='+videoId;
+   const selo=document.getElementById('louvor-selo');
+   if(selo) selo.scrollIntoView({behavior:'smooth',block:'center'});
+  };
+  acoes.appendChild(pub); caixa.appendChild(acoes);
+ }
  caixa.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function mostrarYoutubeVideo(videoId,titulo,autorTexto){
+ return tocarYoutubeAqui(videoId,titulo,autorTexto,false);
+}
+// Busca de vídeos sem sair do app. A busca oficial do YouTube exige uma
+// chave que a Rede ainda não tem, então consultamos espelhos públicos de
+// busca (Invidious e Piped, conferidos respondendo com CORS aberto) e
+// mostramos os resultados aqui; tocar usa sempre o player incorporado
+// oficial do YouTube. Se os espelhos caírem, avisamos aqui mesmo e a
+// pessoa pode colar o link — nunca abrimos o YouTube por ela.
+async function buscarVideosYoutube(termo){
+ const fontes=[
+  async()=>{
+   const resp=await fetchComTempo('https://yt.chocolatemoo53.com/api/v1/search?q='+encodeURIComponent(termo)+'&type=video',9000);
+   if(!resp.ok) throw new Error('busca');
+   const dados=await resp.json();
+   return (Array.isArray(dados)?dados:[]).filter(v=>v&&v.type==='video'&&v.videoId)
+    .map(v=>({videoId:v.videoId,titulo:v.title||'',autor:v.author||''}));
+  },
+  async()=>{
+   const resp=await fetchComTempo('https://api.piped.private.coffee/search?q='+encodeURIComponent(termo)+'&filter=videos',9000);
+   if(!resp.ok) throw new Error('busca');
+   const dados=await resp.json();
+   return ((dados&&dados.items)||[]).filter(v=>v&&v.type==='stream'&&idYoutubeDe(v.url))
+    .map(v=>({videoId:idYoutubeDe(v.url),titulo:v.title||'',autor:v.uploaderName||''}));
+  }
+ ];
+ for(const fonte of fontes){
+  try{
+   const achados=await fonte();
+   const vistos=new Set(), limpos=[];
+   for(const v of achados){
+    if(!/^[A-Za-z0-9_-]{11}$/.test(v.videoId)||vistos.has(v.videoId)) continue;
+    vistos.add(v.videoId); limpos.push(v);
+    if(limpos.length>=12) break;
+   }
+   if(limpos.length) return limpos;
+  }catch(e){}
+ }
+ return null;
+}
+function renderizarResultadosYoutube(resultados){
+ const caixa=document.getElementById('youtube-resultado'); if(!caixa) return;
+ caixa.innerHTML='';
+ const h=document.createElement('h3'); h.textContent='Resultados — toque para ouvir aqui'; caixa.appendChild(h);
+ resultados.forEach(v=>{
+  const linha=document.createElement('div'); linha.className='louvor-linha';
+  const img=document.createElement('img'); img.className='youtube-thumb';
+  img.src='https://i.ytimg.com/vi/'+v.videoId+'/hqdefault.jpg';
+  img.alt=''; img.loading='lazy';
+  const info=document.createElement('div'); info.className='louvor-info';
+  const t=document.createElement('b'); t.textContent=v.titulo;
+  const a=document.createElement('span'); a.className='muted'; a.textContent=v.autor;
+  info.append(t,a);
+  const play=document.createElement('button'); play.className='btn-play-louvor';
+  play.innerHTML=svgPlay(); play.title='Tocar aqui dentro';
+  play.setAttribute('aria-label','Tocar aqui dentro: '+v.titulo);
+  const tocar=()=>tocarYoutubeAqui(v.videoId,v.titulo,v.autor,true);
+  play.onclick=tocar; img.style.cursor='pointer'; img.onclick=tocar;
+  info.style.cursor='pointer'; info.onclick=tocar;
+  linha.append(img,info,play); caixa.appendChild(linha);
+ });
+ caixa.scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function buscarYoutubeLouvor(){
  const campo=document.getElementById('busca-youtube');
- const aviso=document.getElementById('youtube-aviso');
  const caixa=document.getElementById('youtube-resultado');
+ const botao=document.getElementById('btn-buscar-youtube');
  const valor=campo?campo.value.trim():'';
- if(!valor){ if(aviso) aviso.textContent='Cole o link de um vídeo do YouTube ou escreva o nome do louvor.'; return; }
+ if(!valor){ avisoYoutube('Escreva o nome do louvor ou cole o link do vídeo.'); return; }
  const videoId=idYoutubeDe(valor);
- if(videoId){
-  mostrarYoutubeVideo(videoId,'','');
-  let titulo='', autor='';
-  try{
-   const resp=await fetch('https://www.youtube.com/oembed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+videoId)+'&format=json');
-   if(resp.ok){ const dados=await resp.json(); titulo=dados.title||''; autor=dados.author_name||''; }
-  }catch(e){}
-  mostrarYoutubeVideo(videoId,titulo,autor);
-  if(aviso) aviso.textContent='Tocando aqui dentro, pelo player do YouTube. Se este vídeo é do seu canal, você pode publicar ele como seu louvor aqui embaixo, aceitando a política de autoria.';
-  if(caixa){
-   const acoes=document.createElement('div'); acoes.className='acoes';
-   const pub=document.createElement('button'); pub.className='secundario';
-   pub.textContent='Publicar este louvor como meu';
-   pub.onclick=()=>{
-    if(!abrirPublicarLouvor()) return;
-    const t=document.getElementById('louvor-titulo');
-    const link=document.getElementById('louvor-link');
-    if(t&&titulo) t.value=titulo;
-    if(link) link.value='https://www.youtube.com/watch?v='+videoId;
-    const selo=document.getElementById('louvor-selo');
-    if(selo) selo.scrollIntoView({behavior:'smooth',block:'center'});
-   };
-   acoes.appendChild(pub); caixa.appendChild(acoes);
+ if(videoId){ await tocarYoutubeAqui(videoId,'','',true); return; }
+ if(botao) botao.disabled=true;
+ avisoYoutube('Buscando aqui dentro...');
+ try{
+  const resultados=await buscarVideosYoutube(valor);
+  if(resultados&&resultados.length){
+   avisoYoutube(resultados.length+' vídeo(s) encontrados. Toque em um para ouvir aqui dentro, sem sair do app.');
+   renderizarResultadosYoutube(resultados);
+  }else if(resultados){
+   if(caixa) caixa.innerHTML='';
+   avisoYoutube('Não achei vídeo com esse nome. Tente escrever de outro jeito, ou cole o link do vídeo aqui em cima — ele toca aqui dentro.');
+  }else{
+   if(caixa) caixa.innerHTML='';
+   avisoYoutube('A busca não respondeu agora. Tente de novo daqui a pouco, ou cole o link do vídeo aqui em cima — ele toca aqui dentro, sem sair do app.');
   }
-  return;
- }
- if(aviso) aviso.textContent='A busca livre dentro do YouTube exige a chave oficial do YouTube, que a Rede ainda não tem. Abrimos a procura no YouTube: ache o vídeo, copie o link dele e cole aqui em cima — aí ele toca aqui dentro do app.';
- window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(valor+' louvor'),'_blank','noopener');
+ }finally{ if(botao) botao.disabled=false; }
 }
 function tocarLouvor(l,lista){
  const videoId=idYoutubeDe(l.audio);
