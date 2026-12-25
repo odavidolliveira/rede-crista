@@ -333,15 +333,18 @@ body[data-tema="dark"] .jogo-card canvas{background:#262626}
 body[data-tema="dark"] .estrela-diaria{color:#444444}
 body[data-tema="dark"] .estrela-diaria.ativa{color:#ffffff;text-shadow:0 1px 6px rgba(255,255,255,.55)}
 /* Chave de temas: tres bolinhas no canto direito */
-#seletor-tema{position:fixed;right:10px;bottom:96px;z-index:70;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.85);border:1px solid rgba(0,0,0,.08);border-radius:999px;padding:8px 6px;box-shadow:0 4px 16px rgba(0,0,0,.25);backdrop-filter:blur(4px)}
-body[data-tema="dark"] #seletor-tema{background:rgba(30,30,30,.88);border-color:rgba(255,255,255,.18)}
-@media (min-width:768px){#seletor-tema{top:84px;bottom:auto}}
-.bolinha-tema{width:42px;height:42px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;color:#ffffff}
-.bolinha-tema svg{width:26px;height:26px}
-.bolinha-tema.azul{background:linear-gradient(160deg,#2e86d6,#12568f)}
-.bolinha-tema.rosa{background:linear-gradient(160deg,#f27bab,#c2185b)}
-.bolinha-tema.preta{background:linear-gradient(160deg,#333333,#000000)}
-.bolinha-tema.ativa{outline:3px solid var(--destaque);outline-offset:2px;transform:scale(1.08)}
+#seletor-tema{position:fixed;right:12px;bottom:96px;z-index:70;display:flex;flex-direction:column-reverse;align-items:center;gap:10px}
+@media (min-width:768px){#seletor-tema{top:84px;bottom:auto;flex-direction:column}}
+.opcoes-tema{display:flex;flex-direction:column;gap:10px;max-height:0;opacity:0;transform:translateY(14px) scale(.7);pointer-events:none;transition:max-height .35s ease,opacity .25s ease,transform .35s ease}
+#seletor-tema.aberto .opcoes-tema{max-height:190px;opacity:1;transform:none;pointer-events:auto}
+.bolinha-tema{position:relative;width:48px;height:48px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.9);cursor:pointer;color:#ffffff;overflow:hidden;box-shadow:inset -5px -7px 12px rgba(0,0,0,.38),inset 4px 5px 9px rgba(255,255,255,.45),0 7px 16px rgba(0,0,0,.42);transition:transform .15s ease}
+.bolinha-tema::after{content:"";position:absolute;top:5px;left:9px;width:18px;height:11px;border-radius:50%;background:rgba(255,255,255,.55);transform:rotate(-24deg);pointer-events:none}
+.bolinha-tema:active{transform:scale(.93)}
+.bolinha-tema svg{width:32px;height:32px;position:relative;z-index:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.bolinha-tema.azul{background:radial-gradient(circle at 32% 26%,#7cc0f5 0%,#2e86d6 45%,#0b3f73 100%)}
+.bolinha-tema.rosa{background:radial-gradient(circle at 32% 26%,#ffb3d1 0%,#f27bab 45%,#a1124e 100%)}
+.bolinha-tema.preta{background:radial-gradient(circle at 32% 26%,#6b6b6b 0%,#262626 48%,#000000 100%)}
+.bolinha-tema.ativa{outline:3px solid var(--destaque);outline-offset:2px}
 body[data-tema="dark"] main h2{text-shadow:none}
 body[data-tema="dark"] .avatar,body[data-tema="dark"] .composer-avatar,body[data-tema="dark"] .nao-lidas{color:#000000}
 body[data-tema="dark"] .btn-sininho.ativo{color:#000000}
@@ -364,12 +367,30 @@ function aplicarTema(tema){
  var corBarra={masculino:'#0b2f52',feminino:'#6d1f4b',dark:'#000000'}[tema];
  var meta=document.querySelector('meta[name="theme-color"]');
  if(meta) meta.setAttribute('content',corBarra);
- document.querySelectorAll('.bolinha-tema').forEach(function(b){
+ document.querySelectorAll('.bolinha-tema[data-tema]').forEach(function(b){
   var ativa=b.dataset.tema===tema;
   b.classList.toggle('ativa',ativa);
   b.setAttribute('aria-pressed',ativa?'true':'false');
  });
+ fecharSeletorTema();
 }
+function fecharSeletorTema(){
+ var sel=document.getElementById('seletor-tema');
+ if(sel) sel.classList.remove('aberto');
+ var btn=document.getElementById('btn-abrir-tema');
+ if(btn) btn.setAttribute('aria-expanded','false');
+}
+function alternarSeletorTema(){
+ var sel=document.getElementById('seletor-tema');
+ if(!sel) return;
+ var aberto=sel.classList.toggle('aberto');
+ var btn=document.getElementById('btn-abrir-tema');
+ if(btn) btn.setAttribute('aria-expanded',aberto?'true':'false');
+}
+document.addEventListener('click',function(e){
+ var sel=document.getElementById('seletor-tema');
+ if(sel&&sel.classList.contains('aberto')&&!sel.contains(e.target)) fecharSeletorTema();
+});
 (function(){
  var salvo='masculino';
  try{ salvo=localStorage.getItem('rc_tema')||'masculino'; }catch(e){}
@@ -404,9 +425,12 @@ function aplicarTema(tema){
 </nav>
 
 <div id="seletor-tema" role="group" aria-label="Tema de cores do app">
-<button type="button" class="bolinha-tema azul" data-tema="masculino" onclick="aplicarTema('masculino')" title="Tema masculino: azul" aria-label="Tema masculino: azul" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9.5" r="4"/><path d="M8.2 8.6a4 4 0 0 1 7.6 0"/><path d="M5 20.5c.8-3.4 3.4-5 7-5s6.2 1.6 7 5"/></svg></button>
-<button type="button" class="bolinha-tema rosa" data-tema="feminino" onclick="aplicarTema('feminino')" title="Tema feminino: rosa" aria-label="Tema feminino: rosa" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 20.5v-7a5.5 5.5 0 0 1 11 0v7"/><circle cx="12" cy="10" r="3.4"/><path d="M8.6 9.4a3.4 3.4 0 0 1 6.8 0"/><path d="M8.5 20.5c.7-2.6 2-3.8 3.5-3.8s2.8 1.2 3.5 3.8"/></svg></button>
-<button type="button" class="bolinha-tema preta" data-tema="dark" onclick="aplicarTema('dark')" title="Tema dark: preto e branco" aria-label="Tema dark: preto e branco" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+<button type="button" class="bolinha-tema preta" id="btn-abrir-tema" onclick="alternarSeletorTema()" title="Temas de cores" aria-label="Abrir temas de cores" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3.1" fill="#2e86d6"/><circle cx="16" cy="9" r="3.1" fill="#f27bab"/><circle cx="12" cy="15.5" r="3.1" fill="#ffffff"/></svg></button>
+<div class="opcoes-tema">
+<button type="button" class="bolinha-tema azul" data-tema="masculino" onclick="aplicarTema('masculino')" title="Tema masculino: azul" aria-label="Tema masculino: azul" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 21.5c.8-4.2 4-6.3 8.5-6.3s7.7 2.1 8.5 6.3z" fill="#0b2f52"/><path d="M9.5 15.4h5l-2.5 2.4z" fill="#ffffff"/><circle cx="12" cy="9.6" r="5.2" fill="#ffd9b3"/><path d="M6.8 9.8a5.2 5.2 0 0 1 10.4 0c-1.6-2.3-3.3-3-5.2-3s-3.6.7-5.2 3z" fill="#5b3a1e"/><circle cx="10" cy="10.6" r=".75" fill="#26221f"/><circle cx="14" cy="10.6" r=".75" fill="#26221f"/><path d="M9.8 13.2a2.6 2.6 0 0 0 4.4 0" fill="none" stroke="#26221f" stroke-width="1.1" stroke-linecap="round"/></svg></button>
+<button type="button" class="bolinha-tema rosa" data-tema="feminino" onclick="aplicarTema('feminino')" title="Tema feminino: rosa" aria-label="Tema feminino: rosa" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 21.5V11a6.4 6.4 0 0 1 12.8 0v10.5c-2.1-1.3-4.2-1.3-6.4 0-2.2-1.3-4.3-1.3-6.4 0z" fill="#e8b64c"/><circle cx="12" cy="11" r="4.4" fill="#ffe0c2"/><path d="M7.7 6.8l1.4-3 2.9 2.2 2.9-2.2 1.4 3c-2.9.9-5.7.9-8.6 0z" fill="#ffd94d" stroke="#b8860b" stroke-width=".7" stroke-linejoin="round"/><circle cx="12" cy="6.2" r=".95" fill="#e7548c"/><circle cx="10.3" cy="11.4" r=".65" fill="#26221f"/><circle cx="13.7" cy="11.4" r=".65" fill="#26221f"/><circle cx="9" cy="13.1" r="1" fill="#ff9ec4" opacity=".75"/><circle cx="15" cy="13.1" r="1" fill="#ff9ec4" opacity=".75"/><path d="M10.2 13.6a2.2 2.2 0 0 0 3.6 0" fill="none" stroke="#26221f" stroke-width="1" stroke-linecap="round"/></svg></button>
+<button type="button" class="bolinha-tema preta" data-tema="dark" onclick="aplicarTema('dark')" title="Tema dark: preto e branco" aria-label="Tema dark: preto e branco" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12S5.8 5.4 12 5.4 21.8 12 21.8 12 18.2 18.6 12 18.6 2.2 12 2.2 12z" fill="#ffffff"/><circle cx="12" cy="12" r="3.4" fill="#111111"/><circle cx="13.2" cy="10.8" r="1.1" fill="#ffffff"/></svg></button>
+</div>
 </div>
 
 <main>
