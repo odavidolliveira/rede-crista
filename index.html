@@ -265,7 +265,17 @@ header{position:relative;padding-left:64px;padding-right:64px}
 .louvor-capa{width:48px;height:48px;border-radius:50%;background:var(--primaria-escura);color:var(--destaque);display:flex;align-items:center;justify-content:center;flex:none}
 .louvor-capa svg{width:34px;height:34px}
 .louvor-info{flex:1;min-width:0}
-.louvor-info b{display:block}
+.louvor-info b{display:block;overflow-wrap:anywhere}
+.louvor-info .muted{overflow-wrap:anywhere}
+/* Celular: foto + titulo + play na primeira fileira; os botoes de acao
+   (Compartilhar, Remover, Guardar, Denuncia...) descem para uma fileira
+   propria embaixo, lado a lado, sem espremer nem cobrir o titulo. */
+@media (max-width:767px){
+ .louvor-linha{flex-wrap:wrap;gap:10px}
+ .louvor-info{flex:1 1 0;min-width:0}
+ .louvor-linha>button:not(.btn-play-louvor){flex:1 1 40%;order:2;min-height:44px;padding:10px 8px}
+ .btn-play-louvor{order:1}
+}
 .louvor-tocando{background:var(--fundo-suave);border-radius:12px;padding-left:8px;padding-right:8px}
 .btn-play-louvor{border-radius:50%;width:46px;height:46px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
 .btn-play-louvor svg{width:20px;height:20px}
