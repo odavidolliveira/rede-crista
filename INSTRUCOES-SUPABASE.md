@@ -222,3 +222,21 @@ As regras: só os dois envolvidos veem o pedido; só quem pede cria (sempre
 como pendente); **só quem recebeu pode aceitar**; qualquer um dos dois pode
 cancelar, recusar ou remover do círculo. Sem rodar esse SQL, a aba Círculo
 avisa na tela que falta criar a tabela — o resto do site continua normal.
+
+## Círculo interno, pedido de oração e Conversas (rodar uma vez)
+
+Publicações ganham **tipo** (reflexão, pedido de oração, devocional) e
+**visibilidade** (todos ou só meu círculo). Post só-círculo **não aparece**
+para quem não está no círculo do autor — a regra fica no banco (RLS), não só
+na tela. Pedido de oração tem botão "Estou orando" com contador (tabela
+`oracoes`). E as **Conversas** privadas usam a tabela `mensagens`: só os dois
+envolvidos veem e enviam; ninguém mais lê pelo site.
+
+Rode no **SQL Editor** (nova consulta → colar → Run). É o mesmo código que
+está no fim do arquivo `supabase.sql` (seções "Publicacoes com tipo",
+"Estou orando" e "Conversas privadas"). Sem rodar: post só-círculo e pedido
+de oração ficam bloqueados com aviso (nunca vazam para todo mundo), e a aba
+Conversas avisa que falta ligar no banco.
+
+Videoaula e quiz de curso **não** precisam de SQL novo: ficam dentro das
+aulas do curso (link do YouTube/Vimeo + perguntas), que já são salvas no banco.

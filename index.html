@@ -69,6 +69,32 @@ label{font-size:13px;color:#4f637c;font-weight:bold}
 .link-autor{background:none;color:#1c2c40;padding:0;font-size:15px;text-align:left;cursor:pointer}
 .link-autor:hover{color:#12568f;text-decoration:underline}
 .estado-circulo{font-size:12px;font-weight:bold;color:#12568f}
+select{width:100%;padding:13px;border:1px solid #b4cde6;border-radius:9px;font-size:15px;margin:6px 0;background:#fff}
+.video-aula{position:relative;padding-top:56.25%;margin:12px 0;border-radius:12px;overflow:hidden;background:#0b2f52}
+.video-aula iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.quiz-opcao{display:block;width:100%;text-align:left;margin:6px 0;background:#e1edf9;color:#12568f}
+.quiz-opcao.certa{background:#d9f2e2;color:#14532d}
+.quiz-opcao.errada{background:#fdecec;color:#b3261e}
+.quiz-opcao:disabled{opacity:.85}
+.selo-tipo{display:inline-block;background:#e1edf9;color:#12568f;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:bold;margin:4px 4px 4px 0}
+.selo-tipo.circulo{background:#f3e5bd;color:#6b5410}
+.btn-orando{background:#e1edf9;color:#12568f}
+.btn-orando.ativo{background:#12568f;color:#f2f8ff}
+.pergunta-editor{border:1px dashed #b4cde6;border-radius:10px;padding:10px;margin:10px 0}
+.conversa-linha{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #dcebf7;cursor:pointer;width:100%;background:none;color:#1c2c40;text-align:left;font-weight:normal}
+.conversa-linha:last-child{border-bottom:0}
+.conversa-linha .quem{flex:1;min-width:0}
+.conversa-linha .ultima{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nao-lidas{background:#12568f;color:#fff;border-radius:20px;min-width:24px;text-align:center;padding:2px 7px;font-size:12px;font-weight:bold}
+.balao{max-width:82%;padding:10px 13px;border-radius:16px;margin:8px 0;line-height:1.45;clear:both}
+.balao.recebida{background:#e1edf9;color:#1c2c40;float:left;border-bottom-left-radius:4px}
+.balao.enviada{background:#12568f;color:#f2f8ff;float:right;border-bottom-right-radius:4px}
+.balao .hora{display:block;font-size:11px;opacity:.75;margin-top:4px}
+.chat-caixa{overflow:hidden}
+.chat-envio{display:flex;gap:8px;align-items:flex-end;clear:both}
+.chat-envio textarea{flex:1}
+nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 6px;font-size:11px;margin-left:3px}
+@media (max-width:767px){nav button{font-size:10px;padding:7px 1px}}
 </style>
 </head>
 <body>
@@ -87,6 +113,7 @@ label{font-size:13px;color:#4f637c;font-weight:bold}
 <button data-aba="cursos" onclick="abrir('cursos',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v6"/></svg>Cursos</button>
 <button data-aba="desafio" onclick="abrir('desafio',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 21h8M10 17h4l.5 4h-5z"/></svg>Desafio</button>
 <button data-aba="circulo" onclick="abrir('circulo',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.6c2.4.2 4.2 1.7 4.8 4.4"/></svg>Círculo</button>
+<button data-aba="conversas" onclick="abrir('conversas',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8 11h8M8 14h5"/></svg>Conversas<span class="selo-nav" id="selo-conversas" style="display:none"></span></button>
 <button data-aba="perfil" onclick="abrir('perfil',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Perfil</button>
 </nav>
 
@@ -100,6 +127,17 @@ label{font-size:13px;color:#4f637c;font-weight:bold}
 <b>Compartilhe uma reflexão</b>
 <p class="muted" id="quem-publica"></p>
 <textarea id="mensagem" placeholder="O que você gostaria de compartilhar?"></textarea>
+<label>Tipo de publicação</label>
+<select id="post-tipo">
+<option value="reflexao">Reflexão</option>
+<option value="oracao">Pedido de oração</option>
+<option value="devocional">Devocional</option>
+</select>
+<label>Quem pode ver</label>
+<select id="post-visibilidade">
+<option value="todos">Todos na comunidade</option>
+<option value="circulo">Só meu círculo</option>
+</select>
 <button onclick="publicar()">Publicar</button>
 </div>
 
@@ -147,6 +185,12 @@ label{font-size:13px;color:#4f637c;font-weight:bold}
 <div id="circulo-conteudo"></div>
 </section>
 
+<section id="conversas" class="page">
+<h2>Conversas</h2>
+<p class="muted">Conversa privada, só entre você e a outra pessoa. Ninguém mais lê pelo site.</p>
+<div id="conversas-conteudo"></div>
+</section>
+
 <section id="perfil" class="page">
 <h2>Meu perfil</h2>
 <p class="muted" id="aviso-conta">Conta local neste aparelho: sem servidor ainda. Seus dados ficam só neste navegador — limpar os dados do navegador apaga a conta. A senha é guardada só como código (hash), nunca em texto puro. É uma demonstração local, não uma conta na nuvem.</p>
@@ -192,6 +236,13 @@ label{font-size:13px;color:#4f637c;font-weight:bold}
 </div>
 
 <div class="card">
+<h3>Meu círculo</h3>
+<p class="muted" id="perfil-circulo-resumo">Seu círculo é a sua amizade na Rede Cristã: você pede, a pessoa aceita, e vocês entram no círculo um do outro.</p>
+<div id="perfil-circulo-lista"></div>
+<div class="acoes"><button onclick="irParaAba('circulo')">Abrir meu círculo</button></div>
+</div>
+
+<div class="card">
 <h3>Editar perfil</h3>
 <label>Nome</label>
 <input id="ed-nome">
@@ -229,6 +280,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_4sA1VBSfTc6OB5O7pZvs9A_KY0vvrd9";  // 
 const MODO_NUVEM = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
 let sb=null, perfilNuvem=null, postsNuvem=[], cursosNuvem=[];
 let filtroFeed='todos', amizades=[], circuloSemTabela=false, pessoasCache={}, perfilPublico=null, resultadosBusca=null;
+let postsSemColunas=false, oracoesNuvem=[];
 function contaAtual(){ return MODO_NUVEM ? perfilNuvem : contaLogada(); }
 </script>
 <script>
@@ -238,6 +290,7 @@ document.getElementById(id).classList.add('active');
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
 botao.classList.add('active');
 if(id==='circulo') renderizarCirculo();
+if(id==='conversas'){ carregarMensagens().then(()=>renderizarConversas()); renderizarConversas(); }
 }
 function irParaAba(id){ const b=document.querySelector('nav button[data-aba="'+id+'"]'); if(b) b.click(); }
 // ===== Escola Bíblica (cursos) =====
@@ -344,6 +397,77 @@ function caixaAnotacao(chave,tituloPublicacao){
  return caixa;
 }
 
+
+// ===== Videoaula e quiz do curso =====
+function embedVideo(url){
+ if(!url) return null;
+ url=String(url).trim();
+ let m=url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+ if(m) return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0';
+ m=url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+ if(m) return 'https://player.vimeo.com/video/'+m[1];
+ return null;
+}
+const LS_QUIZ_CURSO='rc_quiz_curso';
+function respostasQuiz(){ const t=lerLS(LS_QUIZ_CURSO,{}); return t[chaveProgresso()]||{}; }
+function salvarRespostaQuiz(cursoId,aulaIdx,pergIdx,escolha){
+ const t=lerLS(LS_QUIZ_CURSO,{}); const meu=t[chaveProgresso()]||{};
+ const chave=cursoId+':'+aulaIdx+':'+pergIdx; meu[chave]=escolha;
+ t[chaveProgresso()]=meu; gravarLS(LS_QUIZ_CURSO,t);
+}
+function resultadoQuizCurso(curso){
+ const resp=respostasQuiz(); let total=0,acertos=0,respondidas=0;
+ (curso.aulas||[]).forEach((aula,ai)=>{ (aula.quiz||[]).forEach((q,qi)=>{
+  total++; const r=resp[curso.id+':'+ai+':'+qi];
+  if(r!==undefined){ respondidas++; if(r===q.certa) acertos++; }
+ });});
+ return {total,acertos,respondidas};
+}
+function caixaQuizAula(curso,aula){
+ const perguntas=aula.quiz||[]; if(!perguntas.length) return null;
+ const caixa=document.createElement('div'); caixa.className='card';
+ const h=document.createElement('h3'); h.textContent='Quiz da aula'; caixa.appendChild(h);
+ const placar=document.createElement('p'); placar.className='muted'; caixa.appendChild(placar);
+ function atualizarPlacar(){
+  const r=resultadoQuizCurso(curso);
+  const resp=respostasQuiz(); let t=0,a=0;
+  perguntas.forEach((q,qi)=>{ t++; if(resp[curso.id+':'+aulaAberta+':'+qi]===q.certa) a++; });
+  placar.textContent='Nesta aula: '+a+' de '+t+' certas. No curso todo: '+r.acertos+' de '+r.total+' certas ('+r.respondidas+' respondidas).';
+ }
+ perguntas.forEach((q,qi)=>{
+  const bloco=document.createElement('div');
+  const enunciado=document.createElement('p'); enunciado.innerHTML='';
+  const b=document.createElement('b'); b.textContent=(qi+1)+'. '+q.pergunta; enunciado.appendChild(b);
+  bloco.appendChild(enunciado);
+  const retorno=document.createElement('p'); retorno.className='muted';
+  const resp=respostasQuiz(); const ja=resp[curso.id+':'+aulaAberta+':'+qi];
+  (q.alternativas||[]).forEach((alt,ai)=>{
+   const btn=document.createElement('button'); btn.className='quiz-opcao';
+   btn.textContent='ABCD'[ai]+') '+alt;
+   if(ja!==undefined){
+    btn.disabled=true;
+    if(ai===q.certa) btn.classList.add('certa');
+    else if(ai===ja) btn.classList.add('errada');
+   }
+   btn.onclick=()=>{
+    salvarRespostaQuiz(curso.id,aulaAberta,qi,ai);
+    bloco.querySelectorAll('.quiz-opcao').forEach((x,xi)=>{
+     x.disabled=true;
+     if(xi===q.certa) x.classList.add('certa');
+     else if(xi===ai) x.classList.add('errada');
+    });
+    retorno.textContent=ai===q.certa?'Correto! Muito bem.':'Não foi dessa vez. A resposta certa é a letra '+'ABCD'[q.certa]+'.';
+    atualizarPlacar();
+   };
+   bloco.appendChild(btn);
+  });
+  if(ja!==undefined) retorno.textContent=ja===q.certa?'Correto! Muito bem.':'Resposta certa: letra '+'ABCD'[q.certa]+'.';
+  bloco.appendChild(retorno); caixa.appendChild(bloco);
+ });
+ atualizarPlacar();
+ return caixa;
+}
+
 // ===== Cursos publicados pelos usuários =====
 const LS_CURSOS_USUARIOS='rc_cursos_usuarios';
 let editandoCurso=null; // null | {id} (id vazio = curso novo)
@@ -411,13 +535,47 @@ function renderizarEditorCurso(caixa){
   inR.placeholder='Referência bíblica (ex.: João 3:16)'; inR.value=aula?(aula.ref||''):'';
   const inX=document.createElement('textarea'); inX.className='aula-texto'; inX.rows=6;
   inX.placeholder='Texto da aula. Separe os parágrafos com uma linha em branco.';
-  inX.value=aula?(Array.isArray(aula.texto)?aula.texto.join('\n\n'):aula.texto):'';
+  inX.value=aula?(Array.isArray(aula.texto)?aula.texto.join('\n\n'):(aula.texto||'')):'';
+  const rotV=document.createElement('label'); rotV.textContent='Videoaula (opcional): link do YouTube ou Vimeo';
+  const inV=document.createElement('input'); inV.className='aula-video';
+  inV.placeholder='Ex.: https://www.youtube.com/watch?v=...';
+  inV.value=aula?(aula.video||''):'';
+  const caixaQuiz=document.createElement('div'); caixaQuiz.className='editor-quiz';
+  const rotQ=document.createElement('b'); rotQ.textContent='Quiz da aula (opcional)';
+  caixaQuiz.appendChild(rotQ);
+  function blocoPergunta(q){
+   const bp=document.createElement('div'); bp.className='pergunta-editor';
+   const inP=document.createElement('input'); inP.className='quiz-pergunta';
+   inP.placeholder='Pergunta do quiz'; inP.value=q?q.pergunta:'';
+   bp.appendChild(inP);
+   ['A','B','C','D'].forEach((letra,ai)=>{
+    const inA=document.createElement('input'); inA.className='quiz-alt';
+    inA.placeholder='Alternativa '+letra+(ai<2?'':' (opcional)');
+    inA.value=q&&q.alternativas[ai]?q.alternativas[ai]:'';
+    bp.appendChild(inA);
+   });
+   const rotC=document.createElement('label'); rotC.textContent='Resposta certa';
+   const selC=document.createElement('select'); selC.className='quiz-certa';
+   ['A','B','C','D'].forEach((letra,ai)=>{
+    const op=document.createElement('option'); op.value=ai; op.textContent='Letra '+letra;
+    if(q&&q.certa===ai) op.selected=true;
+    selC.appendChild(op);
+   });
+   const remP=document.createElement('button'); remP.className='perigo'; remP.textContent='Remover pergunta';
+   remP.onclick=()=>bp.remove();
+   bp.append(rotC,selC,remP);
+   return bp;
+  }
+  ((aula&&aula.quiz)||[]).forEach(q=>caixaQuiz.appendChild(blocoPergunta(q)));
+  const addP=document.createElement('button'); addP.className='secundario'; addP.textContent='+ Adicionar pergunta ao quiz';
+  addP.onclick=()=>caixaQuiz.insertBefore(blocoPergunta(null),addP);
+  caixaQuiz.appendChild(addP);
   const remover=document.createElement('button'); remover.className='perigo'; remover.textContent='Remover aula';
   remover.onclick=()=>{
    if(caixaAulas.querySelectorAll('.aula-editor').length<=1) return alert('O curso precisa de pelo menos uma aula.');
    bloco.remove(); numerar();
   };
-  bloco.append(rot,inT,inR,inX,remover);
+  bloco.append(rot,inT,inR,inX,rotV,inV,caixaQuiz,remover);
   return bloco;
  }
  function numerar(){
@@ -438,8 +596,21 @@ function renderizarEditorCurso(caixa){
    const t=bloco.querySelector('.aula-titulo').value.trim();
    const r=bloco.querySelector('.aula-ref').value.trim();
    const x=bloco.querySelector('.aula-texto').value.trim();
-   if(!t||!x) return alert('Cada aula precisa de título e texto.');
-   aulas.push({titulo:t,ref:r,texto:x.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean)});
+   const v=bloco.querySelector('.aula-video').value.trim();
+   if(!t||(!x&&!v)) return alert('Cada aula precisa de título e texto ou videoaula.');
+   if(v&&!embedVideo(v)) return alert('Link de vídeo não reconhecido na aula "'+t+'". Use um link do YouTube ou do Vimeo.');
+   const quiz=[];
+   for(const bp of bloco.querySelectorAll('.pergunta-editor')){
+    const pergunta=bp.querySelector('.quiz-pergunta').value.trim();
+    const alts=[...bp.querySelectorAll('.quiz-alt')].map(i=>i.value.trim());
+    const certa=parseInt(bp.querySelector('.quiz-certa').value,10);
+    if(!pergunta&&alts.every(a=>!a)) continue;
+    const preenchidas=alts.filter(Boolean);
+    if(!pergunta||preenchidas.length<2) return alert('No quiz da aula "'+t+'", cada pergunta precisa de enunciado e pelo menos 2 alternativas.');
+    if(!alts[certa]) return alert('No quiz da aula "'+t+'", a alternativa certa está vazia. Confira a letra escolhida.');
+    quiz.push({pergunta,alternativas:alts.filter(Boolean),certa:alts.slice(0,certa).filter(Boolean).length});
+   }
+   aulas.push({titulo:t,ref:r,video:v,quiz,texto:x?x.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean):[]});
   }
   if(!aulas.length) return alert('Adicione pelo menos uma aula.');
   if(MODO_NUVEM){
@@ -555,6 +726,12 @@ function renderizarCurso(caixa,prog){
   btn.onclick=()=>{ aulaAberta=i; renderizarCursos(); };
   card.append(info,btn); caixa.appendChild(card);
  });
+ const rq=resultadoQuizCurso(curso);
+ if(rq.total){
+  const infoQ=document.createElement('p'); infoQ.className='muted';
+  infoQ.textContent='Quiz do curso: '+rq.acertos+' de '+rq.total+' certas ('+rq.respondidas+' respondidas).';
+  caixa.appendChild(infoQ);
+ }
  if(cursoConcluido(curso,prog)){
   const btn=document.createElement('button'); btn.textContent='Ver certificado';
   btn.onclick=()=>renderizarCertificado(caixa,curso);
@@ -570,7 +747,16 @@ function renderizarAula(caixa,prog){
  tag.textContent='AULA '+(aulaAberta+1)+' DE '+curso.aulas.length+' · '+aula.ref;
  const h=document.createElement('h3'); h.textContent=aula.titulo;
  card.append(tag,h);
- (Array.isArray(aula.texto)?aula.texto:[aula.texto]).forEach(par=>{ const p=document.createElement('p'); p.className='texto-aula'; p.textContent=par; card.appendChild(p); });
+ const emb=embedVideo(aula.video);
+ if(emb){
+  const wrap=document.createElement('div'); wrap.className='video-aula';
+  const fr=document.createElement('iframe'); fr.src=emb; fr.title='Videoaula: '+aula.titulo;
+  fr.setAttribute('allowfullscreen',''); fr.setAttribute('loading','lazy');
+  fr.setAttribute('allow','accelerometer; autoplay; encrypted-media; picture-in-picture');
+  wrap.appendChild(fr); card.appendChild(wrap);
+ }
+ (Array.isArray(aula.texto)?aula.texto:(aula.texto?[aula.texto]:[])).forEach(par=>{ const p=document.createElement('p'); p.className='texto-aula'; p.textContent=par; card.appendChild(p); });
+ const quizCaixa=caixaQuizAula(curso,aula); if(quizCaixa) card.appendChild(quizCaixa);
  card.appendChild(caixaAnotacao('aula:'+curso.id+':'+aulaAberta,
   curso.titulo+' — Aula '+(aulaAberta+1)+': '+aula.titulo+(aula.ref?' ('+aula.ref+')':'')));
  const feitas=prog[curso.id]||[], jaFeita=feitas.includes(aulaAberta);
@@ -607,9 +793,17 @@ function renderizarCertificado(caixa,curso){
  const nomeEl=document.createElement('h3'); nomeEl.textContent=nome;
  const p2=document.createElement('p');
  p2.textContent='concluiu todas as '+curso.aulas.length+' aulas do curso "'+curso.titulo+'" na Escola Bíblica da Rede Cristã, em '+new Date().toLocaleDateString('pt-BR')+'.';
+ const rq=resultadoQuizCurso(curso);
+ if(rq.total){
+  const pq=document.createElement('p');
+  pq.textContent='Resultado do quiz: '+rq.acertos+' de '+rq.total+' perguntas certas.';
+  cert.dataset.quiz=pq.textContent;
+ }
  const verso=document.createElement('p'); verso.className='muted';
  verso.textContent='"Lâmpada para os meus pés é a tua palavra, e luz, para o meu caminho." — Salmos 119:105';
- cert.append(cruz,tag,h,p1,nomeEl,p2,verso);
+ cert.append(cruz,tag,h,p1,nomeEl,p2);
+ if(cert.dataset.quiz){ const pq=document.createElement('p'); pq.textContent=cert.dataset.quiz; cert.appendChild(pq); }
+ cert.appendChild(verso);
  const voltar=document.createElement('button'); voltar.className='secundario'; voltar.textContent='← Voltar ao curso';
  voltar.onclick=()=>renderizarCursos();
  caixa.append(cert,voltar);
@@ -835,12 +1029,83 @@ function montarAvatar(conta,pequeno){
  else d.textContent=conta?iniciais(conta.nome):'?';
  return d;
 }
+const ROTULO_TIPO={reflexao:'Reflexão',oracao:'Pedido de oração',devocional:'Devocional'};
+function normalizarPost(p){
+ if(MODO_NUVEM&&p.autor_id!==undefined){
+  const ors=oracoesNuvem.filter(o=>o.publicacao_id===p.id);
+  const conta=contaAtual();
+  return {id:p.id,autorId:p.autor_id,texto:p.texto,data:p.criado_em,autor:p.perfis,
+   tipo:p.tipo||'reflexao',visibilidade:p.visibilidade||'todos',
+   oracoes:ors.length,orando:!!(conta&&ors.some(o=>o.usuario_id===conta.id))};
+ }
+ const conta=contaAtual();
+ return {id:p.id,autorId:p.autorId,texto:p.texto,data:p.data,
+  autor:contas().find(c=>c.id===p.autorId),
+  tipo:p.tipo||'reflexao',visibilidade:p.visibilidade||'todos',
+  oracoes:(p.oracoes||[]).length,orando:!!(conta&&(p.oracoes||[]).includes(conta.id))};
+}
+function todosPosts(){
+ return MODO_NUVEM?postsNuvem.map(normalizarPost):lerLS(LS_POSTS,[]).slice().reverse().map(normalizarPost);
+}
+function podeVerPost(post){
+ if(post.visibilidade!=='circulo') return true;
+ const conta=contaAtual(); if(!conta) return false;
+ return post.autorId===conta.id||idsDoCirculo().includes(post.autorId);
+}
+async function alternarOracao(post){
+ const conta=contaAtual();
+ if(!conta){ alert('Entre na sua conta para dizer que está orando.'); irParaAba('perfil'); return; }
+ if(MODO_NUVEM){
+  const resp=post.orando
+   ? await sb.from('oracoes').delete().eq('publicacao_id',post.id).eq('usuario_id',conta.id)
+   : await sb.from('oracoes').insert({publicacao_id:post.id,usuario_id:conta.id});
+  if(resp.error) return alert('Não consegui registrar: '+resp.error.message+' (Se a tabela de orações ainda não foi criada no Supabase, o dono precisa rodar o SQL das instruções.)');
+  await carregarPostsNuvem();
+ }else{
+  const posts=lerLS(LS_POSTS,[]);
+  const alvo=posts.find(x=>x.id===post.id); if(!alvo) return;
+  alvo.oracoes=alvo.oracoes||[];
+  alvo.oracoes=alvo.oracoes.includes(conta.id)?alvo.oracoes.filter(i=>i!==conta.id):alvo.oracoes.concat(conta.id);
+  gravarLS(LS_POSTS,posts);
+ }
+ renderizarPosts(); try{ renderizarCirculo(); }catch(e){}
+}
+function elementoPost(post){
+ const autor=post.autor;
+ const el=document.createElement('div'); el.className='post';
+ const cab=document.createElement('div'); cab.className='cabecalho';
+ cab.appendChild(montarAvatar(autor,true));
+ const quem=document.createElement('div');
+ const nome=document.createElement('button'); nome.className='link-autor';
+ nome.textContent=autor?autor.nome:'Conta removida';
+ if(autor&&post.autorId) nome.onclick=()=>abrirPerfilPublico(post.autorId,autor);
+ const arrob=document.createElement('div'); arrob.className='muted'; arrob.textContent=autor?'@'+autor.usuario:'';
+ quem.append(nome,arrob); cab.appendChild(quem);
+ const selos=document.createElement('div');
+ const selo=document.createElement('span'); selo.className='selo-tipo';
+ selo.textContent=ROTULO_TIPO[post.tipo]||'Reflexão'; selos.appendChild(selo);
+ if(post.visibilidade==='circulo'){
+  const sc=document.createElement('span'); sc.className='selo-tipo circulo';
+  sc.textContent='Só meu círculo'; selos.appendChild(sc);
+ }
+ const mensagem=document.createElement('p'); mensagem.textContent=post.texto;
+ const data=document.createElement('span'); data.className='tag';
+ data.textContent=new Date(post.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+ el.append(cab,selos,mensagem,data);
+ if(post.tipo==='oracao'){
+  const acoes=document.createElement('div'); acoes.className='acoes';
+  const btn=document.createElement('button'); btn.className='btn-orando'+(post.orando?' ativo':'');
+  btn.textContent=post.orando?'Estou orando ✓':'Estou orando';
+  btn.onclick=()=>alternarOracao(post);
+  const cont=document.createElement('span'); cont.className='muted';
+  cont.textContent=post.oracoes===1?'1 pessoa orando':post.oracoes+' pessoas orando';
+  acoes.append(btn,cont); el.appendChild(acoes);
+ }
+ return el;
+}
 function renderizarPosts(){
- const caixa=document.getElementById('publicacoes'); caixa.innerHTML='';
- const lista=contas();
- let posts=MODO_NUVEM
-  ? postsNuvem.map(p=>({autorId:p.autor_id,texto:p.texto,data:p.criado_em,autor:p.perfis}))
-  : lerLS(LS_POSTS,[]).slice().reverse();
+ const caixa=document.getElementById('publicacoes'); if(!caixa) return; caixa.innerHTML='';
+ let posts=todosPosts().filter(podeVerPost);
  const btnTodos=document.getElementById('filtro-todos'), btnCirc=document.getElementById('filtro-circulo');
  if(btnTodos) btnTodos.classList.toggle('active',filtroFeed==='todos');
  if(btnCirc) btnCirc.classList.toggle('active',filtroFeed==='circulo');
@@ -854,22 +1119,7 @@ function renderizarPosts(){
    caixa.appendChild(vazio);
   }
  }
- posts.forEach(p=>{
-  const autor=MODO_NUVEM?p.autor:lista.find(c=>c.id===p.autorId);
-  const post=document.createElement('div'); post.className='post';
-  const cab=document.createElement('div'); cab.className='cabecalho';
-  cab.appendChild(montarAvatar(autor,true));
-  const quem=document.createElement('div');
-  const nome=document.createElement('button'); nome.className='link-autor';
-  nome.textContent=autor?autor.nome:'Conta removida';
-  if(autor&&p.autorId) nome.onclick=()=>abrirPerfilPublico(p.autorId,autor);
-  const arrob=document.createElement('div'); arrob.className='muted'; arrob.textContent=autor?'@'+autor.usuario:'';
-  quem.append(nome,arrob); cab.appendChild(quem);
-  const mensagem=document.createElement('p'); mensagem.textContent=p.texto;
-  const data=document.createElement('span'); data.className='tag';
-  data.textContent=new Date(p.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
-  post.append(cab,mensagem,data); caixa.appendChild(post);
- });
+ posts.forEach(p=>caixa.appendChild(elementoPost(p)));
  if(filtroFeed!=='todos') return;
  const exemplo=document.createElement('div'); exemplo.className='post';
  const b=document.createElement('b'); b.textContent='Rede Cristã';
@@ -877,24 +1127,36 @@ function renderizarPosts(){
  const tag=document.createElement('span'); tag.className='tag'; tag.textContent='Publicação de exemplo';
  exemplo.append(b,t,tag); caixa.appendChild(exemplo);
 }
-async function publicarTexto(texto){
+async function publicarTexto(texto,opcoes){
  texto=(texto||'').trim();
+ const tipo=(opcoes&&opcoes.tipo)||'reflexao';
+ const visibilidade=(opcoes&&opcoes.visibilidade)||'todos';
  if(!texto){ alert('Escreva uma mensagem.'); return false; }
  if(MODO_NUVEM){
   if(!perfilNuvem){ alert('Entre na sua conta (aba Perfil) para publicar.'); irParaAba('perfil'); return false; }
-  const {error}=await sb.from('publicacoes').insert({autor_id:perfilNuvem.id,texto});
-  if(error){ alert('Não consegui publicar: '+error.message); return false; }
+  let resp=await sb.from('publicacoes').insert({autor_id:perfilNuvem.id,texto,tipo,visibilidade});
+  if(resp.error&&(tipo!=='reflexao'||visibilidade!=='todos')){
+   // NUNCA rebaixar post só-círculo para público sem avisar: privacidade primeiro.
+   alert('Não consegui publicar como '+(visibilidade==='circulo'?'só meu círculo':ROTULO_TIPO[tipo])+'. Falta rodar o SQL de tipo/visibilidade no Supabase (instruções do projeto). Nada foi publicado. ('+resp.error.message+')');
+   return false;
+  }
+  if(resp.error&&tipo==='reflexao'&&visibilidade==='todos'){
+   resp=await sb.from('publicacoes').insert({autor_id:perfilNuvem.id,texto});
+  }
+  if(resp.error){ alert('Não consegui publicar: '+resp.error.message); return false; }
   await carregarPostsNuvem(); atualizarTela(); return true;
  }
  const conta=contaLogada();
  if(!conta){ alert('Entre na sua conta (aba Perfil) para publicar.'); irParaAba('perfil'); return false; }
  const posts=lerLS(LS_POSTS,[]);
- posts.push({id:Date.now().toString(36),autorId:conta.id,texto,data:new Date().toISOString()});
+ posts.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),autorId:conta.id,texto,tipo,visibilidade,oracoes:[],data:new Date().toISOString()});
  if(!gravarLS(LS_POSTS,posts)){ alert('Não consegui salvar a publicação neste aparelho.'); return false; }
  atualizarTela(); return true;
 }
 async function publicar(){
- if(await publicarTexto(document.getElementById('mensagem').value))
+ const tipo=document.getElementById('post-tipo').value;
+ const visibilidade=document.getElementById('post-visibilidade').value;
+ if(await publicarTexto(document.getElementById('mensagem').value,{tipo,visibilidade}))
   document.getElementById('mensagem').value='';
 }
 function atualizarTela(){
@@ -923,6 +1185,8 @@ function atualizarTela(){
  }
  renderizarPosts();
  try{ renderizarCirculo(); }catch(e){}
+ try{ atualizarResumoCirculoPerfil(); }catch(e){}
+ try{ atualizarSeloConversas(); }catch(e){}
  atualizarContadorCursos();
  try{ atualizarConquistas(); }catch(e){}
  renderizarCursos();
@@ -940,12 +1204,23 @@ async function carregarPerfilNuvem(user){
  perfilNuvem={...data,email:user.email};
  carregarProgressoNuvem();
  carregarAmizades();
+ carregarMensagens();
 }
 async function carregarPostsNuvem(){
- const {data,error}=await sb.from('publicacoes')
-  .select('id,autor_id,texto,criado_em,perfis(id,nome,usuario,foto)')
+ let resp=await sb.from('publicacoes')
+  .select('id,autor_id,texto,tipo,visibilidade,criado_em,perfis(id,nome,usuario,foto)')
   .order('criado_em',{ascending:false}).limit(100);
- if(!error&&data) postsNuvem=data;
+ if(resp.error){
+  postsSemColunas=true;
+  resp=await sb.from('publicacoes')
+   .select('id,autor_id,texto,criado_em,perfis(id,nome,usuario,foto)')
+   .order('criado_em',{ascending:false}).limit(100);
+ }else postsSemColunas=false;
+ if(!resp.error&&resp.data) postsNuvem=resp.data;
+ try{
+  const ro=await sb.from('oracoes').select('publicacao_id,usuario_id').limit(2000);
+  oracoesNuvem=(!ro.error&&ro.data)?ro.data:[];
+ }catch(e){ oracoesNuvem=[]; }
 }
 async function criarContaNuvem(){
  const nome=document.getElementById('cad-nome').value.trim();
@@ -1159,6 +1434,9 @@ function botoesEstado(pessoa){
   pedir.onclick=()=>pedirCirculo(pessoa);
   caixa.appendChild(pedir);
  }
+ const conversar=document.createElement('button'); conversar.className='secundario'; conversar.textContent='Conversar';
+ conversar.onclick=()=>abrirConversa(pessoa);
+ caixa.appendChild(conversar);
  return caixa;
 }
 function linhaPessoa(pessoa,comBotoes){
@@ -1204,10 +1482,7 @@ async function abrirPerfilPublico(id,conhecido){
  }
 }
 function postsDaPessoa(id){
- if(MODO_NUVEM) return postsNuvem.filter(p=>p.autor_id===id)
-  .map(p=>({texto:p.texto,data:p.criado_em}));
- return lerLS(LS_POSTS,[]).filter(p=>p.autorId===id).slice().reverse()
-  .map(p=>({texto:p.texto,data:p.data}));
+ return todosPosts().filter(p=>p.autorId===id&&podeVerPost(p));
 }
 function renderizarPerfilPublico(caixa){
  const pessoa=perfilPublico;
@@ -1250,13 +1525,7 @@ function renderizarPerfilPublico(caixa){
   const vazio=document.createElement('p'); vazio.className='muted';
   vazio.textContent='Nenhuma publicação ainda.'; caixa.appendChild(vazio);
  }
- posts.forEach(p=>{
-  const post=document.createElement('div'); post.className='post';
-  const texto=document.createElement('p'); texto.textContent=p.texto;
-  const data=document.createElement('span'); data.className='tag';
-  data.textContent=new Date(p.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
-  post.append(texto,data); caixa.appendChild(post);
- });
+ posts.forEach(p=>caixa.appendChild(elementoPost(p)));
 }
 function secaoPessoas(caixa,titulo,linhas,vazioTexto){
  const h=document.createElement('h3'); h.textContent=titulo+' ('+linhas.length+')';
@@ -1268,6 +1537,22 @@ function secaoPessoas(caixa,titulo,linhas,vazioTexto){
  const card=document.createElement('div'); card.className='card';
  linhas.forEach(linha=>card.appendChild(linhaPessoa(pessoaConhecida(outroDaLinha(linha)),true)));
  caixa.appendChild(card);
+}
+function atualizarResumoCirculoPerfil(){
+ const resumo=document.getElementById('perfil-circulo-resumo');
+ const lista=document.getElementById('perfil-circulo-lista');
+ if(!resumo||!lista) return;
+ const conta=contaAtual(); lista.innerHTML='';
+ if(!conta) return;
+ const linhas=linhasAmizade();
+ const aceitas=linhas.filter(l=>l.status==='aceita');
+ const recebidos=linhas.filter(l=>l.status==='pendente'&&l.destinatario_id===conta.id).length;
+ resumo.textContent=aceitas.length
+  ? aceitas.length+(aceitas.length===1?' pessoa no seu círculo.':' pessoas no seu círculo.')
+    +(recebidos?' '+recebidos+(recebidos===1?' pedido esperando você.':' pedidos esperando você.'):'')
+  : 'Seu círculo ainda está vazio. Toque em "Abrir meu círculo" para encontrar pessoas.'
+    +(recebidos?' Você tem '+recebidos+(recebidos===1?' pedido esperando.':' pedidos esperando.'):'');
+ aceitas.slice(0,5).forEach(l=>lista.appendChild(linhaPessoa(pessoaConhecida(outroDaLinha(l)),false)));
 }
 function renderizarCirculo(){
  const caixa=document.getElementById('circulo-conteudo'); if(!caixa) return;
@@ -1290,6 +1575,35 @@ function renderizarCirculo(){
   p.textContent='A tabela de amizades ainda não foi criada no Supabase. O dono do projeto precisa rodar o SQL do Círculo (está nas instruções do projeto) no Editor SQL. Depois disso, esta aba funciona sem mudar o site.';
   card.append(h,p); caixa.appendChild(card);
  }
+ // Espaço interno do círculo: devocional e pedido de oração só para o círculo
+ const interno=document.createElement('div'); interno.className='card';
+ const hInt=document.createElement('h3'); hInt.textContent='Espaço do meu círculo';
+ const pInt=document.createElement('p'); pInt.className='muted';
+ pInt.textContent='Devocional e pedido de oração daqui só aparecem para quem está no seu círculo.';
+ const areaInt=document.createElement('textarea'); areaInt.id='circulo-mensagem';
+ areaInt.placeholder='Escreva um devocional ou um pedido de oração para o seu círculo...';
+ const selInt=document.createElement('select'); selInt.id='circulo-tipo';
+ [['devocional','Devocional'],['oracao','Pedido de oração'],['reflexao','Reflexão']].forEach(([v,r])=>{
+  const op=document.createElement('option'); op.value=v; op.textContent=r; selInt.appendChild(op);
+ });
+ const btnInt=document.createElement('button'); btnInt.textContent='Publicar só para meu círculo';
+ btnInt.onclick=async()=>{
+  if(await publicarTexto(areaInt.value,{tipo:selInt.value,visibilidade:'circulo'})) areaInt.value='';
+ };
+ interno.append(hInt,pInt,areaInt,selInt,btnInt);
+ if(MODO_NUVEM&&postsSemColunas){
+  const avisoInt=document.createElement('p'); avisoInt.className='muted';
+  avisoInt.textContent='Atenção: falta rodar o SQL de visibilidade no Supabase. Até lá, publicar só para o círculo fica bloqueado para não vazar para todo mundo.';
+  interno.appendChild(avisoInt);
+ }
+ const postsCirculo=todosPosts().filter(p=>p.visibilidade==='circulo'&&podeVerPost(p));
+ if(postsCirculo.length) postsCirculo.forEach(p=>interno.appendChild(elementoPost(p)));
+ else{
+  const vazioInt=document.createElement('p'); vazioInt.className='muted';
+  vazioInt.textContent='Nada publicado só para o círculo ainda.';
+  interno.appendChild(vazioInt);
+ }
+ caixa.appendChild(interno);
  const busca=document.createElement('div'); busca.className='card';
  const rotulo=document.createElement('label'); rotulo.textContent='Encontrar pessoas';
  const campo=document.createElement('input'); campo.id='busca-pessoa';
@@ -1316,6 +1630,194 @@ function renderizarCirculo(){
  secaoPessoas(caixa,'Pedidos enviados',
   linhas.filter(l=>l.status==='pendente'&&l.solicitante_id===conta.id),
   'Você não tem pedidos aguardando aceite.');
+}
+// ===== Conversas privadas =====
+// Só os dois envolvidos veem. Na nuvem, RLS da tabela mensagens garante;
+// neste aparelho, as contas locais simulam.
+const LS_MENSAGENS='rc_mensagens';
+let mensagensNuvem=[], conversaAberta=null, mensagensSemTabela=false, pollingChat=null;
+function mensagensLocais(){ return lerLS(LS_MENSAGENS,[]); }
+function minhasMensagens(){
+ const conta=contaAtual(); if(!conta) return [];
+ if(MODO_NUVEM) return mensagensNuvem;
+ return mensagensLocais()
+  .filter(m=>m.de===conta.id||m.para===conta.id)
+  .map(m=>({id:m.id,remetente_id:m.de,destinatario_id:m.para,texto:m.texto,criado_em:m.data,lida:m.lida}));
+}
+function tabelaMensagensFaltando(error){
+ if(!error) return false;
+ const m=(error.message||'')+' '+(error.code||'');
+ return /mensagens/.test(m)&&(/does not exist|schema cache|42P01|PGRST205|not find/i.test(m));
+}
+async function carregarMensagens(){
+ if(!MODO_NUVEM||!sb||!perfilNuvem) return;
+ const {data,error}=await sb.from('mensagens').select('*')
+  .or('remetente_id.eq.'+perfilNuvem.id+',destinatario_id.eq.'+perfilNuvem.id)
+  .order('criado_em',{ascending:true}).limit(500);
+ if(error){ mensagensSemTabela=tabelaMensagensFaltando(error); mensagensNuvem=[]; }
+ else{ mensagensSemTabela=false; mensagensNuvem=data||[]; }
+ const ids=[...new Set(mensagensNuvem.flatMap(m=>[m.remetente_id,m.destinatario_id]))]
+  .filter(id=>id!==perfilNuvem.id&&!pessoasCache[id]);
+ if(ids.length){
+  const {data:pessoas}=await sb.from('perfis').select('id,nome,usuario,bio,foto').in('id',ids);
+  (pessoas||[]).forEach(p=>pessoasCache[p.id]=p);
+ }
+ atualizarSeloConversas();
+}
+function naoLidasDe(outroId){
+ const conta=contaAtual(); if(!conta) return 0;
+ return minhasMensagens().filter(m=>m.remetente_id===outroId&&m.destinatario_id===conta.id&&!m.lida).length;
+}
+function totalNaoLidas(){
+ const conta=contaAtual(); if(!conta) return 0;
+ return minhasMensagens().filter(m=>m.destinatario_id===conta.id&&!m.lida).length;
+}
+function atualizarSeloConversas(){
+ const selo=document.getElementById('selo-conversas'); if(!selo) return;
+ const n=totalNaoLidas();
+ selo.style.display=n?'inline-block':'none'; selo.textContent=n;
+}
+async function marcarLidas(outroId){
+ const conta=contaAtual(); if(!conta) return;
+ if(MODO_NUVEM){
+  if(!naoLidasDe(outroId)) return;
+  await sb.from('mensagens').update({lida:true})
+   .eq('remetente_id',outroId).eq('destinatario_id',conta.id).eq('lida',false);
+  mensagensNuvem.forEach(m=>{ if(m.remetente_id===outroId&&m.destinatario_id===conta.id) m.lida=true; });
+ }else{
+  const lista=mensagensLocais().map(m=>(m.de===outroId&&m.para===conta.id)?{...m,lida:true}:m);
+  gravarLS(LS_MENSAGENS,lista);
+ }
+ atualizarSeloConversas();
+}
+function abrirConversa(pessoa){
+ if(!contaAtual()){ alert('Entre na sua conta para conversar.'); irParaAba('perfil'); return; }
+ pessoasCache[pessoa.id]=pessoa;
+ conversaAberta=pessoa.id;
+ irParaAba('conversas');
+ carregarMensagens().then(async()=>{ await marcarLidas(pessoa.id); renderizarConversas(); });
+ renderizarConversas();
+}
+async function enviarMensagem(texto){
+ texto=(texto||'').trim(); if(!texto||!conversaAberta) return false;
+ const conta=contaAtual(); if(!conta) return false;
+ if(MODO_NUVEM){
+  const {error}=await sb.from('mensagens')
+   .insert({remetente_id:conta.id,destinatario_id:conversaAberta,texto});
+  if(error){
+   if(tabelaMensagensFaltando(error)){ mensagensSemTabela=true; renderizarConversas(); }
+   alert('Não consegui enviar: '+error.message);
+   return false;
+  }
+  await carregarMensagens();
+ }else{
+  const lista=mensagensLocais();
+  lista.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+   de:conta.id,para:conversaAberta,texto,data:new Date().toISOString(),lida:false});
+  if(!gravarLS(LS_MENSAGENS,lista)){ alert('Não consegui salvar neste aparelho.'); return false; }
+ }
+ renderizarConversas();
+ return true;
+}
+function iniciarPollingChat(){
+ if(pollingChat) return;
+ pollingChat=setInterval(async()=>{
+  const ativa=document.getElementById('conversas').classList.contains('active');
+  if(!ativa||!contaAtual()) return;
+  const antes=minhasMensagens().length;
+  await carregarMensagens();
+  if(conversaAberta) await marcarLidas(conversaAberta);
+  if(minhasMensagens().length!==antes||conversaAberta) renderizarConversas(true);
+ },5000);
+}
+function renderizarConversas(manterTexto){
+ const caixa=document.getElementById('conversas-conteudo'); if(!caixa) return;
+ iniciarPollingChat();
+ const textoDigitado=manterTexto?(document.getElementById('chat-texto')||{}).value:'';
+ caixa.innerHTML='';
+ const conta=contaAtual();
+ if(!conta){
+  const card=document.createElement('div'); card.className='card';
+  const h=document.createElement('h3'); h.textContent='Para conversar, você precisa de uma conta';
+  const p=document.createElement('p'); p.className='muted';
+  p.textContent='Crie sua conta ou entre no Perfil. Depois, toque em Conversar no perfil de alguém ou na aba Círculo.';
+  const btn=document.createElement('button'); btn.textContent='Ir para o Perfil';
+  btn.onclick=()=>irParaAba('perfil');
+  card.append(h,p,btn); caixa.appendChild(card); return;
+ }
+ if(MODO_NUVEM&&mensagensSemTabela){
+  const card=document.createElement('div'); card.className='card';
+  const h=document.createElement('h3'); h.textContent='Falta ligar as Conversas no banco';
+  const p=document.createElement('p'); p.className='muted';
+  p.textContent='A tabela de mensagens ainda não foi criada no Supabase. O dono do projeto precisa rodar o SQL das Conversas (está nas instruções do projeto) no Editor SQL. Depois disso, esta aba funciona sem mudar o site.';
+  card.append(h,p); caixa.appendChild(card);
+ }
+ if(conversaAberta){
+  const pessoa=pessoaConhecida(conversaAberta);
+  const voltar=document.createElement('button'); voltar.className='secundario'; voltar.textContent='← Conversas';
+  voltar.onclick=()=>{ conversaAberta=null; renderizarConversas(); };
+  caixa.appendChild(voltar);
+  const cab=document.createElement('div'); cab.className='card';
+  cab.appendChild(linhaPessoa(pessoa,false));
+  caixa.appendChild(cab);
+  const chat=document.createElement('div'); chat.className='card chat-caixa';
+  const msgs=minhasMensagens().filter(m=>
+   (m.remetente_id===conta.id&&m.destinatario_id===conversaAberta)||
+   (m.remetente_id===conversaAberta&&m.destinatario_id===conta.id));
+  if(!msgs.length){
+   const vazio=document.createElement('p'); vazio.className='muted';
+   vazio.textContent='Nenhuma mensagem ainda. Diga um olá, com a paz do Senhor.';
+   chat.appendChild(vazio);
+  }
+  msgs.forEach(m=>{
+   const balao=document.createElement('div');
+   balao.className='balao '+(m.remetente_id===conta.id?'enviada':'recebida');
+   const t=document.createElement('span'); t.textContent=m.texto;
+   const hora=document.createElement('span'); hora.className='hora';
+   hora.textContent=new Date(m.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
+    +(m.remetente_id===conta.id?(m.lida?' · lida':' · enviada'):'');
+   balao.append(t,hora); chat.appendChild(balao);
+  });
+  const envio=document.createElement('div'); envio.className='chat-envio';
+  const area=document.createElement('textarea'); area.id='chat-texto'; area.rows=2;
+  area.placeholder='Escreva sua mensagem...'; area.value=textoDigitado||'';
+  const enviar=document.createElement('button'); enviar.textContent='Enviar';
+  enviar.onclick=async()=>{ if(await enviarMensagem(area.value)) area.value=''; };
+  area.onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); enviar.onclick(); } };
+  envio.append(area,enviar); chat.appendChild(envio);
+  caixa.appendChild(chat);
+  return;
+ }
+ // Lista de conversas: uma por pessoa, última mensagem primeiro
+ const porPessoa={};
+ minhasMensagens().forEach(m=>{
+  const outro=m.remetente_id===conta.id?m.destinatario_id:m.remetente_id;
+  if(!porPessoa[outro]||m.criado_em>porPessoa[outro].criado_em) porPessoa[outro]=m;
+ });
+ const ids=Object.keys(porPessoa).sort((a,b)=>porPessoa[b].criado_em.localeCompare(porPessoa[a].criado_em));
+ if(!ids.length){
+  const card=document.createElement('div'); card.className='card';
+  const p=document.createElement('p'); p.className='muted';
+  p.textContent='Nenhuma conversa ainda. Encontre uma pessoa na aba Círculo e toque em Conversar.';
+  const btn=document.createElement('button'); btn.textContent='Ir para o Círculo';
+  btn.onclick=()=>irParaAba('circulo');
+  card.append(p,btn); caixa.appendChild(card); return;
+ }
+ const card=document.createElement('div'); card.className='card';
+ ids.forEach(id=>{
+  const pessoa=pessoaConhecida(id), ultima=porPessoa[id], nl=naoLidasDe(id);
+  const linha=document.createElement('button'); linha.className='conversa-linha';
+  linha.appendChild(montarAvatar(pessoa,true));
+  const quem=document.createElement('div'); quem.className='quem';
+  const nome=document.createElement('b'); nome.textContent=pessoa.nome;
+  const prev=document.createElement('div'); prev.className='muted ultima';
+  prev.textContent=(ultima.remetente_id===conta.id?'Você: ':'')+ultima.texto;
+  quem.append(nome,prev); linha.appendChild(quem);
+  if(nl){ const selo=document.createElement('span'); selo.className='nao-lidas'; selo.textContent=nl; linha.appendChild(selo); }
+  linha.onclick=()=>abrirConversa(pessoa);
+  card.appendChild(linha);
+ });
+ caixa.appendChild(card);
 }
 // ===== Desafio Bíblico (quiz) =====
 // Só joga com conta (local ou nuvem): o recorde fica no perfil da pessoa.

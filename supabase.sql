@@ -48,3 +48,53 @@ create policy "aceitar circulo" on public.amizades for update
   with check (auth.uid() = destinatario_id and status = 'aceita');
 create policy "desfazer circulo" on public.amizades for delete
   using (auth.uid() in (solicitante_id, destinatario_id));
+
+-- Publicacoes com tipo (reflexao/oracao/devocional) e visibilidade (todos/circulo)
+alter table public.publicacoes add column if not exists tipo text not null default 'reflexao'
+  check (tipo in ('reflexao','oracao','devocional'));
+alter table public.publicacoes add column if not exists visibilidade text not null default 'todos'
+  check (visibilidade in ('todos','circulo'));
+drop policy if exists "publicacoes visiveis" on public.publicacoes;
+create policy "publicacoes visiveis" on public.publicacoes for select using (
+  visibilidade = 'todos'
+  or auth.uid() = autor_id
+  or exists (select 1 from public.amizades a where a.status = 'aceita'
+    and ((a.solicitante_id = autor_id and a.destinatario_id = auth.uid())
+      or (a.destinatario_id = autor_id and a.solicitante_id = auth.uid())))
+);
+
+-- "Estou orando" nos pedidos de oracao
+create table if not exists public.oracoes (
+  publicacao_id uuid not null references public.publicacoes(id) on delete cascade,
+  usuario_id uuid not null references public.perfis(id) on delete cascade,
+  criado_em timestamptz default now(),
+  primary key (publicacao_id, usuario_id)
+);
+alter table public.oracoes enable row level security;
+create policy "ver oracoes" on public.oracoes for select using (
+  exists (select 1 from public.publicacoes p where p.id = publicacao_id)
+);
+create policy "orar" on public.oracoes for insert with check (
+  auth.uid() = usuario_id
+  and exists (select 1 from public.publicacoes p where p.id = publicacao_id)
+);
+create policy "parar de orar" on public.oracoes for delete using (auth.uid() = usuario_id);
+
+-- Conversas privadas: so os dois envolvidos veem e enviam
+create table if not exists public.mensagens (
+  id uuid primary key default gen_random_uuid(),
+  remetente_id uuid not null references public.perfis(id) on delete cascade,
+  destinatario_id uuid not null references public.perfis(id) on delete cascade,
+  texto text not null check (char_length(texto) <= 2000),
+  lida boolean not null default false,
+  criado_em timestamptz default now(),
+  check (remetente_id <> destinatario_id)
+);
+alter table public.mensagens enable row level security;
+create policy "ver minhas conversas" on public.mensagens for select
+  using (auth.uid() in (remetente_id, destinatario_id));
+create policy "enviar mensagem" on public.mensagens for insert
+  with check (auth.uid() = remetente_id);
+create policy "marcar lida" on public.mensagens for update
+  using (auth.uid() = destinatario_id)
+  with check (auth.uid() = destinatario_id);
