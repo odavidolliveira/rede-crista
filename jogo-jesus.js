@@ -157,10 +157,12 @@ var LUGARES=[
 var MULTIDOES=[[132,48],[104,84],[64,38],[238,80],[120,88]];
 function semear(n){ var x=Math.sin(n*127.1)*43758.5453; return x-Math.floor(x); }
 var DECOR=[];
-for(var i=0;i<340;i++){
+for(var i=0;i<720;i++){
  var x=6+semear(i+1)*248, y=6+semear(i+101)*168;
  var tipo=semear(i+201)<0.55?'arvore':(semear(i+201)<0.8?'pedra':'arbusto');
- DECOR.push({x:x,y:y,tipo:tipo,esc:0.7+semear(i+301)*0.9});
+ if(ehLago(x,y)||ehRio(x,y)) continue;
+ if(ehDeserto(x,y)&&tipo==='arvore') tipo='pedra';
+ DECOR.push({x:x,y:y,tipo:tipo,esc:0.8+semear(i+301)*1.1});
 }
 var CASAS=[];
 [[102,76],[120,80],[176,104],[206,118],[220,100],[238,76],[146,110]].forEach(function(c,ci){
@@ -236,6 +238,7 @@ function montarOverlay(){
  tela.appendChild(joy);
  var botoes=el('div','jj-botoes');
  botoes.innerHTML='<button type="button" id="jj-acao" style="display:none"></button>'
+  +'<button type="button" id="jj-orar">🙏 Orar</button>'
   +'<button type="button" id="jj-correr">Correr</button>';
  tela.appendChild(botoes);
  var virar=el('div','jj-virar'); virar.id='jj-virar';
@@ -251,7 +254,8 @@ function abrirJogoJesus(missaoInicial){
  J={missao:missaoInicial,x:0,y:0,yaw:0,passo:0,vidas:5,pontos:progressoJesus().pontos||0,
     rodando:true,pausado:false,cutscene:false,coletados:0,carregando:false,ovelhaSegue:false,
     lobos:[],itens:[],teclas:{},joy:{x:0,y:0,ativo:false,id:null},cam:{id:null,ultimoX:0},
-    correr:false,invencivelAte:0,sermoesFeitos:{},ultimoQuadro:0,tempoMissao:0};
+    correr:false,invencivelAte:0,sermoesFeitos:{},ultimoQuadro:0,tempoMissao:0,
+    altura:0,alturaAlvo:0,noTelhado:null,virado:1,andando:false,cena:null,orandoAte:0,ultimaOracao:0,oracoesFeitas:{}};
  prepararMissao(missaoInicial,true);
  ligarControles();
  var tela=document.getElementById('jogo-jesus-tela');
@@ -386,6 +390,7 @@ function ligarControles(){
  });
  document.getElementById('jj-pause').onclick=function(){ abrirPause(); };
  document.getElementById('jj-acao').onclick=function(){ acaoContextual(); };
+ document.getElementById('jj-orar').onclick=function(){ orar(); };
  window.addEventListener('resize',redimensionar);
  document.addEventListener('keydown',teclaBaixo);
  document.addEventListener('keyup',teclaCima);
@@ -397,6 +402,7 @@ function teclaBaixo(e){
  J.teclas[k]=true;
  if(k==='escape'||k==='p'){ if(J.pausado) fecharPainelVoltar(); else if(!J.cutscene) abrirPause(); }
  if((k==='e'||k==='enter')&&!J.cutscene&&!J.pausado) acaoContextual();
+ if(k==='o'&&!J.cutscene&&!J.pausado) orar();
  if(k==='shift') J.correr=true;
 }
 function teclaCima(e){
@@ -412,28 +418,98 @@ function pertoDaMultidao(){
  }
  return -1;
 }
-function acaoContextual(){
- if(!J||J.pausado||J.cutscene) return;
+var ORACOES=[
+ {ref:'Lucas 5:16',texto:'Pai, eu me retiro para orar a ti. Renova as minhas forças para cumprir a tua vontade.'},
+ {ref:'Mateus 6:9-10',texto:'Pai nosso, que estás nos céus, santificado seja o teu nome. Venha o teu reino, seja feita a tua vontade.'},
+ {ref:'Lucas 11:1',texto:'Pai, ensina-nos a orar. Que o teu nome seja glorificado em tudo o que eu fizer.'},
+ {ref:'João 17:1',texto:'Pai, é chegada a hora: glorifica a teu Filho, para que também o teu Filho te glorifique a ti.'},
+ {ref:'Marcos 1:35',texto:'Pai, de madrugada eu te busco. Guia os meus passos hoje, para pregar nas aldeias vizinhas.'}
+];
+function casaPerto(){
+ var melhor=null,menor=3.4;
+ CASAS.forEach(function(c){
+  var d=distancia(J.x,J.y,c.x,c.y);
+  if(d<menor){ menor=d; melhor=c; }
+ });
+ return melhor;
+}
+function acaoAtual(){
+ if(!J||J.pausado||J.cutscene) return null;
  var m=MISSOES[J.missao];
+ if(J.noTelhado) return {texto:'⬇️ Descer',fn:function(){
+  J.noTelhado=null; J.alturaAlvo=0;
+ }};
+ if(m.tipo==='ensinar'&&distancia(J.x,J.y,m.alvo[0],m.alvo[1])<8)
+  return {texto:'📖 Ensinar',fn:function(){ concluirMissao(); }};
  var idxMultidao=pertoDaMultidao();
- if(m.tipo==='ensinar'&&distancia(J.x,J.y,m.alvo[0],m.alvo[1])<8){ concluirMissao(); return; }
- if(idxMultidao>=0){
+ if(idxMultidao>=0) return {texto:'📖 Ensinar',fn:function(){
   var sermao=SERMOES[idxMultidao%SERMOES.length];
   var primeira=!J.sermoesFeitos[idxMultidao];
   J.sermoesFeitos[idxMultidao]=true;
-  mostrarCutscene(sermao.titulo,sermao.ref,sermao.falas,null,primeira?50:0);
+  mostrarCutscene(sermao.titulo,sermao.ref,sermao.falas,null,primeira?50:0,{multidao:true});
+ }};
+ if(m.tipo==='entregar'&&J.carregando&&distancia(J.x,J.y,m.entrega[0],m.entrega[1])<3.6)
+  return {texto:'🤲 Entregar',fn:function(){ concluirMissao(); }};
+ if(m.tipo==='falar'&&distancia(J.x,J.y,m.alvo[0],m.alvo[1])<3.6)
+  return {texto:'💬 Falar',fn:function(){ concluirMissao(); }};
+ if(m.tipo==='encontrar'&&!J.ovelhaSegue&&distancia(J.x,J.y,m.alvo[0],m.alvo[1])<3.4)
+  return {texto:m.ovelha?'🐑 Carregar a ovelha':'💬 Falar',fn:function(){
+   if(m.ovelha){ J.ovelhaSegue=true; atualizarHud(); }
+   else concluirMissao();
+  }};
+ if(J.ovelhaSegue&&distancia(J.x,J.y,m.inicio[0],m.inicio[1])<3.8)
+  return {texto:'🐑 Entregar a ovelha',fn:function(){ concluirMissao(); }};
+ if(m.itens&&!J.carregando){
+  var itemPerto=null;
+  J.itens.forEach(function(item){
+   if(!item.pego&&distancia(J.x,J.y,item.x,item.y)<2.8) itemPerto=item;
+  });
+  if(itemPerto) return {texto:'✨ Pegar '+(m.itemNome||'item'),fn:function(){
+   itemPerto.pego=true; J.coletados++; J.pontos+=25; atualizarHud();
+   if(J.coletados>=m.itens){
+    if(m.tipo==='coletar') concluirMissao();
+    else if(m.tipo==='entregar'){ J.carregando=true; atualizarHud(); }
+   }
+  }};
  }
+ var casa=casaPerto();
+ if(casa) return {texto:'⬆️ Subir no telhado',fn:function(){
+  J.noTelhado=casa; J.alturaAlvo=2.3;
+  J.x=casa.x; J.y=casa.y;
+ }};
+ return null;
+}
+function acaoContextual(){
+ var acao=acaoAtual();
+ if(acao) acao.fn();
 }
 function atualizarAcao(){
  var btn=document.getElementById('jj-acao'); if(!btn||!J) return;
- var m=MISSOES[J.missao];
- var mostrar=false, texto='';
- if(!J.pausado&&!J.cutscene){
-  if(m.tipo==='ensinar'&&distancia(J.x,J.y,m.alvo[0],m.alvo[1])<8){ mostrar=true; texto='📖 Ensinar'; }
-  else if(pertoDaMultidao()>=0){ mostrar=true; texto='📖 Ensinar'; }
+ var orarBtn=document.getElementById('jj-orar');
+ var correrBtn=document.getElementById('jj-correr');
+ var livre=!J.pausado&&!J.cutscene;
+ if(orarBtn) orarBtn.style.display=livre?'block':'none';
+ if(correrBtn) correrBtn.style.display=livre?'block':'none';
+ var acao=livre?acaoAtual():null;
+ btn.style.display=acao?'block':'none';
+ if(acao) btn.textContent=acao.texto;
+}
+function orar(){
+ if(!J||J.pausado||J.cutscene) return;
+ var agora=performance.now();
+ if(agora-J.ultimaOracao<15000){
+  mostrarCutscene('Jesus ora ao Pai','Lucas 5:16',
+   [['Narrador','Ele, porém, retirava-se para os desertos, e ali orava.']],null,0,{oracao:true});
+  return;
  }
- btn.style.display=mostrar?'block':'none';
- if(mostrar) btn.textContent=texto;
+ J.ultimaOracao=agora;
+ var oracao=ORACOES[Math.floor(Math.random()*ORACOES.length)];
+ var primeira=!J.oracoesFeitas[J.missao];
+ J.oracoesFeitas[J.missao]=true;
+ if(J.vidas<5){ J.vidas++; atualizarHud(); }
+ mostrarCutscene('Jesus ora ao Pai',oracao.ref,
+  [['Jesus',oracao.texto],['Narrador','E uma luz do céu desceu sobre ele, e o coração se encheu de paz.']],
+  null,primeira?10:0,{oracao:true});
 }
 function quadro(agora){
  if(!J||!J.rodando) return;
@@ -464,6 +540,13 @@ function atualizar(dt){
   J.x=Math.max(3,Math.min(MUNDO.largura-3,J.x+vx));
   J.y=Math.max(3,Math.min(MUNDO.altura-3,J.y+vy));
   J.passo+=dt*(J.correr?11:8);
+  J.andando=true;
+  if(lado>0.25) J.virado=1; else if(lado<-0.25) J.virado=-1;
+ }else J.andando=false;
+ // altura: subir/descer do telhado com animacao
+ J.altura+=(J.alturaAlvo-J.altura)*Math.min(1,dt*4);
+ if(J.noTelhado&&distancia(J.x,J.y,J.noTelhado.x,J.noTelhado.y)>3.1){
+  J.noTelhado=null; J.alturaAlvo=0; // pulou do telhado
  }
  // lobos perseguem
  J.lobos.forEach(function(lobo){
@@ -473,30 +556,11 @@ function atualizar(dt){
    lobo.y+=(J.y-lobo.y)/d*lobo.vel*dt;
   }
   lobo.fase+=dt*7;
-  if(d<1.7) machucar('Um lobo alcançou você!');
+  if(d<1.7&&!J.noTelhado) machucar('Um lobo alcançou você!');
  });
  // espinhos no deserto e nas margens
  if(ehDeserto(J.x,J.y)&&Math.sin(J.x*2.7)*Math.cos(J.y*2.3)>0.93) machucar('Espinhos no caminho!');
- // itens
- if(m.itens&&!J.carregando){
-  J.itens.forEach(function(item){
-   if(!item.pego&&distancia(J.x,J.y,item.x,item.y)<2.1){
-    item.pego=true; J.coletados++; J.pontos+=25;
-    atualizarHud();
-    if(J.coletados>=m.itens){
-     if(m.tipo==='coletar') concluirMissao();
-     else if(m.tipo==='entregar'){ J.carregando=true; atualizarHud(); }
-    }
-   }
-  });
- }
- if(m.tipo==='entregar'&&J.carregando&&distancia(J.x,J.y,m.entrega[0],m.entrega[1])<3.2) concluirMissao();
- if((m.tipo==='falar'||m.tipo==='atravessar')&&distancia(J.x,J.y,m.alvo[0],m.alvo[1])<3.2) concluirMissao();
- if(m.tipo==='encontrar'&&!J.ovelhaSegue&&distancia(J.x,J.y,m.alvo[0],m.alvo[1])<3){
-  if(m.ovelha){ J.ovelhaSegue=true; atualizarHud(); }
-  else concluirMissao();
- }
- if(J.ovelhaSegue&&distancia(J.x,J.y,m.inicio[0],m.inicio[1])<3.4) concluirMissao();
+ if(m.tipo==='atravessar'&&distancia(J.x,J.y,m.alvo[0],m.alvo[1])<3.2) concluirMissao();
  // balao do bee
  var bee=document.getElementById('jj-bee');
  if(bee){
@@ -523,21 +587,28 @@ function machucar(motivo){
  }
 }
 
-function falarVoz(texto){
+function falarVoz(texto,quem){
  try{
   if(!('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
   var u=new SpeechSynthesisUtterance(texto);
-  u.lang='pt-BR'; u.rate=0.95;
-  var vozes=window.speechSynthesis.getVoices();
-  for(var i=0;i<vozes.length;i++){ if(/^pt/i.test(vozes[i].lang)){ u.voice=vozes[i]; break; } }
+  u.lang='pt-BR';
+  var ehJesus=quem==='Jesus';
+  u.rate=ehJesus?0.88:0.95;
+  u.pitch=ehJesus?0.72:(quem==='Narrador'?0.85:0.92);
+  var vozes=window.speechSynthesis.getVoices().filter(function(v){ return /^pt/i.test(v.lang); });
+  var nomesHomem=/daniel|ricardo|felipe|ant[oô]nio|jo[aã]o|pedro|carlos|paulo|male|homem/i;
+  var escolhida=null;
+  for(var i=0;i<vozes.length;i++){ if(nomesHomem.test(vozes[i].name)){ escolhida=vozes[i]; break; } }
+  if(!escolhida&&vozes.length) escolhida=vozes[0];
+  if(escolhida) u.voice=escolhida;
   window.speechSynthesis.speak(u);
  }catch(e){}
 }
 function pararVoz(){ try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){} }
 function mostrarPainel(html,botoes){
  var painel=document.getElementById('jj-painel'); if(!painel) return;
- painel.innerHTML='';
+ painel.innerHTML=''; painel.className='jj-painel';
  var caixa=el('div','jj-caixa');
  caixa.innerHTML=html;
  var linha=el('div','jj-linha-botoes');
@@ -557,7 +628,7 @@ function esconderPainel(){
 }
 function fecharPainelVoltar(){
  esconderPainel();
- if(J){ J.pausado=false; J.cutscene=false; }
+ if(J){ J.pausado=false; J.cutscene=false; J.cena=null; }
  pararVoz();
 }
 function mostrarAberturaMissao(){
@@ -567,25 +638,44 @@ function mostrarAberturaMissao(){
   +'<h3>'+m.titulo+'</h3><p class="jj-ref">'+m.ref+'</p><p>'+m.objetivo+'</p>',
   [{texto:'Começar',classe:'jj-azul',fn:function(){ fecharPainelVoltar(); }}]);
 }
-function mostrarCutscene(titulo,ref,falas,aoTerminar,pontosBonus){
+function mostrarCutscene(titulo,ref,falas,aoTerminar,pontosBonus,opcoes){
+ opcoes=opcoes||{};
  J.cutscene=true;
+ var m=MISSOES[J.missao];
+ var outro=null;
+ falas.forEach(function(f){ if(!outro&&f[0]!=='Jesus'&&f[0]!=='Narrador') outro=f[0]; });
+ J.cena={titulo:titulo,ref:ref,falas:falas,indice:0,inicio:performance.now(),
+  falaInicio:performance.now(),outro:outro||(m?m.npc:null)||'Discípulo',
+  cor:(m&&m.cor)||'#7a5a2e',multidao:!!opcoes.multidao,oracao:!!opcoes.oracao,
+  noite:!!(m&&m.noite)};
  var indice=0;
  function mostrarFala(){
   var fala=falas[indice];
-  falarVoz(fala[1]);
-  mostrarPainel('<p class="jj-ano">CUTSCENE · '+ref+'</p><h3>'+titulo+'</h3>'
-   +'<p class="jj-fala"><b>'+fala[0]+':</b> "'+fala[1]+'"</p>'
-   +'<p class="jj-ref">'+(indice+1)+' de '+falas.length+'</p>',
-   [{texto:indice<falas.length-1?'Continuar ▶':'Amém',classe:'jj-azul',fn:function(){
-     indice++;
-     if(indice<falas.length) mostrarFala();
-     else{
-      pararVoz();
-      if(pontosBonus){ J.pontos+=pontosBonus; atualizarHud(); }
-      if(aoTerminar) aoTerminar();
-      else fecharPainelVoltar();
-     }
-    }}]);
+  J.cena.indice=indice; J.cena.falaInicio=performance.now();
+  falarVoz(fala[1],fala[0]);
+  var painel=document.getElementById('jj-painel'); if(!painel) return;
+  painel.innerHTML='';
+  painel.className='jj-painel jj-painel-cena';
+  var caixa=el('div','jj-legenda');
+  caixa.innerHTML='<p class="jj-ano">🎬 '+titulo+' · '+ref+'</p>'
+   +'<p class="jj-ref">'+(indice+1)+' de '+falas.length+'</p>';
+  var linha=el('div','jj-linha-botoes');
+  var btn=el('button','jj-azul',indice<falas.length-1?'Continuar ▶':'Amém');
+  btn.type='button';
+  btn.onclick=function(){
+   indice++;
+   if(indice<falas.length) mostrarFala();
+   else{
+    pararVoz(); J.cena=null;
+    painel.className='jj-painel';
+    if(pontosBonus){ J.pontos+=pontosBonus; atualizarHud(); }
+    if(aoTerminar) aoTerminar();
+    else fecharPainelVoltar();
+   }
+  };
+  linha.appendChild(btn); caixa.appendChild(linha);
+  painel.appendChild(caixa);
+  painel.style.display='flex';
  }
  mostrarFala();
 }
@@ -686,20 +776,40 @@ function projetar(x,y,altura){
  var lado=dx*cos+dy*sen;
  if(frente<0.6) return null;
  var f=H*1.15;
- return {x:W/2+lado/frente*f, y:H*0.52+(7.5-(altura||0))/frente*f*0.62,
+ return {x:W/2+lado/frente*f, y:H*0.46+(11-(altura||0))/frente*f*0.62,
          escala:f/frente, frente:frente};
 }
+var CAMINHOS=[[102,76,120,80],[120,80,176,104],[176,104,206,118],[206,118,220,100],
+ [220,100,238,76],[102,76,134,42],[102,76,146,110],[146,110,176,104],[206,90,206,118],
+ [70,55,102,76],[238,76,220,100],[150,140,196,96]];
+function distCaminho(x,y){
+ var menor=1e9;
+ CAMINHOS.forEach(function(c){
+  var dx=c[2]-c[0],dy=c[3]-c[1];
+  var t=Math.max(0,Math.min(1,((x-c[0])*dx+(y-c[1])*dy)/(dx*dx+dy*dy)));
+  var d=Math.hypot(x-(c[0]+dx*t),y-(c[1]+dy*t));
+  if(d<menor) menor=d;
+ });
+ return menor;
+}
 function corChao(x,y){
- if(ehLago(x,y)||ehRio(x,y)) return '#3a8ac2';
- if(ehDeserto(x,y)) return '#d9b878';
- if(ehMonte(x,y)) return '#7aa85c';
- if(x>214&&y>52&&y<112) return '#c9b18a';
- return ((Math.floor(x/4)+Math.floor(y/4))%2===0)?'#69a854':'#5f9c4c';
+ var variacao=semear(Math.floor(x/2)*31+Math.floor(y/2)*17);
+ if(ehLago(x,y)||ehRio(x,y))
+  return variacao>0.5?'#3f92c9':'#3583ba';
+ var dl=Math.hypot((x-70)/48,(y-55)/31);
+ if((dl>0.98&&dl<1.14)||Math.abs(x-(206+Math.sin(y/22)*4))<5.4) return '#e2cf9e';
+ if(distCaminho(x,y)<2.1) return variacao>0.5?'#c9a96f':'#bd9c62';
+ if(ehDeserto(x,y)) return Math.sin(y*0.55+x*0.12)>0.35?'#e3c07e':'#d9b878';
+ if(ehMonte(x,y)) return variacao>0.5?'#7fae60':'#729e54';
+ if(x>214&&y>52&&y<112) return variacao>0.5?'#d3ba8f':'#c9b18a';
+ var base=((Math.floor(x/3)+Math.floor(y/3))%2===0);
+ return base?(variacao>0.6?'#74b25a':'#69a854'):(variacao>0.6?'#639e4e':'#598f45');
 }
 function desenhar(){
  var canvas=document.getElementById('jj-canvas'); if(!canvas||!J) return;
  var ctx=canvas.getContext('2d');
  var W=canvas.width,H=canvas.height;
+ if(J.cena){ desenharCena(ctx,W,H); return; }
  var m=MISSOES[J.missao];
  var noite=!!m.noite;
  var ceu=ctx.createLinearGradient(0,0,0,H*0.55);
@@ -713,17 +823,31 @@ function desenhar(){
   ctx.fillStyle='rgba(255,255,255,.85)';
   for(var s=0;s<70;s++){ ctx.fillRect(semear(s+7)*W,semear(s+77)*H*0.4,2,2); }
  }
- // montanhas ao fundo
- ctx.fillStyle=noite?'#1c2c47':'#7fa8c9';
- ctx.beginPath(); ctx.moveTo(0,H*0.52);
- for(var px=0;px<=W;px+=W/14){
-  var alt=H*(0.34+semear(px+Math.floor(J.yaw*3))*0.12);
-  ctx.lineTo(px,alt); ctx.lineTo(px+W/28,H*0.52);
+ // nuvens andando
+ if(!noite){
+  ctx.fillStyle='rgba(255,255,255,.85)';
+  for(var nv=0;nv<6;nv++){
+   var nx=((semear(nv+31)*1.35+performance.now()/110000*(0.5+nv*0.1)+J.yaw*0.06)%1.35-0.17)*W;
+   var ny=H*(0.07+semear(nv+41)*0.18), nr=H*(0.03+semear(nv+51)*0.028);
+   ctx.beginPath();
+   ctx.arc(nx,ny,nr,0,Math.PI*2); ctx.arc(nx+nr*1.15,ny+nr*0.15,nr*0.75,0,Math.PI*2);
+   ctx.arc(nx-nr*1.05,ny+nr*0.2,nr*0.62,0,Math.PI*2); ctx.fill();
+  }
  }
- ctx.closePath(); ctx.fill();
+ // colinas e montanhas suaves em camadas, com paralaxe da camera
+ [[0.5,noite?'#16263f':'#8fb6d4',0.16,3.2],[0.53,noite?'#1c2c47':'#6f9e7d',0.11,4.6]].forEach(function(camada){
+  ctx.fillStyle=camada[1];
+  ctx.beginPath(); ctx.moveTo(0,H*camada[0]);
+  for(var px=0;px<=W;px+=Math.max(8,W/90)){
+   var alt=H*camada[0]-Math.abs(Math.sin(px/W*camada[3]+J.yaw*1.4))*H*camada[2]
+    -semear(Math.floor(px/40)+Math.floor(J.yaw*2))*H*0.02;
+   ctx.lineTo(px,alt);
+  }
+  ctx.lineTo(W,H*0.56); ctx.lineTo(0,H*0.56); ctx.closePath(); ctx.fill();
+ });
  // chao em grade projetada
  var sen=Math.sin(J.yaw), cos=Math.cos(J.yaw);
- var passo=4, alcance=64;
+ var passo=3, alcance=72;
  var celulas=[];
  for(var gx=-alcance;gx<=alcance;gx+=passo){
   for(var gz=2;gz<=alcance;gz+=passo){
@@ -845,45 +969,189 @@ function desenharMinimapa(ctx,W,H,destino){
  ctx.restore();
 }
 
-function desenharPessoa(ctx,x,y,esc,cor,jesus,passo){
- var alt=esc*2.6;
- // sombra
- ctx.fillStyle='rgba(0,0,0,.22)';
- ctx.beginPath(); ctx.ellipse(x,y,esc*0.62,esc*0.18,0,0,Math.PI*2); ctx.fill();
- var balanco=passo?Math.sin(passo)*esc*0.16:0;
- // tunica
- ctx.fillStyle=jesus?'#f5efe0':cor;
+function sombraPessoa(ctx,x,y,esc,alturaSombra){
+ ctx.fillStyle='rgba(30,40,20,.30)';
  ctx.beginPath();
- ctx.moveTo(x-esc*0.52,y);
- ctx.lineTo(x-esc*0.34,y-alt*0.72);
- ctx.lineTo(x+esc*0.34,y-alt*0.72);
- ctx.lineTo(x+esc*0.52,y);
+ ctx.ellipse(x+esc*0.18,y+(alturaSombra||0),esc*0.66,esc*0.18,0,0,Math.PI*2);
+ ctx.fill();
+}
+function desenharPessoa(ctx,x,y,esc,cor,jesus,passo,opcoes){
+ opcoes=opcoes||{};
+ var virado=opcoes.virado||1;
+ var alt=esc*2.6;
+ var andando=!!passo;
+ var balanco=andando?Math.sin(passo)*esc*0.22:0;
+ var sobeDesce=andando?Math.abs(Math.sin(passo))*esc*0.07:0;
+ var gesto=opcoes.gesto?Math.sin(performance.now()/260)*esc*0.16:0;
+ var ajoelhado=!!opcoes.ajoelhado;
+ if(!opcoes.semSombra) sombraPessoa(ctx,x,y,esc,opcoes.alturaSombra||0);
+ ctx.save();
+ ctx.translate(x,y-sobeDesce);
+ ctx.scale(virado,1);
+ var baseTunica=ajoelhado?-alt*0.34:0;
+ // pernas e sandalias (aparecem andando)
+ if(!ajoelhado){
+  ctx.strokeStyle='#b57a4e'; ctx.lineWidth=Math.max(2,esc*0.17); ctx.lineCap='round';
+  ctx.beginPath();
+  ctx.moveTo(-esc*0.16,-alt*0.34); ctx.lineTo(-esc*0.16+balanco,-esc*0.06);
+  ctx.moveTo(esc*0.16,-alt*0.34); ctx.lineTo(esc*0.16-balanco,-esc*0.06);
+  ctx.stroke();
+  ctx.fillStyle='#6b4a2e';
+  ctx.beginPath(); ctx.ellipse(-esc*0.16+balanco,-esc*0.03,esc*0.17,esc*0.06,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(esc*0.16-balanco,-esc*0.03,esc*0.17,esc*0.06,0,0,Math.PI*2); ctx.fill();
+ }else{
+  ctx.fillStyle=jesus?'#e8dcc0':cor;
+  ctx.beginPath(); ctx.ellipse(0,-esc*0.1,esc*0.55,esc*0.2,0,0,Math.PI*2); ctx.fill();
+ }
+ // tunica com volume: lado claro e lado sombra
+ var corTunica=jesus?'#f5efe0':cor;
+ ctx.fillStyle=corTunica;
+ ctx.beginPath();
+ ctx.moveTo(-esc*0.54,baseTunica);
+ ctx.quadraticCurveTo(-esc*0.42,-alt*0.42,-esc*0.34,-alt*0.72);
+ ctx.lineTo(esc*0.34,-alt*0.72);
+ ctx.quadraticCurveTo(esc*0.42,-alt*0.42,esc*0.54,baseTunica);
+ ctx.quadraticCurveTo(0,baseTunica+esc*0.1,-esc*0.54,baseTunica);
  ctx.closePath(); ctx.fill();
+ ctx.fillStyle='rgba(90,60,30,.20)';
+ ctx.beginPath();
+ ctx.moveTo(esc*0.08,-alt*0.72);
+ ctx.quadraticCurveTo(esc*0.42,-alt*0.42,esc*0.54,baseTunica);
+ ctx.quadraticCurveTo(esc*0.3,baseTunica+esc*0.05,esc*0.14,baseTunica);
+ ctx.closePath(); ctx.fill();
+ // dobras da tunica
+ ctx.strokeStyle='rgba(120,90,50,.35)'; ctx.lineWidth=Math.max(1,esc*0.045);
+ ctx.beginPath();
+ ctx.moveTo(-esc*0.2,-alt*0.6); ctx.quadraticCurveTo(-esc*0.26,-alt*0.3,-esc*0.3,baseTunica-esc*0.04);
+ ctx.moveTo(esc*0.02,-alt*0.62); ctx.quadraticCurveTo(0,-alt*0.3,-esc*0.02,baseTunica-esc*0.04);
+ ctx.stroke();
  if(jesus){
   ctx.fillStyle='#b03a3a';
   ctx.beginPath();
-  ctx.moveTo(x-esc*0.1,y-alt*0.72); ctx.lineTo(x+esc*0.22,y-alt*0.72);
-  ctx.lineTo(x+esc*0.34,y); ctx.lineTo(x+esc*0.05,y);
+  ctx.moveTo(-esc*0.1,-alt*0.72); ctx.lineTo(esc*0.22,-alt*0.72);
+  ctx.lineTo(esc*0.34,baseTunica); ctx.lineTo(esc*0.05,baseTunica);
   ctx.closePath(); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.18)';
+  ctx.fillRect(-esc*0.02,-alt*0.72,esc*0.07,alt*0.72+baseTunica);
  }
- // bracos
- ctx.strokeStyle=jesus?'#e8dcc0':cor;
- ctx.lineWidth=Math.max(2,esc*0.2); ctx.lineCap='round';
+ // cinto
+ ctx.fillStyle='#7a5230';
+ ctx.fillRect(-esc*0.37,-alt*0.5,esc*0.74,esc*0.11);
+ // bracos: andando balancam, falando gesticulam, orando levantam
+ var maoEsq,maoDir;
+ if(ajoelhado||opcoes.orando){
+  maoEsq=[-esc*0.62,-alt*0.92+gesto]; maoDir=[esc*0.62,-alt*0.92-gesto];
+ }else if(opcoes.gesto){
+  maoEsq=[-esc*0.72,-alt*0.62+gesto]; maoDir=[esc*0.72,-alt*0.78-gesto];
+ }else{
+  maoEsq=[-esc*0.6,-alt*0.34+balanco]; maoDir=[esc*0.6,-alt*0.34-balanco];
+ }
+ ctx.strokeStyle=jesus?'#e8dcc0':cor; ctx.lineWidth=Math.max(2,esc*0.21); ctx.lineCap='round';
  ctx.beginPath();
- ctx.moveTo(x-esc*0.34,y-alt*0.66); ctx.lineTo(x-esc*0.58,y-alt*0.34+balanco);
- ctx.moveTo(x+esc*0.34,y-alt*0.66); ctx.lineTo(x+esc*0.58,y-alt*0.34-balanco);
+ ctx.moveTo(-esc*0.34,-alt*0.66);
+ ctx.quadraticCurveTo(-esc*0.55,-alt*0.52,maoEsq[0],maoEsq[1]);
+ ctx.moveTo(esc*0.34,-alt*0.66);
+ ctx.quadraticCurveTo(esc*0.55,-alt*0.52,maoDir[0],maoDir[1]);
  ctx.stroke();
- // cabeca, cabelo e barba
  ctx.fillStyle='#c98d5f';
- ctx.beginPath(); ctx.arc(x,y-alt*0.86,esc*0.3,0,Math.PI*2); ctx.fill();
+ ctx.beginPath(); ctx.arc(maoEsq[0],maoEsq[1],esc*0.11,0,Math.PI*2); ctx.fill();
+ ctx.beginPath(); ctx.arc(maoDir[0],maoDir[1],esc*0.11,0,Math.PI*2); ctx.fill();
+ // cabeca com rosto, cabelo e barba
+ var cabY=-alt*0.88+(ajoelhado?esc*0.12:0);
+ ctx.fillStyle='#c98d5f';
+ ctx.beginPath(); ctx.arc(0,cabY,esc*0.3,0,Math.PI*2); ctx.fill();
+ ctx.fillStyle='rgba(255,220,180,.45)';
+ ctx.beginPath(); ctx.arc(-esc*0.1,cabY-esc*0.08,esc*0.16,0,Math.PI*2); ctx.fill();
  ctx.fillStyle=jesus?'#4a2e1a':'#3a2a1a';
- ctx.beginPath(); ctx.arc(x,y-alt*0.93,esc*0.31,Math.PI,Math.PI*2); ctx.fill();
- ctx.fillRect(x-esc*0.31,y-alt*0.95,esc*0.14,esc*0.52);
- ctx.fillRect(x+esc*0.17,y-alt*0.95,esc*0.14,esc*0.52);
- ctx.beginPath(); ctx.arc(x,y-alt*0.76,esc*0.2,0,Math.PI); ctx.fill();
+ ctx.beginPath(); ctx.arc(0,cabY-esc*0.07,esc*0.32,Math.PI*0.95,Math.PI*2.05); ctx.fill();
+ ctx.fillRect(-esc*0.33,cabY-esc*0.12,esc*0.15,esc*0.58);
+ ctx.fillRect(esc*0.18,cabY-esc*0.12,esc*0.15,esc*0.58);
+ ctx.beginPath(); ctx.arc(0,cabY+esc*0.13,esc*0.21,0.15*Math.PI,0.85*Math.PI); ctx.fill();
+ if(esc>13){
+  ctx.fillStyle='#2a1a10';
+  ctx.beginPath(); ctx.arc(-esc*0.11,cabY-esc*0.02,Math.max(1.2,esc*0.035),0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(esc*0.11,cabY-esc*0.02,Math.max(1.2,esc*0.035),0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='rgba(90,50,25,.7)'; ctx.lineWidth=Math.max(1,esc*0.03);
+  ctx.beginPath(); ctx.moveTo(0,cabY+esc*0.02); ctx.lineTo(esc*0.03,cabY+esc*0.1); ctx.stroke();
+  // boca: mexe quando esta falando
+  var abre=opcoes.falando?(0.04+Math.abs(Math.sin(performance.now()/90))*0.07):0.025;
+  ctx.fillStyle='#7a3b2e';
+  ctx.beginPath(); ctx.ellipse(0,cabY+esc*0.17,esc*0.07,esc*abre,0,0,Math.PI*2); ctx.fill();
+ }
+ ctx.restore();
+}
+function desenharCasaEpoca(ctx,x,y,esc,semente){
+ // casa da epoca: pedra e barro, telhado plano com parapeito, escada externa
+ var larg=esc*2.5, altParede=esc*1.55;
+ ctx.fillStyle='rgba(30,40,20,.28)';
+ ctx.beginPath(); ctx.ellipse(x+esc*0.35,y,larg*0.58,esc*0.3,0,0,Math.PI*2); ctx.fill();
+ // parede lateral (profundidade)
+ ctx.fillStyle='#b89a6e';
+ ctx.beginPath();
+ ctx.moveTo(x+larg/2,y); ctx.lineTo(x+larg/2+esc*0.55,y-esc*0.32);
+ ctx.lineTo(x+larg/2+esc*0.55,y-altParede-esc*0.32); ctx.lineTo(x+larg/2,y-altParede);
+ ctx.closePath(); ctx.fill();
+ // parede da frente com pedras
+ ctx.fillStyle='#e0cda3';
+ ctx.fillRect(x-larg/2,y-altParede,larg,altParede);
+ ctx.strokeStyle='rgba(140,110,70,.45)'; ctx.lineWidth=Math.max(1,esc*0.035);
+ for(var f=1;f<4;f++){
+  ctx.beginPath();
+  ctx.moveTo(x-larg/2,y-altParede+f*altParede/4);
+  ctx.lineTo(x+larg/2,y-altParede+f*altParede/4);
+  ctx.stroke();
+ }
+ for(var v=0;v<7;v++){
+  var vx=x-larg/2+semear(semente+v)*larg;
+  var vy=y-altParede+semear(semente+v+20)*altParede*0.8;
+  ctx.beginPath(); ctx.moveTo(vx,vy); ctx.lineTo(vx,vy+altParede/4); ctx.stroke();
+ }
+ // telhado plano com parapeito e vigas
+ ctx.fillStyle='#cbb287';
+ ctx.beginPath();
+ ctx.moveTo(x-larg/2-esc*0.14,y-altParede);
+ ctx.lineTo(x-larg/2+esc*0.4,y-altParede-esc*0.42);
+ ctx.lineTo(x+larg/2+esc*0.68,y-altParede-esc*0.42);
+ ctx.lineTo(x+larg/2+esc*0.14,y-altParede);
+ ctx.closePath(); ctx.fill();
+ ctx.fillStyle='#a8895c';
+ ctx.fillRect(x-larg/2-esc*0.14,y-altParede-esc*0.2,larg+esc*0.28,esc*0.2);
+ ctx.fillStyle='#6b4a2e';
+ for(var b=0;b<5;b++) ctx.fillRect(x-larg/2+esc*0.25+b*larg/5,y-altParede+esc*0.02,esc*0.13,esc*0.2);
+ // porta de madeira e janelinha
+ ctx.fillStyle='#5a3d24';
+ ctx.beginPath();
+ ctx.moveTo(x-esc*0.3,y); ctx.lineTo(x-esc*0.3,y-esc*0.95);
+ ctx.quadraticCurveTo(x,y-esc*1.12,x+esc*0.3,y-esc*0.95);
+ ctx.lineTo(x+esc*0.3,y); ctx.closePath(); ctx.fill();
+ ctx.strokeStyle='rgba(30,18,8,.6)'; ctx.lineWidth=Math.max(1,esc*0.04);
+ ctx.beginPath(); ctx.moveTo(x,y-esc*1.02); ctx.lineTo(x,y); ctx.stroke();
+ ctx.fillStyle='#3a2c1a';
+ ctx.fillRect(x+larg*0.24,y-altParede+esc*0.32,esc*0.42,esc*0.42);
+ ctx.fillStyle='rgba(255,220,150,.75)';
+ ctx.fillRect(x+larg*0.24+esc*0.05,y-altParede+esc*0.37,esc*0.32,esc*0.32);
+ // escada externa para o telhado
+ ctx.strokeStyle='#8a6d45'; ctx.lineWidth=Math.max(2,esc*0.09);
+ ctx.beginPath();
+ ctx.moveTo(x-larg/2-esc*0.62,y); ctx.lineTo(x-larg/2-esc*0.1,y-altParede-esc*0.1);
+ ctx.moveTo(x-larg/2-esc*0.3,y); ctx.lineTo(x-larg/2+esc*0.18,y-altParede-esc*0.1);
+ ctx.stroke();
+ ctx.lineWidth=Math.max(1.5,esc*0.06);
+ for(var d=1;d<5;d++){
+  var t=d/5;
+  ctx.beginPath();
+  ctx.moveTo(x-larg/2-esc*0.62+esc*0.52*t,y-(altParede+esc*0.1)*t);
+  ctx.lineTo(x-larg/2-esc*0.3+esc*0.48*t,y-(altParede+esc*0.1)*t);
+  ctx.stroke();
+ }
+ // jarro de barro ao lado da porta
+ ctx.fillStyle='#a85f3a';
+ ctx.beginPath();
+ ctx.ellipse(x+esc*0.62,y-esc*0.24,esc*0.24,esc*0.3,0,0,Math.PI*2); ctx.fill();
+ ctx.fillRect(x+esc*0.5,y-esc*0.62,esc*0.24,esc*0.16);
 }
 function desenharObjeto(ctx,o){
- var p=o.proj, esc=p.escala*0.16*(o.esc||1);
+ var p=o.proj, esc=p.escala*0.3*(o.esc||1);
  if(esc<1.2) return;
  var x=p.x,y=p.y;
  if(o.tipo==='arvore'||o.tipo==='figueira'){
@@ -905,14 +1173,7 @@ function desenharObjeto(ctx,o){
   ctx.beginPath(); ctx.arc(x-esc*0.25,y-esc*0.55,esc*0.09,0,Math.PI*2); ctx.fill();
   ctx.beginPath(); ctx.arc(x+esc*0.3,y-esc*0.35,esc*0.09,0,Math.PI*2); ctx.fill();
  }else if(o.tipo==='casa'){
-  ctx.fillStyle='#e3d3ae';
-  ctx.fillRect(x-esc*0.95,y-esc*1.15,esc*1.9,esc*1.15);
-  ctx.fillStyle='#a85f3a';
-  ctx.beginPath();
-  ctx.moveTo(x-esc*1.1,y-esc*1.15); ctx.lineTo(x,y-esc*1.75); ctx.lineTo(x+esc*1.1,y-esc*1.15);
-  ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#5a3d24';
-  ctx.fillRect(x-esc*0.22,y-esc*0.72,esc*0.44,esc*0.72);
+  desenharCasaEpoca(ctx,x,y,esc,Math.floor(o.x*3+o.y));
  }else if(o.tipo==='barco'){
   ctx.fillStyle='#7a5230';
   ctx.beginPath();
@@ -926,7 +1187,7 @@ function desenharObjeto(ctx,o){
   ctx.moveTo(x,y-esc*1.7); ctx.lineTo(x+esc*0.85,y-esc*0.45); ctx.lineTo(x,y-esc*0.45);
   ctx.closePath(); ctx.fill();
  }else if(o.tipo==='pessoa'){
-  desenharPessoa(ctx,x,y,esc,o.cor||'#7a6a4a',false,0);
+  desenharPessoa(ctx,x,y,esc,o.cor||'#7a6a4a',false,0,{virado:Math.sin(o.x*3)>0?1:-1});
   if(o.nome&&esc>14){
    ctx.font='bold '+Math.max(11,esc*0.42)+'px Arial';
    ctx.textAlign='center';
@@ -988,11 +1249,179 @@ function desenharObjeto(ctx,o){
  }
 }
 function desenharJesus(ctx,W,H){
- var esc=H*0.085;
+ var esc=H*0.042;
  var invencivel=performance.now()<J.invencivelAte;
  if(invencivel&&Math.floor(performance.now()/120)%2===0) ctx.globalAlpha=0.45;
- desenharPessoa(ctx,W/2,H*0.94,esc,'#f5efe0',true,J.passo);
+ var sobe=J.altura*H*0.028;
+ desenharPessoa(ctx,W/2,H*0.94-sobe,esc,'#f5efe0',true,
+  J.andando?J.passo:0,{virado:J.virado,alturaSombra:sobe});
  ctx.globalAlpha=1;
+}
+function desenharCena(ctx,W,H){
+ var cena=J.cena; if(!cena) return false;
+ var agora=performance.now();
+ var t=(agora-cena.inicio)/1000;
+ var fala=cena.falas[cena.indice]||['',''];
+ var quemFala=fala[0];
+ // fundo da cena: ceu, colinas, chao
+ var ceu=ctx.createLinearGradient(0,0,0,H);
+ if(cena.noite){ ceu.addColorStop(0,'#0d1a33'); ceu.addColorStop(0.55,'#2a3a5f'); ceu.addColorStop(1,'#3a4a3a'); }
+ else{ ceu.addColorStop(0,'#5fb2e8'); ceu.addColorStop(0.5,'#bfe6f7'); ceu.addColorStop(1,'#e8f3d8'); }
+ ctx.fillStyle=ceu; ctx.fillRect(0,0,W,H);
+ // sol com raios / lua e estrelas
+ if(cena.noite){
+  ctx.fillStyle='#f2ead8';
+  ctx.beginPath(); ctx.arc(W*0.84,H*0.2,H*0.045,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.9)';
+  for(var s=0;s<90;s++) ctx.fillRect(semear(s+7)*W,semear(s+77)*H*0.45,2.2,2.2);
+ }else{
+  var solX=W*0.84,solY=H*0.2;
+  var brilho=ctx.createRadialGradient(solX,solY,10,solX,solY,H*0.42);
+  brilho.addColorStop(0,'rgba(255,230,150,.95)');
+  brilho.addColorStop(0.25,'rgba(255,215,110,.45)');
+  brilho.addColorStop(1,'rgba(255,215,110,0)');
+  ctx.fillStyle=brilho; ctx.fillRect(0,0,W,H*0.75);
+  ctx.fillStyle='#ffd94d';
+  ctx.beginPath(); ctx.arc(solX,solY,H*0.05,0,Math.PI*2); ctx.fill();
+  // nuvens andando
+  ctx.fillStyle='rgba(255,255,255,.88)';
+  for(var n=0;n<5;n++){
+   var nx=((semear(n+31)*1.3+agora/90000*(0.5+n*0.12))%1.3-0.15)*W;
+   var ny=H*(0.1+semear(n+41)*0.2), nr=H*(0.035+semear(n+51)*0.03);
+   ctx.beginPath();
+   ctx.arc(nx,ny,nr,0,Math.PI*2); ctx.arc(nx+nr*1.1,ny+nr*0.15,nr*0.75,0,Math.PI*2);
+   ctx.arc(nx-nr*1.05,ny+nr*0.2,nr*0.65,0,Math.PI*2); ctx.fill();
+  }
+ }
+ // colinas em camadas (profundidade)
+ [[0.58,'rgba(110,150,110,.55)',26],[0.64,'rgba(90,135,85,.75)',18]].forEach(function(camada,ci){
+  ctx.fillStyle=cena.noite?'rgba(28,44,60,.8)':camada[1];
+  ctx.beginPath(); ctx.moveTo(0,H*camada[0]);
+  for(var px=0;px<=W;px+=W/camada[2]){
+   ctx.lineTo(px,H*camada[0]-Math.abs(Math.sin(px/W*5+ci*2))*H*0.09-semear(px+ci)*H*0.03);
+  }
+  ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath(); ctx.fill();
+ });
+ // chao com caminho de terra
+ ctx.fillStyle=cena.noite?'#33502f':'#69a854';
+ ctx.fillRect(0,H*0.68,W,H*0.32);
+ ctx.fillStyle=cena.noite?'#4a3d28':'#c2a06b';
+ ctx.beginPath();
+ ctx.moveTo(W*0.3,H); ctx.lineTo(W*0.46,H*0.68); ctx.lineTo(W*0.58,H*0.68); ctx.lineTo(W*0.78,H);
+ ctx.closePath(); ctx.fill();
+ // arvores ao fundo
+ for(var a=0;a<7;a++){
+  var ax=W*(0.05+a*0.15)+Math.sin(a*7)*W*0.02, ay=H*0.7, ae=H*0.055*(0.8+semear(a+9)*0.6);
+  ctx.fillStyle='#5a4028'; ctx.fillRect(ax-ae*0.08,ay-ae*1.1,ae*0.16,ae*1.1);
+  ctx.fillStyle=cena.noite?'#24402a':'#4c8a44';
+  ctx.beginPath(); ctx.arc(ax,ay-ae*1.5,ae*0.75,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(ax-ae*0.5,ay-ae*1.15,ae*0.5,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(ax+ae*0.5,ay-ae*1.15,ae*0.5,0,Math.PI*2); ctx.fill();
+ }
+ var chaoY=H*0.88;
+ // multidao sentada ouvindo (sermao)
+ if(cena.multidao){
+  var cores=['#8a6d3b','#5b7a3a','#7a3b69','#3a6b8a','#a04a3a','#6b4a2e'];
+  for(var k=0;k<14;k++){
+   var mx=W*(0.58+(k%7)*0.058), my=H*(0.8+Math.floor(k/7)*0.07);
+   desenharPessoa(ctx,mx,my,H*0.038,cores[k%6],false,0,
+    {virado:-1,ajoelhado:k%3===0});
+  }
+ }
+ // personagem da cena, frente a frente
+ var outroX=cena.multidao?W*0.52:W*0.66;
+ var escOutro=H*0.085;
+ if(!cena.oracao){
+  desenharPessoa(ctx,outroX,chaoY,escOutro,cena.cor,false,0,{
+   virado:-1,
+   gesto:quemFala===cena.outro,
+   falando:quemFala===cena.outro
+  });
+  ctx.font='bold '+Math.round(H*0.028)+'px Arial'; ctx.textAlign='center';
+  ctx.fillStyle='rgba(10,25,40,.72)';
+  var largNome=ctx.measureText(cena.outro).width+22;
+  ctx.beginPath(); ctx.roundRect(outroX-largNome/2,chaoY-escOutro*3.35,largNome,H*0.045,9); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.fillText(cena.outro,outroX,chaoY-escOutro*3.35+H*0.032);
+ }
+ // Jesus entra andando e depois fala gesticulando / ora ajoelhado
+ var entrada=Math.min(1,t/1.5);
+ var jesusX=W*(0.08+0.26*(1-Math.pow(1-entrada,3)));
+ var escJesus=H*0.092;
+ if(cena.oracao){
+  // feixe de luz descendo sobre Jesus
+  var luz=ctx.createLinearGradient(0,0,0,chaoY);
+  luz.addColorStop(0,'rgba(255,240,180,.0)');
+  luz.addColorStop(1,'rgba(255,240,180,.55)');
+  ctx.fillStyle=luz;
+  ctx.beginPath();
+  ctx.moveTo(W*0.42,0); ctx.lineTo(W*0.58,0);
+  ctx.lineTo(W*0.66,chaoY); ctx.lineTo(W*0.34,chaoY);
+  ctx.closePath(); ctx.fill();
+  jesusX=W*0.5;
+ }
+ desenharPessoa(ctx,jesusX,chaoY,escJesus,'#f5efe0',true,
+  entrada<1?agora/110:0,{
+   virado:1,
+   gesto:entrada>=1&&quemFala==='Jesus'&&!cena.oracao,
+   falando:quemFala==='Jesus',
+   ajoelhado:cena.oracao,
+   orando:cena.oracao
+  });
+ // poeira dourada no ar (efeito de imagem)
+ ctx.fillStyle='rgba(255,225,150,.75)';
+ for(var d=0;d<36;d++){
+  var dx=(semear(d+61)*W+agora/60*(0.4+semear(d+71)))%W;
+  var dy=H*0.25+((semear(d+81)*H*0.55+agora/90*(0.3+semear(d+91)))%(H*0.55));
+  ctx.beginPath(); ctx.arc(dx,dy,1.6+semear(d+101)*2.2,0,Math.PI*2); ctx.fill();
+ }
+ // balao de fala com legenda aparecendo
+ var texto=fala[1];
+ var decorrido=(agora-cena.falaInicio)/1000;
+ var letras=Math.min(texto.length,Math.floor(decorrido*26));
+ var visivel=texto.slice(0,letras);
+ var balaoLarg=Math.min(W*0.62,760);
+ ctx.font=Math.round(H*0.033)+'px Arial';
+ var linhas=[],linhaAtual='';
+ visivel.split(' ').forEach(function(palavra){
+  var teste=linhaAtual?linhaAtual+' '+palavra:palavra;
+  if(ctx.measureText(teste).width>balaoLarg-36&&linhaAtual){ linhas.push(linhaAtual); linhaAtual=palavra; }
+  else linhaAtual=teste;
+ });
+ if(linhaAtual) linhas.push(linhaAtual);
+ if(!linhas.length) linhas=[''];
+ var balaoAlt=H*0.075+linhas.length*H*0.042;
+ var balaoX=quemFala==='Jesus'?Math.max(14,jesusX-balaoLarg*0.28)
+  :(quemFala==='Narrador'?W/2-balaoLarg/2:Math.min(W-balaoLarg-14,outroX-balaoLarg*0.72));
+ var balaoY=H*0.13;
+ ctx.fillStyle='rgba(255,252,244,.96)';
+ ctx.strokeStyle='rgba(120,90,40,.5)'; ctx.lineWidth=2;
+ ctx.beginPath(); ctx.roundRect(balaoX,balaoY,balaoLarg,balaoAlt,16); ctx.fill(); ctx.stroke();
+ // rabinho do balao
+ var raboX=quemFala==='Jesus'?jesusX:(quemFala==='Narrador'?W/2:outroX);
+ ctx.fillStyle='rgba(255,252,244,.96)';
+ ctx.beginPath();
+ ctx.moveTo(raboX-13,balaoY+balaoAlt-2);
+ ctx.lineTo(raboX+13,balaoY+balaoAlt-2);
+ ctx.lineTo(raboX,balaoY+balaoAlt+H*0.045);
+ ctx.closePath(); ctx.fill();
+ ctx.textAlign='left';
+ ctx.fillStyle='#8a6d00';
+ ctx.font='bold '+Math.round(H*0.026)+'px Arial';
+ ctx.fillText(quemFala,balaoX+18,balaoY+H*0.04);
+ ctx.fillStyle='#26303a';
+ ctx.font=Math.round(H*0.033)+'px Arial';
+ linhas.forEach(function(linha,li){
+  ctx.fillText(linha,balaoX+18,balaoY+H*0.04+(li+1)*H*0.042);
+ });
+ // faixas pretas de cinema entrando
+ var faixa=Math.min(1,t/0.7)*H*0.075;
+ ctx.fillStyle='#000';
+ ctx.fillRect(0,0,W,faixa); ctx.fillRect(0,H-faixa,W,faixa);
+ // vinheta
+ var vin=ctx.createRadialGradient(W/2,H/2,H*0.42,W/2,H/2,W*0.72);
+ vin.addColorStop(0,'rgba(0,0,0,0)'); vin.addColorStop(1,'rgba(0,0,0,.34)');
+ ctx.fillStyle=vin; ctx.fillRect(0,0,W,H);
+ return true;
 }
 function renderizarAvisosCriador(){
  var caixa=document.getElementById('avisos-criador'); if(!caixa) return;
@@ -1052,7 +1481,11 @@ var CSS_JJ=[
 '.jj-versiculo{font-size:19px;line-height:1.5;color:#ffe9b0}',
 '.jj-linha-botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}',
 '.jj-linha-botoes button{flex:1;min-width:140px;border:0;border-radius:12px;padding:15px 16px;font-size:16.5px;font-weight:bold;cursor:pointer;color:#fff}',
-'.jj-azul{background:#1a73c9}.jj-vermelho{background:#c92b3a}.jj-amarelo{background:#e8b93d;color:#3a2c00!important}.jj-preto{background:#111}'
+'.jj-azul{background:#1a73c9}.jj-vermelho{background:#c92b3a}.jj-amarelo{background:#e8b93d;color:#3a2c00!important}.jj-preto{background:#111}',
+'#jj-orar{background:rgba(122,82,0,.78)}',
+'.jj-painel-cena{background:transparent;align-items:flex-end;justify-content:center;pointer-events:none;padding-bottom:9vh}',
+'.jj-legenda{pointer-events:auto;background:rgba(10,22,38,.82);border:1px solid rgba(255,217,77,.55);border-radius:16px;padding:12px 18px;max-width:560px;width:100%;color:#eef4fb;text-align:center}',
+'.jj-legenda .jj-linha-botoes{margin-top:8px}'
 ].join('\n');
 var estilo=document.createElement('style');
 estilo.textContent=CSS_JJ;
