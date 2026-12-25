@@ -427,7 +427,7 @@ body.com-player main{padding-bottom:210px}
 </div>
 <label>Ou link do seu YouTube / link direto do áudio (mp3, ogg, m4a...)</label>
 <input id="louvor-link" placeholder="https://www.youtube.com/watch?v=... ou https://.../meu-louvor.mp3">
-<label class="caixa-selo" for="louvor-selo"><input type="checkbox" id="louvor-selo"><span><b>Política de privacidade para material com autoria</b><span>Aceito: este material é meu trabalho e a responsabilidade por ele é do meu @, não do app. Se o dono dos direitos denunciar, o material fica escondido (não é apagado) e eu posso reativar assinando com o meu @ que ele é meu. Sem aceitar, não publica.</span></span></label>
+<label class="caixa-selo" for="louvor-selo"><input type="checkbox" id="louvor-selo"><span><b>Política de privacidade para material com autoria</b><span>Ao publicar, você confirma que este louvor é seu trabalho e assume a responsabilidade por ele. Se alguém denunciar por direitos, ele fica escondido até você confirmar que é seu.</span></span></label>
 <div class="acoes"><button onclick="publicarLouvor()">Publicar louvor</button>
 <button type="button" class="secundario" onclick="fecharPublicarLouvor()">Fechar</button></div>
 </div>
@@ -820,7 +820,7 @@ function caixaAnotacao(chave,tituloPublicacao){
 function seloAutoriaEl(usuario){
  const selo=document.createElement('span'); selo.className='selo-autoria';
  selo.textContent='Selo de autoria: este material pertence a '+(usuario?'@'+usuario:'quem publicou');
- selo.title='Quem publicou aceitou a política de privacidade para material com autoria: o material é dele e a responsabilidade é do @ dele, não do app.';
+ selo.title='Quem publicou confirmou que este material é trabalho dele e assumiu a responsabilidade por ele.';
  return selo;
 }
 function caixaSeloAutoria(id,marcado){
@@ -829,7 +829,7 @@ function caixaSeloAutoria(id,marcado){
  const texto=document.createElement('span');
  const b=document.createElement('b'); b.textContent='Política de privacidade para material com autoria';
  const detalhe=document.createElement('span');
- detalhe.textContent='Aceito: este material é meu trabalho e a responsabilidade por ele é do meu @, não do app. Se o dono dos direitos denunciar, o material fica escondido (não é apagado) e eu posso reativar assinando com o meu @ que ele é meu. Sem aceitar, não publica.';
+ detalhe.textContent='Ao publicar, você confirma que este material é seu trabalho e assume a responsabilidade por ele. Se alguém denunciar por direitos, ele fica escondido até você confirmar que é seu.';
  texto.append(b,detalhe);
  rot.append(chk,texto);
  return rot;
