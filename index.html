@@ -172,7 +172,8 @@ label{font-size:13px;color:#526174;font-weight:bold}
 <div class="card">
 <h3>Minha jornada</h3>
 <p>Continue estudando e conhecendo a Palavra.</p>
-<div class="acoes"><button class="perigo" onclick="excluirConta()">Excluir minha conta local</button></div>
+<div class="acoes"><button onclick="irCriarCurso()">🎓 Publicar um curso</button>
+<button class="perigo" onclick="excluirConta()">Excluir minha conta local</button></div>
 </div>
 </div>
 </section>
@@ -197,7 +198,7 @@ label{font-size:13px;color:#526174;font-weight:bold}
 const SUPABASE_URL = "";       // ex.: "https://abcdefgh.supabase.co"
 const SUPABASE_ANON_KEY = "";  // chave pública "anon" do projeto
 const MODO_NUVEM = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
-let sb=null, perfilNuvem=null, postsNuvem=[];
+let sb=null, perfilNuvem=null, postsNuvem=[], cursosNuvem=[];
 function contaAtual(){ return MODO_NUVEM ? perfilNuvem : contaLogada(); }
 </script>
 <script>
@@ -243,7 +244,7 @@ function cursoConcluido(curso,prog){ return (prog[curso.id]||[]).length>=curso.a
 function atualizarContadorCursos(){
  const el=document.getElementById('cursos-concluidos'); if(!el) return;
  const prog=progressoCursos();
- el.textContent=CURSOS.filter(c=>cursoConcluido(c,prog)).length;
+ el.textContent=todosCursos().filter(c=>c.aulas.length&&cursoConcluido(c,prog)).length;
 }
 async function carregarProgressoNuvem(){
  if(!MODO_NUVEM||!perfilNuvem||!sb) return;
@@ -254,20 +255,225 @@ async function carregarProgressoNuvem(){
   Object.keys(nuvem).forEach(k=>{ junto[k]=[...new Set([...(local[k]||[]),...(nuvem[k]||[])])]; });
   const tudo=lerLS(LS_CURSOS,{}); tudo[chaveProgresso()]=junto; gravarLS(LS_CURSOS,tudo);
  }catch(e){}
+ carregarAnotacoesNuvem();
  atualizarContadorCursos(); renderizarCursos();
 }
+
+// ===== Anotações pessoais (devocional e aulas) =====
+const LS_ANOTACOES='rc_anotacoes';
+function anotacoes(){ const tudo=lerLS(LS_ANOTACOES,{}); return tudo[chaveProgresso()]||{}; }
+function salvarAnotacao(chave,texto){
+ const tudo=lerLS(LS_ANOTACOES,{}); const minhas=tudo[chaveProgresso()]||{};
+ if(texto.trim()) minhas[chave]=texto; else delete minhas[chave];
+ tudo[chaveProgresso()]=minhas; gravarLS(LS_ANOTACOES,tudo);
+ if(MODO_NUVEM&&perfilNuvem&&sb){
+  sb.from('perfis').update({anotacoes:minhas}).eq('id',perfilNuvem.id).then(()=>{},()=>{});
+ }
+}
+async function carregarAnotacoesNuvem(){
+ if(!MODO_NUVEM||!perfilNuvem||!sb) return;
+ try{
+  const {data,error}=await sb.from('perfis').select('anotacoes').eq('id',perfilNuvem.id).single();
+  if(error||!data||!data.anotacoes) return;
+  const junto={...data.anotacoes,...anotacoes()};
+  const tudo=lerLS(LS_ANOTACOES,{}); tudo[chaveProgresso()]=junto; gravarLS(LS_ANOTACOES,tudo);
+ }catch(e){}
+}
+function caixaAnotacao(chave,tituloPublicacao){
+ const caixa=document.createElement('div'); caixa.style.marginTop='14px';
+ const rotulo=document.createElement('label'); rotulo.textContent='✍️ O que você entendeu / aprendeu?';
+ const area=document.createElement('textarea');
+ area.placeholder='Escreva com suas palavras o que Deus falou com você aqui...';
+ area.value=anotacoes()[chave]||'';
+ area.rows=4;
+ const status=document.createElement('p'); status.className='muted';
+ status.textContent=area.value?'Anotação salva. Você pode editar quando quiser.':'Sua anotação fica salva na sua conta neste aparelho'+(MODO_NUVEM?' e na nuvem.':'.');
+ let timer=null;
+ area.oninput=()=>{
+  clearTimeout(timer);
+  timer=setTimeout(()=>{ salvarAnotacao(chave,area.value); status.textContent='Salvo ✓'; },600);
+ };
+ const acoes=document.createElement('div'); acoes.className='acoes';
+ const salvar=document.createElement('button'); salvar.className='secundario'; salvar.textContent='Salvar anotação';
+ salvar.onclick=()=>{ salvarAnotacao(chave,area.value); status.textContent='Salvo ✓'; };
+ const publicarBtn=document.createElement('button'); publicarBtn.textContent='Publicar na Comunidade';
+ publicarBtn.onclick=async()=>{
+  const texto=area.value.trim();
+  if(!texto) return alert('Escreva sua anotação primeiro.');
+  salvarAnotacao(chave,area.value);
+  if(await publicarTexto(tituloPublicacao+'\n\n'+texto)){
+   status.textContent='Publicado na Comunidade ✓';
+   document.querySelectorAll('nav button')[0].click();
+  }
+ };
+ acoes.append(salvar,publicarBtn);
+ caixa.append(rotulo,area,status,acoes);
+ return caixa;
+}
+
+// ===== Cursos publicados pelos usuários =====
+const LS_CURSOS_USUARIOS='rc_cursos_usuarios';
+let editandoCurso=null; // null | {id} (id vazio = curso novo)
+function cursosLocais(){ return lerLS(LS_CURSOS_USUARIOS,[]); }
+function todosCursos(){
+ const oficiais=CURSOS.map(c=>({...c,oficial:true}));
+ const daComunidade=MODO_NUVEM
+  ? cursosNuvem.map(c=>({id:c.id,titulo:c.titulo,descricao:c.descricao||'',aulas:c.aulas||[],
+      autorId:c.autor_id,autorNome:c.perfis?c.perfis.nome:'',autorUsuario:c.perfis?c.perfis.usuario:''}))
+  : cursosLocais();
+ return oficiais.concat(daComunidade);
+}
+async function carregarCursosNuvem(){
+ if(!MODO_NUVEM||!sb) return;
+ try{
+  const {data,error}=await sb.from('cursos')
+   .select('id,autor_id,titulo,descricao,aulas,criado_em,perfis(nome,usuario)')
+   .order('criado_em',{ascending:false}).limit(100);
+  if(!error&&data) cursosNuvem=data;
+ }catch(e){}
+ renderizarCursos();
+}
+function irCriarCurso(){
+ document.querySelectorAll('nav button')[2].click();
+ abrirEditorCurso(null);
+}
+function abrirEditorCurso(curso){
+ if(!contaAtual()){
+  alert('Entre na sua conta (aba Perfil) para publicar um curso.');
+  document.querySelectorAll('nav button')[4].click(); return;
+ }
+ editandoCurso=curso?{id:curso.id}:{id:''};
+ cursoAberto=null; aulaAberta=null;
+ renderizarCursos();
+}
+function renderizarEditorCurso(caixa){
+ const conta=contaAtual();
+ const existente=editandoCurso.id?todosCursos().find(c=>c.id===editandoCurso.id):null;
+ const voltar=document.createElement('button'); voltar.className='secundario'; voltar.textContent='← Cursos';
+ voltar.onclick=()=>{ editandoCurso=null; renderizarCursos(); };
+ const h=document.createElement('h3');
+ h.textContent=existente?'Editar meu curso':'Publicar um curso';
+ const aviso=document.createElement('p'); aviso.className='muted';
+ aviso.textContent=MODO_NUVEM
+  ?'O curso aparece na lista para todo mundo, com seu nome e @'+conta.usuario+' como autor.'
+  :'Sem nuvem ligada ainda: o curso fica salvo neste aparelho e aparece aqui na lista, com você como autor. Quando o Supabase for ligado, cursos publicados vão para todo mundo.';
+ caixa.append(voltar,h,aviso);
+ const card=document.createElement('div'); card.className='card';
+ const rotT=document.createElement('label'); rotT.textContent='Título do curso';
+ const inTitulo=document.createElement('input'); inTitulo.id='curso-titulo';
+ inTitulo.placeholder='Ex.: Fundamentos da Fé'; inTitulo.value=existente?existente.titulo:'';
+ const rotD=document.createElement('label'); rotD.textContent='Descrição';
+ const inDescricao=document.createElement('textarea'); inDescricao.id='curso-descricao'; inDescricao.rows=2;
+ inDescricao.placeholder='Do que trata o curso, para quem é...';
+ inDescricao.value=existente?existente.descricao:'';
+ card.append(rotT,inTitulo,rotD,inDescricao);
+ const caixaAulas=document.createElement('div'); caixaAulas.id='editor-aulas';
+ card.appendChild(caixaAulas);
+ function blocoAula(aula){
+  const bloco=document.createElement('div'); bloco.className='card aula-editor';
+  const rot=document.createElement('b'); rot.className='rotulo-aula';
+  const inT=document.createElement('input'); inT.className='aula-titulo'; inT.placeholder='Título da aula';
+  inT.value=aula?aula.titulo:'';
+  const inR=document.createElement('input'); inR.className='aula-ref';
+  inR.placeholder='Referência bíblica (ex.: João 3:16)'; inR.value=aula?(aula.ref||''):'';
+  const inX=document.createElement('textarea'); inX.className='aula-texto'; inX.rows=6;
+  inX.placeholder='Texto da aula. Separe os parágrafos com uma linha em branco.';
+  inX.value=aula?(Array.isArray(aula.texto)?aula.texto.join('\n\n'):aula.texto):'';
+  const remover=document.createElement('button'); remover.className='perigo'; remover.textContent='Remover aula';
+  remover.onclick=()=>{
+   if(caixaAulas.querySelectorAll('.aula-editor').length<=1) return alert('O curso precisa de pelo menos uma aula.');
+   bloco.remove(); numerar();
+  };
+  bloco.append(rot,inT,inR,inX,remover);
+  return bloco;
+ }
+ function numerar(){
+  caixaAulas.querySelectorAll('.rotulo-aula').forEach((r,i)=>r.textContent='Aula '+(i+1));
+ }
+ (existente&&existente.aulas.length?existente.aulas:[null]).forEach(a=>caixaAulas.appendChild(blocoAula(a)));
+ numerar();
+ const acoes=document.createElement('div'); acoes.className='acoes';
+ const addAula=document.createElement('button'); addAula.className='secundario'; addAula.textContent='+ Adicionar aula';
+ addAula.onclick=()=>{ caixaAulas.appendChild(blocoAula(null)); numerar(); };
+ const salvar=document.createElement('button');
+ salvar.textContent=existente?'Salvar alterações':'Publicar curso';
+ salvar.onclick=async()=>{
+  const titulo=inTitulo.value.trim(), descricao=inDescricao.value.trim();
+  if(titulo.length<3) return alert('Escreva o título do curso.');
+  const aulas=[];
+  for(const bloco of caixaAulas.querySelectorAll('.aula-editor')){
+   const t=bloco.querySelector('.aula-titulo').value.trim();
+   const r=bloco.querySelector('.aula-ref').value.trim();
+   const x=bloco.querySelector('.aula-texto').value.trim();
+   if(!t||!x) return alert('Cada aula precisa de título e texto.');
+   aulas.push({titulo:t,ref:r,texto:x.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean)});
+  }
+  if(!aulas.length) return alert('Adicione pelo menos uma aula.');
+  if(MODO_NUVEM){
+   const dados={autor_id:conta.id,titulo,descricao,aulas};
+   const resp=existente
+    ? await sb.from('cursos').update(dados).eq('id',existente.id)
+    : await sb.from('cursos').insert(dados);
+   if(resp.error) return alert('Não consegui publicar: '+resp.error.message+' (Se a tabela de cursos ainda não foi criada no Supabase, rode o SQL das instruções.)');
+   await carregarCursosNuvem();
+  }else{
+   const lista=cursosLocais();
+   if(existente){
+    const i=lista.findIndex(c=>c.id===existente.id);
+    if(i>=0) lista[i]={...lista[i],titulo,descricao,aulas};
+   }else{
+    lista.unshift({id:'u-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+     titulo,descricao,aulas,autorId:conta.id,autorNome:conta.nome,autorUsuario:conta.usuario,
+     criadoEm:new Date().toISOString()});
+   }
+   if(!gravarLS(LS_CURSOS_USUARIOS,lista)) return alert('Não consegui salvar neste aparelho (armazenamento cheio?).');
+  }
+  editandoCurso=null; renderizarCursos();
+  alert(existente?'Curso atualizado!':'Curso publicado! Ele já aparece na lista de cursos.');
+ };
+ const cancelar=document.createElement('button'); cancelar.className='secundario'; cancelar.textContent='Cancelar';
+ cancelar.onclick=()=>{ editandoCurso=null; renderizarCursos(); };
+ acoes.append(addAula,salvar,cancelar);
+ card.appendChild(acoes);
+ caixa.appendChild(card);
+ caixa.scrollIntoView();
+}
+async function excluirCurso(curso){
+ if(!confirm('Excluir o curso "'+curso.titulo+'"? Quem estava fazendo perde o acesso a ele.')) return;
+ if(MODO_NUVEM){
+  const {error}=await sb.from('cursos').delete().eq('id',curso.id);
+  if(error) return alert('Não consegui excluir: '+error.message);
+  await carregarCursosNuvem();
+ }else{
+  gravarLS(LS_CURSOS_USUARIOS,cursosLocais().filter(c=>c.id!==curso.id));
+ }
+ cursoAberto=null; aulaAberta=null; renderizarCursos();
+}
+
 function renderizarCursos(){
  const caixa=document.getElementById('cursos-conteudo'); if(!caixa) return;
  renderizarDevocional();
  caixa.innerHTML='';
  const prog=progressoCursos();
+ if(editandoCurso!==null) return renderizarEditorCurso(caixa);
  if(aulaAberta!==null&&cursoAberto!==null) return renderizarAula(caixa,prog);
  if(cursoAberto!==null) return renderizarCurso(caixa,prog);
- CURSOS.forEach((curso,i)=>{
+ const criar=document.createElement('div'); criar.className='card';
+ const criarTag=document.createElement('span'); criarTag.className='tag'; criarTag.textContent='ENSINE TAMBÉM';
+ const criarH=document.createElement('h3'); criarH.textContent='Publique um curso';
+ const criarP=document.createElement('p'); criarP.className='muted';
+ criarP.textContent=contaAtual()
+  ?(MODO_NUVEM?'Monte um curso com suas aulas e publique para toda a comunidade.':'Monte um curso com suas aulas. Sem nuvem ligada, ele fica neste aparelho; com o Supabase, vai para todo mundo.')
+  :'Entre na sua conta para publicar um curso com suas aulas.';
+ const criarBtn=document.createElement('button'); criarBtn.textContent='🎓 Criar meu curso';
+ criarBtn.onclick=()=>abrirEditorCurso(null);
+ criar.append(criarTag,criarH,criarP,criarBtn); caixa.appendChild(criar);
+ todosCursos().forEach((curso,i)=>{
   const feitas=(prog[curso.id]||[]).length, total=curso.aulas.length;
   const card=document.createElement('div'); card.className='card';
   const tag=document.createElement('span'); tag.className='tag';
-  tag.textContent=cursoConcluido(curso,prog)?'CURSO CONCLUÍDO ✓':'CURSO · '+total+' AULAS';
+  tag.textContent=(cursoConcluido(curso,prog)?'CURSO CONCLUÍDO ✓':'CURSO · '+total+' AULAS')
+   +(curso.oficial?'':' · DA COMUNIDADE');
   const h=document.createElement('h3'); h.textContent=curso.titulo;
   const d=document.createElement('p'); d.textContent=curso.descricao;
   const barra=document.createElement('div'); barra.className='barra';
@@ -275,16 +481,37 @@ function renderizarCursos(){
   const info=document.createElement('p'); info.className='muted'; info.textContent=feitas+' de '+total+' aulas concluídas';
   const btn=document.createElement('button'); btn.textContent=feitas?'Continuar curso':'Acessar curso';
   btn.onclick=()=>{ cursoAberto=i; aulaAberta=null; renderizarCursos(); };
-  card.append(tag,h,d,barra,info,btn); caixa.appendChild(card);
+  card.append(tag,h,d);
+  if(!curso.oficial){
+   const autor=document.createElement('p'); autor.className='muted';
+   autor.textContent='por '+(curso.autorNome||'Membro da comunidade')+(curso.autorUsuario?' (@'+curso.autorUsuario+')':'');
+   card.appendChild(autor);
+  }
+  card.append(barra,info,btn);
+  const conta=contaAtual();
+  if(!curso.oficial&&conta&&curso.autorId===conta.id){
+   const acoes=document.createElement('div'); acoes.className='acoes';
+   const editar=document.createElement('button'); editar.className='secundario'; editar.textContent='Editar';
+   editar.onclick=()=>abrirEditorCurso(curso);
+   const excluir=document.createElement('button'); excluir.className='perigo'; excluir.textContent='Excluir';
+   excluir.onclick=()=>excluirCurso(curso);
+   acoes.append(editar,excluir); card.appendChild(acoes);
+  }
+  caixa.appendChild(card);
  });
 }
 function renderizarCurso(caixa,prog){
- const curso=CURSOS[cursoAberto], feitas=prog[curso.id]||[];
+ const curso=todosCursos()[cursoAberto], feitas=prog[curso.id]||[];
  const voltar=document.createElement('button'); voltar.className='secundario'; voltar.textContent='← Cursos';
  voltar.onclick=()=>{ cursoAberto=null; renderizarCursos(); };
  const h=document.createElement('h3'); h.textContent=curso.titulo;
  const d=document.createElement('p'); d.className='muted'; d.textContent=curso.descricao;
  caixa.append(voltar,h,d);
+ if(!curso.oficial){
+  const autor=document.createElement('p'); autor.className='muted';
+  autor.textContent='Curso da comunidade, por '+(curso.autorNome||'Membro da comunidade')+(curso.autorUsuario?' (@'+curso.autorUsuario+')':'');
+  caixa.appendChild(autor);
+ }
  curso.aulas.forEach((aula,i)=>{
   const card=document.createElement('div'); card.className='card aula-item';
   const info=document.createElement('div');
@@ -302,7 +529,7 @@ function renderizarCurso(caixa,prog){
  }
 }
 function renderizarAula(caixa,prog){
- const curso=CURSOS[cursoAberto], aula=curso.aulas[aulaAberta];
+ const curso=todosCursos()[cursoAberto], aula=curso.aulas[aulaAberta];
  const voltar=document.createElement('button'); voltar.className='secundario'; voltar.textContent='← '+curso.titulo;
  voltar.onclick=()=>{ aulaAberta=null; renderizarCursos(); };
  const card=document.createElement('div'); card.className='card';
@@ -310,7 +537,9 @@ function renderizarAula(caixa,prog){
  tag.textContent='AULA '+(aulaAberta+1)+' DE '+curso.aulas.length+' · '+aula.ref;
  const h=document.createElement('h3'); h.textContent=aula.titulo;
  card.append(tag,h);
- aula.texto.forEach(par=>{ const p=document.createElement('p'); p.className='texto-aula'; p.textContent=par; card.appendChild(p); });
+ (Array.isArray(aula.texto)?aula.texto:[aula.texto]).forEach(par=>{ const p=document.createElement('p'); p.className='texto-aula'; p.textContent=par; card.appendChild(p); });
+ card.appendChild(caixaAnotacao('aula:'+curso.id+':'+aulaAberta,
+  '🎓 '+curso.titulo+' — Aula '+(aulaAberta+1)+': '+aula.titulo+(aula.ref?' ('+aula.ref+')':'')));
  const feitas=prog[curso.id]||[], jaFeita=feitas.includes(aulaAberta);
  const acoes=document.createElement('div'); acoes.className='acoes';
  const concluir=document.createElement('button');
@@ -413,7 +642,7 @@ function marcarDevocionalLido(chave){
 function renderizarDevocional(){
  const caixa=document.getElementById('devocional-conteudo'); if(!caixa) return;
  caixa.innerHTML='';
- if(cursoAberto!==null) return; // dentro de um curso, o devocional sai da frente
+ if(cursoAberto!==null||editandoCurso!==null) return; // dentro de um curso/editor, o devocional sai da frente
  const data=dataDevocional(devocionalDeslocamento);
  const dev=DEVOCIONAIS[indiceDevocional(data)];
  const chave=chaveDataDevocional(data);
@@ -439,6 +668,7 @@ function renderizarDevocional(){
  const rotOr=document.createElement('b'); rotOr.textContent='Oração: ';
  oracao.append(rotOr,document.createTextNode(dev.oracao));
  card.append(verso,refl,oracao);
+ card.appendChild(caixaAnotacao('devocional:'+chave,'📖 Devocional — '+dev.titulo+' ('+dev.ref+')'));
  const acoes=document.createElement('div'); acoes.className='acoes';
  const marcar=document.createElement('button');
  marcar.textContent=lido?'✓ Lido':'Marcar como lido'; marcar.disabled=lido;
@@ -527,6 +757,7 @@ async function excluirConta(){
  if(!confirm('Excluir sua conta local e suas publicações deste aparelho? Não tem como recuperar.')) return;
  gravarLS(LS_CONTAS,contas().filter(c=>c.id!==conta.id));
  gravarLS(LS_POSTS,lerLS(LS_POSTS,[]).filter(p=>p.autorId!==conta.id));
+ gravarLS(LS_CURSOS_USUARIOS,cursosLocais().filter(c=>c.autorId!==conta.id));
  localStorage.removeItem(LS_SESSAO);
  atualizarTela();
 }
@@ -604,25 +835,25 @@ function renderizarPosts(){
  const tag=document.createElement('span'); tag.className='tag'; tag.textContent='Publicação de exemplo';
  exemplo.append(b,t,tag); caixa.appendChild(exemplo);
 }
-async function publicar(){
+async function publicarTexto(texto){
+ texto=(texto||'').trim();
+ if(!texto){ alert('Escreva uma mensagem.'); return false; }
  if(MODO_NUVEM){
-  if(!perfilNuvem){ alert('Entre na sua conta (aba Perfil) para publicar.'); document.querySelectorAll('nav button')[4].click(); return; }
-  const texto=document.getElementById('mensagem').value.trim();
-  if(!texto) return alert('Escreva uma mensagem.');
+  if(!perfilNuvem){ alert('Entre na sua conta (aba Perfil) para publicar.'); document.querySelectorAll('nav button')[4].click(); return false; }
   const {error}=await sb.from('publicacoes').insert({autor_id:perfilNuvem.id,texto});
-  if(error) return alert('Não consegui publicar: '+error.message);
-  document.getElementById('mensagem').value='';
-  await carregarPostsNuvem(); atualizarTela(); return;
+  if(error){ alert('Não consegui publicar: '+error.message); return false; }
+  await carregarPostsNuvem(); atualizarTela(); return true;
  }
  const conta=contaLogada();
- if(!conta){ alert('Entre na sua conta (aba Perfil) para publicar.'); document.querySelectorAll('nav button')[4].click(); return; }
- const texto=document.getElementById('mensagem').value.trim();
- if(!texto) return alert('Escreva uma mensagem.');
+ if(!conta){ alert('Entre na sua conta (aba Perfil) para publicar.'); document.querySelectorAll('nav button')[4].click(); return false; }
  const posts=lerLS(LS_POSTS,[]);
  posts.push({id:Date.now().toString(36),autorId:conta.id,texto,data:new Date().toISOString()});
- if(!gravarLS(LS_POSTS,posts)) return alert('Não consegui salvar a publicação neste aparelho.');
- document.getElementById('mensagem').value='';
- atualizarTela();
+ if(!gravarLS(LS_POSTS,posts)){ alert('Não consegui salvar a publicação neste aparelho.'); return false; }
+ atualizarTela(); return true;
+}
+async function publicar(){
+ if(await publicarTexto(document.getElementById('mensagem').value))
+  document.getElementById('mensagem').value='';
 }
 function atualizarTela(){
  const conta=contaAtual();
@@ -724,6 +955,7 @@ async function excluirContaNuvem(){
  if(!perfilNuvem) return;
  if(!confirm('Excluir seu perfil e suas publicações da nuvem? Não tem como recuperar.')) return;
  await sb.from('publicacoes').delete().eq('autor_id',perfilNuvem.id);
+ await sb.from('cursos').delete().eq('autor_id',perfilNuvem.id);
  const {error}=await sb.from('perfis').delete().eq('id',perfilNuvem.id);
  if(error) return alert('Não consegui excluir: '+error.message);
  await sb.auth.signOut(); perfilNuvem=null;
@@ -737,10 +969,11 @@ async function iniciarNuvem(){
  const {data}=await sb.auth.getSession();
  await carregarPerfilNuvem(data.session?data.session.user:null);
  await carregarPostsNuvem();
+ await carregarCursosNuvem();
  atualizarTela();
  sb.auth.onAuthStateChange(async(_evento,session)=>{
   await carregarPerfilNuvem(session?session.user:null);
-  await carregarPostsNuvem(); atualizarTela();
+  await carregarPostsNuvem(); await carregarCursosNuvem(); atualizarTela();
  });
 }
 iniciarNuvem();

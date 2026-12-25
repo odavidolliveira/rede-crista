@@ -113,3 +113,45 @@ alter table public.perfis
 Sem essa coluna, nada quebra: o site tenta salvar na nuvem, não consegue e
 mantém o progresso só neste aparelho. Com a coluna, ao entrar na conta o site
 junta o progresso do aparelho com o da nuvem e passa a salvar nos dois.
+
+## Cursos da comunidade, anotações e devocional na nuvem (recomendado)
+
+Com conta logada, a pessoa pode **publicar um curso próprio** (título,
+descrição e aulas) na Escola Bíblica, e escrever **anotações** ("O que você
+entendeu / aprendeu?") no devocional e ao final de cada aula. Sem nuvem, isso
+fica salvo neste aparelho. Para os cursos aparecerem **para todo mundo** e as
+anotações acompanharem a conta, rode também este código no **SQL Editor**
+(pode ser junto com o do passo 2 ou depois, sem apagar nada):
+
+```sql
+create table if not exists public.cursos (
+  id uuid primary key default gen_random_uuid(),
+  autor_id uuid not null references public.perfis(id) on delete cascade,
+  titulo text not null check (char_length(titulo) <= 120),
+  descricao text default '',
+  aulas jsonb not null default '[]'::jsonb,
+  criado_em timestamptz default now()
+);
+
+alter table public.cursos enable row level security;
+
+-- Todo mundo pode ver e fazer os cursos publicados
+create policy "cursos visiveis" on public.cursos for select using (true);
+
+-- Cada pessoa só publica/edita/exclui os próprios cursos
+create policy "publicar meu curso" on public.cursos for insert with check (auth.uid() = autor_id);
+create policy "editar meu curso" on public.cursos for update using (auth.uid() = autor_id);
+create policy "excluir meu curso" on public.cursos for delete using (auth.uid() = autor_id);
+
+-- Anotações pessoais e devocionais lidos acompanham a conta
+alter table public.perfis
+  add column if not exists anotacoes jsonb default '{}'::jsonb;
+alter table public.perfis
+  add column if not exists devocional_lidos jsonb default '[]'::jsonb;
+```
+
+Sem esse código, nada quebra: anotações e progresso ficam neste aparelho, e
+tentar publicar curso na nuvem mostra o aviso de que falta criar a tabela.
+Com o código, curso publicado aparece na lista para todos, com o nome e o
+@ do autor; só o autor edita ou exclui o próprio curso, e qualquer pessoa
+pode fazer o curso com progresso e certificado, igual aos cursos oficiais.
