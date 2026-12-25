@@ -1,7 +1,7 @@
 // Rede Cristã — service worker leve.
 // Estratégia: rede primeiro para a página e os arquivos do site, para nunca
 // prender ninguém numa versão velha; o cache só entra quando está offline.
-const CACHE = 'rede-crista-v36';
+const CACHE = 'rede-crista-v37';
 const ESSENCIAL = [
   './',
   './index.html',
@@ -81,5 +81,26 @@ self.addEventListener('fetch', (event) => {
       })
       .catch(() => caches.match(req, { ignoreSearch: true })
         .then((guardado) => guardado || caches.match('./index.html')))
+  );
+});
+
+// Toque nas notificações diárias (devocional das 6h e versículo do
+// meio-dia): foca o app se já estiver aberto (e pede para abrir o
+// destino certo) ou abre direto no destino da notificação.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const urlDestino = (event.notification.data && event.notification.data.url) || './#devocional';
+  const destino = new URL(urlDestino, self.location.href).href;
+  const tipo = urlDestino.includes('#versiculo') ? 'abrir-versiculo' : 'abrir-devocional';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((janelas) => {
+      for (const janela of janelas) {
+        if (janela.url.startsWith(self.location.origin)) {
+          janela.postMessage({ tipo: tipo });
+          return janela.focus();
+        }
+      }
+      return self.clients.openWindow(destino);
+    })
   );
 });

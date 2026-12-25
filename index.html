@@ -82,6 +82,15 @@ label{font-size:13px;color:var(--texto-suave);font-weight:bold}
 .link-autor{background:none;color:var(--texto);padding:0;font-size:15px;text-align:left;cursor:pointer}
 .link-autor:hover{color:var(--primaria);text-decoration:underline}
 .estado-circulo{font-size:12px;font-weight:bold;color:var(--primaria)}
+/* Acesso rapido as pessoas do circulo: grade de foto + nome,
+   toque abre a conversa. Celulas com largura minima fixa e nome
+   quebrando embaixo da foto, sem sobrepor nada. */
+.circulo-rapido{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;margin-top:10px}
+.circulo-rapido-item{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--fundo-suave);color:var(--texto);border:1px solid var(--borda-suave,var(--borda));border-radius:14px;padding:12px 6px 10px;min-height:96px;cursor:pointer;text-align:center}
+.circulo-rapido-item:hover{border-color:var(--primaria)}
+.circulo-rapido-item .avatar{width:52px;height:52px;font-size:20px}
+.circulo-rapido-nome{font-size:13px;font-weight:600;line-height:1.25;max-width:100%;overflow-wrap:break-word;word-break:normal}
+.circulo-rapido-arrob{font-size:11.5px;color:var(--texto-suave);max-width:100%;overflow-wrap:break-word;word-break:normal}
 /* Celular: cartao de pessoa do circulo (busca, pedidos recebidos,
    membros, pedidos enviados) com foto + nome/@ na primeira fileira,
    status em largura total e TODOS os botoes na fileira de baixo,
@@ -651,6 +660,7 @@ document.addEventListener('click',function(e){
 <p class="muted">Cursos curtos e gratuitos. Seu progresso fica salvo neste aparelho e, com conta na nuvem, também no seu perfil.</p>
 <div id="cursos-conteudo"></div>
 <div id="devocional-conteudo"></div>
+<div id="devocional-notificacao"></div>
 </section>
 
 <section id="desafio" class="page">
@@ -1137,7 +1147,7 @@ function mesclarSincronizacao(local,nuvem){
  });
  // Preferências (tema, estilo do chat, volumes): a mudança mais
  // recente vence, venha de qual aparelho vier.
- [['tema','temaEm'],['chatEstilo','chatEstiloEm'],['jogoVolumes','jogoVolumesEm']].forEach(([campo,campoEm])=>{
+ [['tema','temaEm'],['chatEstilo','chatEstiloEm'],['jogoVolumes','jogoVolumesEm'],['devocional6h','devocional6hEm'],['versiculo12h','versiculo12hEm']].forEach(([campo,campoEm])=>{
   const emLocal=Number(local[campoEm])||0, emNuvem=Number(nuvem[campoEm])||0;
   if(local[campo]!==undefined&&(emLocal>=emNuvem||nuvem[campo]===undefined)){
    junto[campo]=local[campo]; junto[campoEm]=emLocal;
@@ -1172,7 +1182,11 @@ function coletarSincronizacaoLocal(){
   livrosMarcas:sincLerContaEVisitante('rc_livros_marcas'),
   anotacoes:sincLerContaEVisitante(LS_ANOTACOES),
   devocionalLidos,
-  tema,temaEm,chatEstilo:estiloChat(),chatEstiloEm
+  tema,temaEm,chatEstilo:estiloChat(),chatEstiloEm,
+  devocional6h:!!lerLS(LS_DEVOCIONAL_6H,{}).ativo,
+  devocional6hEm:Number(lerLS(LS_DEVOCIONAL_6H,{}).em)||0,
+  versiculo12h:!!lerLS(LS_VERSICULO_12H,{}).ativo,
+  versiculo12hEm:Number(lerLS(LS_VERSICULO_12H,{}).em)||0
  };
  if(jogoVolumes) { dados.jogoVolumes=jogoVolumes; dados.jogoVolumesEm=jogoVolumesEm; }
  return dados;
@@ -1204,6 +1218,26 @@ function aplicarSincronizacaoLocal(d){
  }catch(e){}
  try{ renderizarLivros(); }catch(e){}
  try{ renderizarDevocional(); }catch(e){}
+ try{
+  if(d.devocional6h!==undefined){
+   const pref=lerLS(LS_DEVOCIONAL_6H,{});
+   if(!!pref.ativo!==!!d.devocional6h||Number(pref.em)!==Number(d.devocional6hEm)){
+    pref.ativo=!!d.devocional6h; pref.em=Number(d.devocional6hEm)||0;
+    gravarLS(LS_DEVOCIONAL_6H,pref);
+   }
+   renderizarCartaoDevocional6h();
+   if(pref.ativo) prepararDevocional6h(); else cancelarAgendamentosDevocional6h();
+  }
+  if(d.versiculo12h!==undefined){
+   const prefV=lerLS(LS_VERSICULO_12H,{});
+   if(!!prefV.ativo!==!!d.versiculo12h||Number(prefV.em)!==Number(d.versiculo12hEm)){
+    prefV.ativo=!!d.versiculo12h; prefV.em=Number(d.versiculo12hEm)||0;
+    gravarLS(LS_VERSICULO_12H,prefV);
+   }
+   renderizarCartaoDevocional6h();
+   if(prefV.ativo) prepararVersiculo12h(); else cancelarAgendamentosVersiculo12h();
+  }
+ }catch(e){}
 }
 function avisarSincronizacaoPendente(){
  if(sincAvisou) return; sincAvisou=true;
@@ -1867,6 +1901,7 @@ function carregarDevocionais(){
  s.onload=()=>{
   DEVOCIONAIS=(window.DEVOCIONAIS_DADOS||[]).map(d=>({titulo:d[0],ref:d[1],versiculo:d[2],reflexao:d[3],oracao:d[4]}));
   renderizarDevocional();
+  try{ prepararDevocional6h(); prepararVersiculo12h(); }catch(e){}
  };
  s.onerror=()=>{ devocionaisCarregando=false; };
  document.head.appendChild(s);
@@ -1957,6 +1992,354 @@ function renderizarDevocional(){
  card.appendChild(nav);
  caixa.appendChild(card);
 }
+
+
+// ===== Devocional das 6h (notificação diária) =====
+// Sem servidor de push: com a permissão aceita, agenda os próximos
+// dias com Notification Triggers (TimestampTrigger) quando o
+// navegador suporta, reagendando a cada abertura do app. Sem
+// suporte a triggers, ao abrir o app depois das 6h a notificação
+// do dia aparece uma vez. A preferência (ligado/desligado) segue a
+// conta pela sincronização; a permissão é de cada aparelho.
+const LS_DEVOCIONAL_6H='rc_devocional_6h';
+let timerDevocional6h=null;
+function prefDevocional6h(){ return lerLS(LS_DEVOCIONAL_6H,{}); }
+function gravarPrefDevocional6h(pref){ gravarLS(LS_DEVOCIONAL_6H,pref); }
+function suporteNotificacao(){ return 'Notification' in window&&'serviceWorker' in navigator; }
+function suporteTriggers(){ return suporteNotificacao()&&'TimestampTrigger' in window; }
+function tagDevocional6h(data){ return 'devocional-'+chaveDataDevocional(data); }
+function opcoesNotificacaoDevocional(data){
+ const dev=DEVOCIONAIS[indiceDevocional(data)];
+ let corpo='"'+dev.versiculo+'" — '+dev.ref;
+ if(corpo.length>180) corpo=corpo.slice(0,177)+'…';
+ return {
+  body:corpo,
+  icon:'icone.svg',
+  badge:'icone.svg',
+  tag:tagDevocional6h(data),
+  data:{url:'./#devocional'}
+ };
+}
+function tituloNotificacaoDevocional(data){
+ return '🌅 Devocional de hoje — '+DEVOCIONAIS[indiceDevocional(data)].titulo;
+}
+async function registroSW(){
+ try{ return await navigator.serviceWorker.ready; }catch(e){ return null; }
+}
+async function notificacoesComTag(registro,tag){
+ try{ return await registro.getNotifications({tag:tag,includeTriggered:true}); }
+ catch(e){
+  try{ return await registro.getNotifications({tag:tag}); }catch(e2){ return []; }
+ }
+}
+async function agendarDevocional6h(){
+ const pref=prefDevocional6h();
+ if(!pref.ativo||!suporteTriggers()||Notification.permission!=='granted'||!DEVOCIONAIS) return;
+ const registro=await registroSW(); if(!registro||!registro.showNotification) return;
+ const agora=new Date();
+ const agendadas=[];
+ for(let i=0;i<7;i++){
+  const data=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate()+i,6,0,0,0);
+  if(data<=agora) continue;
+  const tag=tagDevocional6h(data);
+  const existentes=await notificacoesComTag(registro,tag);
+  agendadas.push(chaveDataDevocional(data));
+  if(existentes.length) continue; // já agendada/mostrada: não duplica
+  try{
+   const opcoes=opcoesNotificacaoDevocional(data);
+   opcoes.showTrigger=new TimestampTrigger(data.getTime());
+   await registro.showNotification(tituloNotificacaoDevocional(data),opcoes);
+  }catch(e){}
+ }
+ const atual=prefDevocional6h(); atual.agendadas=agendadas; gravarPrefDevocional6h(atual);
+}
+async function cancelarAgendamentosDevocional6h(){
+ if(!suporteNotificacao()) return;
+ const registro=await registroSW(); if(!registro) return;
+ const hoje=new Date();
+ for(let i=0;i<14;i++){
+  const data=new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()+i);
+  const lista=await notificacoesComTag(registro,tagDevocional6h(data));
+  lista.forEach(n=>{ try{ n.close(); }catch(e){} });
+ }
+ const pref=prefDevocional6h(); pref.agendadas=[]; gravarPrefDevocional6h(pref);
+}
+async function verificarDevocional6h(){
+ const pref=prefDevocional6h();
+ if(!pref.ativo||!suporteNotificacao()||Notification.permission!=='granted'||!DEVOCIONAIS) return;
+ const agora=new Date();
+ const hoje=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate(),6,0,0,0);
+ if(agora<hoje) return; // ainda não deu 6h
+ const chaveHoje=chaveDataDevocional(agora);
+ if(pref.ultimaData===chaveHoje) return; // já foi hoje: não duplica
+ const registro=await registroSW();
+ if(registro){
+  const existentes=await notificacoesComTag(registro,tagDevocional6h(agora));
+  if(existentes.length){
+   // A agendada já chegou (ou está a caminho): só marca o dia.
+   const atual=prefDevocional6h(); atual.ultimaData=chaveHoje; gravarPrefDevocional6h(atual);
+   return;
+  }
+  try{
+   await registro.showNotification(tituloNotificacaoDevocional(agora),opcoesNotificacaoDevocional(agora));
+  }catch(e){ return; }
+ }else{
+  try{ new Notification(tituloNotificacaoDevocional(agora),opcoesNotificacaoDevocional(agora)); }
+  catch(e){ return; }
+ }
+ const atual=prefDevocional6h(); atual.ultimaData=chaveHoje; gravarPrefDevocional6h(atual);
+}
+function armarTimerDevocional6h(){
+ clearTimeout(timerDevocional6h);
+ if(!prefDevocional6h().ativo) return;
+ const agora=new Date();
+ let alvo=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate(),6,0,5,0);
+ if(alvo<=agora) alvo=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate()+1,6,0,5,0);
+ const espera=Math.min(alvo-agora,2147483647);
+ timerDevocional6h=setTimeout(()=>{ verificarDevocional6h(); agendarDevocional6h(); armarTimerDevocional6h(); },espera);
+}
+function prepararDevocional6h(){
+ if(!prefDevocional6h().ativo) return;
+ if(!DEVOCIONAIS){ carregarDevocionais(); return; }
+ agendarDevocional6h();
+ verificarDevocional6h();
+ armarTimerDevocional6h();
+}
+async function ativarDevocional6h(){
+ if(!suporteNotificacao()){ renderizarCartaoDevocional6h(); return; }
+ let permissao=Notification.permission;
+ if(permissao==='default'){
+  try{ permissao=await Notification.requestPermission(); }catch(e){ permissao='denied'; }
+ }
+ if(permissao!=='granted'){ renderizarCartaoDevocional6h(); return; }
+ const pref=prefDevocional6h();
+ pref.ativo=true; pref.em=Date.now(); gravarPrefDevocional6h(pref);
+ agendarSincronizacao();
+ renderizarCartaoDevocional6h();
+ prepararDevocional6h();
+}
+function desativarDevocional6h(){
+ const pref=prefDevocional6h();
+ pref.ativo=false; pref.em=Date.now(); gravarPrefDevocional6h(pref);
+ clearTimeout(timerDevocional6h);
+ cancelarAgendamentosDevocional6h();
+ agendarSincronizacao();
+ renderizarCartaoDevocional6h();
+}
+// ===== Versículo do meio-dia (notificação diária às 12h) =====
+// Mesmo esquema do devocional das 6h (permissão, triggers, fallback),
+// com interruptor próprio. O versículo é "aleatório" mas fixo pela
+// data: usa os versículos dos 365 devocionais deslocados 182 dias,
+// então é o mesmo para todos naquele dia, diferente do versículo da
+// manhã e nunca repete em dias seguidos.
+const LS_VERSICULO_12H='rc_versiculo_12h';
+let timerVersiculo12h=null;
+function prefVersiculo12h(){ return lerLS(LS_VERSICULO_12H,{}); }
+function gravarPrefVersiculo12h(pref){ gravarLS(LS_VERSICULO_12H,pref); }
+function indiceVersiculoDia(data){ return (indiceDevocional(data)+182)%365; }
+function versiculoDoDia(data){ return DEVOCIONAIS[indiceVersiculoDia(data)]; }
+function tagVersiculo12h(data){ return 'versiculo-'+chaveDataDevocional(data); }
+function opcoesNotificacaoVersiculo(data){
+ const dev=versiculoDoDia(data);
+ let corpo='"'+dev.versiculo+'" — '+dev.ref;
+ if(corpo.length>180) corpo=corpo.slice(0,177)+'…';
+ return {
+  body:corpo,
+  icon:'icone.svg',
+  badge:'icone.svg',
+  tag:tagVersiculo12h(data),
+  data:{url:'./#versiculo'}
+ };
+}
+function tituloNotificacaoVersiculo(data){
+ return '📖 Versículo do dia — '+versiculoDoDia(data).ref;
+}
+async function agendarVersiculo12h(){
+ const pref=prefVersiculo12h();
+ if(!pref.ativo||!suporteTriggers()||Notification.permission!=='granted'||!DEVOCIONAIS) return;
+ const registro=await registroSW(); if(!registro||!registro.showNotification) return;
+ const agora=new Date();
+ const agendadas=[];
+ for(let i=0;i<7;i++){
+  const data=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate()+i,12,0,0,0);
+  if(data<=agora) continue;
+  const tag=tagVersiculo12h(data);
+  const existentes=await notificacoesComTag(registro,tag);
+  agendadas.push(chaveDataDevocional(data));
+  if(existentes.length) continue; // já agendada/mostrada: não duplica
+  try{
+   const opcoes=opcoesNotificacaoVersiculo(data);
+   opcoes.showTrigger=new TimestampTrigger(data.getTime());
+   await registro.showNotification(tituloNotificacaoVersiculo(data),opcoes);
+  }catch(e){}
+ }
+ const atual=prefVersiculo12h(); atual.agendadas=agendadas; gravarPrefVersiculo12h(atual);
+}
+async function cancelarAgendamentosVersiculo12h(){
+ if(!suporteNotificacao()) return;
+ const registro=await registroSW(); if(!registro) return;
+ const hoje=new Date();
+ for(let i=0;i<14;i++){
+  const data=new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()+i);
+  const lista=await notificacoesComTag(registro,tagVersiculo12h(data));
+  lista.forEach(n=>{ try{ n.close(); }catch(e){} });
+ }
+ const pref=prefVersiculo12h(); pref.agendadas=[]; gravarPrefVersiculo12h(pref);
+}
+async function verificarVersiculo12h(){
+ const pref=prefVersiculo12h();
+ if(!pref.ativo||!suporteNotificacao()||Notification.permission!=='granted'||!DEVOCIONAIS) return;
+ const agora=new Date();
+ const hoje=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate(),12,0,0,0);
+ if(agora<hoje) return; // ainda não deu meio-dia
+ const chaveHoje=chaveDataDevocional(agora);
+ if(pref.ultimaData===chaveHoje) return; // já foi hoje: não duplica
+ const registro=await registroSW();
+ if(registro){
+  const existentes=await notificacoesComTag(registro,tagVersiculo12h(agora));
+  if(existentes.length){
+   const atual=prefVersiculo12h(); atual.ultimaData=chaveHoje; gravarPrefVersiculo12h(atual);
+   return;
+  }
+  try{
+   await registro.showNotification(tituloNotificacaoVersiculo(agora),opcoesNotificacaoVersiculo(agora));
+  }catch(e){ return; }
+ }else{
+  try{ new Notification(tituloNotificacaoVersiculo(agora),opcoesNotificacaoVersiculo(agora)); }
+  catch(e){ return; }
+ }
+ const atual=prefVersiculo12h(); atual.ultimaData=chaveHoje; gravarPrefVersiculo12h(atual);
+}
+function armarTimerVersiculo12h(){
+ clearTimeout(timerVersiculo12h);
+ if(!prefVersiculo12h().ativo) return;
+ const agora=new Date();
+ let alvo=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate(),12,0,5,0);
+ if(alvo<=agora) alvo=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate()+1,12,0,5,0);
+ const espera=Math.min(alvo-agora,2147483647);
+ timerVersiculo12h=setTimeout(()=>{ verificarVersiculo12h(); agendarVersiculo12h(); armarTimerVersiculo12h(); },espera);
+}
+function prepararVersiculo12h(){
+ if(!prefVersiculo12h().ativo) return;
+ if(!DEVOCIONAIS){ carregarDevocionais(); return; }
+ agendarVersiculo12h();
+ verificarVersiculo12h();
+ armarTimerVersiculo12h();
+}
+async function ativarVersiculo12h(){
+ if(!suporteNotificacao()){ renderizarCartaoDevocional6h(); return; }
+ let permissao=Notification.permission;
+ if(permissao==='default'){
+  try{ permissao=await Notification.requestPermission(); }catch(e){ permissao='denied'; }
+ }
+ if(permissao!=='granted'){ renderizarCartaoDevocional6h(); return; }
+ const pref=prefVersiculo12h();
+ pref.ativo=true; pref.em=Date.now(); gravarPrefVersiculo12h(pref);
+ agendarSincronizacao();
+ renderizarCartaoDevocional6h();
+ prepararVersiculo12h();
+}
+function desativarVersiculo12h(){
+ const pref=prefVersiculo12h();
+ pref.ativo=false; pref.em=Date.now(); gravarPrefVersiculo12h(pref);
+ clearTimeout(timerVersiculo12h);
+ cancelarAgendamentosVersiculo12h();
+ agendarSincronizacao();
+ renderizarCartaoDevocional6h();
+}
+function renderizarCartaoDevocional6h(){
+ const caixa=document.getElementById('devocional-notificacao'); if(!caixa) return;
+ caixa.innerHTML='';
+ const pref=prefDevocional6h();
+ const card=document.createElement('div'); card.className='card';
+ const h=document.createElement('h3'); h.textContent='🌅 Devocional das 6h';
+ const p=document.createElement('p'); p.className='muted';
+ const acoes=document.createElement('div'); acoes.className='acoes';
+ const btn=document.createElement('button'); btn.type='button';
+ if(!suporteNotificacao()){
+  p.textContent='Este navegador não mostra notificações do app. Instale a Rede Cristã na tela inicial do celular para receber o devocional todo dia às 6h da manhã.';
+  btn.textContent='Ativar devocional das 6h'; btn.disabled=true;
+ }else if(Notification.permission==='denied'){
+  p.textContent='As notificações estão bloqueadas para a Rede Cristã neste aparelho. Para reativar: abra as configurações do navegador (ou do aplicativo), procure "Notificações" ou "Permissões do site" e permita as notificações da Rede Cristã. Depois volte aqui e ative.';
+  btn.textContent='Ativar devocional das 6h'; btn.disabled=true;
+ }else if(pref.ativo&&Notification.permission==='granted'){
+  p.textContent='Ligado ✓ Todo dia às 6h da manhã chega no seu celular o devocional do dia, com o versículo. Tocando na notificação, abre direto aqui. Funciona melhor com o app instalado na tela inicial.';
+  btn.textContent='Desligar devocional das 6h'; btn.className='secundario';
+  btn.onclick=desativarDevocional6h;
+ }else if(pref.ativo){
+  p.textContent='O devocional das 6h está ligado na sua conta. Falta só permitir as notificações neste aparelho para ele chegar aqui também.';
+  btn.textContent='Permitir neste aparelho';
+  btn.onclick=ativarDevocional6h;
+ }else{
+  p.textContent='Receba o devocional de cada dia às 6h da manhã no celular, com o título e o versículo. Precisa do app instalado na tela inicial e da permissão de notificações aceita. Dá pra desligar quando quiser.';
+  btn.textContent='Ativar devocional das 6h';
+  btn.onclick=ativarDevocional6h;
+ }
+ acoes.appendChild(btn);
+ card.append(h,p,acoes);
+ // Segundo interruptor, no mesmo cartão: versículo do meio-dia.
+ const prefV=prefVersiculo12h();
+ const divisor=document.createElement('hr');
+ const hV=document.createElement('h3'); hV.textContent='📖 Versículo do meio-dia';
+ const pV=document.createElement('p'); pV.className='muted';
+ const acoesV=document.createElement('div'); acoesV.className='acoes';
+ const btnV=document.createElement('button'); btnV.type='button';
+ if(!suporteNotificacao()){
+  pV.textContent='Este navegador não mostra notificações do app. Instale a Rede Cristã na tela inicial do celular para receber um versículo todo dia ao meio-dia.';
+  btnV.textContent='Ativar versículo do meio-dia'; btnV.disabled=true;
+ }else if(Notification.permission==='denied'){
+  pV.textContent='As notificações estão bloqueadas para a Rede Cristã neste aparelho. Para reativar: abra as configurações do navegador (ou do aplicativo), procure "Notificações" ou "Permissões do site" e permita as notificações da Rede Cristã. Depois volte aqui e ative.';
+  btnV.textContent='Ativar versículo do meio-dia'; btnV.disabled=true;
+ }else if(prefV.ativo&&Notification.permission==='granted'){
+  pV.textContent='Ligado ✓ Todo dia às 12h chega no seu celular um versículo da Bíblia, um para cada dia do ano. Tocando na notificação, abre a Bíblia no app. Funciona melhor com o app instalado na tela inicial.';
+  btnV.textContent='Desligar versículo do meio-dia'; btnV.className='secundario';
+  btnV.onclick=desativarVersiculo12h;
+ }else if(prefV.ativo){
+  pV.textContent='O versículo do meio-dia está ligado na sua conta. Falta só permitir as notificações neste aparelho para ele chegar aqui também.';
+  btnV.textContent='Permitir neste aparelho';
+  btnV.onclick=ativarVersiculo12h;
+ }else{
+  pV.textContent='Receba um versículo da Bíblia todo dia às 12h no celular, um para cada dia do ano. Precisa do app instalado na tela inicial e da permissão de notificações aceita. Dá pra desligar quando quiser.';
+  btnV.textContent='Ativar versículo do meio-dia';
+  btnV.onclick=ativarVersiculo12h;
+ }
+ acoesV.appendChild(btnV);
+ card.append(divisor,hV,pV,acoesV);
+ caixa.appendChild(card);
+}
+function abrirDevocionalPeloLink(){
+ devocionalDeslocamento=0; devocionalAberto=true;
+ irParaAba('cursos');
+ renderizarDevocional();
+ const caixa=document.getElementById('devocional-conteudo');
+ if(caixa) caixa.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function abrirVersiculoPeloLink(){
+ irParaAba('biblia');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+try{
+ renderizarCartaoDevocional6h();
+ if(prefDevocional6h().ativo) prepararDevocional6h();
+ if(prefVersiculo12h().ativo) prepararVersiculo12h();
+ document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'){ prepararDevocional6h(); prepararVersiculo12h(); }
+ });
+ if('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('message',(evento)=>{
+   if(evento.data&&evento.data.tipo==='abrir-devocional') abrirDevocionalPeloLink();
+   if(evento.data&&evento.data.tipo==='abrir-versiculo') abrirVersiculoPeloLink();
+  });
+ }
+ if(location.hash==='#devocional'){
+  // Chegou tocando na notificação: abre direto no devocional de hoje.
+  setTimeout(abrirDevocionalPeloLink,300);
+ }
+ if(location.hash==='#versiculo'){
+  // Chegou tocando na notificação do meio-dia: abre a Bíblia.
+  setTimeout(abrirVersiculoPeloLink,300);
+ }
+}catch(e){}
 
 
 // ===== Contas locais (sem servidor: tudo fica neste aparelho) =====
@@ -3621,35 +4004,50 @@ function renderizarCirculo(){
   p.textContent='A tabela de amizades ainda não foi criada no Supabase. O dono do projeto precisa rodar o SQL do Círculo (está nas instruções do projeto) no Editor SQL. Depois disso, esta aba funciona sem mudar o site.';
   card.append(h,p); caixa.appendChild(card);
  }
- // Espaço interno do círculo: devocional e pedido de oração só para o círculo
- const interno=document.createElement('div'); interno.className='card';
- const hInt=document.createElement('h3'); hInt.textContent='Espaço do meu círculo';
- const pInt=document.createElement('p'); pInt.className='muted';
- pInt.textContent='Devocional e pedido de oração daqui só aparecem para quem está no seu círculo.';
- const areaInt=document.createElement('textarea'); areaInt.id='circulo-mensagem';
- areaInt.placeholder='Escreva um devocional ou um pedido de oração para o seu círculo...';
- const selInt=document.createElement('select'); selInt.id='circulo-tipo';
- [['devocional','Devocional'],['oracao','Pedido de oração'],['reflexao','Reflexão']].forEach(([v,r])=>{
-  const op=document.createElement('option'); op.value=v; op.textContent=r; selInt.appendChild(op);
- });
- const btnInt=document.createElement('button'); btnInt.textContent='Publicar só para meu círculo';
- btnInt.onclick=async()=>{
-  if(await publicarTexto(areaInt.value,{tipo:selInt.value,visibilidade:'circulo'})) areaInt.value='';
- };
- interno.append(hInt,pInt,areaInt,selInt,btnInt);
- if(MODO_NUVEM&&postsSemColunas){
-  const avisoInt=document.createElement('p'); avisoInt.className='muted';
-  avisoInt.textContent='Atenção: falta rodar o SQL de visibilidade no Supabase. Até lá, publicar só para o círculo fica bloqueado para não vazar para todo mundo.';
-  interno.appendChild(avisoInt);
+ // Acesso rápido às pessoas do círculo: foto + nome, toque abre a
+ // conversa. (A antiga janela de escrever devocional/pedido para o
+ // círculo saiu; os posts antigos do círculo continuam listados
+ // abaixo, nada foi apagado.)
+ const linhasRapido=linhasAmizade();
+ const aceitasRapido=linhasRapido.filter(l=>l.status==='aceita');
+ const rapido=document.createElement('div'); rapido.className='card';
+ const hRap=document.createElement('h3'); hRap.textContent='⚡ Acesso rápido ao meu círculo';
+ rapido.appendChild(hRap);
+ if(!aceitasRapido.length){
+  const vazioRap=document.createElement('p'); vazioRap.className='muted';
+  vazioRap.textContent='Seu círculo ainda está vazio. Busque pessoas aqui embaixo, faça o pedido, e quando aceitarem elas aparecem aqui para conversar com um toque. 🤝';
+  rapido.appendChild(vazioRap);
+ }else{
+  const pRap=document.createElement('p'); pRap.className='muted';
+  pRap.textContent='Toque numa pessoa para abrir a conversa com ela.';
+  rapido.appendChild(pRap);
+  const grade=document.createElement('div'); grade.className='circulo-rapido';
+  aceitasRapido.forEach(linha=>{
+   const pessoa=pessoaConhecida(outroDaLinha(linha));
+   const item=document.createElement('button'); item.type='button'; item.className='circulo-rapido-item';
+   item.title='Conversar com '+(pessoa.nome||'esta pessoa');
+   item.setAttribute('aria-label','Conversar com '+(pessoa.nome||'esta pessoa'));
+   item.appendChild(montarAvatar(pessoa,false));
+   const nomeRap=document.createElement('span'); nomeRap.className='circulo-rapido-nome';
+   nomeRap.textContent=pessoa.nome||'Pessoa';
+   item.appendChild(nomeRap);
+   if(pessoa.usuario){
+    const arrobRap=document.createElement('span'); arrobRap.className='circulo-rapido-arrob';
+    arrobRap.textContent='@'+pessoa.usuario;
+    item.appendChild(arrobRap);
+   }
+   item.onclick=()=>abrirConversa(pessoa);
+   grade.appendChild(item);
+  });
+  rapido.appendChild(grade);
  }
+ caixa.appendChild(rapido);
  const postsCirculo=todosPosts().filter(p=>p.destino!=='perfil'&&p.visibilidade==='circulo'&&podeVerPost(p));
- if(postsCirculo.length) postsCirculo.forEach(p=>interno.appendChild(elementoPost(p)));
- else{
-  const vazioInt=document.createElement('p'); vazioInt.className='muted';
-  vazioInt.textContent='Nada publicado só para o círculo ainda.';
-  interno.appendChild(vazioInt);
+ if(postsCirculo.length){
+  const hPosts=document.createElement('h3'); hPosts.textContent='Publicações do meu círculo';
+  caixa.appendChild(hPosts);
+  postsCirculo.forEach(p=>caixa.appendChild(elementoPost(p)));
  }
- caixa.appendChild(interno);
  const busca=document.createElement('div'); busca.className='card';
  const rotulo=document.createElement('label'); rotulo.textContent='Encontrar pessoas';
  const campo=document.createElement('input'); campo.id='busca-pessoa';
