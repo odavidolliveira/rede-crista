@@ -156,6 +156,26 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 .tempo-linha{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #eef4fb}
 .tempo-linha:last-child{border-bottom:0}
 .tempo-linha.total{font-weight:bold;color:#12568f}
+.diaria-topo{display:flex;gap:12px;align-items:center}
+.estrela-diaria{font-size:42px;line-height:1;color:#c7d6e6;flex:none}
+.estrela-diaria.ativa{color:#c9a227;text-shadow:0 1px 6px rgba(201,162,39,.55)}
+.barra-diaria{height:12px;background:#e1edf9;border-radius:999px;overflow:hidden;margin:10px 0 4px}
+.barra-diaria>div{height:100%;width:0;background:#c9a227;border-radius:999px;transition:width .5s}
+.diaria-celebracao{background:#fdf6dd;border:1px solid #c9a227;color:#6b5410;border-radius:9px;padding:10px 12px;font-weight:bold}
+.cal-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+.cal-cab b{color:#0b2f52;text-transform:capitalize}
+.cal-cab button{padding:8px 14px}
+.cal-cab button:disabled{opacity:.35}
+.cal-grade{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-dia-semana{text-align:center;font-size:12px;color:#4f637c;font-weight:bold;padding:4px 0}
+.cal-dia{background:#f2f8ff;color:#1c2c40;border:1px solid #d7e6f5;border-radius:9px;padding:7px 0 5px;font-size:14px;line-height:1.15;min-height:44px}
+.cal-dia .cal-estrela{display:block;color:#c9a227;font-size:13px;line-height:1}
+.cal-dia.hoje{border-color:#12568f;box-shadow:inset 0 0 0 1px #12568f}
+.cal-dia.selecionado{background:#12568f;color:#f2f8ff}
+.cal-dia.selecionado .cal-estrela{color:#f3d97b}
+.cal-vazio{visibility:hidden}
+.cal-detalhe{margin-top:12px;border-top:1px solid #eef4fb;padding-top:8px}
+.cal-detalhe h4{margin:0 0 6px;color:#0b2f52;text-transform:capitalize}
 header{position:relative;padding-left:64px;padding-right:64px}
 .btn-sininho{position:absolute;top:16px;right:16px;width:46px;height:46px;border-radius:50%;background:rgba(250,252,255,.16);color:#f2f8ff;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid rgba(242,248,255,.45)}
 .btn-sininho svg{width:25px;height:25px}
@@ -267,6 +287,13 @@ header{position:relative;padding-left:64px;padding-right:64px}
 <section id="biblia" class="page">
 <h2>Bíblia Sagrada</h2>
 <p class="muted">Almeida Corrigida e Fiel (ACF) — 66 livros. Busque por referência (ex.: João 3:16) ou por palavra.</p>
+<div class="card" id="card-diaria">
+<div class="diaria-topo"><span class="estrela-diaria" id="estrela-diaria" aria-hidden="true">★</span><div><b>Sua diária na Palavra</b><p class="muted" style="margin:4px 0">Use a Bíblia por 5 minutos para validar sua diária.</p></div></div>
+<div class="barra-diaria"><div id="barra-diaria"></div></div>
+<p class="muted" id="diaria-progresso"></p>
+<p class="muted" id="diaria-sequencia"></p>
+<p class="diaria-celebracao" id="diaria-celebracao" style="display:none"></p>
+</div>
 <div class="card">
 <input id="busca" placeholder="Ex.: João 3:16 ou uma palavra, como fé">
 <button onclick="pesquisar()">Pesquisar</button>
@@ -395,6 +422,10 @@ header{position:relative;padding-left:64px;padding-right:64px}
 <p class="muted" id="tempos-ano"></p>
 <div id="tempos-resumo"></div>
 <p class="muted" id="tempos-agora"></p>
+<h4 style="margin:16px 0 4px;color:#0b2f52">Calendário da diária</h4>
+<p class="muted" style="margin:4px 0">★ é o dia em que você leu a Bíblia por 5 minutos. Toque num dia para ver os minutos dele.</p>
+<div id="calendario-tempos"></div>
+<div id="calendario-detalhe"></div>
 <p class="muted" id="tempos-aviso"></p>
 </div>
 
@@ -495,7 +526,7 @@ const sininho=document.getElementById('btn-notificacoes');
 if(sininho) sininho.classList.toggle('ativo',id==='notificacoes');
 if(id==='circulo') renderizarCirculo();
 if(id==='notificacoes'){ renderizarNotificacoes(); carregarNotificacoes().then(()=>renderizarNotificacoes()); }
-if(id==='biblia'){ carregarMarcacoesDiario().then(()=>{ if(BIBLIA&&document.querySelector('#biblia-conteudo .verso')) reabrirCapituloAtual(); }); }
+if(id==='biblia'){ try{ renderizarDiaria(); }catch(e){} carregarMarcacoesDiario().then(()=>{ if(BIBLIA&&document.querySelector('#biblia-conteudo .verso')) reabrirCapituloAtual(); }); }
 if(id==='diario'){ renderizarDiario(); carregarMarcacoesDiario().then(()=>renderizarDiario()); }
 if(id==='conversas'){ carregarBloqueios(); carregarConversasApagadas().then(()=>renderizarConversas()); carregarMensagens().then(()=>renderizarConversas()); renderizarConversas(); }
 }
@@ -542,10 +573,11 @@ async function carregarProgressoNuvem(){
  if(!MODO_NUVEM||!perfilNuvem||!sb) return;
  try{
   const {data,error}=await sb.from('perfis').select('cursos_progresso').eq('id',perfilNuvem.id).single();
-  if(error||!data||!data.cursos_progresso) return;
-  const local=progressoCursos(), nuvem=data.cursos_progresso, junto={...local};
-  Object.keys(nuvem).forEach(k=>{ junto[k]=[...new Set([...(local[k]||[]),...(nuvem[k]||[])])]; });
-  const tudo=lerLS(LS_CURSOS,{}); tudo[chaveProgresso()]=junto; gravarLS(LS_CURSOS,tudo);
+  if(!error&&data&&data.cursos_progresso){
+   const local=progressoCursos(), nuvem=data.cursos_progresso, junto={...local};
+   Object.keys(nuvem).forEach(k=>{ junto[k]=[...new Set([...(local[k]||[]),...(nuvem[k]||[])])]; });
+   const tudo=lerLS(LS_CURSOS,{}); tudo[chaveProgresso()]=junto; gravarLS(LS_CURSOS,tudo);
+  }
  }catch(e){}
  carregarAnotacoesNuvem();
  try{ carregarTemposNuvem(); }catch(e){}
@@ -1834,7 +1866,7 @@ function atualizarTela(){
  try{ atualizarSeloNotificacoes(); if(document.getElementById('notificacoes').classList.contains('active')) renderizarNotificacoes(); }catch(e){}
  atualizarContadorCursos();
  try{ atualizarConquistas(); }catch(e){}
- try{ renderizarTempos(); }catch(e){}
+ try{ mesclarVisitanteNosTempos(); renderizarTempos(); renderizarDiaria(); }catch(e){}
  renderizarCursos();
 }
 // ===== Conta na nuvem (Supabase Auth + banco com RLS) =====
@@ -4621,32 +4653,106 @@ function renderizarDiario(){
 // O cronômetro do app roda independente da aba; o da aba conta junto.
 // Ex.: na Bíblia, consome tempo do app E da Bíblia ao mesmo tempo.
 // Pausa quando a página fica oculta (outra aba do navegador/minimizado).
-// Totais por ano e por aba, salvos na conta (coluna tempos em perfis);
-// sem a coluna, ficam neste aparelho e o Perfil avisa. Só os totais
-// por aba/ano são gravados — nada além disso.
+// Registro POR DIA dentro da coluna tempos (jsonb) em perfis:
+//   {v:2, dias:{"2026-12-25":{app,biblia,desafio,cursos,inicio,resto}},
+//    base:{2026:{...}}}  — base guarda os totais do formato antigo,
+//    que não tinham dia. Nada zera: o dia fecha e fica no histórico,
+//    e o resumo do ano soma base + todos os dias do ano.
+// Estrelinha diária: 5 minutos na aba Bíblia validam o dia.
+// Sem a coluna tempos, fica neste aparelho e o Perfil avisa.
+// IMPORTANTE: só salva na nuvem DEPOIS de carregar dela, para nunca
+// sobrescrever o total guardado com um aparelho ainda vazio.
 const LS_TEMPOS='rc_tempos';
 const TEMPO_CATEGORIAS=[['biblia','Bíblia'],['desafio','Desafio'],['cursos','Cursos'],['inicio','Início'],['resto','Perfil, conversas e círculo']];
+const META_DIARIA_SEG=300; // 5 minutos de Bíblia validam a diária
 let tempoAbaAtual='inicio', tempoUltimo=Date.now(), tempoSemColuna=false;
-let tempoUltimoSalvoNuvem=0, tempoToken=null;
+let tempoUltimoSalvoNuvem=Date.now(), tempoToken=null;
+let temposNuvemCarregados=false, temposUltimaTentativaCarga=0;
+let estrelaCelebradaEm='';
+let calAno=new Date().getFullYear(), calMes=new Date().getMonth(), diaSelecionado=null, chaveCalendarioRender='';
 function categoriaTempo(id){ return ['inicio','biblia','cursos','desafio'].includes(id)?id:'resto'; }
-function temposLocais(){ const tudo=lerLS(LS_TEMPOS,{}); return tudo[chaveProgresso()]||{}; }
-function gravarTemposLocais(t){ const tudo=lerLS(LS_TEMPOS,{}); tudo[chaveProgresso()]=t; gravarLS(LS_TEMPOS,tudo); }
-function anoTempo(t){
- const a=String(new Date().getFullYear());
- if(!t[a]) t[a]={app:0,inicio:0,biblia:0,cursos:0,desafio:0,resto:0};
- return t[a];
+function chaveDia(d){ d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function diaVazio(){ return {app:0,inicio:0,biblia:0,cursos:0,desafio:0,resto:0}; }
+function normalizarTempos(fonte){
+ const t={v:2,dias:{},base:{}};
+ if(!fonte||typeof fonte!=='object') return t;
+ if(fonte.dias||fonte.base){
+  Object.keys(fonte.dias||{}).forEach(d=>{ t.dias[d]={...diaVazio(),...fonte.dias[d]}; });
+  Object.keys(fonte.base||{}).forEach(a=>{ t.base[a]={...diaVazio(),...fonte.base[a]}; });
+ }else{
+  // Formato antigo {2026:{app,biblia,...}}: vira base do ano, sem perder nada.
+  Object.keys(fonte).forEach(a=>{ if(/^\d{4}$/.test(a)) t.base[a]={...diaVazio(),...fonte[a]}; });
+ }
+ return t;
 }
+function temposLocais(){ const tudo=lerLS(LS_TEMPOS,{}); return normalizarTempos(tudo[chaveProgresso()]); }
+function gravarTemposLocais(t){ const tudo=lerLS(LS_TEMPOS,{}); tudo[chaveProgresso()]=t; gravarLS(LS_TEMPOS,tudo); }
+function mesclarTempos(a,b){
+ // Maior valor por dia/categoria e por ano-base/categoria: nunca dobra, nunca perde.
+ const junto=normalizarTempos(a), outro=normalizarTempos(b);
+ Object.keys(outro.dias).forEach(d=>{
+  if(!junto.dias[d]) junto.dias[d]=diaVazio();
+  Object.keys(diaVazio()).forEach(c=>{ junto.dias[d][c]=Math.max(junto.dias[d][c]||0,outro.dias[d][c]||0); });
+ });
+ Object.keys(outro.base).forEach(ano=>{
+  if(!junto.base[ano]) junto.base[ano]=diaVazio();
+  Object.keys(diaVazio()).forEach(c=>{ junto.base[ano][c]=Math.max(junto.base[ano][c]||0,outro.base[ano][c]||0); });
+ });
+ return junto;
+}
+function mesclarVisitanteNosTempos(){
+ // Tempo contado antes de a conta carregar não se perde: entra na conta.
+ const c=contaAtual(); if(!c) return;
+ const tudo=lerLS(LS_TEMPOS,{}); if(!tudo['visitante']) return;
+ tudo[c.id]=mesclarTempos(normalizarTempos(tudo[c.id]),normalizarTempos(tudo['visitante']));
+ delete tudo['visitante']; gravarLS(LS_TEMPOS,tudo);
+}
+function temposDoDia(t,chave){ return (t.dias&&t.dias[chave])||diaVazio(); }
+function temposDoAno(t,ano){
+ const total={...diaVazio(),...((t.base||{})[ano]||{})};
+ Object.keys(t.dias||{}).forEach(d=>{
+  if(d.slice(0,4)!==String(ano)) return;
+  Object.keys(diaVazio()).forEach(c=>{ total[c]=(total[c]||0)+(t.dias[d][c]||0); });
+ });
+ return total;
+}
+function estrelaDoDia(t,chave){ return temposDoDia(t,chave).biblia>=META_DIARIA_SEG; }
+function sequenciaDiaria(t){
+ let seq=0; const d=new Date();
+ if(!estrelaDoDia(t,chaveDia(d))) d.setDate(d.getDate()-1); // hoje ainda pode validar
+ while(estrelaDoDia(t,chaveDia(d))){ seq++; d.setDate(d.getDate()-1); }
+ return seq;
+}
+function totalEstrelas(t){ return Object.keys(t.dias||{}).filter(d=>estrelaDoDia(t,d)).length; }
 function acumularTempo(forcar){
  const agora=Date.now();
  if(!forcar&&document.visibilityState&&document.visibilityState!=='visible'){ tempoUltimo=agora; return 0; }
- let delta=Math.floor((agora-tempoUltimo)/1000);
- if(delta<=0) return 0;
- if(delta>3600) delta=3600;
- tempoUltimo+=delta*1000;
- const t=temposLocais(), ano=anoTempo(t);
- ano.app=(ano.app||0)+delta;
- ano[tempoAbaAtual]=(ano[tempoAbaAtual]||0)+delta;
+ const bruto=Math.floor((agora-tempoUltimo)/1000);
+ if(bruto<=0) return 0;
+ const delta=Math.min(bruto,120); // sono/aba congelada não vira tempo de uso
+ let cursor=bruto<=120?tempoUltimo:agora-delta*1000;
+ tempoUltimo=agora-((agora-tempoUltimo)%1000);
+ const t=temposLocais();
+ const bibliaAntes=temposDoDia(t,chaveDia()).biblia;
+ let restante=delta;
+ while(restante>0){
+  const d=new Date(cursor);
+  const meiaNoite=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime();
+  let trecho=Math.min(restante,Math.floor((meiaNoite-cursor)/1000));
+  if(trecho<=0) trecho=1; // último segundo antes da virada
+  const chave=chaveDia(d);
+  if(!t.dias[chave]) t.dias[chave]=diaVazio();
+  t.dias[chave].app=(t.dias[chave].app||0)+trecho;
+  t.dias[chave][tempoAbaAtual]=(t.dias[chave][tempoAbaAtual]||0)+trecho;
+  cursor+=trecho*1000; restante-=trecho;
+ }
  gravarTemposLocais(t);
+ const bibliaDepois=temposDoDia(t,chaveDia()).biblia;
+ if(bibliaAntes<META_DIARIA_SEG&&bibliaDepois>=META_DIARIA_SEG&&estrelaCelebradaEm!==chaveDia()){
+  estrelaCelebradaEm=chaveDia();
+  renderizarDiaria(true);
+  salvarTemposNuvem();
+ }
  return delta;
 }
 function formatarTempo(seg){
@@ -4657,12 +4763,43 @@ function formatarTempo(seg){
  const h=Math.floor(min/60), m=min%60;
  return m?h+' h '+m+' min':h+' h';
 }
+function renderizarDiaria(celebrando){
+ const estrela=document.getElementById('estrela-diaria');
+ if(!estrela) return;
+ const barra=document.getElementById('barra-diaria');
+ const progresso=document.getElementById('diaria-progresso');
+ const sequencia=document.getElementById('diaria-sequencia');
+ const festa=document.getElementById('diaria-celebracao');
+ if(!contaAtual()){
+  estrela.classList.remove('ativa');
+  if(barra) barra.style.width='0';
+  if(progresso) progresso.textContent='Entre na sua conta para guardar sua diária e ganhar a estrelinha.';
+  if(sequencia) sequencia.textContent='';
+  if(festa) festa.style.display='none';
+  return;
+ }
+ const t=temposLocais(), seg=temposDoDia(t,chaveDia()).biblia||0;
+ const validada=seg>=META_DIARIA_SEG;
+ estrela.classList.toggle('ativa',validada);
+ if(barra) barra.style.width=Math.min(100,Math.round(seg/META_DIARIA_SEG*100))+'%';
+ if(progresso) progresso.textContent=validada
+  ?'Diária de hoje validada ★ Você leu a Bíblia por '+formatarTempo(seg)+' hoje.'
+  :'Hoje: '+formatarTempo(seg)+' de 5 min na Bíblia.';
+ const seq=sequenciaDiaria(t), total=totalEstrelas(t);
+ if(sequencia) sequencia.textContent='Sequência: '+seq+(seq===1?' dia':' dias')+' • Estrelas no total: '+total;
+ if(festa){
+  const mostrar=celebrando||estrelaCelebradaEm===chaveDia();
+  festa.style.display=mostrar?'':'none';
+  if(mostrar) festa.textContent='★ Diária validada! Você completou 5 minutos na Bíblia hoje. Continue firme na Palavra.';
+ }
+}
 function renderizarTempos(){
  const caixa=document.getElementById('tempos-resumo');
  if(!caixa||!contaAtual()) return;
+ const t=temposLocais();
  const anoAtual=String(new Date().getFullYear());
- const ano=(temposLocais()[anoAtual])||{app:0};
- document.getElementById('tempos-ano').textContent='Em '+anoAtual+', seu tempo em cada parte da rede:';
+ const ano=temposDoAno(t,anoAtual);
+ document.getElementById('tempos-ano').textContent='Em '+anoAtual+', seu tempo em cada parte da rede (soma de todos os dias, sem zerar):';
  caixa.innerHTML='';
  TEMPO_CATEGORIAS.forEach(([chave,rotulo])=>{
   const linha=document.createElement('div'); linha.className='tempo-linha';
@@ -4677,25 +4814,99 @@ function renderizarTempos(){
  const rotuloAtual=(TEMPO_CATEGORIAS.find(c=>c[0]===tempoAbaAtual)||[])[1]||'Início';
  document.getElementById('tempos-agora').textContent='Contando agora: '+rotuloAtual+' (e o app junto).';
  document.getElementById('tempos-aviso').textContent=!MODO_NUVEM
-  ?'Tempos guardados neste aparelho.'
+  ?'Tempos e calendário guardados neste aparelho.'
   :tempoSemColuna
    ?'Tempos guardados neste aparelho por enquanto: falta rodar o código dos cronômetros no Supabase para salvar na sua conta.'
-   :'Tempos salvos na sua conta.';
+   :'Tempos e calendário salvos na sua conta, dia a dia.';
+ renderizarCalendario(t);
+ atualizarDetalheDia(t);
 }
-function mesclarTempos(a,b){
- const junto={};
- [a||{},b||{}].forEach(fonte=>{
-  Object.keys(fonte).forEach(ano=>{
-   if(!junto[ano]) junto[ano]={};
-   Object.keys(fonte[ano]||{}).forEach(chave=>{
-    junto[ano][chave]=Math.max(junto[ano][chave]||0,fonte[ano][chave]||0);
-   });
-  });
+function mudarMesCalendario(delta){
+ calMes+=delta;
+ if(calMes<0){ calMes=11; calAno--; }
+ if(calMes>11){ calMes=0; calAno++; }
+ chaveCalendarioRender='';
+ renderizarTempos();
+}
+function renderizarCalendario(t){
+ const caixa=document.getElementById('calendario-tempos');
+ if(!caixa) return;
+ const estrelas=Object.keys(t.dias||{}).filter(d=>estrelaDoDia(t,d)).sort().join(',');
+ const chave=calAno+'-'+calMes+'|'+(diaSelecionado||'')+'|'+estrelas+'|'+chaveDia();
+ if(chave===chaveCalendarioRender) return;
+ chaveCalendarioRender=chave;
+ caixa.innerHTML='';
+ const hoje=new Date();
+ const cab=document.createElement('div'); cab.className='cal-cab';
+ const anterior=document.createElement('button'); anterior.className='secundario'; anterior.textContent='‹';
+ anterior.setAttribute('aria-label','Mês anterior');
+ const diasRegistrados=Object.keys(t.dias||{}).sort();
+ const primeiroMes=diasRegistrados.length?diasRegistrados[0].slice(0,7):chaveDia().slice(0,7);
+ const mesAtual=calAno+'-'+String(calMes+1).padStart(2,'0');
+ anterior.disabled=mesAtual<=primeiroMes;
+ anterior.onclick=()=>mudarMesCalendario(-1);
+ const titulo=document.createElement('b');
+ titulo.textContent=new Date(calAno,calMes,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+ const proximo=document.createElement('button'); proximo.className='secundario'; proximo.textContent='›';
+ proximo.setAttribute('aria-label','Mês seguinte');
+ proximo.disabled=calAno>hoje.getFullYear()||(calAno===hoje.getFullYear()&&calMes>=hoje.getMonth());
+ proximo.onclick=()=>mudarMesCalendario(1);
+ cab.append(anterior,titulo,proximo); caixa.appendChild(cab);
+ const grade=document.createElement('div'); grade.className='cal-grade';
+ ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].forEach(d=>{
+  const el=document.createElement('div'); el.className='cal-dia-semana'; el.textContent=d; grade.appendChild(el);
  });
- return junto;
+ const primeiroDiaSemana=new Date(calAno,calMes,1).getDay();
+ const totalDias=new Date(calAno,calMes+1,0).getDate();
+ for(let i=0;i<primeiroDiaSemana;i++){ const v=document.createElement('div'); v.className='cal-vazio'; grade.appendChild(v); }
+ for(let dia=1;dia<=totalDias;dia++){
+  const chaveD=calAno+'-'+String(calMes+1).padStart(2,'0')+'-'+String(dia).padStart(2,'0');
+  const btn=document.createElement('button'); btn.className='cal-dia';
+  if(chaveD===chaveDia()) btn.classList.add('hoje');
+  if(chaveD===(diaSelecionado||chaveDia())) btn.classList.add('selecionado');
+  const numero=document.createElement('span'); numero.textContent=dia; btn.appendChild(numero);
+  if(estrelaDoDia(t,chaveD)){
+   const e=document.createElement('span'); e.className='cal-estrela'; e.textContent='★'; btn.appendChild(e);
+  }
+  btn.onclick=()=>{ diaSelecionado=chaveD; chaveCalendarioRender=''; renderizarTempos(); };
+  grade.appendChild(btn);
+ }
+ caixa.appendChild(grade);
+}
+function atualizarDetalheDia(t){
+ const caixa=document.getElementById('calendario-detalhe');
+ if(!caixa) return;
+ const chave=diaSelecionado||chaveDia();
+ const partes=chave.split('-').map(Number);
+ const data=new Date(partes[0],partes[1]-1,partes[2]);
+ caixa.innerHTML='';
+ const bloco=document.createElement('div'); bloco.className='cal-detalhe';
+ const titulo=document.createElement('h4');
+ titulo.textContent=data.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ bloco.appendChild(titulo);
+ if(!t.dias||!t.dias[chave]){
+  const p=document.createElement('p'); p.className='muted';
+  p.textContent='Sem registro de tempo neste dia.';
+  bloco.appendChild(p); caixa.appendChild(bloco); return;
+ }
+ const d=temposDoDia(t,chave);
+ if(estrelaDoDia(t,chave)){
+  const p=document.createElement('p'); p.className='diaria-celebracao';
+  p.textContent='★ Diária validada neste dia.';
+  bloco.appendChild(p);
+ }
+ [['Bíblia',d.biblia],['Desafio',d.desafio],['Cursos',d.cursos],['Início',d.inicio],
+  ['Rede (perfil, conversas e círculo)',d.resto],['Total no app',d.app]].forEach(([rotulo,seg])=>{
+  const linha=document.createElement('div'); linha.className='tempo-linha'+(rotulo==='Total no app'?' total':'');
+  const nome=document.createElement('span'); nome.textContent=rotulo;
+  const valor=document.createElement('b'); valor.textContent=formatarTempo(seg);
+  linha.append(nome,valor); bloco.appendChild(linha);
+ });
+ caixa.appendChild(bloco);
 }
 async function salvarTemposNuvem(){
- if(!MODO_NUVEM||!perfilNuvem||!sb||tempoSemColuna) return;
+ // Nunca salvar antes de carregar: aparelho vazio não apaga a conta.
+ if(!MODO_NUVEM||!perfilNuvem||!sb||tempoSemColuna||!temposNuvemCarregados) return;
  acumularTempo();
  try{
   const {data}=await sb.auth.getSession();
@@ -4712,22 +4923,27 @@ async function salvarTemposNuvem(){
 }
 async function carregarTemposNuvem(){
  if(!MODO_NUVEM||!perfilNuvem||!sb) return;
+ temposUltimaTentativaCarga=Date.now();
+ mesclarVisitanteNosTempos();
  try{
   const {data,error}=await sb.from('perfis').select('tempos').eq('id',perfilNuvem.id).single();
   if(error){
-   if(error.code==='42703'||error.code==='PGRST204'||/tempos/.test(error.message||'')){ tempoSemColuna=true; renderizarTempos(); }
-   return;
+   if(error.code==='42703'||error.code==='PGRST204'||/tempos/.test(error.message||'')){
+    tempoSemColuna=true; temposNuvemCarregados=true; renderizarTempos(); renderizarDiaria();
+   }
+   return; // erro passageiro: não libera salvar por cima da nuvem
   }
   tempoSemColuna=false;
   const junto=mesclarTempos(temposLocais(),data?data.tempos:null);
   gravarTemposLocais(junto);
-  if(JSON.stringify(junto)!==JSON.stringify((data&&data.tempos)||{})) salvarTemposNuvem();
+  temposNuvemCarregados=true;
+  if(JSON.stringify(junto)!==JSON.stringify(normalizarTempos(data?data.tempos:null))) salvarTemposNuvem();
  }catch(e){}
- renderizarTempos();
+ renderizarTempos(); renderizarDiaria();
 }
 function salvarTemposAoSair(){
  // Última tentativa ao fechar a página, sem travar a saída.
- if(!MODO_NUVEM||!perfilNuvem||tempoSemColuna||!tempoToken) return;
+ if(!MODO_NUVEM||!perfilNuvem||tempoSemColuna||!tempoToken||!temposNuvemCarregados) return;
  try{
   fetch(SUPABASE_URL+'/rest/v1/perfis?id=eq.'+perfilNuvem.id,{
    method:'PATCH',keepalive:true,
@@ -4742,14 +4958,19 @@ function tempoTrocarAba(id){
  tempoUltimo=Date.now();
  salvarTemposNuvem();
  renderizarTempos();
+ renderizarDiaria();
 }
 function iniciarTempos(){
  tempoUltimo=Date.now();
+ tempoUltimoSalvoNuvem=Date.now();
  setInterval(()=>{
   acumularTempo();
   const perfil=document.getElementById('perfil');
   if(perfil&&perfil.classList.contains('active')) renderizarTempos();
-  if(Date.now()-tempoUltimoSalvoNuvem>30000) salvarTemposNuvem();
+  const biblia=document.getElementById('biblia');
+  if(biblia&&biblia.classList.contains('active')) renderizarDiaria();
+  if(MODO_NUVEM&&perfilNuvem&&!temposNuvemCarregados&&Date.now()-temposUltimaTentativaCarga>30000) carregarTemposNuvem();
+  else if(Date.now()-tempoUltimoSalvoNuvem>30000) salvarTemposNuvem();
  },1000);
  document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'){ acumularTempo(true); salvarTemposNuvem(); }
