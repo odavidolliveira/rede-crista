@@ -186,3 +186,39 @@ projeto — não se muda pelo código do site:
 3. Em **Redirect URLs**, adicione a mesma: `https://odavidolliveira.github.io/rede-crista/`
 4. Salve. Os próximos e-mails de confirmação já voltam para o site certo.
    (Quem já confirmou não precisa confirmar de novo; é só entrar.)
+
+## Círculo (amizade mútua)
+
+A aba **Círculo** é a amizade da Rede Cristã: ninguém segue ninguém — uma
+pessoa pede, a outra aceita, e aí os dois estão no círculo um do outro.
+Para funcionar na nuvem, rode este código no **SQL Editor** (nova consulta,
+colar, **Run**):
+
+```sql
+create table if not exists public.amizades (
+  id uuid primary key default gen_random_uuid(),
+  solicitante_id uuid not null references public.perfis(id) on delete cascade,
+  destinatario_id uuid not null references public.perfis(id) on delete cascade,
+  status text not null default 'pendente' check (status in ('pendente','aceita')),
+  criado_em timestamptz default now(),
+  check (solicitante_id <> destinatario_id),
+  unique (solicitante_id, destinatario_id)
+);
+create unique index if not exists amizades_par_unico
+  on public.amizades (least(solicitante_id,destinatario_id), greatest(solicitante_id,destinatario_id));
+alter table public.amizades enable row level security;
+create policy "ver minhas amizades" on public.amizades for select
+  using (auth.uid() in (solicitante_id, destinatario_id));
+create policy "pedir circulo" on public.amizades for insert
+  with check (auth.uid() = solicitante_id and status = 'pendente');
+create policy "aceitar circulo" on public.amizades for update
+  using (auth.uid() = destinatario_id)
+  with check (auth.uid() = destinatario_id and status = 'aceita');
+create policy "desfazer circulo" on public.amizades for delete
+  using (auth.uid() in (solicitante_id, destinatario_id));
+```
+
+As regras: só os dois envolvidos veem o pedido; só quem pede cria (sempre
+como pendente); **só quem recebeu pode aceitar**; qualquer um dos dois pode
+cancelar, recusar ou remover do círculo. Sem rodar esse SQL, a aba Círculo
+avisa na tela que falta criar a tabela — o resto do site continua normal.

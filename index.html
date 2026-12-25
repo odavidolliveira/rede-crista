@@ -60,6 +60,15 @@ label{font-size:13px;color:#4f637c;font-weight:bold}
 .certificado{text-align:center;border:3px double #12568f;border-radius:14px;padding:28px 18px;background:#f7fbff}
 .certificado h3{font-size:24px;color:#12568f;margin:8px 0}
 .texto-aula{line-height:1.7}
+.filtro-feed{display:flex;gap:8px;margin:14px 0 4px}
+.filtro-feed button{background:#e1edf9;color:#12568f}
+.filtro-feed button.active{background:#12568f;color:#f2f8ff}
+.pessoa-linha{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #dcebf7}
+.pessoa-linha:last-child{border-bottom:0}
+.pessoa-linha .quem{flex:1;min-width:0}
+.link-autor{background:none;color:#1c2c40;padding:0;font-size:15px;text-align:left;cursor:pointer}
+.link-autor:hover{color:#12568f;text-decoration:underline}
+.estado-circulo{font-size:12px;font-weight:bold;color:#12568f}
 </style>
 </head>
 <body>
@@ -73,11 +82,12 @@ label{font-size:13px;color:#4f637c;font-weight:bold}
 </header>
 
 <nav>
-<button class="active" onclick="abrir('inicio',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Início</button>
-<button onclick="abrir('biblia',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5z"/><path d="M5 3v18"/><path d="M9 7h6"/></svg>Bíblia</button>
-<button onclick="abrir('cursos',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v6"/></svg>Cursos</button>
-<button onclick="abrir('desafio',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 21h8M10 17h4l.5 4h-5z"/></svg>Desafio</button>
-<button onclick="abrir('perfil',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Perfil</button>
+<button class="active" data-aba="inicio" onclick="abrir('inicio',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Início</button>
+<button data-aba="biblia" onclick="abrir('biblia',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5z"/><path d="M5 3v18"/><path d="M9 7h6"/></svg>Bíblia</button>
+<button data-aba="cursos" onclick="abrir('cursos',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v6"/></svg>Cursos</button>
+<button data-aba="desafio" onclick="abrir('desafio',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 21h8M10 17h4l.5 4h-5z"/></svg>Desafio</button>
+<button data-aba="circulo" onclick="abrir('circulo',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.6c2.4.2 4.2 1.7 4.8 4.4"/></svg>Círculo</button>
+<button data-aba="perfil" onclick="abrir('perfil',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Perfil</button>
 </nav>
 
 <main>
@@ -93,6 +103,10 @@ label{font-size:13px;color:#4f637c;font-weight:bold}
 <button onclick="publicar()">Publicar</button>
 </div>
 
+<div class="filtro-feed">
+<button id="filtro-todos" class="active" onclick="mudarFiltroFeed('todos')">Todos</button>
+<button id="filtro-circulo" onclick="mudarFiltroFeed('circulo')">Meu círculo</button>
+</div>
 <div id="publicacoes">
 <div class="post">
 <b>Rede Cristã</b>
@@ -125,6 +139,12 @@ label{font-size:13px;color:#4f637c;font-weight:bold}
 <h2>Desafio Bíblico</h2>
 <p class="muted">Quiz de perguntas da Bíblia: 10 por rodada, com pontos e recorde no seu perfil. Para jogar, entre na sua conta.</p>
 <div id="desafio-conteudo"></div>
+</section>
+
+<section id="circulo" class="page">
+<h2>Meu Círculo</h2>
+<p class="muted">Aqui ninguém segue ninguém: para entrar no círculo de alguém, os dois precisam aceitar. É a amizade do nosso jeito, na Rede Cristã.</p>
+<div id="circulo-conteudo"></div>
 </section>
 
 <section id="perfil" class="page">
@@ -208,6 +228,7 @@ const SUPABASE_URL = "https://eamgzqrvsqnsnlmimlei.supabase.co";       // ex.: "
 const SUPABASE_ANON_KEY = "sb_publishable_4sA1VBSfTc6OB5O7pZvs9A_KY0vvrd9";  // chave pública "anon" do projeto
 const MODO_NUVEM = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
 let sb=null, perfilNuvem=null, postsNuvem=[], cursosNuvem=[];
+let filtroFeed='todos', amizades=[], circuloSemTabela=false, pessoasCache={}, perfilPublico=null, resultadosBusca=null;
 function contaAtual(){ return MODO_NUVEM ? perfilNuvem : contaLogada(); }
 </script>
 <script>
@@ -216,7 +237,9 @@ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 document.getElementById(id).classList.add('active');
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
 botao.classList.add('active');
+if(id==='circulo') renderizarCirculo();
 }
+function irParaAba(id){ const b=document.querySelector('nav button[data-aba="'+id+'"]'); if(b) b.click(); }
 // ===== Escola Bíblica (cursos) =====
 const CURSOS=[
 {id:"introducao",titulo:"Introdução à Bíblia",descricao:"Conheça a história, a estrutura e os ensinamentos das Escrituras.",aulas:[
@@ -313,7 +336,7 @@ function caixaAnotacao(chave,tituloPublicacao){
   salvarAnotacao(chave,area.value);
   if(await publicarTexto(tituloPublicacao+'\n\n'+texto)){
    status.textContent='Publicado na Comunidade ✓';
-   document.querySelectorAll('nav button')[0].click();
+   irParaAba('inicio');
   }
  };
  acoes.append(salvar,publicarBtn);
@@ -344,13 +367,13 @@ async function carregarCursosNuvem(){
  renderizarCursos();
 }
 function irCriarCurso(){
- document.querySelectorAll('nav button')[2].click();
+ irParaAba('cursos');
  abrirEditorCurso(null);
 }
 function abrirEditorCurso(curso){
  if(!contaAtual()){
   alert('Entre na sua conta (aba Perfil) para publicar um curso.');
-  document.querySelectorAll('nav button')[4].click(); return;
+  irParaAba('perfil'); return;
  }
  editandoCurso=curso?{id:curso.id}:{id:''};
  cursoAberto=null; aulaAberta=null;
@@ -750,7 +773,7 @@ async function entrar(){
  atualizarTela();
 }
 async function sair(){
- if(MODO_NUVEM){ await sb.auth.signOut(); perfilNuvem=null; atualizarTela(); return; }
+ if(MODO_NUVEM){ await sb.auth.signOut(); perfilNuvem=null; amizades=[]; perfilPublico=null; filtroFeed='todos'; atualizarTela(); return; }
  localStorage.removeItem(LS_SESSAO); atualizarTela();
 }
 async function excluirConta(){
@@ -760,6 +783,7 @@ async function excluirConta(){
  gravarLS(LS_CONTAS,contas().filter(c=>c.id!==conta.id));
  gravarLS(LS_POSTS,lerLS(LS_POSTS,[]).filter(p=>p.autorId!==conta.id));
  gravarLS(LS_CURSOS_USUARIOS,cursosLocais().filter(c=>c.autorId!==conta.id));
+ gravarLS(LS_AMIZADES,amizadesLocais().filter(a=>a.solicitanteId!==conta.id&&a.destinatarioId!==conta.id));
  localStorage.removeItem(LS_SESSAO);
  atualizarTela();
 }
@@ -814,16 +838,31 @@ function montarAvatar(conta,pequeno){
 function renderizarPosts(){
  const caixa=document.getElementById('publicacoes'); caixa.innerHTML='';
  const lista=contas();
- const posts=MODO_NUVEM
+ let posts=MODO_NUVEM
   ? postsNuvem.map(p=>({autorId:p.autor_id,texto:p.texto,data:p.criado_em,autor:p.perfis}))
   : lerLS(LS_POSTS,[]).slice().reverse();
+ const btnTodos=document.getElementById('filtro-todos'), btnCirc=document.getElementById('filtro-circulo');
+ if(btnTodos) btnTodos.classList.toggle('active',filtroFeed==='todos');
+ if(btnCirc) btnCirc.classList.toggle('active',filtroFeed==='circulo');
+ if(filtroFeed==='circulo'){
+  const conta=contaAtual();
+  const permitidos=new Set(idsDoCirculo()); if(conta) permitidos.add(conta.id);
+  posts=posts.filter(p=>permitidos.has(p.autorId));
+  if(!posts.length){
+   const vazio=document.createElement('div'); vazio.className='post';
+   vazio.textContent='Nenhuma publicação do seu círculo ainda. Na aba Círculo, encontre pessoas e monte o seu.';
+   caixa.appendChild(vazio);
+  }
+ }
  posts.forEach(p=>{
   const autor=MODO_NUVEM?p.autor:lista.find(c=>c.id===p.autorId);
   const post=document.createElement('div'); post.className='post';
   const cab=document.createElement('div'); cab.className='cabecalho';
   cab.appendChild(montarAvatar(autor,true));
   const quem=document.createElement('div');
-  const nome=document.createElement('b'); nome.textContent=autor?autor.nome:'Conta removida';
+  const nome=document.createElement('button'); nome.className='link-autor';
+  nome.textContent=autor?autor.nome:'Conta removida';
+  if(autor&&p.autorId) nome.onclick=()=>abrirPerfilPublico(p.autorId,autor);
   const arrob=document.createElement('div'); arrob.className='muted'; arrob.textContent=autor?'@'+autor.usuario:'';
   quem.append(nome,arrob); cab.appendChild(quem);
   const mensagem=document.createElement('p'); mensagem.textContent=p.texto;
@@ -831,6 +870,7 @@ function renderizarPosts(){
   data.textContent=new Date(p.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
   post.append(cab,mensagem,data); caixa.appendChild(post);
  });
+ if(filtroFeed!=='todos') return;
  const exemplo=document.createElement('div'); exemplo.className='post';
  const b=document.createElement('b'); b.textContent='Rede Cristã';
  const t=document.createElement('p'); t.textContent='Que a Palavra de Deus seja o fundamento das nossas escolhas.';
@@ -841,13 +881,13 @@ async function publicarTexto(texto){
  texto=(texto||'').trim();
  if(!texto){ alert('Escreva uma mensagem.'); return false; }
  if(MODO_NUVEM){
-  if(!perfilNuvem){ alert('Entre na sua conta (aba Perfil) para publicar.'); document.querySelectorAll('nav button')[4].click(); return false; }
+  if(!perfilNuvem){ alert('Entre na sua conta (aba Perfil) para publicar.'); irParaAba('perfil'); return false; }
   const {error}=await sb.from('publicacoes').insert({autor_id:perfilNuvem.id,texto});
   if(error){ alert('Não consegui publicar: '+error.message); return false; }
   await carregarPostsNuvem(); atualizarTela(); return true;
  }
  const conta=contaLogada();
- if(!conta){ alert('Entre na sua conta (aba Perfil) para publicar.'); document.querySelectorAll('nav button')[4].click(); return false; }
+ if(!conta){ alert('Entre na sua conta (aba Perfil) para publicar.'); irParaAba('perfil'); return false; }
  const posts=lerLS(LS_POSTS,[]);
  posts.push({id:Date.now().toString(36),autorId:conta.id,texto,data:new Date().toISOString()});
  if(!gravarLS(LS_POSTS,posts)){ alert('Não consegui salvar a publicação neste aparelho.'); return false; }
@@ -882,13 +922,14 @@ function atualizarTela(){
   document.getElementById('total').textContent=MODO_NUVEM?postsNuvem.filter(p=>p.autor_id===conta.id).length:lerLS(LS_POSTS,[]).filter(p=>p.autorId===conta.id).length;
  }
  renderizarPosts();
+ try{ renderizarCirculo(); }catch(e){}
  atualizarContadorCursos();
  try{ atualizarConquistas(); }catch(e){}
  renderizarCursos();
 }
 // ===== Conta na nuvem (Supabase Auth + banco com RLS) =====
 async function carregarPerfilNuvem(user){
- if(!user){ perfilNuvem=null; return; }
+ if(!user){ perfilNuvem=null; amizades=[]; return; }
  let {data,error}=await sb.from('perfis').select('*').eq('id',user.id).single();
  if(error||!data){
   const meta=user.user_metadata||{};
@@ -898,10 +939,11 @@ async function carregarPerfilNuvem(user){
  }
  perfilNuvem={...data,email:user.email};
  carregarProgressoNuvem();
+ carregarAmizades();
 }
 async function carregarPostsNuvem(){
  const {data,error}=await sb.from('publicacoes')
-  .select('id,autor_id,texto,criado_em,perfis(nome,usuario,foto)')
+  .select('id,autor_id,texto,criado_em,perfis(id,nome,usuario,foto)')
   .order('criado_em',{ascending:false}).limit(100);
  if(!error&&data) postsNuvem=data;
 }
@@ -987,6 +1029,294 @@ async function iniciarNuvem(){
 }
 iniciarNuvem();
 atualizarTela();
+// ===== Círculo (amizade mútua da Rede Cristã) =====
+// Ninguém segue ninguém: um pede, o outro aceita, e aí os dois estão
+// no círculo um do outro. Sem aceite dos dois, não há círculo.
+const LS_AMIZADES='rc_amizades';
+function amizadesLocais(){ return lerLS(LS_AMIZADES,[]); }
+function linhasAmizade(){
+ const conta=contaAtual(); if(!conta) return [];
+ if(MODO_NUVEM) return amizades;
+ return amizadesLocais()
+  .filter(a=>a.solicitanteId===conta.id||a.destinatarioId===conta.id)
+  .map(a=>({id:a.id,solicitante_id:a.solicitanteId,destinatario_id:a.destinatarioId,status:a.status,criado_em:a.criadoEm}));
+}
+function outroDaLinha(linha){
+ const conta=contaAtual(); if(!conta) return null;
+ return linha.solicitante_id===conta.id?linha.destinatario_id:linha.solicitante_id;
+}
+function linhaCom(outroId){ return linhasAmizade().find(l=>outroDaLinha(l)===outroId)||null; }
+function estadoCom(outroId){
+ const conta=contaAtual(); if(!conta||outroId===conta.id) return null;
+ const linha=linhaCom(outroId); if(!linha) return null;
+ if(linha.status==='aceita') return 'circulo';
+ return linha.solicitante_id===conta.id?'enviado':'recebido';
+}
+function idsDoCirculo(){
+ return linhasAmizade().filter(l=>l.status==='aceita').map(outroDaLinha).filter(Boolean);
+}
+function mudarFiltroFeed(filtro){
+ if(filtro==='circulo'&&!contaAtual()){
+  alert('Entre na sua conta para ver as publicações do seu círculo.');
+  irParaAba('perfil'); return;
+ }
+ filtroFeed=filtro; renderizarPosts();
+}
+function tabelaAmizadesFaltando(error){
+ if(!error) return false;
+ const m=(error.message||'')+' '+(error.code||'');
+ return /amizades/.test(m)&&(/does not exist|schema cache|42P01|PGRST205|not find/i.test(m));
+}
+async function carregarAmizades(){
+ if(!MODO_NUVEM||!sb||!perfilNuvem) return;
+ const {data,error}=await sb.from('amizades').select('*')
+  .or('solicitante_id.eq.'+perfilNuvem.id+',destinatario_id.eq.'+perfilNuvem.id)
+  .order('criado_em',{ascending:false});
+ if(error){ circuloSemTabela=tabelaAmizadesFaltando(error); amizades=[]; }
+ else{ circuloSemTabela=false; amizades=data||[]; }
+ const ids=[...new Set(amizades.map(outroDaLinha).filter(Boolean))];
+ if(ids.length){
+  const {data:pessoas}=await sb.from('perfis').select('id,nome,usuario,bio,foto').in('id',ids);
+  (pessoas||[]).forEach(p=>pessoasCache[p.id]=p);
+ }
+ renderizarCirculo(); renderizarPosts();
+}
+function pessoaConhecida(id){
+ if(pessoasCache[id]) return pessoasCache[id];
+ if(!MODO_NUVEM){ const c=contas().find(x=>x.id===id); if(c) return c; }
+ return {id,nome:'Membro da comunidade',usuario:'',bio:'',foto:''};
+}
+async function pedirCirculo(pessoa){
+ const conta=contaAtual(); if(!conta) return irParaAba('perfil');
+ if(MODO_NUVEM){
+  const {error}=await sb.from('amizades').insert({solicitante_id:conta.id,destinatario_id:pessoa.id});
+  if(error){
+   if(tabelaAmizadesFaltando(error)){ circuloSemTabela=true; renderizarCirculo(); }
+   return alert('Não consegui enviar o pedido: '+error.message);
+  }
+  await carregarAmizades();
+ }else{
+  const lista=amizadesLocais();
+  if(lista.some(a=>(a.solicitanteId===conta.id&&a.destinatarioId===pessoa.id)||(a.solicitanteId===pessoa.id&&a.destinatarioId===conta.id)))
+   return alert('Já existe um pedido entre vocês.');
+  lista.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+   solicitanteId:conta.id,destinatarioId:pessoa.id,status:'pendente',criadoEm:new Date().toISOString()});
+  gravarLS(LS_AMIZADES,lista);
+ }
+ pessoasCache[pessoa.id]=pessoa;
+ renderizarCirculo(); renderizarPosts();
+ alert('Pedido enviado para '+pessoa.nome+'. Quando ele(a) aceitar, vocês entram no círculo um do outro.');
+}
+async function responderPedido(linha,aceitar){
+ if(MODO_NUVEM){
+  const resp=aceitar
+   ? await sb.from('amizades').update({status:'aceita'}).eq('id',linha.id)
+   : await sb.from('amizades').delete().eq('id',linha.id);
+  if(resp.error) return alert('Não consegui: '+resp.error.message);
+  await carregarAmizades();
+ }else{
+  let lista=amizadesLocais();
+  if(aceitar) lista=lista.map(a=>a.id===linha.id?{...a,status:'aceita'}:a);
+  else lista=lista.filter(a=>a.id!==linha.id);
+  gravarLS(LS_AMIZADES,lista);
+ }
+ renderizarCirculo(); renderizarPosts();
+}
+async function desfazerLinha(linha,mensagem){
+ if(mensagem&&!confirm(mensagem)) return;
+ if(MODO_NUVEM){
+  const {error}=await sb.from('amizades').delete().eq('id',linha.id);
+  if(error) return alert('Não consegui: '+error.message);
+  await carregarAmizades();
+ }else{
+  gravarLS(LS_AMIZADES,amizadesLocais().filter(a=>a.id!==linha.id));
+ }
+ renderizarCirculo(); renderizarPosts();
+}
+function botoesEstado(pessoa){
+ const caixa=document.createElement('div'); caixa.className='acoes';
+ const estado=estadoCom(pessoa.id), linha=linhaCom(pessoa.id);
+ const rotulo=document.createElement('span'); rotulo.className='estado-circulo';
+ if(estado==='circulo'){
+  rotulo.textContent='No seu círculo ✓';
+  const remover=document.createElement('button'); remover.className='perigo'; remover.textContent='Remover do círculo';
+  remover.onclick=()=>desfazerLinha(linha,'Remover '+pessoa.nome+' do seu círculo? Vocês saem do círculo um do outro.');
+  caixa.append(rotulo,remover);
+ }else if(estado==='enviado'){
+  rotulo.textContent='Pedido enviado — aguardando aceite';
+  const cancelar=document.createElement('button'); cancelar.className='secundario'; cancelar.textContent='Cancelar pedido';
+  cancelar.onclick=()=>desfazerLinha(linha,null);
+  caixa.append(rotulo,cancelar);
+ }else if(estado==='recebido'){
+  rotulo.textContent='Pediu para entrar no seu círculo';
+  const aceitar=document.createElement('button'); aceitar.textContent='Aceitar no círculo';
+  aceitar.onclick=()=>responderPedido(linha,true);
+  const recusar=document.createElement('button'); recusar.className='secundario'; recusar.textContent='Recusar';
+  recusar.onclick=()=>responderPedido(linha,false);
+  caixa.append(rotulo,aceitar,recusar);
+ }else{
+  const pedir=document.createElement('button'); pedir.textContent='Pedir para entrar no círculo';
+  pedir.onclick=()=>pedirCirculo(pessoa);
+  caixa.appendChild(pedir);
+ }
+ return caixa;
+}
+function linhaPessoa(pessoa,comBotoes){
+ const linha=document.createElement('div'); linha.className='pessoa-linha';
+ linha.appendChild(montarAvatar(pessoa,true));
+ const quem=document.createElement('div'); quem.className='quem';
+ const nome=document.createElement('button'); nome.className='link-autor'; nome.textContent=pessoa.nome;
+ nome.onclick=()=>abrirPerfilPublico(pessoa.id,pessoa);
+ const arrob=document.createElement('div'); arrob.className='muted';
+ arrob.textContent=pessoa.usuario?'@'+pessoa.usuario:'';
+ quem.append(nome,arrob); linha.appendChild(quem);
+ if(comBotoes) linha.appendChild(botoesEstado(pessoa));
+ return linha;
+}
+async function buscarPessoas(termo){
+ termo=(termo||'').trim().toLowerCase().replace(/^@/,'');
+ const conta=contaAtual();
+ if(MODO_NUVEM){
+  let consulta=sb.from('perfis').select('id,nome,usuario,bio,foto');
+  const limpo=termo.replace(/[%_,()]/g,'');
+  if(limpo) consulta=consulta.or('nome.ilike.%'+limpo+'%,usuario.ilike.%'+limpo+'%');
+  const {data,error}=await consulta.order('criado_em',{ascending:false}).limit(30);
+  if(error){ alert('Não consegui buscar: '+error.message); return; }
+  resultadosBusca=(data||[]).filter(p=>!conta||p.id!==conta.id);
+ }else{
+  resultadosBusca=contas()
+   .filter(c=>!conta||c.id!==conta.id)
+   .filter(c=>!termo||c.nome.toLowerCase().includes(termo)||c.usuario.includes(termo));
+ }
+ resultadosBusca.forEach(p=>pessoasCache[p.id]=p);
+ renderizarCirculo();
+}
+async function abrirPerfilPublico(id,conhecido){
+ const conta=contaAtual();
+ if(conta&&id===conta.id){ irParaAba('perfil'); return; }
+ perfilPublico={...(conhecido||{}),id};
+ if(!perfilPublico.nome) perfilPublico=pessoaConhecida(id);
+ pessoasCache[id]=perfilPublico;
+ irParaAba('circulo'); renderizarCirculo();
+ if(MODO_NUVEM&&sb){
+  const {data}=await sb.from('perfis').select('id,nome,usuario,bio,foto').eq('id',id).single();
+  if(data){ perfilPublico=data; pessoasCache[id]=data; renderizarCirculo(); }
+ }
+}
+function postsDaPessoa(id){
+ if(MODO_NUVEM) return postsNuvem.filter(p=>p.autor_id===id)
+  .map(p=>({texto:p.texto,data:p.criado_em}));
+ return lerLS(LS_POSTS,[]).filter(p=>p.autorId===id).slice().reverse()
+  .map(p=>({texto:p.texto,data:p.data}));
+}
+function renderizarPerfilPublico(caixa){
+ const pessoa=perfilPublico;
+ const voltar=document.createElement('button'); voltar.className='secundario'; voltar.textContent='← Meu Círculo';
+ voltar.onclick=()=>{ perfilPublico=null; renderizarCirculo(); };
+ caixa.appendChild(voltar);
+ const card=document.createElement('div'); card.className='card';
+ card.appendChild(montarAvatar(pessoa,false));
+ const h=document.createElement('h3'); h.textContent=pessoa.nome||'Membro da comunidade';
+ const arrob=document.createElement('p'); arrob.className='muted';
+ arrob.textContent=pessoa.usuario?'@'+pessoa.usuario:'';
+ const bio=document.createElement('p'); bio.textContent=pessoa.bio||'';
+ card.append(h,arrob,bio);
+ if(contaAtual()) card.appendChild(botoesEstado(pessoa));
+ else{
+  const aviso=document.createElement('p'); aviso.className='muted';
+  aviso.textContent='Entre na sua conta para pedir para entrar no círculo desta pessoa.';
+  const btn=document.createElement('button'); btn.textContent='Ir para o Perfil';
+  btn.onclick=()=>irParaAba('perfil');
+  card.append(aviso,btn);
+ }
+ caixa.appendChild(card);
+ const cursos=todosCursos().map((c,i)=>({c,i})).filter(x=>!x.c.oficial&&x.c.autorId===pessoa.id);
+ if(cursos.length){
+  const hC=document.createElement('h3'); hC.textContent='Cursos de '+(pessoa.nome||'').split(' ')[0];
+  caixa.appendChild(hC);
+  cursos.forEach(({c,i})=>{
+   const cardCurso=document.createElement('div'); cardCurso.className='card';
+   const t=document.createElement('b'); t.textContent=c.titulo;
+   const d=document.createElement('p'); d.className='muted'; d.textContent=c.descricao||'';
+   const btn=document.createElement('button'); btn.textContent='Acessar curso';
+   btn.onclick=()=>{ cursoAberto=i; aulaAberta=null; editandoCurso=null; irParaAba('cursos'); renderizarCursos(); };
+   cardCurso.append(t,d,btn); caixa.appendChild(cardCurso);
+  });
+ }
+ const hP=document.createElement('h3'); hP.textContent='Publicações';
+ caixa.appendChild(hP);
+ const posts=postsDaPessoa(pessoa.id);
+ if(!posts.length){
+  const vazio=document.createElement('p'); vazio.className='muted';
+  vazio.textContent='Nenhuma publicação ainda.'; caixa.appendChild(vazio);
+ }
+ posts.forEach(p=>{
+  const post=document.createElement('div'); post.className='post';
+  const texto=document.createElement('p'); texto.textContent=p.texto;
+  const data=document.createElement('span'); data.className='tag';
+  data.textContent=new Date(p.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  post.append(texto,data); caixa.appendChild(post);
+ });
+}
+function secaoPessoas(caixa,titulo,linhas,vazioTexto){
+ const h=document.createElement('h3'); h.textContent=titulo+' ('+linhas.length+')';
+ caixa.appendChild(h);
+ if(!linhas.length){
+  const vazio=document.createElement('p'); vazio.className='muted'; vazio.textContent=vazioTexto;
+  caixa.appendChild(vazio); return;
+ }
+ const card=document.createElement('div'); card.className='card';
+ linhas.forEach(linha=>card.appendChild(linhaPessoa(pessoaConhecida(outroDaLinha(linha)),true)));
+ caixa.appendChild(card);
+}
+function renderizarCirculo(){
+ const caixa=document.getElementById('circulo-conteudo'); if(!caixa) return;
+ caixa.innerHTML='';
+ if(perfilPublico) return renderizarPerfilPublico(caixa);
+ const conta=contaAtual();
+ if(!conta){
+  const card=document.createElement('div'); card.className='card';
+  const h=document.createElement('h3'); h.textContent='Para ter seu círculo, você precisa de uma conta';
+  const p=document.createElement('p'); p.className='muted';
+  p.textContent='Crie sua conta ou entre no Perfil. Depois, encontre pessoas aqui: você pede, a pessoa aceita, e vocês entram no círculo um do outro.';
+  const btn=document.createElement('button'); btn.textContent='Ir para o Perfil';
+  btn.onclick=()=>irParaAba('perfil');
+  card.append(h,p,btn); caixa.appendChild(card); return;
+ }
+ if(MODO_NUVEM&&circuloSemTabela){
+  const card=document.createElement('div'); card.className='card';
+  const h=document.createElement('h3'); h.textContent='Falta ligar o Círculo no banco';
+  const p=document.createElement('p'); p.className='muted';
+  p.textContent='A tabela de amizades ainda não foi criada no Supabase. O dono do projeto precisa rodar o SQL do Círculo (está nas instruções do projeto) no Editor SQL. Depois disso, esta aba funciona sem mudar o site.';
+  card.append(h,p); caixa.appendChild(card);
+ }
+ const busca=document.createElement('div'); busca.className='card';
+ const rotulo=document.createElement('label'); rotulo.textContent='Encontrar pessoas';
+ const campo=document.createElement('input'); campo.id='busca-pessoa';
+ campo.placeholder='Nome ou @usuário (vazio mostra quem já chegou)';
+ const btnBuscar=document.createElement('button'); btnBuscar.textContent='Buscar';
+ btnBuscar.onclick=()=>buscarPessoas(campo.value);
+ campo.onkeydown=e=>{ if(e.key==='Enter') buscarPessoas(campo.value); };
+ busca.append(rotulo,campo,btnBuscar);
+ if(resultadosBusca!==null){
+  if(!resultadosBusca.length){
+   const vazio=document.createElement('p'); vazio.className='muted';
+   vazio.textContent='Ninguém encontrado com esse nome ou @.'; busca.appendChild(vazio);
+  }
+  resultadosBusca.forEach(p=>busca.appendChild(linhaPessoa(p,true)));
+ }
+ caixa.appendChild(busca);
+ const linhas=linhasAmizade();
+ secaoPessoas(caixa,'Pedidos recebidos',
+  linhas.filter(l=>l.status==='pendente'&&l.destinatario_id===conta.id),
+  'Nenhum pedido esperando você.');
+ secaoPessoas(caixa,'Meu círculo',
+  linhas.filter(l=>l.status==='aceita'),
+  'Seu círculo ainda está vazio. Busque uma pessoa acima e faça o pedido.');
+ secaoPessoas(caixa,'Pedidos enviados',
+  linhas.filter(l=>l.status==='pendente'&&l.solicitante_id===conta.id),
+  'Você não tem pedidos aguardando aceite.');
+}
 // ===== Desafio Bíblico (quiz) =====
 // Só joga com conta (local ou nuvem): o recorde fica no perfil da pessoa.
 const LS_DESAFIO='rc_desafio';
@@ -1128,7 +1458,7 @@ function atualizarConquistas(){
  const detalhe=document.getElementById('conquistas-lista');
  if(detalhe) detalhe.textContent=lista.length?"("+lista.join(" · ")+")":"";
 }
-function irParaPerfil(){ document.querySelectorAll('nav button')[4].click(); }
+function irParaPerfil(){ irParaAba('perfil'); }
 function renderizarDesafio(temaPre,nivelPre){
  const caixa=document.getElementById('desafio-conteudo'); if(!caixa) return;
  clearInterval(timerDesafio); rodada=null;
