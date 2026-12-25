@@ -389,6 +389,18 @@ body[data-tema="dark"] .btn-amem.ativo svg path{fill:#bfe3ff}
  .perfil-numero{min-width:0;flex:1}
  .perfil-numero b{font-size:20px}
 }
+/* Numeros do perfil clicaveis e paginas de livro (conquistas/cursos) */
+button.perfil-numero{background:none;border:0;padding:6px 2px;cursor:pointer;font:inherit;border-radius:10px}
+button.perfil-numero:active{background:var(--fundo-claro)}
+.livro-pagina{background:var(--fundo-suave);border:1px solid var(--borda-suave);border-radius:14px;padding:22px 18px;text-align:center;margin:10px 0}
+.livro-pagina h4{margin:8px 0 6px;color:var(--titulo);font-size:19px}
+.livro-trofeu{color:var(--destaque);display:flex;justify-content:center}
+.livro-trofeu svg{width:54px;height:54px}
+.livro-linha{margin:5px 0;color:var(--texto)}
+.livro-pagina .secundario{margin-top:12px}
+.livro-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px}
+.livro-nav button{min-height:36px;padding:7px 12px;font-size:13.5px}
+.livro-nav button:disabled{opacity:.45}
 </style>
 </head>
 <body>
@@ -708,11 +720,10 @@ document.addEventListener('click',function(e){
 <p class="aviso-bloqueio" id="aviso-bloqueio-perfil" style="display:none"></p>
 <hr>
 <div class="perfil-numeros">
-<div class="perfil-numero"><b id="total">0</b><span>Publicações</span></div>
-<div class="perfil-numero"><b id="conquistas">0</b><span>Conquistas</span></div>
-<div class="perfil-numero"><b id="cursos-concluidos">0</b><span>Cursos</span></div>
+<button type="button" class="perfil-numero" onclick="abrirPublicacoesPerfil()"><b id="total">0</b><span>Publicações</span></button>
+<button type="button" class="perfil-numero" onclick="abrirConquistasPerfil()"><b id="conquistas">0</b><span>Conquistas</span></button>
+<button type="button" class="perfil-numero" onclick="abrirCursosPerfil()"><b id="cursos-concluidos">0</b><span>Cursos</span></button>
 </div>
-<p class="muted conquistas-lista" id="conquistas-lista"></p>
 <div class="acoes"><button class="secundario" onclick="sair()" title="Sair da conta">Fugir 🏃</button></div>
 </div>
 
@@ -769,7 +780,7 @@ document.addEventListener('click',function(e){
 <button class="secundario" onclick="removerFoto()">Remover foto</button></div>
 </div>
 
-<div class="card">
+<div class="card" id="card-minhas-publicacoes">
 <h3>Minhas publicações</h3>
 <p class="muted">Seu painel: só você e quem está no seu círculo veem suas publicações aqui no perfil.</p>
 <button type="button" class="composer-fechado" id="composer-perfil-fechado" onclick="abrirCompositor('perfil')"><span class="composer-avatar" id="avatar-composer-perfil">?</span><span>O que você está pensando?</span></button>
@@ -938,7 +949,17 @@ async function carregarProgressoNuvem(){
   const {data,error}=await sb.from('perfis').select('cursos_progresso').eq('id',perfilNuvem.id).single();
   if(!error){
    const local=progressoCursos(), nuvem=(data&&data.cursos_progresso)||{}, junto={...local};
-   Object.keys(nuvem).forEach(k=>{ junto[k]=[...new Set([...(local[k]||[]),...(nuvem[k]||[])])]; });
+   Object.keys(nuvem).forEach(k=>{ if(k!=='_datas') junto[k]=[...new Set([...(local[k]||[]),...(nuvem[k]||[])])]; });
+   const datasJuntas={...(local._datas||{})};
+   Object.keys(nuvem._datas||{}).forEach(k=>{
+    const a=datasJuntas[k]||{}, b=nuvem._datas[k]||{};
+    datasJuntas[k]={
+     inicio:Math.min(a.inicio||Infinity,b.inicio||Infinity)===Infinity?undefined:Math.min(a.inicio||Infinity,b.inicio||Infinity),
+     conclusao:Math.max(a.conclusao||0,b.conclusao||0)||undefined,
+     segundos:Math.max(a.segundos||0,b.segundos||0)
+    };
+   });
+   junto._datas=datasJuntas;
    const tudo=lerLS(LS_CURSOS,{}); tudo[chaveProgresso()]=junto; gravarLS(LS_CURSOS,tudo);
    progressoNuvemCarregado=true;
    // Sobe a mescla: o que foi feito neste aparelho entra na conta sem apagar nada.
@@ -1416,7 +1437,11 @@ function renderizarAula(caixa,prog){
  concluir.onclick=()=>{
   const p2=progressoCursos(); const lista=p2[curso.id]||[];
   if(!lista.includes(aulaAberta)) lista.push(aulaAberta);
-  p2[curso.id]=lista; salvarProgressoCursos(p2);
+  p2[curso.id]=lista;
+  p2._datas=p2._datas||{}; const reg=p2._datas[curso.id]=p2._datas[curso.id]||{};
+  if(!reg.inicio) reg.inicio=Date.now();
+  if(lista.length>=curso.aulas.length&&!reg.conclusao) reg.conclusao=Date.now();
+  salvarProgressoCursos(p2);
   if(cursoConcluido(curso,p2)){ aulaAberta=null; renderizarCursos(); const c2=document.getElementById('cursos-conteudo'); renderizarCertificado(c2,curso); }
   else if(aulaAberta<curso.aulas.length-1){ aulaAberta++; renderizarCursos(); }
   else { aulaAberta=null; renderizarCursos(); }
@@ -3004,25 +3029,114 @@ function linhaCursoPerfil(item){
  linha.append(quem,btn);
  return linha;
 }
+let paginaCursoPerfil=0;
+function formatarDataHora(ts){
+ if(!ts) return '';
+ return new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function formatarTempoEstudo(segundos){
+ segundos=Math.round(segundos||0);
+ if(segundos<60) return segundos+' segundos';
+ const min=Math.round(segundos/60);
+ if(min<60) return min+(min===1?' minuto':' minutos');
+ const h=Math.floor(min/60), resto=min%60;
+ return h+(h===1?' hora':' horas')+(resto?' e '+resto+' min':'');
+}
+function navegacaoLivro(pagina,total,aoVirar){
+ const nav=document.createElement('div'); nav.className='livro-nav';
+ const ant=document.createElement('button'); ant.type='button'; ant.className='secundario'; ant.textContent='← Anterior';
+ ant.disabled=pagina<=0; ant.onclick=()=>aoVirar(pagina-1);
+ const pos=document.createElement('span'); pos.className='muted';
+ pos.textContent=total?('Página '+(pagina+1)+' de '+total):'Página 1 de 1';
+ const prox=document.createElement('button'); prox.type='button'; prox.className='secundario'; prox.textContent='Próxima →';
+ prox.disabled=pagina>=total-1; prox.onclick=()=>aoVirar(pagina+1);
+ nav.append(ant,pos,prox);
+ return nav;
+}
 function renderizarCursosPerfil(){
  const caixa=document.getElementById('cursos-perfil-lista'); if(!caixa) return;
  caixa.innerHTML='';
  const conta=contaAtual(); if(!conta) return;
- const {fazendo,concluidos}=cursosPorProgresso(progressoCursos());
- if(!fazendo.length&&!concluidos.length){
+ const prog=progressoCursos();
+ const {fazendo,concluidos}=cursosPorProgresso(prog);
+ const itens=[...fazendo,...concluidos];
+ if(!itens.length){
+  const pagina=document.createElement('div'); pagina.className='livro-pagina';
+  const t=document.createElement('b'); t.textContent='Nenhum curso ainda';
   const p=document.createElement('p'); p.className='muted';
-  p.textContent='Você ainda não começou nenhum curso. Toque em "Ver todos os cursos" e comece o primeiro.';
-  caixa.appendChild(p); return;
+  p.textContent='Você ainda não começou nenhum curso. Toque em "Ver todos os cursos" e comece o primeiro; ele aparece aqui como uma página do seu livro.';
+  pagina.append(t,p); caixa.appendChild(pagina);
+  caixa.appendChild(navegacaoLivro(0,0,()=>{}));
+  return;
  }
- if(fazendo.length){
-  const h=document.createElement('b'); h.textContent='Fazendo agora'; caixa.appendChild(h);
-  fazendo.forEach(item=>caixa.appendChild(linhaCursoPerfil(item)));
+ paginaCursoPerfil=Math.max(0,Math.min(paginaCursoPerfil,itens.length-1));
+ const item=itens[paginaCursoPerfil];
+ const reg=(prog._datas||{})[item.curso.id]||{};
+ const pagina=document.createElement('div'); pagina.className='livro-pagina';
+ const selo=document.createElement('span'); selo.className='tag';
+ selo.textContent=item.concluido?'Concluído ✓':'Fazendo agora';
+ const t=document.createElement('h4'); t.textContent=item.curso.titulo;
+ pagina.append(selo,t);
+ if(item.curso.seloAutoria) pagina.appendChild(seloAutoriaEl(item.curso.autorUsuario));
+ const linhas=[];
+ linhas.push('Aulas: '+item.feitas+' de '+item.total+(item.concluido?' (todas)':''));
+ if(reg.inicio) linhas.push('Começou em: '+formatarDataHora(reg.inicio));
+ if(item.concluido&&reg.conclusao){
+  linhas.push('Concluiu em: '+formatarDataHora(reg.conclusao));
+  if(reg.inicio){
+   const dias=Math.floor((reg.conclusao-reg.inicio)/86400000);
+   linhas.push(dias<=0?'Levou: concluiu no mesmo dia':'Levou: '+dias+(dias===1?' dia':' dias'));
+  }
+ }else if(item.concluido){
+  linhas.push('Concluído antes do registro de datas começar.');
  }
- if(concluidos.length){
-  const h=document.createElement('b'); h.textContent='Concluídos'; caixa.appendChild(h);
-  concluidos.forEach(item=>caixa.appendChild(linhaCursoPerfil(item)));
- }
+ if(reg.segundos) linhas.push('Tempo de estudo neste curso: '+formatarTempoEstudo(reg.segundos));
+ linhas.forEach(texto=>{
+  const p=document.createElement('p'); p.className='livro-linha'; p.textContent=texto;
+  pagina.appendChild(p);
+ });
+ const btn=document.createElement('button'); btn.className='secundario';
+ btn.textContent=item.concluido?'Rever o curso':'Continuar o curso';
+ btn.onclick=()=>{ cursoAberto=item.i; aulaAberta=null; editandoCurso=null; irParaAba('cursos'); renderizarCursos(); };
+ pagina.appendChild(btn);
+ caixa.appendChild(pagina);
+ caixa.appendChild(navegacaoLivro(paginaCursoPerfil,itens.length,p=>{ paginaCursoPerfil=p; renderizarCursosPerfil(); }));
 }
+function abrirPublicacoesPerfil(){
+ const card=document.getElementById('card-minhas-publicacoes');
+ if(card) card.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function abrirConquistasPerfil(){
+ const card=document.getElementById('card-conquistas'); if(!card) return;
+ card.style.display='block';
+ const btn=document.getElementById('btn-trofeu-perfil');
+ if(btn){ btn.classList.add('ativo'); btn.setAttribute('aria-expanded','true'); }
+ renderizarConquistasDetalhe();
+ card.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function abrirCursosPerfil(){
+ const card=document.getElementById('card-cursos-perfil'); if(!card) return;
+ card.style.display='block';
+ const btn=document.getElementById('btn-cursos-perfil');
+ if(btn){ btn.classList.add('ativo'); btn.setAttribute('aria-expanded','true'); }
+ renderizarCursosPerfil();
+ card.scrollIntoView({behavior:'smooth',block:'start'});
+}
+// Tempo de estudo por curso: conta enquanto o curso esta aberto na aba Cursos.
+setInterval(()=>{
+ try{
+  if(cursoAberto===null||document.visibilityState!=='visible') return;
+  const aba=document.getElementById('cursos');
+  if(!aba||!aba.classList.contains('active')||!contaAtual()) return;
+  const curso=todosCursos()[cursoAberto]; if(!curso) return;
+  const prog=progressoCursos();
+  prog._datas=prog._datas||{};
+  const reg=prog._datas[curso.id]=prog._datas[curso.id]||{};
+  if(!reg.inicio) reg.inicio=Date.now();
+  reg.segundos=(reg.segundos||0)+5;
+  salvarProgressoCursos(prog);
+ }catch(e){}
+},5000);
 function alternarDiarioPerfil(forcar){
  const card=document.getElementById('card-diario');
  const btn=document.getElementById('btn-diario-perfil');
@@ -4083,21 +4197,29 @@ function conquistasDesafio(){ return conquistasDeDados(dadosDesafio()); }
 function svgTrofeu(){
  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 21h8M10 17h4l.5 4h-5z"/></svg>';
 }
+let paginaConquista=0;
 function renderizarConquistasDetalhe(){
  const caixa=document.getElementById('conquistas-detalhe'); if(!caixa) return;
  caixa.innerHTML='';
  const d=dadosDesafio(), lista=conquistasDeDados(d);
  if(!lista.length){
+  const pagina=document.createElement('div'); pagina.className='livro-pagina';
+  pagina.innerHTML='<div class="livro-trofeu">'+svgTrofeu()+'</div>';
+  const t=document.createElement('b'); t.textContent='Nenhuma conquista ainda';
   const p=document.createElement('p'); p.className='muted';
-  p.textContent='Nenhuma conquista ainda. Jogue uma rodada do Desafio ou um jogo de Davi e a primeira aparece aqui.';
-  caixa.appendChild(p);
+  p.textContent='Jogue uma rodada do Desafio ou um jogo de Davi e a primeira conquista aparece aqui, como a primeira página do seu livro.';
+  pagina.append(t,p); caixa.appendChild(pagina);
+  caixa.appendChild(navegacaoLivro(0,0,()=>{}));
+ }else{
+  paginaConquista=Math.max(0,Math.min(paginaConquista,lista.length-1));
+  const pagina=document.createElement('div'); pagina.className='livro-pagina';
+  pagina.innerHTML='<div class="livro-trofeu">'+svgTrofeu()+'</div>';
+  const t=document.createElement('h4'); t.textContent=lista[paginaConquista];
+  const pos=document.createElement('p'); pos.className='muted';
+  pos.textContent='Conquista '+(paginaConquista+1)+' de '+lista.length;
+  pagina.append(t,pos); caixa.appendChild(pagina);
+  caixa.appendChild(navegacaoLivro(paginaConquista,lista.length,p=>{ paginaConquista=p; renderizarConquistasDetalhe(); }));
  }
- lista.forEach(nome=>{
-  const linha=document.createElement('div'); linha.className='conquista-linha';
-  linha.innerHTML=svgTrofeu();
-  const b=document.createElement('b'); b.textContent=nome;
-  linha.appendChild(b); caixa.appendChild(linha);
- });
  const resumo=document.createElement('p'); resumo.className='muted';
  const jogos=d.jogos||{};
  resumo.textContent='Rodadas do Desafio: '+(d.rodadas||0)
@@ -4123,8 +4245,6 @@ function atualizarConquistas(){
  const el=document.getElementById('conquistas'); if(!el) return;
  const lista=conquistasDesafio();
  el.textContent=lista.length;
- const detalhe=document.getElementById('conquistas-lista');
- if(detalhe) detalhe.textContent=lista.length?"("+lista.join(" · ")+")":"";
  const card=document.getElementById('card-conquistas');
  if(card&&card.style.display!=='none') renderizarConquistasDetalhe();
 }
