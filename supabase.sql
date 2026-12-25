@@ -439,3 +439,62 @@ create policy "publicar meu louvor" on public.louvores for insert
 drop policy if exists "apagar meu louvor" on public.louvores;
 create policy "apagar meu louvor" on public.louvores for delete
   using (auth.uid() = autor_id);
+
+-- Selo de autoria + denuncia de direitos no Louvor + conquistas na conta.
+-- selo_autoria: quem publica curso/aula ou louvor assina com o @ que o
+-- material pertence a ele (responsabilidade no @, nao no app).
+-- oculto: faixa denunciada pelo detentor dos direitos fica escondida
+-- (nao apagada); o autor reativa assinando que e dele, sem depender de
+-- ninguem aprovar. desafio_recorde: conquistas do Desafio e dos jogos
+-- guardadas na conta (sem esta coluna elas ficavam so no aparelho).
+alter table public.perfis add column if not exists desafio_recorde jsonb default '{}'::jsonb;
+alter table public.cursos add column if not exists selo_autoria boolean not null default false;
+alter table public.louvores add column if not exists selo_autoria boolean not null default false;
+alter table public.louvores add column if not exists oculto boolean not null default false;
+alter table public.louvores add column if not exists denuncia_direitos_em timestamptz;
+-- Faixa escondida some para todos; o autor ainda le a propria (reativar)
+drop policy if exists "ouvir louvores" on public.louvores;
+create policy "ouvir louvores" on public.louvores for select
+  using (oculto = false or auth.uid() = autor_id);
+drop policy if exists "editar meu louvor" on public.louvores;
+create policy "editar meu louvor" on public.louvores for update
+  using (auth.uid() = autor_id)
+  with check (auth.uid() = autor_id);
+-- Aviso ao autor nas notificacoes (ator = o proprio autor, sem expor quem denunciou)
+alter table public.notificacoes drop constraint if exists notificacoes_tipo_check;
+alter table public.notificacoes add constraint notificacoes_tipo_check
+  check (tipo in ('comentario','amem','oracao','circulo_pedido','circulo_aceito','mensagem','moderacao','louvor_direitos'));
+alter table public.notificacoes drop constraint if exists notificacoes_check;
+alter table public.notificacoes add constraint notificacoes_check
+  check (destinatario_id <> ator_id or tipo in ('moderacao','louvor_direitos'));
+-- Denunciar: qualquer conta (menos o autor) esconde a faixa na hora e avisa o autor
+create or replace function public.denunciar_louvor_direitos(p_louvor uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  autor uuid;
+begin
+  if auth.uid() is null then raise exception 'Entre na sua conta para denunciar.'; end if;
+  select autor_id into autor from public.louvores where id = p_louvor;
+  if autor is null then raise exception 'Louvor nao encontrado.'; end if;
+  if autor = auth.uid() then raise exception 'Voce nao pode denunciar o seu proprio louvor.'; end if;
+  update public.louvores
+    set oculto = true, denuncia_direitos_em = now()
+    where id = p_louvor;
+  insert into public.notificacoes
+    (destinatario_id, ator_id, tipo, referencia_id, chave)
+    values (autor, autor, 'louvor_direitos', p_louvor,
+            'louvor_direitos:' || p_louvor)
+    on conflict do nothing;
+end $$;
+grant execute on function public.denunciar_louvor_direitos(uuid) to authenticated;
+-- Reativar: so o autor, assinando com o @ que o material pertence a ele
+create or replace function public.reativar_louvor(p_louvor uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Entre na sua conta.'; end if;
+  update public.louvores
+    set oculto = false, selo_autoria = true
+    where id = p_louvor and autor_id = auth.uid();
+  if not found then raise exception 'So o autor pode reativar este louvor.'; end if;
+end $$;
+grant execute on function public.reativar_louvor(uuid) to authenticated;

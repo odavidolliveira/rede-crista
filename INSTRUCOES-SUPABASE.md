@@ -767,3 +767,81 @@ Castelo Forte cantado por Gareth Hughes, CC BY-SA 3.0; Graça Maravilhosa
 pela Sacred Harp Singing Society, domínio público), porque as gravações
 em português da Harpa Cristã encontradas na internet não declaram licença
 das gravações.
+
+## Selo de autoria, denúncia de direitos e conquistas
+
+Quem publica curso/aula ou louvor marca o **selo de autoria** ("este
+material pertence a mim"): o selo aparece no material com o @ de quem
+publicou, e a responsabilidade pelo material fica no @, não no app. Sem
+marcar, não publica.
+
+No Louvor, o botão **Denúncia** é para o detentor dos direitos: denunciou,
+a faixa **esconde** na hora (não é apagada), quem publicou recebe aviso no
+sininho e **reativa com um toque** em "Meus louvores" no perfil, assinando
+com o @ dele que o material é dele — sem depender de ninguém aprovar.
+
+As **conquistas** do Desafio e dos jogos ficam na coluna
+`perfis.desafio_recorde`: sem ela, elas só existiam no aparelho e pareciam
+zerar. Com ela, o site carrega da conta antes de salvar e mescla pelo
+maior valor — conquista nunca volta para trás.
+
+Rode este SQL (Editor SQL → nova consulta → colar → Run):
+
+```sql
+alter table public.perfis add column if not exists desafio_recorde jsonb default '{}'::jsonb;
+alter table public.cursos add column if not exists selo_autoria boolean not null default false;
+alter table public.louvores add column if not exists selo_autoria boolean not null default false;
+alter table public.louvores add column if not exists oculto boolean not null default false;
+alter table public.louvores add column if not exists denuncia_direitos_em timestamptz;
+drop policy if exists "ouvir louvores" on public.louvores;
+create policy "ouvir louvores" on public.louvores for select
+  using (oculto = false or auth.uid() = autor_id);
+drop policy if exists "editar meu louvor" on public.louvores;
+create policy "editar meu louvor" on public.louvores for update
+  using (auth.uid() = autor_id)
+  with check (auth.uid() = autor_id);
+alter table public.notificacoes drop constraint if exists notificacoes_tipo_check;
+alter table public.notificacoes add constraint notificacoes_tipo_check
+  check (tipo in ('comentario','amem','oracao','circulo_pedido','circulo_aceito','mensagem','moderacao','louvor_direitos'));
+alter table public.notificacoes drop constraint if exists notificacoes_check;
+alter table public.notificacoes add constraint notificacoes_check
+  check (destinatario_id <> ator_id or tipo in ('moderacao','louvor_direitos'));
+create or replace function public.denunciar_louvor_direitos(p_louvor uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  autor uuid;
+begin
+  if auth.uid() is null then raise exception 'Entre na sua conta para denunciar.'; end if;
+  select autor_id into autor from public.louvores where id = p_louvor;
+  if autor is null then raise exception 'Louvor nao encontrado.'; end if;
+  if autor = auth.uid() then raise exception 'Voce nao pode denunciar o seu proprio louvor.'; end if;
+  update public.louvores
+    set oculto = true, denuncia_direitos_em = now()
+    where id = p_louvor;
+  insert into public.notificacoes
+    (destinatario_id, ator_id, tipo, referencia_id, chave)
+    values (autor, autor, 'louvor_direitos', p_louvor,
+            'louvor_direitos:' || p_louvor)
+    on conflict do nothing;
+end $$;
+grant execute on function public.denunciar_louvor_direitos(uuid) to authenticated;
+create or replace function public.reativar_louvor(p_louvor uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Entre na sua conta.'; end if;
+  update public.louvores
+    set oculto = false, selo_autoria = true
+    where id = p_louvor and autor_id = auth.uid();
+  if not found then raise exception 'So o autor pode reativar este louvor.'; end if;
+end $$;
+grant execute on function public.reativar_louvor(uuid) to authenticated;
+```
+
+Sem rodar esse SQL, o site degrada com aviso honesto: publicar curso ou
+louvor com selo fica bloqueado, a denúncia de direitos avisa que falta
+ligar no banco, e as conquistas ficam guardadas neste aparelho (sobem
+sozinhas depois que o SQL rodar). O player do YouTube na aba Louvor não
+precisa de banco: o vídeo toca incorporado pelo player do próprio YouTube,
+sem baixar nada. A busca livre dentro do YouTube exige a chave oficial do
+YouTube, que a Rede ainda não tem — por isso o site abre a procura no
+YouTube e a pessoa cola o link aqui para tocar dentro do app.

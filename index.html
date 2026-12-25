@@ -241,6 +241,36 @@ body.com-player main{padding-bottom:210px}
 @media (min-width:768px){body.com-player main{padding-bottom:40px}}
 @media (max-width:767px){nav button{flex:1;min-width:0;font-size:9.5px}nav button svg{width:20px;height:20px}}
 .instalar-ajuda{color:#f3e5bd;font-size:13px;line-height:1.55;margin:10px auto 0;max-width:480px}
+.composer-card{padding:12px 14px}
+.composer-fechado{display:flex;align-items:center;gap:10px;width:100%;background:#eef6ff;color:#4f637c;border:1px solid #c9ddef;border-radius:999px;padding:8px 14px 8px 8px;font-weight:normal;text-align:left;font-size:15px}
+.composer-fechado:hover{background:#e1edf9}
+.composer-avatar{width:38px;height:38px;border-radius:50%;background:#12568f;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;flex:none;overflow:hidden}
+.composer-avatar img{width:100%;height:100%;object-fit:cover}
+.composer-barra{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.btn-anexo{display:inline-flex;align-items:center;gap:6px;background:#e1edf9;color:#12568f;padding:9px 12px;border-radius:999px;font-size:13px}
+.btn-anexo svg{width:19px;height:19px;flex:none}
+.composer-barra .chavinha{flex:1;min-width:190px;margin:0}
+.composer-opcoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.composer-opcoes select{flex:1;min-width:150px;margin:0;padding:10px}
+.audio-post{width:100%;margin:8px 0}
+.previa-audio{display:none;margin:8px 0}
+.previa-audio audio{width:100%}
+.selo-autoria{display:inline-block;background:#fdf6dd;border:1px solid #c9a227;color:#6b5410;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:bold;margin:4px 4px 4px 0}
+.caixa-selo{display:flex;gap:10px;align-items:flex-start;background:#fdf6dd;border:1px solid #c9a227;border-radius:12px;padding:12px;margin:12px 0;cursor:pointer}
+.caixa-selo input{width:22px;height:22px;flex:none;margin:2px 0 0}
+.caixa-selo b{color:#6b5410}
+.caixa-selo span{display:block;font-weight:normal;color:#173653;font-size:13px;line-height:1.5;margin-top:2px}
+.youtube-player{position:relative;padding-top:56.25%;margin:12px 0;border-radius:12px;overflow:hidden;background:#0b2f52}
+.youtube-player iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.louvor-oculto{background:#fdecec;border:1px solid #f0b4b4;border-radius:12px;padding:12px;margin:10px 0}
+.btn-denuncia-direitos{background:#fdecec;color:#9c2b2b;padding:9px 11px;font-size:12px;flex:none}
+.conquista-linha{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #eef4fb}
+.conquista-linha:last-child{border-bottom:0}
+.conquista-linha svg{width:24px;height:24px;color:#c9a227;flex:none}
+.curso-perfil-linha{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eef4fb}
+.curso-perfil-linha:last-child{border-bottom:0}
+.curso-perfil-linha .quem{flex:1;min-width:0}
+.perfil-botoes-topo{flex-wrap:wrap;justify-content:flex-end}
 </style>
 </head>
 <body>
@@ -276,35 +306,45 @@ body.com-player main{padding-bottom:210px}
 <h2>Comunidade</h2>
 <p class="muted">Um espaço para compartilhar sua fé.</p>
 
-<div class="card">
-<b>Compartilhe uma reflexão</b>
+<div class="card composer-card">
+<button type="button" class="composer-fechado" id="composer-comunidade-fechado" onclick="abrirCompositor('comunidade')"><span class="composer-avatar" id="avatar-composer-comunidade">?</span><span>O que você está pensando?</span></button>
+<div id="composer-comunidade-aberto" style="display:none">
 <p class="muted" id="quem-publica"></p>
 <p class="aviso-bloqueio" id="aviso-bloqueio-inicio" style="display:none"></p>
-<textarea id="mensagem" placeholder="O que você gostaria de compartilhar?"></textarea>
-<label>Foto (opcional)</label>
-<input id="post-foto" type="file" accept="image/*" onchange="escolherFotoPost(this)">
+<textarea id="mensagem" rows="3" placeholder="O que você está pensando?"></textarea>
+<input id="post-foto" type="file" accept="image/*" style="display:none" onchange="escolherFotoPost(this)">
+<input id="post-audio" type="file" accept="audio/*" style="display:none" onchange="escolherAudioPost(this)">
 <div class="previa-foto" id="previa-foto-post">
 <img id="previa-foto-img" alt="Foto escolhida">
 <button class="secundario" onclick="removerFotoPost()">Remover foto</button>
 </div>
-<label>Onde publicar</label>
+<div class="previa-audio" id="previa-audio-post">
+<audio id="previa-audio-el" controls></audio>
+<button class="secundario" onclick="removerAudioPost()">Remover áudio</button>
+</div>
+<div class="composer-barra">
+<button type="button" class="btn-anexo" onclick="anexarNoCompositor('comunidade','foto')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg>Foto</button>
+<button type="button" class="btn-anexo" onclick="anexarNoCompositor('comunidade','audio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>Áudio</button>
 <div class="chavinha" role="group" aria-label="Onde publicar">
 <button type="button" id="destino-comunidade-comunidade" class="active" aria-pressed="true" onclick="escolherDestino('comunidade','comunidade')">Comunidade</button>
 <button type="button" id="destino-comunidade-perfil" aria-pressed="false" onclick="escolherDestino('comunidade','perfil')">Perfil</button>
 </div>
+</div>
 <p class="muted" id="destino-comunidade-aviso">Vai para o feed da Comunidade.</p>
-<label>Tipo de publicação</label>
-<select id="post-tipo">
+<div class="composer-opcoes">
+<select id="post-tipo" aria-label="Tipo de publicação">
 <option value="reflexao">Reflexão</option>
 <option value="oracao">Pedido de oração</option>
 <option value="devocional">Devocional</option>
 </select>
-<label>Quem pode ver</label>
-<select id="post-visibilidade">
+<select id="post-visibilidade" aria-label="Quem pode ver">
 <option value="todos">Todos na comunidade</option>
 <option value="circulo">Só meu círculo</option>
 </select>
-<button onclick="publicar()">Publicar</button>
+</div>
+<div class="acoes"><button onclick="publicar()">Publicar</button>
+<button class="secundario" onclick="fecharCompositor('comunidade')">Fechar</button></div>
+</div>
 </div>
 
 <div class="filtro-feed">
@@ -368,17 +408,26 @@ body.com-player main{padding-bottom:210px}
 <div class="card">
 <div class="busca-louvor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="busca-louvor" placeholder="Buscar música, pessoa ou @usuário" oninput="renderizarLouvor()"></div>
 </div>
+<div class="card">
+<h3>Louvor no YouTube, tocando aqui dentro</h3>
+<p class="muted">Cole o link de um vídeo do YouTube e ele toca aqui no app, pelo player do próprio YouTube, sem baixar nada e sem sair da Rede Cristã. Quem cuida dos direitos do vídeo é o YouTube.</p>
+<div class="busca-louvor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="busca-youtube" placeholder="Cole o link do YouTube ou escreva o nome do louvor"></div>
+<div class="acoes"><button onclick="buscarYoutubeLouvor()">Buscar / tocar aqui</button></div>
+<p class="muted" id="youtube-aviso">A busca livre dentro do YouTube exige a chave oficial do YouTube, que a Rede ainda não tem. Por isso: escreva o nome, toque em buscar e a gente abre a procura no YouTube; achou o vídeo, copie o link dele e cole aqui — aí ele toca aqui dentro.</p>
+<div id="youtube-resultado"></div>
+</div>
 <div id="louvor-lista"></div>
 <div class="card">
 <h3>Publicar meu louvor</h3>
-<p class="muted">Você toca ou canta na igreja? Publique seu trabalho: ele aparece aqui na aba Louvor e no seu perfil. Só publique áudio seu ou que você tem direito de compartilhar.</p>
+<p class="muted">Você toca ou canta na igreja? Publique seu trabalho: ele aparece aqui na aba Louvor e no seu perfil. Pode ser arquivo de áudio, link direto do áudio ou link do seu vídeo no YouTube.</p>
 <p class="muted" id="louvor-aviso-publicar"></p>
 <label>Título do louvor</label>
 <input id="louvor-titulo" placeholder="Ex.: Chuva de Graça (violão e voz)">
 <label>Arquivo de áudio do aparelho (até 3 MB)</label>
 <input id="louvor-arquivo" type="file" accept="audio/*">
-<label>Ou link direto do áudio (mp3, ogg, m4a...)</label>
-<input id="louvor-link" placeholder="https://.../meu-louvor.mp3">
+<label>Ou link do seu YouTube / link direto do áudio (mp3, ogg, m4a...)</label>
+<input id="louvor-link" placeholder="https://www.youtube.com/watch?v=... ou https://.../meu-louvor.mp3">
+<label class="caixa-selo" for="louvor-selo"><input type="checkbox" id="louvor-selo"><span><b>Selo de autoria: este material pertence a mim.</b><span>Marcando, você assina com o seu @ que este louvor é seu trabalho. A responsabilidade pelo material é do seu @, não do app.</span></span></label>
 <div class="acoes"><button onclick="publicarLouvor()">Publicar louvor</button></div>
 </div>
 <p class="muted">Hinos clássicos livres: as gravações em português da Harpa Cristã encontradas na internet não declaram licença, então começamos com gravações de licença clara (crédito em cada faixa). Os louvores da rede são de quem publicou.</p>
@@ -457,6 +506,8 @@ body.com-player main{padding-bottom:210px}
 <div class="avatar" id="perfil-avatar"></div>
 <div class="perfil-botoes-topo">
 <button class="btn-engrenagem" id="btn-calendario-perfil" onclick="alternarTemposPerfil()" title="Meu tempo e calendário" aria-label="Meu tempo e calendário" aria-expanded="false" aria-controls="card-tempos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m12 13.2 1 2 2.2.3-1.6 1.6.4 2.2-2-1-2 1 .4-2.2-1.6-1.6 2.2-.3z" fill="currentColor" stroke="none"/></svg></button>
+<button class="btn-engrenagem" id="btn-trofeu-perfil" onclick="alternarConquistasPerfil()" title="Minhas conquistas" aria-label="Minhas conquistas" aria-expanded="false" aria-controls="card-conquistas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 21h8M10 17h4l.5 4h-5z"/></svg></button>
+<button class="btn-engrenagem" id="btn-cursos-perfil" onclick="alternarCursosPerfil()" title="Meus cursos" aria-label="Meus cursos" aria-expanded="false" aria-controls="card-cursos-perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v6"/></svg></button>
 <button class="btn-engrenagem" id="btn-engrenagem" onclick="alternarEditarPerfil()" title="Editar perfil" aria-label="Editar perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button>
 </div>
 </div>
@@ -491,6 +542,20 @@ body.com-player main{padding-bottom:210px}
 <p class="muted" id="tempos-aviso"></p>
 </div>
 
+<div class="card" id="card-conquistas" style="display:none">
+<h3>Minhas conquistas</h3>
+<p class="muted">Desafio Bíblico e jogos: suas conquistas ficam guardadas na sua conta e não zeram.</p>
+<div id="conquistas-detalhe"></div>
+<p class="muted" id="conquistas-aviso"></p>
+</div>
+
+<div class="card" id="card-cursos-perfil" style="display:none">
+<h3>Meus cursos</h3>
+<p class="muted">Os cursos que você está fazendo e os que já concluiu, com acesso rápido.</p>
+<div id="cursos-perfil-lista"></div>
+<div class="acoes"><button class="secundario" onclick="irParaAba('cursos')">Ver todos os cursos</button></div>
+</div>
+
 <div class="card" id="card-editar-perfil" style="display:none">
 <h3>Editar perfil</h3>
 <label>Nome</label>
@@ -508,32 +573,39 @@ body.com-player main{padding-bottom:210px}
 <div class="card">
 <h3>Minhas publicações</h3>
 <p class="muted">Seu painel: só você e quem está no seu círculo veem suas publicações aqui no perfil.</p>
-<button class="btn-adicionar-postagem" onclick="alternarCompositorPerfil()">Adicionar postagem</button>
+<button type="button" class="composer-fechado" id="composer-perfil-fechado" onclick="abrirCompositor('perfil')"><span class="composer-avatar" id="avatar-composer-perfil">?</span><span>O que você está pensando?</span></button>
 <div id="compositor-perfil" style="display:none">
-<textarea id="perfil-mensagem" placeholder="O que você gostaria de compartilhar no seu perfil?"></textarea>
-<label>Foto (opcional)</label>
-<input id="perfil-post-foto" type="file" accept="image/*" onchange="escolherFotoPost(this,'perfil')">
+<textarea id="perfil-mensagem" rows="3" placeholder="O que você está pensando?"></textarea>
+<input id="perfil-post-foto" type="file" accept="image/*" style="display:none" onchange="escolherFotoPost(this,'perfil')">
+<input id="perfil-post-audio" type="file" accept="audio/*" style="display:none" onchange="escolherAudioPost(this,'perfil')">
 <div class="previa-foto" id="previa-foto-perfil">
 <img id="previa-foto-perfil-img" alt="Foto escolhida">
 <button class="secundario" onclick="removerFotoPost('perfil')">Remover foto</button>
 </div>
-<label>Onde publicar</label>
+<div class="previa-audio" id="previa-audio-perfil">
+<audio id="previa-audio-perfil-el" controls></audio>
+<button class="secundario" onclick="removerAudioPost('perfil')">Remover áudio</button>
+</div>
+<div class="composer-barra">
+<button type="button" class="btn-anexo" onclick="anexarNoCompositor('perfil','foto')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg>Foto</button>
+<button type="button" class="btn-anexo" onclick="anexarNoCompositor('perfil','audio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>Áudio</button>
 <div class="chavinha" role="group" aria-label="Onde publicar">
 <button type="button" id="destino-perfil-comunidade" aria-pressed="false" onclick="escolherDestino('perfil','comunidade')">Comunidade</button>
 <button type="button" id="destino-perfil-perfil" class="active" aria-pressed="true" onclick="escolherDestino('perfil','perfil')">Perfil</button>
 </div>
+</div>
 <p class="muted" id="destino-perfil-aviso">Fica no seu painel do perfil, só para quem está no seu círculo. Não aparece no feed da Comunidade.</p>
-<label>Tipo de publicação</label>
-<select id="perfil-post-tipo">
+<div class="composer-opcoes">
+<select id="perfil-post-tipo" aria-label="Tipo de publicação">
 <option value="reflexao">Reflexão</option>
 <option value="oracao">Pedido de oração</option>
 <option value="devocional">Devocional</option>
 </select>
-<label>Quem pode ver</label>
-<select id="perfil-post-visibilidade" disabled>
+<select id="perfil-post-visibilidade" aria-label="Quem pode ver" disabled>
 <option value="todos">Todos na comunidade</option>
 <option value="circulo" selected>Só meu círculo</option>
 </select>
+</div>
 <div class="acoes"><button onclick="publicarDoPerfil()">Publicar</button>
 <button class="secundario" onclick="alternarCompositorPerfil(false)">Cancelar</button></div>
 </div>
@@ -641,14 +713,18 @@ const CURSOS=[
 ];
 const LS_CURSOS='rc_cursos_progresso';
 let cursoAberto=null, aulaAberta=null;
+let progressoNuvemCarregado=false;
 function chaveProgresso(){ const c=contaAtual(); return c?c.id:'visitante'; }
 function progressoCursos(){ const tudo=lerLS(LS_CURSOS,{}); return tudo[chaveProgresso()]||{}; }
 function salvarProgressoCursos(prog){
  const tudo=lerLS(LS_CURSOS,{}); tudo[chaveProgresso()]=prog; gravarLS(LS_CURSOS,tudo);
- if(MODO_NUVEM&&perfilNuvem&&sb){
+ // Nunca salvar na nuvem antes de carregar dela: aparelho vazio nao pode
+ // apagar o progresso guardado na conta. O carregamento mescla e sobe.
+ if(MODO_NUVEM&&perfilNuvem&&sb&&progressoNuvemCarregado){
   sb.from('perfis').update({cursos_progresso:prog}).eq('id',perfilNuvem.id).then(()=>{},()=>{});
  }
  atualizarContadorCursos();
+ try{ renderizarCursosPerfil(); }catch(e){}
 }
 function cursoConcluido(curso,prog){ return (prog[curso.id]||[]).length>=curso.aulas.length; }
 function atualizarContadorCursos(){
@@ -660,16 +736,20 @@ async function carregarProgressoNuvem(){
  if(!MODO_NUVEM||!perfilNuvem||!sb) return;
  try{
   const {data,error}=await sb.from('perfis').select('cursos_progresso').eq('id',perfilNuvem.id).single();
-  if(!error&&data&&data.cursos_progresso){
-   const local=progressoCursos(), nuvem=data.cursos_progresso, junto={...local};
+  if(!error){
+   const local=progressoCursos(), nuvem=(data&&data.cursos_progresso)||{}, junto={...local};
    Object.keys(nuvem).forEach(k=>{ junto[k]=[...new Set([...(local[k]||[]),...(nuvem[k]||[])])]; });
    const tudo=lerLS(LS_CURSOS,{}); tudo[chaveProgresso()]=junto; gravarLS(LS_CURSOS,tudo);
+   progressoNuvemCarregado=true;
+   // Sobe a mescla: o que foi feito neste aparelho entra na conta sem apagar nada.
+   sb.from('perfis').update({cursos_progresso:junto}).eq('id',perfilNuvem.id).then(()=>{},()=>{});
   }
  }catch(e){}
  carregarAnotacoesNuvem();
  try{ carregarTemposNuvem(); }catch(e){}
  try{ carregarDesafioNuvem(); }catch(e){}
  atualizarContadorCursos(); renderizarCursos();
+ try{ renderizarCursosPerfil(); }catch(e){}
 }
 
 // ===== Anotações pessoais (devocional e aulas) =====
@@ -724,6 +804,26 @@ function caixaAnotacao(chave,tituloPublicacao){
  return caixa;
 }
 
+
+// Selo de autoria: quem publica aula/curso ou louvor assina com o @
+// que o material pertence a ele; a responsabilidade fica no @, nao no app.
+function seloAutoriaEl(usuario){
+ const selo=document.createElement('span'); selo.className='selo-autoria';
+ selo.textContent='Selo de autoria: este material pertence a '+(usuario?'@'+usuario:'quem publicou');
+ selo.title='Quem publicou assinou que este material pertence a ele. A responsabilidade pelo material é do @ de quem publicou, não do app.';
+ return selo;
+}
+function caixaSeloAutoria(id,marcado){
+ const rot=document.createElement('label'); rot.className='caixa-selo'; rot.htmlFor=id;
+ const chk=document.createElement('input'); chk.type='checkbox'; chk.id=id; chk.checked=!!marcado;
+ const texto=document.createElement('span');
+ const b=document.createElement('b'); b.textContent='Selo de autoria: este material pertence a mim.';
+ const detalhe=document.createElement('span');
+ detalhe.textContent='Marcando, você assina com o seu @ que este material é seu trabalho. A responsabilidade pelo material é do seu @, não do app. Sem marcar, não publica.';
+ texto.append(b,detalhe);
+ rot.append(chk,texto);
+ return rot;
+}
 
 // ===== Videoaula e quiz do curso =====
 function embedVideo(url){
@@ -798,11 +898,13 @@ function caixaQuizAula(curso,aula){
 // ===== Cursos publicados pelos usuários =====
 const LS_CURSOS_USUARIOS='rc_cursos_usuarios';
 let editandoCurso=null; // null | {id} (id vazio = curso novo)
+let cursosSemSelo=false;
 function cursosLocais(){ return lerLS(LS_CURSOS_USUARIOS,[]); }
 function todosCursos(){
  const oficiais=CURSOS.map(c=>({...c,oficial:true}));
  const daComunidade=MODO_NUVEM
   ? cursosNuvem.map(c=>({id:c.id,titulo:c.titulo,descricao:c.descricao||'',aulas:c.aulas||[],
+      seloAutoria:!!c.selo_autoria,
       autorId:c.autor_id,autorNome:c.perfis?c.perfis.nome:'',autorUsuario:c.perfis?c.perfis.usuario:''}))
   : cursosLocais();
  return oficiais.concat(daComunidade);
@@ -810,10 +912,16 @@ function todosCursos(){
 async function carregarCursosNuvem(){
  if(!MODO_NUVEM||!sb) return;
  try{
-  const {data,error}=await sb.from('cursos')
-   .select('id,autor_id,titulo,descricao,aulas,criado_em,perfis(nome,usuario)')
+  let resp=await sb.from('cursos')
+   .select('id,autor_id,titulo,descricao,aulas,selo_autoria,criado_em,perfis(nome,usuario)')
    .order('criado_em',{ascending:false}).limit(100);
-  if(!error&&data) cursosNuvem=data;
+  if(resp.error&&/selo_autoria/.test(resp.error.message||'')){
+   cursosSemSelo=true;
+   resp=await sb.from('cursos')
+    .select('id,autor_id,titulo,descricao,aulas,criado_em,perfis(nome,usuario)')
+    .order('criado_em',{ascending:false}).limit(100);
+  }else if(!resp.error) cursosSemSelo=false;
+  if(!resp.error&&resp.data) cursosNuvem=resp.data;
  }catch(e){}
  renderizarCursos();
 }
@@ -910,6 +1018,7 @@ function renderizarEditorCurso(caixa){
  }
  (existente&&existente.aulas.length?existente.aulas:[null]).forEach(a=>caixaAulas.appendChild(blocoAula(a)));
  numerar();
+ card.appendChild(caixaSeloAutoria('curso-selo',existente&&existente.seloAutoria));
  const acoes=document.createElement('div'); acoes.className='acoes';
  const addAula=document.createElement('button'); addAula.className='secundario'; addAula.textContent='+ Adicionar aula';
  addAula.onclick=()=>{ caixaAulas.appendChild(blocoAula(null)); numerar(); };
@@ -918,6 +1027,9 @@ function renderizarEditorCurso(caixa){
  salvar.onclick=async()=>{
   const titulo=inTitulo.value.trim(), descricao=inDescricao.value.trim();
   if(titulo.length<3) return alert('Escreva o título do curso.');
+  const seloMarcado=document.getElementById('curso-selo');
+  if(!seloMarcado||!seloMarcado.checked)
+   return alert('Para publicar, marque o selo de autoria: \'este material pertence a mim\'. Sem marcar, o curso não publica.');
   const aulas=[];
   for(const bloco of caixaAulas.querySelectorAll('.aula-editor')){
    const t=bloco.querySelector('.aula-titulo').value.trim();
@@ -941,20 +1053,26 @@ function renderizarEditorCurso(caixa){
   }
   if(!aulas.length) return alert('Adicione pelo menos uma aula.');
   if(MODO_NUVEM){
-   const dados={autor_id:conta.id,titulo,descricao,aulas};
+   const dados={autor_id:conta.id,titulo,descricao,aulas,selo_autoria:true};
    const resp=existente
     ? await sb.from('cursos').update(dados).eq('id',existente.id)
     : await sb.from('cursos').insert(dados);
-   if(resp.error) return alert('Não consegui publicar: '+resp.error.message+' (Se a tabela de cursos ainda não foi criada no Supabase, rode o SQL das instruções.)');
+   if(resp.error){
+    if(/selo_autoria/.test(resp.error.message||'')){
+     cursosSemSelo=true;
+     return alert('Falta ligar o selo de autoria no banco: o dono do projeto precisa rodar o SQL do selo (instruções do projeto) no Supabase. Seu curso não foi publicado ainda e continua aqui no editor.');
+    }
+    return alert('Não consegui publicar: '+resp.error.message+' (Se a tabela de cursos ainda não foi criada no Supabase, rode o SQL das instruções.)');
+   }
    await carregarCursosNuvem();
   }else{
    const lista=cursosLocais();
    if(existente){
     const i=lista.findIndex(c=>c.id===existente.id);
-    if(i>=0) lista[i]={...lista[i],titulo,descricao,aulas};
+    if(i>=0) lista[i]={...lista[i],titulo,descricao,aulas,seloAutoria:true};
    }else{
     lista.unshift({id:'u-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
-     titulo,descricao,aulas,autorId:conta.id,autorNome:conta.nome,autorUsuario:conta.usuario,
+     titulo,descricao,aulas,seloAutoria:true,autorId:conta.id,autorNome:conta.nome,autorUsuario:conta.usuario,
      criadoEm:new Date().toISOString()});
    }
    if(!gravarLS(LS_CURSOS_USUARIOS,lista)) return alert('Não consegui salvar neste aparelho (armazenamento cheio?).');
@@ -1017,6 +1135,7 @@ function renderizarCursos(){
    const autor=document.createElement('p'); autor.className='muted';
    autor.textContent='por '+(curso.autorNome||'Membro da comunidade')+(curso.autorUsuario?' (@'+curso.autorUsuario+')':'');
    card.appendChild(autor);
+   if(curso.seloAutoria) card.appendChild(seloAutoriaEl(curso.autorUsuario));
   }
   card.append(barra,info,btn);
   const conta=contaAtual();
@@ -1042,6 +1161,7 @@ function renderizarCurso(caixa,prog){
   const autor=document.createElement('p'); autor.className='muted';
   autor.textContent='Curso da comunidade, por '+(curso.autorNome||'Membro da comunidade')+(curso.autorUsuario?' (@'+curso.autorUsuario+')':'');
   caixa.appendChild(autor);
+  if(curso.seloAutoria) caixa.appendChild(seloAutoriaEl(curso.autorUsuario));
  }
  curso.aulas.forEach((aula,i)=>{
   const card=document.createElement('div'); card.className='card aula-item';
@@ -1211,7 +1331,7 @@ function textoCompartilharPost(post){
  const trecho=trechoCompartilhar(post.texto,300);
  const corpo=trecho
   ? tipo+' de '+autor+' na Rede Cristã:\n"'+trecho+'"'
-  : autor+' publicou uma foto na Rede Cristã. Vem ver:';
+  : autor+' publicou '+(post.foto&&/^data:audio\//.test(post.foto)?'um áudio':'uma foto')+' na Rede Cristã. Vem ver:';
  return textoConviteRede(corpo);
 }
 function textoCompartilharDevocional(dev){
@@ -1746,6 +1866,7 @@ function elementoPost(post){
  const mensagem=document.createElement('p'); mensagem.textContent=post.texto;
  let fotoEl=null;
  if(post.foto&&/^data:image\//.test(post.foto)){ fotoEl=document.createElement('img'); fotoEl.className='foto-post'; fotoEl.src=post.foto; fotoEl.alt='Foto da publicação'; fotoEl.loading='lazy'; }
+ else if(post.foto&&/^data:audio\//.test(post.foto)){ fotoEl=document.createElement('audio'); fotoEl.className='audio-post'; fotoEl.controls=true; fotoEl.preload='metadata'; fotoEl.src=post.foto; }
  const data=document.createElement('span'); data.className='tag';
  data.textContent=new Date(post.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
  el.append(cab,selos,mensagem); if(fotoEl) el.appendChild(fotoEl); el.appendChild(data);
@@ -1813,7 +1934,7 @@ function renderizarPosts(){
  const tag=document.createElement('span'); tag.className='tag'; tag.textContent='Publicação de exemplo';
  exemplo.append(b,t,tag); caixa.appendChild(exemplo);
 }
-let fotoPostPendente='', fotoPerfilPendente='';
+let fotoPostPendente='', fotoPerfilPendente='', audioPostPendente='', audioPerfilPendente='';
 const destinoEscolhido={comunidade:'comunidade',perfil:'perfil'};
 function escolherDestino(origem,valor){
  destinoEscolhido[origem]=valor;
@@ -1835,7 +1956,80 @@ function alternarCompositorPerfil(abrir){
  const caixa=document.getElementById('compositor-perfil'); if(!caixa) return;
  const mostrar=abrir!==undefined?abrir:caixa.style.display==='none';
  caixa.style.display=mostrar?'block':'none';
+ const fechado=document.getElementById('composer-perfil-fechado');
+ if(fechado) fechado.style.display=mostrar?'none':'flex';
  if(mostrar){ const t=document.getElementById('perfil-mensagem'); if(t) t.focus(); }
+}
+function abrirCompositor(origem){
+ if(!contaAtual()){
+  alert('Entre na sua conta (aba Perfil) para publicar.');
+  irParaAba('perfil'); return false;
+ }
+ if(origem==='perfil'){ alternarCompositorPerfil(true); return true; }
+ const aberto=document.getElementById('composer-comunidade-aberto');
+ const fechado=document.getElementById('composer-comunidade-fechado');
+ if(aberto) aberto.style.display='block';
+ if(fechado) fechado.style.display='none';
+ const t=document.getElementById('mensagem'); if(t) t.focus();
+ return true;
+}
+function fecharCompositor(origem){
+ if(origem==='perfil'){ alternarCompositorPerfil(false); return; }
+ const aberto=document.getElementById('composer-comunidade-aberto');
+ const fechado=document.getElementById('composer-comunidade-fechado');
+ if(aberto) aberto.style.display='none';
+ if(fechado) fechado.style.display='flex';
+}
+function anexarNoCompositor(origem,tipo){
+ if(!abrirCompositor(origem)) return;
+ const id=origem==='perfil'
+  ?(tipo==='foto'?'perfil-post-foto':'perfil-post-audio')
+  :(tipo==='foto'?'post-foto':'post-audio');
+ const input=document.getElementById(id);
+ if(input) input.click();
+}
+async function escolherAudioPost(input,origem){
+ const arquivo=input.files&&input.files[0]; if(!arquivo) return;
+ if(arquivo.size>3*1024*1024){
+  alert('Este áudio tem '+(arquivo.size/1048576).toFixed(1)+' MB e o limite é 3 MB. Comprima o áudio ou publique um trecho menor.');
+  input.value=''; return;
+ }
+ if(arquivo.type&&!arquivo.type.startsWith('audio/')){
+  alert('Este arquivo não é um áudio.'); input.value=''; return;
+ }
+ let audio='';
+ try{
+  audio=await new Promise((resolve,reject)=>{
+   const leitor=new FileReader();
+   leitor.onload=()=>resolve(leitor.result);
+   leitor.onerror=()=>reject(new Error('ler'));
+   leitor.readAsDataURL(arquivo);
+  });
+ }catch(e){ alert('Não consegui ler esse áudio.'); input.value=''; return; }
+ if(origem==='perfil'){
+  removerFotoPost('perfil');
+  audioPerfilPendente=audio;
+  document.getElementById('previa-audio-perfil-el').src=audio;
+  document.getElementById('previa-audio-perfil').style.display='block';
+ }else{
+  removerFotoPost();
+  audioPostPendente=audio;
+  document.getElementById('previa-audio-el').src=audio;
+  document.getElementById('previa-audio-post').style.display='block';
+ }
+}
+function removerAudioPost(origem){
+ if(origem==='perfil'){
+  audioPerfilPendente='';
+  const input=document.getElementById('perfil-post-audio'); if(input) input.value='';
+  const previa=document.getElementById('previa-audio-perfil'); if(previa) previa.style.display='none';
+  const el=document.getElementById('previa-audio-perfil-el'); if(el) el.removeAttribute('src');
+  return;
+ }
+ audioPostPendente='';
+ const input=document.getElementById('post-audio'); if(input) input.value='';
+ const previa=document.getElementById('previa-audio-post'); if(previa) previa.style.display='none';
+ const el=document.getElementById('previa-audio-el'); if(el) el.removeAttribute('src');
 }
 function fotoPostParaDataURL(arquivo){
  return new Promise((resolve,reject)=>{
@@ -1865,10 +2059,12 @@ async function escolherFotoPost(input,origem){
   return;
  }
  if(origem==='perfil'){
+  removerAudioPost('perfil');
   fotoPerfilPendente=foto;
   document.getElementById('previa-foto-perfil-img').src=foto;
   document.getElementById('previa-foto-perfil').style.display='block';
  }else{
+  removerAudioPost();
   fotoPostPendente=foto;
   document.getElementById('previa-foto-img').src=foto;
   document.getElementById('previa-foto-post').style.display='block';
@@ -1890,8 +2086,8 @@ async function publicarTexto(texto,opcoes){
  const tipo=(opcoes&&opcoes.tipo)||'reflexao';
  const destino=(opcoes&&opcoes.destino)==='perfil'?'perfil':'comunidade';
  const visibilidade=destino==='perfil'?'circulo':((opcoes&&opcoes.visibilidade)||'todos');
- const foto=(opcoes&&opcoes.foto)||'';
- if(!texto&&!foto){ alert('Escreva uma mensagem ou escolha uma foto.'); return false; }
+ const foto=(opcoes&&opcoes.foto)||(opcoes&&opcoes.audio)||'';
+ if(!texto&&!foto){ alert('Escreva uma mensagem ou escolha uma foto ou um áudio.'); return false; }
  const bloqueio=textoBloqueio(contaAtual());
  if(bloqueio){ alert(bloqueio); return false; }
  if(MODO_NUVEM){
@@ -1915,7 +2111,7 @@ async function publicarTexto(texto,opcoes){
   if(resp.error&&foto){
    // Sem a coluna foto, não publica sem a foto nem perde o texto:
    // o compositor mantém texto e prévia para tentar de novo.
-   alert('Não consegui publicar com foto. Falta rodar o SQL da foto no Supabase (instruções do projeto). Nada foi publicado e seu texto continua aqui. ('+resp.error.message+')');
+   alert('Não consegui publicar com o anexo. Falta rodar o SQL da foto no Supabase (instruções do projeto). Nada foi publicado e seu texto continua aqui. ('+resp.error.message+')');
    return false;
   }
   if(resp.error&&(tipo!=='reflexao'||visibilidade!=='todos')){
@@ -1939,15 +2135,16 @@ async function publicarTexto(texto,opcoes){
 async function publicar(){
  const tipo=document.getElementById('post-tipo').value;
  const visibilidade=document.getElementById('post-visibilidade').value;
- if(await publicarTexto(document.getElementById('mensagem').value,{tipo,visibilidade,destino:destinoEscolhido.comunidade,foto:fotoPostPendente})){
-  document.getElementById('mensagem').value=''; removerFotoPost();
+ if(await publicarTexto(document.getElementById('mensagem').value,{tipo,visibilidade,destino:destinoEscolhido.comunidade,foto:fotoPostPendente,audio:audioPostPendente})){
+  document.getElementById('mensagem').value=''; removerFotoPost(); removerAudioPost();
+  fecharCompositor('comunidade');
  }
 }
 async function publicarDoPerfil(){
  const tipo=document.getElementById('perfil-post-tipo').value;
  const visibilidade=document.getElementById('perfil-post-visibilidade').value;
- if(await publicarTexto(document.getElementById('perfil-mensagem').value,{tipo,visibilidade,destino:destinoEscolhido.perfil,foto:fotoPerfilPendente})){
-  document.getElementById('perfil-mensagem').value=''; removerFotoPost('perfil');
+ if(await publicarTexto(document.getElementById('perfil-mensagem').value,{tipo,visibilidade,destino:destinoEscolhido.perfil,foto:fotoPerfilPendente,audio:audioPerfilPendente})){
+  document.getElementById('perfil-mensagem').value=''; removerFotoPost('perfil'); removerAudioPost('perfil');
   alternarCompositorPerfil(false);
  }
 }
@@ -1956,6 +2153,12 @@ function atualizarTela(){
  document.getElementById('aviso-conta').textContent=MODO_NUVEM
   ?'Conta na nuvem (Supabase): seu perfil e suas publicações ficam salvos e você entra de qualquer aparelho com e-mail e senha. A senha é cuidada pelo Supabase — ninguém do site tem acesso a ela.'
   :'Conta local neste aparelho: sem servidor ainda. Seus dados ficam só neste navegador — limpar os dados do navegador apaga a conta. A senha é guardada só como código (hash), nunca em texto puro. É uma demonstração local, não uma conta na nuvem.';
+ ['avatar-composer-comunidade','avatar-composer-perfil'].forEach(idAv=>{
+  const avC=document.getElementById(idAv); if(!avC) return;
+  avC.innerHTML='';
+  if(conta&&conta.foto){ const imgC=document.createElement('img'); imgC.src=conta.foto; imgC.alt=''; avC.appendChild(imgC); }
+  else avC.textContent=conta?iniciais(conta.nome):'?';
+ });
  document.getElementById('quem-publica').textContent=conta
   ?'Publicando como '+conta.nome+' (@'+conta.usuario+')'
   :MODO_NUVEM?'Entre na aba Perfil para publicar.':'Entre na aba Perfil para publicar com sua conta local.';
@@ -1983,6 +2186,7 @@ function atualizarTela(){
  try{ atualizarSeloConversas(); }catch(e){}
  try{ atualizarSeloNotificacoes(); if(document.getElementById('notificacoes').classList.contains('active')) renderizarNotificacoes(); }catch(e){}
  atualizarContadorCursos();
+ try{ renderizarCursosPerfil(); }catch(e){}
  try{ atualizarConquistas(); }catch(e){}
  try{ mesclarVisitanteNosTempos(); renderizarTempos(); renderizarDiaria(); }catch(e){}
  renderizarCursos();
@@ -2414,8 +2618,16 @@ async function abrirPerfilPublico(id,conhecido){
  pessoasCache[id]=perfilPublico;
  irParaAba('circulo'); renderizarCirculo();
  if(MODO_NUVEM&&sb){
-  const {data}=await sb.from('perfis').select('id,nome,usuario,bio,foto').eq('id',id).single();
-  if(data){ perfilPublico=data; pessoasCache[id]=data; renderizarCirculo(); }
+  let resp=await sb.from('perfis')
+   .select('id,nome,usuario,bio,foto,cursos_progresso,desafio_recorde').eq('id',id).single();
+  if(resp.error&&/desafio_recorde|cursos_progresso/.test(resp.error.message||'')){
+   resp=await sb.from('perfis')
+    .select('id,nome,usuario,bio,foto,cursos_progresso').eq('id',id).single();
+  }
+  if(resp.error){
+   resp=await sb.from('perfis').select('id,nome,usuario,bio,foto').eq('id',id).single();
+  }
+  if(resp.data){ perfilPublico=resp.data; pessoasCache[id]=resp.data; renderizarCirculo(); }
  }
 }
 function postsDaPessoa(id){
@@ -2438,6 +2650,101 @@ function alternarTemposPerfil(){
  card.style.display=abrirCard?'block':'none';
  if(btn){ btn.classList.toggle('ativo',abrirCard); btn.setAttribute('aria-expanded',abrirCard?'true':'false'); }
  if(abrirCard){ try{ renderizarTempos(); }catch(e){} card.scrollIntoView({behavior:'smooth',block:'start'}); }
+}
+function cursosPorProgresso(prog){
+ prog=prog||{};
+ const fazendo=[], concluidos=[];
+ todosCursos().forEach((curso,i)=>{
+  const feitas=(prog[curso.id]||[]).length, total=curso.aulas.length;
+  if(!total||!feitas) return;
+  const item={curso,i,feitas,total,concluido:feitas>=total};
+  if(item.concluido) concluidos.push(item); else fazendo.push(item);
+ });
+ return {fazendo,concluidos};
+}
+function linhaCursoPerfil(item){
+ const linha=document.createElement('div'); linha.className='curso-perfil-linha';
+ const quem=document.createElement('div'); quem.className='quem';
+ const t=document.createElement('b'); t.textContent=item.curso.titulo;
+ const info=document.createElement('div'); info.className='muted';
+ info.textContent=item.concluido
+  ? 'Concluído · '+item.total+' de '+item.total+' aulas'
+  : 'Fazendo · '+item.feitas+' de '+item.total+' aulas';
+ quem.append(t,info);
+ if(item.curso.seloAutoria) quem.appendChild(seloAutoriaEl(item.curso.autorUsuario));
+ const btn=document.createElement('button'); btn.className='secundario';
+ btn.textContent=item.concluido?'Rever':'Continuar';
+ btn.onclick=()=>{ cursoAberto=item.i; aulaAberta=null; editandoCurso=null; irParaAba('cursos'); renderizarCursos(); };
+ linha.append(quem,btn);
+ return linha;
+}
+function renderizarCursosPerfil(){
+ const caixa=document.getElementById('cursos-perfil-lista'); if(!caixa) return;
+ caixa.innerHTML='';
+ const conta=contaAtual(); if(!conta) return;
+ const {fazendo,concluidos}=cursosPorProgresso(progressoCursos());
+ if(!fazendo.length&&!concluidos.length){
+  const p=document.createElement('p'); p.className='muted';
+  p.textContent='Você ainda não começou nenhum curso. Toque em "Ver todos os cursos" e comece o primeiro.';
+  caixa.appendChild(p); return;
+ }
+ if(fazendo.length){
+  const h=document.createElement('b'); h.textContent='Fazendo agora'; caixa.appendChild(h);
+  fazendo.forEach(item=>caixa.appendChild(linhaCursoPerfil(item)));
+ }
+ if(concluidos.length){
+  const h=document.createElement('b'); h.textContent='Concluídos'; caixa.appendChild(h);
+  concluidos.forEach(item=>caixa.appendChild(linhaCursoPerfil(item)));
+ }
+}
+function alternarCursosPerfil(){
+ const card=document.getElementById('card-cursos-perfil');
+ const btn=document.getElementById('btn-cursos-perfil');
+ if(!card) return;
+ const abrirCard=card.style.display==='none';
+ card.style.display=abrirCard?'block':'none';
+ if(btn){ btn.classList.toggle('ativo',abrirCard); btn.setAttribute('aria-expanded',abrirCard?'true':'false'); }
+ if(abrirCard){ renderizarCursosPerfil(); card.scrollIntoView({behavior:'smooth',block:'start'}); }
+}
+function progressoDaPessoa(pessoa){
+ if(MODO_NUVEM) return pessoa.cursos_progresso||null;
+ const tudo=lerLS(LS_CURSOS,{}); return tudo[pessoa.id]||{};
+}
+function secaoCursosPessoa(pessoa){
+ const prog=progressoDaPessoa(pessoa);
+ if(!prog) return null;
+ const {fazendo,concluidos}=cursosPorProgresso(prog);
+ if(!fazendo.length&&!concluidos.length) return null;
+ const caixa=document.createElement('div');
+ const h=document.createElement('h3');
+ h.textContent='Cursos que '+(pessoa.nome||'').split(' ')[0]+' está fazendo';
+ caixa.appendChild(h);
+ const card=document.createElement('div'); card.className='card';
+ fazendo.forEach(item=>card.appendChild(linhaCursoPerfil(item)));
+ concluidos.forEach(item=>card.appendChild(linhaCursoPerfil(item)));
+ caixa.appendChild(card);
+ return caixa;
+}
+function secaoConquistasPessoa(pessoa){
+ let dados=null;
+ if(MODO_NUVEM) dados=pessoa.desafio_recorde||null;
+ else { const tudo=lerLS(LS_DESAFIO,{}); dados=tudo[pessoa.id]||{}; }
+ if(!dados) return null;
+ const lista=conquistasDeDados(dados);
+ if(!lista.length) return null;
+ const caixa=document.createElement('div');
+ const h=document.createElement('h3');
+ h.textContent='Conquistas de '+(pessoa.nome||'').split(' ')[0];
+ caixa.appendChild(h);
+ const card=document.createElement('div'); card.className='card';
+ lista.forEach(nome=>{
+  const linha=document.createElement('div'); linha.className='conquista-linha';
+  linha.innerHTML=svgTrofeu();
+  const b=document.createElement('b'); b.textContent=nome;
+  linha.appendChild(b); card.appendChild(linha);
+ });
+ caixa.appendChild(card);
+ return caixa;
 }
 function podeVerPainel(pessoaId){
  const conta=contaAtual(); if(!conta) return false;
@@ -2502,6 +2809,8 @@ function renderizarPerfilPublico(caixa){
    cardCurso.append(t,d,btn); caixa.appendChild(cardCurso);
   });
  }
+ try{ const secC=secaoCursosPessoa(pessoa); if(secC) caixa.appendChild(secC); }catch(e){}
+ try{ const secQ=secaoConquistasPessoa(pessoa); if(secQ) caixa.appendChild(secQ); }catch(e){}
  try{ const secL=secaoLouvoresPessoa(pessoa); if(secL) caixa.appendChild(secL); }catch(e){}
  const hP=document.createElement('h3'); hP.textContent='Publicações';
  caixa.appendChild(hP);
@@ -3151,6 +3460,7 @@ function textoNotificacao(n){
  if(n.tipo==='circulo_aceito') return nome+' aceitou seu pedido e entrou no seu círculo.';
  if(n.tipo==='mensagem') return nome+' enviou uma mensagem para você.';
  if(n.tipo==='moderacao') return 'Uma publicação sua foi derrubada por '+LIMITE_DENUNCIAS+' denúncias da comunidade e você ficou sem poder publicar por um tempo. Veja no seu perfil até quando.';
+ if(n.tipo==='louvor_direitos') return 'Um louvor seu foi escondido por denúncia de direitos. Ele não foi apagado: se o material pertence a você, reative em Meus louvores, no seu perfil, assinando com o seu @.';
  return nome+' interagiu com você na Rede Cristã.';
 }
 function destacarPost(id){
@@ -3170,6 +3480,11 @@ async function clicarNotificacao(n){
   return;
  }
  if(n.tipo==='moderacao'){ irParaAba('perfil'); return; }
+ if(n.tipo==='louvor_direitos'){
+  irParaAba('perfil');
+  try{ carregarLouvores().then(()=>renderizarLouvoresPerfil()); }catch(e){}
+  return;
+ }
  if(n.tipo==='circulo_pedido'||n.tipo==='circulo_aceito'){
   if(n.ator) pessoasCache[n.atorId]=n.ator;
   perfilPublico=null;
@@ -3354,43 +3669,112 @@ const PONTOS_NIVEL={facil:100,medio:150,dificil:200};
 let rodada=null, timerDesafio=null;
 function embaralhar(lista){ const a=[...lista]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function dadosDesafio(){ const tudo=lerLS(LS_DESAFIO,{}); return tudo[chaveProgresso()]||{recordes:{},rodadas:0,melhorAcertos:0,melhorPontos:0,temas:{}}; }
+let desafioNuvemCarregado=false, desafioSemColuna=false;
+function mesclarDadosDesafio(local,nuvem){
+ local=local||{}; nuvem=nuvem||{};
+ const jogosJunto={};
+ const idsJogos=new Set([...Object.keys(local.jogos||{}),...Object.keys(nuvem.jogos||{})]);
+ idsJogos.forEach(id=>{
+  const jl=(local.jogos&&local.jogos[id])||{}, jn=(nuvem.jogos&&nuvem.jogos[id])||{};
+  jogosJunto[id]={faseMaxima:Math.max(jl.faseMaxima||0,jn.faseMaxima||0),
+   concluiu:Math.max(jl.concluiu||0,jn.concluiu||0),
+   tentativas:Math.max(jl.tentativas||0,jn.tentativas||0)};
+ });
+ const recordes={...(nuvem.recordes||{})};
+ Object.keys(local.recordes||{}).forEach(k=>{ recordes[k]=Math.max(recordes[k]||0,local.recordes[k]||0); });
+ return {recordes,jogos:jogosJunto,
+  rodadas:Math.max(local.rodadas||0,nuvem.rodadas||0),
+  melhorAcertos:Math.max(local.melhorAcertos||0,nuvem.melhorAcertos||0),
+  melhorPontos:Math.max(local.melhorPontos||0,nuvem.melhorPontos||0),
+  temas:{...(nuvem.temas||{}),...(local.temas||{})}};
+}
 function salvarDadosDesafio(d){
- const tudo=lerLS(LS_DESAFIO,{}); tudo[chaveProgresso()]=d; gravarLS(LS_DESAFIO,tudo);
- if(MODO_NUVEM&&perfilNuvem&&sb){
-  sb.from('perfis').update({desafio_recorde:d}).eq('id',perfilNuvem.id).then(()=>{},()=>{});
+ // Mescla com o que ja esta neste aparelho pelo maior valor: conquista
+ // nunca volta para tras nem zera.
+ const junto=mesclarDadosDesafio(dadosDesafio(),d);
+ const tudo=lerLS(LS_DESAFIO,{}); tudo[chaveProgresso()]=junto; gravarLS(LS_DESAFIO,tudo);
+ // Nunca salvar na nuvem antes de carregar dela (foi assim que zerava).
+ if(MODO_NUVEM&&perfilNuvem&&sb&&desafioNuvemCarregado&&!desafioSemColuna){
+  sb.from('perfis').update({desafio_recorde:junto}).eq('id',perfilNuvem.id).then(()=>{},()=>{});
  }
  atualizarConquistas();
+ return junto;
 }
 async function carregarDesafioNuvem(){
  if(!MODO_NUVEM||!perfilNuvem||!sb) return;
  try{
   const {data,error}=await sb.from('perfis').select('desafio_recorde').eq('id',perfilNuvem.id).single();
-  if(error||!data||!data.desafio_recorde) return;
-  const local=dadosDesafio(), nuvem=data.desafio_recorde;
-  const jogosJunto={...(nuvem.jogos||{}),...(local.jogos||{})};
-  ['davi','escolhe'].forEach(id=>{
-   const jl=(local.jogos&&local.jogos[id])||{}, jn=(nuvem.jogos&&nuvem.jogos[id])||{};
-   jogosJunto[id]={faseMaxima:Math.max(jl.faseMaxima||0,jn.faseMaxima||0),concluiu:Math.max(jl.concluiu||0,jn.concluiu||0),tentativas:Math.max(jl.tentativas||0,jn.tentativas||0)};
-  });
-  const junto={recordes:{...(nuvem.recordes||{})},rodadas:Math.max(local.rodadas||0,nuvem.rodadas||0),
-   jogos:jogosJunto,
-   melhorAcertos:Math.max(local.melhorAcertos||0,nuvem.melhorAcertos||0),
-   melhorPontos:Math.max(local.melhorPontos||0,nuvem.melhorPontos||0),
-   temas:{...(nuvem.temas||{}),...(local.temas||{})}};
-  Object.keys(local.recordes||{}).forEach(k=>{ junto.recordes[k]=Math.max(junto.recordes[k]||0,local.recordes[k]); });
+  if(error){
+   if(/desafio_recorde/.test(error.message||'')) desafioSemColuna=true;
+   atualizarConquistas();
+   return;
+  }
+  desafioSemColuna=false;
+  const junto=mesclarDadosDesafio(dadosDesafio(),(data&&data.desafio_recorde)||{});
   const tudo=lerLS(LS_DESAFIO,{}); tudo[chaveProgresso()]=junto; gravarLS(LS_DESAFIO,tudo);
+  desafioNuvemCarregado=true;
+  // Sobe a mescla para a conta: conquista feita neste aparelho nao se perde.
+  sb.from('perfis').update({desafio_recorde:junto}).eq('id',perfilNuvem.id).then(()=>{},()=>{});
  }catch(e){}
  atualizarConquistas(); renderizarDesafio();
 }
-function conquistasDesafio(){
- const d=dadosDesafio(), lista=[];
- if(d.rodadas>=1) lista.push("Primeira rodada");
+function conquistasDeDados(d){
+ d=d||{}; const lista=[];
+ if(d.rodadas>=1) lista.push("Primeira rodada do Desafio");
  if(d.rodadas>=5) lista.push("5 rodadas jogadas");
  if(d.melhorAcertos>=8) lista.push("8+ acertos numa rodada");
  if(d.melhorAcertos>=10) lista.push("Rodada perfeita");
  if(d.melhorPontos>=1000) lista.push("1.000 pontos numa rodada");
  if(Object.keys(d.temas||{}).length>=3) lista.push("Jogou todos os temas");
+ const jogos=d.jogos||{};
+ const nomesJogos={escolhe:'Deus escolhe Davi',davi:'Davi fugindo de Saul'};
+ Object.keys(nomesJogos).forEach(id=>{
+  const j=jogos[id]||{};
+  if(j.concluiu>=1) lista.push('Completou o jogo '+nomesJogos[id]);
+  else if(j.faseMaxima>=5) lista.push(nomesJogos[id]+': chegou à fase '+j.faseMaxima);
+  else if(j.faseMaxima>=1) lista.push('Começou o jogo '+nomesJogos[id]);
+ });
  return lista;
+}
+function conquistasDesafio(){ return conquistasDeDados(dadosDesafio()); }
+function svgTrofeu(){
+ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 21h8M10 17h4l.5 4h-5z"/></svg>';
+}
+function renderizarConquistasDetalhe(){
+ const caixa=document.getElementById('conquistas-detalhe'); if(!caixa) return;
+ caixa.innerHTML='';
+ const d=dadosDesafio(), lista=conquistasDeDados(d);
+ if(!lista.length){
+  const p=document.createElement('p'); p.className='muted';
+  p.textContent='Nenhuma conquista ainda. Jogue uma rodada do Desafio ou um jogo de Davi e a primeira aparece aqui.';
+  caixa.appendChild(p);
+ }
+ lista.forEach(nome=>{
+  const linha=document.createElement('div'); linha.className='conquista-linha';
+  linha.innerHTML=svgTrofeu();
+  const b=document.createElement('b'); b.textContent=nome;
+  linha.appendChild(b); caixa.appendChild(linha);
+ });
+ const resumo=document.createElement('p'); resumo.className='muted';
+ const jogos=d.jogos||{};
+ resumo.textContent='Rodadas do Desafio: '+(d.rodadas||0)
+  +' · Melhor rodada: '+(d.melhorAcertos||0)+' acertos, '+(d.melhorPontos||0)+' pontos'
+  +' · Deus escolhe Davi: fase '+((jogos.escolhe||{}).faseMaxima||0)+' de 10'
+  +' · Davi fugindo de Saul: fase '+((jogos.davi||{}).faseMaxima||0)+' de 10';
+ caixa.appendChild(resumo);
+ const aviso=document.getElementById('conquistas-aviso');
+ if(aviso) aviso.textContent=(MODO_NUVEM&&desafioSemColuna)
+  ? 'Falta ligar as conquistas no banco: o dono do projeto precisa rodar o SQL das conquistas (instruções do projeto) no Supabase. Até lá elas ficam guardadas neste aparelho e sobem sozinhas depois.'
+  : '';
+}
+function alternarConquistasPerfil(){
+ const card=document.getElementById('card-conquistas');
+ const btn=document.getElementById('btn-trofeu-perfil');
+ if(!card) return;
+ const abrirCard=card.style.display==='none';
+ card.style.display=abrirCard?'block':'none';
+ if(btn){ btn.classList.toggle('ativo',abrirCard); btn.setAttribute('aria-expanded',abrirCard?'true':'false'); }
+ if(abrirCard){ renderizarConquistasDetalhe(); card.scrollIntoView({behavior:'smooth',block:'start'}); }
 }
 function atualizarConquistas(){
  const el=document.getElementById('conquistas'); if(!el) return;
@@ -3398,6 +3782,8 @@ function atualizarConquistas(){
  el.textContent=lista.length;
  const detalhe=document.getElementById('conquistas-lista');
  if(detalhe) detalhe.textContent=lista.length?"("+lista.join(" · ")+")":"";
+ const card=document.getElementById('card-conquistas');
+ if(card&&card.style.display!=='none') renderizarConquistasDetalhe();
 }
 function irParaPerfil(){ irParaAba('perfil'); }
 function renderizarDesafio(temaPre,nivelPre){
@@ -5133,7 +5519,7 @@ const HINOS_CLASSICOS=[
 ];
 const LS_LOUVORES='rc_louvores_locais';
 const LIMITE_AUDIO_BYTES=3*1024*1024;
-let louvoresNuvem=[], louvoresSemTabela=false, louvoresCarregados=false;
+let louvoresNuvem=[], louvoresSemTabela=false, louvoresCarregados=false, louvoresSemDireitos=false;
 let filaLouvor=[], indiceLouvor=-1;
 const audioLouvor=(typeof Audio!=='undefined')?new Audio():null;
 if(audioLouvor){ audioLouvor.preload='metadata'; }
@@ -5143,10 +5529,17 @@ function todosLouvores(){
  const daRede=MODO_NUVEM?louvoresNuvem:louvoresLocais();
  return [...daRede,...HINOS_CLASSICOS];
 }
+function idYoutubeDe(url){
+ const m=String(url||'').trim().match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+ if(m) return m[1];
+ return /^[A-Za-z0-9_-]{11}$/.test(String(url||'').trim())?String(url).trim():null;
+}
 function louvoresFiltrados(){
  const campo=document.getElementById('busca-louvor');
  const termo=normLouvor(campo?campo.value:'').replace(/^@/,'');
- const lista=todosLouvores();
+ // Faixa escondida por denuncia de direitos nao aparece na aba para ninguem;
+ // o autor ve a dele em "Meus louvores", no perfil, para reativar.
+ const lista=todosLouvores().filter(l=>!l.oculto);
  if(!termo) return lista;
  return lista.filter(l=>normLouvor(l.titulo).includes(termo)
   ||normLouvor(l.autor).includes(termo)
@@ -5158,12 +5551,18 @@ function tabelaLouvoresFaltando(error){
 async function carregarLouvores(){
  if(!MODO_NUVEM||!sb){ louvoresCarregados=true; return; }
  try{
-  const {data,error}=await sb.from('louvores')
-   .select('id,autor_id,titulo,audio_url,criado_em')
+  let resp=await sb.from('louvores')
+   .select('id,autor_id,titulo,audio_url,selo_autoria,oculto,criado_em')
    .order('criado_em',{ascending:false}).limit(100);
-  if(error){ louvoresSemTabela=tabelaLouvoresFaltando(error); louvoresCarregados=true; return; }
+  if(resp.error&&/selo_autoria|oculto/.test(resp.error.message||'')){
+   louvoresSemDireitos=true;
+   resp=await sb.from('louvores')
+    .select('id,autor_id,titulo,audio_url,criado_em')
+    .order('criado_em',{ascending:false}).limit(100);
+  }else if(!resp.error) louvoresSemDireitos=false;
+  if(resp.error){ louvoresSemTabela=tabelaLouvoresFaltando(resp.error); louvoresCarregados=true; return; }
   louvoresSemTabela=false;
-  const linhas=data||[];
+  const linhas=resp.data||[];
   const ids=[...new Set(linhas.map(l=>l.autor_id))];
   let perfis={};
   if(ids.length){
@@ -5172,6 +5571,7 @@ async function carregarLouvores(){
   }
   louvoresNuvem=linhas.map(l=>({
    id:l.id,autorId:l.autor_id,titulo:l.titulo,audio:l.audio_url,criadoEm:l.criado_em,
+   seloAutoria:!!l.selo_autoria,oculto:!!l.oculto,
    autor:(perfis[l.autor_id]||{}).nome||'Membro da comunidade',
    usuario:(perfis[l.autor_id]||{}).usuario||''
   }));
@@ -5201,17 +5601,37 @@ function linhaLouvor(l,lista){
   a.title='Ver perfil';
   a.onclick=()=>abrirPerfilPublico(l.autorId,{id:l.autorId,nome:l.autor,usuario:l.usuario});
  }
- info.append(t,a); linha.appendChild(info);
+ info.append(t,a);
+ if(l.seloAutoria) info.appendChild(seloAutoriaEl(l.usuario));
+ if(idYoutubeDe(l.audio)){
+  const yt=document.createElement('span'); yt.className='selo-tipo'; yt.textContent='YouTube';
+  info.appendChild(yt);
+ }
+ linha.appendChild(info);
  const conta=contaAtual();
+ if(conta&&l.autorId===conta.id&&l.oculto){
+  const reativar=document.createElement('button'); reativar.textContent='Reativar: é meu';
+  reativar.title='Assinar que este material pertence a você e voltar a mostrar';
+  reativar.onclick=()=>reativarLouvor(l);
+  linha.appendChild(reativar);
+ }
  if(conta&&l.autorId===conta.id){
   const apagar=document.createElement('button'); apagar.className='perigo'; apagar.textContent='Apagar';
   apagar.onclick=()=>apagarLouvor(l);
   linha.appendChild(apagar);
  }
+ if(!l.classico&&!(conta&&l.autorId===conta.id)){
+  const den=document.createElement('button'); den.className='btn-denuncia-direitos';
+  den.textContent='Denúncia';
+  den.title='Se você é detentor dos direitos deste arquivo, denuncie e proteja seus direitos';
+  den.onclick=()=>denunciarLouvorDireitos(l);
+  linha.appendChild(den);
+ }
  const play=document.createElement('button'); play.className='btn-play-louvor';
- play.innerHTML=tocandoAgora(l)?svgPause():svgPlay();
- play.title=tocandoAgora(l)?'Pausar':'Tocar';
- play.setAttribute('aria-label',(tocandoAgora(l)?'Pausar ':'Tocar ')+l.titulo);
+ const tocando=tocandoAgora(l)&&!idYoutubeDe(l.audio);
+ play.innerHTML=tocando?svgPause():svgPlay();
+ play.title=tocando?'Pausar':'Tocar';
+ play.setAttribute('aria-label',(tocando?'Pausar ':'Tocar ')+l.titulo);
  play.onclick=()=>tocarLouvor(l,lista);
  linha.appendChild(play);
  return linha;
@@ -5225,7 +5645,7 @@ function renderizarLouvor(){
    ? 'Para publicar, entre na sua conta na aba Perfil. Ouvir não precisa de conta.'
    : (MODO_NUVEM&&louvoresSemTabela)
      ? 'Falta ligar os louvores no banco: o dono do projeto precisa rodar o SQL da aba Louvor no Supabase. Até lá dá para ouvir os hinos clássicos, mas publicar fica bloqueado.'
-     : 'Arquivo até 3 MB (música curta ou comprimida) ou link direto do áudio.';
+     : 'Arquivo até 3 MB, link direto do áudio ou link do seu YouTube. Marque o selo de autoria para publicar.';
  }
  const lista=louvoresFiltrados();
  const daRede=lista.filter(l=>!l.classico), classicos=lista.filter(l=>l.classico);
@@ -5254,10 +5674,18 @@ function renderizarLouvoresPerfil(){
   const p=document.createElement('p'); p.className='muted';
   p.textContent='Você ainda não publicou nenhum louvor.'; caixa.appendChild(p); return;
  }
- meus.forEach(l=>caixa.appendChild(linhaLouvor(l,meus)));
+ meus.forEach(l=>{
+  if(l.oculto){
+   const aviso=document.createElement('div'); aviso.className='louvor-oculto';
+   const p=document.createElement('p'); p.style.margin='0';
+   p.innerHTML='<b>\u201c'+l.titulo.replace(/</g,'&lt;')+'\u201d foi escondido por denúncia de direitos.</b> Ele não foi apagado. Se este material pertence a você, toque em \'Reativar: é meu\' e ele volta na hora, assinado pelo seu @.';
+   aviso.appendChild(p); caixa.appendChild(aviso);
+  }
+  caixa.appendChild(linhaLouvor(l,meus.filter(x=>!x.oculto)));
+ });
 }
 function secaoLouvoresPessoa(pessoa){
- const louvores=todosLouvores().filter(l=>l.autorId===pessoa.id);
+ const louvores=todosLouvores().filter(l=>l.autorId===pessoa.id&&!l.oculto);
  if(!louvores.length) return null;
  const caixa=document.createElement('div');
  const h=document.createElement('h3');
@@ -5287,7 +5715,66 @@ function atualizarPlayer(){
  if(audioLouvor.duration>0&&document.activeElement!==barra)
   barra.value=String(audioLouvor.currentTime/audioLouvor.duration*100);
 }
+function mostrarYoutubeVideo(videoId,titulo,autorTexto){
+ const caixa=document.getElementById('youtube-resultado'); if(!caixa||!videoId) return;
+ if(audioLouvor) audioLouvor.pause();
+ caixa.innerHTML='';
+ const moldura=document.createElement('div'); moldura.className='youtube-player';
+ const frame=document.createElement('iframe');
+ frame.src='https://www.youtube-nocookie.com/embed/'+videoId+'?rel=0&autoplay=1';
+ frame.title=titulo||'Vídeo do YouTube';
+ frame.allow='accelerometer; autoplay; encrypted-media; picture-in-picture';
+ frame.allowFullscreen=true;
+ moldura.appendChild(frame); caixa.appendChild(moldura);
+ if(titulo){
+  const t=document.createElement('p'); t.innerHTML='';
+  const b=document.createElement('b'); b.textContent=titulo; t.appendChild(b);
+  if(autorTexto){ const sp=document.createElement('span'); sp.className='muted'; sp.textContent=' · '+autorTexto; t.appendChild(sp); }
+  caixa.appendChild(t);
+ }
+ caixa.scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function buscarYoutubeLouvor(){
+ const campo=document.getElementById('busca-youtube');
+ const aviso=document.getElementById('youtube-aviso');
+ const caixa=document.getElementById('youtube-resultado');
+ const valor=campo?campo.value.trim():'';
+ if(!valor){ if(aviso) aviso.textContent='Cole o link de um vídeo do YouTube ou escreva o nome do louvor.'; return; }
+ const videoId=idYoutubeDe(valor);
+ if(videoId){
+  mostrarYoutubeVideo(videoId,'','');
+  let titulo='', autor='';
+  try{
+   const resp=await fetch('https://www.youtube.com/oembed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+videoId)+'&format=json');
+   if(resp.ok){ const dados=await resp.json(); titulo=dados.title||''; autor=dados.author_name||''; }
+  }catch(e){}
+  mostrarYoutubeVideo(videoId,titulo,autor);
+  if(aviso) aviso.textContent='Tocando aqui dentro, pelo player do YouTube. Se este vídeo é do seu canal, você pode publicar ele como seu louvor aqui embaixo, com o selo de autoria.';
+  if(caixa){
+   const acoes=document.createElement('div'); acoes.className='acoes';
+   const pub=document.createElement('button'); pub.className='secundario';
+   pub.textContent='Publicar este louvor como meu';
+   pub.onclick=()=>{
+    const t=document.getElementById('louvor-titulo');
+    const link=document.getElementById('louvor-link');
+    if(t&&titulo) t.value=titulo;
+    if(link) link.value='https://www.youtube.com/watch?v='+videoId;
+    const selo=document.getElementById('louvor-selo');
+    if(selo) selo.scrollIntoView({behavior:'smooth',block:'center'});
+   };
+   acoes.appendChild(pub); caixa.appendChild(acoes);
+  }
+  return;
+ }
+ if(aviso) aviso.textContent='A busca livre dentro do YouTube exige a chave oficial do YouTube, que a Rede ainda não tem. Abrimos a procura no YouTube: ache o vídeo, copie o link dele e cole aqui em cima — aí ele toca aqui dentro do app.';
+ window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(valor+' louvor'),'_blank','noopener');
+}
 function tocarLouvor(l,lista){
+ const videoId=idYoutubeDe(l.audio);
+ if(videoId){
+  mostrarYoutubeVideo(videoId,l.titulo,l.autor+(l.usuario?' · @'+l.usuario:''));
+  return;
+ }
  if(!audioLouvor) return;
  if(filaLouvor[indiceLouvor]&&filaLouvor[indiceLouvor].id===l.id){
   alternarPlayLouvor(); return;
@@ -5356,7 +5843,12 @@ async function publicarLouvor(){
  const arquivo=document.getElementById('louvor-arquivo').files[0];
  const link=document.getElementById('louvor-link').value.trim();
  if(!titulo){ alert('Dê um título ao louvor.'); return; }
- if(!arquivo&&!link){ alert('Escolha um arquivo de áudio ou cole o link direto do áudio.'); return; }
+ const seloMarcado=document.getElementById('louvor-selo');
+ if(!seloMarcado||!seloMarcado.checked){
+  alert('Para publicar, marque o selo de autoria: \'este material pertence a mim\'. Sem marcar, o louvor não publica.');
+  return;
+ }
+ if(!arquivo&&!link){ alert('Escolha um arquivo de áudio, cole o link do seu YouTube ou o link direto do áudio.'); return; }
  if(arquivo&&link){ alert('Escolha só um: arquivo ou link.'); return; }
  let audio='';
  if(arquivo){
@@ -5368,40 +5860,90 @@ async function publicarLouvor(){
   try{ audio=await lerArquivoAudio(arquivo); }
   catch(e){ alert(e.message); return; }
  }else{
-  if(/youtube\.com|youtu\.be/i.test(link)){
-   alert('Link do YouTube não toca no player. Cole o link direto do arquivo de áudio (mp3, ogg, m4a) ou envie o arquivo.');
+  const videoId=idYoutubeDe(link);
+  if(videoId){
+   // Video do YouTube toca incorporado aqui dentro; quem cuida dos
+   // direitos do video e o YouTube. O selo assina que o canal e dele.
+   audio='https://www.youtube.com/watch?v='+videoId;
+  }else if(!/^https:\/\//i.test(link)||!/\.(mp3|ogg|oga|opus|m4a|wav)(\?.*)?$/i.test(link)){
+   alert('Cole o link do seu vídeo no YouTube ou o link direto do áudio, terminando em .mp3, .ogg, .m4a ou .wav.');
    return;
-  }
-  if(!/^https:\/\//i.test(link)||!/\.(mp3|ogg|oga|opus|m4a|wav)(\?.*)?$/i.test(link)){
-   alert('O link precisa ser direto para o áudio e terminar em .mp3, .ogg, .m4a ou .wav.');
-   return;
-  }
-  audio=link;
+  }else audio=link;
  }
  if(MODO_NUVEM){
   if(louvoresSemTabela){
    alert('Falta ligar os louvores no banco: o dono do projeto precisa rodar o SQL da aba Louvor no Supabase. Seu louvor não foi publicado ainda.');
    return;
   }
-  const {error}=await sb.from('louvores').insert({autor_id:conta.id,titulo,audio_url:audio});
+  const {error}=await sb.from('louvores').insert({autor_id:conta.id,titulo,audio_url:audio,selo_autoria:true});
   if(error){
    louvoresSemTabela=tabelaLouvoresFaltando(error);
+   if(/selo_autoria|oculto/.test(error.message||'')) louvoresSemDireitos=true;
    alert(louvoresSemTabela
     ? 'Falta ligar os louvores no banco: o dono do projeto precisa rodar o SQL da aba Louvor no Supabase. Seu louvor não foi publicado ainda.'
-    : 'Não consegui publicar: '+error.message);
+    : louvoresSemDireitos
+      ? 'Falta ligar o selo de autoria no banco: o dono do projeto precisa rodar o SQL do selo (instruções do projeto) no Supabase. Seu louvor não foi publicado ainda.'
+      : 'Não consegui publicar: '+error.message);
    renderizarLouvor(); return;
   }
   await carregarLouvores();
  }else{
   const lista=louvoresLocais();
   lista.unshift({id:'local-'+Date.now(),autorId:conta.id,titulo,audio,
+   seloAutoria:true,oculto:false,
    autor:conta.nome,usuario:conta.usuario,criadoEm:new Date().toISOString()});
   if(!gravarLS(LS_LOUVORES,lista)){ alert('Sem espaço neste aparelho para guardar o áudio. Tente um arquivo menor ou o link.'); return; }
  }
  document.getElementById('louvor-titulo').value='';
  document.getElementById('louvor-arquivo').value='';
  document.getElementById('louvor-link').value='';
+ const seloEl=document.getElementById('louvor-selo'); if(seloEl) seloEl.checked=false;
  alert('Louvor publicado! Ele já aparece na aba Louvor e no seu perfil.');
+ renderizarLouvor();
+}
+async function denunciarLouvorDireitos(l){
+ const conta=contaAtual();
+ if(!conta){ alert('Entre na sua conta (aba Perfil) para denunciar.'); irParaAba('perfil'); return; }
+ if(!confirm('Se você é detentor dos direitos deste arquivo, denuncie e proteja seus direitos.\n\nDenunciando, a faixa \u201c'+l.titulo+'\u201d fica escondida na hora (não é apagada) e quem publicou recebe o aviso. Se o material for dele, ele reativa assinando com o @ dele.\n\nVocê é o detentor dos direitos deste arquivo?')) return;
+ if(MODO_NUVEM){
+  const {error}=await sb.rpc('denunciar_louvor_direitos',{p_louvor:l.id});
+  if(error){
+   alert(/denunciar_louvor_direitos|oculto|selo_autoria|function|schema cache/i.test(error.message||'')
+    ? 'Falta ligar a denúncia de direitos no banco: o dono do projeto precisa rodar o SQL do selo e da denúncia (instruções do projeto) no Supabase. Nada foi escondido ainda.'
+    : 'Não consegui denunciar: '+error.message);
+   return;
+  }
+  await carregarLouvores();
+ }else{
+  const lista=louvoresLocais().map(x=>x.id===l.id?{...x,oculto:true}:x);
+  gravarLS(LS_LOUVORES,lista);
+  try{
+   await criarNotificacao({tipo:'louvor_direitos',destinatarioId:l.autorId,
+    referenciaId:l.id,chave:'louvor_direitos:'+l.id+':'+Date.now()});
+  }catch(e){}
+ }
+ if(filaLouvor[indiceLouvor]&&filaLouvor[indiceLouvor].id===l.id) fecharPlayerLouvor();
+ alert('Denúncia registrada. A faixa ficou escondida e quem publicou foi avisado.');
+ renderizarLouvor();
+}
+async function reativarLouvor(l){
+ const conta=contaAtual();
+ if(!conta||l.autorId!==conta.id) return;
+ if(!confirm('Reativar \u201c'+l.titulo+'\u201d?\n\nTocando em OK, você assina com o seu @'+conta.usuario+' que este material pertence a você. A faixa volta a aparecer na hora.')) return;
+ if(MODO_NUVEM){
+  let resp=await sb.rpc('reativar_louvor',{p_louvor:l.id});
+  if(resp.error){
+   resp=await sb.from('louvores').update({oculto:false,selo_autoria:true}).eq('id',l.id);
+  }
+  if(resp.error){
+   alert('Não consegui reativar: '+resp.error.message+' (Se faltar o SQL do selo e da denúncia no Supabase, o dono do projeto precisa rodar o das instruções.)');
+   return;
+  }
+  await carregarLouvores();
+ }else{
+  gravarLS(LS_LOUVORES,louvoresLocais().map(x=>x.id===l.id?{...x,oculto:false,seloAutoria:true}:x));
+ }
+ alert('Louvor reativado e assinado pelo seu @.');
  renderizarLouvor();
 }
 async function apagarLouvor(l){
