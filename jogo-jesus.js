@@ -922,7 +922,10 @@ function montarOverlay(){
   +'<button type="button" id="jj-musica-fechar" aria-label="Fechar">✕</button></div>'
   +'<div id="jj-yt-wrap" style="display:none"><div id="jj-yt"></div></div>'
   +'<div class="jj-musica-agora"><span id="jj-musica-titulo">Nenhuma música tocando</span>'
-  +'<button type="button" id="jj-musica-playpause" aria-label="Pausar ou continuar">▶</button></div>'
+  +'<button type="button" id="jj-musica-anterior" aria-label="Anterior da pasta">⏮</button>'
+  +'<button type="button" id="jj-musica-playpause" aria-label="Pausar ou continuar">▶</button>'
+  +'<button type="button" id="jj-musica-proxima" aria-label="Próxima da pasta">⏭</button></div>'
+  +'<div id="jj-musica-posicao" class="jj-musica-posicao"></div>'
   +'<div id="jj-musica-lista"></div>'
   +'<label class="jj-volume">🎵 Música <input type="range" id="jj-vol-musica" min="0" max="100" step="1"></label>'
   +'<label class="jj-volume">🗣️ Vozes do jogo <input type="range" id="jj-vol-vozes" min="0" max="100" step="1"></label>';
@@ -2055,7 +2058,7 @@ var VOL=(function(){
  return padrao;
 })();
 var MUS={aberto:false,atual:null,tipo:null,tocando:false,audioEl:null,
- ytPlayer:null,ytPronto:false,ytPendente:null,ducking:false};
+ ytPlayer:null,ytPronto:false,ytPendente:null,ducking:false,fila:[],indice:-1};
 function salvarVolumes(){
  try{
   localStorage.setItem('rc_jogo_volumes',JSON.stringify(VOL));
@@ -2107,7 +2110,7 @@ function pararMusica(destruir){
   if(destruir){ MUS.ytPlayer=null; MUS.ytPronto=false; MUS.ytPendente=null; }
  }
  MUS.tocando=false;
- if(destruir){ MUS.atual=null; MUS.tipo=null; MUS.aberto=false; }
+ if(destruir){ MUS.atual=null; MUS.tipo=null; MUS.aberto=false; MUS.fila=[]; MUS.indice=-1; }
  atualizarPainelMusica();
 }
 function carregarApiYoutube(cb){
@@ -2151,17 +2154,34 @@ function tocarYoutube(videoId){
      }catch(e){}
     },
     onStateChange:function(ev){
-     // 1 = tocando, 2 = pausado, 0 = terminou
+     // 1 = tocando, 2 = pausado, 0 = terminou -> proxima da pasta
+     if(ev.data===0){ avancarMusica(1); return; }
      MUS.tocando=(ev.data===1);
      atualizarPainelMusica();
     },
-    onError:function(){ MUS.tocando=false; atualizarPainelMusica(); }
+    onError:function(){ avancarMusica(1); } // video falhou: pula sem travar
    }
   });
  });
 }
-function tocarMusica(item){
+function avancarMusica(passo){
+ var alvo=MUS.indice+passo;
+ if(alvo<0) return;
+ if(alvo>=MUS.fila.length){
+  // Fim da pasta: para, sem loop.
+  MUS.tocando=false;
+  atualizarPainelMusica();
+  return;
+ }
+ tocarMusica(MUS.fila[alvo],MUS.fila);
+}
+function tocarMusica(item,fila){
  if(!item) return;
+ if(fila&&fila.length){
+  MUS.fila=fila.slice();
+  MUS.indice=MUS.fila.findIndex(function(x){ return chaveMusica(x)===chaveMusica(item); });
+  if(MUS.indice<0){ MUS.fila=[item]; MUS.indice=0; }
+ }
  // tocar de novo na mesma musica pausa/continua
  if(MUS.atual&&chaveMusica(MUS.atual)===chaveMusica(item)&&(MUS.audioEl||MUS.ytPlayer)){
   alternarPlayPauseMusica();
@@ -2182,10 +2202,10 @@ function tocarMusica(item){
   audio.volume=volumeMusicaEfetivo();
   MUS.audioEl=audio;
   audio.addEventListener('ended',function(){
-   if(MUS.audioEl===audio){ MUS.tocando=false; atualizarPainelMusica(); }
+   if(MUS.audioEl===audio) avancarMusica(1);
   });
   audio.addEventListener('error',function(){
-   if(MUS.audioEl===audio){ MUS.tocando=false; atualizarPainelMusica(); }
+   if(MUS.audioEl===audio) avancarMusica(1); // falhou: pula para a proxima
   });
   var promessa=audio.play();
   MUS.tocando=true;
@@ -2220,6 +2240,13 @@ function atualizarPainelMusica(){
   ((MUS.tocando?'🎶 ':'⏸ ')+MUS.atual.titulo):'Nenhuma música tocando';
  var btn=document.getElementById('jj-musica-playpause');
  if(btn) btn.textContent=MUS.tocando?'⏸':'▶';
+ var posicao=document.getElementById('jj-musica-posicao');
+ if(posicao) posicao.textContent=(MUS.atual&&MUS.indice>=0&&MUS.fila.length)
+  ? 'Tocando '+(MUS.indice+1)+' de '+MUS.fila.length+' da sua pasta, em sequência' : '';
+ var btnAnt=document.getElementById('jj-musica-anterior');
+ var btnProx=document.getElementById('jj-musica-proxima');
+ if(btnAnt) btnAnt.disabled=MUS.indice<=0;
+ if(btnProx) btnProx.disabled=MUS.indice<0||MUS.indice>=MUS.fila.length-1;
  var lista=document.getElementById('jj-musica-lista');
  if(!lista) return;
  lista.innerHTML='';
@@ -2238,7 +2265,7 @@ function atualizarPainelMusica(){
   var nome=el('span','jj-musica-nome',(tocandoEsta?(MUS.tocando?'🎶 ':'⏸ '):'▶ ')+item.titulo);
   linha.appendChild(nome);
   if(item.autor) linha.appendChild(el('span','jj-musica-autor',item.autor));
-  linha.onclick=function(e){ e.stopPropagation(); tocarMusica(item); };
+  linha.onclick=function(e){ e.stopPropagation(); tocarMusica(item,itens); };
   lista.appendChild(linha);
  });
 }
@@ -2272,6 +2299,10 @@ function ligarMusica(){
  if(fechar) fechar.onclick=function(e){ e.stopPropagation(); alternarPainelMusica(false); };
  var playPause=document.getElementById('jj-musica-playpause');
  if(playPause) playPause.onclick=function(e){ e.stopPropagation(); alternarPlayPauseMusica(); };
+ var btnAnterior=document.getElementById('jj-musica-anterior');
+ if(btnAnterior) btnAnterior.onclick=function(e){ e.stopPropagation(); avancarMusica(-1); };
+ var btnProxima=document.getElementById('jj-musica-proxima');
+ if(btnProxima) btnProxima.onclick=function(e){ e.stopPropagation(); avancarMusica(1); };
  var sm=document.getElementById('jj-vol-musica');
  if(sm) sm.addEventListener('input',function(){
   VOL.musica=Math.max(0,Math.min(1,Number(sm.value)/100));
@@ -5309,6 +5340,8 @@ var CSS_JJ=[
 '.jj-musica-autor{font-size:12px;color:#b9c9da}',
 '.jj-musica-vazia{font-size:13.5px;color:#b9c9da;line-height:1.5;margin:4px 0}',
 '.jj-volume{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;font-weight:bold}',
+'.jj-musica-posicao{font-size:12px;opacity:.85;margin-top:4px}',
+'.jj-musica-agora button:disabled{opacity:.35}',
 '.jj-volume input{flex:1;accent-color:#ffd94d;height:28px}',
 '.jj-flutuantes{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}',
 '.jj-flutua{position:absolute;top:34%;transform:translateX(-50%);font-size:30px;font-weight:bold;color:#ffd94d;text-shadow:0 2px 8px rgba(0,0,0,.75);animation:jj-subir 1.6s ease-out forwards;white-space:nowrap}',
@@ -5376,7 +5409,7 @@ window.JOGO_JESUS_DADOS.abrirJogoJesus=abrirJogoJesus;
 window.JOGO_JESUS_DADOS.fecharJogoJesus=fecharJogoJesus;
 window.JOGO_JESUS_DADOS.perguntas=PERGUNTAS_DISCIPULOS;
 window.JOGO_JESUS_DADOS.perguntaElegivel=perguntaElegivel;
-window.JOGO_JESUS_DADOS.musica={tocarMusica:tocarMusica,alternarPlayPauseMusica:alternarPlayPauseMusica,pararMusica:pararMusica,alternarPainelMusica:alternarPainelMusica,aplicarVolumes:aplicarVolumes,definirDucking:definirDucking,volumes:function(){ return VOL; },estado:function(){ return MUS; }};
+window.JOGO_JESUS_DADOS.musica={tocarMusica:tocarMusica,avancarMusica:avancarMusica,alternarPlayPauseMusica:alternarPlayPauseMusica,pararMusica:pararMusica,alternarPainelMusica:alternarPainelMusica,aplicarVolumes:aplicarVolumes,definirDucking:definirDucking,volumes:function(){ return VOL; },estado:function(){ return MUS; }};
 window.renderizarCardJesus=renderizarCardJesus;
 window.renderizarAvisosCriador=renderizarAvisosCriador;
 renderizarCardJesus();

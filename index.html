@@ -30,6 +30,14 @@ main{max-width:750px;margin:auto;padding:18px 14px 100px}
 h2{font-size:21px;font-weight:700}
 h3,h4{font-weight:600}
 .card{background:rgba(250,252,255,.95);box-shadow:0 2px 10px rgba(18,48,86,.12);border:1px solid var(--borda);border-radius:14px;padding:16px;margin:14px 0}
+.cartao-natal{position:relative;padding:0;overflow:hidden;background:#0b1e3a;color:#fff;border-color:#d4af37}
+.cartao-natal img{display:block;width:100%;height:auto}
+.cartao-natal-texto{padding:14px 16px 16px;text-align:center}
+.cartao-natal-texto h3{margin:0 0 6px;font-size:22px;color:#f5d67b}
+.cartao-natal-texto p{margin:4px 0}
+.cartao-natal .verso-natal{font-family:var(--fonte-leitura);font-style:italic;font-size:16px;line-height:1.5}
+.cartao-natal .assinatura-natal{color:#d9e9f7;font-size:13px}
+.btn-fechar-natal{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;background:rgba(11,30,58,.75);color:#fff;font-size:20px;line-height:1;padding:0;z-index:2}
 input,textarea{width:100%;padding:13px;border:1px solid var(--borda);border-radius:9px;font-size:15px;margin:6px 0;background:var(--fundo-suave);color:var(--texto)}
 button{border:0;border-radius:9px;padding:11px 15px;background:var(--primaria);color:var(--sobre-primaria);font-weight:600}
 nav{position:fixed;bottom:0;left:0;right:0;background:rgba(250,252,255,.97);box-shadow:0 -2px 10px rgba(18,48,86,.15);border-top:1px solid var(--borda);display:flex;justify-content:space-around;padding:9px 2px}
@@ -249,9 +257,27 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 .cal-vazio{visibility:hidden}
 .cal-detalhe{margin-top:12px;border-top:1px solid var(--borda-suave);padding-top:8px}
 .cal-detalhe h4{margin:0 0 6px;color:var(--titulo);text-transform:capitalize}
-header{position:relative;padding-left:64px;padding-right:64px}
-.btn-sininho{position:absolute;top:16px;right:16px;width:46px;height:46px;border-radius:50%;background:rgba(250,252,255,.16);color:#f2f8ff;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid rgba(242,248,255,.45)}
-.btn-sininho svg{width:25px;height:25px}
+header{position:relative;padding-left:78px;padding-right:78px}
+#sino-alarido{position:absolute;top:14px;right:14px;z-index:80}
+.btn-sininho{position:relative;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.24);color:#ffffff;display:flex;align-items:center;justify-content:center;padding:0;border:2px solid #f5d67b;box-shadow:0 3px 12px rgba(0,0,0,.30);cursor:pointer}
+.btn-sininho .emoji-sino{font-family:'Noto Color Emoji','Segoe UI Emoji','Apple Color Emoji',sans-serif;font-size:31px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.btn-sininho.desligado .emoji-sino{opacity:.55;filter:grayscale(.5) drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+/* Painelzinho do sino: abre ali mesmo, igual ao seletor de cor do tema */
+.painel-sino{position:absolute;top:64px;right:0;width:min(320px,calc(100vw - 28px));background:var(--cartao);color:var(--texto);border:2px solid var(--destaque);border-radius:18px;padding:14px;box-shadow:0 14px 34px rgba(0,0,0,.35);text-align:left;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.95);transform-origin:top right;pointer-events:none;transition:opacity .25s ease,transform .25s ease,visibility .25s}
+.painel-sino.aberto{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.painel-sino .titulo-sino{margin:0 0 10px;font-weight:700;color:var(--titulo)}
+.opcao-alarido{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:54px;padding:12px 14px;margin:0 0 8px;border-radius:14px;font-size:16px;text-align:left;cursor:pointer;background:var(--fundo-suave);color:var(--texto);border:2px solid var(--borda)}
+.opcao-alarido.ativa{background:var(--primaria);color:var(--sobre-primaria);border-color:var(--destaque)}
+.opcao-alarido .marca-alarido{flex:none;font-weight:700}
+.painel-sino .aviso-sino{margin:6px 0 0;font-size:13.5px;line-height:1.45;color:var(--texto-suave)}
+.painel-sino .acoes{margin-top:10px}
+.link-sino{display:block;margin:10px auto 0;background:none;border:none;color:var(--primaria);text-decoration:underline;cursor:pointer;font-size:14px;padding:6px}
+.painel-alarido{border:2px solid var(--destaque)}
+.chave-alarido{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;padding:13px 16px;border-radius:14px;font-size:16px;text-align:left;cursor:pointer}
+.chave-alarido.ligada{background:var(--primaria);color:var(--sobre-primaria);border:2px solid var(--destaque)}
+.chave-alarido.desligada{background:var(--fundo-suave);color:var(--texto);border:2px solid var(--borda)}
+.chave-alarido .estado-alarido{flex:none;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:5px 10px;border-radius:20px;background:rgba(127,127,127,.20)}
+.painel-alarido .acoes{margin-top:12px}
 .btn-sininho.ativo{background:#f2f8ff;color:var(--primaria)}
 .selo-sininho{position:absolute;top:-5px;right:-5px;background:#b3261e;color:#fff;border-radius:20px;min-width:22px;padding:2px 6px;font-size:11px;font-weight:bold;line-height:1.2}
 .notificacao{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;background:rgba(250,252,255,.95);color:var(--texto);border:1px solid var(--borda);border-radius:12px;padding:13px;margin:10px 0;font-weight:normal}
@@ -324,6 +350,12 @@ header{position:relative;padding-left:64px;padding-right:64px}
 .player-botoes{display:flex;gap:6px;align-items:center}
 .player-botoes button{background:rgba(250,252,255,.16);color:#f2f8ff;border-radius:50%;width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center}
 .player-botoes button svg{width:19px;height:19px}
+.player-botoes button:disabled{opacity:.35}
+#player-posicao{font-size:12px;color:#cfe4f7;white-space:nowrap}
+.pasta-controles{display:flex;align-items:center;gap:10px;margin:8px 0}
+.pasta-controles button{min-height:44px;padding:8px 16px;border-radius:999px}
+.pasta-controles button:disabled{opacity:.4}
+.pasta-controles span{font-size:13px;color:var(--texto-suave)}
 .player-progresso{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px}
 .player-progresso input{flex:1;margin:0;padding:0;accent-color:var(--destaque)}
 body.com-player main{padding-bottom:210px}
@@ -552,7 +584,17 @@ document.addEventListener('click',function(e){
 <button class="btn-compartilhar-app" id="btn-compartilhar-app" onclick="compartilharApp()" title="Compartilhar o app" aria-label="Compartilhar o app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg>Compartilhar o app</button>
 </div>
 <p class="instalar-ajuda" id="instalar-ajuda" style="display:none"></p>
-<button class="btn-sininho" id="btn-notificacoes" onclick="abrirNotificacoes()" title="Notificações" aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="selo-sininho" id="selo-notificacoes" style="display:none"></span></button>
+<div id="sino-alarido">
+<button class="btn-sininho" id="btn-notificacoes" onclick="alternarPainelSino(event)" title="Notificações — sino do alarido" aria-label="Notificações — sino do alarido" aria-expanded="false" aria-haspopup="true"><span class="emoji-sino" aria-hidden="true">🔔</span><span class="selo-sininho" id="selo-notificacoes" style="display:none"></span></button>
+<div class="painel-sino" id="painel-sino" role="group" aria-label="Sino de notificações" aria-hidden="true">
+<p class="titulo-sino">Quer ouvir o alarido?</p>
+<button type="button" class="opcao-alarido" id="opcao-alarido-ligado" onclick="definirAlarido(true)" aria-pressed="false"><span>🎺 Quero ouvir o alarido</span><span class="marca-alarido"></span></button>
+<button type="button" class="opcao-alarido" id="opcao-alarido-desligado" onclick="definirAlarido(false)" aria-pressed="false"><span>🔔 Não quero ouvir</span><span class="marca-alarido"></span></button>
+<p class="aviso-sino" id="aviso-sino"></p>
+<div class="acoes" id="acoes-sino"></div>
+<button type="button" class="link-sino" onclick="abrirNotificacoesDoSino()">Ver notificações</button>
+</div>
+</div>
 </header>
 
 <nav>
@@ -582,6 +624,7 @@ document.addEventListener('click',function(e){
 <section id="inicio" class="page active">
 <h2>🏠️ Comunidade</h2>
 <p class="muted">Um espaço para compartilhar sua fé.</p>
+<div id="comunicado-natal"></div>
 
 <div class="card composer-card">
 <button type="button" class="composer-fechado" id="composer-comunidade-fechado" onclick="abrirCompositor('comunidade')"><span class="composer-avatar" id="avatar-composer-comunidade">?</span><span>O que você está pensando?</span></button>
@@ -763,7 +806,8 @@ document.addEventListener('click',function(e){
 </section>
 
 <section id="notificacoes" class="page">
-<h2>Notificações</h2>
+<h2>🔔 Notificações</h2>
+<div id="painel-alarido"></div>
 <p class="muted">Avisos de comentários, Améns, pedidos de círculo, mensagens e orações pelo seu pedido.</p>
 <div id="notificacoes-conteudo"></div>
 </section>
@@ -965,12 +1009,13 @@ document.addEventListener('click',function(e){
 <div class="louvor-capa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="14" r="7.5"/><circle cx="10" cy="14" r="2.2"/><path d="M17.5 3v8.5"/><path d="M17.5 3c1.8.4 3 1.6 3.2 3.4-1.2-.9-2.2-1.2-3.2-1.1"/><circle cx="15.3" cy="11.7" r="2.1" fill="currentColor" stroke="none"/><path d="M21 9.5v6"/><circle cx="18.9" cy="15.7" r="2" fill="currentColor" stroke="none"/></svg></div>
 <div class="player-info"><b id="player-titulo"></b><span id="player-autor"></span></div>
 <div class="player-botoes">
-<button onclick="louvorAnterior()" title="Anterior" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+<button id="player-anterior" onclick="louvorAnterior()" title="Anterior" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
 <button id="player-play" onclick="alternarPlayLouvor()" title="Tocar ou pausar" aria-label="Tocar ou pausar"></button>
-<button onclick="louvorProxima()" title="Próxima" aria-label="Próxima"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+<button id="player-proxima" onclick="louvorProxima()" title="Próxima" aria-label="Próxima"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
 <button onclick="fecharPlayerLouvor()" title="Fechar player" aria-label="Fechar player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 </div>
 </div>
+<span id="player-posicao"></span>
 <div class="player-progresso"><span id="player-tempo">0:00</span><input id="player-barra" type="range" min="0" max="100" value="0" step="0.1" aria-label="Progresso da música" oninput="buscarNaMusica(this.value)"><span id="player-duracao">0:00</span></div>
 <p class="muted" id="player-aviso" style="color:#f3e5bd;margin:6px 0 0"></p>
 </div>
@@ -1011,7 +1056,7 @@ try{ tempoTrocarAba(id); }catch(e){}
 const sininho=document.getElementById('btn-notificacoes');
 if(sininho) sininho.classList.toggle('ativo',id==='notificacoes');
 if(id==='circulo') renderizarCirculo();
-if(id==='notificacoes'){ renderizarNotificacoes(); carregarNotificacoes().then(()=>renderizarNotificacoes()); }
+if(id==='notificacoes'){ renderizarPainelAlarido(); renderizarNotificacoes(); carregarNotificacoes().then(()=>renderizarNotificacoes()); }
 if(id==='biblia'){ try{ renderizarDiaria(); }catch(e){} carregarMarcacoesDiario().then(()=>{ if(BIBLIA&&document.querySelector('#biblia-conteudo .verso')) reabrirCapituloAtual(); }); }
 if(id==='louvor'){ try{ renderizarLouvor(); renderizarPastaLouvores(); carregarPastaNuvem().then(()=>renderizarPastaLouvores()); carregarLouvores().then(()=>renderizarLouvor()); }catch(e){} }
 if(id==='livros'){ try{ renderizarLivros(); }catch(e){} }
@@ -1150,7 +1195,7 @@ function mesclarSincronizacao(local,nuvem){
  });
  // Preferências (tema, estilo do chat, volumes): a mudança mais
  // recente vence, venha de qual aparelho vier.
- [['tema','temaEm'],['chatEstilo','chatEstiloEm'],['jogoVolumes','jogoVolumesEm'],['devocional6h','devocional6hEm'],['versiculo12h','versiculo12hEm']].forEach(([campo,campoEm])=>{
+ [['tema','temaEm'],['chatEstilo','chatEstiloEm'],['jogoVolumes','jogoVolumesEm'],['devocional6h','devocional6hEm'],['versiculo12h','versiculo12hEm'],['alarido','alaridoEm']].forEach(([campo,campoEm])=>{
   const emLocal=Number(local[campoEm])||0, emNuvem=Number(nuvem[campoEm])||0;
   if(local[campo]!==undefined&&(emLocal>=emNuvem||nuvem[campo]===undefined)){
    junto[campo]=local[campo]; junto[campoEm]=emLocal;
@@ -1185,12 +1230,18 @@ function coletarSincronizacaoLocal(){
   livrosMarcas:sincLerContaEVisitante('rc_livros_marcas'),
   anotacoes:sincLerContaEVisitante(LS_ANOTACOES),
   devocionalLidos,
-  tema,temaEm,chatEstilo:estiloChat(),chatEstiloEm,
-  devocional6h:!!lerLS(LS_DEVOCIONAL_6H,{}).ativo,
-  devocional6hEm:Number(lerLS(LS_DEVOCIONAL_6H,{}).em)||0,
-  versiculo12h:!!lerLS(LS_VERSICULO_12H,{}).ativo,
-  versiculo12hEm:Number(lerLS(LS_VERSICULO_12H,{}).em)||0
+  tema,temaEm,chatEstilo:estiloChat(),chatEstiloEm
  };
+ // Notificações nascem LIGADAS para todas as contas: só viaja na
+ // sincronização a escolha explícita de quem mexeu na chave (com
+ // data). Quem nunca mexeu não manda "desligado" para a nuvem.
+ [['devocional6h','devocional6hEm',LS_DEVOCIONAL_6H],
+  ['versiculo12h','versiculo12hEm',LS_VERSICULO_12H],
+  ['alarido','alaridoEm',LS_ALARIDO]].forEach(([campo,campoEm,chaveLS])=>{
+  const pref=lerLS(chaveLS,{});
+  const em=Number(pref.em)||0;
+  if(em>0&&pref.ativo!==undefined){ dados[campo]=!!pref.ativo; dados[campoEm]=em; }
+ });
  if(jogoVolumes) { dados.jogoVolumes=jogoVolumes; dados.jogoVolumesEm=jogoVolumesEm; }
  return dados;
 }
@@ -1222,6 +1273,18 @@ function aplicarSincronizacaoLocal(d){
  try{ renderizarLivros(); }catch(e){}
  try{ renderizarDevocional(); }catch(e){}
  try{
+  if(d.alarido!==undefined){
+   const prefA=lerLS(LS_ALARIDO,{});
+   if(!!prefA.ativo!==!!d.alarido||Number(prefA.em)!==Number(d.alaridoEm)){
+    prefA.ativo=!!d.alarido; prefA.em=Number(d.alaridoEm)||0;
+    gravarLS(LS_ALARIDO,prefA);
+   }
+   renderizarPainelAlarido();
+   if(alaridoLigado()){ prepararDevocional6h(); prepararVersiculo12h(); prepararNatal(); }
+   else{ clearTimeout(timerDevocional6h); clearTimeout(timerVersiculo12h);
+    cancelarAgendamentosDevocional6h(); cancelarAgendamentosVersiculo12h();
+    cancelarNotificacaoNatal(); cancelarNotificacoesAvisos(); }
+  }
   if(d.devocional6h!==undefined){
    const pref=lerLS(LS_DEVOCIONAL_6H,{});
    if(!!pref.ativo!==!!d.devocional6h||Number(pref.em)!==Number(d.devocional6hEm)){
@@ -1229,7 +1292,7 @@ function aplicarSincronizacaoLocal(d){
     gravarLS(LS_DEVOCIONAL_6H,pref);
    }
    renderizarCartaoDevocional6h();
-   if(pref.ativo) prepararDevocional6h(); else cancelarAgendamentosDevocional6h();
+   if(devocional6hLigado()) prepararDevocional6h(); else cancelarAgendamentosDevocional6h();
   }
   if(d.versiculo12h!==undefined){
    const prefV=lerLS(LS_VERSICULO_12H,{});
@@ -1238,7 +1301,7 @@ function aplicarSincronizacaoLocal(d){
     gravarLS(LS_VERSICULO_12H,prefV);
    }
    renderizarCartaoDevocional6h();
-   if(prefV.ativo) prepararVersiculo12h(); else cancelarAgendamentosVersiculo12h();
+   if(versiculo12hLigado()) prepararVersiculo12h(); else cancelarAgendamentosVersiculo12h();
   }
  }catch(e){}
 }
@@ -2003,6 +2066,188 @@ function renderizarDevocional(){
 // branca com fundo transparente, como o Android pede.
 const ICONE_NOTIFICACAO='data:image/png;base64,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';
 const SELO_NOTIFICACAO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAACKUlEQVR42u3cwUrcQBzH8d8/uyCetEJvHnoq+A4+Qp/FY8+FvoGP4QP0IXrozVOhh4KISkEQRNTNr4dOuqmsyaSuJKPfD8iGnSXO5JfJZBISCQAAAAAAAAAAAAAA4CWK0ipse9ZRb0fEgljx8nqA7YgI2/4oaU9SLalKxc3yj4j43PyWeNcbQJU+v/pxx01YpbRrXmAWl5LuJS0kzdJ3zfJlaY0pMYBZqne0AmiWZ6U1puLgRgAEAAJ4tSYxCNvOqUdlu+6Zu0RaV9junQdExD0BDNwQtm87iu+msFGLCKA1s92UdCBpU5I79vBI5e9XHD6b5Xe2P/X967SuO0mHEXE15sw5JhDAjqRfI1VjNyJOxgxgCocgS7qQ9KanB7QnYtGxrkVmD7jWn2tIjAGpHvPMAPp69DwzgEm0ndNQesDfvbL5e+q45cxyE8C/9Yg1nRREZvmcAJZ74tWAMWBDj1/1rCXdDBiER+8Fo9+4SDda3maMR1XawEeS9rX6fsA3SR9ac4a+IM4jon7VPSBtgLMBgXXt4bcRccog/B+Tsswztrqnp0RaV04P0BTuG0/lWpAzQnKaOfeuy7ZKuSnPPIAACAAEQAAgAAIAARAACIAAQAAEAAIgABAAAYAACAAEQAAgAALAMyjxSfmFlq8qcOu7nIczCGANtrR8oONhO7YJ4Pk0e/sXST+1+nU13zmoYZASX1lWddWbV5YBAAAAAAAAAAAAAABMwW9TWsndREGhFgAAAABJRU5ErkJggg==';
+// ===== Sino de notificações: "Quero ouvir o alarido" =====
+// Chave geral das notificações do aparelho: devocional 6h,
+// versículo 12h, comunicados como o de Natal e avisos novos
+// (mensagem do chat, comentário, Amém, círculo, oração).
+// Desligou = não ouve NADA no aparelho, nem chat. TODAS as
+// contas já vêm LIGADAS: só desliga quem entrar no app, tocar
+// no sino 🔔 do topo e escolher "Não quero ouvir". A escolha
+// segue a conta pela sincronização (a mais recente vence); a
+// permissão do aparelho continua sendo de cada celular e só é
+// pedida no toque em permitir. O selo interno de não-lidas
+// continua dentro do app mesmo desligado (não é aviso sonoro).
+// Relação com os interruptores individuais (aba Cursos): a chave
+// geral desligada = nada chega, mesmo com o individual ligado;
+// geral ligada + individual desligado = só aquela não chega.
+const LS_ALARIDO='rc_notificacoes_alarido';
+function prefAlarido(){ return lerLS(LS_ALARIDO,{}); }
+// Ligado por padrão: só conta como desligado a escolha explícita
+// (ativo=false com data). Sem preferência salva = ligado.
+function prefNotificacaoLigada(pref){
+ pref=pref||{};
+ return !(pref.ativo===false&&(Number(pref.em)||0)>0);
+}
+function alaridoLigado(){ return prefNotificacaoLigada(prefAlarido()); }
+function devocional6hLigado(){ return alaridoLigado()&&prefNotificacaoLigada(prefDevocional6h()); }
+function versiculo12hLigado(){ return alaridoLigado()&&prefNotificacaoLigada(prefVersiculo12h()); }
+function gravarAlarido(ligado){
+ const pref=prefAlarido();
+ pref.ativo=!!ligado; pref.em=Date.now();
+ gravarLS(LS_ALARIDO,pref);
+ agendarSincronizacao();
+}
+function definirAlarido(ligado){
+ if(alaridoLigado()!==!!ligado){
+  gravarAlarido(!!ligado);
+  if(!ligado){
+   // Desligar cancela os agendamentos futuros, fecha avisos já
+   // mostrados e impede qualquer notificação nova no aparelho.
+   clearTimeout(timerDevocional6h); clearTimeout(timerVersiculo12h);
+   cancelarAgendamentosDevocional6h();
+   cancelarAgendamentosVersiculo12h();
+   cancelarNotificacaoNatal();
+   cancelarNotificacoesAvisos();
+  }else{
+   // Religar reagenda tudo o que estiver ligado nos individuais.
+   prepararDevocional6h(); prepararVersiculo12h(); prepararNatal();
+  }
+ }
+ renderizarPainelAlarido();
+ renderizarCartaoDevocional6h();
+ fecharPainelSino();
+}
+function alternarAlarido(){ definirAlarido(!alaridoLigado()); }
+// Painelzinho do sino: abre ali mesmo, igual ao seletor de cor
+// do tema, sem sair da tela. Fecha tocando fora, no sino de
+// novo, no Esc ou ao escolher uma das duas opções.
+function fecharPainelSino(){
+ const painel=document.getElementById('painel-sino');
+ if(painel){ painel.classList.remove('aberto'); painel.setAttribute('aria-hidden','true'); }
+ const btn=document.getElementById('btn-notificacoes');
+ if(btn) btn.setAttribute('aria-expanded','false');
+}
+function alternarPainelSino(evento){
+ if(evento) evento.stopPropagation();
+ renderizarPainelSino();
+ const painel=document.getElementById('painel-sino'); if(!painel) return;
+ const aberto=painel.classList.toggle('aberto');
+ painel.setAttribute('aria-hidden',aberto?'false':'true');
+ const btn=document.getElementById('btn-notificacoes');
+ if(btn) btn.setAttribute('aria-expanded',aberto?'true':'false');
+}
+function abrirNotificacoesDoSino(){
+ fecharPainelSino();
+ abrirNotificacoes();
+}
+function renderizarPainelSino(){
+ const ligado=alaridoLigado();
+ const btn=document.getElementById('btn-notificacoes');
+ if(btn){
+  btn.classList.toggle('desligado',!ligado);
+  btn.title=ligado?'Notificações ligadas — sino do alarido':'Notificações desligadas — sino do alarido';
+ }
+ [['opcao-alarido-ligado',ligado],['opcao-alarido-desligado',!ligado]].forEach(([id,ativa])=>{
+  const opcao=document.getElementById(id); if(!opcao) return;
+  opcao.classList.toggle('ativa',ativa);
+  opcao.setAttribute('aria-pressed',ativa?'true':'false');
+  const marca=opcao.querySelector('.marca-alarido');
+  if(marca) marca.textContent=ativa?'✓':'';
+ });
+ const aviso=document.getElementById('aviso-sino');
+ if(aviso){
+  aviso.textContent=!ligado
+   ? 'Desligado: você não ouve nada — nem mensagem do chat, nem devocional, nem versículo, nem comunicado.'
+   : (suporteNotificacao()&&Notification.permission==='default'
+     ? 'Falta só permitir as notificações neste aparelho para o alarido chegar aqui.'
+     : suporteNotificacao()&&Notification.permission==='denied'
+      ? 'As notificações estão bloqueadas neste aparelho. Reative nas configurações do navegador ou do aplicativo.'
+      : !suporteNotificacao()
+       ? 'Este navegador não mostra notificações do app. Instale a Rede Cristã na tela inicial do celular.'
+       : 'Devocional das 6h, versículo do meio-dia, mensagens do chat e comunicados chegam neste aparelho.');
+ }
+ const acoes=document.getElementById('acoes-sino');
+ if(acoes){
+  acoes.innerHTML='';
+  if(ligado&&suporteNotificacao()&&Notification.permission==='default'){
+   const permitir=document.createElement('button'); permitir.type='button';
+   permitir.textContent='Permitir neste aparelho';
+   permitir.onclick=permitirNotificacoesNesteAparelho;
+   acoes.appendChild(permitir);
+  }
+ }
+}
+document.addEventListener('click',function(e){
+ const sino=document.getElementById('sino-alarido');
+ const painel=document.getElementById('painel-sino');
+ if(sino&&painel&&painel.classList.contains('aberto')&&!sino.contains(e.target)) fecharPainelSino();
+});
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape') fecharPainelSino();
+});
+async function permitirNotificacoesNesteAparelho(){
+ if(!suporteNotificacao()){ renderizarPainelAlarido(); return; }
+ let permissao=Notification.permission;
+ if(permissao==='default'){
+  try{ permissao=await Notification.requestPermission(); }catch(e){ permissao='denied'; }
+ }
+ if(permissao==='granted'&&alaridoLigado()){
+  prepararDevocional6h(); prepararVersiculo12h(); prepararNatal();
+ }
+ renderizarPainelAlarido();
+ renderizarCartaoDevocional6h();
+}
+async function cancelarNotificacaoNatal(){
+ if(!suporteNotificacao()) return;
+ try{
+  const registro=await registroSW(); if(!registro) return;
+  const lista=await notificacoesComTag(registro,'feliz-natal-'+new Date().getFullYear());
+  lista.forEach(n=>{ try{ n.close(); }catch(e){} });
+ }catch(e){}
+}
+function renderizarPainelAlarido(){
+ renderizarPainelSino();
+ const caixa=document.getElementById('painel-alarido'); if(!caixa) return;
+ caixa.innerHTML='';
+ const ligado=alaridoLigado();
+ const card=document.createElement('div'); card.className='card painel-alarido';
+ const h=document.createElement('h3'); h.textContent='🔔 Sino de notificações';
+ const chave=document.createElement('button'); chave.type='button';
+ chave.className='chave-alarido '+(ligado?'ligada':'desligada');
+ chave.setAttribute('role','switch');
+ chave.setAttribute('aria-checked',ligado?'true':'false');
+ chave.setAttribute('aria-label',ligado?'Quero ouvir o alarido — notificações ligadas':'Não quero ouvir — notificações desligadas');
+ const rotulo=document.createElement('span');
+ rotulo.textContent=ligado?'🎺 Quero ouvir o alarido':'🔔 Não quero ouvir';
+ const estado=document.createElement('span'); estado.className='estado-alarido';
+ estado.textContent=ligado?'Ligado':'Desligado';
+ chave.append(rotulo,estado);
+ chave.onclick=alternarAlarido;
+ const p=document.createElement('p'); p.className='muted';
+ p.textContent=ligado
+  ? 'Todas as contas já vêm ligadas. Vale para o devocional das 6h, o versículo do meio-dia, as mensagens do chat e os comunicados da Rede Cristã. Para desligar, toque na chave acima.'
+  : 'Notificações desligadas: nada chega neste aparelho — nem mensagem do chat, nem devocional, nem versículo, nem comunicado. Para voltar a ouvir, toque na chave acima.';
+ card.append(h,chave,p);
+ if(ligado&&suporteNotificacao()&&Notification.permission==='default'){
+  const pPerm=document.createElement('p'); pPerm.className='muted';
+  pPerm.textContent='Falta só permitir as notificações neste aparelho para o alarido chegar aqui.';
+  const acoes=document.createElement('div'); acoes.className='acoes';
+  const btn=document.createElement('button'); btn.type='button';
+  btn.textContent='Permitir neste aparelho';
+  btn.onclick=permitirNotificacoesNesteAparelho;
+  acoes.appendChild(btn);
+  card.append(pPerm,acoes);
+ }else if(ligado&&suporteNotificacao()&&Notification.permission==='denied'){
+  const pPerm=document.createElement('p'); pPerm.className='muted';
+  pPerm.textContent='As notificações estão bloqueadas para a Rede Cristã neste aparelho. Para reativar: abra as configurações do navegador (ou do aplicativo), procure "Notificações" ou "Permissões do site" e permita as notificações da Rede Cristã.';
+  card.appendChild(pPerm);
+ }else if(ligado&&!suporteNotificacao()){
+  const pPerm=document.createElement('p'); pPerm.className='muted';
+  pPerm.textContent='Este navegador não mostra notificações do app. Instale a Rede Cristã na tela inicial do celular para receber o alarido.';
+  card.appendChild(pPerm);
+ }
+ caixa.appendChild(card);
+}
 // ===== Devocional das 6h (notificação diária) =====
 // Sem servidor de push: com a permissão aceita, agenda os próximos
 // dias com Notification Triggers (TimestampTrigger) quando o
@@ -2042,8 +2287,7 @@ async function notificacoesComTag(registro,tag){
  }
 }
 async function agendarDevocional6h(){
- const pref=prefDevocional6h();
- if(!pref.ativo||!suporteTriggers()||Notification.permission!=='granted'||!DEVOCIONAIS) return;
+ if(!devocional6hLigado()||!suporteTriggers()||Notification.permission!=='granted'||!DEVOCIONAIS) return;
  const registro=await registroSW(); if(!registro||!registro.showNotification) return;
  const agora=new Date();
  const agendadas=[];
@@ -2057,6 +2301,7 @@ async function agendarDevocional6h(){
   try{
    const opcoes=opcoesNotificacaoDevocional(data);
    opcoes.showTrigger=new TimestampTrigger(data.getTime());
+   if(!devocional6hLigado()) return; // desligou no meio: não agenda
    await registro.showNotification(tituloNotificacaoDevocional(data),opcoes);
   }catch(e){}
  }
@@ -2075,7 +2320,7 @@ async function cancelarAgendamentosDevocional6h(){
 }
 async function verificarDevocional6h(){
  const pref=prefDevocional6h();
- if(!pref.ativo||!suporteNotificacao()||Notification.permission!=='granted'||!DEVOCIONAIS) return;
+ if(!devocional6hLigado()||!suporteNotificacao()||Notification.permission!=='granted'||!DEVOCIONAIS) return;
  const agora=new Date();
  const hoje=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate(),6,0,0,0);
  if(agora<hoje) return; // ainda não deu 6h
@@ -2089,6 +2334,7 @@ async function verificarDevocional6h(){
    const atual=prefDevocional6h(); atual.ultimaData=chaveHoje; gravarPrefDevocional6h(atual);
    return;
   }
+  if(!devocional6hLigado()) return;
   try{
    await registro.showNotification(tituloNotificacaoDevocional(agora),opcoesNotificacaoDevocional(agora));
   }catch(e){ return; }
@@ -2100,7 +2346,7 @@ async function verificarDevocional6h(){
 }
 function armarTimerDevocional6h(){
  clearTimeout(timerDevocional6h);
- if(!prefDevocional6h().ativo) return;
+ if(!devocional6hLigado()) return;
  const agora=new Date();
  let alvo=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate(),6,0,5,0);
  if(alvo<=agora) alvo=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate()+1,6,0,5,0);
@@ -2108,7 +2354,7 @@ function armarTimerDevocional6h(){
  timerDevocional6h=setTimeout(()=>{ verificarDevocional6h(); agendarDevocional6h(); armarTimerDevocional6h(); },espera);
 }
 function prepararDevocional6h(){
- if(!prefDevocional6h().ativo) return;
+ if(!devocional6hLigado()) return;
  if(!DEVOCIONAIS){ carregarDevocionais(); return; }
  agendarDevocional6h();
  verificarDevocional6h();
@@ -2164,8 +2410,7 @@ function tituloNotificacaoVersiculo(data){
  return '📖 Versículo do dia — '+versiculoDoDia(data).ref;
 }
 async function agendarVersiculo12h(){
- const pref=prefVersiculo12h();
- if(!pref.ativo||!suporteTriggers()||Notification.permission!=='granted'||!DEVOCIONAIS) return;
+ if(!versiculo12hLigado()||!suporteTriggers()||Notification.permission!=='granted'||!DEVOCIONAIS) return;
  const registro=await registroSW(); if(!registro||!registro.showNotification) return;
  const agora=new Date();
  const agendadas=[];
@@ -2179,6 +2424,7 @@ async function agendarVersiculo12h(){
   try{
    const opcoes=opcoesNotificacaoVersiculo(data);
    opcoes.showTrigger=new TimestampTrigger(data.getTime());
+   if(!versiculo12hLigado()) return; // desligou no meio: não agenda
    await registro.showNotification(tituloNotificacaoVersiculo(data),opcoes);
   }catch(e){}
  }
@@ -2197,7 +2443,7 @@ async function cancelarAgendamentosVersiculo12h(){
 }
 async function verificarVersiculo12h(){
  const pref=prefVersiculo12h();
- if(!pref.ativo||!suporteNotificacao()||Notification.permission!=='granted'||!DEVOCIONAIS) return;
+ if(!versiculo12hLigado()||!suporteNotificacao()||Notification.permission!=='granted'||!DEVOCIONAIS) return;
  const agora=new Date();
  const hoje=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate(),12,0,0,0);
  if(agora<hoje) return; // ainda não deu meio-dia
@@ -2210,6 +2456,7 @@ async function verificarVersiculo12h(){
    const atual=prefVersiculo12h(); atual.ultimaData=chaveHoje; gravarPrefVersiculo12h(atual);
    return;
   }
+  if(!versiculo12hLigado()) return;
   try{
    await registro.showNotification(tituloNotificacaoVersiculo(agora),opcoesNotificacaoVersiculo(agora));
   }catch(e){ return; }
@@ -2221,7 +2468,7 @@ async function verificarVersiculo12h(){
 }
 function armarTimerVersiculo12h(){
  clearTimeout(timerVersiculo12h);
- if(!prefVersiculo12h().ativo) return;
+ if(!versiculo12hLigado()) return;
  const agora=new Date();
  let alvo=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate(),12,0,5,0);
  if(alvo<=agora) alvo=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate()+1,12,0,5,0);
@@ -2229,7 +2476,7 @@ function armarTimerVersiculo12h(){
  timerVersiculo12h=setTimeout(()=>{ verificarVersiculo12h(); agendarVersiculo12h(); armarTimerVersiculo12h(); },espera);
 }
 function prepararVersiculo12h(){
- if(!prefVersiculo12h().ativo) return;
+ if(!versiculo12hLigado()) return;
  if(!DEVOCIONAIS){ carregarDevocionais(); return; }
  agendarVersiculo12h();
  verificarVersiculo12h();
@@ -2256,11 +2503,145 @@ function desativarVersiculo12h(){
  agendarSincronizacao();
  renderizarCartaoDevocional6h();
 }
+// ===== Comunicado de Feliz Natal (para todos) =====
+// Janela: todo ano, da véspera (24/12 às 18h) até o fim do dia
+// 26/12, no horário do aparelho. Cartão no topo do Início para
+// todo mundo (logado ou visitante), com fechar que lembra por
+// conta neste aparelho. Quem já tem permissão de notificação
+// recebe UMA notificação de Feliz Natal ao abrir o app no
+// período (sem servidor de push, ela chega ao abrir o app);
+// quem não tem permissão não é incomodado com pedido automático.
+const LS_NATAL_FECHADO='rc_natal_fechado';
+const LS_NATAL_NOTIFICADO='rc_natal_notificado';
+let promessaImagemNatal=null;
+let estadoCartaoNatal='';
+let notificandoNatal=false;
+function periodoNatal(agora){
+ agora=agora||new Date();
+ const ano=agora.getFullYear();
+ const inicio=new Date(ano,11,24,18,0,0,0);
+ const fim=new Date(ano,11,27,0,0,0,0); // exclusivo: some em 27/12
+ return agora>=inicio&&agora<fim;
+}
+function chaveNatal(){
+ try{ return chaveProgresso(); }catch(e){ return 'visitante'; }
+}
+function natalFechado(ano){
+ const tudo=lerLS(LS_NATAL_FECHADO,{});
+ return !!(tudo&&tudo[chaveNatal()]===ano);
+}
+function fecharNatal(ano){
+ const tudo=lerLS(LS_NATAL_FECHADO,{})||{};
+ tudo[chaveNatal()]=ano;
+ gravarLS(LS_NATAL_FECHADO,tudo);
+ estadoCartaoNatal='';
+ renderizarNatal();
+}
+function carregarImagemNatal(){
+ if(window.IMAGEM_NATAL) return Promise.resolve(window.IMAGEM_NATAL);
+ if(promessaImagemNatal) return promessaImagemNatal;
+ promessaImagemNatal=new Promise((resolve,reject)=>{
+  const s=document.createElement('script');
+  s.src='natal.js';
+  s.onload=()=>{ if(window.IMAGEM_NATAL) resolve(window.IMAGEM_NATAL); else reject(new Error('sem imagem')); };
+  s.onerror=()=>{ promessaImagemNatal=null; reject(new Error('falha ao carregar')); };
+  document.head.appendChild(s);
+ });
+ return promessaImagemNatal;
+}
+function renderizarNatal(){
+ const caixa=document.getElementById('comunicado-natal'); if(!caixa) return;
+ const agora=new Date();
+ const ano=agora.getFullYear();
+ if(!periodoNatal(agora)||natalFechado(ano)){
+  if(caixa.firstChild) caixa.innerHTML='';
+  estadoCartaoNatal='';
+  return;
+ }
+ const estado=ano+':'+chaveNatal();
+ if(estado===estadoCartaoNatal&&caixa.firstChild) return; // já está na tela
+ estadoCartaoNatal=estado;
+ caixa.innerHTML='';
+ const card=document.createElement('div'); card.className='card cartao-natal';
+ const fechar=document.createElement('button');
+ fechar.type='button'; fechar.className='btn-fechar-natal';
+ fechar.textContent='×'; fechar.title='Fechar comunicado';
+ fechar.setAttribute('aria-label','Fechar comunicado de Feliz Natal');
+ fechar.onclick=()=>fecharNatal(ano);
+ const img=document.createElement('img');
+ img.alt='Feliz Natal — Belém à noite, com a estrela sobre a manjedoura. Hoje vos nasceu o Salvador, que é Cristo, o Senhor. Lucas 2:11';
+ img.style.display='none';
+ carregarImagemNatal().then((src)=>{ img.src=src; img.style.display='block'; }).catch(()=>{});
+ const texto=document.createElement('div'); texto.className='cartao-natal-texto';
+ const h=document.createElement('h3'); h.textContent='🎄 Feliz Natal!';
+ const verso=document.createElement('p'); verso.className='verso-natal';
+ verso.textContent='“Hoje vos nasceu o Salvador, que é Cristo, o Senhor.” — Lucas 2:11';
+ const assinatura=document.createElement('p'); assinatura.className='assinatura-natal';
+ assinatura.textContent='Com carinho, Rede Cristã ✝️';
+ texto.append(h,verso,assinatura);
+ card.append(fechar,img,texto);
+ caixa.appendChild(card);
+}
+async function notificarNatalUmaVez(){
+ const agora=new Date();
+ const ano=agora.getFullYear();
+ if(notificandoNatal||!periodoNatal(agora)) return;
+ if(!alaridoLigado()) return; // sino desligado: comunicado não notifica
+ if(!suporteNotificacao()||Notification.permission!=='granted') return;
+ if(lerLS(LS_NATAL_NOTIFICADO,0)===ano) return; // já foi este ano
+ notificandoNatal=true;
+ try{
+  const tag='feliz-natal-'+ano;
+  const registro=await registroSW();
+  if(registro){
+   const existentes=await notificacoesComTag(registro,tag);
+   if(existentes.length){ gravarLS(LS_NATAL_NOTIFICADO,ano); return; }
+  }
+  let imagem=null;
+  try{ imagem=await carregarImagemNatal(); }catch(e){}
+  const opcoes={
+   body:'“Hoje vos nasceu o Salvador, que é Cristo, o Senhor.” — Lucas 2:11',
+   icon:ICONE_NOTIFICACAO,
+   badge:SELO_NOTIFICACAO,
+   tag:tag,
+   data:{url:'./#natal'}
+  };
+  if(imagem) opcoes.image=imagem;
+  const mostrar=async(op)=>{
+   if(!alaridoLigado()) throw new Error('sino desligado');
+   if(registro&&registro.showNotification) await registro.showNotification('🎄 Feliz Natal!',op);
+   else new Notification('🎄 Feliz Natal!',op);
+  };
+  try{ await mostrar(opcoes); }
+  catch(e){
+   // Alguns aparelhos recusam a imagem grande: tenta sem ela,
+   // para a notificação chegar de qualquer jeito.
+   if(!opcoes.image) return;
+   delete opcoes.image;
+   try{ await mostrar(opcoes); }catch(e2){ return; }
+  }
+  gravarLS(LS_NATAL_NOTIFICADO,ano);
+ }finally{ notificandoNatal=false; }
+}
+function prepararNatal(){
+ try{ renderizarNatal(); }catch(e){}
+ notificarNatalUmaVez();
+}
+function abrirNatalPeloLink(){
+ irParaAba('inicio');
+ window.scrollTo({top:0,behavior:'smooth'});
+ renderizarNatal();
+}
 function renderizarCartaoDevocional6h(){
  const caixa=document.getElementById('devocional-notificacao'); if(!caixa) return;
  caixa.innerHTML='';
  const pref=prefDevocional6h();
  const card=document.createElement('div'); card.className='card';
+ if(!alaridoLigado()){
+  const aviso=document.createElement('p'); aviso.className='muted';
+  aviso.textContent='🔔 O sino de notificações está desligado ("Não quero ouvir"): nada chega, mesmo com os interruptores abaixo ligados. Para religar, toque no sino no topo do app.';
+  card.appendChild(aviso);
+ }
  const h=document.createElement('h3'); h.textContent='🌅 Devocional das 6h';
  const p=document.createElement('p'); p.className='muted';
  const acoes=document.createElement('div'); acoes.className='acoes';
@@ -2271,16 +2652,16 @@ function renderizarCartaoDevocional6h(){
  }else if(Notification.permission==='denied'){
   p.textContent='As notificações estão bloqueadas para a Rede Cristã neste aparelho. Para reativar: abra as configurações do navegador (ou do aplicativo), procure "Notificações" ou "Permissões do site" e permita as notificações da Rede Cristã. Depois volte aqui e ative.';
   btn.textContent='Ativar devocional das 6h'; btn.disabled=true;
- }else if(pref.ativo&&Notification.permission==='granted'){
+ }else if(prefNotificacaoLigada(pref)&&Notification.permission==='granted'){
   p.textContent='Ligado ✓ Todo dia às 6h da manhã chega no seu celular o devocional do dia, com o versículo. Tocando na notificação, abre direto aqui. Funciona melhor com o app instalado na tela inicial.';
   btn.textContent='Desligar devocional das 6h'; btn.className='secundario';
   btn.onclick=desativarDevocional6h;
- }else if(pref.ativo){
-  p.textContent='O devocional das 6h está ligado na sua conta. Falta só permitir as notificações neste aparelho para ele chegar aqui também.';
+ }else if(prefNotificacaoLigada(pref)){
+  p.textContent='O devocional das 6h já vem ligado na sua conta. Falta só permitir as notificações neste aparelho para ele chegar aqui também.';
   btn.textContent='Permitir neste aparelho';
   btn.onclick=ativarDevocional6h;
  }else{
-  p.textContent='Receba o devocional de cada dia às 6h da manhã no celular, com o título e o versículo. Precisa do app instalado na tela inicial e da permissão de notificações aceita. Dá pra desligar quando quiser.';
+  p.textContent='O devocional das 6h está desligado. Toque para religar e receber todo dia às 6h da manhã o devocional, com o título e o versículo.';
   btn.textContent='Ativar devocional das 6h';
   btn.onclick=ativarDevocional6h;
  }
@@ -2299,16 +2680,16 @@ function renderizarCartaoDevocional6h(){
  }else if(Notification.permission==='denied'){
   pV.textContent='As notificações estão bloqueadas para a Rede Cristã neste aparelho. Para reativar: abra as configurações do navegador (ou do aplicativo), procure "Notificações" ou "Permissões do site" e permita as notificações da Rede Cristã. Depois volte aqui e ative.';
   btnV.textContent='Ativar versículo do meio-dia'; btnV.disabled=true;
- }else if(prefV.ativo&&Notification.permission==='granted'){
+ }else if(prefNotificacaoLigada(prefV)&&Notification.permission==='granted'){
   pV.textContent='Ligado ✓ Todo dia às 12h chega no seu celular um versículo da Bíblia, um para cada dia do ano. Tocando na notificação, abre a Bíblia no app. Funciona melhor com o app instalado na tela inicial.';
   btnV.textContent='Desligar versículo do meio-dia'; btnV.className='secundario';
   btnV.onclick=desativarVersiculo12h;
- }else if(prefV.ativo){
-  pV.textContent='O versículo do meio-dia está ligado na sua conta. Falta só permitir as notificações neste aparelho para ele chegar aqui também.';
+ }else if(prefNotificacaoLigada(prefV)){
+  pV.textContent='O versículo do meio-dia já vem ligado na sua conta. Falta só permitir as notificações neste aparelho para ele chegar aqui também.';
   btnV.textContent='Permitir neste aparelho';
   btnV.onclick=ativarVersiculo12h;
  }else{
-  pV.textContent='Receba um versículo da Bíblia todo dia às 12h no celular, um para cada dia do ano. Precisa do app instalado na tela inicial e da permissão de notificações aceita. Dá pra desligar quando quiser.';
+  pV.textContent='O versículo do meio-dia está desligado. Toque para religar e receber um versículo da Bíblia todo dia às 12h no celular, um para cada dia do ano.';
   btnV.textContent='Ativar versículo do meio-dia';
   btnV.onclick=ativarVersiculo12h;
  }
@@ -2328,16 +2709,23 @@ function abrirVersiculoPeloLink(){
  window.scrollTo({top:0,behavior:'smooth'});
 }
 try{
+ renderizarPainelAlarido();
  renderizarCartaoDevocional6h();
- if(prefDevocional6h().ativo) prepararDevocional6h();
- if(prefVersiculo12h().ativo) prepararVersiculo12h();
+ prepararDevocional6h();
+ prepararVersiculo12h();
+ prepararNatal();
+ // Reconfere a cada minuto: entra/sai da janela de Natal e
+ // acompanha a conta que terminar de carregar, sem recarregar.
+ setInterval(prepararNatal,60000);
  document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible'){ prepararDevocional6h(); prepararVersiculo12h(); }
+  if(document.visibilityState==='visible'){ prepararDevocional6h(); prepararVersiculo12h(); prepararNatal(); }
  });
  if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message',(evento)=>{
    if(evento.data&&evento.data.tipo==='abrir-devocional') abrirDevocionalPeloLink();
    if(evento.data&&evento.data.tipo==='abrir-versiculo') abrirVersiculoPeloLink();
+   if(evento.data&&evento.data.tipo==='abrir-natal') abrirNatalPeloLink();
+   if(evento.data&&evento.data.tipo==='abrir-notificacoes') abrirNotificacoes();
   });
  }
  if(location.hash==='#devocional'){
@@ -2347,6 +2735,14 @@ try{
  if(location.hash==='#versiculo'){
   // Chegou tocando na notificação do meio-dia: abre a Bíblia.
   setTimeout(abrirVersiculoPeloLink,300);
+ }
+ if(location.hash==='#natal'){
+  // Chegou tocando na notificação de Natal: abre no comunicado.
+  setTimeout(abrirNatalPeloLink,300);
+ }
+ if(location.hash==='#notificacoes'){
+  // Chegou tocando num aviso novo (ex.: mensagem do chat).
+  setTimeout(abrirNotificacoes,300);
  }
 }catch(e){}
 
@@ -4854,8 +5250,72 @@ async function criarNotificacao(aviso){
   return gravarLS(LS_NOTIFICACOES,lista);
  }catch(e){ return false; }
 }
+// Avisos novos no aparelho (chat e demais): só com o sino do
+// alarido ligado e a permissão aceita. Desligado, nenhum aviso
+// vira notificação do aparelho — só o selo interno continua.
+// A primeira carga de cada conta só registra o que já existe,
+// para não notificar o histórico ao abrir o app.
+let donoAvisosConhecidos=null;
+let idsAvisosConhecidos=new Set();
+function registrarAvisosENotificarNovos(lista,donoId){
+ const primeira=donoAvisosConhecidos!==donoId;
+ const novas=primeira?[]:lista.filter(n=>!n.lida&&!idsAvisosConhecidos.has(String(n.id)));
+ donoAvisosConhecidos=donoId;
+ idsAvisosConhecidos=new Set(lista.map(n=>String(n.id)));
+ if(novas.length) notificarAvisosNovos(novas);
+}
+async function notificarAvisosNovos(novas){
+ // Portão geral: sino desligado = não ouve nada, nem chat.
+ if(!alaridoLigado()||!suporteNotificacao()||Notification.permission!=='granted') return;
+ const visivel=document.visibilityState==='visible';
+ const paginaAvisos=document.getElementById('notificacoes');
+ const paginaConversas=document.getElementById('conversas');
+ const relevantes=novas.filter(n=>{
+  if(visivel&&paginaAvisos&&paginaAvisos.classList.contains('active')) return false;
+  if(visivel&&n.tipo==='mensagem'&&conversaAberta&&conversaAberta===n.atorId
+   &&paginaConversas&&paginaConversas.classList.contains('active')) return false;
+  return true;
+ });
+ if(!relevantes.length) return;
+ let titulo,corpo,tag;
+ if(relevantes.length===1){
+  const n=relevantes[0];
+  titulo=n.tipo==='mensagem'?'💬 Nova mensagem':'🔔 Rede Cristã';
+  corpo=textoNotificacao(n);
+  tag='aviso-'+n.id;
+ }else{
+  titulo='🔔 Rede Cristã';
+  corpo='Você tem '+relevantes.length+' avisos novos na Rede Cristã.';
+  tag='avisos-novos';
+ }
+ const opcoes={body:corpo,icon:ICONE_NOTIFICACAO,badge:SELO_NOTIFICACAO,tag:tag,data:{url:'./#notificacoes'}};
+ try{
+  const registro=await registroSW();
+  // Confere o portão de novo antes de mostrar: pode ter
+  // desligado enquanto o registro do SW era buscado.
+  if(!alaridoLigado()) return;
+  if(registro&&registro.showNotification) await registro.showNotification(titulo,opcoes);
+  else new Notification(titulo,opcoes);
+ }catch(e){}
+}
+async function cancelarNotificacoesAvisos(){
+ if(!suporteNotificacao()) return;
+ try{
+  const registro=await registroSW(); if(!registro||!registro.getNotifications) return;
+  const lista=await registro.getNotifications();
+  lista.forEach(n=>{
+   if(n.tag&&(n.tag.indexOf('aviso-')===0||n.tag==='avisos-novos')){
+    try{ n.close(); }catch(e){}
+   }
+  });
+ }catch(e){}
+}
 async function carregarNotificacoes(){
- if(!MODO_NUVEM){ atualizarSeloNotificacoes(); return; }
+ if(!MODO_NUVEM){
+  const conta=contaAtual();
+  if(conta) registrarAvisosENotificarNovos(minhasNotificacoes(),conta.id);
+  atualizarSeloNotificacoes(); return;
+ }
  if(!sb||!perfilNuvem){ notificacoes=[]; atualizarSeloNotificacoes(); return; }
  const {data,error}=await sb.from('notificacoes')
   .select('id,tipo,destinatario_id,ator_id,publicacao_id,referencia_id,lida,criado_em,perfis!notificacoes_ator_id_fkey(id,nome,usuario,foto)')
@@ -4867,6 +5327,7 @@ async function carregarNotificacoes(){
   notificacoesSemTabela=false;
   notificacoes=data||[];
   notificacoes.forEach(n=>{ if(n.perfis) pessoasCache[n.ator_id]=n.perfis; });
+  registrarAvisosENotificarNovos(notificacoes.map(normalizarNotificacao),perfilNuvem.id);
  }
  atualizarSeloNotificacoes();
 }
@@ -5015,7 +5476,11 @@ function renderizarNotificacoes(){
 function iniciarPollingNotificacoes(){
  if(pollingNotificacoes) return;
  pollingNotificacoes=setInterval(async()=>{
-  if(document.visibilityState==='hidden'||!contaAtual()) return;
+  // Continua com o app em segundo plano para o aviso de
+  // mensagem nova chegar no aparelho (se o sino estiver
+  // ligado). Sem servidor de push, com o app totalmente
+  // fechado o aviso só aparece ao abrir de novo.
+  if(!contaAtual()) return;
   await carregarNotificacoes();
   const pagina=document.getElementById('notificacoes');
   if(pagina&&pagina.classList.contains('active')) renderizarNotificacoes();
@@ -7165,6 +7630,10 @@ const LS_LOUVORES='rc_louvores_locais';
 const LIMITE_AUDIO_BYTES=3*1024*1024;
 let louvoresNuvem=[], louvoresSemTabela=false, louvoresCarregados=false, louvoresSemDireitos=false;
 let filaLouvor=[], indiceLouvor=-1;
+// Sequencia da Minha pasta: fila na ordem exibida (com busca ativa,
+// so os itens visiveis). Termina um, entra o proximo sozinho; no fim
+// da lista para, sem loop. Fora da pasta nao ha fila da pasta.
+let filaPastaLouvor=[], indicePastaLouvor=-1, geracaoPastaLouvor=0, playerYoutubePasta=null;
 const audioLouvor=(typeof Audio!=='undefined')?new Audio():null;
 if(audioLouvor){ audioLouvor.preload='metadata'; }
 function normLouvor(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
@@ -7301,10 +7770,7 @@ function renderizarPastaLouvores(){
   linha.appendChild(remover);
   const play=document.createElement('button'); play.className='btn-play-louvor';
   play.innerHTML=svgPlay(); play.title='Tocar'; play.setAttribute('aria-label','Tocar '+item.titulo);
-  play.onclick=()=>{
-   if(item.videoId) tocarYoutubeAqui(item.videoId,item.titulo,item.autor||'',false);
-   else tocarLouvor({id:item.id,titulo:item.titulo,autor:item.autor||'',audio:item.audio},lista);
-  };
+  play.onclick=()=>tocarPastaLouvor(visiveis,visiveis.indexOf(item));
   linha.appendChild(play);
   card.appendChild(linha);
  });
@@ -7493,6 +7959,15 @@ function atualizarPlayer(){
  document.getElementById('player-play').innerHTML=audioLouvor.paused?svgPlay():svgPause();
  document.getElementById('player-tempo').textContent=formatarTempo(audioLouvor.currentTime);
  document.getElementById('player-duracao').textContent=formatarTempo(audioLouvor.duration);
+ const posicao=document.getElementById('player-posicao');
+ const daPasta=indicePastaLouvor>=0&&filaPastaLouvor[indicePastaLouvor]
+  &&filaPastaLouvor[indicePastaLouvor].id===atual.id;
+ if(posicao) posicao.textContent=daPasta
+  ? 'Tocando '+(indicePastaLouvor+1)+' de '+filaPastaLouvor.length+' da sua pasta' : '';
+ const btnAnt=document.getElementById('player-anterior');
+ const btnProx=document.getElementById('player-proxima');
+ if(btnAnt) btnAnt.disabled=!!daPasta&&indicePastaLouvor<=0;
+ if(btnProx) btnProx.disabled=!!daPasta&&indicePastaLouvor>=filaPastaLouvor.length-1;
  const barra=document.getElementById('player-barra');
  if(audioLouvor.duration>0&&document.activeElement!==barra)
   barra.value=String(audioLouvor.currentTime/audioLouvor.duration*100);
@@ -7507,7 +7982,75 @@ async function fetchComTempo(url,ms){
  try{ return await fetch(url,ctrl?{signal:ctrl.signal}:undefined); }
  finally{ if(timer) clearTimeout(timer); }
 }
-async function tocarYoutubeAqui(videoId,titulo,autorTexto,publicavel){
+function normalizarItemPasta(item){
+ return {id:item.id||chaveItemPasta(item),titulo:item.titulo,autor:item.autor||'',usuario:'',
+  videoId:item.videoId||idYoutubeDe(item.audio)||'',audio:item.audio||''};
+}
+function limparFilaPastaLouvor(){
+ filaPastaLouvor=[]; indicePastaLouvor=-1; geracaoPastaLouvor++;
+ if(playerYoutubePasta){ try{ playerYoutubePasta.destroy(); }catch(e){} playerYoutubePasta=null; }
+}
+function tocarPastaLouvor(itens,indice){
+ filaPastaLouvor=(itens||[]).map(normalizarItemPasta);
+ tocarItemPastaLouvor(indice);
+}
+function tocarItemPastaLouvor(indice){
+ if(indice<0||indice>=filaPastaLouvor.length) return;
+ indicePastaLouvor=indice;
+ const item=filaPastaLouvor[indice];
+ if(item.videoId){
+  tocarYoutubeAqui(item.videoId,item.titulo,item.autor,false,{pasta:true});
+ }else{
+  // Audio da pasta usa o player fixo, com a fila inteira da pasta.
+  const caixa=document.getElementById('youtube-resultado');
+  if(caixa) caixa.innerHTML='';
+  if(playerYoutubePasta){ try{ playerYoutubePasta.destroy(); }catch(e){} playerYoutubePasta=null; }
+  tocarAudioLouvor(item,filaPastaLouvor);
+ }
+ atualizarPlayer();
+}
+function avancarPastaLouvor(passo){
+ const alvo=indicePastaLouvor+passo;
+ if(alvo<0) return;
+ if(alvo>=filaPastaLouvor.length){
+  // Fim da pasta: para, sem loop.
+  indicePastaLouvor=filaPastaLouvor.length-1;
+  avisoYoutube('Fim da sua pasta de louvores. 🙏');
+  atualizarPlayer();
+  return;
+ }
+ tocarItemPastaLouvor(alvo);
+}
+function controlesPastaLouvor(){
+ const div=document.createElement('div'); div.className='pasta-controles';
+ const ant=document.createElement('button'); ant.type='button'; ant.className='secundario';
+ ant.textContent='⏮ Anterior'; ant.disabled=indicePastaLouvor<=0;
+ ant.onclick=()=>avancarPastaLouvor(-1);
+ const pos=document.createElement('span');
+ pos.textContent='Tocando '+(indicePastaLouvor+1)+' de '+filaPastaLouvor.length+' da sua pasta';
+ const prox=document.createElement('button'); prox.type='button'; prox.className='secundario';
+ prox.textContent='Próxima ⏭'; prox.disabled=indicePastaLouvor>=filaPastaLouvor.length-1;
+ prox.onclick=()=>avancarPastaLouvor(1);
+ div.append(ant,pos,prox);
+ return div;
+}
+function carregarApiYoutubeLouvor(cb){
+ if(window.YT&&window.YT.Player){ cb(); return; }
+ const anterior=window.onYouTubeIframeAPIReady;
+ window.onYouTubeIframeAPIReady=function(){
+  if(anterior) try{ anterior(); }catch(e){}
+  cb();
+ };
+ if(!document.getElementById('rc-yt-api')){
+  const sc=document.createElement('script');
+  sc.id='rc-yt-api'; sc.src='https://www.youtube.com/iframe_api';
+  document.head.appendChild(sc);
+ }
+}
+async function tocarYoutubeAqui(videoId,titulo,autorTexto,publicavel,opcoes){
+ const daPasta=!!(opcoes&&opcoes.pasta);
+ if(!daPasta) limparFilaPastaLouvor();
+ const geracao=++geracaoPastaLouvor;
  const caixa=document.getElementById('youtube-resultado'); if(!caixa||!videoId) return;
  // Louvor publicado pode ser tocado do perfil: traz a pessoa para a aba
  // Louvor, onde o player incorporado fica, sem sair do app.
@@ -7525,7 +8068,13 @@ async function tocarYoutubeAqui(videoId,titulo,autorTexto,publicavel){
   if(resp.ok) dados=await resp.json();
   else if(resp.status===401||resp.status===403) naoIncorpora=true;
  }catch(e){}
+ if(geracao!==geracaoPastaLouvor) return; // trocou de musica no caminho
  if(naoIncorpora){
+  if(daPasta){
+   avisoYoutube('Este vídeo não toca incorporado; pulando para o próximo da pasta...');
+   avancarPastaLouvor(1);
+   return;
+  }
   const p=document.createElement('p'); p.className='louvor-oculto';
   p.textContent='Este vídeo não permite tocar incorporado aqui dentro (o dono do vídeo desligou essa opção no YouTube). Escolha outro resultado da busca — você não precisa sair do app.';
   caixa.appendChild(p);
@@ -7536,20 +8085,46 @@ async function tocarYoutubeAqui(videoId,titulo,autorTexto,publicavel){
  titulo=titulo||(dados&&dados.title)||'';
  autorTexto=autorTexto||(dados&&dados.author_name)||'';
  const moldura=document.createElement('div'); moldura.className='youtube-player';
- const frame=document.createElement('iframe');
- frame.src='https://www.youtube-nocookie.com/embed/'+videoId+'?rel=0&autoplay=1';
- frame.title=titulo||'Vídeo do YouTube';
- frame.allow='accelerometer; autoplay; encrypted-media; picture-in-picture';
- frame.allowFullscreen=true;
- frame.referrerPolicy='strict-origin-when-cross-origin';
- moldura.appendChild(frame); caixa.appendChild(moldura);
+ if(daPasta){
+  // Player pela API do YouTube: avisa quando o video termina (ENDED)
+  // ou falha (onError), e a pasta avanca sozinha para o proximo.
+  const alvo=document.createElement('div'); alvo.id='youtube-player-pasta';
+  moldura.appendChild(alvo); caixa.appendChild(moldura);
+  if(playerYoutubePasta){ try{ playerYoutubePasta.destroy(); }catch(e){} playerYoutubePasta=null; }
+  carregarApiYoutubeLouvor(()=>{
+   if(geracao!==geracaoPastaLouvor||!document.getElementById('youtube-player-pasta')) return;
+   playerYoutubePasta=new window.YT.Player('youtube-player-pasta',{
+    width:'100%',height:'100%',videoId:videoId,
+    playerVars:{autoplay:1,playsinline:1,rel:0},
+    events:{
+     onReady:ev=>{ try{ ev.target.playVideo(); }catch(e){} },
+     onStateChange:ev=>{ if(ev.data===0&&geracao===geracaoPastaLouvor) avancarPastaLouvor(1); },
+     onError:()=>{ if(geracao===geracaoPastaLouvor){
+      avisoYoutube('Este vídeo não tocou; pulando para o próximo da pasta...');
+      avancarPastaLouvor(1);
+     } }
+    }
+   });
+  });
+ }else{
+  const frame=document.createElement('iframe');
+  frame.src='https://www.youtube-nocookie.com/embed/'+videoId+'?rel=0&autoplay=1';
+  frame.title=titulo||'Vídeo do YouTube';
+  frame.allow='accelerometer; autoplay; encrypted-media; picture-in-picture';
+  frame.allowFullscreen=true;
+  frame.referrerPolicy='strict-origin-when-cross-origin';
+  moldura.appendChild(frame); caixa.appendChild(moldura);
+ }
  if(titulo){
   const t=document.createElement('p');
   const b=document.createElement('b'); b.textContent=titulo; t.appendChild(b);
   if(autorTexto){ const sp=document.createElement('span'); sp.className='muted'; sp.textContent=' · '+autorTexto; t.appendChild(sp); }
   caixa.appendChild(t);
  }
- avisoYoutube('Tocando aqui dentro, pelo player do YouTube, sem sair da Rede Cristã.'+(publicavel?' Se este vídeo é do seu canal, você pode publicar ele como seu louvor aqui embaixo, aceitando a política de autoria.':''));
+ if(daPasta) caixa.appendChild(controlesPastaLouvor());
+ avisoYoutube(daPasta
+  ? 'Tocando sua pasta em sequência: quando este terminar, o próximo entra sozinho.'
+  : 'Tocando aqui dentro, pelo player do YouTube, sem sair da Rede Cristã.'+(publicavel?' Se este vídeo é do seu canal, você pode publicar ele como seu louvor aqui embaixo, aceitando a política de autoria.':''));
  {
   const acoesPasta=document.createElement('div'); acoesPasta.className='acoes';
   acoesPasta.appendChild(botaoPastaLouvor({titulo:titulo||'Louvor',autor:autorTexto||'',videoId:videoId}));
@@ -7660,11 +8235,15 @@ async function buscarYoutubeLouvor(){
  }finally{ if(botao) botao.disabled=false; }
 }
 function tocarLouvor(l,lista){
+ limparFilaPastaLouvor(); // fora da pasta: sem fila da pasta, como hoje
  const videoId=idYoutubeDe(l.audio);
  if(videoId){
   mostrarYoutubeVideo(videoId,l.titulo,l.autor+(l.usuario?' · @'+l.usuario:''));
   return;
  }
+ tocarAudioLouvor(l,lista);
+}
+function tocarAudioLouvor(l,lista){
  if(!audioLouvor) return;
  if(filaLouvor[indiceLouvor]&&filaLouvor[indiceLouvor].id===l.id){
   alternarPlayLouvor(); return;
@@ -7675,6 +8254,12 @@ function tocarLouvor(l,lista){
  const aviso=document.getElementById('player-aviso'); if(aviso) aviso.textContent='';
  audioLouvor.src=l.audio;
  audioLouvor.play().catch(()=>{
+  if(indicePastaLouvor>=0&&filaPastaLouvor[indicePastaLouvor]
+     &&filaPastaLouvor[indicePastaLouvor].id===l.id){
+   if(aviso) aviso.textContent='Este áudio não tocou; pulando para o próximo da pasta...';
+   avancarPastaLouvor(1);
+   return;
+  }
   if(aviso) aviso.textContent='Não consegui tocar este áudio. Confira sua internet ou tente outra faixa.';
   atualizarPlayer();
  });
@@ -7687,11 +8272,19 @@ function alternarPlayLouvor(){
  atualizarPlayer(); renderizarLouvor();
 }
 function louvorProxima(){
+ if(indicePastaLouvor>=0){ avancarPastaLouvor(1); return; }
  if(!filaLouvor.length) return;
  const prox=filaLouvor[(indiceLouvor+1)%filaLouvor.length];
  indiceLouvor=-1; tocarLouvor(prox,filaLouvor);
 }
 function louvorAnterior(){
+ if(indicePastaLouvor>=0){
+  if(audioLouvor&&audioLouvor.currentTime>3
+     &&filaPastaLouvor[indicePastaLouvor]&&!filaPastaLouvor[indicePastaLouvor].videoId){
+   audioLouvor.currentTime=0; return;
+  }
+  avancarPastaLouvor(-1); return;
+ }
  if(!filaLouvor.length) return;
  if(audioLouvor&&audioLouvor.currentTime>3){ audioLouvor.currentTime=0; return; }
  const ant=filaLouvor[(indiceLouvor-1+filaLouvor.length)%filaLouvor.length];
@@ -7704,6 +8297,7 @@ function buscarNaMusica(valor){
 function fecharPlayerLouvor(){
  if(audioLouvor){ audioLouvor.pause(); audioLouvor.removeAttribute('src'); audioLouvor.load(); }
  filaLouvor=[]; indiceLouvor=-1;
+ limparFilaPastaLouvor();
  atualizarPlayer(); renderizarLouvor();
 }
 if(audioLouvor){
@@ -7711,9 +8305,17 @@ if(audioLouvor){
  audioLouvor.addEventListener('loadedmetadata',atualizarPlayer);
  audioLouvor.addEventListener('play',()=>{ atualizarPlayer(); renderizarLouvor(); });
  audioLouvor.addEventListener('pause',()=>{ atualizarPlayer(); renderizarLouvor(); });
- audioLouvor.addEventListener('ended',()=>louvorProxima());
+ audioLouvor.addEventListener('ended',()=>{
+  if(indicePastaLouvor>=0) avancarPastaLouvor(1);
+  else louvorProxima();
+ });
  audioLouvor.addEventListener('error',()=>{
   const aviso=document.getElementById('player-aviso');
+  if(indicePastaLouvor>=0&&indiceLouvor>=0){
+   if(aviso) aviso.textContent='Este áudio não carregou; pulando para o próximo da pasta...';
+   avancarPastaLouvor(1);
+   return;
+  }
   if(aviso&&indiceLouvor>=0) aviso.textContent='Este áudio não carregou. Pode ser o link ou a internet.';
   atualizarPlayer();
  });
