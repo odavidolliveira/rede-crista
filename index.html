@@ -24,6 +24,14 @@ nav button.active{color:#1769aa}
 .post{background:white;border:1px solid #e4eaf1;border-radius:12px;padding:15px;margin:12px 0}
 .post p{line-height:1.5}
 .tag{color:#1769aa;font-size:12px;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:10px 0}
+.grid button{background:#eef4fb;color:#1769aa;padding:10px 6px;font-size:13px}
+.grid.cap{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}
+.verso{line-height:1.65;margin:8px 0}
+.verso b{color:#1769aa;font-size:12px;margin-right:6px}
+.verso.destaque{background:#fff3cd;border-radius:8px;padding:6px}
+.navcap{display:flex;justify-content:space-between;gap:8px;margin:14px 0}
+.resultado-busca{background:white;border:1px solid #e4eaf1;border-radius:12px;padding:12px;margin:10px 0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -56,19 +64,14 @@ nav button.active{color:#1769aa}
 
 <section id="biblia" class="page">
 <h2>📖 Bíblia Sagrada</h2>
-<p class="muted">Sua área de leitura e estudo bíblico.</p>
+<p class="muted">Almeida Corrigida e Fiel (ACF) — 66 livros. Busque por referência (ex.: João 3:16) ou por palavra.</p>
 <div class="card">
-<input id="busca" placeholder="Pesquisar livro ou versículo">
+<input id="busca" placeholder="Ex.: João 3:16 ou uma palavra, como fé">
 <button onclick="pesquisar()">Pesquisar</button>
 <div id="resultado"></div>
 </div>
-<div class="card">
-<b>Antigo Testamento</b>
-<p>Gênesis · Êxodo · Levítico · Números · Deuteronômio · Salmos · Provérbios</p>
-<b>Novo Testamento</b>
-<p>Mateus · Marcos · Lucas · João · Atos · Romanos · Apocalipse</p>
-<p class="muted">A integração da Bíblia completa será realizada na próxima etapa.</p>
-</div>
+<div id="biblia-conteudo"><p class="muted">Toque em um livro para começar a ler.</p></div>
+<p class="muted">Texto bíblico: Almeida Corrigida e Fiel, direitos dos respectivos detentores. Dados em JSON: projeto thiagobodruk/bible (GitHub).</p>
 </section>
 
 <section id="cursos" class="page">
@@ -151,16 +154,98 @@ document.getElementById('mensagem').value='';
 total++;
 document.getElementById('total').textContent=total;
 }
-function pesquisar(){
-let termo=document.getElementById('busca').value;
-document.getElementById('resultado').textContent=
-'Busca por: '+termo+'. A Bíblia completa será conectada posteriormente.';
-}
 function responder(correto){
 document.getElementById('resposta').textContent=
 correto?'Correto! Noé construiu a arca. (Gênesis 6–7)':'Não foi dessa vez! A resposta correta é Noé. (Gênesis 6–7)';
 document.getElementById('opcoes').querySelectorAll('button').forEach(b=>b.disabled=true);
 }
+
+const LIVROS=["Gênesis","Êxodo","Levítico","Números","Deuteronômio","Josué","Juízes","Rute","1 Samuel","2 Samuel","1 Reis","2 Reis","1 Crônicas","2 Crônicas","Esdras","Neemias","Ester","Jó","Salmos","Provérbios","Eclesiastes","Cantares","Isaías","Jeremias","Lamentações","Ezequiel","Daniel","Oséias","Joel","Amós","Obadias","Jonas","Miquéias","Naum","Habacuque","Sofonias","Ageu","Zacarias","Malaquias","Mateus","Marcos","Lucas","João","Atos","Romanos","1 Coríntios","2 Coríntios","Gálatas","Efésios","Filipenses","Colossenses","1 Tessalonicenses","2 Tessalonicenses","1 Timóteo","2 Timóteo","Tito","Filemom","Hebreus","Tiago","1 Pedro","2 Pedro","1 João","2 João","3 João","Judas","Apocalipse"];
+const SIGLAS=["gn","ex","lv","nm","dt","js","jz","rt","1sm","2sm","1rs","2rs","1cr","2cr","ed","ne","et","jo","sl","pv","ec","ct","is","jr","lm","ez","dn","os","jl","am","ob","jn","mq","na","hc","sf","ag","zc","ml","mt","mc","lc","joao","at","rm","1co","2co","gl","ef","fp","cl","1ts","2ts","1tm","2tm","tt","fm","hb","tg","1pe","2pe","1jo","2jo","3jo","jd","ap"];
+let BIBLIA=null, carregando=null, livroAtual=0, capAtual=0;
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();}
+function carregarBiblia(){
+ if(BIBLIA) return Promise.resolve(BIBLIA);
+ if(carregando) return carregando;
+ const urls=["https://cdn.jsdelivr.net/gh/thiagobodruk/bible@master/json/pt_acf.json","https://raw.githubusercontent.com/thiagobodruk/bible/master/json/pt_acf.json"];
+ carregando=(async()=>{
+  for(const u of urls){ try{ const r=await fetch(u); if(r.ok){ BIBLIA=await r.json(); return BIBLIA; } }catch(e){} }
+  carregando=null; throw new Error("sem conexão");
+ })();
+ return carregando;
+}
+function mostrarLivros(){
+ const c=document.getElementById('biblia-conteudo'); c.innerHTML='';
+ [["Antigo Testamento",0,39],["Novo Testamento",39,66]].forEach(([titulo,inicio,fim])=>{
+  const h=document.createElement('h3'); h.textContent=titulo; c.appendChild(h);
+  const g=document.createElement('div'); g.className='grid';
+  for(let i=inicio;i<fim;i++){ const b=document.createElement('button'); b.textContent=LIVROS[i]; b.onclick=()=>abrirLivro(i); g.appendChild(b); }
+  c.appendChild(g);
+ });
+}
+async function abrirLivro(i){
+ const c=document.getElementById('biblia-conteudo'); c.innerHTML='<p class="muted">Carregando a Bíblia…</p>';
+ try{ await carregarBiblia(); }catch(e){ c.innerHTML='<p>Não consegui carregar. Confira a internet e tente de novo.</p>'; return; }
+ livroAtual=i;
+ const caps=BIBLIA[i].chapters.length;
+ c.innerHTML='';
+ const h=document.createElement('h3'); h.textContent=LIVROS[i]+' — escolha o capítulo'; c.appendChild(h);
+ const g=document.createElement('div'); g.className='grid cap';
+ for(let n=1;n<=caps;n++){ const b=document.createElement('button'); b.textContent=n; b.onclick=()=>abrirCapitulo(i,n-1); g.appendChild(b); }
+ c.appendChild(g);
+ const voltar=document.createElement('button'); voltar.textContent='← Livros'; voltar.onclick=mostrarLivros; c.appendChild(voltar);
+}
+function abrirCapitulo(i,cap,verso){
+ livroAtual=i; capAtual=cap;
+ const c=document.getElementById('biblia-conteudo'); c.innerHTML='';
+ const h=document.createElement('h3'); h.textContent=LIVROS[i]+' '+ (cap+1); c.appendChild(h);
+ BIBLIA[i].chapters[cap].forEach((texto,v)=>{
+  const p=document.createElement('p'); p.className='verso'+(verso===v+1?' destaque':''); p.id='v'+(v+1);
+  const b=document.createElement('b'); b.textContent=v+1; p.append(b,document.createTextNode(texto)); c.appendChild(p);
+ });
+ const nav=document.createElement('div'); nav.className='navcap';
+ const ant=document.createElement('button'); ant.textContent='← Anterior';
+ ant.onclick=()=>{ if(cap>0) abrirCapitulo(i,cap-1); else if(i>0) abrirCapitulo(i-1,BIBLIA[i-1].chapters.length-1); };
+ const livros=document.createElement('button'); livros.textContent='Livros'; livros.onclick=mostrarLivros;
+ const prox=document.createElement('button'); prox.textContent='Próximo →';
+ prox.onclick=()=>{ if(cap<BIBLIA[i].chapters.length-1) abrirCapitulo(i,cap+1); else if(i<65) abrirCapitulo(i+1,0); };
+ nav.append(ant,livros,prox); c.appendChild(nav);
+ c.scrollIntoView();
+ if(verso){ const el=document.getElementById('v'+verso); if(el) el.scrollIntoView({block:'center'}); }
+}
+async function pesquisar(){
+ const termo=document.getElementById('busca').value.trim();
+ const res=document.getElementById('resultado'); res.innerHTML='';
+ if(!termo) return;
+ res.innerHTML='<p class="muted">Buscando…</p>';
+ try{ await carregarBiblia(); }catch(e){ res.innerHTML='<p>Não consegui carregar a Bíblia. Confira a internet.</p>'; return; }
+ res.innerHTML='';
+ const m=norm(termo).match(/^(.+?)\s+(\d+)(?:\s*[:.]\s*(\d+))?$/);
+ if(m){
+  const nome=m[1].replace(/\s+/g,' ');
+  let idx=(nome==='jo'||nome==='joao')?42:LIVROS.findIndex((l,i)=>norm(l)===nome||SIGLAS[i]===nome.replace(/\s/g,''));
+  if(idx<0) idx=LIVROS.findIndex(l=>norm(l).startsWith(nome));
+  if(idx>=0){
+   const cap=parseInt(m[2])-1, ver=m[3]?parseInt(m[3]):null;
+   if(cap>=0&&cap<BIBLIA[idx].chapters.length){ abrirCapitulo(idx,cap,ver); return; }
+   res.innerHTML='<p>Esse capítulo não existe em '+LIVROS[idx]+'.</p>'; return;
+  }
+ }
+ const busca=norm(termo); let achados=0;
+ for(let i=0;i<66&&achados<50;i++) for(let cap=0;cap<BIBLIA[i].chapters.length&&achados<50;cap++)
+  BIBLIA[i].chapters[cap].forEach((texto,v)=>{
+   if(achados<50&&norm(texto).includes(busca)){
+    achados++;
+    const d=document.createElement('div'); d.className='resultado-busca';
+    const b=document.createElement('b'); b.textContent=LIVROS[i]+' '+(cap+1)+':'+(v+1);
+    const p=document.createElement('p'); p.textContent=texto;
+    d.append(b,p); d.onclick=()=>abrirCapitulo(i,cap,v+1); res.appendChild(d);
+   }
+  });
+ if(!achados) res.innerHTML='<p>Nada encontrado para “'+termo+'”.</p>';
+ else if(achados>=50){ const p=document.createElement('p'); p.className='muted'; p.textContent='Mostrando os 50 primeiros resultados.'; res.appendChild(p); }
+}
+mostrarLivros();
 </script>
 
 </body>
