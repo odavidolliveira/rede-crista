@@ -292,7 +292,6 @@ body.com-player main{padding-bottom:210px}
 <nav>
 <button class="active" data-aba="inicio" onclick="abrir('inicio',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Início</button>
 <button data-aba="biblia" onclick="abrir('biblia',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5z"/><path d="M5 3v18"/><path d="M9 7h6"/></svg>Bíblia</button>
-<button data-aba="diario" onclick="abrir('diario',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5z"/><path d="M5 3v18"/><path d="M15 8l-5.5 5.5L8 15l1.5-1.5L15 8z"/></svg>Diário</button>
 <button data-aba="cursos" onclick="abrir('cursos',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v6"/></svg>Cursos</button>
 <button data-aba="desafio" onclick="abrir('desafio',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 21h8M10 17h4l.5 4h-5z"/></svg>Desafio</button>
 <button data-aba="louvor" onclick="abrir('louvor',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="14" r="7.5"/><circle cx="10" cy="14" r="2.2"/><path d="M17.5 3v8.5"/><path d="M17.5 3c1.8.4 3 1.6 3.2 3.4-1.2-.9-2.2-1.2-3.2-1.1"/><circle cx="15.3" cy="11.7" r="2.1" fill="currentColor" stroke="none"/><path d="M21 9.5v6"/><circle cx="18.9" cy="15.7" r="2" fill="currentColor" stroke="none"/></svg>Louvor</button>
@@ -381,12 +380,6 @@ body.com-player main{padding-bottom:210px}
 <p class="muted">Texto bíblico: Almeida Corrigida e Fiel, direitos dos respectivos detentores. Dados em JSON: projeto thiagobodruk/bible (GitHub).</p>
 </section>
 
-<section id="diario" class="page">
-<h2>Este é seu diário</h2>
-<p class="muted">Seu devocional guardado: versículos, notas e o que Deus falou com você. É privado — só você vê.</p>
-<div id="diario-conteudo"></div>
-</section>
-
 <section id="cursos" class="page">
 <h2>Escola Bíblica</h2>
 <p class="muted">Cursos curtos e gratuitos. Seu progresso fica salvo neste aparelho e, com conta na nuvem, também no seu perfil.</p>
@@ -417,18 +410,25 @@ body.com-player main{padding-bottom:210px}
 <div id="youtube-resultado"></div>
 </div>
 <div id="louvor-lista"></div>
-<div class="card">
+<div class="card composer-card">
+<button type="button" class="composer-fechado" id="composer-louvor-fechado" onclick="abrirPublicarLouvor()"><span class="composer-avatar" id="avatar-composer-louvor">?</span><span>Publicar meu louvor</span></button>
+<div id="composer-louvor-aberto" style="display:none">
 <h3>Publicar meu louvor</h3>
 <p class="muted">Você toca ou canta na igreja? Publique seu trabalho: ele aparece aqui na aba Louvor e no seu perfil. Pode ser arquivo de áudio, link direto do áudio ou link do seu vídeo no YouTube.</p>
 <p class="muted" id="louvor-aviso-publicar"></p>
 <label>Título do louvor</label>
 <input id="louvor-titulo" placeholder="Ex.: Chuva de Graça (violão e voz)">
-<label>Arquivo de áudio do aparelho (até 3 MB)</label>
-<input id="louvor-arquivo" type="file" accept="audio/*">
+<input id="louvor-arquivo" type="file" accept="audio/*" style="display:none" onchange="escolherArquivoLouvor(this)">
+<div class="composer-barra">
+<button type="button" class="btn-anexo" onclick="document.getElementById('louvor-arquivo').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>Áudio do aparelho (até 3 MB)</button>
+<span class="muted" id="louvor-arquivo-nome"></span>
+</div>
 <label>Ou link do seu YouTube / link direto do áudio (mp3, ogg, m4a...)</label>
 <input id="louvor-link" placeholder="https://www.youtube.com/watch?v=... ou https://.../meu-louvor.mp3">
-<label class="caixa-selo" for="louvor-selo"><input type="checkbox" id="louvor-selo"><span><b>Selo de autoria: este material pertence a mim.</b><span>Marcando, você assina com o seu @ que este louvor é seu trabalho. A responsabilidade pelo material é do seu @, não do app.</span></span></label>
-<div class="acoes"><button onclick="publicarLouvor()">Publicar louvor</button></div>
+<label class="caixa-selo" for="louvor-selo"><input type="checkbox" id="louvor-selo"><span><b>Política de privacidade para material com autoria</b><span>Aceito: este material é meu trabalho e a responsabilidade por ele é do meu @, não do app. Se o dono dos direitos denunciar, o material fica escondido (não é apagado) e eu posso reativar assinando com o meu @ que ele é meu. Sem aceitar, não publica.</span></span></label>
+<div class="acoes"><button onclick="publicarLouvor()">Publicar louvor</button>
+<button type="button" class="secundario" onclick="fecharPublicarLouvor()">Fechar</button></div>
+</div>
 </div>
 <p class="muted">Hinos clássicos livres: as gravações em português da Harpa Cristã encontradas na internet não declaram licença, então começamos com gravações de licença clara (crédito em cada faixa). Os louvores da rede são de quem publicou.</p>
 </section>
@@ -508,6 +508,7 @@ body.com-player main{padding-bottom:210px}
 <button class="btn-engrenagem" id="btn-calendario-perfil" onclick="alternarTemposPerfil()" title="Meu tempo e calendário" aria-label="Meu tempo e calendário" aria-expanded="false" aria-controls="card-tempos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m12 13.2 1 2 2.2.3-1.6 1.6.4 2.2-2-1-2 1 .4-2.2-1.6-1.6 2.2-.3z" fill="currentColor" stroke="none"/></svg></button>
 <button class="btn-engrenagem" id="btn-trofeu-perfil" onclick="alternarConquistasPerfil()" title="Minhas conquistas" aria-label="Minhas conquistas" aria-expanded="false" aria-controls="card-conquistas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 21h8M10 17h4l.5 4h-5z"/></svg></button>
 <button class="btn-engrenagem" id="btn-cursos-perfil" onclick="alternarCursosPerfil()" title="Meus cursos" aria-label="Meus cursos" aria-expanded="false" aria-controls="card-cursos-perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v6"/></svg></button>
+<button class="btn-engrenagem" id="btn-diario-perfil" onclick="alternarDiarioPerfil()" title="Meu diário" aria-label="Meu diário" aria-expanded="false" aria-controls="card-diario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5z"/><path d="M5 3v18"/><path d="M15 8l-5.5 5.5L8 15l1.5-1.5L15 8z"/></svg></button>
 <button class="btn-engrenagem" id="btn-engrenagem" onclick="alternarEditarPerfil()" title="Editar perfil" aria-label="Editar perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button>
 </div>
 </div>
@@ -554,6 +555,12 @@ body.com-player main{padding-bottom:210px}
 <p class="muted">Os cursos que você está fazendo e os que já concluiu, com acesso rápido.</p>
 <div id="cursos-perfil-lista"></div>
 <div class="acoes"><button class="secundario" onclick="irParaAba('cursos')">Ver todos os cursos</button></div>
+</div>
+
+<div class="card" id="card-diario" style="display:none">
+<h3>Este é seu diário</h3>
+<p class="muted">Seu devocional guardado: versículos, notas e o que Deus falou com você. É privado — só você vê.</p>
+<div id="diario-conteudo"></div>
 </div>
 
 <div class="card" id="card-editar-perfil" style="display:none">
@@ -685,11 +692,10 @@ if(sininho) sininho.classList.toggle('ativo',id==='notificacoes');
 if(id==='circulo') renderizarCirculo();
 if(id==='notificacoes'){ renderizarNotificacoes(); carregarNotificacoes().then(()=>renderizarNotificacoes()); }
 if(id==='biblia'){ try{ renderizarDiaria(); }catch(e){} carregarMarcacoesDiario().then(()=>{ if(BIBLIA&&document.querySelector('#biblia-conteudo .verso')) reabrirCapituloAtual(); }); }
-if(id==='diario'){ renderizarDiario(); carregarMarcacoesDiario().then(()=>renderizarDiario()); }
 if(id==='louvor'){ try{ renderizarLouvor(); carregarLouvores().then(()=>renderizarLouvor()); }catch(e){} }
 if(id==='conversas'){ carregarBloqueios(); carregarConversasApagadas().then(()=>renderizarConversas()); carregarMensagens().then(()=>renderizarConversas()); renderizarConversas(); }
 }
-function irParaAba(id){ const b=document.querySelector('nav button[data-aba="'+id+'"]'); if(b) b.click(); else abrir(id,null); }
+function irParaAba(id){ if(id==='diario'){ abrirDiarioPerfil(); return; } const b=document.querySelector('nav button[data-aba="'+id+'"]'); if(b) b.click(); else abrir(id,null); }
 // ===== Escola Bíblica (cursos) =====
 const CURSOS=[
 {id:"introducao",titulo:"Introdução à Bíblia",descricao:"Conheça a história, a estrutura e os ensinamentos das Escrituras.",aulas:[
@@ -805,21 +811,23 @@ function caixaAnotacao(chave,tituloPublicacao){
 }
 
 
-// Selo de autoria: quem publica aula/curso ou louvor assina com o @
-// que o material pertence a ele; a responsabilidade fica no @, nao no app.
+// Politica de privacidade para material com autoria: quem publica
+// aula/curso ou louvor aceita que o material e dele e a
+// responsabilidade fica no @ dele, nao no app. O selo com o @
+// continua aparecendo no material publicado.
 function seloAutoriaEl(usuario){
  const selo=document.createElement('span'); selo.className='selo-autoria';
  selo.textContent='Selo de autoria: este material pertence a '+(usuario?'@'+usuario:'quem publicou');
- selo.title='Quem publicou assinou que este material pertence a ele. A responsabilidade pelo material é do @ de quem publicou, não do app.';
+ selo.title='Quem publicou aceitou a política de privacidade para material com autoria: o material é dele e a responsabilidade é do @ dele, não do app.';
  return selo;
 }
 function caixaSeloAutoria(id,marcado){
  const rot=document.createElement('label'); rot.className='caixa-selo'; rot.htmlFor=id;
  const chk=document.createElement('input'); chk.type='checkbox'; chk.id=id; chk.checked=!!marcado;
  const texto=document.createElement('span');
- const b=document.createElement('b'); b.textContent='Selo de autoria: este material pertence a mim.';
+ const b=document.createElement('b'); b.textContent='Política de privacidade para material com autoria';
  const detalhe=document.createElement('span');
- detalhe.textContent='Marcando, você assina com o seu @ que este material é seu trabalho. A responsabilidade pelo material é do seu @, não do app. Sem marcar, não publica.';
+ detalhe.textContent='Aceito: este material é meu trabalho e a responsabilidade por ele é do meu @, não do app. Se o dono dos direitos denunciar, o material fica escondido (não é apagado) e eu posso reativar assinando com o meu @ que ele é meu. Sem aceitar, não publica.';
  texto.append(b,detalhe);
  rot.append(chk,texto);
  return rot;
@@ -1029,7 +1037,7 @@ function renderizarEditorCurso(caixa){
   if(titulo.length<3) return alert('Escreva o título do curso.');
   const seloMarcado=document.getElementById('curso-selo');
   if(!seloMarcado||!seloMarcado.checked)
-   return alert('Para publicar, marque o selo de autoria: \'este material pertence a mim\'. Sem marcar, o curso não publica.');
+   return alert('Para publicar, aceite a política de privacidade para material com autoria. Sem aceitar, o curso não publica.');
   const aulas=[];
   for(const bloco of caixaAulas.querySelectorAll('.aula-editor')){
    const t=bloco.querySelector('.aula-titulo').value.trim();
@@ -1060,7 +1068,7 @@ function renderizarEditorCurso(caixa){
    if(resp.error){
     if(/selo_autoria/.test(resp.error.message||'')){
      cursosSemSelo=true;
-     return alert('Falta ligar o selo de autoria no banco: o dono do projeto precisa rodar o SQL do selo (instruções do projeto) no Supabase. Seu curso não foi publicado ainda e continua aqui no editor.');
+     return alert('Falta ligar a política de autoria no banco: o dono do projeto precisa rodar o SQL dela (instruções do projeto) no Supabase. Seu curso não foi publicado ainda e continua aqui no editor.');
     }
     return alert('Não consegui publicar: '+resp.error.message+' (Se a tabela de cursos ainda não foi criada no Supabase, rode o SQL das instruções.)');
    }
@@ -2153,7 +2161,7 @@ function atualizarTela(){
  document.getElementById('aviso-conta').textContent=MODO_NUVEM
   ?'Conta na nuvem (Supabase): seu perfil e suas publicações ficam salvos e você entra de qualquer aparelho com e-mail e senha. A senha é cuidada pelo Supabase — ninguém do site tem acesso a ela.'
   :'Conta local neste aparelho: sem servidor ainda. Seus dados ficam só neste navegador — limpar os dados do navegador apaga a conta. A senha é guardada só como código (hash), nunca em texto puro. É uma demonstração local, não uma conta na nuvem.';
- ['avatar-composer-comunidade','avatar-composer-perfil'].forEach(idAv=>{
+ ['avatar-composer-comunidade','avatar-composer-perfil','avatar-composer-louvor'].forEach(idAv=>{
   const avC=document.getElementById(idAv); if(!avC) return;
   avC.innerHTML='';
   if(conta&&conta.foto){ const imgC=document.createElement('img'); imgC.src=conta.foto; imgC.alt=''; avC.appendChild(imgC); }
@@ -2716,6 +2724,23 @@ function renderizarCursosPerfil(){
   const h=document.createElement('b'); h.textContent='Concluídos'; caixa.appendChild(h);
   concluidos.forEach(item=>caixa.appendChild(linhaCursoPerfil(item)));
  }
+}
+function alternarDiarioPerfil(forcar){
+ const card=document.getElementById('card-diario');
+ const btn=document.getElementById('btn-diario-perfil');
+ if(!card) return;
+ const abrirCard=forcar!==undefined?!!forcar:card.style.display==='none';
+ card.style.display=abrirCard?'block':'none';
+ if(btn){ btn.classList.toggle('ativo',abrirCard); btn.setAttribute('aria-expanded',abrirCard?'true':'false'); }
+ if(abrirCard){
+  renderizarDiario();
+  carregarMarcacoesDiario().then(()=>renderizarDiario());
+  card.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+}
+function abrirDiarioPerfil(){
+ irParaAba('perfil');
+ alternarDiarioPerfil(true);
 }
 function alternarCursosPerfil(){
  const card=document.getElementById('card-cursos-perfil');
@@ -4876,10 +4901,10 @@ function painelDoVerso(){
  if(conta){
   const diario=document.createElement('button'); diario.className='secundario';
   diario.textContent='Adicionar ao diário';
-  diario.onclick=()=>{
+  diario.onclick=async()=>{
    const caixa=document.getElementById('nota-verso');
-   adicionarAoDiario(referenciaVerso(v.livro,v.capitulo,v.versiculo),v.texto,
-    caixa?caixa.value.trim():(marca?marca.nota||'':''));
+   if(await adicionarAoDiario(referenciaVerso(v.livro,v.capitulo,v.versiculo),v.texto,
+    caixa?caixa.value.trim():(marca?marca.nota||'':''))) abrirDiarioPerfil();
   };
   acoes.appendChild(diario);
  }
@@ -5665,7 +5690,7 @@ function renderizarLouvor(){
    ? 'Para publicar, entre na sua conta na aba Perfil. Ouvir não precisa de conta.'
    : (MODO_NUVEM&&louvoresSemTabela)
      ? 'Falta ligar os louvores no banco: o dono do projeto precisa rodar o SQL da aba Louvor no Supabase. Até lá dá para ouvir os hinos clássicos, mas publicar fica bloqueado.'
-     : 'Arquivo até 3 MB, link direto do áudio ou link do seu YouTube. Marque o selo de autoria para publicar.';
+     : 'Arquivo até 3 MB, link direto do áudio ou link do seu YouTube. Aceite a política de autoria para publicar.';
  }
  const lista=louvoresFiltrados();
  const daRede=lista.filter(l=>!l.classico), classicos=lista.filter(l=>l.classico);
@@ -5769,12 +5794,13 @@ async function buscarYoutubeLouvor(){
    if(resp.ok){ const dados=await resp.json(); titulo=dados.title||''; autor=dados.author_name||''; }
   }catch(e){}
   mostrarYoutubeVideo(videoId,titulo,autor);
-  if(aviso) aviso.textContent='Tocando aqui dentro, pelo player do YouTube. Se este vídeo é do seu canal, você pode publicar ele como seu louvor aqui embaixo, com o selo de autoria.';
+  if(aviso) aviso.textContent='Tocando aqui dentro, pelo player do YouTube. Se este vídeo é do seu canal, você pode publicar ele como seu louvor aqui embaixo, aceitando a política de autoria.';
   if(caixa){
    const acoes=document.createElement('div'); acoes.className='acoes';
    const pub=document.createElement('button'); pub.className='secundario';
    pub.textContent='Publicar este louvor como meu';
    pub.onclick=()=>{
+    if(!abrirPublicarLouvor()) return;
     const t=document.getElementById('louvor-titulo');
     const link=document.getElementById('louvor-link');
     if(t&&titulo) t.value=titulo;
@@ -5856,6 +5882,29 @@ function lerArquivoAudio(arquivo){
   leitor.readAsDataURL(arquivo);
  });
 }
+function abrirPublicarLouvor(){
+ if(!contaAtual()){
+  alert('Entre na sua conta (aba Perfil) para publicar seu louvor.');
+  irParaAba('perfil'); return false;
+ }
+ const aberto=document.getElementById('composer-louvor-aberto');
+ const fechado=document.getElementById('composer-louvor-fechado');
+ if(aberto) aberto.style.display='block';
+ if(fechado) fechado.style.display='none';
+ const t=document.getElementById('louvor-titulo'); if(t) t.focus();
+ return true;
+}
+function fecharPublicarLouvor(){
+ const aberto=document.getElementById('composer-louvor-aberto');
+ const fechado=document.getElementById('composer-louvor-fechado');
+ if(aberto) aberto.style.display='none';
+ if(fechado) fechado.style.display='flex';
+}
+function escolherArquivoLouvor(input){
+ const nome=document.getElementById('louvor-arquivo-nome');
+ const arquivo=input.files&&input.files[0];
+ if(nome) nome.textContent=arquivo?arquivo.name:'';
+}
 async function publicarLouvor(){
  const conta=contaAtual();
  if(!conta){ alert('Entre na sua conta (aba Perfil) para publicar seu louvor.'); irParaAba('perfil'); return; }
@@ -5865,7 +5914,7 @@ async function publicarLouvor(){
  if(!titulo){ alert('Dê um título ao louvor.'); return; }
  const seloMarcado=document.getElementById('louvor-selo');
  if(!seloMarcado||!seloMarcado.checked){
-  alert('Para publicar, marque o selo de autoria: \'este material pertence a mim\'. Sem marcar, o louvor não publica.');
+  alert('Para publicar, aceite a política de privacidade para material com autoria. Sem aceitar, o louvor não publica.');
   return;
  }
  if(!arquivo&&!link){ alert('Escolha um arquivo de áudio, cole o link do seu YouTube ou o link direto do áudio.'); return; }
@@ -5902,7 +5951,7 @@ async function publicarLouvor(){
    alert(louvoresSemTabela
     ? 'Falta ligar os louvores no banco: o dono do projeto precisa rodar o SQL da aba Louvor no Supabase. Seu louvor não foi publicado ainda.'
     : louvoresSemDireitos
-      ? 'Falta ligar o selo de autoria no banco: o dono do projeto precisa rodar o SQL do selo (instruções do projeto) no Supabase. Seu louvor não foi publicado ainda.'
+      ? 'Falta ligar a política de autoria no banco: o dono do projeto precisa rodar o SQL dela (instruções do projeto) no Supabase. Seu louvor não foi publicado ainda.'
       : 'Não consegui publicar: '+error.message);
    renderizarLouvor(); return;
   }
@@ -5918,6 +5967,8 @@ async function publicarLouvor(){
  document.getElementById('louvor-arquivo').value='';
  document.getElementById('louvor-link').value='';
  const seloEl=document.getElementById('louvor-selo'); if(seloEl) seloEl.checked=false;
+ const nomeArq=document.getElementById('louvor-arquivo-nome'); if(nomeArq) nomeArq.textContent='';
+ fecharPublicarLouvor();
  alert('Louvor publicado! Ele já aparece na aba Louvor e no seu perfil.');
  renderizarLouvor();
 }
