@@ -447,6 +447,9 @@ nav button .emoji-nav{display:block;font-size:21px;line-height:1.15;margin:0 aut
 @media (min-width:768px){.so-celular{display:none}.so-pc{display:inline-flex;vertical-align:-4px;margin-right:6px}
 nav button .so-pc{display:block;margin:0 auto 2px}}
 button,input,textarea,select{font-family:inherit}
+.acoes-chat-icones{display:flex;gap:10px;align-items:center;margin-top:12px}
+.acoes-chat-icones button{width:52px;height:52px;padding:0;border-radius:14px;font-size:23px;display:inline-flex;align-items:center;justify-content:center}
+.acoes-chat-icones .btn-lixeira svg{width:24px;height:24px}
 </style>
 </head>
 <body>
@@ -3959,7 +3962,7 @@ function renderizarConversas(manterTexto){
   const cab=document.createElement('div'); cab.className='card';
   cab.appendChild(linhaPessoa(pessoa,false));
   const bloqueado=estaBloqueado(conversaAberta);
-  const acoesChat=document.createElement('div'); acoesChat.className='acoes';
+  const acoesChat=document.createElement('div'); acoesChat.className='acoes-chat-icones';
   if(bloqueado){
    const rotBloq=document.createElement('span'); rotBloq.className='estado-circulo';
    rotBloq.textContent='Bloqueado por você';
@@ -3967,14 +3970,18 @@ function renderizarConversas(manterTexto){
   }
   const btnBloquear=document.createElement('button');
   btnBloquear.className=bloqueado?'secundario':'perigo';
-  btnBloquear.textContent=bloqueado?'Desbloquear':'Bloquear';
+  btnBloquear.textContent=bloqueado?'✅':'🚫';
+  btnBloquear.title=bloqueado?'Desbloquear':'Bloquear';
+  btnBloquear.setAttribute('aria-label',btnBloquear.title);
   btnBloquear.onclick=()=>alternarBloqueio(pessoa);
   const btnEditarChat=document.createElement('button'); btnEditarChat.className='secundario';
-  btnEditarChat.textContent='🎨 Editar chat';
+  btnEditarChat.textContent='🎨';
+  btnEditarChat.title='Editar chat';
+  btnEditarChat.setAttribute('aria-label','Editar chat');
   btnEditarChat.onclick=()=>{ chatPainel=chatPainel==='editar'?'':'editar'; renderizarConversas(true); };
   acoesChat.appendChild(btnEditarChat);
   acoesChat.appendChild(btnBloquear);
-  acoesChat.appendChild(botaoLixeira(pessoa,true));
+  acoesChat.appendChild(botaoLixeira(pessoa,false));
   cab.appendChild(acoesChat);
   if(MODO_NUVEM&&bloqueiosSemTabela){
    const avisoBloq=document.createElement('p'); avisoBloq.className='muted';
