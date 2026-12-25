@@ -291,6 +291,12 @@ header{position:relative;padding-left:78px;padding-right:78px}
 .boas-vindas-alarido .acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .boas-vindas-alarido .btn-concordo{min-height:52px;font-size:16px}
 .boas-vindas-alarido .btn-agora-nao{background:none;border:none;color:var(--texto-suave);text-decoration:underline;cursor:pointer;min-height:44px;padding:8px 10px}
+/* Termos obrigatórios no cadastro (padrão de site) */
+.termos-cadastro{margin:12px 0}
+.termos-cadastro details{margin:0 0 4px 32px;font-size:14px;line-height:1.55;color:var(--texto-suave)}
+.termos-cadastro summary{cursor:pointer;color:var(--primaria);text-decoration:underline;padding:4px 0}
+.aviso-termos-cadastro{color:#c0392b;font-weight:600;margin:8px 0 0}
+#btn-criar-conta:disabled{opacity:.45;cursor:not-allowed}
 .btn-sininho.ativo{background:#f2f8ff;color:var(--primaria)}
 .selo-sininho{position:absolute;top:-5px;right:-5px;background:#b3261e;color:#fff;border-radius:20px;min-width:22px;padding:2px 6px;font-size:11px;font-weight:bold;line-height:1.2}
 .notificacao{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;background:rgba(250,252,255,.95);color:var(--texto);border:1px solid var(--borda);border-radius:12px;padding:13px;margin:10px 0;font-weight:normal}
@@ -871,7 +877,12 @@ document.addEventListener('click',function(e){
 <input id="cad-email" type="email" autocomplete="email" placeholder="voce@email.com">
 <label>Senha (mínimo 6 caracteres)</label>
 <input id="cad-senha" type="password" autocomplete="new-password" placeholder="Crie uma senha">
-<div class="acoes"><button onclick="criarConta()">Criar conta</button>
+<div class="termos-cadastro">
+<label class="caixa-selo" for="cad-termos"><input type="checkbox" id="cad-termos" onchange="atualizarBotaoCriarConta()"><span><b>Concordo com os termos e permissões, incluindo as novas atualizações</b><span>Sem concordar, não dá para criar a conta.</span></span></label>
+<details><summary>Ler os termos</summary><p>Termos simples: (1) respeito — nada de ofensas, spam ou conteúdo impróprio; quem desrespeitar pode ser bloqueado ou removido. (2) Notificações — devocional, versículo, comunicados e chat chegam neste aparelho enquanto o sino estiver ligado; desligar no sino para tudo. (3) Atualizações — ao concordar, você aceita também as novas atualizações do app e as melhorias que vierem nelas, sem precisar concordar de novo a cada atualização; se um dia os termos mudarem de verdade, avisamos aqui dentro. (4) Sua conta — cuide da sua senha e só publique o que é seu ou pode compartilhar.</p></details>
+<p class="aviso-termos-cadastro" id="aviso-termos-cadastro" style="display:none">Para criar a conta, marque que você concorda com os termos e permissões.</p>
+</div>
+<div class="acoes"><button id="btn-criar-conta" onclick="criarConta()" disabled>Criar conta</button>
 <button class="secundario" onclick="alternarForm(false)">Já tenho conta</button></div>
 </div>
 </div>
@@ -1217,6 +1228,10 @@ function mesclarSincronizacao(local,nuvem){
    junto[campo]=nuvem[campo]; junto[campoEm]=emNuvem;
   }
  });
+ // Aceite dos termos: se existe de um lado, continua existindo
+ // (quem já concordou não concorda de novo em outro aparelho).
+ const termosEm=Math.max(Number(local.termosAceitosEm)||0,Number(nuvem.termosAceitosEm)||0);
+ if(termosEm>0) junto.termosAceitosEm=termosEm;
  junto.atualizadoEm=new Date().toISOString();
  return junto;
 }
@@ -1257,6 +1272,14 @@ function coletarSincronizacaoLocal(){
   if(em>0&&pref.ativo!==undefined){ dados[campo]=!!pref.ativo; dados[campoEm]=em; }
  });
  if(jogoVolumes) { dados.jogoVolumes=jogoVolumes; dados.jogoVolumesEm=jogoVolumesEm; }
+ // Aceite dos termos (cadastro ou boas-vindas) segue a conta.
+ try{
+  const bv=lerLS('rc_boas_vindas_alarido',{});
+  const termosEm=Math.max(Number((bv[chaveProgresso()]||{}).termosAceitosEm)||0,
+   Number((bv['visitante']||{}).termosAceitosEm)||0,
+   Number(lerLS('rc_termos_aceitos_pendente',0))||0);
+  if(termosEm>0) dados.termosAceitosEm=termosEm;
+ }catch(e){}
  return dados;
 }
 function aplicarSincronizacaoLocal(d){
@@ -1317,6 +1340,16 @@ function aplicarSincronizacaoLocal(d){
    }
    renderizarCartaoDevocional6h();
    if(versiculo12hLigado()) prepararVersiculo12h(); else cancelarAgendamentosVersiculo12h();
+  }
+  if(d.termosAceitosEm){
+   const tudo=lerLS('rc_boas_vindas_alarido',{});
+   const reg=tudo[chaveProgresso()]||{};
+   if(!reg.termosAceitosEm||Number(reg.termosAceitosEm)<Number(d.termosAceitosEm)){
+    reg.termosAceitosEm=Number(d.termosAceitosEm);
+    tudo[chaveProgresso()]=reg; gravarLS('rc_boas_vindas_alarido',tudo);
+   }
+   try{ localStorage.removeItem('rc_termos_aceitos_pendente'); }catch(e){}
+   try{ verificarBoasVindasAlarido(); }catch(e){}
   }
  }catch(e){}
 }
@@ -2301,6 +2334,7 @@ function deveMostrarBoasVindas(agora){
  if(Notification.permission!=='default') return false; // já permitiu ou negou
  const reg=registroBoasVindas();
  if(reg.termosAceitosEm) return false; // já concordou; sino resolve
+ if(lerLS('rc_termos_aceitos_pendente',0)) return false; // concordou no cadastro
  if(reg.adiadoEm&&(agora-Number(reg.adiadoEm))<ADIAR_BOAS_VINDAS_MS) return false;
  return true;
 }
@@ -2340,6 +2374,7 @@ function verificarBoasVindasAlarido(){
 }
 async function aceitarBoasVindasAlarido(){
  gravarBoasVindas({termosAceitosEm:Date.now()});
+ try{ agendarSincronizacao(); }catch(e){}
  const caixa=document.getElementById('boas-vindas-alarido');
  if(caixa) caixa.innerHTML='';
  await permitirNotificacoesNesteAparelho();
@@ -3013,7 +3048,51 @@ function alternarForm(criar){
   if(email) email.focus();
  }
 }
+// Termos obrigatórios para criar conta (padrão de site): sem
+// marcar a caixinha, o botão fica desabilitado e a criação é
+// barrada com aviso. Login de conta existente não é bloqueado.
+function termosCadastroAceitos(){
+ const caixa=document.getElementById('cad-termos');
+ return !!(caixa&&caixa.checked);
+}
+function atualizarBotaoCriarConta(){
+ const btn=document.getElementById('btn-criar-conta');
+ if(btn) btn.disabled=!termosCadastroAceitos();
+ const aviso=document.getElementById('aviso-termos-cadastro');
+ if(aviso&&termosCadastroAceitos()) aviso.style.display='none';
+}
+function exigirTermosCadastro(){
+ if(termosCadastroAceitos()) return true;
+ const aviso=document.getElementById('aviso-termos-cadastro');
+ if(aviso) aviso.style.display='block';
+ const caixa=document.getElementById('cad-termos');
+ if(caixa) caixa.focus();
+ alert('Para criar a conta, marque que você concorda com os termos e permissões, incluindo as novas atualizações.');
+ return false;
+}
+function registrarAceiteTermos(){
+ // Aceite registrado para o cartão de boas-vindas não repetir os
+ // termos; segue a conta pela sincronização (sem SQL novo). Se a
+ // conta ainda espera confirmação por e-mail, fica pendente neste
+ // aparelho e entra na conta no primeiro login/sincronização.
+ if(contaAtual()){
+  if(!registroBoasVindas().termosAceitosEm) gravarBoasVindas({termosAceitosEm:Date.now()});
+  try{ localStorage.removeItem('rc_termos_aceitos_pendente'); }catch(e){}
+  try{ agendarSincronizacao(); }catch(e){}
+ }else if(!lerLS('rc_termos_aceitos_pendente',0)){
+  gravarLS('rc_termos_aceitos_pendente',Date.now());
+ }
+ const caixa=document.getElementById('boas-vindas-alarido');
+ if(caixa) caixa.innerHTML='';
+}
+async function aposCriarConta(){
+ registrarAceiteTermos();
+ // Logo em seguida, o pedido de permissão do alarido 🎺 neste
+ // aparelho. Se recusar, entra normal e o sino continua lá.
+ try{ await permitirNotificacoesNesteAparelho(); }catch(e){}
+}
 async function criarConta(){
+ if(!exigirTermosCadastro()) return;
  if(MODO_NUVEM) return criarContaNuvem();
  const nome=document.getElementById('cad-nome').value.trim();
  const usuario=document.getElementById('cad-usuario').value.trim().toLowerCase().replace(/^@/,'');
@@ -3032,6 +3111,7 @@ async function criarConta(){
  if(!gravarLS(LS_CONTAS,lista)) return alert('Não consegui salvar neste aparelho (armazenamento cheio?).');
  gravarLS(LS_SESSAO,conta.id);
  atualizarTela();
+ await aposCriarConta();
  alert('Conta criada neste aparelho. Bem-vindo(a), '+nome+'!');
 }
 async function entrar(){
@@ -3953,6 +4033,7 @@ async function carregarPostsNuvem(){
  }catch(e){ comentariosSemTabela=true; comentariosNuvem=[]; }
 }
 async function criarContaNuvem(){
+ if(!exigirTermosCadastro()) return;
  const nome=document.getElementById('cad-nome').value.trim();
  const usuario=document.getElementById('cad-usuario').value.trim().toLowerCase().replace(/^@/,'');
  const email=document.getElementById('cad-email').value.trim().toLowerCase();
@@ -3965,9 +4046,10 @@ async function criarContaNuvem(){
  if(existe.data&&existe.data.length) return alert('Esse @usuário já existe. Escolha outro.');
  const {data,error}=await sb.auth.signUp({email,password:senha,options:{data:{nome,usuario},emailRedirectTo:'https://odavidolliveira.github.io/rede-crista/'}});
  if(error) return alert('Não consegui criar a conta: '+error.message);
- if(!data.session){ alert('Conta criada! Confirme pelo link que chegou no seu e-mail e depois entre aqui.'); alternarForm(false); return; }
+ if(!data.session){ await aposCriarConta(); alert('Conta criada! Confirme pelo link que chegou no seu e-mail e depois entre aqui.'); alternarForm(false); return; }
  await carregarPerfilNuvem(data.user);
  await carregarPostsNuvem(); atualizarTela();
+ await aposCriarConta();
  alert('Conta criada na nuvem. Bem-vindo(a), '+nome+'! Você entra com seu e-mail ou @'+usuario+' e senha, de qualquer aparelho.');
 }
 async function entrarNuvem(){
