@@ -602,3 +602,49 @@ alter table public.perfis add column if not exists pasta_louvores jsonb default 
 -- marcas dos livros, devocionais lidos, anotações, tema, estilo do
 -- chat e volumes do jogo acompanham a conta (mescla sem apagar nada).
 alter table public.perfis add column if not exists sincronizacao jsonb default '{}'::jsonb;
+
+-- Limite de 1 mensagem fora do círculo: quem ainda não está no círculo
+-- um do outro pode abrir a conversa com UMA mensagem (compartilhar
+-- louvor/curso/livro conta como essa uma, pois também é uma linha em
+-- mensagens). Quem recebeu pode responder normalmente; quem começou
+-- só volta a enviar depois que o pedido de círculo for aceito.
+-- A trava vale no banco, não só na tela, e apagar a conversa não zera
+-- o limite (as mensagens continuam na tabela). Nada é apagado aqui:
+-- só cria a função e o gatilho. Pode rodar de novo sem problema.
+create or replace function public.limitar_mensagem_fora_do_circulo()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  iniciador uuid;
+begin
+  -- Trava o par durante a transação: dois envios simultâneos da mesma
+  -- pessoa não furam o limite passando os dois pela checagem.
+  perform pg_advisory_xact_lock(hashtext(
+    least(new.remetente_id, new.destinatario_id)::text || ':' ||
+    greatest(new.remetente_id, new.destinatario_id)::text));
+  -- No círculo um do outro (pedido aceito, em qualquer direção): livre.
+  if exists (
+    select 1 from public.amizades a
+    where a.status = 'aceita'
+      and ((a.solicitante_id = new.remetente_id and a.destinatario_id = new.destinatario_id)
+        or (a.solicitante_id = new.destinatario_id and a.destinatario_id = new.remetente_id))
+  ) then
+    return new;
+  end if;
+  -- Quem mandou a primeira mensagem da conversa é o iniciador.
+  select m.remetente_id into iniciador
+  from public.mensagens m
+  where (m.remetente_id = new.remetente_id and m.destinatario_id = new.destinatario_id)
+     or (m.remetente_id = new.destinatario_id and m.destinatario_id = new.remetente_id)
+  order by m.criado_em asc, m.id asc
+  limit 1;
+  -- Sem conversa ainda: esta é a 1 mensagem permitida.
+  -- Quem não começou (recebeu a primeira) pode responder normalmente.
+  if iniciador is null or iniciador <> new.remetente_id then
+    return new;
+  end if;
+  raise exception 'Limite de 1 mensagem fora do círculo: para continuar conversando, vocês precisam estar no círculo um do outro.';
+end $$;
+drop trigger if exists limitar_mensagem_fora_do_circulo on public.mensagens;
+create trigger limitar_mensagem_fora_do_circulo
+  before insert on public.mensagens
+  for each row execute function public.limitar_mensagem_fora_do_circulo();

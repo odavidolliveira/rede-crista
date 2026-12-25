@@ -973,3 +973,18 @@ nada: pode rodar mesmo se parte já tiver sido rodada antes.
 Sem rodar, o app funciona normalmente e avisa no perfil; esses
 itens ficam salvos neste aparelho até o SQL rodar, e sobem para a
 conta na primeira abertura depois disso.
+
+## Limite de 1 mensagem fora do círculo
+
+Quem ainda não está no círculo um do outro pode abrir a conversa com
+**uma** mensagem só (compartilhar louvor, curso ou livro no chat conta
+como essa uma). Quem recebeu pode responder normalmente; quem começou
+só volta a enviar depois que o pedido de círculo for aceito. Apagar a
+conversa não zera o limite, e conversa antiga fora do círculo trava
+para quem começou, sem apagar histórico nenhum.
+
+A trava já vale na tela do app. Para valer também no banco (ninguém
+fura por fora do site), rode uma vez no SQL Editor o arquivo
+`rede-crista-limite-mensagem-supabase.sql` que o Muse te passou. Ele
+só adiciona uma função e um gatilho na tabela de mensagens, sem
+apagar nada, e pode rodar de novo sem problema.

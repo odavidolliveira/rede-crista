@@ -129,6 +129,9 @@ select{width:100%;padding:13px;border:1px solid var(--borda);border-radius:9px;f
 .btn-denuncia{background:#fdecec;color:#9c2b2b}
 .btn-denuncia.ativo{background:#9c2b2b;color:#fff}
 .aviso-bloqueio{background:#fdecec;color:#7a1f1f;border:1px solid #f0b4b4;border-radius:12px;padding:12px;margin:10px 0;font-weight:bold}
+.aviso-limite-mensagem{background:var(--fundo-claro);color:var(--texto);border:1px solid var(--borda);border-radius:12px;padding:12px;margin:10px 0}
+.aviso-limite-mensagem p{margin:0 0 8px}
+.aviso-limite-mensagem .acoes{margin:0}
 .comentarios{border-top:1px solid var(--borda);margin-top:12px;padding-top:10px}
 .comentario{display:flex;gap:9px;padding:8px 0;border-bottom:1px solid var(--borda-suave)}
 .comentario:last-of-type{border-bottom:0}
@@ -4328,10 +4331,74 @@ function abrirConversa(pessoa){
  conversaAberta=pessoa.id;
  irParaAba('conversas');
  carregarBloqueios().then(()=>renderizarConversas());
+ carregarAmizades().then(()=>renderizarConversas(true));
  carregarConversasApagadas().then(()=>renderizarConversas());
  carregarMensagens().then(async()=>{ await marcarLidas(pessoa.id); renderizarConversas();
   if(compartilhamentoPendente){ const pend=compartilhamentoPendente; compartilhamentoPendente=null; await enviarMensagem(pend); } });
  renderizarConversas();
+}
+// ===== Limite de 1 mensagem fora do círculo =====
+// Quem ainda não está no círculo um do outro pode abrir a conversa com
+// UMA mensagem (compartilhar louvor/curso/livro conta como essa uma).
+// Quem recebeu pode responder normalmente — foi escolha dele responder —
+// mas quem começou continua travado até o pedido de círculo ser aceito.
+// A conta usa TODAS as mensagens da conversa, inclusive as escondidas
+// por "apagar conversa": apagar não zera o limite. Conversa antiga fora
+// do círculo: quem começou já usou a sua uma e trava daqui pra frente;
+// nada do histórico é apagado. Na nuvem, um gatilho no banco reforça a
+// mesma regra (SQL do limite de mensagem); sem rodar o SQL, a trava da
+// tela já vale.
+function mensagensBrutas(){
+ const conta=contaAtual(); if(!conta) return [];
+ if(MODO_NUVEM) return mensagensNuvem.slice();
+ return mensagensLocais()
+  .filter(m=>m.de===conta.id||m.para===conta.id)
+  .map(m=>({id:m.id,remetente_id:m.de,destinatario_id:m.para,texto:m.texto,criado_em:m.data,lida:m.lida}));
+}
+function estadoLimiteMensagem(outroId){
+ const conta=contaAtual();
+ const base={noCirculo:false,enviadas:0,recebidas:0,total:0,souIniciador:false,podeEnviar:true,travado:false};
+ if(!conta||!outroId||outroId===conta.id) return {...base,noCirculo:true};
+ const daConversa=mensagensBrutas().filter(m=>
+  (m.remetente_id===conta.id&&m.destinatario_id===outroId)||
+  (m.remetente_id===outroId&&m.destinatario_id===conta.id))
+  .sort((a,b)=>String(a.criado_em).localeCompare(String(b.criado_em))||String(a.id).localeCompare(String(b.id)));
+ base.total=daConversa.length;
+ base.enviadas=daConversa.filter(m=>m.remetente_id===conta.id).length;
+ base.recebidas=base.total-base.enviadas;
+ base.souIniciador=base.total>0&&daConversa[0].remetente_id===conta.id;
+ base.noCirculo=estadoCom(outroId)==='circulo';
+ base.podeEnviar=base.noCirculo||base.total===0||!base.souIniciador;
+ base.travado=!base.podeEnviar;
+ return base;
+}
+function avisoLimiteMensagem(pessoa,limite){
+ const caixa=document.createElement('div'); caixa.className='aviso-limite-mensagem';
+ const p=document.createElement('p');
+ if(limite.travado)
+  p.textContent='Você já enviou sua mensagem. Para continuar conversando, vocês precisam estar no círculo um do outro.';
+ else if(limite.total===0)
+  p.textContent='Você pode enviar 1 mensagem. Para conversar livremente, entre no círculo.';
+ else
+  p.textContent='Vocês ainda não estão no círculo um do outro. Você pode responder, mas a outra pessoa só libera de vez quando entrarem no círculo.';
+ caixa.appendChild(p);
+ const estado=estadoCom(pessoa.id), linha=linhaCom(pessoa.id);
+ const acoes=document.createElement('div'); acoes.className='acoes';
+ if(estado==='enviado'){
+  const rot=document.createElement('span'); rot.className='estado-circulo';
+  rot.textContent='Pedido enviado — aguardando aceite';
+  acoes.appendChild(rot);
+ }else if(estado==='recebido'&&linha){
+  const aceitar=document.createElement('button'); aceitar.textContent='Aceitar no círculo';
+  aceitar.onclick=async()=>{ await responderPedido(linha,true); renderizarConversas(true); };
+  acoes.appendChild(aceitar);
+ }else if(!estado){
+  const pedir=document.createElement('button'); pedir.textContent='Pedir para entrar no círculo';
+  pedir.onclick=async()=>{ await pedirCirculo(pessoa); renderizarConversas(true); };
+  acoes.appendChild(pedir);
+ }
+ if(acoes.childNodes.length) caixa.appendChild(acoes);
+ return caixa;
 }
 async function enviarMensagem(texto){
  texto=(texto||'').trim(); if(!texto||!conversaAberta) return false;
@@ -4340,12 +4407,21 @@ async function enviarMensagem(texto){
   alert('Você bloqueou esta pessoa. Desbloqueie para voltar a trocar mensagens.');
   return false;
  }
+ if(estadoLimiteMensagem(conversaAberta).travado){
+  alert('Você já enviou sua mensagem. Para continuar conversando, vocês precisam estar no círculo um do outro: peça para entrar no círculo e aguarde o aceite.');
+  renderizarConversas(true);
+  return false;
+ }
  if(MODO_NUVEM){
   const {data:mensagemCriada,error}=await sb.from('mensagens')
    .insert({remetente_id:conta.id,destinatario_id:conversaAberta,texto}).select('id').single();
   if(error){
    if(tabelaMensagensFaltando(error)){ mensagensSemTabela=true; renderizarConversas(); }
-   if(/row-level security|42501/i.test((error.message||'')+' '+(error.code||'')))
+   if(/limite de 1 mensagem/i.test(error.message||'')){
+    alert('Você já enviou sua mensagem. Para continuar conversando, vocês precisam estar no círculo um do outro: peça para entrar no círculo e aguarde o aceite.');
+    await carregarAmizades(); await carregarMensagens(); renderizarConversas(true);
+   }
+   else if(/row-level security|42501/i.test((error.message||'')+' '+(error.code||'')))
     alert('Não consegui enviar. Esta pessoa não está aceitando mensagens suas no momento.');
    else alert('Não consegui enviar: '+error.message);
    return false;
@@ -4369,10 +4445,12 @@ function iniciarPollingChat(){
   const ativa=document.getElementById('conversas').classList.contains('active');
   if(!ativa||!contaAtual()) return;
   const antes=minhasMensagens().length;
+  const estadoAntes=conversaAberta?estadoCom(conversaAberta):null;
+  if(conversaAberta&&estadoAntes!=='circulo') await carregarAmizades();
   await carregarMensagens();
   await carregarConversasApagadas();
   if(conversaAberta) await marcarLidas(conversaAberta);
-  if(minhasMensagens().length!==antes) renderizarConversas(true);
+  if(minhasMensagens().length!==antes||(conversaAberta&&estadoCom(conversaAberta)!==estadoAntes)) renderizarConversas(true);
  },5000);
 }
 // ===== Chat: emojis cristãos, compartilhar e editar a página =====
@@ -4653,26 +4731,33 @@ function renderizarConversas(manterTexto){
    caixa.appendChild(chat);
    return;
   }
+  const limite=estadoLimiteMensagem(conversaAberta);
+  if(!limite.noCirculo) chat.appendChild(avisoLimiteMensagem(pessoa,limite));
   const envio=document.createElement('div'); envio.className='chat-envio';
   const area=document.createElement('textarea'); area.id='chat-texto'; area.rows=2;
-  area.placeholder='Escreva sua mensagem...'; area.value=textoDigitado||'';
+  area.placeholder=limite.travado?'Entre no círculo para continuar a conversa':'Escreva sua mensagem...';
+  area.value=limite.travado?'':(textoDigitado||'');
+  area.disabled=limite.travado;
   const enviar=document.createElement('button'); enviar.textContent='Enviar';
+  enviar.disabled=limite.travado;
   enviar.onclick=async()=>{ if(await enviarMensagem(area.value)) area.value=''; };
   area.onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); enviar.onclick(); } };
   const btnEmoji=document.createElement('button'); btnEmoji.type='button';
   btnEmoji.className='btn-chat-ferramenta'; btnEmoji.textContent='🙏';
   btnEmoji.title='Emojis cristãos'; btnEmoji.setAttribute('aria-label','Emojis cristãos');
+  btnEmoji.disabled=limite.travado;
   btnEmoji.onclick=()=>{ chatPainel=chatPainel==='emoji'?'':'emoji'; renderizarConversas(true); };
   const btnCompartilhar=document.createElement('button'); btnCompartilhar.type='button';
   btnCompartilhar.className='btn-chat-ferramenta'; btnCompartilhar.textContent='＋';
   btnCompartilhar.title='Compartilhar louvor, curso ou livro';
   btnCompartilhar.setAttribute('aria-label','Compartilhar louvor, curso ou livro');
+  btnCompartilhar.disabled=limite.travado;
   btnCompartilhar.onclick=()=>{ chatPainel=chatPainel==='compartilhar'?'':'compartilhar';
    if(chatPainel==='compartilhar'){ carregarPastaNuvem(); carregarCursosNuvem(); }
    renderizarConversas(true); };
   envio.append(btnEmoji,btnCompartilhar,area,enviar); chat.appendChild(envio);
-  if(chatPainel==='emoji') chat.appendChild(painelEmojisChat(area));
-  if(chatPainel==='compartilhar') chat.appendChild(painelCompartilharChat());
+  if(!limite.travado&&chatPainel==='emoji') chat.appendChild(painelEmojisChat(area));
+  if(!limite.travado&&chatPainel==='compartilhar') chat.appendChild(painelCompartilharChat());
   caixa.appendChild(chat);
   return;
  }
