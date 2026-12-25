@@ -4431,6 +4431,13 @@ function mesclarDadosDesafio(local,nuvem){
    jogosJunto[id].pontos=jn.pontosV2?(jn.pontos||0):(jl.pontos||0);
    jogosJunto[id].pontosV2=1;
   }
+  if(id==='jesus'){
+   // easter eggs escondidos: uniao dos achados nos dois aparelhos
+   jogosJunto[id].easterEggs=[...new Set([...(jl.easterEggs||[]),...(jn.easterEggs||[])])];
+   jogosJunto[id].perguntas=[...new Set([...(jl.perguntas||[]),...(jn.perguntas||[])])];
+   // migracao das 33 missoes ja aplicada nao pode se repetir
+   if(jl.missoes33||jn.missoes33) jogosJunto[id].missoes33=1;
+  }
  });
  const recordes={...(nuvem.recordes||{})};
  Object.keys(local.recordes||{}).forEach(k=>{ recordes[k]=Math.max(recordes[k]||0,local.recordes[k]||0); });
@@ -4480,6 +4487,7 @@ function conquistasDeDados(d){
  if(Object.keys(d.temas||{}).length>=3) lista.push("Jogou todos os temas");
  const jogos=d.jogos||{};
  const jj=jogos.jesus||{};
+ if((jj.easterEggs||[]).length>=13) lista.push('🥚 Explorador dos milagres — achou os 13 easter eggs');
  if(jj.concluiu>=1) lista.push('Completou o Ministério de Jesus até a Santa Ceia');
  else if(jj.faseMaxima>=24) lista.push('Ministério de Jesus — chegou ao Ano 3');
  else if(jj.faseMaxima>=12) lista.push('Ministério de Jesus — completou o Ano 1');
@@ -4526,7 +4534,7 @@ function renderizarConquistasDetalhe(){
   +' · Melhor rodada: '+(d.melhorAcertos||0)+' acertos, '+(d.melhorPontos||0)+' pontos'
   +' · Deus escolhe Davi: fase '+((jogos.escolhe||{}).faseMaxima||0)+' de 10'
   +' · Davi fugindo de Saul: fase '+((jogos.davi||{}).faseMaxima||0)+' de 10'
-  +' · Ministério de Jesus: missão '+Math.min(32,(jogos.jesus||{}).faseMaxima||0)+' de 32';
+  +' · Ministério de Jesus: missão '+Math.min(33,(jogos.jesus||{}).faseMaxima||0)+' de 33';
  caixa.appendChild(resumo);
  const aviso=document.getElementById('conquistas-aviso');
  if(aviso) aviso.textContent=(MODO_NUVEM&&desafioSemColuna)
