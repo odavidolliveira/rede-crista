@@ -101,3 +101,39 @@ create policy "marcar lida" on public.mensagens for update
 
 -- Foto na publicacao (Comunidade)
 alter table public.publicacoes add column if not exists foto text;
+
+-- Botao "Amem" em todo post (reflexao, devocional e pedido de oracao)
+create table if not exists public.amens (
+  publicacao_id uuid not null references public.publicacoes(id) on delete cascade,
+  usuario_id uuid not null references public.perfis(id) on delete cascade,
+  criado_em timestamptz default now(),
+  primary key (publicacao_id, usuario_id)
+);
+alter table public.amens enable row level security;
+create policy "ver amens" on public.amens for select using (
+  exists (select 1 from public.publicacoes p where p.id = publicacao_id)
+);
+create policy "dar amem" on public.amens for insert with check (
+  auth.uid() = usuario_id
+  and exists (select 1 from public.publicacoes p where p.id = publicacao_id)
+);
+create policy "desfazer amem" on public.amens for delete using (auth.uid() = usuario_id);
+
+-- Comentarios nos posts (respeitam a visibilidade do post: todos ou circulo)
+create table if not exists public.comentarios (
+  id uuid primary key default gen_random_uuid(),
+  publicacao_id uuid not null references public.publicacoes(id) on delete cascade,
+  autor_id uuid not null references public.perfis(id) on delete cascade,
+  texto text not null check (char_length(texto) <= 1000),
+  criado_em timestamptz default now()
+);
+alter table public.comentarios enable row level security;
+create policy "ver comentarios" on public.comentarios for select using (
+  exists (select 1 from public.publicacoes p where p.id = publicacao_id)
+);
+create policy "comentar" on public.comentarios for insert with check (
+  auth.uid() = autor_id
+  and exists (select 1 from public.publicacoes p where p.id = publicacao_id)
+);
+create policy "apagar meu comentario" on public.comentarios for delete
+  using (auth.uid() = autor_id);

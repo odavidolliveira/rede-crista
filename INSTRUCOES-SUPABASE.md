@@ -254,3 +254,53 @@ alter table public.publicacoes add column if not exists foto text;
 
 Sem rodar: publicar com foto é bloqueado com aviso e o texto continua no
 compositor (nada se perde); publicar só texto continua normal.
+
+## Amém e comentários nos posts (rodar uma vez)
+
+Todo post (reflexão, devocional e pedido de oração) ganha o botão **Amém**
+(no lugar de curtir), com contador, e **comentários**: comentar, ver os
+comentários e apagar o próprio. O pedido de oração continua com o botão
+"Estou orando" também. Comentário em post só-círculo só aparece para quem
+pode ver o post — a regra fica no banco (RLS), não só na tela.
+
+Rode no **SQL Editor** (nova consulta → colar → Run). É o mesmo código que
+está no fim do arquivo `supabase.sql` (seções "Botao Amem" e "Comentarios
+nos posts"):
+
+```sql
+create table if not exists public.amens (
+  publicacao_id uuid not null references public.publicacoes(id) on delete cascade,
+  usuario_id uuid not null references public.perfis(id) on delete cascade,
+  criado_em timestamptz default now(),
+  primary key (publicacao_id, usuario_id)
+);
+alter table public.amens enable row level security;
+create policy "ver amens" on public.amens for select using (
+  exists (select 1 from public.publicacoes p where p.id = publicacao_id)
+);
+create policy "dar amem" on public.amens for insert with check (
+  auth.uid() = usuario_id
+  and exists (select 1 from public.publicacoes p where p.id = publicacao_id)
+);
+create policy "desfazer amem" on public.amens for delete using (auth.uid() = usuario_id);
+create table if not exists public.comentarios (
+  id uuid primary key default gen_random_uuid(),
+  publicacao_id uuid not null references public.publicacoes(id) on delete cascade,
+  autor_id uuid not null references public.perfis(id) on delete cascade,
+  texto text not null check (char_length(texto) <= 1000),
+  criado_em timestamptz default now()
+);
+alter table public.comentarios enable row level security;
+create policy "ver comentarios" on public.comentarios for select using (
+  exists (select 1 from public.publicacoes p where p.id = publicacao_id)
+);
+create policy "comentar" on public.comentarios for insert with check (
+  auth.uid() = autor_id
+  and exists (select 1 from public.publicacoes p where p.id = publicacao_id)
+);
+create policy "apagar meu comentario" on public.comentarios for delete
+  using (auth.uid() = autor_id);
+```
+
+Sem rodar: o site avisa que falta ligar no banco e o texto do comentário
+continua na caixa (nada se perde); o resto do site continua normal.

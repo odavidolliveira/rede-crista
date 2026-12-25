@@ -83,6 +83,17 @@ select{width:100%;padding:13px;border:1px solid #b4cde6;border-radius:9px;font-s
 .previa-foto img{width:100%;max-height:320px;object-fit:cover;border-radius:12px;display:block}
 .btn-orando{background:#e1edf9;color:#12568f}
 .btn-orando.ativo{background:#12568f;color:#f2f8ff}
+.btn-amem,.btn-comentarios{background:#e1edf9;color:#12568f;display:inline-flex;align-items:center;gap:7px}
+.btn-amem svg{width:20px;height:20px;flex:none}
+.btn-amem.ativo{background:#12568f;color:#f2f8ff}
+.comentarios{border-top:1px solid #dcebf7;margin-top:12px;padding-top:10px}
+.comentario{display:flex;gap:9px;padding:8px 0;border-bottom:1px solid #eef4fb}
+.comentario:last-of-type{border-bottom:0}
+.comentario .corpo{flex:1;min-width:0}
+.comentario p{margin:3px 0;line-height:1.45}
+.comentario .apagar{background:none;color:#b3261e;padding:4px 6px;font-size:12px}
+.comentar-caixa{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+.comentar-caixa textarea{flex:1;margin:0}
 .pergunta-editor{border:1px dashed #b4cde6;border-radius:10px;padding:10px;margin:10px 0}
 .conversa-linha{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #dcebf7;cursor:pointer;width:100%;background:none;color:#1c2c40;text-align:left;font-weight:normal}
 .conversa-linha:last-child{border-bottom:0}
@@ -288,7 +299,9 @@ const SUPABASE_ANON_KEY = "sb_publishable_4sA1VBSfTc6OB5O7pZvs9A_KY0vvrd9";  // 
 const MODO_NUVEM = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
 let sb=null, perfilNuvem=null, postsNuvem=[], cursosNuvem=[];
 let filtroFeed='todos', amizades=[], circuloSemTabela=false, pessoasCache={}, perfilPublico=null, resultadosBusca=null;
-let postsSemColunas=false, oracoesNuvem=[];
+let postsSemColunas=false, oracoesNuvem=[], amensNuvem=[], comentariosNuvem=[];
+let amensSemTabela=false, comentariosSemTabela=false;
+const comentariosAbertos=new Set(), rascunhosComentario={};
 function contaAtual(){ return MODO_NUVEM ? perfilNuvem : contaLogada(); }
 </script>
 <script>
@@ -1041,16 +1054,23 @@ const ROTULO_TIPO={reflexao:'Reflexão',oracao:'Pedido de oração',devocional:'
 function normalizarPost(p){
  if(MODO_NUVEM&&p.autor_id!==undefined){
   const ors=oracoesNuvem.filter(o=>o.publicacao_id===p.id);
+  const ams=amensNuvem.filter(a=>a.publicacao_id===p.id);
   const conta=contaAtual();
   return {id:p.id,autorId:p.autor_id,texto:p.texto,data:p.criado_em,autor:p.perfis,
    tipo:p.tipo||'reflexao',visibilidade:p.visibilidade||'todos',foto:p.foto||'',
-   oracoes:ors.length,orando:!!(conta&&ors.some(o=>o.usuario_id===conta.id))};
+   oracoes:ors.length,orando:!!(conta&&ors.some(o=>o.usuario_id===conta.id)),
+   amens:ams.length,meuAmem:!!(conta&&ams.some(a=>a.usuario_id===conta.id)),
+   comentarios:comentariosNuvem.filter(c=>c.publicacao_id===p.id)
+    .map(c=>({id:c.id,autorId:c.autor_id,autor:c.perfis,texto:c.texto,data:c.criado_em}))};
  }
  const conta=contaAtual();
  return {id:p.id,autorId:p.autorId,texto:p.texto,data:p.data,
   autor:contas().find(c=>c.id===p.autorId),
   tipo:p.tipo||'reflexao',visibilidade:p.visibilidade||'todos',foto:p.foto||'',
-  oracoes:(p.oracoes||[]).length,orando:!!(conta&&(p.oracoes||[]).includes(conta.id))};
+  oracoes:(p.oracoes||[]).length,orando:!!(conta&&(p.oracoes||[]).includes(conta.id)),
+  amens:(p.amens||[]).length,meuAmem:!!(conta&&(p.amens||[]).includes(conta.id)),
+  comentarios:(p.comentarios||[]).map(c=>({id:c.id,autorId:c.autorId,
+   autor:contas().find(x=>x.id===c.autorId),texto:c.texto,data:c.data}))};
 }
 function todosPosts(){
  return MODO_NUVEM?postsNuvem.map(normalizarPost):lerLS(LS_POSTS,[]).slice().reverse().map(normalizarPost);
@@ -1076,7 +1096,131 @@ async function alternarOracao(post){
   alvo.oracoes=alvo.oracoes.includes(conta.id)?alvo.oracoes.filter(i=>i!==conta.id):alvo.oracoes.concat(conta.id);
   gravarLS(LS_POSTS,posts);
  }
- renderizarPosts(); try{ renderizarCirculo(); }catch(e){}
+ atualizarFeedECirculo();
+}
+
+const SVG_MAOS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8c-1.9 2.3-3.5 5.6-3.5 8.9 0 2 .7 3.7 1.9 5L8.5 20h3l.5-2.1.5 2.1h3l-1.9-3.3c1.2-1.3 1.9-3 1.9-5 0-3.3-1.6-6.6-3.5-8.9z"/><path d="M12 2.8v13.4"/><path d="M9.7 7.6c.6 1.9.9 3.8.9 5.7M14.3 7.6c-.6 1.9-.9 3.8-.9 5.7"/></svg>';
+function atualizarFeedECirculo(){
+ renderizarPosts();
+ const msg=document.getElementById('circulo-mensagem');
+ const busca=document.getElementById('busca-pessoa');
+ const rascunho=msg?msg.value:null, termo=busca?busca.value:null;
+ try{ renderizarCirculo(); }catch(e){}
+ const msg2=document.getElementById('circulo-mensagem');
+ const busca2=document.getElementById('busca-pessoa');
+ if(msg2&&rascunho!==null) msg2.value=rascunho;
+ if(busca2&&termo!==null) busca2.value=termo;
+}
+async function alternarAmem(post){
+ const conta=contaAtual();
+ if(!conta){ alert('Entre na sua conta para dar Amém.'); irParaAba('perfil'); return; }
+ if(MODO_NUVEM){
+  if(amensSemTabela) return alert('O Amém ainda não foi ligado no banco: falta rodar o SQL das tabelas amens e comentarios no Supabase (instruções do projeto).');
+  const resp=post.meuAmem
+   ? await sb.from('amens').delete().eq('publicacao_id',post.id).eq('usuario_id',conta.id)
+   : await sb.from('amens').insert({publicacao_id:post.id,usuario_id:conta.id});
+  if(resp.error) return alert('Não consegui registrar o Amém: '+resp.error.message);
+  await carregarPostsNuvem();
+ }else{
+  const posts=lerLS(LS_POSTS,[]);
+  const alvo=posts.find(x=>x.id===post.id); if(!alvo) return;
+  alvo.amens=alvo.amens||[];
+  alvo.amens=alvo.amens.includes(conta.id)?alvo.amens.filter(i=>i!==conta.id):alvo.amens.concat(conta.id);
+  gravarLS(LS_POSTS,posts);
+ }
+ atualizarFeedECirculo();
+}
+async function comentar(post,area){
+ const conta=contaAtual();
+ const texto=area.value.trim();
+ if(!conta){ alert('Entre na sua conta para comentar.'); irParaAba('perfil'); return; }
+ if(!texto) return alert('Escreva o comentário primeiro.');
+ if(texto.length>1000) return alert('Comentário muito longo (máximo 1000 caracteres).');
+ if(MODO_NUVEM){
+  if(comentariosSemTabela) return alert('Os comentários ainda não foram ligados no banco: falta rodar o SQL das tabelas amens e comentarios no Supabase (instruções do projeto). Seu texto continua aqui.');
+  const resp=await sb.from('comentarios').insert({publicacao_id:post.id,autor_id:conta.id,texto});
+  if(resp.error) return alert('Não consegui comentar: '+resp.error.message+' Seu texto continua aqui.');
+  await carregarPostsNuvem();
+ }else{
+  const posts=lerLS(LS_POSTS,[]);
+  const alvo=posts.find(x=>x.id===post.id); if(!alvo) return;
+  alvo.comentarios=alvo.comentarios||[];
+  alvo.comentarios.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),autorId:conta.id,texto,data:new Date().toISOString()});
+  if(!gravarLS(LS_POSTS,posts)) return alert('Não consegui salvar o comentário neste aparelho. Seu texto continua aqui.');
+ }
+ delete rascunhosComentario[post.id];
+ comentariosAbertos.add(post.id);
+ atualizarFeedECirculo();
+}
+async function apagarComentario(post,comentario){
+ if(!confirm('Apagar seu comentário?')) return;
+ const conta=contaAtual(); if(!conta) return;
+ if(MODO_NUVEM){
+  const resp=await sb.from('comentarios').delete().eq('id',comentario.id).eq('autor_id',conta.id);
+  if(resp.error) return alert('Não consegui apagar: '+resp.error.message);
+  await carregarPostsNuvem();
+ }else{
+  const posts=lerLS(LS_POSTS,[]);
+  const alvo=posts.find(x=>x.id===post.id); if(!alvo) return;
+  alvo.comentarios=(alvo.comentarios||[]).filter(c=>c.id!==comentario.id);
+  gravarLS(LS_POSTS,posts);
+ }
+ comentariosAbertos.add(post.id);
+ atualizarFeedECirculo();
+}
+function secaoComentarios(post){
+ const conta=contaAtual();
+ const sec=document.createElement('div'); sec.className='comentarios';
+ sec.style.display=comentariosAbertos.has(post.id)?'block':'none';
+ if(MODO_NUVEM&&comentariosSemTabela){
+  const aviso=document.createElement('p'); aviso.className='muted';
+  aviso.textContent='Os comentários ainda não foram ligados no banco: falta rodar o SQL das tabelas amens e comentarios no Supabase (instruções do projeto).';
+  sec.appendChild(aviso);
+ }
+ if(!post.comentarios.length){
+  const vazio=document.createElement('p'); vazio.className='muted';
+  vazio.textContent='Nenhum comentário ainda. Seja o primeiro a comentar.';
+  sec.appendChild(vazio);
+ }
+ post.comentarios.forEach(c=>{
+  const linha=document.createElement('div'); linha.className='comentario';
+  linha.appendChild(montarAvatar(c.autor,true));
+  const corpo=document.createElement('div'); corpo.className='corpo';
+  const nome=document.createElement('button'); nome.className='link-autor';
+  nome.textContent=c.autor?c.autor.nome:'Conta removida';
+  if(c.autor&&c.autorId) nome.onclick=()=>abrirPerfilPublico(c.autorId,c.autor);
+  const arrob=document.createElement('span'); arrob.className='muted';
+  arrob.textContent=c.autor?' @'+c.autor.usuario:'';
+  const texto=document.createElement('p'); texto.textContent=c.texto;
+  const data=document.createElement('span'); data.className='tag';
+  data.textContent=new Date(c.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  corpo.append(nome,arrob,texto,data);
+  linha.appendChild(corpo);
+  if(conta&&c.autorId===conta.id){
+   const apagar=document.createElement('button'); apagar.className='apagar';
+   apagar.textContent='Apagar';
+   apagar.onclick=()=>apagarComentario(post,c);
+   linha.appendChild(apagar);
+  }
+  sec.appendChild(linha);
+ });
+ if(conta){
+  const caixa=document.createElement('div'); caixa.className='comentar-caixa';
+  const area=document.createElement('textarea');
+  area.placeholder='Escreva um comentário...'; area.rows=2; area.maxLength=1000;
+  area.value=rascunhosComentario[post.id]||'';
+  area.oninput=()=>{ rascunhosComentario[post.id]=area.value; };
+  const btn=document.createElement('button'); btn.textContent='Comentar';
+  btn.onclick=()=>comentar(post,area);
+  caixa.append(area,btn); sec.appendChild(caixa);
+ }else{
+  const aviso=document.createElement('p'); aviso.className='muted';
+  aviso.textContent='Entre na sua conta para comentar.';
+  const btn=document.createElement('button'); btn.className='secundario';
+  btn.textContent='Ir para o Perfil'; btn.onclick=()=>irParaAba('perfil');
+  sec.append(aviso,btn);
+ }
+ return sec;
 }
 function elementoPost(post){
  const autor=post.autor;
@@ -1102,15 +1246,36 @@ function elementoPost(post){
  const data=document.createElement('span'); data.className='tag';
  data.textContent=new Date(post.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
  el.append(cab,selos,mensagem); if(fotoEl) el.appendChild(fotoEl); el.appendChild(data);
+ const acoes=document.createElement('div'); acoes.className='acoes';
+ const btnAmem=document.createElement('button');
+ btnAmem.className='btn-amem'+(post.meuAmem?' ativo':'');
+ btnAmem.innerHTML=SVG_MAOS;
+ const rotAmem=document.createElement('span');
+ rotAmem.textContent=post.meuAmem?'Amém ✓':'Amém';
+ btnAmem.appendChild(rotAmem);
+ btnAmem.title=post.meuAmem?'Você deu Amém. Toque para desfazer.':'Dar Amém';
+ btnAmem.onclick=()=>alternarAmem(post);
+ const contAmem=document.createElement('span'); contAmem.className='muted';
+ contAmem.textContent=post.amens===1?'1 Amém':post.amens+' Améns';
+ const totalCom=post.comentarios.length;
+ const btnCom=document.createElement('button'); btnCom.className='btn-comentarios';
+ btnCom.textContent='Comentários ('+totalCom+')';
+ const secCom=secaoComentarios(post);
+ btnCom.onclick=()=>{
+  if(comentariosAbertos.has(post.id)){ comentariosAbertos.delete(post.id); secCom.style.display='none'; }
+  else{ comentariosAbertos.add(post.id); secCom.style.display='block'; }
+ };
+ acoes.append(btnAmem,contAmem,btnCom);
  if(post.tipo==='oracao'){
-  const acoes=document.createElement('div'); acoes.className='acoes';
   const btn=document.createElement('button'); btn.className='btn-orando'+(post.orando?' ativo':'');
   btn.textContent=post.orando?'Estou orando ✓':'Estou orando';
   btn.onclick=()=>alternarOracao(post);
   const cont=document.createElement('span'); cont.className='muted';
   cont.textContent=post.oracoes===1?'1 pessoa orando':post.oracoes+' pessoas orando';
-  acoes.append(btn,cont); el.appendChild(acoes);
+  acoes.append(btn,cont);
  }
+ el.appendChild(acoes);
+ el.appendChild(secCom);
  return el;
 }
 function renderizarPosts(){
@@ -1194,7 +1359,7 @@ async function publicarTexto(texto,opcoes){
  const conta=contaLogada();
  if(!conta){ alert('Entre na sua conta (aba Perfil) para publicar.'); irParaAba('perfil'); return false; }
  const posts=lerLS(LS_POSTS,[]);
- posts.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),autorId:conta.id,texto,tipo,visibilidade,foto,oracoes:[],data:new Date().toISOString()});
+ posts.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),autorId:conta.id,texto,tipo,visibilidade,foto,oracoes:[],amens:[],comentarios:[],data:new Date().toISOString()});
  if(!gravarLS(LS_POSTS,posts)){ alert('Não consegui salvar a publicação neste aparelho.'); return false; }
  atualizarTela(); return true;
 }
@@ -1289,6 +1454,19 @@ async function carregarPostsNuvem(){
   const ro=await sb.from('oracoes').select('publicacao_id,usuario_id').limit(2000);
   oracoesNuvem=(!ro.error&&ro.data)?ro.data:[];
  }catch(e){ oracoesNuvem=[]; }
+ try{
+  const ra=await sb.from('amens').select('publicacao_id,usuario_id').limit(5000);
+  amensSemTabela=!!ra.error;
+  amensNuvem=(!ra.error&&ra.data)?ra.data:[];
+ }catch(e){ amensSemTabela=true; amensNuvem=[]; }
+ try{
+  // FK nomeada de novo: comentarios tambem liga publicacoes<->perfis.
+  const rc=await sb.from('comentarios')
+   .select('id,publicacao_id,autor_id,texto,criado_em,perfis!comentarios_autor_id_fkey(id,nome,usuario,foto)')
+   .order('criado_em',{ascending:true}).limit(2000);
+  comentariosSemTabela=!!rc.error;
+  comentariosNuvem=(!rc.error&&rc.data)?rc.data:[];
+ }catch(e){ comentariosSemTabela=true; comentariosNuvem=[]; }
 }
 async function criarContaNuvem(){
  const nome=document.getElementById('cad-nome').value.trim();
