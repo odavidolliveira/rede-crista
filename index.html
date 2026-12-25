@@ -83,8 +83,8 @@ select{width:100%;padding:13px;border:1px solid #b4cde6;border-radius:9px;font-s
 .previa-foto img{width:100%;max-height:320px;object-fit:cover;border-radius:12px;display:block}
 .btn-orando{background:#e1edf9;color:#12568f}
 .btn-orando.ativo{background:#12568f;color:#f2f8ff}
-.btn-amem,.btn-comentarios,.btn-orando,.btn-denuncia{background:#e1edf9;color:#12568f;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;line-height:1}
-.btn-amem svg{width:19px;height:19px;flex:none}
+.btn-amem,.btn-comentarios,.btn-orando,.btn-denuncia,.btn-compartilhar{background:#e1edf9;color:#12568f;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;line-height:1}
+.btn-amem svg,.btn-compartilhar svg{width:19px;height:19px;flex:none}
 .btn-amem svg path{fill:#1a73c9}
 .btn-amem.ativo{background:#12568f;color:#f2f8ff}
 .btn-amem.ativo svg path{fill:#8ec9f5}
@@ -1006,6 +1006,55 @@ function renderizarCertificado(caixa,curso){
 
 
 
+// ===== Compartilhar no WhatsApp =====
+// Só conteúdo público entra no texto. Post só-círculo ou de perfil privado
+// nem ganha botão: nada privado vaza para fora da Rede Cristã.
+const ENDERECO_REDE='https://odavidolliveira.github.io/rede-crista/';
+const SVG_COMPARTILHAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg>';
+function trechoCompartilhar(texto,limite){
+ const limpo=String(texto||'').replace(/\s+/g,' ').trim();
+ if(limpo.length<=(limite||300)) return limpo;
+ return limpo.slice(0,(limite||300)-1).trimEnd()+'…';
+}
+function textoConviteRede(corpo){
+ return corpo+'\n\nVem pra Rede Cristã, uma rede social cristã com Bíblia, devocional, cursos e comunidade: '+ENDERECO_REDE;
+}
+async function compartilharWhatsApp(texto){
+ const ehCelular=(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)
+  ||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'');
+ if(ehCelular&&navigator.share){
+  try{ await navigator.share({title:'Rede Cristã',text:texto}); return; }
+  catch(e){ if(e&&e.name==='AbortError') return; }
+ }
+ window.open('https://wa.me/?text='+encodeURIComponent(texto),'_blank','noopener');
+}
+function botaoCompartilharWhatsApp(texto){
+ const btn=document.createElement('button'); btn.className='btn-compartilhar';
+ btn.innerHTML=SVG_COMPARTILHAR;
+ const rot=document.createElement('span'); rot.textContent='Compartilhar';
+ btn.appendChild(rot);
+ btn.title='Compartilhar no WhatsApp';
+ btn.setAttribute('aria-label','Compartilhar no WhatsApp');
+ btn.onclick=()=>compartilharWhatsApp(typeof texto==='function'?texto():texto);
+ return btn;
+}
+function postPublicoParaCompartilhar(post){
+ return !!post&&post.destino!=='perfil'&&post.visibilidade!=='circulo';
+}
+function textoCompartilharPost(post){
+ const autor=post.autor?post.autor.nome:'Alguém';
+ const tipo=(typeof ROTULO_TIPO!=='undefined'&&ROTULO_TIPO[post.tipo])||'Reflexão';
+ const trecho=trechoCompartilhar(post.texto,300);
+ const corpo=trecho
+  ? tipo+' de '+autor+' na Rede Cristã:\n"'+trecho+'"'
+  : autor+' publicou uma foto na Rede Cristã. Vem ver:';
+ return textoConviteRede(corpo);
+}
+function textoCompartilharDevocional(dev){
+ return textoConviteRede('Devocional — '+dev.titulo+'\n"'+trechoCompartilhar(dev.versiculo,300)+'" — '+dev.ref
+  +'\n'+trechoCompartilhar(dev.reflexao,300));
+}
+
 // ===== Devocional diário (365 reflexões, uma para cada dia do ano) =====
 // O conteúdo fica em devocionais.js e só é baixado quando a aba Cursos abre.
 let DEVOCIONAIS=null, devocionaisCarregando=false;
@@ -1072,7 +1121,9 @@ function renderizarDevocional(){
   const btn=document.createElement('button');
   btn.textContent=lido?'Reler devocional':'Ler devocional';
   btn.onclick=()=>{ devocionalAberto=true; renderizarDevocional(); };
-  card.append(p,btn); caixa.appendChild(card); return;
+  const acoesFechado=document.createElement('div'); acoesFechado.className='acoes';
+  acoesFechado.append(btn,botaoCompartilharWhatsApp(()=>textoCompartilharDevocional(dev)));
+  card.append(p,acoesFechado); caixa.appendChild(card); return;
  }
  const verso=document.createElement('p'); verso.className='texto-aula';
  verso.textContent='"'+dev.versiculo+'" — '+dev.ref;
@@ -1087,6 +1138,7 @@ function renderizarDevocional(){
  marcar.textContent=lido?'✓ Lido':'Marcar como lido'; marcar.disabled=lido;
  marcar.onclick=()=>{ marcarDevocionalLido(chave); renderizarDevocional(); };
  acoes.appendChild(marcar);
+ acoes.appendChild(botaoCompartilharWhatsApp(()=>textoCompartilharDevocional(dev)));
  const fechar=document.createElement('button'); fechar.className='secundario'; fechar.textContent='Fechar';
  fechar.onclick=()=>{ devocionalAberto=false; renderizarDevocional(); };
  acoes.appendChild(fechar);
@@ -1551,6 +1603,7 @@ function elementoPost(post){
   else{ comentariosAbertos.add(post.id); secCom.style.display='block'; }
  };
  acoes.append(btnAmem,btnCom);
+ if(postPublicoParaCompartilhar(post)) acoes.appendChild(botaoCompartilharWhatsApp(()=>textoCompartilharPost(post)));
  const contaBotao=contaAtual();
  if(!contaBotao||post.autorId!==contaBotao.id){
   const btnDen=document.createElement('button');
@@ -4237,6 +4290,8 @@ function painelDoVerso(){
  const imagem=document.createElement('button'); imagem.className='secundario';
  imagem.textContent='Criar imagem'; imagem.onclick=()=>criarImagemVerso(v);
  acoes.appendChild(imagem);
+ acoes.appendChild(botaoCompartilharWhatsApp(()=>textoConviteRede(
+  '"'+trechoCompartilhar(v.texto,400)+'" — '+referenciaVerso(v.livro,v.capitulo,v.versiculo))));
  if(conta){
   const diario=document.createElement('button'); diario.className='secundario';
   diario.textContent='Adicionar ao diário';
@@ -4359,7 +4414,7 @@ function salvarImagemVerso(){
 }
 async function compartilharImagemVerso(){
  if(!imagemVersoAtual) return;
- const texto='“'+imagemVersoAtual.texto+'” — '+imagemVersoAtual.referencia+' (Rede Cristã)';
+ const texto=textoConviteRede('“'+imagemVersoAtual.texto+'” — '+imagemVersoAtual.referencia);
  try{
   if(navigator.share&&imagemVersoAtual.canvas.toBlob){
    const blob=await new Promise(r=>imagemVersoAtual.canvas.toBlob(r,'image/png'));
