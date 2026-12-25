@@ -149,8 +149,123 @@ create policy "publicacoes visiveis" on public.publicacoes for select using (
       or (a.destinatario_id = autor_id and a.solicitante_id = auth.uid())))
 );
 
--- Cronometros de uso (totais por ano/aba no perfil; so os totais)
+-- Cronometros de uso (totais por dia/ano/aba no perfil; so os totais).
+-- Varios aparelhos na mesma conta SOMAM: cada aparelho envia so o tempo
+-- novo desde a ultima sincronizacao e a funcao somar_tempos soma esse
+-- incremento no total, sem um aparelho sobrescrever o outro. Cada envio
+-- leva um codigo de lote (tempos_lotes): repetir o mesmo lote nao dobra.
 alter table public.perfis add column if not exists tempos jsonb;
+
+create table if not exists public.tempos_lotes (
+  id uuid primary key,
+  usuario_id uuid not null references public.perfis(id) on delete cascade,
+  criado_em timestamptz not null default now()
+);
+create index if not exists tempos_lotes_usuario_data
+  on public.tempos_lotes (usuario_id, criado_em desc);
+alter table public.tempos_lotes enable row level security;
+-- Sem policies de proposito: ninguem acessa a tabela direto; so a funcao
+-- abaixo, que sempre mexe apenas no perfil de quem esta logado.
+
+create or replace function public.somar_tempos(p_lote_id uuid, p_delta jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_usuario uuid := auth.uid();
+  v_atual jsonb;
+  v_inserido uuid;
+  v_secao text;
+  v_chave text;
+  v_categoria text;
+  v_valor numeric;
+  v_existente numeric;
+  v_limite numeric;
+begin
+  if v_usuario is null then
+    raise exception 'sem sessao';
+  end if;
+  if p_lote_id is null or p_delta is null or jsonb_typeof(p_delta) <> 'object' then
+    raise exception 'lote invalido';
+  end if;
+
+  -- Trava a linha do perfil: dois aparelhos sincronizando ao mesmo
+  -- tempo entram um depois do outro, e os dois incrementos somam.
+  select tempos into v_atual
+    from public.perfis where id = v_usuario for update;
+  if not found then
+    raise exception 'perfil nao encontrado';
+  end if;
+
+  insert into public.tempos_lotes (id, usuario_id)
+  values (p_lote_id, v_usuario)
+  on conflict (id) do nothing
+  returning id into v_inserido;
+  if v_inserido is null then
+    -- Lote repetido (ex.: envio ao fechar que ja tinha chegado):
+    -- devolve o total atual sem somar de novo.
+    return coalesce(v_atual, '{"v":2,"dias":{},"base":{}}'::jsonb);
+  end if;
+
+  -- Normaliza o formato antigo {2026:{...}} para a base do ano.
+  if v_atual is null or jsonb_typeof(v_atual) <> 'object' then
+    v_atual := '{"v":2,"dias":{},"base":{}}'::jsonb;
+  elsif not (v_atual ? 'dias' or v_atual ? 'base') then
+    select jsonb_build_object('v', 2, 'dias', '{}'::jsonb, 'base',
+             coalesce(jsonb_object_agg(chave, valor)
+                        filter (where chave ~ '^[0-9]{4}$'), '{}'::jsonb))
+      into v_atual
+      from jsonb_each(v_atual) as t(chave, valor);
+  end if;
+  v_atual := jsonb_set(v_atual, '{v}', '2'::jsonb, true);
+  if jsonb_typeof(v_atual->'dias') is distinct from 'object' then
+    v_atual := jsonb_set(v_atual, '{dias}', '{}'::jsonb, true);
+  end if;
+  if jsonb_typeof(v_atual->'base') is distinct from 'object' then
+    v_atual := jsonb_set(v_atual, '{base}', '{}'::jsonb, true);
+  end if;
+
+  foreach v_secao in array array['dias','base'] loop
+    if jsonb_typeof(p_delta->v_secao) = 'object' then
+      for v_chave in select key from jsonb_object_keys(p_delta->v_secao) as key loop
+        if (v_secao = 'dias' and v_chave !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+           or (v_secao = 'base' and v_chave !~ '^[0-9]{4}$') then
+          continue;
+        end if;
+        if jsonb_typeof(v_atual->v_secao->v_chave) is distinct from 'object' then
+          v_atual := jsonb_set(v_atual, array[v_secao, v_chave], '{}'::jsonb, true);
+        end if;
+        foreach v_categoria in array array['app','inicio','biblia','cursos','desafio','resto'] loop
+          if jsonb_typeof(p_delta->v_secao->v_chave->v_categoria) = 'number' then
+            -- Teto por lote: 7 dias por dia/categoria, 366 dias na base.
+            v_limite := case when v_secao = 'dias' then 604800 else 31622400 end;
+            v_valor := least(greatest(
+              (p_delta->v_secao->v_chave->>v_categoria)::numeric, 0), v_limite);
+            if v_valor > 0 then
+              v_existente := case
+                when jsonb_typeof(v_atual->v_secao->v_chave->v_categoria) = 'number'
+                then (v_atual->v_secao->v_chave->>v_categoria)::numeric
+                else 0 end;
+              v_atual := jsonb_set(v_atual, array[v_secao, v_chave, v_categoria],
+                to_jsonb(v_existente + v_valor), true);
+            end if;
+          end if;
+        end loop;
+      end loop;
+    end if;
+  end loop;
+
+  update public.perfis set tempos = v_atual where id = v_usuario;
+  delete from public.tempos_lotes
+   where usuario_id = v_usuario and criado_em < now() - interval '90 days';
+  return v_atual;
+end;
+$$;
+revoke all on function public.somar_tempos(uuid, jsonb) from public;
+revoke all on function public.somar_tempos(uuid, jsonb) from anon;
+grant execute on function public.somar_tempos(uuid, jsonb) to authenticated;
 
 -- Notificacoes (sininho): comentario, Amem, circulo, mensagem e oracao
 create table if not exists public.notificacoes (

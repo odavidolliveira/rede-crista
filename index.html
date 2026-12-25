@@ -5379,14 +5379,20 @@ function renderizarDiario(){
 //    e o resumo do ano soma base + todos os dias do ano.
 // Estrelinha diária: 5 minutos na aba Bíblia validam o dia.
 // Sem a coluna tempos, fica neste aparelho e o Perfil avisa.
-// IMPORTANTE: só salva na nuvem DEPOIS de carregar dela, para nunca
-// sobrescrever o total guardado com um aparelho ainda vazio.
+// Vários aparelhos na mesma conta SOMAM: cada aparelho envia só o tempo
+// novo desde a última sincronização (incremento) e o Supabase soma esse
+// incremento no total da conta, sem um aparelho sobrescrever o outro.
+// Cada envio leva um código de lote: repetir o mesmo lote não dobra.
+// IMPORTANTE: só sincroniza DEPOIS de carregar da nuvem, para nunca
+// mexer no total guardado com um aparelho ainda vazio.
 const LS_TEMPOS='rc_tempos';
+const LS_TEMPOS_PENDENTES='rc_tempos_pendentes';
 const TEMPO_CATEGORIAS=[['biblia','Bíblia'],['desafio','Desafio'],['cursos','Cursos'],['inicio','Início'],['resto','Perfil, conversas e círculo']];
 const META_DIARIA_SEG=300; // 5 minutos de Bíblia validam a diária
 let tempoAbaAtual='inicio', tempoUltimo=Date.now(), tempoSemColuna=false;
 let tempoUltimoSalvoNuvem=Date.now(), tempoToken=null;
 let temposNuvemCarregados=false, temposUltimaTentativaCarga=0;
+let tempoSemFuncaoSoma=false, tempoSincronizacaoPromise=null, temposContaCarregada=null;
 let estrelaCelebradaEm='';
 let calAno=new Date().getFullYear(), calMes=new Date().getMonth(), diaSelecionado=null, chaveCalendarioRender='';
 function categoriaTempo(id){ return ['inicio','biblia','cursos','desafio'].includes(id)?id:'resto'; }
@@ -5406,25 +5412,107 @@ function normalizarTempos(fonte){
 }
 function temposLocais(){ const tudo=lerLS(LS_TEMPOS,{}); return normalizarTempos(tudo[chaveProgresso()]); }
 function gravarTemposLocais(t){ const tudo=lerLS(LS_TEMPOS,{}); tudo[chaveProgresso()]=t; gravarLS(LS_TEMPOS,tudo); }
-function mesclarTempos(a,b){
- // Maior valor por dia/categoria e por ano-base/categoria: nunca dobra, nunca perde.
- const junto=normalizarTempos(a), outro=normalizarTempos(b);
- Object.keys(outro.dias).forEach(d=>{
-  if(!junto.dias[d]) junto.dias[d]=diaVazio();
-  Object.keys(diaVazio()).forEach(c=>{ junto.dias[d][c]=Math.max(junto.dias[d][c]||0,outro.dias[d][c]||0); });
+// Incrementos ainda não somados na conta, por aparelho e por conta:
+// {delta:{dias,base}, lote:{id,delta}|null, migrado:boolean}.
+// delta = tempo novo ainda não enviado; lote = incremento já separado
+// para envio, aguardando confirmação (reenviar o mesmo lote não dobra).
+function deltaVazio(){ return {v:2,dias:{},base:{}}; }
+function normalizarDelta(fonte){ const d=normalizarTempos(fonte); return {v:2,dias:d.dias,base:d.base}; }
+function estadoPendentes(chave){
+ chave=chave||chaveProgresso();
+ const e=lerLS(LS_TEMPOS_PENDENTES,{})[chave]||{};
+ return {delta:normalizarDelta(e.delta),
+  lote:e.lote&&e.lote.id?{id:e.lote.id,delta:normalizarDelta(e.lote.delta)}:null,
+  migrado:!!e.migrado};
+}
+function gravarEstadoPendentes(e,chave){
+ chave=chave||chaveProgresso();
+ const tudo=lerLS(LS_TEMPOS_PENDENTES,{}); tudo[chave]=e; gravarLS(LS_TEMPOS_PENDENTES,tudo);
+}
+function deltaTemValor(delta){
+ return ['dias','base'].some(sec=>Object.values(delta[sec]||{})
+  .some(d=>Object.values(d).some(v=>Number(v)>0)));
+}
+function somarDelta(destino,delta){
+ const t=normalizarTempos(destino);
+ ['dias','base'].forEach(sec=>{
+  Object.keys((delta||{})[sec]||{}).forEach(k=>{
+   if(!t[sec][k]) t[sec][k]=diaVazio();
+   Object.keys(diaVazio()).forEach(c=>{
+    t[sec][k][c]=(Number(t[sec][k][c])||0)+Math.max(0,Number(delta[sec][k][c])||0);
+   });
+  });
  });
- Object.keys(outro.base).forEach(ano=>{
-  if(!junto.base[ano]) junto.base[ano]=diaVazio();
-  Object.keys(diaVazio()).forEach(c=>{ junto.base[ano][c]=Math.max(junto.base[ano][c]||0,outro.base[ano][c]||0); });
+ return t;
+}
+function diferencaTempos(total,conhecido){
+ // O que o total tem além do já conhecido (nuvem + pendentes): é tempo
+ // contado neste aparelho que ainda não entrou na conta.
+ const a=normalizarTempos(total), b=normalizarTempos(conhecido), d=deltaVazio();
+ ['dias','base'].forEach(sec=>{
+  Object.keys(a[sec]).forEach(k=>{
+   d[sec][k]=diaVazio();
+   Object.keys(diaVazio()).forEach(c=>{
+    d[sec][k][c]=Math.max(0,(Number(a[sec][k][c])||0)-(Number((b[sec][k]||{})[c])||0));
+   });
+  });
  });
+ return d;
+}
+function pendentesComoDelta(e){
+ let d=deltaVazio();
+ if(e.lote) d=somarDelta(d,e.lote.delta);
+ return somarDelta(d,e.delta);
+}
+function adotarTemposNuvem(nuvem){
+ // Total exibido = total da conta (todos os aparelhos) + o que este
+ // aparelho ainda não conseguiu somar nela.
+ const e=estadoPendentes();
+ const junto=somarDelta(somarDelta(normalizarTempos(nuvem),
+  e.lote?e.lote.delta:deltaVazio()),e.delta);
+ gravarTemposLocais(junto);
  return junto;
 }
+function gerarUuidTempo(){
+ if(window.crypto&&crypto.randomUUID) return crypto.randomUUID();
+ return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,ch=>{
+  const r=Math.floor(Math.random()*16), v=ch==='x'?r:(r&0x3|0x8);
+  return v.toString(16);
+ });
+}
+function registrarDeltaTempo(trechos){
+ if(!trechos.length) return;
+ const e=estadoPendentes();
+ trechos.forEach(({chave,categoria,trecho})=>{
+  if(!e.delta.dias[chave]) e.delta.dias[chave]=diaVazio();
+  e.delta.dias[chave].app=(Number(e.delta.dias[chave].app)||0)+trecho;
+  e.delta.dias[chave][categoria]=(Number(e.delta.dias[chave][categoria])||0)+trecho;
+ });
+ gravarEstadoPendentes(e);
+}
+function erroTemposSemEstrutura(error){
+ return !!(error&&(error.code==='42703'||error.code==='PGRST204'
+  ||error.code==='42883'||error.code==='PGRST202'
+  ||/tempos|somar_tempos/.test(error.message||'')));
+}
 function mesclarVisitanteNosTempos(){
- // Tempo contado antes de a conta carregar não se perde: entra na conta.
+ // Tempo contado antes de entrar na conta não se perde: vira incremento
+ // pendente da conta e soma no total dela (não é maior-valor).
  const c=contaAtual(); if(!c) return;
- const tudo=lerLS(LS_TEMPOS,{}); if(!tudo['visitante']) return;
- tudo[c.id]=mesclarTempos(normalizarTempos(tudo[c.id]),normalizarTempos(tudo['visitante']));
+ const tudo=lerLS(LS_TEMPOS,{}), pendTudo=lerLS(LS_TEMPOS_PENDENTES,{});
+ if(!tudo['visitante']&&!pendTudo['visitante']) return;
+ const pendVisitante=pendentesComoDelta(estadoPendentes('visitante'));
+ // Total de visitante de versão antiga, sem incremento registrado,
+ // também entra: é a parte do total além do incremento já conhecido.
+ const deltaVisitante=somarDelta(pendVisitante,
+  diferencaTempos(tudo['visitante'],pendVisitante));
+ const e=estadoPendentes(c.id);
+ e.delta=somarDelta(e.delta,deltaVisitante);
+ gravarEstadoPendentes(e,c.id);
+ tudo[c.id]=somarDelta(normalizarTempos(tudo[c.id]),deltaVisitante);
  delete tudo['visitante']; gravarLS(LS_TEMPOS,tudo);
+ const pendAtual=lerLS(LS_TEMPOS_PENDENTES,{});
+ delete pendAtual['visitante']; gravarLS(LS_TEMPOS_PENDENTES,pendAtual);
 }
 function temposDoDia(t,chave){ return (t.dias&&t.dias[chave])||diaVazio(); }
 function temposDoAno(t,ano){
@@ -5454,6 +5542,7 @@ function acumularTempo(forcar){
  const t=temposLocais();
  const bibliaAntes=temposDoDia(t,chaveDia()).biblia;
  let restante=delta;
+ const trechos=[];
  while(restante>0){
   const d=new Date(cursor);
   const meiaNoite=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime();
@@ -5463,9 +5552,11 @@ function acumularTempo(forcar){
   if(!t.dias[chave]) t.dias[chave]=diaVazio();
   t.dias[chave].app=(t.dias[chave].app||0)+trecho;
   t.dias[chave][tempoAbaAtual]=(t.dias[chave][tempoAbaAtual]||0)+trecho;
+  trechos.push({chave,categoria:tempoAbaAtual,trecho});
   cursor+=trecho*1000; restante-=trecho;
  }
  gravarTemposLocais(t);
+ registrarDeltaTempo(trechos);
  const bibliaDepois=temposDoDia(t,chaveDia()).biblia;
  if(bibliaAntes<META_DIARIA_SEG&&bibliaDepois>=META_DIARIA_SEG&&estrelaCelebradaEm!==chaveDia()){
   estrelaCelebradaEm=chaveDia();
@@ -5534,9 +5625,9 @@ function renderizarTempos(){
  document.getElementById('tempos-agora').textContent='Contando agora: '+rotuloAtual+' (e o app junto).';
  document.getElementById('tempos-aviso').textContent=!MODO_NUVEM
   ?'Tempos e calendário guardados neste aparelho.'
-  :tempoSemColuna
-   ?'Tempos guardados neste aparelho por enquanto: falta rodar o código dos cronômetros no Supabase para salvar na sua conta.'
-   :'Tempos e calendário salvos na sua conta, dia a dia.';
+  :tempoSemColuna||tempoSemFuncaoSoma
+   ?'Tempos guardados neste aparelho por enquanto: falta rodar o código novo dos cronômetros no Supabase para somar entre os aparelhos da sua conta.'
+   :'Tempos e calendário salvos na sua conta, dia a dia, somando todos os aparelhos.';
  renderizarCalendario(t);
  atualizarDetalheDia(t);
 }
@@ -5624,52 +5715,115 @@ function atualizarDetalheDia(t){
  caixa.appendChild(bloco);
 }
 async function salvarTemposNuvem(){
- // Nunca salvar antes de carregar: aparelho vazio não apaga a conta.
- if(!MODO_NUVEM||!perfilNuvem||!sb||tempoSemColuna||!temposNuvemCarregados) return;
- acumularTempo();
- try{
-  const {data}=await sb.auth.getSession();
-  if(data&&data.session) tempoToken=data.session.access_token;
- }catch(e){}
- try{
-  const {error}=await sb.from('perfis').update({tempos:temposLocais()}).eq('id',perfilNuvem.id);
-  if(error){
-   if(error.code==='42703'||error.code==='PGRST204'||/tempos/.test(error.message||'')){ tempoSemColuna=true; renderizarTempos(); }
-   return;
-  }
-  tempoUltimoSalvoNuvem=Date.now();
- }catch(e){}
+ // Sincroniza por incremento: envia só o tempo novo deste aparelho e o
+ // Supabase soma no total da conta. Sem incremento, busca o total da
+ // conta para mostrar o que os outros aparelhos já somaram.
+ // Nunca sincronizar antes de carregar: aparelho vazio não mexe na conta.
+ if(!MODO_NUVEM||!perfilNuvem||!sb||tempoSemColuna||!temposNuvemCarregados
+  ||temposContaCarregada!==perfilNuvem.id) return;
+ if(tempoSincronizacaoPromise) return tempoSincronizacaoPromise;
+ tempoSincronizacaoPromise=(async()=>{
+  acumularTempo();
+  try{
+   const {data}=await sb.auth.getSession();
+   if(data&&data.session) tempoToken=data.session.access_token;
+  }catch(e){}
+  try{
+   let e=estadoPendentes();
+   if(!e.lote&&deltaTemValor(e.delta)){
+    e.lote={id:gerarUuidTempo(),delta:e.delta};
+    e.delta=deltaVazio();
+    gravarEstadoPendentes(e);
+   }
+   if(e.lote){
+    const {data,error}=await sb.rpc('somar_tempos',
+     {p_lote_id:e.lote.id,p_delta:e.lote.delta});
+    tempoUltimoSalvoNuvem=Date.now(); // tentativa conta para o ritmo de 30 s
+    if(error){
+     if(erroTemposSemEstrutura(error)){ tempoSemFuncaoSoma=true; renderizarTempos(); }
+     return; // lote fica guardado e tenta de novo, sem dobrar
+    }
+    tempoSemFuncaoSoma=false; tempoSemColuna=false;
+    e=estadoPendentes(); // incremento novo pode ter entrado durante o envio
+    e.lote=null;
+    gravarEstadoPendentes(e);
+    adotarTemposNuvem(data);
+   }else{
+    const {data,error}=await sb.from('perfis').select('tempos').eq('id',perfilNuvem.id).single();
+    tempoUltimoSalvoNuvem=Date.now();
+    if(error){
+     if(erroTemposSemEstrutura(error)){ tempoSemColuna=true; renderizarTempos(); }
+     return;
+    }
+    tempoSemColuna=false;
+    adotarTemposNuvem(data?data.tempos:null);
+   }
+   renderizarTempos(); renderizarDiaria();
+  }catch(e){ tempoUltimoSalvoNuvem=Date.now(); }
+ })();
+ try{ await tempoSincronizacaoPromise; }finally{ tempoSincronizacaoPromise=null; }
 }
 async function carregarTemposNuvem(){
  if(!MODO_NUVEM||!perfilNuvem||!sb) return;
+ if(tempoSincronizacaoPromise) return; // a sincronização adota o total novo
  temposUltimaTentativaCarga=Date.now();
  mesclarVisitanteNosTempos();
  try{
+  const {data: sessao}=await sb.auth.getSession();
+  if(sessao&&sessao.session) tempoToken=sessao.session.access_token;
+ }catch(e){}
+ try{
   const {data,error}=await sb.from('perfis').select('tempos').eq('id',perfilNuvem.id).single();
   if(error){
-   if(error.code==='42703'||error.code==='PGRST204'||/tempos/.test(error.message||'')){
-    tempoSemColuna=true; temposNuvemCarregados=true; renderizarTempos(); renderizarDiaria();
+   if(erroTemposSemEstrutura(error)){
+    tempoSemColuna=true; temposNuvemCarregados=true;
+    temposContaCarregada=perfilNuvem.id;
+    renderizarTempos(); renderizarDiaria();
    }
-   return; // erro passageiro: não libera salvar por cima da nuvem
+   return; // erro passageiro: não libera sincronizar sem conhecer a nuvem
   }
   tempoSemColuna=false;
-  const junto=mesclarTempos(temposLocais(),data?data.tempos:null);
-  gravarTemposLocais(junto);
+  const nuvem=normalizarTempos(data?data.tempos:null);
+  const e=estadoPendentes();
+  if(!e.migrado){
+   // Primeira carga nesta versão: o que este aparelho tem além da conta
+   // e dos incrementos já registrados é tempo ainda não somado (ex.:
+   // contado no celular enquanto a nuvem não existia). Vira incremento.
+   const excesso=diferencaTempos(temposLocais(),
+    somarDelta(nuvem,pendentesComoDelta(e)));
+   if(deltaTemValor(excesso)) e.delta=somarDelta(e.delta,excesso);
+   e.migrado=true;
+   gravarEstadoPendentes(e);
+  }
   temposNuvemCarregados=true;
-  if(JSON.stringify(junto)!==JSON.stringify(normalizarTempos(data?data.tempos:null))) salvarTemposNuvem();
+  temposContaCarregada=perfilNuvem.id;
+  adotarTemposNuvem(nuvem);
+  const pendentes=estadoPendentes();
+  if(pendentes.lote||deltaTemValor(pendentes.delta)) salvarTemposNuvem();
  }catch(e){}
  renderizarTempos(); renderizarDiaria();
 }
 function salvarTemposAoSair(){
- // Última tentativa ao fechar a página, sem travar a saída.
- if(!MODO_NUVEM||!perfilNuvem||tempoSemColuna||!tempoToken||!temposNuvemCarregados) return;
+ // Última tentativa ao fechar a página, sem travar a saída. O lote fica
+ // guardado neste aparelho: se o envio não confirmar, o próximo acesso
+ // reenvia o mesmo lote e o Supabase não soma duas vezes.
+ if(!MODO_NUVEM||!perfilNuvem||tempoSemColuna||tempoSemFuncaoSoma
+  ||!tempoToken||!temposNuvemCarregados
+  ||temposContaCarregada!==perfilNuvem.id) return;
+ let e=estadoPendentes();
+ if(!e.lote&&deltaTemValor(e.delta)){
+  e.lote={id:gerarUuidTempo(),delta:e.delta};
+  e.delta=deltaVazio();
+  gravarEstadoPendentes(e);
+ }
+ if(!e.lote) return;
  try{
-  fetch(SUPABASE_URL+'/rest/v1/perfis?id=eq.'+perfilNuvem.id,{
-   method:'PATCH',keepalive:true,
-   headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+tempoToken,'Content-Type':'application/json',Prefer:'return=minimal'},
-   body:JSON.stringify({tempos:temposLocais()})
+  fetch(SUPABASE_URL+'/rest/v1/rpc/somar_tempos',{
+   method:'POST',keepalive:true,
+   headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+tempoToken,'Content-Type':'application/json'},
+   body:JSON.stringify({p_lote_id:e.lote.id,p_delta:e.lote.delta})
   }).catch(()=>{});
- }catch(e){}
+ }catch(err){}
 }
 function tempoTrocarAba(id){
  acumularTempo();
@@ -5688,12 +5842,18 @@ function iniciarTempos(){
   if(perfil&&perfil.classList.contains('active')) renderizarTempos();
   const biblia=document.getElementById('biblia');
   if(biblia&&biblia.classList.contains('active')) renderizarDiaria();
-  if(MODO_NUVEM&&perfilNuvem&&!temposNuvemCarregados&&Date.now()-temposUltimaTentativaCarga>30000) carregarTemposNuvem();
+  if(MODO_NUVEM&&perfilNuvem&&(!temposNuvemCarregados||temposContaCarregada!==perfilNuvem.id)
+   &&Date.now()-temposUltimaTentativaCarga>30000) carregarTemposNuvem();
   else if(Date.now()-tempoUltimoSalvoNuvem>30000) salvarTemposNuvem();
  },1000);
  document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'){ acumularTempo(true); salvarTemposNuvem(); }
-  else tempoUltimo=Date.now();
+  else{
+   tempoUltimo=Date.now();
+   // Voltou para o app: busca o total da conta, com o tempo que os
+   // outros aparelhos somaram enquanto este estava fechado/oculto.
+   if(MODO_NUVEM&&perfilNuvem) carregarTemposNuvem();
+  }
  });
  window.addEventListener('pagehide',()=>{ acumularTempo(true); salvarTemposAoSair(); });
 }

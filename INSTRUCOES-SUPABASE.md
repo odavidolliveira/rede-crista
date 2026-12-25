@@ -332,26 +332,154 @@ Sem rodar: postar no Perfil fica bloqueado com aviso e o texto/foto continuam
 no compositor (nada se perde e nada vaza para o feed); postar na Comunidade
 continua normal.
 
-## Cronômetros de uso (rodar uma vez)
+## Cronômetros de uso (rodar uma vez — mesmo se já rodou a versão antiga)
 
 O app conta o tempo de uso: um cronômetro do aplicativo (roda em qualquer
 aba) e um por aba ao mesmo tempo (Bíblia, Desafio, Cursos, Início e o
 resto: Perfil, Conversas e Círculo). Na Bíblia, por exemplo, consome tempo
 do app **e** da Bíblia juntos. Pausa quando a página fica oculta. No Perfil
 aparece o resumo do ano ("Em 2026": horas de Bíblia, de Desafio, de Cursos,
-de Início, do resto e o total do app).
+de Início, do resto e o total do app) e o calendário dia a dia.
 
-Os totais por ano/aba ficam na coluna `tempos` do perfil. Como o perfil já
-é público no site, esses totais também ficam legíveis — é só tempo por aba
-e por ano, nada além disso. Rode no **SQL Editor** (nova consulta → colar →
-Run):
+**Vários aparelhos na mesma conta somam.** Cada aparelho (celular,
+notebook, app instalado) envia só o tempo novo desde a última
+sincronização, e a função `somar_tempos` soma esse incremento no total da
+conta — um aparelho não sobrescreve o outro, e usar os dois ao mesmo
+tempo soma os dois. Cada envio leva um código de lote, então repetir um
+envio (por exemplo, ao fechar o app) não conta o tempo duas vezes.
+
+Os totais ficam na coluna `tempos` do perfil. Como o perfil já é público
+no site, esses totais também ficam legíveis — é só tempo por aba e por
+dia/ano, nada além disso. Rode no **SQL Editor** (nova consulta → colar →
+Run), mesmo se você já rodou o código antigo dos cronômetros:
 
 ```sql
+-- Cronometros de uso (totais por dia/ano/aba no perfil; so os totais).
+-- Varios aparelhos na mesma conta SOMAM: cada aparelho envia so o tempo
+-- novo desde a ultima sincronizacao e a funcao somar_tempos soma esse
+-- incremento no total, sem um aparelho sobrescrever o outro. Cada envio
+-- leva um codigo de lote (tempos_lotes): repetir o mesmo lote nao dobra.
 alter table public.perfis add column if not exists tempos jsonb;
+
+create table if not exists public.tempos_lotes (
+  id uuid primary key,
+  usuario_id uuid not null references public.perfis(id) on delete cascade,
+  criado_em timestamptz not null default now()
+);
+create index if not exists tempos_lotes_usuario_data
+  on public.tempos_lotes (usuario_id, criado_em desc);
+alter table public.tempos_lotes enable row level security;
+-- Sem policies de proposito: ninguem acessa a tabela direto; so a funcao
+-- abaixo, que sempre mexe apenas no perfil de quem esta logado.
+
+create or replace function public.somar_tempos(p_lote_id uuid, p_delta jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_usuario uuid := auth.uid();
+  v_atual jsonb;
+  v_inserido uuid;
+  v_secao text;
+  v_chave text;
+  v_categoria text;
+  v_valor numeric;
+  v_existente numeric;
+  v_limite numeric;
+begin
+  if v_usuario is null then
+    raise exception 'sem sessao';
+  end if;
+  if p_lote_id is null or p_delta is null or jsonb_typeof(p_delta) <> 'object' then
+    raise exception 'lote invalido';
+  end if;
+
+  -- Trava a linha do perfil: dois aparelhos sincronizando ao mesmo
+  -- tempo entram um depois do outro, e os dois incrementos somam.
+  select tempos into v_atual
+    from public.perfis where id = v_usuario for update;
+  if not found then
+    raise exception 'perfil nao encontrado';
+  end if;
+
+  insert into public.tempos_lotes (id, usuario_id)
+  values (p_lote_id, v_usuario)
+  on conflict (id) do nothing
+  returning id into v_inserido;
+  if v_inserido is null then
+    -- Lote repetido (ex.: envio ao fechar que ja tinha chegado):
+    -- devolve o total atual sem somar de novo.
+    return coalesce(v_atual, '{"v":2,"dias":{},"base":{}}'::jsonb);
+  end if;
+
+  -- Normaliza o formato antigo {2026:{...}} para a base do ano.
+  if v_atual is null or jsonb_typeof(v_atual) <> 'object' then
+    v_atual := '{"v":2,"dias":{},"base":{}}'::jsonb;
+  elsif not (v_atual ? 'dias' or v_atual ? 'base') then
+    select jsonb_build_object('v', 2, 'dias', '{}'::jsonb, 'base',
+             coalesce(jsonb_object_agg(chave, valor)
+                        filter (where chave ~ '^[0-9]{4}$'), '{}'::jsonb))
+      into v_atual
+      from jsonb_each(v_atual) as t(chave, valor);
+  end if;
+  v_atual := jsonb_set(v_atual, '{v}', '2'::jsonb, true);
+  if jsonb_typeof(v_atual->'dias') is distinct from 'object' then
+    v_atual := jsonb_set(v_atual, '{dias}', '{}'::jsonb, true);
+  end if;
+  if jsonb_typeof(v_atual->'base') is distinct from 'object' then
+    v_atual := jsonb_set(v_atual, '{base}', '{}'::jsonb, true);
+  end if;
+
+  foreach v_secao in array array['dias','base'] loop
+    if jsonb_typeof(p_delta->v_secao) = 'object' then
+      for v_chave in select key from jsonb_object_keys(p_delta->v_secao) as key loop
+        if (v_secao = 'dias' and v_chave !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+           or (v_secao = 'base' and v_chave !~ '^[0-9]{4}$') then
+          continue;
+        end if;
+        if jsonb_typeof(v_atual->v_secao->v_chave) is distinct from 'object' then
+          v_atual := jsonb_set(v_atual, array[v_secao, v_chave], '{}'::jsonb, true);
+        end if;
+        foreach v_categoria in array array['app','inicio','biblia','cursos','desafio','resto'] loop
+          if jsonb_typeof(p_delta->v_secao->v_chave->v_categoria) = 'number' then
+            -- Teto por lote: 7 dias por dia/categoria, 366 dias na base.
+            v_limite := case when v_secao = 'dias' then 604800 else 31622400 end;
+            v_valor := least(greatest(
+              (p_delta->v_secao->v_chave->>v_categoria)::numeric, 0), v_limite);
+            if v_valor > 0 then
+              v_existente := case
+                when jsonb_typeof(v_atual->v_secao->v_chave->v_categoria) = 'number'
+                then (v_atual->v_secao->v_chave->>v_categoria)::numeric
+                else 0 end;
+              v_atual := jsonb_set(v_atual, array[v_secao, v_chave, v_categoria],
+                to_jsonb(v_existente + v_valor), true);
+            end if;
+          end if;
+        end loop;
+      end loop;
+    end if;
+  end loop;
+
+  update public.perfis set tempos = v_atual where id = v_usuario;
+  delete from public.tempos_lotes
+   where usuario_id = v_usuario and criado_em < now() - interval '90 days';
+  return v_atual;
+end;
+$$;
+revoke all on function public.somar_tempos(uuid, jsonb) from public;
+revoke all on function public.somar_tempos(uuid, jsonb) from anon;
+grant execute on function public.somar_tempos(uuid, jsonb) to authenticated;
 ```
 
-Sem rodar: os tempos ficam guardados só neste aparelho e o Perfil avisa;
-o resto do site continua normal.
+Depois de rodar, abra o app logado **em cada aparelho** uma vez: o tempo
+que cada um tinha guardado localmente entra somando na conta, e daí em
+diante todos mostram o mesmo total.
+
+Sem rodar: os tempos ficam guardados só neste aparelho, o Perfil avisa, e
+o incremento pendente não se perde — quando o código for rodado, ele soma
+na conta. O resto do site continua normal.
 
 ## Notificações (sininho) e recuperação de senha
 
