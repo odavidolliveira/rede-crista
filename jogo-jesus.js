@@ -1,4 +1,4 @@
-// ===== Jesus: Os 3 Anos — mapa aberto estilo Minecraft =====
+// ===== Ministério de Jesus — mapa aberto estilo Minecraft =====
 // Mundo aberto em canvas (projecao 3D propria, sem biblioteca): joystick no
 // celular deitado em tela cheia, camera que gira arrastando o dedo, missoes
 // na ordem dos evangelhos, cutscenes com voz e versiculo, do batismo no
@@ -195,7 +195,7 @@ function renderizarCardJesus(){
  var caixa=document.getElementById('jogo-jesus-conteudo'); if(!caixa) return;
  caixa.innerHTML='';
  var card=el('div','card jogo-card');
- card.appendChild(el('h3','','Jesus: Os 3 Anos'));
+ card.appendChild(el('h3','','Ministério de Jesus'));
  card.appendChild(el('p','muted','Você já imaginou andar com Jesus? Nesta jornada, você acompanha os 3 anos do ministério dele: o batismo no Jordão, o chamado dos discípulos, os milagres, as multidões no monte e a noite da Santa Ceia. Explore a Galileia, ouça as palavras de Jesus e viva cada momento como ele aconteceu.'));
  card.appendChild(el('p','muted',MISSOES.length+' missões • mapa aberto • vire o celular de lado para jogar'));
  var conta=(typeof contaAtual==='function')?contaAtual():null;
@@ -207,7 +207,7 @@ function renderizarCardJesus(){
  else prog.textContent='';
  if(prog.textContent) card.appendChild(prog);
  var acoes=el('div','acoes');
- var jogar=el('button','',p.faseMaxima>0&&!p.concluiu?'Continuar a jornada':'Jogar: Jesus — Os 3 Anos');
+ var jogar=el('button','',p.faseMaxima>0&&!p.concluiu?'Continuar a jornada':'Jogar: Ministério de Jesus');
  jogar.onclick=function(){
   if(!(typeof contaAtual==='function'&&contaAtual())){ if(typeof irParaPerfil==='function') irParaPerfil(); return; }
   abrirJogoJesus(p.concluiu>0?0:Math.min(p.faseMaxima,MISSOES.length-1));
@@ -1427,7 +1427,7 @@ function renderizarAvisosCriador(){
  var caixa=document.getElementById('avisos-criador'); if(!caixa) return;
  var conta=(typeof contaAtual==='function')?contaAtual():null;
  if(!conta||conta.usuario!=='odavidolliveira'){ caixa.innerHTML=''; return; }
- caixa.innerHTML='<div class="card"><h3>Avisos do criador 🎮</h3><p class="muted">Problemas que os jogadores avisaram nas fases do jogo Jesus: Os 3 Anos.</p><div id="avisos-criador-lista"><p class="muted">Carregando...</p></div></div>';
+ caixa.innerHTML='<div class="card"><h3>Avisos do criador 🎮</h3><p class="muted">Problemas que os jogadores avisaram nas fases do jogo Ministério de Jesus.</p><div id="avisos-criador-lista"><p class="muted">Carregando...</p></div></div>';
  var lista=document.getElementById('avisos-criador-lista');
  function mostrar(itens){
   if(!itens.length){ lista.innerHTML='<p class="muted">Nenhum aviso ainda. 🙏</p>'; return; }
