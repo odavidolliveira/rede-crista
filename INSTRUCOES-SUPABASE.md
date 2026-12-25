@@ -845,3 +845,51 @@ precisa de banco: o vídeo toca incorporado pelo player do próprio YouTube,
 sem baixar nada. A busca livre dentro do YouTube exige a chave oficial do
 YouTube, que a Rede ainda não tem — por isso o site abre a procura no
 YouTube e a pessoa cola o link aqui para tocar dentro do app.
+
+## Editar e apagar post e comentário (lápis e lixeira)
+
+No post da própria pessoa aparecem lápis e lixeira no canto superior
+direito, só ícone, sem texto; nos comentários da própria pessoa, o mesmo.
+Apagar já era permitido no banco; editar precisa deste SQL. Rode no
+Editor SQL → nova consulta → colar → Run, com a tradução automática do
+navegador desligada (o código tem que ficar em inglês):
+
+```sql
+drop policy if exists "editar minha publicacao" on public.publicacoes;
+create policy "editar minha publicacao" on public.publicacoes for update
+  using (auth.uid() = autor_id)
+  with check (auth.uid() = autor_id);
+drop policy if exists "editar meu comentario" on public.comentarios;
+create policy "editar meu comentario" on public.comentarios for update
+  using (auth.uid() = autor_id)
+  with check (auth.uid() = autor_id);
+create or replace function public.proteger_publicacao()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  new.autor_id := old.autor_id;
+  new.criado_em := old.criado_em;
+  if coalesce(current_setting('app.moderacao', true), '') <> '1' then
+    new.removida := old.removida;
+  end if;
+  return new;
+end $$;
+drop trigger if exists proteger_publicacao on public.publicacoes;
+create trigger proteger_publicacao before update on public.publicacoes
+  for each row execute function public.proteger_publicacao();
+create or replace function public.proteger_comentario()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  new.autor_id := old.autor_id;
+  new.publicacao_id := old.publicacao_id;
+  new.criado_em := old.criado_em;
+  return new;
+end $$;
+drop trigger if exists proteger_comentario on public.comentarios;
+create trigger proteger_comentario before update on public.comentarios
+  for each row execute function public.proteger_comentario();
+```
+
+Sem rodar esse SQL, apagar funciona e editar avisa na tela que falta
+ligar no banco, mantendo o texto digitado. Editando, o autor não desfaz
+a moderação (post derrubado por denúncias continua derrubado) nem troca
+dono ou data do post/comentário.

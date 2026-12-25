@@ -498,3 +498,40 @@ begin
   if not found then raise exception 'So o autor pode reativar este louvor.'; end if;
 end $$;
 grant execute on function public.reativar_louvor(uuid) to authenticated;
+
+-- Editar a propria publicacao e o proprio comentario (lapis/lixeira no post)
+-- Apagar ja existia ("excluir minha publicacao" e "apagar meu comentario").
+drop policy if exists "editar minha publicacao" on public.publicacoes;
+create policy "editar minha publicacao" on public.publicacoes for update
+  using (auth.uid() = autor_id)
+  with check (auth.uid() = autor_id);
+drop policy if exists "editar meu comentario" on public.comentarios;
+create policy "editar meu comentario" on public.comentarios for update
+  using (auth.uid() = autor_id)
+  with check (auth.uid() = autor_id);
+-- Editando, o autor nao desfaz a moderacao nem troca dono/data do post
+create or replace function public.proteger_publicacao()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  new.autor_id := old.autor_id;
+  new.criado_em := old.criado_em;
+  if coalesce(current_setting('app.moderacao', true), '') <> '1' then
+    new.removida := old.removida;
+  end if;
+  return new;
+end $$;
+drop trigger if exists proteger_publicacao on public.publicacoes;
+create trigger proteger_publicacao before update on public.publicacoes
+  for each row execute function public.proteger_publicacao();
+-- Editando, o autor nao troca dono, post nem data do comentario
+create or replace function public.proteger_comentario()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  new.autor_id := old.autor_id;
+  new.publicacao_id := old.publicacao_id;
+  new.criado_em := old.criado_em;
+  return new;
+end $$;
+drop trigger if exists proteger_comentario on public.comentarios;
+create trigger proteger_comentario before update on public.comentarios
+  for each row execute function public.proteger_comentario();

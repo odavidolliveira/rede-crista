@@ -105,7 +105,13 @@ select{width:100%;padding:13px;border:1px solid #b4cde6;border-radius:9px;font-s
 .comentario:last-of-type{border-bottom:0}
 .comentario .corpo{flex:1;min-width:0}
 .comentario p{margin:3px 0;line-height:1.45}
-.comentario .apagar{background:none;color:#b3261e;padding:4px 6px;font-size:12px}
+.acoes-autor{margin-left:auto;display:flex;gap:6px;flex:none}
+.btn-icone-autor{background:#e1edf9;color:#12568f;padding:8px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;line-height:0}
+.btn-icone-autor svg{width:18px;height:18px;flex:none}
+.btn-icone-autor.apagar{background:#fdecec;color:#b3261e}
+.editar-caixa{margin:8px 0}
+.editar-caixa textarea{width:100%;margin:0 0 8px}
+.editar-caixa .linha-botoes{display:flex;gap:8px}
 .comentar-caixa{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
 .comentar-caixa textarea{flex:1;margin:0}
 .pergunta-editor{border:1px dashed #b4cde6;border-radius:10px;padding:10px;margin:10px 0}
@@ -723,6 +729,7 @@ let marcacoesNuvem=[], marcacoesSemTabela=false, diarioNuvem=[], diarioSemTabela
 let versoSelecionado=null, diarioEditandoId=null, carregandoMarcacoesDiario=null;
 const LIMITE_DENUNCIAS=(typeof window!=='undefined'&&window.__RC_LIMITE_DENUNCIAS)||50;
 const comentariosAbertos=new Set(), rascunhosComentario={};
+const editandoPosts=new Set(), editandoComentarios=new Set(), rascunhosEdicaoPost={}, rascunhosEdicaoComentario={};
 function contaAtual(){ return MODO_NUVEM ? perfilNuvem : contaLogada(); }
 </script>
 <script>
@@ -1826,6 +1833,87 @@ async function comentar(post,area){
  comentariosAbertos.add(post.id);
  atualizarFeedECirculo();
 }
+const SVG_LAPIS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
+const SVG_LIXEIRA_MINHA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+function botoesAutor(rotulo,aoEditar,aoApagar){
+ const caixa=document.createElement('div'); caixa.className='acoes-autor';
+ const editar=document.createElement('button'); editar.type='button'; editar.className='btn-icone-autor editar';
+ editar.innerHTML=SVG_LAPIS; editar.title='Editar '+rotulo; editar.setAttribute('aria-label','Editar '+rotulo);
+ editar.onclick=aoEditar;
+ const apagar=document.createElement('button'); apagar.type='button'; apagar.className='btn-icone-autor apagar';
+ apagar.innerHTML=SVG_LIXEIRA_MINHA; apagar.title='Apagar '+rotulo; apagar.setAttribute('aria-label','Apagar '+rotulo);
+ apagar.onclick=aoApagar;
+ caixa.append(editar,apagar);
+ return caixa;
+}
+function caixaEdicao(valor,maximo,aoSalvar,aoCancelar,aoDigitar){
+ const caixa=document.createElement('div'); caixa.className='editar-caixa';
+ const area=document.createElement('textarea'); area.rows=3; area.maxLength=maximo; area.value=valor;
+ area.oninput=()=>aoDigitar(area.value);
+ const linha=document.createElement('div'); linha.className='linha-botoes';
+ const salvar=document.createElement('button'); salvar.type='button'; salvar.textContent='Salvar';
+ salvar.onclick=()=>aoSalvar(area);
+ const cancelar=document.createElement('button'); cancelar.type='button'; cancelar.className='secundario'; cancelar.textContent='Cancelar';
+ cancelar.onclick=aoCancelar;
+ linha.append(salvar,cancelar); caixa.append(area,linha);
+ setTimeout(()=>{ try{ area.focus(); }catch(e){} },0);
+ return caixa;
+}
+async function salvarEdicaoPost(post,area){
+ const conta=contaAtual(); if(!conta||post.autorId!==conta.id) return;
+ const texto=area.value.trim();
+ if(!texto&&!post.foto) return alert('Escreva o texto da publicação ou apague a publicação.');
+ if(texto.length>2000) return alert('Publicação muito longa (máximo 2000 caracteres).');
+ if(MODO_NUVEM){
+  const resp=await sb.from('publicacoes').update({texto}).eq('id',post.id).eq('autor_id',conta.id).select('id');
+  if(resp.error||!resp.data||!resp.data.length)
+   return alert('Não consegui salvar a edição. Se o SQL de editar publicação ainda não foi rodado no Supabase, falta rodar (instruções do projeto). Seu texto continua aqui.'+(resp.error?' ('+resp.error.message+')':''));
+  await carregarPostsNuvem();
+ }else{
+  const posts=lerLS(LS_POSTS,[]);
+  const alvo=posts.find(x=>x.id===post.id&&x.autorId===conta.id); if(!alvo) return;
+  alvo.texto=texto;
+  if(!gravarLS(LS_POSTS,posts)) return alert('Não consegui salvar a edição neste aparelho. Seu texto continua aqui.');
+ }
+ editandoPosts.delete(post.id); delete rascunhosEdicaoPost[post.id];
+ atualizarFeedECirculo();
+}
+async function apagarPost(post){
+ const conta=contaAtual(); if(!conta||post.autorId!==conta.id) return;
+ if(!confirm('Apagar sua publicação? Ela some para todo mundo, com os comentários.')) return;
+ if(MODO_NUVEM){
+  const resp=await sb.from('publicacoes').delete().eq('id',post.id).eq('autor_id',conta.id).select('id');
+  if(resp.error||!resp.data||!resp.data.length)
+   return alert('Não consegui apagar a publicação.'+(resp.error?' '+resp.error.message:''));
+  await carregarPostsNuvem();
+ }else{
+  const posts=lerLS(LS_POSTS,[]).filter(x=>!(x.id===post.id&&x.autorId===conta.id));
+  if(!gravarLS(LS_POSTS,posts)) return alert('Não consegui apagar a publicação neste aparelho.');
+ }
+ editandoPosts.delete(post.id); delete rascunhosEdicaoPost[post.id]; comentariosAbertos.delete(post.id);
+ atualizarFeedECirculo(); atualizarTela();
+}
+async function salvarEdicaoComentario(post,comentario,area){
+ const conta=contaAtual(); if(!conta||comentario.autorId!==conta.id) return;
+ const texto=area.value.trim();
+ if(!texto) return alert('Escreva o comentário ou apague o comentário.');
+ if(texto.length>1000) return alert('Comentário muito longo (máximo 1000 caracteres).');
+ if(MODO_NUVEM){
+  const resp=await sb.from('comentarios').update({texto}).eq('id',comentario.id).eq('autor_id',conta.id).select('id');
+  if(resp.error||!resp.data||!resp.data.length)
+   return alert('Não consegui salvar a edição. Se o SQL de editar comentário ainda não foi rodado no Supabase, falta rodar (instruções do projeto). Seu texto continua aqui.'+(resp.error?' ('+resp.error.message+')':''));
+  await carregarPostsNuvem();
+ }else{
+  const posts=lerLS(LS_POSTS,[]);
+  const alvo=posts.find(x=>x.id===post.id); if(!alvo) return;
+  const com=(alvo.comentarios||[]).find(c=>c.id===comentario.id&&c.autorId===conta.id); if(!com) return;
+  com.texto=texto;
+  if(!gravarLS(LS_POSTS,posts)) return alert('Não consegui salvar a edição neste aparelho. Seu texto continua aqui.');
+ }
+ editandoComentarios.delete(comentario.id); delete rascunhosEdicaoComentario[comentario.id];
+ comentariosAbertos.add(post.id);
+ atualizarFeedECirculo();
+}
 async function apagarComentario(post,comentario){
  if(!confirm('Apagar seu comentário?')) return;
  const conta=contaAtual(); if(!conta) return;
@@ -1865,16 +1953,25 @@ function secaoComentarios(post){
   if(c.autor&&c.autorId) nome.onclick=()=>abrirPerfilPublico(c.autorId,c.autor);
   const arrob=document.createElement('span'); arrob.className='muted';
   arrob.textContent=c.autor?' @'+c.autor.usuario:'';
-  const texto=document.createElement('p'); texto.textContent=c.texto;
   const data=document.createElement('span'); data.className='tag';
   data.textContent=new Date(c.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-  corpo.append(nome,arrob,texto,data);
+  corpo.append(nome,arrob);
+  if(editandoComentarios.has(c.id)){
+   corpo.appendChild(caixaEdicao(
+    rascunhosEdicaoComentario[c.id]!==undefined?rascunhosEdicaoComentario[c.id]:c.texto,1000,
+    area=>salvarEdicaoComentario(post,c,area),
+    ()=>{ editandoComentarios.delete(c.id); delete rascunhosEdicaoComentario[c.id]; comentariosAbertos.add(post.id); atualizarFeedECirculo(); },
+    valor=>{ rascunhosEdicaoComentario[c.id]=valor; }));
+  }else{
+   const texto=document.createElement('p'); texto.textContent=c.texto;
+   corpo.appendChild(texto);
+  }
+  corpo.appendChild(data);
   linha.appendChild(corpo);
   if(conta&&c.autorId===conta.id){
-   const apagar=document.createElement('button'); apagar.className='apagar';
-   apagar.textContent='Apagar';
-   apagar.onclick=()=>apagarComentario(post,c);
-   linha.appendChild(apagar);
+   linha.appendChild(botoesAutor('comentário',
+    ()=>{ editandoComentarios.add(c.id); comentariosAbertos.add(post.id); atualizarFeedECirculo(); },
+    ()=>apagarComentario(post,c)));
   }
   sec.appendChild(linha);
  });
@@ -1907,6 +2004,12 @@ function elementoPost(post){
  if(autor&&post.autorId) nome.onclick=()=>abrirPerfilPublico(post.autorId,autor);
  const arrob=document.createElement('div'); arrob.className='muted'; arrob.textContent=autor?'@'+autor.usuario:'';
  quem.append(nome,arrob); cab.appendChild(quem);
+ const contaAutor=contaAtual();
+ if(contaAutor&&post.autorId===contaAutor.id){
+  cab.appendChild(botoesAutor('publicação',
+   ()=>{ editandoPosts.add(post.id); atualizarFeedECirculo(); },
+   ()=>apagarPost(post)));
+ }
  const selos=document.createElement('div');
  const selo=document.createElement('span'); selo.className='selo-tipo';
  selo.textContent=ROTULO_TIPO[post.tipo]||'Reflexão'; selos.appendChild(selo);
@@ -1918,7 +2021,16 @@ function elementoPost(post){
   const sp=document.createElement('span'); sp.className='selo-tipo';
   sp.textContent='No perfil'; selos.appendChild(sp);
  }
- const mensagem=document.createElement('p'); mensagem.textContent=post.texto;
+ let mensagem;
+ if(editandoPosts.has(post.id)){
+  mensagem=caixaEdicao(
+   rascunhosEdicaoPost[post.id]!==undefined?rascunhosEdicaoPost[post.id]:post.texto,2000,
+   area=>salvarEdicaoPost(post,area),
+   ()=>{ editandoPosts.delete(post.id); delete rascunhosEdicaoPost[post.id]; atualizarFeedECirculo(); },
+   valor=>{ rascunhosEdicaoPost[post.id]=valor; });
+ }else{
+  mensagem=document.createElement('p'); mensagem.textContent=post.texto;
+ }
  let fotoEl=null;
  if(post.foto&&/^data:image\//.test(post.foto)){ fotoEl=document.createElement('img'); fotoEl.className='foto-post'; fotoEl.src=post.foto; fotoEl.alt='Foto da publicação'; fotoEl.loading='lazy'; }
  else if(post.foto&&/^data:audio\//.test(post.foto)){ fotoEl=document.createElement('audio'); fotoEl.className='audio-post'; fotoEl.controls=true; fotoEl.preload='metadata'; fotoEl.src=post.foto; }
@@ -6239,23 +6351,24 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 
 <script>
 // ===== Biblioteca Cristã =====
-// Livros em português, domínio público, texto buscado na fonte ao abrir.
-// Se a fonte cair, a tela avisa — nada de fingir que carregou.
+// Livros em português, domínio público, texto guardado no próprio site
+// (livros/*.txt): a fonte externa não liberava leitura de outro site
+// (sem CORS) e o livro não abria no navegador. Origem: Internet Archive.
 const LIVROS_BIBLIOTECA=[
  {id:'peregrino',titulo:'O Peregrino',autor:'John Bunyan',
   descricao:'A viagem do Cristão à Cidade Celestial: o clássico evangélico que atravessou os séculos.',
   credito:'Tradução de Guilherme dos Santos Ferreira, edição de 1916 (Livraria Evangélica, Lisboa). Fonte: Internet Archive. Domínio público.',
-  url:'https://archive.org/stream/o-peregrino-ou-a-viagem-do-christao-a-ci/O_peregrino_ou_A_Viagem_do_christao_a_ci_djvu.txt',
+  url:'livros/peregrino.txt',
   inicio:'CAPITULO 1',capitulos:true},
  {id:'peixes',titulo:'Sermão de Santo António aos Peixes',autor:'Padre Antônio Vieira',
   descricao:'“Vós sois o sal da terra”: Vieira prega aos peixes o que os homens não quiseram ouvir.',
   credito:'Padre Antônio Vieira (1608–1697). Fonte: Internet Archive. Domínio público.',
-  url:'https://archive.org/stream/sermao-de-st-antonio-aos-peixes-lusolivros/Vieira%2C%20Ant%C3%B3nio%20-%20Serm%C3%A3o-de-St-Ant%C3%B3nio-aos-Peixes_djvu.txt',
+  url:'livros/peixes.txt',
   inicio:'Vos estis sal terra',capitulos:false},
  {id:'sexagesima',titulo:'Sermão da Sexagésima',autor:'Padre Antônio Vieira',
   descricao:'“Saiu o semeador a semear”: a grande lição de Vieira sobre pregar e ouvir a Palavra.',
   credito:'Padre Antônio Vieira (1608–1697), pregado na Capela Real em 1655. Fonte: Internet Archive. Domínio público.',
-  url:'https://archive.org/stream/VieiraAntonio.SermaoSexagesima/vieira-antonio-sermao-sexagesima_djvu.txt',
+  url:'livros/sexagesima.txt',
   inicio:'Semen est verbum Dei',capitulos:false}
 ];
 const LS_LIVROS_PROG='rc_livros_progresso', LS_LIVROS_MARCAS='rc_livros_marcas';
