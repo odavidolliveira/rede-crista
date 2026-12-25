@@ -1892,7 +1892,23 @@ var VOL=(function(){
 var MUS={aberto:false,atual:null,tipo:null,tocando:false,audioEl:null,
  ytPlayer:null,ytPronto:false,ytPendente:null,ducking:false};
 function salvarVolumes(){
- try{ localStorage.setItem('rc_jogo_volumes',JSON.stringify(VOL)); }catch(e){}
+ try{
+  localStorage.setItem('rc_jogo_volumes',JSON.stringify(VOL));
+  localStorage.setItem('rc_jogo_volumes_em',String(Date.now()));
+ }catch(e){}
+ // Volumes seguem a conta: o app sincroniza entre aparelhos.
+ try{ if(typeof agendarSincronizacao==='function') agendarSincronizacao(); }catch(e){}
+}
+// A sincronização do app pode trazer volumes do outro aparelho.
+function atualizarVolumesDoAparelho(){
+ try{
+  var salvo=JSON.parse(localStorage.getItem('rc_jogo_volumes')||'null');
+  if(salvo){
+   if(typeof salvo.musica==='number') VOL.musica=Math.max(0,Math.min(1,salvo.musica));
+   if(typeof salvo.vozes==='number') VOL.vozes=Math.max(0,Math.min(1,salvo.vozes));
+   aplicarVolumes();
+  }
+ }catch(e){}
 }
 function volumeMusicaEfetivo(){ return VOL.musica*(MUS.ducking?0.25:1); }
 function aplicarVolumes(){

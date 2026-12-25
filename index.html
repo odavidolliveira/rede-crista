@@ -473,10 +473,11 @@ button,input,textarea,select{font-family:var(--fonte-app)}
 <body>
 <script>
 // Tema de cores: masculino (azul), feminino (rosa) e dark (preto/branco).
-function aplicarTema(tema){
+function aplicarTema(tema,silencioso){
  if(['masculino','feminino','dark'].indexOf(tema)<0) tema='masculino';
  document.body.dataset.tema=tema;
- try{ localStorage.setItem('rc_tema',tema); }catch(e){}
+ try{ localStorage.setItem('rc_tema',tema); if(!silencioso) localStorage.setItem('rc_tema_em',String(Date.now())); }catch(e){}
+ if(!silencioso&&typeof agendarSincronizacao==='function') agendarSincronizacao();
  var corBarra={masculino:'#0b2f52',feminino:'#6d1f4b',dark:'#0d1a2a'}[tema];
  var meta=document.querySelector('meta[name="theme-color"]');
  if(meta) meta.setAttribute('content',corBarra);
@@ -507,8 +508,8 @@ document.addEventListener('click',function(e){
 (function(){
  var salvo='masculino';
  try{ salvo=localStorage.getItem('rc_tema')||'masculino'; }catch(e){}
- aplicarTema(salvo);
- document.addEventListener('DOMContentLoaded',function(){ aplicarTema(document.body.dataset.tema); });
+ aplicarTema(salvo,true);
+ document.addEventListener('DOMContentLoaded',function(){ aplicarTema(document.body.dataset.tema,true); });
 })();
 </script>
 
@@ -985,6 +986,7 @@ if(id==='biblia'){ try{ renderizarDiaria(); }catch(e){} carregarMarcacoesDiario(
 if(id==='louvor'){ try{ renderizarLouvor(); renderizarPastaLouvores(); carregarPastaNuvem().then(()=>renderizarPastaLouvores()); carregarLouvores().then(()=>renderizarLouvor()); }catch(e){} }
 if(id==='livros'){ try{ renderizarLivros(); }catch(e){} }
 if(id==='jogos'){ try{ if(typeof renderizarCardJesus==='function') renderizarCardJesus(); if(typeof renderizarJogoDavi==='function') renderizarJogoDavi(); }catch(e){} }
+try{ if(typeof sincronizarAoAbrirAba==='function') sincronizarAoAbrirAba(id); }catch(e){}
 if(id==='conversas'){ carregarBloqueios(); carregarConversasApagadas().then(()=>renderizarConversas()); carregarMensagens().then(()=>renderizarConversas()); renderizarConversas(); }
 }
 function irParaAba(id){ if(id==='diario'){ abrirDiarioPerfil(); return; } const b=document.querySelector('nav button[data-aba="'+id+'"]'); if(b) b.click(); else abrir(id,null); }
@@ -1057,6 +1059,7 @@ async function carregarProgressoNuvem(){
  try{ carregarTemposNuvem(); }catch(e){}
  try{ carregarDesafioNuvem(); }catch(e){}
  try{ carregarPastaNuvem().then(()=>renderizarPastaLouvores()); }catch(e){}
+ try{ carregarSincronizacaoNuvem(); }catch(e){}
  atualizarContadorCursos(); renderizarCursos();
  try{ renderizarCursosPerfil(); }catch(e){}
 }
@@ -1068,6 +1071,7 @@ function salvarAnotacao(chave,texto){
  const tudo=lerLS(LS_ANOTACOES,{}); const minhas=tudo[chaveProgresso()]||{};
  if(texto.trim()) minhas[chave]=texto; else delete minhas[chave];
  tudo[chaveProgresso()]=minhas; gravarLS(LS_ANOTACOES,tudo);
+ agendarSincronizacao();
  if(MODO_NUVEM&&perfilNuvem&&sb){
   sb.from('perfis').update({anotacoes:minhas}).eq('id',perfilNuvem.id).then(()=>{},()=>{});
  }
@@ -1081,6 +1085,186 @@ async function carregarAnotacoesNuvem(){
   const tudo=lerLS(LS_ANOTACOES,{}); tudo[chaveProgresso()]=junto; gravarLS(LS_ANOTACOES,tudo);
  }catch(e){}
 }
+
+// ===== Sincronização total entre aparelhos =====
+// Igual aos cronômetros: o que a pessoa faz num aparelho aparece no
+// outro pela conta, mesclando sem apagar nada (união/maior/mais
+// recente). Vai numa coluna só, perfis.sincronizacao (jsonb): quiz
+// dos cursos, progresso e marcas dos livros, devocionais lidos,
+// anotações, tema, estilo do chat e volumes do jogo. Cursos,
+// desafio/jogos, pasta, postagens, conversas etc. já têm caminho
+// próprio na nuvem. Sem a coluna (SQL ainda não rodado), funciona
+// neste aparelho e avisa uma vez no perfil, sem quebrar nada.
+let sincSemColuna=false, sincCarregada=false, sincContaId=null, sincTimer=null, sincUltimaCarga=0, sincAvisou=false;
+function sincObjeto(v){ return (v&&typeof v==='object'&&!Array.isArray(v))?v:{}; }
+function mesclarSincronizacao(local,nuvem){
+ local=sincObjeto(local); nuvem=sincObjeto(nuvem);
+ const junto={};
+ // União de chaves; em conflito fica o deste aparelho (foi onde a
+ // pessoa acabou de mexer). Nada some: chave que só existe de um
+ // lado continua existindo.
+ junto.quizCurso={...sincObjeto(nuvem.quizCurso),...sincObjeto(local.quizCurso)};
+ junto.livrosMarcas={...sincObjeto(nuvem.livrosMarcas),...sincObjeto(local.livrosMarcas)};
+ junto.anotacoes={...sincObjeto(nuvem.anotacoes),...sincObjeto(local.anotacoes)};
+ junto.devocionalLidos=[...new Set([...(Array.isArray(nuvem.devocionalLidos)?nuvem.devocionalLidos:[]),
+  ...(Array.isArray(local.devocionalLidos)?local.devocionalLidos:[])])];
+ // Livro: por título, vale a leitura mais recente; empate, página maior.
+ junto.livrosProgresso={};
+ const idsLivros=new Set([...Object.keys(sincObjeto(nuvem.livrosProgresso)),...Object.keys(sincObjeto(local.livrosProgresso))]);
+ idsLivros.forEach(id=>{
+  const a=sincObjeto(nuvem.livrosProgresso)[id], b=sincObjeto(local.livrosProgresso)[id];
+  if(!a){ junto.livrosProgresso[id]=b; return; }
+  if(!b){ junto.livrosProgresso[id]=a; return; }
+  const ta=Date.parse(a.atualizadoEm||'')||0, tb=Date.parse(b.atualizadoEm||'')||0;
+  junto.livrosProgresso[id]=tb>ta?b:(ta>tb?a:((b.pagina||0)>=(a.pagina||0)?b:a));
+ });
+ // Preferências (tema, estilo do chat, volumes): a mudança mais
+ // recente vence, venha de qual aparelho vier.
+ [['tema','temaEm'],['chatEstilo','chatEstiloEm'],['jogoVolumes','jogoVolumesEm']].forEach(([campo,campoEm])=>{
+  const emLocal=Number(local[campoEm])||0, emNuvem=Number(nuvem[campoEm])||0;
+  if(local[campo]!==undefined&&(emLocal>=emNuvem||nuvem[campo]===undefined)){
+   junto[campo]=local[campo]; junto[campoEm]=emLocal;
+  }else if(nuvem[campo]!==undefined){
+   junto[campo]=nuvem[campo]; junto[campoEm]=emNuvem;
+  }
+ });
+ junto.atualizadoEm=new Date().toISOString();
+ return junto;
+}
+function sincLerContaEVisitante(chaveLS){
+ const tudo=lerLS(chaveLS,{});
+ const daConta=sincObjeto(tudo[chaveProgresso()]);
+ const doVisitante=chaveProgresso()==='visitante'?{}:sincObjeto(tudo['visitante']);
+ return {...doVisitante,...daConta};
+}
+function coletarSincronizacaoLocal(){
+ let tema='masculino',temaEm=0,chatEstiloEm=0,jogoVolumes=null,jogoVolumesEm=0;
+ try{
+  tema=localStorage.getItem('rc_tema')||'masculino';
+  temaEm=Number(localStorage.getItem('rc_tema_em'))||0;
+  chatEstiloEm=Number(localStorage.getItem('rc_chat_estilo_em'))||0;
+  jogoVolumes=JSON.parse(localStorage.getItem('rc_jogo_volumes')||'null');
+  jogoVolumesEm=Number(localStorage.getItem('rc_jogo_volumes_em'))||0;
+ }catch(e){}
+ const devTudo=lerLS(LS_DEVOCIONAL,{});
+ const devocionalLidos=[...new Set([...(Array.isArray(devTudo['visitante'])?devTudo['visitante']:[]),
+  ...(Array.isArray(devTudo[chaveProgresso()])?devTudo[chaveProgresso()]:[])])];
+ const dados={
+  quizCurso:sincLerContaEVisitante(LS_QUIZ_CURSO),
+  livrosProgresso:sincLerContaEVisitante('rc_livros_progresso'),
+  livrosMarcas:sincLerContaEVisitante('rc_livros_marcas'),
+  anotacoes:sincLerContaEVisitante(LS_ANOTACOES),
+  devocionalLidos,
+  tema,temaEm,chatEstilo:estiloChat(),chatEstiloEm
+ };
+ if(jogoVolumes) { dados.jogoVolumes=jogoVolumes; dados.jogoVolumesEm=jogoVolumesEm; }
+ return dados;
+}
+function aplicarSincronizacaoLocal(d){
+ d=sincObjeto(d);
+ const gravarConta=(chaveLS,valor)=>{
+  const tudo=lerLS(chaveLS,{}); tudo[chaveProgresso()]=valor; gravarLS(chaveLS,tudo);
+ };
+ gravarConta(LS_QUIZ_CURSO,sincObjeto(d.quizCurso));
+ gravarConta('rc_livros_progresso',sincObjeto(d.livrosProgresso));
+ gravarConta('rc_livros_marcas',sincObjeto(d.livrosMarcas));
+ gravarConta(LS_ANOTACOES,sincObjeto(d.anotacoes));
+ gravarConta(LS_DEVOCIONAL,Array.isArray(d.devocionalLidos)?d.devocionalLidos:[]);
+ try{
+  if(d.tema&&d.tema!==localStorage.getItem('rc_tema')) aplicarTema(d.tema,true);
+  if(d.temaEm) localStorage.setItem('rc_tema_em',String(d.temaEm));
+  if(d.chatEstilo){
+   const antes=JSON.stringify(estiloChat());
+   gravarLS(LS_CHAT_ESTILO,d.chatEstilo);
+   if(d.chatEstiloEm) localStorage.setItem('rc_chat_estilo_em',String(d.chatEstiloEm));
+   if(JSON.stringify(estiloChat())!==antes){ try{ renderizarConversas(true); }catch(e){} }
+  }
+  if(d.jogoVolumes){
+   localStorage.setItem('rc_jogo_volumes',JSON.stringify(d.jogoVolumes));
+   if(d.jogoVolumesEm) localStorage.setItem('rc_jogo_volumes_em',String(d.jogoVolumesEm));
+   try{ if(typeof atualizarVolumesDoAparelho==='function') atualizarVolumesDoAparelho(); }catch(e){}
+  }
+ }catch(e){}
+ try{ renderizarLivros(); }catch(e){}
+ try{ renderizarDevocional(); }catch(e){}
+}
+function avisarSincronizacaoPendente(){
+ if(sincAvisou) return; sincAvisou=true;
+ try{
+  const perfil=document.getElementById('perfil'); if(!perfil) return;
+  let aviso=document.getElementById('aviso-sincronizacao');
+  if(!aviso){
+   aviso=document.createElement('p'); aviso.id='aviso-sincronizacao'; aviso.className='muted';
+   const ancora=document.getElementById('aviso-conta');
+   if(ancora&&ancora.parentNode) ancora.parentNode.insertBefore(aviso,ancora.nextSibling);
+   else perfil.appendChild(aviso);
+  }
+  aviso.textContent='Sincronização entre aparelhos quase ligada: falta rodar uma vez o SQL de sincronização no Supabase (arquivo que o Muse te passou). Até lá, quiz dos cursos, livros, tema e volumes ficam salvos neste aparelho — nada se perde.';
+ }catch(e){}
+}
+async function carregarSincronizacaoNuvem(){
+ if(!MODO_NUVEM||!perfilNuvem||!sb) return;
+ if(sincContaId!==perfilNuvem.id){ sincContaId=perfilNuvem.id; sincCarregada=false; sincSemColuna=false; sincAvisou=false; }
+ sincUltimaCarga=Date.now();
+ try{
+  // Colunas antigas (anotacoes/devocional_lidos) entram na mescla
+  // mesmo se a coluna nova ainda não existir.
+  let daNuvem={};
+  const antigas=await sb.from('perfis').select('anotacoes,devocional_lidos').eq('id',perfilNuvem.id).single();
+  if(!antigas.error&&antigas.data){
+   daNuvem.anotacoes=sincObjeto(antigas.data.anotacoes);
+   daNuvem.devocionalLidos=Array.isArray(antigas.data.devocional_lidos)?antigas.data.devocional_lidos:[];
+  }
+  if(!sincSemColuna){
+   const {data,error}=await sb.from('perfis').select('sincronizacao').eq('id',perfilNuvem.id).single();
+   if(error){
+    if(/sincronizacao/.test(error.message||'')){ sincSemColuna=true; avisarSincronizacaoPendente(); }
+   }else{
+    const blob=sincObjeto(data&&data.sincronizacao);
+    daNuvem=mesclarSincronizacao(blob,daNuvem);
+   }
+  }
+  const localAntes=coletarSincronizacaoLocal();
+  const junto=mesclarSincronizacao(localAntes,daNuvem);
+  const semCarimbo=o=>{ const c={...o}; delete c.atualizadoEm; return JSON.stringify(c); };
+  if(semCarimbo(junto)!==semCarimbo(localAntes)) aplicarSincronizacaoLocal(junto);
+  sincCarregada=true;
+  // Sobe a mescla: o que existia só neste aparelho entra na conta.
+  if(!sincSemColuna){
+   const {error}=await sb.from('perfis').update({sincronizacao:junto,
+    anotacoes:junto.anotacoes,devocional_lidos:junto.devocionalLidos}).eq('id',perfilNuvem.id);
+   if(error&&/sincronizacao/.test(error.message||'')){ sincSemColuna=true; avisarSincronizacaoPendente(); }
+  }else{
+   sb.from('perfis').update({anotacoes:junto.anotacoes,devocional_lidos:junto.devocionalLidos})
+    .eq('id',perfilNuvem.id).then(()=>{},()=>{});
+  }
+ }catch(e){}
+}
+function agendarSincronizacao(){
+ if(!MODO_NUVEM||!perfilNuvem||!sb) return;
+ clearTimeout(sincTimer);
+ sincTimer=setTimeout(()=>{ carregarSincronizacaoNuvem(); },800);
+}
+function sincronizarAoAbrirAba(id){
+ if(['cursos','livros','jogos','perfil','louvor','desafio'].indexOf(id)<0) return;
+ if(!MODO_NUVEM||!perfilNuvem) return;
+ if(Date.now()-sincUltimaCarga<15000) return;
+ carregarSincronizacaoNuvem();
+ try{ carregarProgressoNuvem(); }catch(e){}
+}
+// Voltou para o app ou ficou aberto: busca o que o outro aparelho fez.
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'&&MODO_NUVEM&&perfilNuvem&&Date.now()-sincUltimaCarga>15000){
+  carregarSincronizacaoNuvem();
+  try{ carregarProgressoNuvem(); }catch(e){}
+ }
+});
+setInterval(()=>{
+ if(document.visibilityState==='visible'&&MODO_NUVEM&&perfilNuvem&&Date.now()-sincUltimaCarga>60000){
+  carregarSincronizacaoNuvem();
+ }
+},30000);
+
 function caixaAnotacao(chave,tituloPublicacao){
  const caixa=document.createElement('div'); caixa.style.marginTop='14px';
  const rotulo=document.createElement('label'); rotulo.textContent='O que você entendeu / aprendeu?';
@@ -1152,6 +1336,7 @@ function salvarRespostaQuiz(cursoId,aulaIdx,pergIdx,escolha){
  const t=lerLS(LS_QUIZ_CURSO,{}); const meu=t[chaveProgresso()]||{};
  const chave=cursoId+':'+aulaIdx+':'+pergIdx; meu[chave]=escolha;
  t[chaveProgresso()]=meu; gravarLS(LS_QUIZ_CURSO,t);
+ agendarSincronizacao();
 }
 function resultadoQuizCurso(curso){
  const resp=respostasQuiz(); let total=0,acertos=0,respondidas=0;
@@ -1689,6 +1874,7 @@ function marcarDevocionalLido(chave){
  const tudo=lerLS(LS_DEVOCIONAL,{}); const lista=tudo[chaveProgresso()]||[];
  if(!lista.includes(chave)) lista.push(chave);
  tudo[chaveProgresso()]=lista; gravarLS(LS_DEVOCIONAL,tudo);
+ agendarSincronizacao();
  if(MODO_NUVEM&&perfilNuvem&&sb){
   sb.from('perfis').update({devocional_lidos:lista}).eq('id',perfilNuvem.id).then(()=>{},()=>{});
  }
@@ -3779,7 +3965,9 @@ function estiloChat(){
  return {fundo:e.fundo||'padrao',bolha:e.bolha||'padrao'};
 }
 function salvarEstiloChat(parte,valor){
- const e=estiloChat(); e[parte]=valor; gravarLS(LS_CHAT_ESTILO,e); renderizarConversas(true);
+ const e=estiloChat(); e[parte]=valor; gravarLS(LS_CHAT_ESTILO,e);
+ try{ localStorage.setItem('rc_chat_estilo_em',String(Date.now())); }catch(err){}
+ agendarSincronizacao(); renderizarConversas(true);
 }
 function codificarParteChat(t){ return encodeURIComponent(String(t||'').slice(0,220)); }
 function textoCompartilhadoChat(tipo,id,titulo,subtitulo){
@@ -7269,12 +7457,14 @@ function salvarProgressoLivro(id,pagina,total){
  const t=lerLS(LS_LIVROS_PROG,{}); const meu=t[chaveLeitor()]||{};
  meu[id]={pagina,total,atualizadoEm:new Date().toISOString()};
  t[chaveLeitor()]=meu; gravarLS(LS_LIVROS_PROG,t);
+ if(typeof agendarSincronizacao==='function') agendarSincronizacao();
 }
 function marcasLivros(){ const t=lerLS(LS_LIVROS_MARCAS,{}); return t[chaveLeitor()]||{}; }
 function salvarMarcaLivro(chave,cor){
  const t=lerLS(LS_LIVROS_MARCAS,{}); const meu=t[chaveLeitor()]||{};
  if(cor) meu[chave]=cor; else delete meu[chave];
  t[chaveLeitor()]=meu; gravarLS(LS_LIVROS_MARCAS,t);
+ if(typeof agendarSincronizacao==='function') agendarSincronizacao();
 }
 function semAcentoLivro(txt){ return String(txt||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
 function iconeLivroSVG(){

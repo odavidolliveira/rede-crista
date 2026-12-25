@@ -597,3 +597,8 @@ create policy "criador le os avisos" on public.avisos_criador for select using (
 
 -- Minha pasta de louvores: louvores guardados acompanham a conta
 alter table public.perfis add column if not exists pasta_louvores jsonb default '[]'::jsonb;
+
+-- Sincronização total entre aparelhos: quiz dos cursos, progresso e
+-- marcas dos livros, devocionais lidos, anotações, tema, estilo do
+-- chat e volumes do jogo acompanham a conta (mescla sem apagar nada).
+alter table public.perfis add column if not exists sincronizacao jsonb default '{}'::jsonb;

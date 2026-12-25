@@ -957,3 +957,19 @@ alter table public.perfis add column if not exists pasta_louvores jsonb default 
 ```
 
 Sem rodar, a pasta funciona salva neste aparelho e o site avisa na tela.
+
+## Sincronização total entre aparelhos
+
+Para tudo ficar igual no PC e no celular pela conta (quiz dos
+cursos, progresso e marcas dos livros, devocionais lidos,
+anotações, tema, estilo do chat e volumes do jogo — cursos,
+desafio/jogos, pasta, postagens e conversas já sincronizavam),
+rode uma vez no SQL Editor o arquivo
+`rede-crista-sincronizacao-supabase.sql` que o Muse te passou.
+Ele só adiciona colunas/tabela que faltam (sincronização, pasta de
+louvores, recorde do desafio e avisos do criador), sem apagar
+nada: pode rodar mesmo se parte já tiver sido rodada antes.
+
+Sem rodar, o app funciona normalmente e avisa no perfil; esses
+itens ficam salvos neste aparelho até o SQL rodar, e sobem para a
+conta na primeira abertura depois disso.
