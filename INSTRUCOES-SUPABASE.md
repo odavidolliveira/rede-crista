@@ -155,3 +155,34 @@ tentar publicar curso na nuvem mostra o aviso de que falta criar a tabela.
 Com o código, curso publicado aparece na lista para todos, com o nome e o
 @ do autor; só o autor edita ou exclui o próprio curso, e qualquer pessoa
 pode fazer o curso com progresso e certificado, igual aos cursos oficiais.
+
+## Login com @usuário (rode este SQL curto)
+
+Para a pessoa entrar com **@usuário ou e-mail**, rode no **SQL Editor**:
+
+```sql
+create or replace function public.email_do_usuario(p_usuario text)
+returns text language sql security definer set search_path = public, auth as $$
+  select u.email from auth.users u
+  left join public.perfis p on p.id = u.id
+  where lower(coalesce(p.usuario, u.raw_user_meta_data->>'usuario','')) = lower(trim(both '@' from p_usuario))
+  limit 1;
+$$;
+grant execute on function public.email_do_usuario(text) to anon, authenticated;
+```
+
+Ela devolve **só o e-mail daquele @ exato** (a tabela de perfis não guarda
+e-mail e ninguém lista os e-mails dos outros). Funciona também para contas
+criadas antes, porque lê o @ guardado no cadastro. Sem rodar esse SQL, o
+login por @ avisa para entrar com o e-mail.
+
+## Arrumar o retorno do e-mail de confirmação (localhost)
+
+Se ao clicar no link do e-mail abrir `localhost:3000`, é a configuração do
+projeto — não se muda pelo código do site:
+
+1. No Supabase, menu **Authentication** → **URL Configuration**.
+2. Em **Site URL**, coloque: `https://odavidolliveira.github.io/rede-crista/`
+3. Em **Redirect URLs**, adicione a mesma: `https://odavidolliveira.github.io/rede-crista/`
+4. Salve. Os próximos e-mails de confirmação já voltam para o site certo.
+   (Quem já confirmou não precisa confirmar de novo; é só entrar.)

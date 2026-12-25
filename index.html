@@ -916,19 +916,25 @@ async function criarContaNuvem(){
  if(senha.length<6) return alert('A senha precisa de pelo menos 6 caracteres.');
  const existe=await sb.from('perfis').select('usuario').eq('usuario',usuario);
  if(existe.data&&existe.data.length) return alert('Esse @usuário já existe. Escolha outro.');
- const {data,error}=await sb.auth.signUp({email,password:senha,options:{data:{nome,usuario}}});
+ const {data,error}=await sb.auth.signUp({email,password:senha,options:{data:{nome,usuario},emailRedirectTo:'https://odavidolliveira.github.io/rede-crista/'}});
  if(error) return alert('Não consegui criar a conta: '+error.message);
  if(!data.session){ alert('Conta criada! Confirme pelo link que chegou no seu e-mail e depois entre aqui.'); alternarForm(false); return; }
  await carregarPerfilNuvem(data.user);
  await carregarPostsNuvem(); atualizarTela();
- alert('Conta criada na nuvem. Bem-vindo(a), '+nome+'! Você entra com esse e-mail e senha de qualquer aparelho.');
+ alert('Conta criada na nuvem. Bem-vindo(a), '+nome+'! Você entra com seu e-mail ou @'+usuario+' e senha, de qualquer aparelho.');
 }
 async function entrarNuvem(){
- const email=document.getElementById('login-id').value.trim().toLowerCase();
+ let email=document.getElementById('login-id').value.trim().toLowerCase();
  const senha=document.getElementById('login-senha').value;
- if(!email.includes('@')) return alert('Na nuvem, entre com seu e-mail (não o @usuário).');
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+  const usuario=email.replace(/^@/,'');
+  if(!usuarioValido(usuario)) return alert('Entre com seu e-mail ou seu @usuário.');
+  const {data:emailDoUsuario,error:erroRpc}=await sb.rpc('email_do_usuario',{p_usuario:usuario});
+  if(erroRpc||!emailDoUsuario) return alert('Não encontrei esse @usuário. Confira o @ ou entre com seu e-mail (na primeira vez, use o e-mail).');
+  email=emailDoUsuario;
+ }
  const {data,error}=await sb.auth.signInWithPassword({email,password:senha});
- if(error) return alert('Não consegui entrar: confira e-mail e senha. ('+error.message+')');
+ if(error) return alert('Não consegui entrar: confira e-mail/@usuário e senha. ('+error.message+')');
  document.getElementById('login-senha').value='';
  await carregarPerfilNuvem(data.user);
  await carregarPostsNuvem(); atualizarTela();
