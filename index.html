@@ -2165,7 +2165,7 @@ function elementoPost(post){
  btnAmem.className='btn-amem'+(post.meuAmem?' ativo':'');
  btnAmem.innerHTML=SVG_CORACAO;
  const rotAmem=document.createElement('span');
- rotAmem.textContent=(post.meuAmem?'Amém ✓':'Amém')+' ('+post.amens+')';
+ rotAmem.textContent='Amém ('+post.amens+')';
  btnAmem.appendChild(rotAmem);
  btnAmem.title=post.meuAmem?'Você deu Amém. Toque para desfazer.':'Dar Amém';
  btnAmem.onclick=()=>alternarAmem(post);
