@@ -306,3 +306,35 @@ end $$;
 drop trigger if exists moderar_por_denuncias on public.denuncias;
 create trigger moderar_por_denuncias after insert on public.denuncias
   for each row execute function public.moderar_por_denuncias();
+
+-- Bloqueio de conversa: quem bloqueou nao recebe nem envia mensagem da conta
+create table if not exists public.bloqueios (
+  bloqueador_id uuid not null references public.perfis(id) on delete cascade,
+  bloqueado_id uuid not null references public.perfis(id) on delete cascade,
+  criado_em timestamptz default now(),
+  primary key (bloqueador_id, bloqueado_id),
+  check (bloqueador_id <> bloqueado_id));
+alter table public.bloqueios enable row level security;
+drop policy if exists "ver meus bloqueios" on public.bloqueios;
+create policy "ver meus bloqueios" on public.bloqueios for select
+  using (auth.uid() = bloqueador_id);
+drop policy if exists "bloquear" on public.bloqueios;
+create policy "bloquear" on public.bloqueios for insert
+  with check (auth.uid() = bloqueador_id);
+drop policy if exists "desbloquear" on public.bloqueios;
+create policy "desbloquear" on public.bloqueios for delete
+  using (auth.uid() = bloqueador_id);
+-- Mensagem nova so entra se nao houver bloqueio em nenhuma direcao.
+-- A funcao roda como dona da tabela (security definer) porque quem foi
+-- bloqueado nao pode ler o bloqueio do outro, mas a regra precisa enxerga-lo.
+create or replace function public.sem_bloqueio_entre(a uuid, b uuid)
+returns boolean language sql security definer set search_path = public stable as $$
+  select not exists (
+    select 1 from public.bloqueios bl
+    where (bl.bloqueador_id = a and bl.bloqueado_id = b)
+       or (bl.bloqueador_id = b and bl.bloqueado_id = a));
+$$;
+drop policy if exists "enviar mensagem" on public.mensagens;
+create policy "enviar mensagem" on public.mensagens for insert
+  with check (auth.uid() = remetente_id
+    and public.sem_bloqueio_entre(remetente_id, destinatario_id));

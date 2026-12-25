@@ -558,3 +558,54 @@ API; ninguém apaga o próprio bloqueio editando o perfil; post removido some
 do feed e do painel (o autor ainda lê o próprio, para auditoria). Sem rodar
 esse SQL, o filtro de imagem já funciona no site, mas a denúncia avisa na
 tela que falta ligar a moderação no banco.
+
+## Bloqueio de conversa
+
+Na tela da conversa há o botão **Bloquear** (e **Desbloquear** quando já
+está bloqueado), com confirmação. Bloquear não é denúncia: é a pessoa
+dizendo "não quero mensagem desta conta". Quem foi bloqueado não consegue
+mais mandar mensagem para quem bloqueou — a regra vale no banco, não só na
+tela —, some da busca de quem bloqueou e não ganha botão de conversa nova
+com ela. O histórico da conversa não é apagado: fica guardado, marcado como
+bloqueado, e volta a funcionar se desbloquear. Só quem bloqueou vê os
+próprios bloqueios; a outra pessoa não fica sabendo pela lista de ninguém.
+
+Rode este SQL (Editor SQL → nova consulta → colar → Run) para ligar no banco:
+
+```sql
+create table if not exists public.bloqueios (
+  bloqueador_id uuid not null references public.perfis(id) on delete cascade,
+  bloqueado_id uuid not null references public.perfis(id) on delete cascade,
+  criado_em timestamptz default now(),
+  primary key (bloqueador_id, bloqueado_id),
+  check (bloqueador_id <> bloqueado_id));
+alter table public.bloqueios enable row level security;
+drop policy if exists "ver meus bloqueios" on public.bloqueios;
+create policy "ver meus bloqueios" on public.bloqueios for select
+  using (auth.uid() = bloqueador_id);
+drop policy if exists "bloquear" on public.bloqueios;
+create policy "bloquear" on public.bloqueios for insert
+  with check (auth.uid() = bloqueador_id);
+drop policy if exists "desbloquear" on public.bloqueios;
+create policy "desbloquear" on public.bloqueios for delete
+  using (auth.uid() = bloqueador_id);
+create or replace function public.sem_bloqueio_entre(a uuid, b uuid)
+returns boolean language sql security definer set search_path = public stable as $$
+  select not exists (
+    select 1 from public.bloqueios bl
+    where (bl.bloqueador_id = a and bl.bloqueado_id = b)
+       or (bl.bloqueador_id = b and bl.bloqueado_id = a));
+$$;
+drop policy if exists "enviar mensagem" on public.mensagens;
+create policy "enviar mensagem" on public.mensagens for insert
+  with check (auth.uid() = remetente_id
+    and public.sem_bloqueio_entre(remetente_id, destinatario_id));
+```
+
+As regras: a tabela `bloqueios` só é lida, criada e apagada por quem
+bloqueou; a política de envio de `mensagens` nega mensagem nova se existir
+bloqueio em qualquer direção entre os dois (a função `sem_bloqueio_entre`
+enxerga o bloqueio mesmo sem expor a lista para quem foi bloqueado). Sem
+rodar esse SQL, o site avisa na tela da conversa que o bloqueio vale só
+neste aparelho; depois de rodar, os bloqueios feitos no aparelho sobem
+sozinhos para a conta.

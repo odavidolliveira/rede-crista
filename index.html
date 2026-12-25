@@ -416,6 +416,7 @@ let filtroFeed='todos', amizades=[], circuloSemTabela=false, pessoasCache={}, pe
 let postsSemColunas=false, oracoesNuvem=[], amensNuvem=[], comentariosNuvem=[];
 let amensSemTabela=false, comentariosSemTabela=false, destinoSemColuna=false;
 let notificacoes=[], notificacoesSemTabela=false, pollingNotificacoes=null, modoRecuperacaoSenha=false;
+let bloqueiosNuvem=[], bloqueiosSemTabela=false;
 let denunciasNuvem=[], denunciasSemTabela=false, moderacaoSemColunas=false;
 const LIMITE_DENUNCIAS=(typeof window!=='undefined'&&window.__RC_LIMITE_DENUNCIAS)||50;
 const comentariosAbertos=new Set(), rascunhosComentario={};
@@ -433,7 +434,7 @@ const sininho=document.getElementById('btn-notificacoes');
 if(sininho) sininho.classList.toggle('ativo',id==='notificacoes');
 if(id==='circulo') renderizarCirculo();
 if(id==='notificacoes'){ renderizarNotificacoes(); carregarNotificacoes().then(()=>renderizarNotificacoes()); }
-if(id==='conversas'){ carregarMensagens().then(()=>renderizarConversas()); renderizarConversas(); }
+if(id==='conversas'){ carregarBloqueios(); carregarMensagens().then(()=>renderizarConversas()); renderizarConversas(); }
 }
 function irParaAba(id){ const b=document.querySelector('nav button[data-aba="'+id+'"]'); if(b) b.click(); else abrir(id,null); }
 // ===== Escola Bíblica (cursos) =====
@@ -1120,7 +1121,7 @@ async function entrar(){
  atualizarTela();
 }
 async function sair(){
- if(MODO_NUVEM){ try{ await salvarTemposNuvem(); }catch(e){} await sb.auth.signOut(); perfilNuvem=null; amizades=[]; notificacoes=[]; perfilPublico=null; filtroFeed='todos'; atualizarTela(); return; }
+ if(MODO_NUVEM){ try{ await salvarTemposNuvem(); }catch(e){} await sb.auth.signOut(); perfilNuvem=null; amizades=[]; notificacoes=[]; bloqueiosNuvem=[]; perfilPublico=null; filtroFeed='todos'; atualizarTela(); return; }
  localStorage.removeItem(LS_SESSAO); notificacoes=[]; atualizarTela();
 }
 async function excluirConta(){
@@ -1722,7 +1723,7 @@ function atualizarTela(){
 }
 // ===== Conta na nuvem (Supabase Auth + banco com RLS) =====
 async function carregarPerfilNuvem(user){
- if(!user){ perfilNuvem=null; amizades=[]; notificacoes=[]; atualizarSeloNotificacoes(); return; }
+ if(!user){ perfilNuvem=null; amizades=[]; notificacoes=[]; bloqueiosNuvem=[]; atualizarSeloNotificacoes(); return; }
  let {data,error}=await sb.from('perfis').select('*').eq('id',user.id).single();
  if(error||!data){
   const meta=user.user_metadata||{};
@@ -1735,6 +1736,7 @@ async function carregarPerfilNuvem(user){
  carregarAmizades();
  carregarMensagens();
  carregarNotificacoes();
+ carregarBloqueios();
 }
 async function carregarPostsNuvem(){
  // A FK precisa ser nomeada: a tabela oracoes criou uma segunda relação
@@ -2091,9 +2093,18 @@ function botoesEstado(pessoa){
   pedir.onclick=()=>pedirCirculo(pessoa);
   caixa.appendChild(pedir);
  }
- const conversar=document.createElement('button'); conversar.className='secundario'; conversar.textContent='Conversar';
- conversar.onclick=()=>abrirConversa(pessoa);
- caixa.appendChild(conversar);
+ if(estaBloqueado(pessoa.id)){
+  const rotBloq=document.createElement('span'); rotBloq.className='estado-circulo';
+  rotBloq.textContent='Bloqueado por você';
+  const desbloquear=document.createElement('button'); desbloquear.className='secundario';
+  desbloquear.textContent='Desbloquear';
+  desbloquear.onclick=()=>alternarBloqueio(pessoa);
+  caixa.append(rotBloq,desbloquear);
+ }else{
+  const conversar=document.createElement('button'); conversar.className='secundario'; conversar.textContent='Conversar';
+  conversar.onclick=()=>abrirConversa(pessoa);
+  caixa.appendChild(conversar);
+ }
  return caixa;
 }
 function linhaPessoa(pessoa,comBotoes){
@@ -2117,10 +2128,10 @@ async function buscarPessoas(termo){
   if(limpo) consulta=consulta.or('nome.ilike.%'+limpo+'%,usuario.ilike.%'+limpo+'%');
   const {data,error}=await consulta.order('criado_em',{ascending:false}).limit(30);
   if(error){ alert('Não consegui buscar: '+error.message); return; }
-  resultadosBusca=(data||[]).filter(p=>!conta||p.id!==conta.id);
+  resultadosBusca=(data||[]).filter(p=>(!conta||p.id!==conta.id)&&!estaBloqueado(p.id));
  }else{
   resultadosBusca=contas()
-   .filter(c=>!conta||c.id!==conta.id)
+   .filter(c=>(!conta||c.id!==conta.id)&&!estaBloqueado(c.id))
    .filter(c=>!termo||c.nome.toLowerCase().includes(termo)||c.usuario.includes(termo));
  }
  resultadosBusca.forEach(p=>pessoasCache[p.id]=p);
@@ -2389,23 +2400,101 @@ async function marcarLidas(outroId){
  }
  atualizarSeloConversas();
 }
+// ===== Bloqueio de conversa =====
+// Bloquear nao e denuncia: e a pessoa dizendo "nao quero mensagem desta
+// conta". Na nuvem, a tabela bloqueios guarda quem bloqueou quem e a regra
+// do banco barra mensagem nova nos dois sentidos. So quem bloqueou ve os
+// proprios bloqueios; o historico da conversa nao e apagado.
+const LS_BLOQUEIOS='rc_bloqueios';
+function bloqueiosLocais(){ return lerLS(LS_BLOQUEIOS,[]); }
+function meusBloqueios(){
+ const conta=contaAtual(); if(!conta) return [];
+ if(MODO_NUVEM&&!bloqueiosSemTabela) return bloqueiosNuvem.map(b=>b.bloqueado_id);
+ return bloqueiosLocais().filter(b=>b.bloqueadorId===conta.id).map(b=>b.bloqueadoId);
+}
+function estaBloqueado(outroId){ return !!outroId&&meusBloqueios().includes(outroId); }
+function tabelaBloqueiosFaltando(error){
+ if(!error) return false;
+ const m=(error.message||'')+' '+(error.code||'');
+ return /bloqueios/.test(m)&&(/does not exist|schema cache|42P01|PGRST205|not find/i.test(m));
+}
+async function carregarBloqueios(){
+ if(!MODO_NUVEM||!sb||!perfilNuvem) return;
+ const {data,error}=await sb.from('bloqueios').select('bloqueado_id,criado_em')
+  .eq('bloqueador_id',perfilNuvem.id);
+ if(error){
+  bloqueiosSemTabela=tabelaBloqueiosFaltando(error);
+  if(bloqueiosSemTabela) bloqueiosNuvem=[];
+  return;
+ }
+ bloqueiosSemTabela=false;
+ bloqueiosNuvem=data||[];
+ // Bloqueios feitos neste aparelho enquanto a tabela nao existia sobem agora.
+ const simulados=bloqueiosLocais().filter(b=>b.bloqueadorId===perfilNuvem.id);
+ if(simulados.length){
+  for(const b of simulados){
+   if(!estaBloqueado(b.bloqueadoId)){
+    const ins=await sb.from('bloqueios')
+     .insert({bloqueador_id:perfilNuvem.id,bloqueado_id:b.bloqueadoId});
+    if(!ins.error) bloqueiosNuvem.push({bloqueado_id:b.bloqueadoId});
+   }
+  }
+  gravarLS(LS_BLOQUEIOS,bloqueiosLocais().filter(b=>b.bloqueadorId!==perfilNuvem.id));
+ }
+}
+async function alternarBloqueio(pessoa){
+ const conta=contaAtual(); if(!conta||!pessoa||pessoa.id===conta.id) return;
+ const jaBloqueado=estaBloqueado(pessoa.id);
+ const pergunta=jaBloqueado
+  ? 'Desbloquear '+pessoa.nome+'? Vocês voltam a poder trocar mensagens.'
+  : 'Bloquear '+pessoa.nome+'? A pessoa não vai conseguir te mandar mensagem. O histórico da conversa fica guardado e você pode desbloquear quando quiser.';
+ if(!confirm(pergunta)) return;
+ if(MODO_NUVEM&&!bloqueiosSemTabela){
+  const resp=jaBloqueado
+   ? await sb.from('bloqueios').delete().eq('bloqueador_id',conta.id).eq('bloqueado_id',pessoa.id)
+   : await sb.from('bloqueios').insert({bloqueador_id:conta.id,bloqueado_id:pessoa.id});
+  if(resp.error){
+   if(tabelaBloqueiosFaltando(resp.error)){ bloqueiosSemTabela=true; }
+   else return alert('Não consegui '+(jaBloqueado?'desbloquear':'bloquear')+': '+resp.error.message);
+  }else{
+   await carregarBloqueios();
+  }
+ }
+ if(!MODO_NUVEM||bloqueiosSemTabela){
+  let lista=bloqueiosLocais();
+  if(jaBloqueado) lista=lista.filter(b=>!(b.bloqueadorId===conta.id&&b.bloqueadoId===pessoa.id));
+  else if(!lista.some(b=>b.bloqueadorId===conta.id&&b.bloqueadoId===pessoa.id))
+   lista.push({bloqueadorId:conta.id,bloqueadoId:pessoa.id,criadoEm:new Date().toISOString()});
+  gravarLS(LS_BLOQUEIOS,lista);
+  if(MODO_NUVEM&&bloqueiosSemTabela&&!jaBloqueado)
+   alert('Bloqueado neste aparelho. Para valer na nuvem, o dono do projeto precisa rodar o SQL de Bloqueio (está nas instruções do projeto) no Editor SQL. Depois disso, o bloqueio sobe sozinho.');
+ }
+ renderizarConversas(); renderizarCirculo();
+}
 function abrirConversa(pessoa){
  if(!contaAtual()){ alert('Entre na sua conta para conversar.'); irParaAba('perfil'); return; }
  pessoasCache[pessoa.id]=pessoa;
  conversaAberta=pessoa.id;
  irParaAba('conversas');
+ carregarBloqueios().then(()=>renderizarConversas());
  carregarMensagens().then(async()=>{ await marcarLidas(pessoa.id); renderizarConversas(); });
  renderizarConversas();
 }
 async function enviarMensagem(texto){
  texto=(texto||'').trim(); if(!texto||!conversaAberta) return false;
  const conta=contaAtual(); if(!conta) return false;
+ if(estaBloqueado(conversaAberta)){
+  alert('Você bloqueou esta pessoa. Desbloqueie para voltar a trocar mensagens.');
+  return false;
+ }
  if(MODO_NUVEM){
   const {data:mensagemCriada,error}=await sb.from('mensagens')
    .insert({remetente_id:conta.id,destinatario_id:conversaAberta,texto}).select('id').single();
   if(error){
    if(tabelaMensagensFaltando(error)){ mensagensSemTabela=true; renderizarConversas(); }
-   alert('Não consegui enviar: '+error.message);
+   if(/row-level security|42501/i.test((error.message||'')+' '+(error.code||'')))
+    alert('Não consegui enviar. Esta pessoa não está aceitando mensagens suas no momento.');
+   else alert('Não consegui enviar: '+error.message);
    return false;
   }
   if(mensagemCriada&&mensagemCriada.id) await criarNotificacao({tipo:'mensagem',destinatarioId:conversaAberta,referenciaId:mensagemCriada.id,chave:'mensagem:'+mensagemCriada.id});
@@ -2461,6 +2550,24 @@ function renderizarConversas(manterTexto){
   caixa.appendChild(voltar);
   const cab=document.createElement('div'); cab.className='card';
   cab.appendChild(linhaPessoa(pessoa,false));
+  const bloqueado=estaBloqueado(conversaAberta);
+  const acoesChat=document.createElement('div'); acoesChat.className='acoes';
+  if(bloqueado){
+   const rotBloq=document.createElement('span'); rotBloq.className='estado-circulo';
+   rotBloq.textContent='Bloqueado por você';
+   acoesChat.appendChild(rotBloq);
+  }
+  const btnBloquear=document.createElement('button');
+  btnBloquear.className=bloqueado?'secundario':'perigo';
+  btnBloquear.textContent=bloqueado?'Desbloquear':'Bloquear';
+  btnBloquear.onclick=()=>alternarBloqueio(pessoa);
+  acoesChat.appendChild(btnBloquear);
+  cab.appendChild(acoesChat);
+  if(MODO_NUVEM&&bloqueiosSemTabela){
+   const avisoBloq=document.createElement('p'); avisoBloq.className='muted';
+   avisoBloq.textContent='O bloqueio ainda não foi ligado no banco: por enquanto ele vale só neste aparelho. O dono do projeto precisa rodar o SQL de Bloqueio (está nas instruções do projeto) no Editor SQL.';
+   cab.appendChild(avisoBloq);
+  }
   caixa.appendChild(cab);
   const chat=document.createElement('div'); chat.className='card chat-caixa';
   const msgs=minhasMensagens().filter(m=>
@@ -2480,6 +2587,13 @@ function renderizarConversas(manterTexto){
     +(m.remetente_id===conta.id?(m.lida?' · lida':' · enviada'):'');
    balao.append(t,hora); chat.appendChild(balao);
   });
+  if(bloqueado){
+   const aviso=document.createElement('p'); aviso.className='muted';
+   aviso.textContent='Você bloqueou esta pessoa: ela não consegue te mandar mensagem e você também não envia. O histórico acima fica guardado. Toque em Desbloquear para voltar a conversar.';
+   chat.appendChild(aviso);
+   caixa.appendChild(chat);
+   return;
+  }
   const envio=document.createElement('div'); envio.className='chat-envio';
   const area=document.createElement('textarea'); area.id='chat-texto'; area.rows=2;
   area.placeholder='Escreva sua mensagem...'; area.value=textoDigitado||'';
@@ -2513,7 +2627,7 @@ function renderizarConversas(manterTexto){
   const quem=document.createElement('div'); quem.className='quem';
   const nome=document.createElement('b'); nome.textContent=pessoa.nome;
   const prev=document.createElement('div'); prev.className='muted ultima';
-  prev.textContent=(ultima.remetente_id===conta.id?'Você: ':'')+ultima.texto;
+  prev.textContent=(estaBloqueado(id)?'Bloqueado · ':'')+(ultima.remetente_id===conta.id?'Você: ':'')+ultima.texto;
   quem.append(nome,prev); linha.appendChild(quem);
   if(nl){ const selo=document.createElement('span'); selo.className='nao-lidas'; selo.textContent=nl; linha.appendChild(selo); }
   linha.onclick=()=>abrirConversa(pessoa);
