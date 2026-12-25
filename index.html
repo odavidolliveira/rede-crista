@@ -204,8 +204,8 @@ label{font-size:13px;color:#4f637c;font-weight:bold}
 // A chave "anon/public" pode ficar no site: quem protege os dados são as
 // regras de segurança (RLS) do banco. NUNCA cole a chave "service_role"
 // nem a senha do banco aqui.
-const SUPABASE_URL = "";       // ex.: "https://abcdefgh.supabase.co"
-const SUPABASE_ANON_KEY = "";  // chave pública "anon" do projeto
+const SUPABASE_URL = "https://eamgzqrvsqnsnlmimlei.supabase.co";       // ex.: "https://abcdefgh.supabase.co"
+const SUPABASE_ANON_KEY = "sb_publishable_4sA1VBSfTc6OB5O7pZvs9A_KY0vvrd9";  // chave pública "anon" do projeto
 const MODO_NUVEM = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
 let sb=null, perfilNuvem=null, postsNuvem=[], cursosNuvem=[];
 function contaAtual(){ return MODO_NUVEM ? perfilNuvem : contaLogada(); }
