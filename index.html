@@ -6,54 +6,77 @@
 <title>Rede Cristã</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f4f7fb;color:#243247;font-family:Arial,sans-serif}
-header{background:#1769aa;color:white;padding:22px 18px}
+body{margin:0;background:#faf6ee;color:#33302a;font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,#173d2f,#2e6b57 70%,#3d7a5c);color:#fff8e7;padding:22px 18px;display:flex;gap:16px;align-items:center}
+header .jesus{width:92px;height:92px;object-fit:cover;border-radius:50%;border:3px solid #c9a227;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+header .verso-cab{font-style:italic;color:#f3e5bd;font-size:13px;margin-top:8px;line-height:1.5}
+@media (max-width:480px){header .jesus{width:72px;height:72px}header h1{font-size:22px}}
 header h1{margin:0;font-size:25px}
-header p{margin:7px 0 0;color:#dceeff;font-size:13px}
+header p{margin:7px 0 0;color:#e9f2e2;font-size:13px}
 main{max-width:750px;margin:auto;padding:18px 14px 100px}
 h2{font-size:21px}
-.card{background:white;border:1px solid #e4eaf1;border-radius:14px;padding:16px;margin:14px 0}
-input,textarea{width:100%;padding:13px;border:1px solid #d6deea;border-radius:9px;font-size:15px;margin:6px 0}
-button{border:0;border-radius:9px;padding:11px 15px;background:#1769aa;color:white;font-weight:bold}
-nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:9px 2px}
-nav button{background:transparent;color:#526174;padding:7px 4px;font-size:11px}
-nav button.active{color:#1769aa}
+.card{background:#fffdf8;border:1px solid #e8ddc8;border-radius:14px;padding:16px;margin:14px 0}
+input,textarea{width:100%;padding:13px;border:1px solid #ddd0b8;border-radius:9px;font-size:15px;margin:6px 0}
+button{border:0;border-radius:9px;padding:11px 15px;background:#1f5c46;color:#fff8e7;font-weight:bold}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fffdf8;border-top:1px solid #e8ddc8;display:flex;justify-content:space-around;padding:9px 2px}
+nav button{background:transparent;color:#6b6455;padding:7px 4px;font-size:11px}
+nav button.active{color:#1f5c46}
+nav{z-index:50}
+@media (min-width:768px){
+nav{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid #e8ddc8;justify-content:center;gap:10px;padding:10px 14px;box-shadow:0 2px 8px rgba(23,105,170,.12)}
+nav button{font-size:16px;padding:12px 26px;border-radius:10px;cursor:pointer}
+nav button:hover{background:#eef3e6}
+nav button.active{background:#1f5c46;color:#fff8e7}
+main{padding-bottom:40px}
+}
 .page{display:none}
 .page.active{display:block}
-.muted{color:#718096;font-size:13px}
-.post{background:white;border:1px solid #e4eaf1;border-radius:12px;padding:15px;margin:12px 0}
+.muted{color:#857c6a;font-size:13px}
+.post{background:#fffdf8;border:1px solid #e8ddc8;border-radius:12px;padding:15px;margin:12px 0}
 .post p{line-height:1.5}
-.tag{color:#1769aa;font-size:12px;font-weight:bold}
+.tag{color:#1f5c46;font-size:12px;font-weight:bold}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:10px 0}
-.grid button{background:#eef4fb;color:#1769aa;padding:10px 6px;font-size:13px}
+.grid button{background:#eef3e6;color:#1f5c46;padding:10px 6px;font-size:13px}
 .grid.cap{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}
 .verso{line-height:1.65;margin:8px 0}
-.verso b{color:#1769aa;font-size:12px;margin-right:6px}
+.verso b{color:#1f5c46;font-size:12px;margin-right:6px}
 .verso.destaque{background:#fff3cd;border-radius:8px;padding:6px}
 .navcap{display:flex;justify-content:space-between;gap:8px;margin:14px 0}
-.resultado-busca{background:white;border:1px solid #e4eaf1;border-radius:12px;padding:12px;margin:10px 0;cursor:pointer}
-.avatar{width:76px;height:76px;border-radius:50%;background:#1769aa;color:white;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;overflow:hidden}
+.resultado-busca{background:#fffdf8;border:1px solid #e8ddc8;border-radius:12px;padding:12px;margin:10px 0;cursor:pointer}
+.avatar{width:76px;height:76px;border-radius:50%;background:#1f5c46;color:white;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .avatar.pequeno{width:38px;height:38px;font-size:15px;flex:none}
 .post .cabecalho{display:flex;align-items:center;gap:10px}
-.secundario{background:#eef4fb;color:#1769aa}
+.secundario{background:#eef3e6;color:#1f5c46}
 .perigo{background:#fdecec;color:#b3261e}
 .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-label{font-size:13px;color:#526174;font-weight:bold}
-.barra{height:10px;background:#e4eaf1;border-radius:6px;overflow:hidden;margin:8px 0}
-.barra div{height:100%;background:#1769aa}
+label{font-size:13px;color:#6b6455;font-weight:bold}
+.barra{height:10px;background:#e8ddc8;border-radius:6px;overflow:hidden;margin:8px 0}
+.barra div{height:100%;background:#1f5c46}
 .aula-item{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.certificado{text-align:center;border:3px double #1769aa;border-radius:14px;padding:28px 18px;background:#fffdf5}
-.certificado h3{font-size:24px;color:#1769aa;margin:8px 0}
+.certificado{text-align:center;border:3px double #1f5c46;border-radius:14px;padding:28px 18px;background:#fffdf5}
+.certificado h3{font-size:24px;color:#1f5c46;margin:8px 0}
 .texto-aula{line-height:1.7}
 </style>
 </head>
 <body>
 
 <header>
+<img class="jesus" src="https://upload.wikimedia.org/wikipedia/commons/a/a4/PREACHING_TO_THE_MULTITUDE.jpg" alt="Jesus ensinando a multidão (pintura clássica, domínio público via Wikimedia Commons)" loading="lazy" onerror="this.style.display='none'">
+<div>
 <h1>✝ Rede Cristã</h1>
 <p>Fé, Palavra e Comunhão.</p>
+<p class="verso-cab">“Vinde a mim, todos os que estais cansados e oprimidos, e eu vos aliviarei.” — Mateus 11:28</p>
+</div>
 </header>
+
+<nav>
+<button class="active" onclick="abrir('inicio',this)">⌂<br>Início</button>
+<button onclick="abrir('biblia',this)">📖<br>Bíblia</button>
+<button onclick="abrir('cursos',this)">🎓<br>Cursos</button>
+<button onclick="abrir('desafio',this)">🏆<br>Desafio</button>
+<button onclick="abrir('perfil',this)">👤<br>Perfil</button>
+</nav>
 
 <main>
 
@@ -180,13 +203,6 @@ label{font-size:13px;color:#526174;font-weight:bold}
 
 </main>
 
-<nav>
-<button class="active" onclick="abrir('inicio',this)">⌂<br>Início</button>
-<button onclick="abrir('biblia',this)">📖<br>Bíblia</button>
-<button onclick="abrir('cursos',this)">🎓<br>Cursos</button>
-<button onclick="abrir('desafio',this)">🏆<br>Desafio</button>
-<button onclick="abrir('perfil',this)">👤<br>Perfil</button>
-</nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
