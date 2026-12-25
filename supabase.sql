@@ -221,3 +221,88 @@ create policy "marcar minha notificacao lida" on public.notificacoes for update
 drop policy if exists "apagar minha notificacao" on public.notificacoes;
 create policy "apagar minha notificacao" on public.notificacoes for delete
   using (auth.uid() = destinatario_id);
+
+-- Moderacao: filtro de imagem no site + denuncia (50 derrubam) + bloqueio dobrando
+alter table public.publicacoes add column if not exists removida boolean not null default false;
+alter table public.perfis add column if not exists bloqueado_ate timestamptz;
+alter table public.perfis add column if not exists nivel_bloqueio int not null default 0;
+create table if not exists public.denuncias (
+  publicacao_id uuid not null references public.publicacoes(id) on delete cascade,
+  usuario_id uuid not null references public.perfis(id) on delete cascade,
+  criado_em timestamptz default now(),
+  primary key (publicacao_id, usuario_id));
+alter table public.denuncias enable row level security;
+drop policy if exists "ver minhas denuncias" on public.denuncias;
+create policy "ver minhas denuncias" on public.denuncias for select
+  using (auth.uid() = usuario_id);
+drop policy if exists "denunciar" on public.denuncias;
+create policy "denunciar" on public.denuncias for insert with check (
+  auth.uid() = usuario_id
+  and exists (select 1 from public.publicacoes p
+    where p.id = publicacao_id and p.autor_id <> usuario_id and p.removida = false));
+-- Post removido some para todos; o autor ainda le o proprio (auditoria)
+drop policy if exists "publicacoes visiveis" on public.publicacoes;
+create policy "publicacoes visiveis" on public.publicacoes for select using (
+  auth.uid() = autor_id
+  or (removida = false and (
+    (destino = 'comunidade' and visibilidade = 'todos')
+    or exists (select 1 from public.amizades a where a.status = 'aceita'
+      and ((a.solicitante_id = autor_id and a.destinatario_id = auth.uid())
+        or (a.destinatario_id = autor_id and a.solicitante_id = auth.uid())))))
+);
+-- Bloqueado nao publica (vale no banco, nao so na tela)
+drop policy if exists "publicar como eu" on public.publicacoes;
+create policy "publicar como eu" on public.publicacoes for insert with check (
+  auth.uid() = autor_id
+  and exists (select 1 from public.perfis pf where pf.id = auth.uid()
+    and (pf.bloqueado_ate is null or pf.bloqueado_ate <= now())));
+-- Ninguem apaga o proprio bloqueio editando o perfil
+create or replace function public.proteger_bloqueio()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(current_setting('app.moderacao', true), '') <> '1' then
+    new.bloqueado_ate := old.bloqueado_ate;
+    new.nivel_bloqueio := old.nivel_bloqueio;
+  end if;
+  return new;
+end $$;
+drop trigger if exists proteger_bloqueio on public.perfis;
+create trigger proteger_bloqueio before update on public.perfis
+  for each row execute function public.proteger_bloqueio();
+-- Aviso de moderacao nas notificacoes (ator = o proprio autor, sem expor quem denunciou)
+alter table public.notificacoes drop constraint if exists notificacoes_tipo_check;
+alter table public.notificacoes add constraint notificacoes_tipo_check
+  check (tipo in ('comentario','amem','oracao','circulo_pedido','circulo_aceito','mensagem','moderacao'));
+alter table public.notificacoes drop constraint if exists notificacoes_check;
+alter table public.notificacoes add constraint notificacoes_check
+  check (destinatario_id <> ator_id or tipo = 'moderacao');
+-- Aos 50, derruba e bloqueia dobrando: 24h, 48h, 96h, 192h...
+create or replace function public.moderar_por_denuncias()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  total int; autor uuid; ja_removida boolean; nivel int; horas int;
+begin
+  select count(*) into total from public.denuncias where publicacao_id = new.publicacao_id;
+  if total < 50 then return new; end if;
+  select autor_id, removida into autor, ja_removida
+    from public.publicacoes where id = new.publicacao_id;
+  if autor is null or ja_removida then return new; end if;
+  perform set_config('app.moderacao', '1', true);
+  update public.publicacoes set removida = true where id = new.publicacao_id;
+  select nivel_bloqueio + 1 into nivel from public.perfis where id = autor;
+  horas := 24 * (2 ^ (nivel - 1));
+  update public.perfis
+    set nivel_bloqueio = nivel,
+        bloqueado_ate = greatest(now(), coalesce(bloqueado_ate, now()))
+                        + make_interval(hours => horas)
+    where id = autor;
+  insert into public.notificacoes
+    (destinatario_id, ator_id, tipo, publicacao_id, chave)
+    values (autor, autor, 'moderacao', new.publicacao_id,
+            'moderacao:' || new.publicacao_id)
+    on conflict do nothing;
+  return new;
+end $$;
+drop trigger if exists moderar_por_denuncias on public.denuncias;
+create trigger moderar_por_denuncias after insert on public.denuncias
+  for each row execute function public.moderar_por_denuncias();

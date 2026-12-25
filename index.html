@@ -83,11 +83,14 @@ select{width:100%;padding:13px;border:1px solid #b4cde6;border-radius:9px;font-s
 .previa-foto img{width:100%;max-height:320px;object-fit:cover;border-radius:12px;display:block}
 .btn-orando{background:#e1edf9;color:#12568f}
 .btn-orando.ativo{background:#12568f;color:#f2f8ff}
-.btn-amem,.btn-comentarios,.btn-orando{background:#e1edf9;color:#12568f;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;line-height:1}
+.btn-amem,.btn-comentarios,.btn-orando,.btn-denuncia{background:#e1edf9;color:#12568f;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;line-height:1}
 .btn-amem svg{width:19px;height:19px;flex:none}
 .btn-amem svg path{fill:#1a73c9}
 .btn-amem.ativo{background:#12568f;color:#f2f8ff}
 .btn-amem.ativo svg path{fill:#8ec9f5}
+.btn-denuncia{background:#fdecec;color:#9c2b2b}
+.btn-denuncia.ativo{background:#9c2b2b;color:#fff}
+.aviso-bloqueio{background:#fdecec;color:#7a1f1f;border:1px solid #f0b4b4;border-radius:12px;padding:12px;margin:10px 0;font-weight:bold}
 .comentarios{border-top:1px solid #dcebf7;margin-top:12px;padding-top:10px}
 .comentario{display:flex;gap:9px;padding:8px 0;border-bottom:1px solid #eef4fb}
 .comentario:last-of-type{border-bottom:0}
@@ -171,6 +174,7 @@ header{position:relative;padding-left:64px;padding-right:64px}
 <div class="card">
 <b>Compartilhe uma reflexão</b>
 <p class="muted" id="quem-publica"></p>
+<p class="aviso-bloqueio" id="aviso-bloqueio-inicio" style="display:none"></p>
 <textarea id="mensagem" placeholder="O que você gostaria de compartilhar?"></textarea>
 <label>Foto (opcional)</label>
 <input id="post-foto" type="file" accept="image/*" onchange="escolherFotoPost(this)">
@@ -313,6 +317,7 @@ header{position:relative;padding-left:64px;padding-right:64px}
 <p class="muted" id="perfil-usuario"></p>
 <p id="perfil-bio"></p>
 <p class="muted" id="perfil-email"></p>
+<p class="aviso-bloqueio" id="aviso-bloqueio-perfil" style="display:none"></p>
 <hr>
 <p>Publicações: <b id="total">0</b></p>
 <p>Conquistas: <b id="conquistas">0</b> <span class="muted" id="conquistas-lista"></span></p>
@@ -411,6 +416,8 @@ let filtroFeed='todos', amizades=[], circuloSemTabela=false, pessoasCache={}, pe
 let postsSemColunas=false, oracoesNuvem=[], amensNuvem=[], comentariosNuvem=[];
 let amensSemTabela=false, comentariosSemTabela=false, destinoSemColuna=false;
 let notificacoes=[], notificacoesSemTabela=false, pollingNotificacoes=null, modoRecuperacaoSenha=false;
+let denunciasNuvem=[], denunciasSemTabela=false, moderacaoSemColunas=false;
+const LIMITE_DENUNCIAS=(typeof window!=='undefined'&&window.__RC_LIMITE_DENUNCIAS)||50;
 const comentariosAbertos=new Set(), rascunhosComentario={};
 function contaAtual(){ return MODO_NUVEM ? perfilNuvem : contaLogada(); }
 </script>
@@ -1180,11 +1187,13 @@ function normalizarPost(p){
  if(MODO_NUVEM&&p.autor_id!==undefined){
   const ors=oracoesNuvem.filter(o=>o.publicacao_id===p.id);
   const ams=amensNuvem.filter(a=>a.publicacao_id===p.id);
+  const dens=denunciasNuvem.filter(d=>d.publicacao_id===p.id);
   const conta=contaAtual();
   return {id:p.id,autorId:p.autor_id,texto:p.texto,data:p.criado_em,autor:p.perfis,
    tipo:p.tipo||'reflexao',visibilidade:p.visibilidade||'todos',destino:p.destino||'comunidade',foto:p.foto||'',
    oracoes:ors.length,orando:!!(conta&&ors.some(o=>o.usuario_id===conta.id)),
    amens:ams.length,meuAmem:!!(conta&&ams.some(a=>a.usuario_id===conta.id)),
+   removida:!!p.removida,denuncias:dens.length,minhaDenuncia:!!(conta&&dens.some(d=>d.usuario_id===conta.id)),
    comentarios:comentariosNuvem.filter(c=>c.publicacao_id===p.id)
     .map(c=>({id:c.id,autorId:c.autor_id,autor:c.perfis,texto:c.texto,data:c.criado_em}))};
  }
@@ -1194,6 +1203,7 @@ function normalizarPost(p){
   tipo:p.tipo||'reflexao',visibilidade:p.visibilidade||'todos',destino:p.destino||'comunidade',foto:p.foto||'',
   oracoes:(p.oracoes||[]).length,orando:!!(conta&&(p.oracoes||[]).includes(conta.id)),
   amens:(p.amens||[]).length,meuAmem:!!(conta&&(p.amens||[]).includes(conta.id)),
+  removida:!!p.removida,denuncias:(p.denuncias||[]).length,minhaDenuncia:!!(conta&&(p.denuncias||[]).includes(conta.id)),
   comentarios:(p.comentarios||[]).map(c=>({id:c.id,autorId:c.autorId,
    autor:contas().find(x=>x.id===c.autorId),texto:c.texto,data:c.data}))};
 }
@@ -1201,9 +1211,97 @@ function todosPosts(){
  return MODO_NUVEM?postsNuvem.map(normalizarPost):lerLS(LS_POSTS,[]).slice().reverse().map(normalizarPost);
 }
 function podeVerPost(post){
+ if(post.removida) return false;
  if(post.destino!=='perfil'&&post.visibilidade!=='circulo') return true;
  const conta=contaAtual(); if(!conta) return false;
  return post.autorId===conta.id||idsDoCirculo().includes(post.autorId);
+}
+
+// ===== Moderação: filtro de imagem, denúncia e bloqueio =====
+// Filtro local de foto imprópria: análise de tons de pele no navegador.
+// LIMITE HONESTO: não é inteligência artificial de verdade; ele estima a
+// proporção e a concentração de cor de pele. Pode barrar foto inocente com
+// muita pele (praia, bebê, close de rosto/mão) e pode deixar passar foto
+// imprópria com pouca pele visível. É a primeira camada; a segunda é a
+// denúncia da comunidade (50 denúncias derrubam o post).
+function ehTomDePele(r,g,b){
+ const mx=Math.max(r,g,b), mn=Math.min(r,g,b);
+ return r>95&&g>40&&b>20&&mx-mn>15&&Math.abs(r-g)>15&&r>g&&r>b;
+}
+function analisarFotoImpropria(img){
+ try{
+  const lado=96, cv=document.createElement('canvas');
+  const escala=Math.min(1,lado/Math.max(img.width,img.height));
+  cv.width=Math.max(1,Math.round(img.width*escala));
+  cv.height=Math.max(1,Math.round(img.height*escala));
+  const ctx=cv.getContext('2d'); ctx.drawImage(img,0,0,cv.width,cv.height);
+  const dados=ctx.getImageData(0,0,cv.width,cv.height).data;
+  let pele=0,total=0;
+  const quadrantes=[0,0,0,0], quadTotal=[0,0,0,0];
+  for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++){
+   const i=(y*cv.width+x)*4, q=(y<cv.height/2?0:2)+(x<cv.width/2?0:1);
+   total++; quadTotal[q]++;
+   if(ehTomDePele(dados[i],dados[i+1],dados[i+2])){ pele++; quadrantes[q]++; }
+  }
+  const proporcao=total?pele/total:0;
+  const maiorQuadrante=Math.max(...quadrantes.map((v,i)=>quadTotal[i]?v/quadTotal[i]:0));
+  // Provável nudez/corpo exposto: muita pele no todo e concentrada.
+  return {impropria:proporcao>=0.45&&maiorQuadrante>=0.55,proporcao};
+ }catch(e){ return {impropria:false,proporcao:0}; }
+}
+function bloqueioAtual(conta){
+ if(!conta) return null;
+ const ate=conta.bloqueado_ate||conta.bloqueadoAte;
+ if(!ate) return null;
+ const fim=new Date(ate);
+ return fim>new Date()?fim:null;
+}
+function textoBloqueio(conta){
+ const fim=bloqueioAtual(conta); if(!fim) return '';
+ return 'Você está sem poder publicar até '+fim.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+', porque uma publicação sua foi derrubada por '+LIMITE_DENUNCIAS+' denúncias da comunidade. Você pode ler, comentar e conversar normalmente.';
+}
+function atualizarAvisosBloqueio(){
+ const conta=contaAtual(), texto=textoBloqueio(conta);
+ ['aviso-bloqueio-inicio','aviso-bloqueio-perfil'].forEach(id=>{
+  const el=document.getElementById(id); if(!el) return;
+  el.textContent=texto; el.style.display=texto?'block':'none';
+ });
+}
+async function denunciarPost(post){
+ const conta=contaAtual();
+ if(!conta){ alert('Entre na sua conta para denunciar.'); irParaAba('perfil'); return; }
+ if(post.autorId===conta.id) return alert('Você não pode denunciar a própria publicação.');
+ if(post.minhaDenuncia) return alert('Você já denunciou esta publicação.');
+ if(!confirm('Denunciar esta publicação? Se '+LIMITE_DENUNCIAS+' pessoas denunciarem, ela cai automaticamente.')) return;
+ if(MODO_NUVEM){
+  if(denunciasSemTabela) return alert('A denúncia ainda não foi ligada no banco: falta rodar o SQL da moderação no Supabase (instruções do projeto).');
+  const resp=await sb.from('denuncias').insert({publicacao_id:post.id,usuario_id:conta.id});
+  if(resp.error) return alert('Não consegui registrar a denúncia: '+resp.error.message);
+  await carregarPostsNuvem();
+  const depois=todosPosts().find(p=>p.id===post.id);
+  if(!depois||depois.removida) alert('Esta publicação atingiu '+LIMITE_DENUNCIAS+' denúncias e foi derrubada.');
+  else alert('Denúncia registrada. Obrigado por cuidar da comunidade.');
+ }else{
+  const posts=lerLS(LS_POSTS,[]);
+  const alvo=posts.find(x=>x.id===post.id); if(!alvo) return;
+  alvo.denuncias=alvo.denuncias||[];
+  if(!alvo.denuncias.includes(conta.id)) alvo.denuncias.push(conta.id);
+  let caiu=false;
+  if(alvo.denuncias.length>=LIMITE_DENUNCIAS&&!alvo.removida){
+   alvo.removida=true; caiu=true;
+   const lista=contas();
+   const autor=lista.find(c=>c.id===alvo.autorId);
+   if(autor){
+    autor.nivelBloqueio=(autor.nivelBloqueio||0)+1;
+    const horas=24*Math.pow(2,autor.nivelBloqueio-1);
+    autor.bloqueadoAte=new Date(Date.now()+horas*3600*1000).toISOString();
+    gravarLS(LS_CONTAS,lista);
+   }
+  }
+  gravarLS(LS_POSTS,posts);
+  alert(caiu?'Esta publicação atingiu '+LIMITE_DENUNCIAS+' denúncias e foi derrubada.':'Denúncia registrada. Obrigado por cuidar da comunidade.');
+ }
+ atualizarFeedECirculo(); atualizarTela();
 }
 async function alternarOracao(post){
  const conta=contaAtual();
@@ -1403,6 +1501,15 @@ function elementoPost(post){
   else{ comentariosAbertos.add(post.id); secCom.style.display='block'; }
  };
  acoes.append(btnAmem,btnCom);
+ const contaBotao=contaAtual();
+ if(!contaBotao||post.autorId!==contaBotao.id){
+  const btnDen=document.createElement('button');
+  btnDen.className='btn-denuncia'+(post.minhaDenuncia?' ativo':'');
+  btnDen.textContent=post.minhaDenuncia?'Denunciado ✓':'Denúncia';
+  btnDen.title='Denunciar esta publicação';
+  btnDen.onclick=()=>denunciarPost(post);
+  acoes.appendChild(btnDen);
+ }
  if(post.tipo==='oracao'){
   const btn=document.createElement('button'); btn.className='btn-orando'+(post.orando?' ativo':'');
   btn.textContent=post.orando?'Estou orando ✓':'Estou orando';
@@ -1481,6 +1588,15 @@ async function escolherFotoPost(input,origem){
  let foto='';
  try{ foto=await fotoPostParaDataURL(arquivo); }
  catch(e){ alert('Não consegui ler essa foto.'); input.value=''; return; }
+ const analise=await new Promise(res=>{
+  const im=new Image(); im.onload=()=>res(analisarFotoImpropria(im));
+  im.onerror=()=>res({impropria:false}); im.src=foto;
+ });
+ if(analise.impropria){
+  input.value='';
+  alert('Essa foto foi barrada pelo filtro da Rede Cristã: ela parece mostrar corpo exposto/nudez, e foto assim não entra aqui. Se foi engano (praia, bebê, close de rosto), escolha outra foto. O filtro é automático e pode errar.');
+  return;
+ }
  if(origem==='perfil'){
   fotoPerfilPendente=foto;
   document.getElementById('previa-foto-perfil-img').src=foto;
@@ -1509,6 +1625,8 @@ async function publicarTexto(texto,opcoes){
  const visibilidade=destino==='perfil'?'circulo':((opcoes&&opcoes.visibilidade)||'todos');
  const foto=(opcoes&&opcoes.foto)||'';
  if(!texto&&!foto){ alert('Escreva uma mensagem ou escolha uma foto.'); return false; }
+ const bloqueio=textoBloqueio(contaAtual());
+ if(bloqueio){ alert(bloqueio); return false; }
  if(MODO_NUVEM){
   if(!perfilNuvem){ alert('Entre na sua conta (aba Perfil) para publicar.'); irParaAba('perfil'); return false; }
   if(destino==='perfil'&&destinoSemColuna){
@@ -1547,7 +1665,7 @@ async function publicarTexto(texto,opcoes){
  const conta=contaLogada();
  if(!conta){ alert('Entre na sua conta (aba Perfil) para publicar.'); irParaAba('perfil'); return false; }
  const posts=lerLS(LS_POSTS,[]);
- posts.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),autorId:conta.id,texto,tipo,visibilidade,destino,foto,oracoes:[],amens:[],comentarios:[],data:new Date().toISOString()});
+ posts.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),autorId:conta.id,texto,tipo,visibilidade,destino,foto,oracoes:[],amens:[],comentarios:[],denuncias:[],removida:false,data:new Date().toISOString()});
  if(!gravarLS(LS_POSTS,posts)){ alert('Não consegui salvar a publicação neste aparelho.'); return false; }
  atualizarTela(); return true;
 }
@@ -1591,6 +1709,7 @@ function atualizarTela(){
   document.getElementById('total').textContent=MODO_NUVEM?postsNuvem.filter(p=>p.autor_id===conta.id).length:lerLS(LS_POSTS,[]).filter(p=>p.autorId===conta.id).length;
  }
  renderizarPosts();
+ try{ atualizarAvisosBloqueio(); }catch(e){}
  try{ renderizarCirculo(); }catch(e){}
  try{ atualizarResumoCirculoPerfil(); }catch(e){}
  try{ renderizarPainelPerfil(); }catch(e){}
@@ -1622,9 +1741,17 @@ async function carregarPostsNuvem(){
  // publicacoes<->perfis e o embed simples fica ambíguo (PGRST201),
  // o que esvaziava o feed mesmo com posts publicados.
  let resp=await sb.from('publicacoes')
-  .select('id,autor_id,texto,tipo,visibilidade,destino,foto,criado_em,perfis!publicacoes_autor_id_fkey(id,nome,usuario,foto)')
+  .select('id,autor_id,texto,tipo,visibilidade,destino,foto,removida,criado_em,perfis!publicacoes_autor_id_fkey(id,nome,usuario,foto)')
   .order('criado_em',{ascending:false}).limit(100);
- if(!resp.error) destinoSemColuna=false;
+ if(!resp.error){ destinoSemColuna=false; moderacaoSemColunas=false; }
+ if(resp.error){
+  // Pode faltar só a coluna removida (moderação ainda não ligada).
+  moderacaoSemColunas=true;
+  resp=await sb.from('publicacoes')
+   .select('id,autor_id,texto,tipo,visibilidade,destino,foto,criado_em,perfis!publicacoes_autor_id_fkey(id,nome,usuario,foto)')
+   .order('criado_em',{ascending:false}).limit(100);
+  if(!resp.error) destinoSemColuna=false;
+ }
  if(resp.error){
   // Pode faltar só a coluna foto: tenta de novo com destino, sem foto.
   resp=await sb.from('publicacoes')
@@ -1674,6 +1801,11 @@ async function carregarPostsNuvem(){
   amensSemTabela=!!ra.error;
   amensNuvem=(!ra.error&&ra.data)?ra.data:[];
  }catch(e){ amensSemTabela=true; amensNuvem=[]; }
+ try{
+  const rd=await sb.from('denuncias').select('publicacao_id,usuario_id').limit(10000);
+  denunciasSemTabela=!!rd.error;
+  denunciasNuvem=(!rd.error&&rd.data)?rd.data:[];
+ }catch(e){ denunciasSemTabela=true; denunciasNuvem=[]; }
  try{
   // FK nomeada de novo: comentarios tambem liga publicacoes<->perfis.
   const rc=await sb.from('comentarios')
@@ -2504,6 +2636,7 @@ function textoNotificacao(n){
  if(n.tipo==='circulo_pedido') return nome+' pediu para entrar no seu círculo.';
  if(n.tipo==='circulo_aceito') return nome+' aceitou seu pedido e entrou no seu círculo.';
  if(n.tipo==='mensagem') return nome+' enviou uma mensagem para você.';
+ if(n.tipo==='moderacao') return 'Uma publicação sua foi derrubada por '+LIMITE_DENUNCIAS+' denúncias da comunidade e você ficou sem poder publicar por um tempo. Veja no seu perfil até quando.';
  return nome+' interagiu com você na Rede Cristã.';
 }
 function destacarPost(id){
@@ -2522,6 +2655,7 @@ async function clicarNotificacao(n){
   abrirConversa(n.ator||pessoaConhecida(n.atorId));
   return;
  }
+ if(n.tipo==='moderacao'){ irParaAba('perfil'); return; }
  if(n.tipo==='circulo_pedido'||n.tipo==='circulo_aceito'){
   if(n.ator) pessoasCache[n.atorId]=n.ator;
   perfilPublico=null;
