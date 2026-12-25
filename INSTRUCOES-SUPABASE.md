@@ -1,0 +1,100 @@
+# Rede Cristã — ligar as contas na nuvem (Supabase)
+
+Hoje o site funciona com **conta local** (só neste aparelho). Para a conta ser
+**real e persistente entre aparelhos** — a pessoa cria a conta, sai, entra de
+outro celular e o perfil continua lá — o site já está preparado para o
+**Supabase** (grátis no plano inicial). Falta só você criar o projeto e colar
+duas chaves **públicas** no `index.html`.
+
+**Você cria tudo com a sua conta. O Jarvis não tem acesso ao seu projeto,
+às senhas dos usuários nem ao banco.** Quem cuida das senhas é o Supabase.
+
+## Passo a passo
+
+### 1. Criar o projeto
+1. Entre em https://supabase.com e clique em **Start your project**.
+2. Entre com sua conta do **GitHub** (a mesma do site).
+3. Clique em **New project**.
+4. Nome: `rede-crista`. Região: **South America (São Paulo)** se aparecer.
+5. Ele pede uma **senha do banco**: crie uma forte e guarde só pra você.
+   **Não mande essa senha pro Jarvis nem cole no site.**
+6. Clique em **Create new project** e espere alguns minutos ele ficar pronto.
+
+### 2. Criar as tabelas (colar e executar)
+1. No menu da esquerda, abra **SQL Editor** → **New query**.
+2. Cole todo o código abaixo e clique em **Run**.
+
+```sql
+create table public.perfis (
+  id uuid primary key references auth.users(id) on delete cascade,
+  nome text not null,
+  usuario text unique not null,
+  bio text default '',
+  foto text default '',
+  criado_em timestamptz default now()
+);
+
+create table public.publicacoes (
+  id uuid primary key default gen_random_uuid(),
+  autor_id uuid not null references public.perfis(id) on delete cascade,
+  texto text not null check (char_length(texto) <= 2000),
+  criado_em timestamptz default now()
+);
+
+alter table public.perfis enable row level security;
+alter table public.publicacoes enable row level security;
+
+-- Todo mundo pode ver perfis e publicações (é uma rede social)
+create policy "perfis visiveis" on public.perfis for select using (true);
+create policy "publicacoes visiveis" on public.publicacoes for select using (true);
+
+-- Cada pessoa só mexe no que é dela
+create policy "criar meu perfil" on public.perfis for insert with check (auth.uid() = id);
+create policy "editar meu perfil" on public.perfis for update using (auth.uid() = id);
+create policy "excluir meu perfil" on public.perfis for delete using (auth.uid() = id);
+create policy "publicar como eu" on public.publicacoes for insert with check (auth.uid() = autor_id);
+create policy "excluir minha publicacao" on public.publicacoes for delete using (auth.uid() = autor_id);
+```
+
+### 3. Desligar a confirmação de e-mail (pra começar simples)
+1. Menu **Authentication** → **Sign In / Providers** → **Email**.
+2. Desligue **Confirm email** e salve.
+   (Assim a pessoa cria a conta e já entra. Depois, se quiser, liga de novo —
+   o site já avisa pra confirmar pelo e-mail nesse caso.)
+
+### 4. Pegar as chaves públicas e colar no site
+1. Menu **Settings** (engrenagem) → **API**.
+2. Copie **Project URL** e a chave **anon / public**.
+3. No `index.html`, no começo do código, cole nas duas linhas:
+
+```js
+const SUPABASE_URL = "https://SEU-PROJETO.supabase.co";
+const SUPABASE_ANON_KEY = "SUA-CHAVE-ANON-PUBLICA";
+```
+
+Essas duas podem ficar no site, são públicas — quem protege os dados são as
+regras do passo 2 (ninguém edita o perfil/publicação do outro, e senha
+ninguém vê, nem você, nem o Jarvis).
+
+**NUNCA cole no site nem mande pra ninguém:**
+- a chave **service_role** (essa é secreta e manda em tudo);
+- a **senha do banco** do passo 1.
+
+Se preferir, você pode mandar **só** a Project URL e a chave anon pro Jarvis
+colar no site pra você — são públicas, não dão acesso de dono.
+
+### 5. Testar
+1. Abra o site, aba **Perfil**, crie uma conta.
+2. Publique uma reflexão, saia da conta.
+3. Entre de outro aparelho/navegador com o mesmo e-mail e senha:
+   perfil e publicação têm que estar lá.
+
+## Limites honestos
+- Plano grátis do Supabase: aguenta bem o começo (centenas de usuários).
+  Projeto grátis sem uso por muito tempo pode pausar — é só reativar no painel.
+- Login na nuvem é com **e-mail e senha** (o @usuário é o nome público).
+- Esqueci a senha: o Supabase tem recuperação por e-mail, mas a tela disso
+  ainda não foi feita no site — é o próximo passo quando você quiser.
+- Excluir conta pelo site apaga perfil e publicações; o login (e-mail) só
+  você apaga no painel: **Authentication → Users**.
+- Foto de perfil fica salva como imagem pequena dentro do próprio perfil.

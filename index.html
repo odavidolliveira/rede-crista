@@ -32,6 +32,14 @@ nav button.active{color:#1769aa}
 .verso.destaque{background:#fff3cd;border-radius:8px;padding:6px}
 .navcap{display:flex;justify-content:space-between;gap:8px;margin:14px 0}
 .resultado-busca{background:white;border:1px solid #e4eaf1;border-radius:12px;padding:12px;margin:10px 0;cursor:pointer}
+.avatar{width:76px;height:76px;border-radius:50%;background:#1769aa;color:white;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar.pequeno{width:38px;height:38px;font-size:15px;flex:none}
+.post .cabecalho{display:flex;align-items:center;gap:10px}
+.secundario{background:#eef4fb;color:#1769aa}
+.perigo{background:#fdecec;color:#b3261e}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+label{font-size:13px;color:#526174;font-weight:bold}
 </style>
 </head>
 <body>
@@ -49,6 +57,7 @@ nav button.active{color:#1769aa}
 
 <div class="card">
 <b>Compartilhe uma reflexão</b>
+<p class="muted" id="quem-publica"></p>
 <textarea id="mensagem" placeholder="O que você gostaria de compartilhar?"></textarea>
 <button onclick="publicar()">Publicar</button>
 </div>
@@ -106,18 +115,67 @@ nav button.active{color:#1769aa}
 
 <section id="perfil" class="page">
 <h2>Meu perfil</h2>
+<p class="muted" id="aviso-conta">Conta local neste aparelho: sem servidor ainda. Seus dados ficam só neste navegador — limpar os dados do navegador apaga a conta. A senha é guardada só como código (hash), nunca em texto puro. É uma demonstração local, não uma conta na nuvem.</p>
+
+<div id="perfil-deslogado">
+<div class="card" id="form-entrar">
+<h3>Entrar</h3>
+<label>E-mail ou @usuário</label>
+<input id="login-id" autocomplete="username" placeholder="voce@email.com ou @usuario">
+<label>Senha</label>
+<input id="login-senha" type="password" autocomplete="current-password" placeholder="Sua senha">
+<div class="acoes"><button onclick="entrar()">Entrar</button>
+<button class="secundario" onclick="alternarForm(true)">Criar conta</button></div>
+</div>
+
+<div class="card" id="form-criar" style="display:none">
+<h3>Criar conta</h3>
+<label>Nome</label>
+<input id="cad-nome" autocomplete="name" placeholder="Seu nome">
+<label>@usuário</label>
+<input id="cad-usuario" autocomplete="username" placeholder="ex.: david.oliveira">
+<label>E-mail</label>
+<input id="cad-email" type="email" autocomplete="email" placeholder="voce@email.com">
+<label>Senha (mínimo 6 caracteres)</label>
+<input id="cad-senha" type="password" autocomplete="new-password" placeholder="Crie uma senha">
+<div class="acoes"><button onclick="criarConta()">Criar conta</button>
+<button class="secundario" onclick="alternarForm(false)">Já tenho conta</button></div>
+</div>
+</div>
+
+<div id="perfil-logado" style="display:none">
 <div class="card">
-<div style="font-size:45px">👤</div>
-<h3>Visitante</h3>
-<p class="muted">@visitante</p>
+<div class="avatar" id="perfil-avatar"></div>
+<h3 id="perfil-nome"></h3>
+<p class="muted" id="perfil-usuario"></p>
+<p id="perfil-bio"></p>
+<p class="muted" id="perfil-email"></p>
 <hr>
 <p>Publicações: <b id="total">0</b></p>
 <p>Conquistas: 0</p>
 <p>Cursos concluídos: 0</p>
+<div class="acoes"><button class="secundario" onclick="sair()">Sair</button></div>
 </div>
+
+<div class="card">
+<h3>Editar perfil</h3>
+<label>Nome</label>
+<input id="ed-nome">
+<label>@usuário</label>
+<input id="ed-usuario">
+<label>Bio</label>
+<textarea id="ed-bio" placeholder="Fale um pouco de você e da sua fé"></textarea>
+<label>Foto de perfil</label>
+<input id="ed-foto" type="file" accept="image/*">
+<div class="acoes"><button onclick="salvarPerfil()">Salvar</button>
+<button class="secundario" onclick="removerFoto()">Remover foto</button></div>
+</div>
+
 <div class="card">
 <h3>Minha jornada</h3>
 <p>Continue estudando e conhecendo a Palavra.</p>
+<div class="acoes"><button class="perigo" onclick="excluirConta()">Excluir minha conta local</button></div>
+</div>
 </div>
 </section>
 
@@ -131,6 +189,19 @@ nav button.active{color:#1769aa}
 <button onclick="abrir('perfil',this)">👤<br>Perfil</button>
 </nav>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ===== CONFIGURAÇÃO DA NUVEM (Supabase) =====
+// Cole aqui as chaves PÚBLICAS do seu projeto (veja INSTRUCOES-SUPABASE.md).
+// A chave "anon/public" pode ficar no site: quem protege os dados são as
+// regras de segurança (RLS) do banco. NUNCA cole a chave "service_role"
+// nem a senha do banco aqui.
+const SUPABASE_URL = "";       // ex.: "https://abcdefgh.supabase.co"
+const SUPABASE_ANON_KEY = "";  // chave pública "anon" do projeto
+const MODO_NUVEM = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
+let sb=null, perfilNuvem=null, postsNuvem=[];
+function contaAtual(){ return MODO_NUVEM ? perfilNuvem : contaLogada(); }
+</script>
 <script>
 function abrir(id,botao){
 document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -138,22 +209,286 @@ document.getElementById(id).classList.add('active');
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
 botao.classList.add('active');
 }
-let total=0;
-function publicar(){
-let texto=document.getElementById('mensagem').value.trim();
-if(!texto)return alert('Escreva uma mensagem.');
-let post=document.createElement('div');
-post.className='post';
-let nome=document.createElement('b');
-nome.textContent='Visitante';
-let mensagem=document.createElement('p');
-mensagem.textContent=texto;
-post.append(nome,mensagem);
-document.getElementById('publicacoes').prepend(post);
-document.getElementById('mensagem').value='';
-total++;
-document.getElementById('total').textContent=total;
+// ===== Contas locais (sem servidor: tudo fica neste aparelho) =====
+const LS_CONTAS='rc_contas', LS_SESSAO='rc_sessao', LS_POSTS='rc_posts';
+function lerLS(chave,padrao){ try{ const v=localStorage.getItem(chave); return v?JSON.parse(v):padrao; }catch(e){ return padrao; } }
+function gravarLS(chave,valor){ try{ localStorage.setItem(chave,JSON.stringify(valor)); return true; }catch(e){ return false; } }
+function contas(){ return lerLS(LS_CONTAS,[]); }
+function contaLogada(){ const id=lerLS(LS_SESSAO,null); return contas().find(c=>c.id===id)||null; }
+function iniciais(nome){ return nome.trim().split(/\s+/).slice(0,2).map(p=>p[0].toUpperCase()).join('')||'?'; }
+async function hashSenha(senha,salt){
+ const texto=salt+':'+senha;
+ if(window.crypto&&crypto.subtle){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(texto));
+  return 'sha256:'+[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+ }
+ let h1=0x811c9dc5,h2=0x01000193;
+ for(let i=0;i<texto.length;i++){ h1=Math.imul(h1^texto.charCodeAt(i),0x01000193); h2=Math.imul(h2+texto.charCodeAt(i),31); }
+ return 'local:'+(h1>>>0).toString(16)+(h2>>>0).toString(16);
 }
+function novoSalt(){ const a=new Uint8Array(16); (window.crypto||{}).getRandomValues?crypto.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*256); return [...a].map(b=>b.toString(16).padStart(2,'0')).join(''); }
+function usuarioValido(u){ return /^[a-z0-9_.]{3,20}$/.test(u); }
+function alternarForm(criar){
+ document.getElementById('form-criar').style.display=criar?'block':'none';
+ document.getElementById('form-entrar').style.display=criar?'none':'block';
+}
+async function criarConta(){
+ if(MODO_NUVEM) return criarContaNuvem();
+ const nome=document.getElementById('cad-nome').value.trim();
+ const usuario=document.getElementById('cad-usuario').value.trim().toLowerCase().replace(/^@/,'');
+ const email=document.getElementById('cad-email').value.trim().toLowerCase();
+ const senha=document.getElementById('cad-senha').value;
+ if(nome.length<2) return alert('Escreva seu nome.');
+ if(!usuarioValido(usuario)) return alert('@usuário: use de 3 a 20 letras minúsculas, números, ponto ou underline.');
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return alert('E-mail inválido.');
+ if(senha.length<6) return alert('A senha precisa de pelo menos 6 caracteres.');
+ const lista=contas();
+ if(lista.some(c=>c.usuario===usuario)) return alert('Esse @usuário já existe neste aparelho.');
+ if(lista.some(c=>c.email===email)) return alert('Esse e-mail já tem conta neste aparelho. Entre com ele.');
+ const salt=novoSalt();
+ const conta={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),nome,usuario,email,bio:'',foto:'',salt,senhaHash:await hashSenha(senha,salt),criadoEm:new Date().toISOString()};
+ lista.push(conta);
+ if(!gravarLS(LS_CONTAS,lista)) return alert('Não consegui salvar neste aparelho (armazenamento cheio?).');
+ gravarLS(LS_SESSAO,conta.id);
+ atualizarTela();
+ alert('Conta criada neste aparelho. Bem-vindo(a), '+nome+'!');
+}
+async function entrar(){
+ if(MODO_NUVEM) return entrarNuvem();
+ const id=document.getElementById('login-id').value.trim().toLowerCase().replace(/^@/,'');
+ const senha=document.getElementById('login-senha').value;
+ const conta=contas().find(c=>c.email===id||c.usuario===id);
+ if(!conta) return alert('Conta não encontrada neste aparelho. Confira ou crie uma conta.');
+ if(await hashSenha(senha,conta.salt)!==conta.senhaHash) return alert('Senha incorreta.');
+ gravarLS(LS_SESSAO,conta.id);
+ document.getElementById('login-senha').value='';
+ atualizarTela();
+}
+async function sair(){
+ if(MODO_NUVEM){ await sb.auth.signOut(); perfilNuvem=null; atualizarTela(); return; }
+ localStorage.removeItem(LS_SESSAO); atualizarTela();
+}
+async function excluirConta(){
+ if(MODO_NUVEM) return excluirContaNuvem();
+ const conta=contaLogada(); if(!conta) return;
+ if(!confirm('Excluir sua conta local e suas publicações deste aparelho? Não tem como recuperar.')) return;
+ gravarLS(LS_CONTAS,contas().filter(c=>c.id!==conta.id));
+ gravarLS(LS_POSTS,lerLS(LS_POSTS,[]).filter(p=>p.autorId!==conta.id));
+ localStorage.removeItem(LS_SESSAO);
+ atualizarTela();
+}
+function fotoParaDataURL(arquivo){
+ return new Promise((resolve,reject)=>{
+  const img=new Image(), url=URL.createObjectURL(arquivo);
+  img.onload=()=>{
+   const lado=Math.min(img.width,img.height), tam=256;
+   const cv=document.createElement('canvas'); cv.width=tam; cv.height=tam;
+   cv.getContext('2d').drawImage(img,(img.width-lado)/2,(img.height-lado)/2,lado,lado,0,0,tam,tam);
+   URL.revokeObjectURL(url); resolve(cv.toDataURL('image/jpeg',0.85));
+  };
+  img.onerror=reject; img.src=url;
+ });
+}
+async function salvarPerfil(){
+ if(MODO_NUVEM) return salvarPerfilNuvem();
+ const conta=contaLogada(); if(!conta) return;
+ const nome=document.getElementById('ed-nome').value.trim();
+ const usuario=document.getElementById('ed-usuario').value.trim().toLowerCase().replace(/^@/,'');
+ const bio=document.getElementById('ed-bio').value.trim().slice(0,280);
+ if(nome.length<2) return alert('Escreva seu nome.');
+ if(!usuarioValido(usuario)) return alert('@usuário: use de 3 a 20 letras minúsculas, números, ponto ou underline.');
+ if(contas().some(c=>c.id!==conta.id&&c.usuario===usuario)) return alert('Esse @usuário já existe neste aparelho.');
+ conta.nome=nome; conta.usuario=usuario; conta.bio=bio;
+ const arquivo=document.getElementById('ed-foto').files[0];
+ if(arquivo){ try{ conta.foto=await fotoParaDataURL(arquivo); }catch(e){ return alert('Não consegui ler essa foto.'); } }
+ const lista=contas().map(c=>c.id===conta.id?conta:c);
+ if(!gravarLS(LS_CONTAS,lista)) return alert('Não consegui salvar (foto grande demais ou armazenamento cheio). Tente uma foto menor.');
+ document.getElementById('ed-foto').value='';
+ atualizarTela();
+ alert('Perfil salvo neste aparelho.');
+}
+async function removerFoto(){
+ if(MODO_NUVEM){
+  if(!perfilNuvem) return;
+  const {error}=await sb.from('perfis').update({foto:''}).eq('id',perfilNuvem.id);
+  if(error) return alert('Não consegui remover a foto: '+error.message);
+  perfilNuvem.foto=''; atualizarTela(); return;
+ }
+ const conta=contaLogada(); if(!conta) return;
+ conta.foto='';
+ gravarLS(LS_CONTAS,contas().map(c=>c.id===conta.id?conta:c));
+ atualizarTela();
+}
+function montarAvatar(conta,pequeno){
+ const d=document.createElement('div'); d.className='avatar'+(pequeno?' pequeno':'');
+ if(conta&&conta.foto){ const img=document.createElement('img'); img.src=conta.foto; img.alt=''; d.appendChild(img); }
+ else d.textContent=conta?iniciais(conta.nome):'?';
+ return d;
+}
+function renderizarPosts(){
+ const caixa=document.getElementById('publicacoes'); caixa.innerHTML='';
+ const lista=contas();
+ const posts=MODO_NUVEM
+  ? postsNuvem.map(p=>({autorId:p.autor_id,texto:p.texto,data:p.criado_em,autor:p.perfis}))
+  : lerLS(LS_POSTS,[]).slice().reverse();
+ posts.forEach(p=>{
+  const autor=MODO_NUVEM?p.autor:lista.find(c=>c.id===p.autorId);
+  const post=document.createElement('div'); post.className='post';
+  const cab=document.createElement('div'); cab.className='cabecalho';
+  cab.appendChild(montarAvatar(autor,true));
+  const quem=document.createElement('div');
+  const nome=document.createElement('b'); nome.textContent=autor?autor.nome:'Conta removida';
+  const arrob=document.createElement('div'); arrob.className='muted'; arrob.textContent=autor?'@'+autor.usuario:'';
+  quem.append(nome,arrob); cab.appendChild(quem);
+  const mensagem=document.createElement('p'); mensagem.textContent=p.texto;
+  const data=document.createElement('span'); data.className='tag';
+  data.textContent=new Date(p.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  post.append(cab,mensagem,data); caixa.appendChild(post);
+ });
+ const exemplo=document.createElement('div'); exemplo.className='post';
+ const b=document.createElement('b'); b.textContent='Rede Cristã';
+ const t=document.createElement('p'); t.textContent='Que a Palavra de Deus seja o fundamento das nossas escolhas. 📖';
+ const tag=document.createElement('span'); tag.className='tag'; tag.textContent='Publicação de exemplo';
+ exemplo.append(b,t,tag); caixa.appendChild(exemplo);
+}
+async function publicar(){
+ if(MODO_NUVEM){
+  if(!perfilNuvem){ alert('Entre na sua conta (aba Perfil) para publicar.'); document.querySelectorAll('nav button')[4].click(); return; }
+  const texto=document.getElementById('mensagem').value.trim();
+  if(!texto) return alert('Escreva uma mensagem.');
+  const {error}=await sb.from('publicacoes').insert({autor_id:perfilNuvem.id,texto});
+  if(error) return alert('Não consegui publicar: '+error.message);
+  document.getElementById('mensagem').value='';
+  await carregarPostsNuvem(); atualizarTela(); return;
+ }
+ const conta=contaLogada();
+ if(!conta){ alert('Entre na sua conta (aba Perfil) para publicar.'); document.querySelectorAll('nav button')[4].click(); return; }
+ const texto=document.getElementById('mensagem').value.trim();
+ if(!texto) return alert('Escreva uma mensagem.');
+ const posts=lerLS(LS_POSTS,[]);
+ posts.push({id:Date.now().toString(36),autorId:conta.id,texto,data:new Date().toISOString()});
+ if(!gravarLS(LS_POSTS,posts)) return alert('Não consegui salvar a publicação neste aparelho.');
+ document.getElementById('mensagem').value='';
+ atualizarTela();
+}
+function atualizarTela(){
+ const conta=contaAtual();
+ document.getElementById('aviso-conta').textContent=MODO_NUVEM
+  ?'Conta na nuvem (Supabase): seu perfil e suas publicações ficam salvos e você entra de qualquer aparelho com e-mail e senha. A senha é cuidada pelo Supabase — ninguém do site tem acesso a ela.'
+  :'Conta local neste aparelho: sem servidor ainda. Seus dados ficam só neste navegador — limpar os dados do navegador apaga a conta. A senha é guardada só como código (hash), nunca em texto puro. É uma demonstração local, não uma conta na nuvem.';
+ document.getElementById('quem-publica').textContent=conta
+  ?'Publicando como '+conta.nome+' (@'+conta.usuario+')'
+  :MODO_NUVEM?'Entre na aba Perfil para publicar.':'Entre na aba Perfil para publicar com sua conta local.';
+ document.getElementById('perfil-deslogado').style.display=conta?'none':'block';
+ document.getElementById('perfil-logado').style.display=conta?'block':'none';
+ if(conta){
+  const av=document.getElementById('perfil-avatar');
+  av.innerHTML='';
+  if(conta.foto){ const img=document.createElement('img'); img.src=conta.foto; img.alt=''; av.appendChild(img); }
+  else av.textContent=iniciais(conta.nome);
+  document.getElementById('perfil-nome').textContent=conta.nome;
+  document.getElementById('perfil-usuario').textContent='@'+conta.usuario;
+  document.getElementById('perfil-bio').textContent=conta.bio||'';
+  document.getElementById('perfil-email').textContent=conta.email||'';
+  document.getElementById('ed-nome').value=conta.nome;
+  document.getElementById('ed-usuario').value=conta.usuario;
+  document.getElementById('ed-bio').value=conta.bio||'';
+  document.getElementById('total').textContent=MODO_NUVEM?postsNuvem.filter(p=>p.autor_id===conta.id).length:lerLS(LS_POSTS,[]).filter(p=>p.autorId===conta.id).length;
+ }
+ renderizarPosts();
+}
+// ===== Conta na nuvem (Supabase Auth + banco com RLS) =====
+async function carregarPerfilNuvem(user){
+ if(!user){ perfilNuvem=null; return; }
+ let {data,error}=await sb.from('perfis').select('*').eq('id',user.id).single();
+ if(error||!data){
+  const meta=user.user_metadata||{};
+  const novo={id:user.id,nome:meta.nome||'Sem nome',usuario:meta.usuario||('user'+user.id.slice(0,8)),bio:'',foto:''};
+  const ins=await sb.from('perfis').upsert(novo).select().single();
+  data=ins.data||novo;
+ }
+ perfilNuvem={...data,email:user.email};
+}
+async function carregarPostsNuvem(){
+ const {data,error}=await sb.from('publicacoes')
+  .select('id,autor_id,texto,criado_em,perfis(nome,usuario,foto)')
+  .order('criado_em',{ascending:false}).limit(100);
+ if(!error&&data) postsNuvem=data;
+}
+async function criarContaNuvem(){
+ const nome=document.getElementById('cad-nome').value.trim();
+ const usuario=document.getElementById('cad-usuario').value.trim().toLowerCase().replace(/^@/,'');
+ const email=document.getElementById('cad-email').value.trim().toLowerCase();
+ const senha=document.getElementById('cad-senha').value;
+ if(nome.length<2) return alert('Escreva seu nome.');
+ if(!usuarioValido(usuario)) return alert('@usuário: use de 3 a 20 letras minúsculas, números, ponto ou underline.');
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return alert('E-mail inválido.');
+ if(senha.length<6) return alert('A senha precisa de pelo menos 6 caracteres.');
+ const existe=await sb.from('perfis').select('usuario').eq('usuario',usuario);
+ if(existe.data&&existe.data.length) return alert('Esse @usuário já existe. Escolha outro.');
+ const {data,error}=await sb.auth.signUp({email,password:senha,options:{data:{nome,usuario}}});
+ if(error) return alert('Não consegui criar a conta: '+error.message);
+ if(!data.session){ alert('Conta criada! Confirme pelo link que chegou no seu e-mail e depois entre aqui.'); alternarForm(false); return; }
+ await carregarPerfilNuvem(data.user);
+ await carregarPostsNuvem(); atualizarTela();
+ alert('Conta criada na nuvem. Bem-vindo(a), '+nome+'! Você entra com esse e-mail e senha de qualquer aparelho.');
+}
+async function entrarNuvem(){
+ const email=document.getElementById('login-id').value.trim().toLowerCase();
+ const senha=document.getElementById('login-senha').value;
+ if(!email.includes('@')) return alert('Na nuvem, entre com seu e-mail (não o @usuário).');
+ const {data,error}=await sb.auth.signInWithPassword({email,password:senha});
+ if(error) return alert('Não consegui entrar: confira e-mail e senha. ('+error.message+')');
+ document.getElementById('login-senha').value='';
+ await carregarPerfilNuvem(data.user);
+ await carregarPostsNuvem(); atualizarTela();
+}
+async function salvarPerfilNuvem(){
+ if(!perfilNuvem) return;
+ const nome=document.getElementById('ed-nome').value.trim();
+ const usuario=document.getElementById('ed-usuario').value.trim().toLowerCase().replace(/^@/,'');
+ const bio=document.getElementById('ed-bio').value.trim().slice(0,280);
+ if(nome.length<2) return alert('Escreva seu nome.');
+ if(!usuarioValido(usuario)) return alert('@usuário: use de 3 a 20 letras minúsculas, números, ponto ou underline.');
+ if(usuario!==perfilNuvem.usuario){
+  const existe=await sb.from('perfis').select('usuario').eq('usuario',usuario);
+  if(existe.data&&existe.data.length) return alert('Esse @usuário já existe. Escolha outro.');
+ }
+ let foto=perfilNuvem.foto||'';
+ const arquivo=document.getElementById('ed-foto').files[0];
+ if(arquivo){ try{ foto=await fotoParaDataURL(arquivo); }catch(e){ return alert('Não consegui ler essa foto.'); } }
+ const {data,error}=await sb.from('perfis').update({nome,usuario,bio,foto}).eq('id',perfilNuvem.id).select().single();
+ if(error) return alert('Não consegui salvar: '+error.message);
+ perfilNuvem={...data,email:perfilNuvem.email};
+ document.getElementById('ed-foto').value='';
+ await carregarPostsNuvem(); atualizarTela();
+ alert('Perfil salvo na nuvem.');
+}
+async function excluirContaNuvem(){
+ if(!perfilNuvem) return;
+ if(!confirm('Excluir seu perfil e suas publicações da nuvem? Não tem como recuperar.')) return;
+ await sb.from('publicacoes').delete().eq('autor_id',perfilNuvem.id);
+ const {error}=await sb.from('perfis').delete().eq('id',perfilNuvem.id);
+ if(error) return alert('Não consegui excluir: '+error.message);
+ await sb.auth.signOut(); perfilNuvem=null;
+ await carregarPostsNuvem(); atualizarTela();
+ alert('Perfil e publicações excluídos. O login (e-mail) só o dono do projeto apaga no painel do Supabase.');
+}
+async function iniciarNuvem(){
+ if(!MODO_NUVEM) return;
+ if(typeof supabase==='undefined'){ alert('Não consegui carregar o serviço de contas. Confira a internet.'); return; }
+ sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ const {data}=await sb.auth.getSession();
+ await carregarPerfilNuvem(data.session?data.session.user:null);
+ await carregarPostsNuvem();
+ atualizarTela();
+ sb.auth.onAuthStateChange(async(_evento,session)=>{
+  await carregarPerfilNuvem(session?session.user:null);
+  await carregarPostsNuvem(); atualizarTela();
+ });
+}
+iniciarNuvem();
+atualizarTela();
 function responder(correto){
 document.getElementById('resposta').textContent=
 correto?'Correto! Noé construiu a arca. (Gênesis 6–7)':'Não foi dessa vez! A resposta correta é Noé. (Gênesis 6–7)';
