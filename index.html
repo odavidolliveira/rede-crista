@@ -360,6 +360,12 @@ body[data-tema="dark"] #player-louvor{background:rgba(19,30,45,.97)}
  .acoes{gap:6px}
  .btn-amem,.btn-comentarios,.btn-orando,.btn-denuncia,.btn-compartilhar{min-height:32px;padding:6px 9px;font-size:12.5px;gap:5px;border-radius:8px}
  .btn-amem svg,.btn-compartilhar svg{width:15px;height:15px}
+ /* Post no celular: os 4 botoes numa fileira so, compartilhar so o icone */
+ .post .acoes{flex-wrap:nowrap;gap:5px}
+ .post .acoes button{flex:1.1 1 0;min-width:0;white-space:nowrap;padding:6px 4px;font-size:12px}
+ .post .acoes .btn-comentarios{flex:1.5 1 0}
+ .post .acoes .btn-compartilhar{flex:0 0 34px}
+ .btn-compartilhar span{display:none}
 }
 /* Dark: denuncia em vermelho vivo (sem vinho) e coracao do Amem em dois tons */
 body[data-tema="dark"] .btn-denuncia{background:#a31621;color:#ffe1e1}
