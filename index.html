@@ -6,21 +6,23 @@
 <title>Rede Cristã</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#faf6ee;color:#33302a;font-family:Arial,sans-serif}
-header{background:linear-gradient(135deg,#173d2f,#2e6b57 70%,#3d7a5c);color:#fff8e7;padding:22px 18px;display:flex;gap:16px;align-items:center}
-header .jesus{width:92px;height:92px;object-fit:cover;border-radius:50%;border:3px solid #c9a227;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
-header .verso-cab{font-style:italic;color:#f3e5bd;font-size:13px;margin-top:8px;line-height:1.5}
-@media (max-width:480px){header .jesus{width:72px;height:72px}header h1{font-size:22px}}
+body{margin:0;background:#e9e2cf;color:#33302a;font-family:Arial,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;background:linear-gradient(160deg,#f4eedc 0%,#e7ecd2 55%,#dfe8d8 100%)}
+header{background:linear-gradient(135deg,rgba(19,52,40,.92),rgba(46,107,87,.88) 70%,rgba(61,122,92,.85));color:#fff8e7;padding:26px 18px;text-align:center;border-bottom:3px solid #c9a227}
+header .verso-cab{font-style:italic;color:#f3e5bd;font-size:13px;margin:10px auto 0;line-height:1.5;max-width:560px}
+header h1 svg{vertical-align:-3px;margin-right:6px}
+@media (max-width:480px){header h1{font-size:22px}}
 header h1{margin:0;font-size:25px}
 header p{margin:7px 0 0;color:#e9f2e2;font-size:13px}
 main{max-width:750px;margin:auto;padding:18px 14px 100px}
 h2{font-size:21px}
-.card{background:#fffdf8;border:1px solid #e8ddc8;border-radius:14px;padding:16px;margin:14px 0}
+.card{background:rgba(255,253,248,.95);box-shadow:0 2px 10px rgba(60,50,20,.12);border:1px solid #e8ddc8;border-radius:14px;padding:16px;margin:14px 0}
 input,textarea{width:100%;padding:13px;border:1px solid #ddd0b8;border-radius:9px;font-size:15px;margin:6px 0}
 button{border:0;border-radius:9px;padding:11px 15px;background:#1f5c46;color:#fff8e7;font-weight:bold}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fffdf8;border-top:1px solid #e8ddc8;display:flex;justify-content:space-around;padding:9px 2px}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,253,248,.97);box-shadow:0 -2px 10px rgba(60,50,20,.15);border-top:1px solid #e8ddc8;display:flex;justify-content:space-around;padding:9px 2px}
 nav button{background:transparent;color:#6b6455;padding:7px 4px;font-size:11px}
 nav button.active{color:#1f5c46}
+nav button svg{display:block;margin:0 auto 2px;width:22px;height:22px}
 nav{z-index:50}
 @media (min-width:768px){
 nav{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid #e8ddc8;justify-content:center;gap:10px;padding:10px 14px;box-shadow:0 2px 8px rgba(23,105,170,.12)}
@@ -31,8 +33,9 @@ main{padding-bottom:40px}
 }
 .page{display:none}
 .page.active{display:block}
-.muted{color:#857c6a;font-size:13px}
-.post{background:#fffdf8;border:1px solid #e8ddc8;border-radius:12px;padding:15px;margin:12px 0}
+.muted{color:#5f5748;font-size:13px}
+main h2{text-shadow:0 1px 0 rgba(255,253,248,.8)}
+.post{background:rgba(255,253,248,.95);box-shadow:0 2px 10px rgba(60,50,20,.12);border:1px solid #e8ddc8;border-radius:12px;padding:15px;margin:12px 0}
 .post p{line-height:1.5}
 .tag{color:#1f5c46;font-size:12px;font-weight:bold}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:10px 0}
@@ -42,7 +45,7 @@ main{padding-bottom:40px}
 .verso b{color:#1f5c46;font-size:12px;margin-right:6px}
 .verso.destaque{background:#fff3cd;border-radius:8px;padding:6px}
 .navcap{display:flex;justify-content:space-between;gap:8px;margin:14px 0}
-.resultado-busca{background:#fffdf8;border:1px solid #e8ddc8;border-radius:12px;padding:12px;margin:10px 0;cursor:pointer}
+.resultado-busca{background:rgba(255,253,248,.95);border:1px solid #e8ddc8;border-radius:12px;padding:12px;margin:10px 0;cursor:pointer}
 .avatar{width:76px;height:76px;border-radius:50%;background:#1f5c46;color:white;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .avatar.pequeno{width:38px;height:38px;font-size:15px;flex:none}
@@ -62,20 +65,19 @@ label{font-size:13px;color:#6b6455;font-weight:bold}
 <body>
 
 <header>
-<img class="jesus" src="https://upload.wikimedia.org/wikipedia/commons/a/a4/PREACHING_TO_THE_MULTITUDE.jpg" alt="Jesus ensinando a multidão (pintura clássica, domínio público via Wikimedia Commons)" loading="lazy" onerror="this.style.display='none'">
 <div>
-<h1>✝ Rede Cristã</h1>
+<h1><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M9 1h4v6h6v4h-6v14H9V11H3V7h6z" fill="#c9a227"/></svg>Rede Cristã</h1>
 <p>Fé, Palavra e Comunhão.</p>
 <p class="verso-cab">“Vinde a mim, todos os que estais cansados e oprimidos, e eu vos aliviarei.” — Mateus 11:28</p>
 </div>
 </header>
 
 <nav>
-<button class="active" onclick="abrir('inicio',this)">⌂<br>Início</button>
-<button onclick="abrir('biblia',this)">📖<br>Bíblia</button>
-<button onclick="abrir('cursos',this)">🎓<br>Cursos</button>
-<button onclick="abrir('desafio',this)">🏆<br>Desafio</button>
-<button onclick="abrir('perfil',this)">👤<br>Perfil</button>
+<button class="active" onclick="abrir('inicio',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Início</button>
+<button onclick="abrir('biblia',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5z"/><path d="M5 3v18"/><path d="M9 7h6"/></svg>Bíblia</button>
+<button onclick="abrir('cursos',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v6"/></svg>Cursos</button>
+<button onclick="abrir('desafio',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 21h8M10 17h4l.5 4h-5z"/></svg>Desafio</button>
+<button onclick="abrir('perfil',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Perfil</button>
 </nav>
 
 <main>
@@ -94,14 +96,14 @@ label{font-size:13px;color:#6b6455;font-weight:bold}
 <div id="publicacoes">
 <div class="post">
 <b>Rede Cristã</b>
-<p>Que a Palavra de Deus seja o fundamento das nossas escolhas. 📖</p>
+<p>Que a Palavra de Deus seja o fundamento das nossas escolhas.</p>
 <span class="tag">Publicação de exemplo</span>
 </div>
 </div>
 </section>
 
 <section id="biblia" class="page">
-<h2>📖 Bíblia Sagrada</h2>
+<h2>Bíblia Sagrada</h2>
 <p class="muted">Almeida Corrigida e Fiel (ACF) — 66 livros. Busque por referência (ex.: João 3:16) ou por palavra.</p>
 <div class="card">
 <input id="busca" placeholder="Ex.: João 3:16 ou uma palavra, como fé">
@@ -113,14 +115,14 @@ label{font-size:13px;color:#6b6455;font-weight:bold}
 </section>
 
 <section id="cursos" class="page">
-<h2>🎓 Escola Bíblica</h2>
+<h2>Escola Bíblica</h2>
 <p class="muted">Cursos curtos e gratuitos. Seu progresso fica salvo neste aparelho e, com conta na nuvem, também no seu perfil.</p>
 <div id="cursos-conteudo"></div>
 <div id="devocional-conteudo"></div>
 </section>
 
 <section id="desafio" class="page">
-<h2>🏆 Desafio Bíblico</h2>
+<h2>Desafio Bíblico</h2>
 <div class="card">
 <span class="tag">PERGUNTA DE DEMONSTRAÇÃO</span>
 <h3>Quem construiu a arca?</h3>
@@ -195,7 +197,7 @@ label{font-size:13px;color:#6b6455;font-weight:bold}
 <div class="card">
 <h3>Minha jornada</h3>
 <p>Continue estudando e conhecendo a Palavra.</p>
-<div class="acoes"><button onclick="irCriarCurso()">🎓 Publicar um curso</button>
+<div class="acoes"><button onclick="irCriarCurso()">Publicar um curso</button>
 <button class="perigo" onclick="excluirConta()">Excluir minha conta local</button></div>
 </div>
 </div>
@@ -297,7 +299,7 @@ async function carregarAnotacoesNuvem(){
 }
 function caixaAnotacao(chave,tituloPublicacao){
  const caixa=document.createElement('div'); caixa.style.marginTop='14px';
- const rotulo=document.createElement('label'); rotulo.textContent='✍️ O que você entendeu / aprendeu?';
+ const rotulo=document.createElement('label'); rotulo.textContent='O que você entendeu / aprendeu?';
  const area=document.createElement('textarea');
  area.placeholder='Escreva com suas palavras o que Deus falou com você aqui...';
  area.value=anotacoes()[chave]||'';
@@ -481,7 +483,7 @@ function renderizarCursos(){
  criarP.textContent=contaAtual()
   ?(MODO_NUVEM?'Monte um curso com suas aulas e publique para toda a comunidade.':'Monte um curso com suas aulas. Sem nuvem ligada, ele fica neste aparelho; com o Supabase, vai para todo mundo.')
   :'Entre na sua conta para publicar um curso com suas aulas.';
- const criarBtn=document.createElement('button'); criarBtn.textContent='🎓 Criar meu curso';
+ const criarBtn=document.createElement('button'); criarBtn.textContent='Criar meu curso';
  criarBtn.onclick=()=>abrirEditorCurso(null);
  criar.append(criarTag,criarH,criarP,criarBtn); caixa.appendChild(criar);
  todosCursos().forEach((curso,i)=>{
@@ -539,7 +541,7 @@ function renderizarCurso(caixa,prog){
   card.append(info,btn); caixa.appendChild(card);
  });
  if(cursoConcluido(curso,prog)){
-  const btn=document.createElement('button'); btn.textContent='🏅 Ver certificado';
+  const btn=document.createElement('button'); btn.textContent='Ver certificado';
   btn.onclick=()=>renderizarCertificado(caixa,curso);
   caixa.appendChild(btn);
  }
@@ -555,7 +557,7 @@ function renderizarAula(caixa,prog){
  card.append(tag,h);
  (Array.isArray(aula.texto)?aula.texto:[aula.texto]).forEach(par=>{ const p=document.createElement('p'); p.className='texto-aula'; p.textContent=par; card.appendChild(p); });
  card.appendChild(caixaAnotacao('aula:'+curso.id+':'+aulaAberta,
-  '🎓 '+curso.titulo+' — Aula '+(aulaAberta+1)+': '+aula.titulo+(aula.ref?' ('+aula.ref+')':'')));
+  curso.titulo+' — Aula '+(aulaAberta+1)+': '+aula.titulo+(aula.ref?' ('+aula.ref+')':'')));
  const feitas=prog[curso.id]||[], jaFeita=feitas.includes(aulaAberta);
  const acoes=document.createElement('div'); acoes.className='acoes';
  const concluir=document.createElement('button');
@@ -583,7 +585,7 @@ function renderizarCertificado(caixa,curso){
  const conta=contaAtual();
  const nome=conta?conta.nome:'Aluno(a) da Rede Cristã';
  const cert=document.createElement('div'); cert.className='card certificado';
- const cruz=document.createElement('div'); cruz.style.fontSize='36px'; cruz.textContent='✝';
+ const cruz=document.createElement('div'); cruz.innerHTML='<svg width="30" height="38" viewBox="0 0 22 26" aria-hidden="true"><path d="M9 1h4v6h6v4h-6v14H9V11H3V7h6z" fill="#1f5c46"/></svg>';
  const tag=document.createElement('span'); tag.className='tag'; tag.textContent='CERTIFICADO DE CONCLUSÃO';
  const h=document.createElement('h3'); h.textContent=curso.titulo;
  const p1=document.createElement('p'); p1.textContent='Certificamos que';
@@ -676,7 +678,7 @@ function renderizarDevocional(){
  const rotOr=document.createElement('b'); rotOr.textContent='Oração: ';
  oracao.append(rotOr,document.createTextNode(dev.oracao));
  card.append(verso,refl,oracao);
- card.appendChild(caixaAnotacao('devocional:'+chave,'📖 Devocional — '+dev.titulo+' ('+dev.ref+')'));
+ card.appendChild(caixaAnotacao('devocional:'+chave,'Devocional — '+dev.titulo+' ('+dev.ref+')'));
  const acoes=document.createElement('div'); acoes.className='acoes';
  const marcar=document.createElement('button');
  marcar.textContent=lido?'✓ Lido':'Marcar como lido'; marcar.disabled=lido;
@@ -839,7 +841,7 @@ function renderizarPosts(){
  });
  const exemplo=document.createElement('div'); exemplo.className='post';
  const b=document.createElement('b'); b.textContent='Rede Cristã';
- const t=document.createElement('p'); t.textContent='Que a Palavra de Deus seja o fundamento das nossas escolhas. 📖';
+ const t=document.createElement('p'); t.textContent='Que a Palavra de Deus seja o fundamento das nossas escolhas.';
  const tag=document.createElement('span'); tag.className='tag'; tag.textContent='Publicação de exemplo';
  exemplo.append(b,t,tag); caixa.appendChild(exemplo);
 }
