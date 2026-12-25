@@ -122,6 +122,10 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 .grade-fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
 .painel-trancado{text-align:center;padding:18px 12px}
 .painel-trancado svg{width:34px;height:34px;color:#12568f}
+.chavinha{display:flex;background:#e1edf9;border:1px solid #b4cde6;border-radius:999px;padding:4px;gap:4px;margin:6px 0}
+.chavinha button{flex:1;background:transparent;color:#12568f;border-radius:999px;padding:9px 10px}
+.chavinha button.active{background:#12568f;color:#f2f8ff}
+.btn-adicionar-postagem{width:100%;margin:10px 0}
 </style>
 </head>
 <body>
@@ -159,6 +163,12 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 <img id="previa-foto-img" alt="Foto escolhida">
 <button class="secundario" onclick="removerFotoPost()">Remover foto</button>
 </div>
+<label>Onde publicar</label>
+<div class="chavinha" role="group" aria-label="Onde publicar">
+<button type="button" id="destino-comunidade-comunidade" class="active" aria-pressed="true" onclick="escolherDestino('comunidade','comunidade')">Comunidade</button>
+<button type="button" id="destino-comunidade-perfil" aria-pressed="false" onclick="escolherDestino('comunidade','perfil')">Perfil</button>
+</div>
+<p class="muted" id="destino-comunidade-aviso">Vai para o feed da Comunidade.</p>
 <label>Tipo de publicação</label>
 <select id="post-tipo">
 <option value="reflexao">Reflexão</option>
@@ -293,6 +303,35 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 <div class="card">
 <h3>Minhas publicações</h3>
 <p class="muted">Seu painel: só você e quem está no seu círculo veem suas publicações aqui no perfil.</p>
+<button class="btn-adicionar-postagem" onclick="alternarCompositorPerfil()">Adicionar postagem</button>
+<div id="compositor-perfil" style="display:none">
+<textarea id="perfil-mensagem" placeholder="O que você gostaria de compartilhar no seu perfil?"></textarea>
+<label>Foto (opcional)</label>
+<input id="perfil-post-foto" type="file" accept="image/*" onchange="escolherFotoPost(this,'perfil')">
+<div class="previa-foto" id="previa-foto-perfil">
+<img id="previa-foto-perfil-img" alt="Foto escolhida">
+<button class="secundario" onclick="removerFotoPost('perfil')">Remover foto</button>
+</div>
+<label>Onde publicar</label>
+<div class="chavinha" role="group" aria-label="Onde publicar">
+<button type="button" id="destino-perfil-comunidade" aria-pressed="false" onclick="escolherDestino('perfil','comunidade')">Comunidade</button>
+<button type="button" id="destino-perfil-perfil" class="active" aria-pressed="true" onclick="escolherDestino('perfil','perfil')">Perfil</button>
+</div>
+<p class="muted" id="destino-perfil-aviso">Fica no seu painel do perfil, só para quem está no seu círculo. Não aparece no feed da Comunidade.</p>
+<label>Tipo de publicação</label>
+<select id="perfil-post-tipo">
+<option value="reflexao">Reflexão</option>
+<option value="oracao">Pedido de oração</option>
+<option value="devocional">Devocional</option>
+</select>
+<label>Quem pode ver</label>
+<select id="perfil-post-visibilidade" disabled>
+<option value="todos">Todos na comunidade</option>
+<option value="circulo" selected>Só meu círculo</option>
+</select>
+<div class="acoes"><button onclick="publicarDoPerfil()">Publicar</button>
+<button class="secundario" onclick="alternarCompositorPerfil(false)">Cancelar</button></div>
+</div>
 <div id="perfil-painel-posts"></div>
 </div>
 
@@ -321,7 +360,7 @@ const MODO_NUVEM = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
 let sb=null, perfilNuvem=null, postsNuvem=[], cursosNuvem=[];
 let filtroFeed='todos', amizades=[], circuloSemTabela=false, pessoasCache={}, perfilPublico=null, resultadosBusca=null;
 let postsSemColunas=false, oracoesNuvem=[], amensNuvem=[], comentariosNuvem=[];
-let amensSemTabela=false, comentariosSemTabela=false;
+let amensSemTabela=false, comentariosSemTabela=false, destinoSemColuna=false;
 const comentariosAbertos=new Set(), rascunhosComentario={};
 function contaAtual(){ return MODO_NUVEM ? perfilNuvem : contaLogada(); }
 </script>
@@ -1079,7 +1118,7 @@ function normalizarPost(p){
   const ams=amensNuvem.filter(a=>a.publicacao_id===p.id);
   const conta=contaAtual();
   return {id:p.id,autorId:p.autor_id,texto:p.texto,data:p.criado_em,autor:p.perfis,
-   tipo:p.tipo||'reflexao',visibilidade:p.visibilidade||'todos',foto:p.foto||'',
+   tipo:p.tipo||'reflexao',visibilidade:p.visibilidade||'todos',destino:p.destino||'comunidade',foto:p.foto||'',
    oracoes:ors.length,orando:!!(conta&&ors.some(o=>o.usuario_id===conta.id)),
    amens:ams.length,meuAmem:!!(conta&&ams.some(a=>a.usuario_id===conta.id)),
    comentarios:comentariosNuvem.filter(c=>c.publicacao_id===p.id)
@@ -1088,7 +1127,7 @@ function normalizarPost(p){
  const conta=contaAtual();
  return {id:p.id,autorId:p.autorId,texto:p.texto,data:p.data,
   autor:contas().find(c=>c.id===p.autorId),
-  tipo:p.tipo||'reflexao',visibilidade:p.visibilidade||'todos',foto:p.foto||'',
+  tipo:p.tipo||'reflexao',visibilidade:p.visibilidade||'todos',destino:p.destino||'comunidade',foto:p.foto||'',
   oracoes:(p.oracoes||[]).length,orando:!!(conta&&(p.oracoes||[]).includes(conta.id)),
   amens:(p.amens||[]).length,meuAmem:!!(conta&&(p.amens||[]).includes(conta.id)),
   comentarios:(p.comentarios||[]).map(c=>({id:c.id,autorId:c.autorId,
@@ -1098,7 +1137,7 @@ function todosPosts(){
  return MODO_NUVEM?postsNuvem.map(normalizarPost):lerLS(LS_POSTS,[]).slice().reverse().map(normalizarPost);
 }
 function podeVerPost(post){
- if(post.visibilidade!=='circulo') return true;
+ if(post.destino!=='perfil'&&post.visibilidade!=='circulo') return true;
  const conta=contaAtual(); if(!conta) return false;
  return post.autorId===conta.id||idsDoCirculo().includes(post.autorId);
 }
@@ -1259,9 +1298,13 @@ function elementoPost(post){
  const selos=document.createElement('div');
  const selo=document.createElement('span'); selo.className='selo-tipo';
  selo.textContent=ROTULO_TIPO[post.tipo]||'Reflexão'; selos.appendChild(selo);
- if(post.visibilidade==='circulo'){
+ if(post.visibilidade==='circulo'||post.destino==='perfil'){
   const sc=document.createElement('span'); sc.className='selo-tipo circulo';
   sc.textContent='Só meu círculo'; selos.appendChild(sc);
+ }
+ if(post.destino==='perfil'){
+  const sp=document.createElement('span'); sp.className='selo-tipo';
+  sp.textContent='No perfil'; selos.appendChild(sp);
  }
  const mensagem=document.createElement('p'); mensagem.textContent=post.texto;
  let fotoEl=null;
@@ -1301,7 +1344,7 @@ function elementoPost(post){
 }
 function renderizarPosts(){
  const caixa=document.getElementById('publicacoes'); if(!caixa) return; caixa.innerHTML='';
- let posts=todosPosts().filter(podeVerPost);
+ let posts=todosPosts().filter(p=>p.destino!=='perfil'&&podeVerPost(p));
  const btnTodos=document.getElementById('filtro-todos'), btnCirc=document.getElementById('filtro-circulo');
  if(btnTodos) btnTodos.classList.toggle('active',filtroFeed==='todos');
  if(btnCirc) btnCirc.classList.toggle('active',filtroFeed==='circulo');
@@ -1323,7 +1366,30 @@ function renderizarPosts(){
  const tag=document.createElement('span'); tag.className='tag'; tag.textContent='Publicação de exemplo';
  exemplo.append(b,t,tag); caixa.appendChild(exemplo);
 }
-let fotoPostPendente='';
+let fotoPostPendente='', fotoPerfilPendente='';
+const destinoEscolhido={comunidade:'comunidade',perfil:'perfil'};
+function escolherDestino(origem,valor){
+ destinoEscolhido[origem]=valor;
+ ['comunidade','perfil'].forEach(v=>{
+  const b=document.getElementById('destino-'+origem+'-'+v);
+  if(b){ b.classList.toggle('active',v===valor); b.setAttribute('aria-pressed',v===valor?'true':'false'); }
+ });
+ const sel=document.getElementById(origem==='perfil'?'perfil-post-visibilidade':'post-visibilidade');
+ const aviso=document.getElementById('destino-'+origem+'-aviso');
+ if(valor==='perfil'){
+  if(sel){ sel.value='circulo'; sel.disabled=true; }
+  if(aviso) aviso.textContent='Fica no seu painel do perfil, só para quem está no seu círculo. Não aparece no feed da Comunidade.';
+ }else{
+  if(sel) sel.disabled=false;
+  if(aviso) aviso.textContent='Vai para o feed da Comunidade.';
+ }
+}
+function alternarCompositorPerfil(abrir){
+ const caixa=document.getElementById('compositor-perfil'); if(!caixa) return;
+ const mostrar=abrir!==undefined?abrir:caixa.style.display==='none';
+ caixa.style.display=mostrar?'block':'none';
+ if(mostrar){ const t=document.getElementById('perfil-mensagem'); if(t) t.focus(); }
+}
 function fotoPostParaDataURL(arquivo){
  return new Promise((resolve,reject)=>{
   const img=new Image(), url=URL.createObjectURL(arquivo);
@@ -1337,14 +1403,28 @@ function fotoPostParaDataURL(arquivo){
   img.onerror=reject; img.src=url;
  });
 }
-async function escolherFotoPost(input){
+async function escolherFotoPost(input,origem){
  const arquivo=input.files&&input.files[0]; if(!arquivo) return;
- try{ fotoPostPendente=await fotoPostParaDataURL(arquivo); }
+ let foto='';
+ try{ foto=await fotoPostParaDataURL(arquivo); }
  catch(e){ alert('Não consegui ler essa foto.'); input.value=''; return; }
- document.getElementById('previa-foto-img').src=fotoPostPendente;
- document.getElementById('previa-foto-post').style.display='block';
+ if(origem==='perfil'){
+  fotoPerfilPendente=foto;
+  document.getElementById('previa-foto-perfil-img').src=foto;
+  document.getElementById('previa-foto-perfil').style.display='block';
+ }else{
+  fotoPostPendente=foto;
+  document.getElementById('previa-foto-img').src=foto;
+  document.getElementById('previa-foto-post').style.display='block';
+ }
 }
-function removerFotoPost(){
+function removerFotoPost(origem){
+ if(origem==='perfil'){
+  fotoPerfilPendente='';
+  const input=document.getElementById('perfil-post-foto'); if(input) input.value='';
+  const previa=document.getElementById('previa-foto-perfil'); if(previa) previa.style.display='none';
+  return;
+ }
  fotoPostPendente='';
  const input=document.getElementById('post-foto'); if(input) input.value='';
  const previa=document.getElementById('previa-foto-post'); if(previa) previa.style.display='none';
@@ -1352,14 +1432,28 @@ function removerFotoPost(){
 async function publicarTexto(texto,opcoes){
  texto=(texto||'').trim();
  const tipo=(opcoes&&opcoes.tipo)||'reflexao';
- const visibilidade=(opcoes&&opcoes.visibilidade)||'todos';
+ const destino=(opcoes&&opcoes.destino)==='perfil'?'perfil':'comunidade';
+ const visibilidade=destino==='perfil'?'circulo':((opcoes&&opcoes.visibilidade)||'todos');
  const foto=(opcoes&&opcoes.foto)||'';
  if(!texto&&!foto){ alert('Escreva uma mensagem ou escolha uma foto.'); return false; }
  if(MODO_NUVEM){
   if(!perfilNuvem){ alert('Entre na sua conta (aba Perfil) para publicar.'); irParaAba('perfil'); return false; }
-  const registro={autor_id:perfilNuvem.id,texto,tipo,visibilidade};
+  if(destino==='perfil'&&destinoSemColuna){
+   alert('Postar no perfil ainda não foi ligado no banco: falta rodar o SQL do destino no Supabase (instruções do projeto). Nada foi publicado e seu texto e sua foto continuam aqui.');
+   return false;
+  }
+  const registro={autor_id:perfilNuvem.id,texto,tipo,visibilidade,destino};
   if(foto) registro.foto=foto;
   let resp=await sb.from('publicacoes').insert(registro);
+  if(resp.error&&/destino/.test(resp.error.message||'')){
+   destinoSemColuna=true;
+   if(destino==='perfil'){
+    alert('Postar no perfil ainda não foi ligado no banco: falta rodar o SQL do destino no Supabase (instruções do projeto). Nada foi publicado e seu texto e sua foto continuam aqui.');
+    return false;
+   }
+   delete registro.destino;
+   resp=await sb.from('publicacoes').insert(registro);
+  }
   if(resp.error&&foto){
    // Sem a coluna foto, não publica sem a foto nem perde o texto:
    // o compositor mantém texto e prévia para tentar de novo.
@@ -1371,7 +1465,7 @@ async function publicarTexto(texto,opcoes){
    alert('Não consegui publicar como '+(visibilidade==='circulo'?'só meu círculo':ROTULO_TIPO[tipo])+'. Falta rodar o SQL de tipo/visibilidade no Supabase (instruções do projeto). Nada foi publicado. ('+resp.error.message+')');
    return false;
   }
-  if(resp.error&&tipo==='reflexao'&&visibilidade==='todos'){
+  if(resp.error&&destino==='comunidade'&&tipo==='reflexao'&&visibilidade==='todos'){
    resp=await sb.from('publicacoes').insert({autor_id:perfilNuvem.id,texto});
   }
   if(resp.error){ alert('Não consegui publicar: '+resp.error.message); return false; }
@@ -1380,15 +1474,23 @@ async function publicarTexto(texto,opcoes){
  const conta=contaLogada();
  if(!conta){ alert('Entre na sua conta (aba Perfil) para publicar.'); irParaAba('perfil'); return false; }
  const posts=lerLS(LS_POSTS,[]);
- posts.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),autorId:conta.id,texto,tipo,visibilidade,foto,oracoes:[],amens:[],comentarios:[],data:new Date().toISOString()});
+ posts.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),autorId:conta.id,texto,tipo,visibilidade,destino,foto,oracoes:[],amens:[],comentarios:[],data:new Date().toISOString()});
  if(!gravarLS(LS_POSTS,posts)){ alert('Não consegui salvar a publicação neste aparelho.'); return false; }
  atualizarTela(); return true;
 }
 async function publicar(){
  const tipo=document.getElementById('post-tipo').value;
  const visibilidade=document.getElementById('post-visibilidade').value;
- if(await publicarTexto(document.getElementById('mensagem').value,{tipo,visibilidade,foto:fotoPostPendente})){
+ if(await publicarTexto(document.getElementById('mensagem').value,{tipo,visibilidade,destino:destinoEscolhido.comunidade,foto:fotoPostPendente})){
   document.getElementById('mensagem').value=''; removerFotoPost();
+ }
+}
+async function publicarDoPerfil(){
+ const tipo=document.getElementById('perfil-post-tipo').value;
+ const visibilidade=document.getElementById('perfil-post-visibilidade').value;
+ if(await publicarTexto(document.getElementById('perfil-mensagem').value,{tipo,visibilidade,destino:destinoEscolhido.perfil,foto:fotoPerfilPendente})){
+  document.getElementById('perfil-mensagem').value=''; removerFotoPost('perfil');
+  alternarCompositorPerfil(false);
  }
 }
 function atualizarTela(){
@@ -1444,13 +1546,28 @@ async function carregarPostsNuvem(){
  // publicacoes<->perfis e o embed simples fica ambíguo (PGRST201),
  // o que esvaziava o feed mesmo com posts publicados.
  let resp=await sb.from('publicacoes')
-  .select('id,autor_id,texto,tipo,visibilidade,foto,criado_em,perfis!publicacoes_autor_id_fkey(id,nome,usuario,foto)')
+  .select('id,autor_id,texto,tipo,visibilidade,destino,foto,criado_em,perfis!publicacoes_autor_id_fkey(id,nome,usuario,foto)')
   .order('criado_em',{ascending:false}).limit(100);
+ if(!resp.error) destinoSemColuna=false;
  if(resp.error){
-  // Pode faltar só a coluna foto: tenta de novo com tipo/visibilidade.
+  // Pode faltar só a coluna foto: tenta de novo com destino, sem foto.
+  resp=await sb.from('publicacoes')
+   .select('id,autor_id,texto,tipo,visibilidade,destino,criado_em,perfis!publicacoes_autor_id_fkey(id,nome,usuario,foto)')
+   .order('criado_em',{ascending:false}).limit(100);
+  if(!resp.error) destinoSemColuna=false;
+ }
+ if(resp.error){
+  // Pode faltar a coluna destino: feed segue, post de perfil fica bloqueado com aviso.
+  resp=await sb.from('publicacoes')
+   .select('id,autor_id,texto,tipo,visibilidade,foto,criado_em,perfis!publicacoes_autor_id_fkey(id,nome,usuario,foto)')
+   .order('criado_em',{ascending:false}).limit(100);
+  if(!resp.error) destinoSemColuna=true;
+ }
+ if(resp.error){
   resp=await sb.from('publicacoes')
    .select('id,autor_id,texto,tipo,visibilidade,criado_em,perfis!publicacoes_autor_id_fkey(id,nome,usuario,foto)')
    .order('criado_em',{ascending:false}).limit(100);
+  if(!resp.error) destinoSemColuna=true;
  }
  if(resp.error){
   postsSemColunas=true;
@@ -1907,7 +2024,7 @@ function renderizarCirculo(){
   avisoInt.textContent='Atenção: falta rodar o SQL de visibilidade no Supabase. Até lá, publicar só para o círculo fica bloqueado para não vazar para todo mundo.';
   interno.appendChild(avisoInt);
  }
- const postsCirculo=todosPosts().filter(p=>p.visibilidade==='circulo'&&podeVerPost(p));
+ const postsCirculo=todosPosts().filter(p=>p.destino!=='perfil'&&p.visibilidade==='circulo'&&podeVerPost(p));
  if(postsCirculo.length) postsCirculo.forEach(p=>interno.appendChild(elementoPost(p)));
  else{
   const vazioInt=document.createElement('p'); vazioInt.className='muted';

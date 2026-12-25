@@ -137,3 +137,14 @@ create policy "comentar" on public.comentarios for insert with check (
 );
 create policy "apagar meu comentario" on public.comentarios for delete
   using (auth.uid() = autor_id);
+
+-- Destino da publicacao: Comunidade (feed) ou Perfil (painel privado, so circulo)
+alter table public.publicacoes add column if not exists destino text not null default 'comunidade' check (destino in ('comunidade','perfil'));
+drop policy if exists "publicacoes visiveis" on public.publicacoes;
+create policy "publicacoes visiveis" on public.publicacoes for select using (
+  (destino = 'comunidade' and visibilidade = 'todos')
+  or auth.uid() = autor_id
+  or exists (select 1 from public.amizades a where a.status = 'aceita'
+    and ((a.solicitante_id = autor_id and a.destinatario_id = auth.uid())
+      or (a.destinatario_id = autor_id and a.solicitante_id = auth.uid())))
+);

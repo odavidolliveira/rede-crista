@@ -304,3 +304,28 @@ create policy "apagar meu comentario" on public.comentarios for delete
 
 Sem rodar: o site avisa que falta ligar no banco e o texto do comentário
 continua na caixa (nada se perde); o resto do site continua normal.
+
+## Destino da publicação: Comunidade ou Perfil (rodar uma vez)
+
+Ao publicar, a chavinha escolhe **Comunidade** (feed público) ou **Perfil**
+(painel privado do perfil, só quem está no círculo vê; não aparece no feed).
+No Perfil há o botão azul **Adicionar postagem**, que abre o compositor com
+texto e/ou foto. Post de perfil é gravado como só-círculo e a regra abaixo
+barra no banco quem está fora do círculo, mesmo se a visibilidade viesse
+errada. Rode no **SQL Editor** (nova consulta → colar → Run):
+
+```sql
+alter table public.publicacoes add column if not exists destino text not null default 'comunidade' check (destino in ('comunidade','perfil'));
+drop policy if exists "publicacoes visiveis" on public.publicacoes;
+create policy "publicacoes visiveis" on public.publicacoes for select using (
+  (destino = 'comunidade' and visibilidade = 'todos')
+  or auth.uid() = autor_id
+  or exists (select 1 from public.amizades a where a.status = 'aceita'
+    and ((a.solicitante_id = autor_id and a.destinatario_id = auth.uid())
+      or (a.destinatario_id = autor_id and a.solicitante_id = auth.uid())))
+);
+```
+
+Sem rodar: postar no Perfil fica bloqueado com aviso e o texto/foto continuam
+no compositor (nada se perde e nada vaza para o feed); postar na Comunidade
+continua normal.
