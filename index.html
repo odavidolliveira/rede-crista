@@ -374,6 +374,21 @@ body[data-tema="dark"] .perigo,body[data-tema="dark"] .btn-lixeira,body[data-tem
 body[data-tema="dark"] .btn-amem svg path{fill:#7cc0f5}
 body[data-tema="dark"] .btn-amem.ativo{background:#1d4e79;color:#eef4fb}
 body[data-tema="dark"] .btn-amem.ativo svg path{fill:#bfe3ff}
+/* Perfil: foto sempre redonda, numeros estilo Instagram, botoes menores no celular */
+.avatar{flex:none;aspect-ratio:1}
+.perfil-numeros{display:flex;justify-content:space-around;text-align:center;margin:14px 0 6px}
+.perfil-numero{display:flex;flex-direction:column;gap:2px;min-width:84px}
+.perfil-numero b{font-size:22px;color:var(--titulo);line-height:1.1}
+.perfil-numero span{font-size:13px;color:var(--texto-suave)}
+.conquistas-lista{text-align:center;font-size:13px;margin:4px 0 10px}
+@media (max-width:767px){
+ #perfil-avatar{width:64px;height:64px;font-size:24px}
+ .perfil-botoes-topo{gap:6px}
+ .btn-engrenagem{width:36px;height:36px}
+ .btn-engrenagem svg{width:19px;height:19px}
+ .perfil-numero{min-width:0;flex:1}
+ .perfil-numero b{font-size:20px}
+}
 </style>
 </head>
 <body>
@@ -690,13 +705,15 @@ document.addEventListener('click',function(e){
 <h3 id="perfil-nome"></h3>
 <p class="muted" id="perfil-usuario"></p>
 <p id="perfil-bio"></p>
-<p class="muted" id="perfil-email"></p>
 <p class="aviso-bloqueio" id="aviso-bloqueio-perfil" style="display:none"></p>
 <hr>
-<p>Publicações: <b id="total">0</b></p>
-<p>Conquistas: <b id="conquistas">0</b> <span class="muted" id="conquistas-lista"></span></p>
-<p>Cursos concluídos: <b id="cursos-concluidos">0</b></p>
-<div class="acoes"><button class="secundario" onclick="sair()">Sair</button></div>
+<div class="perfil-numeros">
+<div class="perfil-numero"><b id="total">0</b><span>Publicações</span></div>
+<div class="perfil-numero"><b id="conquistas">0</b><span>Conquistas</span></div>
+<div class="perfil-numero"><b id="cursos-concluidos">0</b><span>Cursos</span></div>
+</div>
+<p class="muted conquistas-lista" id="conquistas-lista"></p>
+<div class="acoes"><button class="secundario" onclick="sair()" title="Sair da conta">Fugir 🏃</button></div>
 </div>
 
 <div class="card">
@@ -2462,7 +2479,6 @@ function atualizarTela(){
   document.getElementById('perfil-nome').textContent=conta.nome;
   document.getElementById('perfil-usuario').textContent='@'+conta.usuario;
   document.getElementById('perfil-bio').textContent=conta.bio||'';
-  document.getElementById('perfil-email').textContent=conta.email||'';
   document.getElementById('ed-nome').value=conta.nome;
   document.getElementById('ed-usuario').value=conta.usuario;
   document.getElementById('ed-bio').value=conta.bio||'';
