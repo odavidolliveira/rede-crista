@@ -3559,13 +3559,6 @@ function salvarJogoBiblico(id,p){
 function renderizarJogoDavi(){
  const caixa=document.getElementById('jogos-conteudo'); if(!caixa) return;
  caixa.innerHTML='';
- const rotulo=document.createElement('p'); rotulo.className='tag'; rotulo.textContent='JOGOS BÍBLICOS EM 3D';
- const cab=document.createElement('div'); cab.className='card jogo-card';
- const tituloCab=document.createElement('h3'); tituloCab.textContent='Jogos da história de Davi';
- const textoCab=document.createElement('p'); textoCab.className='muted';
- textoCab.textContent='Personagem andando em 3D: ande até a bandeira dourada e escolha o que aconteceu na Bíblia. Cada jogo tem 10 fases, na sequência da história.';
- cab.append(rotulo,tituloCab,textoCab);
- caixa.appendChild(cab);
  Object.keys(JOGOS_BIBLICOS).forEach(id=>{
   const jogo=JOGOS_BIBLICOS[id];
   const card=document.createElement('div'); card.className='card jogo-card';
