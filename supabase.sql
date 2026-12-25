@@ -148,3 +148,6 @@ create policy "publicacoes visiveis" on public.publicacoes for select using (
     and ((a.solicitante_id = autor_id and a.destinatario_id = auth.uid())
       or (a.destinatario_id = autor_id and a.solicitante_id = auth.uid())))
 );
+
+-- Cronometros de uso (totais por ano/aba no perfil; so os totais)
+alter table public.perfis add column if not exists tempos jsonb;

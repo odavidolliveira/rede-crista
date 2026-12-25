@@ -126,6 +126,9 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 .chavinha button{flex:1;background:transparent;color:#12568f;border-radius:999px;padding:9px 10px}
 .chavinha button.active{background:#12568f;color:#f2f8ff}
 .btn-adicionar-postagem{width:100%;margin:10px 0}
+.tempo-linha{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #eef4fb}
+.tempo-linha:last-child{border-bottom:0}
+.tempo-linha.total{font-weight:bold;color:#12568f}
 </style>
 </head>
 <body>
@@ -286,6 +289,14 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 <div class="acoes"><button onclick="irParaAba('circulo')">Abrir meu círculo</button></div>
 </div>
 
+<div class="card" id="card-tempos">
+<h3>Meu tempo na Rede Cristã</h3>
+<p class="muted" id="tempos-ano"></p>
+<div id="tempos-resumo"></div>
+<p class="muted" id="tempos-agora"></p>
+<p class="muted" id="tempos-aviso"></p>
+</div>
+
 <div class="card" id="card-editar-perfil" style="display:none">
 <h3>Editar perfil</h3>
 <label>Nome</label>
@@ -371,6 +382,7 @@ document.getElementById(id).classList.add('active');
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
 if(botao) botao.classList.add('active');
 else if(id==='circulo'){ const bp=document.querySelector('nav button[data-aba="perfil"]'); if(bp) bp.classList.add('active'); }
+try{ tempoTrocarAba(id); }catch(e){}
 if(id==='circulo') renderizarCirculo();
 if(id==='conversas'){ carregarMensagens().then(()=>renderizarConversas()); renderizarConversas(); }
 }
@@ -423,6 +435,7 @@ async function carregarProgressoNuvem(){
   const tudo=lerLS(LS_CURSOS,{}); tudo[chaveProgresso()]=junto; gravarLS(LS_CURSOS,tudo);
  }catch(e){}
  carregarAnotacoesNuvem();
+ try{ carregarTemposNuvem(); }catch(e){}
  try{ carregarDesafioNuvem(); }catch(e){}
  atualizarContadorCursos(); renderizarCursos();
 }
@@ -1049,7 +1062,7 @@ async function entrar(){
  atualizarTela();
 }
 async function sair(){
- if(MODO_NUVEM){ await sb.auth.signOut(); perfilNuvem=null; amizades=[]; perfilPublico=null; filtroFeed='todos'; atualizarTela(); return; }
+ if(MODO_NUVEM){ try{ await salvarTemposNuvem(); }catch(e){} await sb.auth.signOut(); perfilNuvem=null; amizades=[]; perfilPublico=null; filtroFeed='todos'; atualizarTela(); return; }
  localStorage.removeItem(LS_SESSAO); atualizarTela();
 }
 async function excluirConta(){
@@ -1524,6 +1537,7 @@ function atualizarTela(){
  try{ atualizarSeloConversas(); }catch(e){}
  atualizarContadorCursos();
  try{ atualizarConquistas(); }catch(e){}
+ try{ renderizarTempos(); }catch(e){}
  renderizarCursos();
 }
 // ===== Conta na nuvem (Supabase Auth + banco com RLS) =====
@@ -2722,6 +2736,148 @@ async function pesquisar(){
  if(!achados) res.innerHTML='<p>Nada encontrado para “'+termo+'”.</p>';
  else if(achados>=50){ const p=document.createElement('p'); p.className='muted'; p.textContent='Mostrando os 50 primeiros resultados.'; res.appendChild(p); }
 }
+// ===== Cronômetros de uso (app + aba ao mesmo tempo) =====
+// O cronômetro do app roda independente da aba; o da aba conta junto.
+// Ex.: na Bíblia, consome tempo do app E da Bíblia ao mesmo tempo.
+// Pausa quando a página fica oculta (outra aba do navegador/minimizado).
+// Totais por ano e por aba, salvos na conta (coluna tempos em perfis);
+// sem a coluna, ficam neste aparelho e o Perfil avisa. Só os totais
+// por aba/ano são gravados — nada além disso.
+const LS_TEMPOS='rc_tempos';
+const TEMPO_CATEGORIAS=[['biblia','Bíblia'],['desafio','Desafio'],['cursos','Cursos'],['inicio','Início'],['resto','Perfil, conversas e círculo']];
+let tempoAbaAtual='inicio', tempoUltimo=Date.now(), tempoSemColuna=false;
+let tempoUltimoSalvoNuvem=0, tempoToken=null;
+function categoriaTempo(id){ return ['inicio','biblia','cursos','desafio'].includes(id)?id:'resto'; }
+function temposLocais(){ const tudo=lerLS(LS_TEMPOS,{}); return tudo[chaveProgresso()]||{}; }
+function gravarTemposLocais(t){ const tudo=lerLS(LS_TEMPOS,{}); tudo[chaveProgresso()]=t; gravarLS(LS_TEMPOS,tudo); }
+function anoTempo(t){
+ const a=String(new Date().getFullYear());
+ if(!t[a]) t[a]={app:0,inicio:0,biblia:0,cursos:0,desafio:0,resto:0};
+ return t[a];
+}
+function acumularTempo(forcar){
+ const agora=Date.now();
+ if(!forcar&&document.visibilityState&&document.visibilityState!=='visible'){ tempoUltimo=agora; return 0; }
+ let delta=Math.floor((agora-tempoUltimo)/1000);
+ if(delta<=0) return 0;
+ if(delta>3600) delta=3600;
+ tempoUltimo+=delta*1000;
+ const t=temposLocais(), ano=anoTempo(t);
+ ano.app=(ano.app||0)+delta;
+ ano[tempoAbaAtual]=(ano[tempoAbaAtual]||0)+delta;
+ gravarTemposLocais(t);
+ return delta;
+}
+function formatarTempo(seg){
+ seg=Math.max(0,Math.round(seg||0));
+ if(seg<60) return seg+' s';
+ const min=Math.floor(seg/60);
+ if(min<60) return min+' min';
+ const h=Math.floor(min/60), m=min%60;
+ return m?h+' h '+m+' min':h+' h';
+}
+function renderizarTempos(){
+ const caixa=document.getElementById('tempos-resumo');
+ if(!caixa||!contaAtual()) return;
+ const anoAtual=String(new Date().getFullYear());
+ const ano=(temposLocais()[anoAtual])||{app:0};
+ document.getElementById('tempos-ano').textContent='Em '+anoAtual+', seu tempo em cada parte da rede:';
+ caixa.innerHTML='';
+ TEMPO_CATEGORIAS.forEach(([chave,rotulo])=>{
+  const linha=document.createElement('div'); linha.className='tempo-linha';
+  const nome=document.createElement('span'); nome.textContent=rotulo;
+  const valor=document.createElement('b'); valor.textContent=formatarTempo(ano[chave]);
+  linha.append(nome,valor); caixa.appendChild(linha);
+ });
+ const total=document.createElement('div'); total.className='tempo-linha total';
+ const nomeTotal=document.createElement('span'); nomeTotal.textContent='Total no app';
+ const valorTotal=document.createElement('span'); valorTotal.textContent=formatarTempo(ano.app);
+ total.append(nomeTotal,valorTotal); caixa.appendChild(total);
+ const rotuloAtual=(TEMPO_CATEGORIAS.find(c=>c[0]===tempoAbaAtual)||[])[1]||'Início';
+ document.getElementById('tempos-agora').textContent='Contando agora: '+rotuloAtual+' (e o app junto).';
+ document.getElementById('tempos-aviso').textContent=!MODO_NUVEM
+  ?'Tempos guardados neste aparelho.'
+  :tempoSemColuna
+   ?'Tempos guardados neste aparelho por enquanto: falta rodar o código dos cronômetros no Supabase para salvar na sua conta.'
+   :'Tempos salvos na sua conta.';
+}
+function mesclarTempos(a,b){
+ const junto={};
+ [a||{},b||{}].forEach(fonte=>{
+  Object.keys(fonte).forEach(ano=>{
+   if(!junto[ano]) junto[ano]={};
+   Object.keys(fonte[ano]||{}).forEach(chave=>{
+    junto[ano][chave]=Math.max(junto[ano][chave]||0,fonte[ano][chave]||0);
+   });
+  });
+ });
+ return junto;
+}
+async function salvarTemposNuvem(){
+ if(!MODO_NUVEM||!perfilNuvem||!sb||tempoSemColuna) return;
+ acumularTempo();
+ try{
+  const {data}=await sb.auth.getSession();
+  if(data&&data.session) tempoToken=data.session.access_token;
+ }catch(e){}
+ try{
+  const {error}=await sb.from('perfis').update({tempos:temposLocais()}).eq('id',perfilNuvem.id);
+  if(error){
+   if(error.code==='42703'||error.code==='PGRST204'||/tempos/.test(error.message||'')){ tempoSemColuna=true; renderizarTempos(); }
+   return;
+  }
+  tempoUltimoSalvoNuvem=Date.now();
+ }catch(e){}
+}
+async function carregarTemposNuvem(){
+ if(!MODO_NUVEM||!perfilNuvem||!sb) return;
+ try{
+  const {data,error}=await sb.from('perfis').select('tempos').eq('id',perfilNuvem.id).single();
+  if(error){
+   if(error.code==='42703'||error.code==='PGRST204'||/tempos/.test(error.message||'')){ tempoSemColuna=true; renderizarTempos(); }
+   return;
+  }
+  tempoSemColuna=false;
+  const junto=mesclarTempos(temposLocais(),data?data.tempos:null);
+  gravarTemposLocais(junto);
+  if(JSON.stringify(junto)!==JSON.stringify((data&&data.tempos)||{})) salvarTemposNuvem();
+ }catch(e){}
+ renderizarTempos();
+}
+function salvarTemposAoSair(){
+ // Última tentativa ao fechar a página, sem travar a saída.
+ if(!MODO_NUVEM||!perfilNuvem||tempoSemColuna||!tempoToken) return;
+ try{
+  fetch(SUPABASE_URL+'/rest/v1/perfis?id=eq.'+perfilNuvem.id,{
+   method:'PATCH',keepalive:true,
+   headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+tempoToken,'Content-Type':'application/json',Prefer:'return=minimal'},
+   body:JSON.stringify({tempos:temposLocais()})
+  }).catch(()=>{});
+ }catch(e){}
+}
+function tempoTrocarAba(id){
+ acumularTempo();
+ tempoAbaAtual=categoriaTempo(id);
+ tempoUltimo=Date.now();
+ salvarTemposNuvem();
+ renderizarTempos();
+}
+function iniciarTempos(){
+ tempoUltimo=Date.now();
+ setInterval(()=>{
+  acumularTempo();
+  const perfil=document.getElementById('perfil');
+  if(perfil&&perfil.classList.contains('active')) renderizarTempos();
+  if(Date.now()-tempoUltimoSalvoNuvem>30000) salvarTemposNuvem();
+ },1000);
+ document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'){ acumularTempo(true); salvarTemposNuvem(); }
+  else tempoUltimo=Date.now();
+ });
+ window.addEventListener('pagehide',()=>{ acumularTempo(true); salvarTemposAoSair(); });
+}
+iniciarTempos();
+
 mostrarLivros();
 renderizarCursos();
 carregarProgressoNuvem();

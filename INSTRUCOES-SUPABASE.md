@@ -329,3 +329,24 @@ create policy "publicacoes visiveis" on public.publicacoes for select using (
 Sem rodar: postar no Perfil fica bloqueado com aviso e o texto/foto continuam
 no compositor (nada se perde e nada vaza para o feed); postar na Comunidade
 continua normal.
+
+## Cronômetros de uso (rodar uma vez)
+
+O app conta o tempo de uso: um cronômetro do aplicativo (roda em qualquer
+aba) e um por aba ao mesmo tempo (Bíblia, Desafio, Cursos, Início e o
+resto: Perfil, Conversas e Círculo). Na Bíblia, por exemplo, consome tempo
+do app **e** da Bíblia juntos. Pausa quando a página fica oculta. No Perfil
+aparece o resumo do ano ("Em 2026": horas de Bíblia, de Desafio, de Cursos,
+de Início, do resto e o total do app).
+
+Os totais por ano/aba ficam na coluna `tempos` do perfil. Como o perfil já
+é público no site, esses totais também ficam legíveis — é só tempo por aba
+e por ano, nada além disso. Rode no **SQL Editor** (nova consulta → colar →
+Run):
+
+```sql
+alter table public.perfis add column if not exists tempos jsonb;
+```
+
+Sem rodar: os tempos ficam guardados só neste aparelho e o Perfil avisa;
+o resto do site continua normal.
