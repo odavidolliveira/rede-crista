@@ -571,6 +571,7 @@ document.addEventListener('click',function(e){
 <h2>Desafio Bíblico</h2>
 <p class="muted">Quiz de perguntas da Bíblia: 10 por rodada, com pontos e recorde no seu perfil. Para jogar, entre na sua conta.</p>
 <div id="desafio-conteudo"></div>
+<div id="jogo-jesus-conteudo"></div>
 <div id="jogos-conteudo"></div>
 </section>
 
@@ -727,6 +728,7 @@ document.addEventListener('click',function(e){
 <div class="acoes"><button class="secundario" onclick="sair()" title="Sair da conta">Fugir 🏃</button></div>
 </div>
 
+<div id="avisos-criador"></div>
 <div class="card">
 <h3>Meu círculo</h3>
 <p class="muted" id="perfil-circulo-resumo">Seu círculo é a sua amizade na Rede Cristã: você pede, a pessoa aceita, e vocês entram no círculo um do outro.</p>
@@ -4135,7 +4137,8 @@ function mesclarDadosDesafio(local,nuvem){
   const jl=(local.jogos&&local.jogos[id])||{}, jn=(nuvem.jogos&&nuvem.jogos[id])||{};
   jogosJunto[id]={faseMaxima:Math.max(jl.faseMaxima||0,jn.faseMaxima||0),
    concluiu:Math.max(jl.concluiu||0,jn.concluiu||0),
-   tentativas:Math.max(jl.tentativas||0,jn.tentativas||0)};
+   tentativas:Math.max(jl.tentativas||0,jn.tentativas||0),
+   pontos:Math.max(jl.pontos||0,jn.pontos||0)};
  });
  const recordes={...(nuvem.recordes||{})};
  Object.keys(local.recordes||{}).forEach(k=>{ recordes[k]=Math.max(recordes[k]||0,local.recordes[k]||0); });
@@ -4184,6 +4187,11 @@ function conquistasDeDados(d){
  if(d.melhorPontos>=1000) lista.push("1.000 pontos numa rodada");
  if(Object.keys(d.temas||{}).length>=3) lista.push("Jogou todos os temas");
  const jogos=d.jogos||{};
+ const jj=jogos.jesus||{};
+ if(jj.concluiu>=1) lista.push('Completou Jesus: Os 3 Anos até a Santa Ceia');
+ else if(jj.faseMaxima>=24) lista.push('Jesus: Os 3 Anos — chegou ao Ano 3');
+ else if(jj.faseMaxima>=12) lista.push('Jesus: Os 3 Anos — completou o Ano 1');
+ else if(jj.faseMaxima>=1) lista.push('Começou a jornada Jesus: Os 3 Anos');
  const nomesJogos={escolhe:'Deus escolhe Davi',davi:'Davi fugindo de Saul'};
  Object.keys(nomesJogos).forEach(id=>{
   const j=jogos[id]||{};
@@ -4225,7 +4233,8 @@ function renderizarConquistasDetalhe(){
  resumo.textContent='Rodadas do Desafio: '+(d.rodadas||0)
   +' · Melhor rodada: '+(d.melhorAcertos||0)+' acertos, '+(d.melhorPontos||0)+' pontos'
   +' · Deus escolhe Davi: fase '+((jogos.escolhe||{}).faseMaxima||0)+' de 10'
-  +' · Davi fugindo de Saul: fase '+((jogos.davi||{}).faseMaxima||0)+' de 10';
+  +' · Davi fugindo de Saul: fase '+((jogos.davi||{}).faseMaxima||0)+' de 10'
+  +' · Jesus: Os 3 Anos: missão '+Math.min(32,(jogos.jesus||{}).faseMaxima||0)+' de 32';
  caixa.appendChild(resumo);
  const aviso=document.getElementById('conquistas-aviso');
  if(aviso) aviso.textContent=(MODO_NUVEM&&desafioSemColuna)
@@ -7042,5 +7051,6 @@ function avisarEmBreveLivros(){
  if(aviso) aviso.style.display='';
 }
 </script>
+<script src="jogo-jesus.js"></script>
 </body>
 </html>

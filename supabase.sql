@@ -577,3 +577,20 @@ end $$;
 drop trigger if exists proteger_comentario on public.comentarios;
 create trigger proteger_comentario before update on public.comentarios
   for each row execute function public.proteger_comentario();
+
+-- Avisos do criador: jogadores avisam problemas nas fases do jogo Jesus: Os 3 Anos
+create table if not exists public.avisos_criador (
+  id uuid primary key default gen_random_uuid(),
+  usuario_id uuid not null references public.perfis(id) on delete cascade,
+  fase text not null check (char_length(fase) <= 160),
+  referencia text default '' check (char_length(referencia) <= 80),
+  mensagem text not null check (char_length(mensagem) between 1 and 1000),
+  criado_em timestamptz default now());
+alter table public.avisos_criador enable row level security;
+drop policy if exists "avisar o criador" on public.avisos_criador;
+create policy "avisar o criador" on public.avisos_criador for insert
+  with check (auth.uid() = usuario_id);
+drop policy if exists "criador le os avisos" on public.avisos_criador;
+create policy "criador le os avisos" on public.avisos_criador for select using (
+  exists (select 1 from public.perfis pf where pf.id = auth.uid()
+    and lower(pf.usuario) = 'odavidolliveira'));
