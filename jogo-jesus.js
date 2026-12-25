@@ -194,15 +194,16 @@ function renderizarCardJesus(){
  caixa.innerHTML='';
  var card=el('div','card jogo-card');
  card.appendChild(el('h3','','Jesus: Os 3 Anos'));
- card.appendChild(el('p','muted','Mapa aberto estilo Minecraft: ande com Jesus pelos 3 anos do ministério, do batismo no Jordão até a Santa Ceia. Chame os discípulos um por um, ensine as multidões com cutscene e voz, e viva as situações reais dos evangelhos. No celular, o jogo vira de lado em tela cheia, com joystick.'));
+ card.appendChild(el('p','muted','Você já imaginou andar com Jesus? Nesta jornada, você acompanha os 3 anos do ministério dele: o batismo no Jordão, o chamado dos discípulos, os milagres, as multidões no monte e a noite da Santa Ceia. Explore a Galileia, ouça as palavras de Jesus e viva cada momento como ele aconteceu.'));
+ card.appendChild(el('p','muted',MISSOES.length+' missões • mapa aberto • vire o celular de lado para jogar'));
  var conta=(typeof contaAtual==='function')?contaAtual():null;
  var p=progressoJesus();
  var prog=el('p','muted');
  if(!conta) prog.textContent='Para jogar, entre na sua conta — assim seu progresso fica salvo.';
  else if(p.concluiu>0) prog.textContent='Você já completou a jornada '+p.concluiu+(p.concluiu===1?' vez':' vezes')+' · '+p.pontos+' pontos. Pode jogar de novo.';
  else if(p.faseMaxima>0) prog.textContent='Sua jornada: missão '+(p.faseMaxima+1)+' de '+MISSOES.length+' · '+p.pontos+' pontos.';
- else prog.textContent='São '+MISSOES.length+' missões nos 3 anos, na ordem da Bíblia.';
- card.appendChild(prog);
+ else prog.textContent='';
+ if(prog.textContent) card.appendChild(prog);
  var acoes=el('div','acoes');
  var jogar=el('button','',p.faseMaxima>0&&!p.concluiu?'Continuar a jornada':'Jogar: Jesus — Os 3 Anos');
  jogar.onclick=function(){
