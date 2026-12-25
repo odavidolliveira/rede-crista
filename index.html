@@ -92,8 +92,8 @@ select{width:100%;padding:13px;border:1px solid var(--borda);border-radius:9px;f
 .previa-foto img{width:100%;max-height:320px;object-fit:cover;border-radius:12px;display:block}
 .btn-orando{background:var(--fundo-claro);color:var(--primaria)}
 .btn-orando.ativo{background:var(--primaria);color:var(--sobre-primaria)}
-.btn-amem,.btn-comentarios,.btn-orando,.btn-denuncia,.btn-compartilhar{background:var(--fundo-claro);color:var(--primaria);display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;line-height:1}
-.btn-amem svg,.btn-compartilhar svg{width:19px;height:19px;flex:none}
+.btn-amem,.btn-comentarios,.btn-orando,.btn-denuncia,.btn-compartilhar{background:var(--fundo-claro);color:var(--primaria);display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:8px 12px;font-size:14px;line-height:1}
+.btn-amem svg,.btn-compartilhar svg{width:17px;height:17px;flex:none}
 .btn-amem svg path{fill:#1a73c9}
 .btn-amem.ativo{background:var(--primaria);color:var(--sobre-primaria)}
 .btn-amem.ativo svg path{fill:#8ec9f5}
@@ -355,6 +355,19 @@ body[data-tema="dark"] .quiz-opcao.certa,body[data-tema="dark"] .jogo-resultado.
 body[data-tema="dark"] .quiz-opcao.errada,body[data-tema="dark"] .jogo-resultado.errado{background:#3a1515;color:#ffb4ab}
 body[data-tema="dark"] .selo-tipo.circulo{background:#2c3e55;color:#eef4fb}
 body[data-tema="dark"] #player-louvor{background:rgba(19,30,45,.97)}
+/* Botoes de acao do post: bem menores no celular */
+@media (max-width:767px){
+ .acoes{gap:6px}
+ .btn-amem,.btn-comentarios,.btn-orando,.btn-denuncia,.btn-compartilhar{min-height:32px;padding:6px 9px;font-size:12.5px;gap:5px;border-radius:8px}
+ .btn-amem svg,.btn-compartilhar svg{width:15px;height:15px}
+}
+/* Dark: denuncia em vermelho vivo (sem vinho) e coracao do Amem em dois tons */
+body[data-tema="dark"] .btn-denuncia{background:#a31621;color:#ffe1e1}
+body[data-tema="dark"] .btn-denuncia.ativo{background:#d92b3a;color:#ffffff}
+body[data-tema="dark"] .perigo,body[data-tema="dark"] .btn-lixeira,body[data-tema="dark"] .btn-icone-autor.apagar,body[data-tema="dark"] .btn-denuncia-direitos{background:#7a1f2b;color:#ffc9c9}
+body[data-tema="dark"] .btn-amem svg path{fill:#7cc0f5}
+body[data-tema="dark"] .btn-amem.ativo{background:#1d4e79;color:#eef4fb}
+body[data-tema="dark"] .btn-amem.ativo svg path{fill:#bfe3ff}
 </style>
 </head>
 <body>
