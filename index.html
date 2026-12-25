@@ -272,9 +272,16 @@ header{position:relative;padding-left:64px;padding-right:64px}
    propria embaixo, lado a lado, sem espremer nem cobrir o titulo. */
 @media (max-width:767px){
  .louvor-linha{flex-wrap:wrap;gap:10px}
- .louvor-info{flex:1 1 0;min-width:0}
+ /* Base larga de proposito: foto(<=76) + titulo + play(42) + gaps(20)
+    fecham a primeira fileira, entao qualquer botao de texto (Guardar
+    inclusive, mesmo sozinho) e obrigado a descer para a fileira de
+    baixo em vez de espremer o titulo numa tirinha. */
+ .louvor-info{flex:1 1 calc(100% - 138px);min-width:0}
+ .louvor-info b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:break-word;word-break:normal}
+ .louvor-info .muted{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word;word-break:normal}
  .louvor-linha>button:not(.btn-play-louvor){flex:1 1 40%;order:2;min-height:44px;padding:10px 8px}
- .btn-play-louvor{order:1}
+ .louvor-linha>button.btn-pasta{flex:1 1 40%}
+ .louvor-linha>.btn-play-louvor{order:1;width:42px;height:42px}
 }
 .louvor-tocando{background:var(--fundo-suave);border-radius:12px;padding-left:8px;padding-right:8px}
 .btn-play-louvor{border-radius:50%;width:46px;height:46px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
