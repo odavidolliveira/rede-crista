@@ -361,3 +361,57 @@ drop policy if exists "atualizar meu apagamento" on public.conversas_apagadas;
 create policy "atualizar meu apagamento" on public.conversas_apagadas for update
   using (auth.uid() = usuario_id)
   with check (auth.uid() = usuario_id);
+
+-- Marca-texto e notas da Biblia + Diario privado.
+-- marcacoes: uma linha por versiculo marcado/anotado de cada conta.
+-- diario: entradas do devocional (versiculo guardado ou texto livre).
+-- As duas sao privadas: so o dono ve, cria, edita e apaga as proprias.
+create table if not exists public.marcacoes (
+  id uuid primary key default gen_random_uuid(),
+  usuario_id uuid not null references public.perfis(id) on delete cascade,
+  livro int not null check (livro between 0 and 65),
+  capitulo int not null check (capitulo >= 1),
+  versiculo int not null check (versiculo >= 1),
+  cor text check (cor in ('amarelo','verde','azul','rosa')),
+  nota text not null default '',
+  criado_em timestamptz default now(),
+  atualizado_em timestamptz default now(),
+  unique (usuario_id, livro, capitulo, versiculo));
+alter table public.marcacoes enable row level security;
+drop policy if exists "ver minhas marcacoes" on public.marcacoes;
+create policy "ver minhas marcacoes" on public.marcacoes for select
+  using (auth.uid() = usuario_id);
+drop policy if exists "criar minha marcacao" on public.marcacoes;
+create policy "criar minha marcacao" on public.marcacoes for insert
+  with check (auth.uid() = usuario_id);
+drop policy if exists "editar minha marcacao" on public.marcacoes;
+create policy "editar minha marcacao" on public.marcacoes for update
+  using (auth.uid() = usuario_id)
+  with check (auth.uid() = usuario_id);
+drop policy if exists "apagar minha marcacao" on public.marcacoes;
+create policy "apagar minha marcacao" on public.marcacoes for delete
+  using (auth.uid() = usuario_id);
+create table if not exists public.diario (
+  id uuid primary key default gen_random_uuid(),
+  usuario_id uuid not null references public.perfis(id) on delete cascade,
+  referencia text not null default '',
+  texto text not null default '',
+  nota text not null default '',
+  criado_em timestamptz default now(),
+  atualizado_em timestamptz default now());
+create index if not exists diario_usuario_data
+  on public.diario (usuario_id, criado_em desc);
+alter table public.diario enable row level security;
+drop policy if exists "ver meu diario" on public.diario;
+create policy "ver meu diario" on public.diario for select
+  using (auth.uid() = usuario_id);
+drop policy if exists "escrever no meu diario" on public.diario;
+create policy "escrever no meu diario" on public.diario for insert
+  with check (auth.uid() = usuario_id);
+drop policy if exists "editar meu diario" on public.diario;
+create policy "editar meu diario" on public.diario for update
+  using (auth.uid() = usuario_id)
+  with check (auth.uid() = usuario_id);
+drop policy if exists "apagar do meu diario" on public.diario;
+create policy "apagar do meu diario" on public.diario for delete
+  using (auth.uid() = usuario_id);

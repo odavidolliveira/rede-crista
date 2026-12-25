@@ -647,3 +647,79 @@ para essa conta. Só o dono vê, cria e atualiza os próprios apagamentos —
 ninguém fica sabendo que o outro apagou. Sem rodar esse SQL, o site avisa
 na tela da conversa que apagar vale só neste aparelho; depois de rodar, os
 apagamentos feitos no aparelho sobem sozinhos para a conta.
+
+## Marca-texto, notas e Diário
+
+Na aba Bíblia, tocar num versículo abre as opções: marcar com cor
+(amarelo, verde, azul, rosa) ou desmarcar, escrever a nota do
+devocional ligada ao versículo, criar uma imagem do versículo (salvar
+ou compartilhar) e **Adicionar ao diário**. A nova aba **Diário**, logo
+depois da Bíblia ("Este é seu diário"), guarda as entradas por data —
+versículo, referência e nota — e aceita texto livre, editar e apagar.
+Marcações, notas e diário são **privados**: só o dono vê. Para salvar
+precisa de conta; sem conta o site avisa.
+
+Rode este SQL (Editor SQL → nova consulta → colar → Run) para ligar no banco:
+
+```sql
+create table if not exists public.marcacoes (
+  id uuid primary key default gen_random_uuid(),
+  usuario_id uuid not null references public.perfis(id) on delete cascade,
+  livro int not null check (livro between 0 and 65),
+  capitulo int not null check (capitulo >= 1),
+  versiculo int not null check (versiculo >= 1),
+  cor text check (cor in ('amarelo','verde','azul','rosa')),
+  nota text not null default '',
+  criado_em timestamptz default now(),
+  atualizado_em timestamptz default now(),
+  unique (usuario_id, livro, capitulo, versiculo));
+alter table public.marcacoes enable row level security;
+drop policy if exists "ver minhas marcacoes" on public.marcacoes;
+create policy "ver minhas marcacoes" on public.marcacoes for select
+  using (auth.uid() = usuario_id);
+drop policy if exists "criar minha marcacao" on public.marcacoes;
+create policy "criar minha marcacao" on public.marcacoes for insert
+  with check (auth.uid() = usuario_id);
+drop policy if exists "editar minha marcacao" on public.marcacoes;
+create policy "editar minha marcacao" on public.marcacoes for update
+  using (auth.uid() = usuario_id)
+  with check (auth.uid() = usuario_id);
+drop policy if exists "apagar minha marcacao" on public.marcacoes;
+create policy "apagar minha marcacao" on public.marcacoes for delete
+  using (auth.uid() = usuario_id);
+create table if not exists public.diario (
+  id uuid primary key default gen_random_uuid(),
+  usuario_id uuid not null references public.perfis(id) on delete cascade,
+  referencia text not null default '',
+  texto text not null default '',
+  nota text not null default '',
+  criado_em timestamptz default now(),
+  atualizado_em timestamptz default now());
+create index if not exists diario_usuario_data
+  on public.diario (usuario_id, criado_em desc);
+alter table public.diario enable row level security;
+drop policy if exists "ver meu diario" on public.diario;
+create policy "ver meu diario" on public.diario for select
+  using (auth.uid() = usuario_id);
+drop policy if exists "escrever no meu diario" on public.diario;
+create policy "escrever no meu diario" on public.diario for insert
+  with check (auth.uid() = usuario_id);
+drop policy if exists "editar meu diario" on public.diario;
+create policy "editar meu diario" on public.diario for update
+  using (auth.uid() = usuario_id)
+  with check (auth.uid() = usuario_id);
+drop policy if exists "apagar do meu diario" on public.diario;
+create policy "apagar do meu diario" on public.diario for delete
+  using (auth.uid() = usuario_id);
+```
+
+As regras: `marcacoes` guarda uma linha por versículo marcado/anotado
+de cada conta (livro de 0 a 65, capítulo, versículo, cor e nota);
+`diario` guarda as entradas do devocional. Nas duas, só o dono vê,
+cria, edita e apaga as próprias — ninguém lê o diário nem as notas de
+outra pessoa. Sem rodar esse SQL, o site avisa que marcações, notas e
+diário ficam só neste aparelho; depois de rodar, o que foi feito no
+aparelho sobe sozinho para a conta. A imagem do versículo é gerada no
+próprio navegador (não precisa de banco): Salvar baixa a imagem e
+Compartilhar usa o compartilhamento do aparelho quando ele oferece;
+senão, salva a imagem e copia o texto, avisando na tela.

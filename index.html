@@ -158,6 +158,25 @@ header{position:relative;padding-left:64px;padding-right:64px}
 .notificacao .quando{display:block;color:#4f637c;font-size:12px;margin-top:4px}
 .notificacao .ponto{width:10px;height:10px;border-radius:50%;background:#12568f;flex:none;margin-top:6px}
 .link-senha{background:none;color:#12568f;padding:6px 0;text-decoration:underline}
+.verso{cursor:pointer;border-radius:8px;padding:4px 6px}
+.verso.marca-amarelo{background:#fff0a6}
+.verso.marca-verde{background:#c9f0d2}
+.verso.marca-azul{background:#c4e2fb}
+.verso.marca-rosa{background:#ffd6e7}
+.verso.selecionado{outline:2px solid #12568f}
+.nota-verso{background:#f7fbff;border-left:4px solid #c9a227;border-radius:8px;padding:8px 12px;margin:4px 0 10px 18px;line-height:1.55;font-size:14px}
+.nota-verso b{color:#12568f}
+.painel-verso{background:#f7fbff;border:1px solid #b4cde6;border-radius:12px;padding:14px;margin:8px 0 14px}
+.painel-verso h4{margin:0 0 8px;color:#0b2f52}
+.cores-marca{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.btn-cor{width:40px;height:40px;border-radius:50%;padding:0;border:2px solid #fff;box-shadow:0 0 0 1px #b4cde6}
+.btn-cor.ativa{box-shadow:0 0 0 3px #12568f}
+.btn-cor.amarelo{background:#ffe45e}.btn-cor.verde{background:#7ed491}.btn-cor.azul{background:#6db9f2}.btn-cor.rosa{background:#ff9ec4}
+.criador-imagem img{width:100%;max-width:520px;display:block;margin:10px auto;border-radius:12px;border:1px solid #b4cde6}
+.diario-data{color:#12568f;font-weight:bold;margin:18px 0 4px}
+.diario-entrada .ref{color:#12568f;font-weight:bold}
+.diario-entrada .texto-verso{font-style:italic;line-height:1.6}
+.diario-entrada .quando{color:#4f637c;font-size:12px}
 </style>
 </head>
 <body>
@@ -174,6 +193,7 @@ header{position:relative;padding-left:64px;padding-right:64px}
 <nav>
 <button class="active" data-aba="inicio" onclick="abrir('inicio',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Início</button>
 <button data-aba="biblia" onclick="abrir('biblia',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5z"/><path d="M5 3v18"/><path d="M9 7h6"/></svg>Bíblia</button>
+<button data-aba="diario" onclick="abrir('diario',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5z"/><path d="M5 3v18"/><path d="M15 8l-5.5 5.5L8 15l1.5-1.5L15 8z"/></svg>Diário</button>
 <button data-aba="cursos" onclick="abrir('cursos',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v6"/></svg>Cursos</button>
 <button data-aba="desafio" onclick="abrir('desafio',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 21h8M10 17h4l.5 4h-5z"/></svg>Desafio</button>
 <button data-aba="conversas" onclick="abrir('conversas',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8 11h8M8 14h5"/></svg>Conversas<span class="selo-nav" id="selo-conversas" style="display:none"></span></button>
@@ -238,8 +258,16 @@ header{position:relative;padding-left:64px;padding-right:64px}
 <button onclick="pesquisar()">Pesquisar</button>
 <div id="resultado"></div>
 </div>
+<p class="muted">Toque num versículo para marcar com cor, escrever uma nota, criar uma imagem ou guardar no seu diário.</p>
+<div id="criador-imagem"></div>
 <div id="biblia-conteudo"><p class="muted">Toque em um livro para começar a ler.</p></div>
 <p class="muted">Texto bíblico: Almeida Corrigida e Fiel, direitos dos respectivos detentores. Dados em JSON: projeto thiagobodruk/bible (GitHub).</p>
+</section>
+
+<section id="diario" class="page">
+<h2>Este é seu diário</h2>
+<p class="muted">Seu devocional guardado: versículos, notas e o que Deus falou com você. É privado — só você vê.</p>
+<div id="diario-conteudo"></div>
 </section>
 
 <section id="cursos" class="page">
@@ -435,6 +463,8 @@ let notificacoes=[], notificacoesSemTabela=false, pollingNotificacoes=null, modo
 let bloqueiosNuvem=[], bloqueiosSemTabela=false;
 let conversasApagadasNuvem=[], conversasApagadasSemTabela=false;
 let denunciasNuvem=[], denunciasSemTabela=false, moderacaoSemColunas=false;
+let marcacoesNuvem=[], marcacoesSemTabela=false, diarioNuvem=[], diarioSemTabela=false;
+let versoSelecionado=null, diarioEditandoId=null, carregandoMarcacoesDiario=null;
 const LIMITE_DENUNCIAS=(typeof window!=='undefined'&&window.__RC_LIMITE_DENUNCIAS)||50;
 const comentariosAbertos=new Set(), rascunhosComentario={};
 function contaAtual(){ return MODO_NUVEM ? perfilNuvem : contaLogada(); }
@@ -451,6 +481,8 @@ const sininho=document.getElementById('btn-notificacoes');
 if(sininho) sininho.classList.toggle('ativo',id==='notificacoes');
 if(id==='circulo') renderizarCirculo();
 if(id==='notificacoes'){ renderizarNotificacoes(); carregarNotificacoes().then(()=>renderizarNotificacoes()); }
+if(id==='biblia'){ carregarMarcacoesDiario().then(()=>{ if(BIBLIA&&document.querySelector('#biblia-conteudo .verso')) reabrirCapituloAtual(); }); }
+if(id==='diario'){ renderizarDiario(); carregarMarcacoesDiario().then(()=>renderizarDiario()); }
 if(id==='conversas'){ carregarBloqueios(); carregarConversasApagadas().then(()=>renderizarConversas()); carregarMensagens().then(()=>renderizarConversas()); renderizarConversas(); }
 }
 function irParaAba(id){ const b=document.querySelector('nav button[data-aba="'+id+'"]'); if(b) b.click(); else abrir(id,null); }
@@ -1740,7 +1772,7 @@ function atualizarTela(){
 }
 // ===== Conta na nuvem (Supabase Auth + banco com RLS) =====
 async function carregarPerfilNuvem(user){
- if(!user){ perfilNuvem=null; amizades=[]; notificacoes=[]; bloqueiosNuvem=[]; conversasApagadasNuvem=[]; atualizarSeloNotificacoes(); return; }
+ if(!user){ perfilNuvem=null; amizades=[]; notificacoes=[]; bloqueiosNuvem=[]; conversasApagadasNuvem=[]; marcacoesNuvem=[]; diarioNuvem=[]; atualizarSeloNotificacoes(); return; }
  let {data,error}=await sb.from('perfis').select('*').eq('id',user.id).single();
  if(error||!data){
   const meta=user.user_metadata||{};
@@ -1755,6 +1787,7 @@ async function carregarPerfilNuvem(user){
  carregarNotificacoes();
  carregarBloqueios();
  carregarConversasApagadas();
+ carregarMarcacoesDiario();
 }
 async function carregarPostsNuvem(){
  // A FK precisa ser nomeada: a tabela oracoes criou uma segunda relação
@@ -3991,13 +4024,27 @@ async function abrirLivro(i){
  c.appendChild(g);
  const voltar=document.createElement('button'); voltar.textContent='← Livros'; voltar.onclick=mostrarLivros; c.appendChild(voltar);
 }
-function abrirCapitulo(i,cap,verso){
- livroAtual=i; capAtual=cap;
+let versoDestaqueAtual=null;
+function abrirCapitulo(i,cap,verso,semRolar){
+ livroAtual=i; capAtual=cap; versoDestaqueAtual=verso||null;
  const c=document.getElementById('biblia-conteudo'); c.innerHTML='';
  const h=document.createElement('h3'); h.textContent=LIVROS[i]+' '+ (cap+1); c.appendChild(h);
  BIBLIA[i].chapters[cap].forEach((texto,v)=>{
-  const p=document.createElement('p'); p.className='verso'+(verso===v+1?' destaque':''); p.id='v'+(v+1);
-  const b=document.createElement('b'); b.textContent=v+1; p.append(b,document.createTextNode(texto)); c.appendChild(p);
+  const marca=marcacaoDoVerso(i,cap+1,v+1);
+  const p=document.createElement('p');
+  p.className='verso'+(verso===v+1?' destaque':'')+(marca&&marca.cor?' marca-'+marca.cor:'')
+   +(versoSelecionado&&versoSelecionado.livro===i&&versoSelecionado.capitulo===cap+1&&versoSelecionado.versiculo===v+1?' selecionado':'');
+  p.id='v'+(v+1); p.title='Toque para marcar, anotar ou guardar no diário';
+  const b=document.createElement('b'); b.textContent=v+1; p.append(b,document.createTextNode(texto));
+  p.onclick=()=>selecionarVerso(i,cap+1,v+1,texto);
+  c.appendChild(p);
+  if(marca&&marca.nota){
+   const nota=document.createElement('div'); nota.className='nota-verso';
+   const rot=document.createElement('b'); rot.textContent='Minha nota: ';
+   nota.append(rot,document.createTextNode(marca.nota)); c.appendChild(nota);
+  }
+  if(versoSelecionado&&versoSelecionado.livro===i&&versoSelecionado.capitulo===cap+1&&versoSelecionado.versiculo===v+1)
+   c.appendChild(painelDoVerso());
  });
  const nav=document.createElement('div'); nav.className='navcap';
  const ant=document.createElement('button'); ant.textContent='← Anterior';
@@ -4006,8 +4053,8 @@ function abrirCapitulo(i,cap,verso){
  const prox=document.createElement('button'); prox.textContent='Próximo →';
  prox.onclick=()=>{ if(cap<BIBLIA[i].chapters.length-1) abrirCapitulo(i,cap+1); else if(i<65) abrirCapitulo(i+1,0); };
  nav.append(ant,livros,prox); c.appendChild(nav);
- c.scrollIntoView();
- if(verso){ const el=document.getElementById('v'+verso); if(el) el.scrollIntoView({block:'center'}); }
+ if(!semRolar){ c.scrollIntoView();
+  if(verso){ const el=document.getElementById('v'+verso); if(el) el.scrollIntoView({block:'center'}); } }
 }
 async function pesquisar(){
  const termo=document.getElementById('busca').value.trim();
@@ -4041,6 +4088,466 @@ async function pesquisar(){
  if(!achados) res.innerHTML='<p>Nada encontrado para “'+termo+'”.</p>';
  else if(achados>=50){ const p=document.createElement('p'); p.className='muted'; p.textContent='Mostrando os 50 primeiros resultados.'; res.appendChild(p); }
 }
+// ===== Marca-texto, notas, imagem do versículo e Diário =====
+// Marcação e nota ficam ligadas ao versículo (livro, capítulo, versículo)
+// e salvas por conta. O Diário é privado: só o dono vê (RLS no banco).
+// Sem as tabelas no Supabase, tudo fica neste aparelho com aviso honesto
+// e sobe sozinho para a conta depois que o SQL rodar.
+const LS_MARCACOES='rc_marcacoes', LS_DIARIO='rc_diario';
+const CORES_MARCA=[['amarelo','Amarelo'],['verde','Verde'],['azul','Azul'],['rosa','Rosa']];
+function marcacoesLocais(){ return lerLS(LS_MARCACOES,[]); }
+function diarioLocal(){ return lerLS(LS_DIARIO,[]); }
+function chaveVerso(livro,capitulo,versiculo){ return livro+':'+capitulo+':'+versiculo; }
+function referenciaVerso(livro,capitulo,versiculo){ return LIVROS[livro]+' '+capitulo+':'+versiculo; }
+function minhasMarcacoes(){
+ const conta=contaAtual(); if(!conta) return [];
+ const mapa={};
+ marcacoesNuvem.forEach(m=>{ mapa[chaveVerso(m.livro,m.capitulo,m.versiculo)]=
+  {livro:m.livro,capitulo:m.capitulo,versiculo:m.versiculo,cor:m.cor||null,nota:m.nota||'',atualizadoEm:m.atualizado_em||''}; });
+ marcacoesLocais().filter(m=>m.contaId===conta.id).forEach(m=>{
+  const k=chaveVerso(m.livro,m.capitulo,m.versiculo);
+  if(!mapa[k]||(m.atualizadoEm||'')>=(mapa[k].atualizadoEm||'')) mapa[k]=m;
+ });
+ return Object.values(mapa);
+}
+function marcacaoDoVerso(livro,capitulo,versiculo){
+ return minhasMarcacoes().find(m=>m.livro===livro&&m.capitulo===capitulo&&m.versiculo===versiculo)||null;
+}
+function minhasEntradasDiario(){
+ const conta=contaAtual(); if(!conta) return [];
+ const mapa={};
+ diarioNuvem.forEach(e=>{ mapa[e.id]={id:e.id,referencia:e.referencia||'',texto:e.texto||'',nota:e.nota||'',
+  criadoEm:e.criado_em||'',atualizadoEm:e.atualizado_em||e.criado_em||''}; });
+ diarioLocal().filter(e=>e.contaId===conta.id).forEach(e=>{ if(!mapa[e.id]) mapa[e.id]=e; });
+ return Object.values(mapa).sort((a,b)=>(b.criadoEm||'').localeCompare(a.criadoEm||''));
+}
+function tabelaMarcacoesDiarioFaltando(error){
+ if(!error) return false;
+ const m=(error.message||'')+' '+(error.code||'');
+ return /(marcacoes|diario)/.test(m)&&(/does not exist|schema cache|42P01|PGRST205|not find/i.test(m));
+}
+function avisoSemTabelaDiario(){
+ return 'Guardado neste aparelho por enquanto: falta rodar o código do Diário e das marcações no Supabase para salvar na sua conta. Depois disso, sobe sozinho.';
+}
+async function carregarMarcacoesDiario(){
+ if(!MODO_NUVEM||!sb||!perfilNuvem) return;
+ if(carregandoMarcacoesDiario) return carregandoMarcacoesDiario;
+ carregandoMarcacoesDiario=(async()=>{
+  try{
+   const rm=await sb.from('marcacoes').select('*').eq('usuario_id',perfilNuvem.id);
+   if(rm.error){ marcacoesSemTabela=tabelaMarcacoesDiarioFaltando(rm.error); if(marcacoesSemTabela) marcacoesNuvem=[]; }
+   else{
+    marcacoesSemTabela=false; marcacoesNuvem=rm.data||[];
+    // Marcações feitas neste aparelho enquanto a tabela não existia sobem agora.
+    const pendentes=marcacoesLocais().filter(m=>m.contaId===perfilNuvem.id);
+    for(const m of pendentes){
+     const atual=marcacaoDoVerso(m.livro,m.capitulo,m.versiculo);
+     if(atual&&(m.atualizadoEm||'')>=(atual.atualizadoEm||'')){
+      const up=await sb.from('marcacoes').upsert(
+       {usuario_id:perfilNuvem.id,livro:m.livro,capitulo:m.capitulo,versiculo:m.versiculo,
+        cor:m.cor||null,nota:m.nota||'',atualizado_em:m.atualizadoEm||new Date().toISOString()},
+       {onConflict:'usuario_id,livro,capitulo,versiculo'});
+      if(!up.error){
+       marcacoesNuvem=marcacoesNuvem.filter(x=>!(x.livro===m.livro&&x.capitulo===m.capitulo&&x.versiculo===m.versiculo));
+       marcacoesNuvem.push({usuario_id:perfilNuvem.id,livro:m.livro,capitulo:m.capitulo,versiculo:m.versiculo,
+        cor:m.cor||null,nota:m.nota||'',atualizado_em:m.atualizadoEm||''});
+      }
+     }
+    }
+    if(pendentes.length) gravarLS(LS_MARCACOES,marcacoesLocais().filter(m=>m.contaId!==perfilNuvem.id));
+   }
+   const rd=await sb.from('diario').select('*').eq('usuario_id',perfilNuvem.id)
+    .order('criado_em',{ascending:false});
+   if(rd.error){ diarioSemTabela=tabelaMarcacoesDiarioFaltando(rd.error); if(diarioSemTabela) diarioNuvem=[]; }
+   else{
+    diarioSemTabela=false; diarioNuvem=rd.data||[];
+    const pendentes=diarioLocal().filter(e=>e.contaId===perfilNuvem.id);
+    for(const e of pendentes){
+     const ins=await sb.from('diario').insert(
+      {usuario_id:perfilNuvem.id,referencia:e.referencia||'',texto:e.texto||'',nota:e.nota||'',
+       criado_em:e.criadoEm||new Date().toISOString()}).select().single();
+     if(!ins.error&&ins.data) diarioNuvem.unshift(ins.data);
+    }
+    if(pendentes.length) gravarLS(LS_DIARIO,diarioLocal().filter(e=>e.contaId!==perfilNuvem.id));
+   }
+  }catch(e){}
+  carregandoMarcacoesDiario=null;
+ })();
+ return carregandoMarcacoesDiario;
+}
+function reabrirCapituloAtual(){
+ if(!BIBLIA||!document.querySelector('#biblia-conteudo .verso')) return;
+ abrirCapitulo(livroAtual,capAtual,versoDestaqueAtual,true);
+}
+function selecionarVerso(livro,capitulo,versiculo,texto){
+ if(versoSelecionado&&versoSelecionado.livro===livro&&versoSelecionado.capitulo===capitulo&&versoSelecionado.versiculo===versiculo)
+  versoSelecionado=null;
+ else versoSelecionado={livro,capitulo,versiculo,texto};
+ reabrirCapituloAtual();
+ const painel=document.querySelector('.painel-verso');
+ if(painel) painel.scrollIntoView({block:'nearest'});
+}
+function painelDoVerso(){
+ const v=versoSelecionado, conta=contaAtual(), marca=marcacaoDoVerso(v.livro,v.capitulo,v.versiculo);
+ const painel=document.createElement('div'); painel.className='painel-verso';
+ const titulo=document.createElement('h4');
+ titulo.textContent=referenciaVerso(v.livro,v.capitulo,v.versiculo);
+ painel.appendChild(titulo);
+ if(!conta){
+  const aviso=document.createElement('p'); aviso.className='muted';
+  aviso.textContent='Para marcar, anotar e guardar no diário, você precisa de uma conta.';
+  const ir=document.createElement('button'); ir.textContent='Ir para o Perfil';
+  ir.onclick=()=>irParaAba('perfil');
+  const acoes=document.createElement('div'); acoes.className='acoes'; acoes.appendChild(ir);
+  painel.append(aviso,acoes);
+ }else{
+  const rotulo=document.createElement('label'); rotulo.textContent='Marca-texto';
+  const cores=document.createElement('div'); cores.className='cores-marca';
+  CORES_MARCA.forEach(([cor,nome])=>{
+   const b=document.createElement('button'); b.type='button';
+   b.className='btn-cor '+cor+(marca&&marca.cor===cor?' ativa':'');
+   b.title='Marcar de '+nome.toLowerCase(); b.setAttribute('aria-label','Marcar de '+nome.toLowerCase());
+   b.onclick=()=>marcarVerso(cor);
+   cores.appendChild(b);
+  });
+  const desmarcar=document.createElement('button'); desmarcar.className='secundario';
+  desmarcar.textContent='Desmarcar'; desmarcar.onclick=()=>marcarVerso(null);
+  cores.appendChild(desmarcar);
+  painel.append(rotulo,cores);
+  const rotuloNota=document.createElement('label'); rotuloNota.textContent='Nota do devocional';
+  const caixaNota=document.createElement('textarea'); caixaNota.id='nota-verso';
+  caixaNota.placeholder='O que Deus falou com você neste versículo?';
+  caixaNota.value=marca?marca.nota||'':'';
+  const acoesNota=document.createElement('div'); acoesNota.className='acoes';
+  const salvarNota=document.createElement('button'); salvarNota.textContent='Salvar nota';
+  salvarNota.onclick=()=>salvarNotaVerso(caixaNota.value);
+  acoesNota.appendChild(salvarNota);
+  if(marca&&marca.nota){
+   const apagarNota=document.createElement('button'); apagarNota.className='perigo';
+   apagarNota.textContent='Apagar nota'; apagarNota.onclick=()=>salvarNotaVerso('');
+   acoesNota.appendChild(apagarNota);
+  }
+  painel.append(rotuloNota,caixaNota,acoesNota);
+  if(MODO_NUVEM&&(marcacoesSemTabela||diarioSemTabela)){
+   const aviso=document.createElement('p'); aviso.className='muted';
+   aviso.textContent=avisoSemTabelaDiario(); painel.appendChild(aviso);
+  }
+ }
+ const acoes=document.createElement('div'); acoes.className='acoes';
+ const imagem=document.createElement('button'); imagem.className='secundario';
+ imagem.textContent='Criar imagem'; imagem.onclick=()=>criarImagemVerso(v);
+ acoes.appendChild(imagem);
+ if(conta){
+  const diario=document.createElement('button'); diario.className='secundario';
+  diario.textContent='Adicionar ao diário';
+  diario.onclick=()=>{
+   const caixa=document.getElementById('nota-verso');
+   adicionarAoDiario(referenciaVerso(v.livro,v.capitulo,v.versiculo),v.texto,
+    caixa?caixa.value.trim():(marca?marca.nota||'':''));
+  };
+  acoes.appendChild(diario);
+ }
+ const fechar=document.createElement('button'); fechar.className='secundario';
+ fechar.textContent='Fechar'; fechar.onclick=()=>{ versoSelecionado=null; reabrirCapituloAtual(); };
+ acoes.appendChild(fechar);
+ painel.appendChild(acoes);
+ return painel;
+}
+async function gravarMarcacao(livro,capitulo,versiculo,cor,nota){
+ const conta=contaAtual(); if(!conta) return false;
+ const agora=new Date().toISOString();
+ const vazia=!cor&&!(nota||'').trim();
+ if(MODO_NUVEM&&!marcacoesSemTabela){
+  const resp=vazia
+   ? await sb.from('marcacoes').delete().eq('usuario_id',conta.id)
+      .eq('livro',livro).eq('capitulo',capitulo).eq('versiculo',versiculo)
+   : await sb.from('marcacoes').upsert(
+      {usuario_id:conta.id,livro,capitulo,versiculo,cor:cor||null,nota:(nota||'').trim(),atualizado_em:agora},
+      {onConflict:'usuario_id,livro,capitulo,versiculo'});
+  if(resp.error){
+   if(tabelaMarcacoesDiarioFaltando(resp.error)) marcacoesSemTabela=true;
+   else{ alert('Não consegui salvar: '+resp.error.message); return false; }
+  }else{
+   marcacoesNuvem=marcacoesNuvem.filter(m=>!(m.livro===livro&&m.capitulo===capitulo&&m.versiculo===versiculo));
+   if(!vazia) marcacoesNuvem.push({usuario_id:conta.id,livro,capitulo,versiculo,cor:cor||null,nota:(nota||'').trim(),atualizado_em:agora});
+   gravarLS(LS_MARCACOES,marcacoesLocais().filter(m=>!(m.contaId===conta.id&&m.livro===livro&&m.capitulo===capitulo&&m.versiculo===versiculo)));
+   return true;
+  }
+ }
+ let lista=marcacoesLocais().filter(m=>!(m.contaId===conta.id&&m.livro===livro&&m.capitulo===capitulo&&m.versiculo===versiculo));
+ if(!vazia) lista.push({contaId:conta.id,livro,capitulo,versiculo,cor:cor||null,nota:(nota||'').trim(),atualizadoEm:agora});
+ gravarLS(LS_MARCACOES,lista);
+ if(MODO_NUVEM&&marcacoesSemTabela) alert(avisoSemTabelaDiario());
+ return true;
+}
+async function marcarVerso(cor){
+ const v=versoSelecionado; if(!v) return;
+ const marca=marcacaoDoVerso(v.livro,v.capitulo,v.versiculo);
+ if(await gravarMarcacao(v.livro,v.capitulo,v.versiculo,cor,marca?marca.nota:'')) reabrirCapituloAtual();
+}
+async function salvarNotaVerso(nota){
+ const v=versoSelecionado; if(!v) return;
+ const marca=marcacaoDoVerso(v.livro,v.capitulo,v.versiculo);
+ if(await gravarMarcacao(v.livro,v.capitulo,v.versiculo,marca?marca.cor:null,nota)) reabrirCapituloAtual();
+}
+// ===== Criador de imagem do versículo =====
+let imagemVersoAtual=null;
+function quebrarTextoImagem(ctx,texto,larguraMax){
+ const palavras=texto.split(/\s+/), linhas=[]; let linha='';
+ palavras.forEach(palavra=>{
+  const teste=linha?linha+' '+palavra:palavra;
+  if(ctx.measureText(teste).width>larguraMax&&linha){ linhas.push(linha); linha=palavra; }
+  else linha=teste;
+ });
+ if(linha) linhas.push(linha);
+ return linhas;
+}
+function criarImagemVerso(v){
+ const referencia=referenciaVerso(v.livro,v.capitulo,v.versiculo);
+ const canvas=document.createElement('canvas'); canvas.width=1080; canvas.height=1080;
+ const ctx=canvas.getContext('2d');
+ const fundo=ctx.createLinearGradient(0,0,1080,1080);
+ fundo.addColorStop(0,'#0b2f52'); fundo.addColorStop(.6,'#12568f'); fundo.addColorStop(1,'#1a73c9');
+ ctx.fillStyle=fundo; ctx.fillRect(0,0,1080,1080);
+ ctx.strokeStyle='#c9a227'; ctx.lineWidth=6; ctx.strokeRect(42,42,996,996);
+ ctx.strokeStyle='rgba(201,162,39,.45)'; ctx.lineWidth=2; ctx.strokeRect(62,62,956,956);
+ // Cruz dourada no topo
+ ctx.fillStyle='#c9a227';
+ ctx.fillRect(528,110,24,96); ctx.fillRect(492,142,96,24);
+ ctx.textAlign='center';
+ let tamanho=54;
+ ctx.font='italic '+tamanho+'px Georgia, serif';
+ let linhas=quebrarTextoImagem(ctx,'“'+v.texto+'”',860);
+ while(linhas.length>9&&tamanho>34){
+  tamanho-=4; ctx.font='italic '+tamanho+'px Georgia, serif';
+  linhas=quebrarTextoImagem(ctx,'“'+v.texto+'”',860);
+ }
+ const alturaLinha=tamanho*1.45, alturaTexto=linhas.length*alturaLinha;
+ let y=540-alturaTexto/2+tamanho;
+ ctx.fillStyle='#f2f8ff';
+ linhas.forEach(linha=>{ ctx.fillText(linha,540,y); y+=alturaLinha; });
+ ctx.font='bold 44px Arial, sans-serif'; ctx.fillStyle='#f3e5bd';
+ ctx.fillText(referencia,540,Math.min(y+56,880));
+ ctx.font='bold 34px Arial, sans-serif'; ctx.fillStyle='#c9a227';
+ ctx.fillText('Rede Cristã',540,972);
+ const url=canvas.toDataURL('image/png');
+ imagemVersoAtual={canvas,url,referencia,texto:v.texto};
+ const caixa=document.getElementById('criador-imagem'); caixa.innerHTML='';
+ const card=document.createElement('div'); card.className='card criador-imagem';
+ const titulo=document.createElement('h3'); titulo.textContent='Imagem de '+referencia;
+ const img=document.createElement('img'); img.src=url; img.alt='Imagem com o versículo '+referencia;
+ const acoes=document.createElement('div'); acoes.className='acoes';
+ const salvar=document.createElement('button'); salvar.textContent='Salvar imagem';
+ salvar.onclick=salvarImagemVerso;
+ const compartilhar=document.createElement('button'); compartilhar.className='secundario';
+ compartilhar.textContent='Compartilhar'; compartilhar.onclick=compartilharImagemVerso;
+ const fechar=document.createElement('button'); fechar.className='secundario';
+ fechar.textContent='Fechar'; fechar.onclick=()=>{ caixa.innerHTML=''; imagemVersoAtual=null; };
+ acoes.append(salvar,compartilhar,fechar);
+ card.append(titulo,img,acoes); caixa.appendChild(card);
+ card.scrollIntoView({block:'nearest'});
+}
+function nomeArquivoImagem(){
+ const ref=imagemVersoAtual?imagemVersoAtual.referencia:'versiculo';
+ return 'rede-crista-'+norm(ref).replace(/[^a-z0-9]+/g,'-')+'.png';
+}
+function salvarImagemVerso(){
+ if(!imagemVersoAtual) return;
+ const a=document.createElement('a');
+ a.href=imagemVersoAtual.url; a.download=nomeArquivoImagem();
+ document.body.appendChild(a); a.click(); a.remove();
+}
+async function compartilharImagemVerso(){
+ if(!imagemVersoAtual) return;
+ const texto='“'+imagemVersoAtual.texto+'” — '+imagemVersoAtual.referencia+' (Rede Cristã)';
+ try{
+  if(navigator.share&&imagemVersoAtual.canvas.toBlob){
+   const blob=await new Promise(r=>imagemVersoAtual.canvas.toBlob(r,'image/png'));
+   if(blob){
+    const arquivo=new File([blob],nomeArquivoImagem(),{type:'image/png'});
+    if(!navigator.canShare||navigator.canShare({files:[arquivo]})){
+     await navigator.share({files:[arquivo],title:imagemVersoAtual.referencia,text:texto});
+     return;
+    }
+   }
+  }
+  if(navigator.share){ await navigator.share({title:imagemVersoAtual.referencia,text:texto}); return; }
+  throw new Error('sem compartilhamento');
+ }catch(e){
+  if(e&&e.name==='AbortError') return;
+  salvarImagemVerso();
+  let copiou=false;
+  try{ await navigator.clipboard.writeText(texto); copiou=true; }catch(e2){}
+  alert('Este aparelho não compartilha direto daqui. Salvei a imagem'+(copiou?' e copiei o texto':'')+': é só anexar onde você quiser.');
+ }
+}
+// ===== Diário =====
+async function adicionarAoDiario(referencia,texto,nota){
+ const conta=contaAtual();
+ if(!conta){ alert('Para guardar no diário, você precisa de uma conta.'); irParaAba('perfil'); return false; }
+ const agora=new Date().toISOString();
+ if(MODO_NUVEM&&!diarioSemTabela){
+  const resp=await sb.from('diario').insert(
+   {usuario_id:conta.id,referencia:referencia||'',texto:texto||'',nota:(nota||'').trim()})
+   .select().single();
+  if(resp.error){
+   if(tabelaMarcacoesDiarioFaltando(resp.error)) diarioSemTabela=true;
+   else{ alert('Não consegui guardar no diário: '+resp.error.message); return false; }
+  }else{
+   if(resp.data) diarioNuvem.unshift(resp.data);
+   alert('Guardado no seu diário.');
+   return true;
+  }
+ }
+ const lista=diarioLocal();
+ lista.push({id:'local-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),contaId:conta.id,
+  referencia:referencia||'',texto:texto||'',nota:(nota||'').trim(),criadoEm:agora,atualizadoEm:agora});
+ gravarLS(LS_DIARIO,lista);
+ alert(MODO_NUVEM&&diarioSemTabela
+  ? 'Guardado no seu diário neste aparelho. '+avisoSemTabelaDiario()
+  : 'Guardado no seu diário.');
+ return true;
+}
+async function salvarEdicaoDiario(entrada,texto,nota){
+ const conta=contaAtual(); if(!conta) return false;
+ const agora=new Date().toISOString();
+ if(MODO_NUVEM&&!diarioSemTabela&&!String(entrada.id).startsWith('local-')){
+  const resp=await sb.from('diario').update({texto,nota,atualizado_em:agora})
+   .eq('id',entrada.id).eq('usuario_id',conta.id);
+  if(resp.error){
+   if(tabelaMarcacoesDiarioFaltando(resp.error)) diarioSemTabela=true;
+   else{ alert('Não consegui salvar: '+resp.error.message); return false; }
+  }else{
+   const e=diarioNuvem.find(x=>x.id===entrada.id);
+   if(e){ e.texto=texto; e.nota=nota; e.atualizado_em=agora; }
+   return true;
+  }
+ }
+ const lista=diarioLocal();
+ const e=lista.find(x=>x.id===entrada.id&&x.contaId===conta.id);
+ if(e){ e.texto=texto; e.nota=nota; e.atualizadoEm=agora; gravarLS(LS_DIARIO,lista); }
+ return true;
+}
+async function apagarEntradaDiario(entrada){
+ const conta=contaAtual(); if(!conta) return;
+ if(!confirm('Apagar esta entrada do seu diário?')) return;
+ if(MODO_NUVEM&&!diarioSemTabela&&!String(entrada.id).startsWith('local-')){
+  const resp=await sb.from('diario').delete().eq('id',entrada.id).eq('usuario_id',conta.id);
+  if(resp.error&&!tabelaMarcacoesDiarioFaltando(resp.error))
+   return alert('Não consegui apagar: '+resp.error.message);
+  if(resp.error) diarioSemTabela=true;
+  else diarioNuvem=diarioNuvem.filter(x=>x.id!==entrada.id);
+ }
+ gravarLS(LS_DIARIO,diarioLocal().filter(x=>x.id!==entrada.id));
+ diarioEditandoId=null;
+ renderizarDiario();
+}
+function renderizarDiario(){
+ const caixa=document.getElementById('diario-conteudo'); if(!caixa) return;
+ caixa.innerHTML='';
+ const conta=contaAtual();
+ if(!conta){
+  const card=document.createElement('div'); card.className='card';
+  const p=document.createElement('p');
+  p.textContent='Para ter seu diário, você precisa de uma conta. Suas entradas ficam privadas, só para você.';
+  const ir=document.createElement('button'); ir.textContent='Ir para o Perfil';
+  ir.onclick=()=>irParaAba('perfil');
+  card.append(p,ir); caixa.appendChild(card);
+  return;
+ }
+ if(MODO_NUVEM&&(marcacoesSemTabela||diarioSemTabela)){
+  const aviso=document.createElement('p'); aviso.className='muted';
+  aviso.textContent=avisoSemTabelaDiario(); caixa.appendChild(aviso);
+ }
+ const compositor=document.createElement('div'); compositor.className='card';
+ const titulo=document.createElement('b'); titulo.textContent='Escrever no diário';
+ const caixaTexto=document.createElement('textarea'); caixaTexto.id='diario-livre';
+ caixaTexto.placeholder='O que Deus falou com você hoje?';
+ const guardar=document.createElement('button'); guardar.textContent='Guardar no diário';
+ guardar.onclick=async()=>{
+  const texto=caixaTexto.value.trim();
+  if(!texto) return alert('Escreva alguma coisa antes de guardar.');
+  if(await adicionarAoDiario('','',texto)){ caixaTexto.value=''; renderizarDiario(); }
+ };
+ compositor.append(titulo,caixaTexto,guardar);
+ caixa.appendChild(compositor);
+ const entradas=minhasEntradasDiario();
+ if(!entradas.length){
+  const vazio=document.createElement('p'); vazio.className='muted';
+  vazio.textContent='Seu diário ainda está vazio. Toque num versículo na Bíblia e escolha “Adicionar ao diário”, ou escreva aqui em cima.';
+  caixa.appendChild(vazio);
+  return;
+ }
+ let dataAtual='';
+ entradas.forEach(entrada=>{
+  const quando=entrada.criadoEm?new Date(entrada.criadoEm):null;
+  const dia=quando&&!isNaN(quando)
+   ? quando.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}) : '';
+  if(dia&&dia!==dataAtual){
+   dataAtual=dia;
+   const h=document.createElement('p'); h.className='diario-data';
+   h.textContent=dia.charAt(0).toUpperCase()+dia.slice(1);
+   caixa.appendChild(h);
+  }
+  const card=document.createElement('div'); card.className='card diario-entrada';
+  if(entrada.referencia){
+   const ref=document.createElement('div'); ref.className='ref'; ref.textContent=entrada.referencia;
+   card.appendChild(ref);
+  }
+  if(diarioEditandoId===entrada.id){
+   let caixaEditarTexto=null;
+   if(!entrada.referencia){
+    caixaEditarTexto=document.createElement('textarea');
+    caixaEditarTexto.value=entrada.nota||entrada.texto||'';
+    card.appendChild(caixaEditarTexto);
+   }else{
+    const texto=document.createElement('p'); texto.className='texto-verso';
+    texto.textContent='“'+entrada.texto+'”'; card.appendChild(texto);
+   }
+   const caixaEditarNota=document.createElement('textarea');
+   caixaEditarNota.placeholder='Sua nota do devocional';
+   caixaEditarNota.value=entrada.referencia?entrada.nota||'':'';
+   if(entrada.referencia) card.appendChild(caixaEditarNota);
+   const acoes=document.createElement('div'); acoes.className='acoes';
+   const salvar=document.createElement('button'); salvar.textContent='Salvar';
+   salvar.onclick=async()=>{
+    const ok=entrada.referencia
+     ? await salvarEdicaoDiario(entrada,entrada.texto,caixaEditarNota.value.trim())
+     : await salvarEdicaoDiario(entrada,'',caixaEditarTexto.value.trim());
+    if(ok){ diarioEditandoId=null; renderizarDiario(); }
+   };
+   const cancelar=document.createElement('button'); cancelar.className='secundario';
+   cancelar.textContent='Cancelar';
+   cancelar.onclick=()=>{ diarioEditandoId=null; renderizarDiario(); };
+   acoes.append(salvar,cancelar); card.appendChild(acoes);
+  }else{
+   if(entrada.texto){
+    const texto=document.createElement('p');
+    texto.className=entrada.referencia?'texto-verso':'';
+    texto.textContent=entrada.referencia?'“'+entrada.texto+'”':entrada.texto;
+    card.appendChild(texto);
+   }
+   if(entrada.nota){
+    const nota=document.createElement('p'); nota.textContent=entrada.nota;
+    card.appendChild(nota);
+   }
+   if(quando&&!isNaN(quando)){
+    const hora=document.createElement('span'); hora.className='quando';
+    hora.textContent=quando.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    card.appendChild(hora);
+   }
+   const acoes=document.createElement('div'); acoes.className='acoes';
+   const editar=document.createElement('button'); editar.className='secundario';
+   editar.textContent='Editar';
+   editar.onclick=()=>{ diarioEditandoId=entrada.id; renderizarDiario(); };
+   const apagar=document.createElement('button'); apagar.className='perigo';
+   apagar.textContent='Apagar'; apagar.onclick=()=>apagarEntradaDiario(entrada);
+   acoes.append(editar,apagar); card.appendChild(acoes);
+  }
+  caixa.appendChild(card);
+ });
+}
+
 // ===== Cronômetros de uso (app + aba ao mesmo tempo) =====
 // O cronômetro do app roda independente da aba; o da aba conta junto.
 // Ex.: na Bíblia, consome tempo do app E da Bíblia ao mesmo tempo.
