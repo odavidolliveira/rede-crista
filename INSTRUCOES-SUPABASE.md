@@ -98,3 +98,18 @@ colar no site pra você — são públicas, não dão acesso de dono.
 - Excluir conta pelo site apaga perfil e publicações; o login (e-mail) só
   você apaga no painel: **Authentication → Users**.
 - Foto de perfil fica salva como imagem pequena dentro do próprio perfil.
+
+## Progresso dos cursos na nuvem (opcional, recomendado)
+
+A Escola Bíblica já salva o progresso neste aparelho. Para o progresso dos
+cursos acompanhar a conta em qualquer aparelho, rode também este código no
+**SQL Editor** (pode ser junto com o do passo 2 ou depois, sem apagar nada):
+
+```sql
+alter table public.perfis
+  add column if not exists cursos_progresso jsonb default '{}'::jsonb;
+```
+
+Sem essa coluna, nada quebra: o site tenta salvar na nuvem, não consegue e
+mantém o progresso só neste aparelho. Com a coluna, ao entrar na conta o site
+junta o progresso do aparelho com o da nuvem e passa a salvar nos dois.

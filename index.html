@@ -40,6 +40,12 @@ nav button.active{color:#1769aa}
 .perigo{background:#fdecec;color:#b3261e}
 .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 label{font-size:13px;color:#526174;font-weight:bold}
+.barra{height:10px;background:#e4eaf1;border-radius:6px;overflow:hidden;margin:8px 0}
+.barra div{height:100%;background:#1769aa}
+.aula-item{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.certificado{text-align:center;border:3px double #1769aa;border-radius:14px;padding:28px 18px;background:#fffdf5}
+.certificado h3{font-size:24px;color:#1769aa;margin:8px 0}
+.texto-aula{line-height:1.7}
 </style>
 </head>
 <body>
@@ -85,16 +91,12 @@ label{font-size:13px;color:#526174;font-weight:bold}
 
 <section id="cursos" class="page">
 <h2>🎓 Escola Bíblica</h2>
-<div class="card">
-<span class="tag">CURSO</span>
-<h3>Introdução à Bíblia</h3>
-<p>Conheça a história, a estrutura e os ensinamentos das Escrituras.</p>
-<button onclick="alert('Área de cursos em desenvolvimento!')">Acessar curso</button>
-</div>
+<p class="muted">Cursos curtos e gratuitos. Seu progresso fica salvo neste aparelho e, com conta na nuvem, também no seu perfil.</p>
+<div id="cursos-conteudo"></div>
 <div class="card">
 <span class="tag">DEVOCIONAL</span>
 <h3>Reflexões diárias</h3>
-<p>Um momento para estudar, refletir e aprofundar sua fé.</p>
+<p>Um momento para estudar, refletir e aprofundar sua fé. Leia um Salmo por dia na aba Bíblia e compartilhe sua reflexão na Comunidade.</p>
 </div>
 </section>
 
@@ -153,7 +155,7 @@ label{font-size:13px;color:#526174;font-weight:bold}
 <hr>
 <p>Publicações: <b id="total">0</b></p>
 <p>Conquistas: 0</p>
-<p>Cursos concluídos: 0</p>
+<p>Cursos concluídos: <b id="cursos-concluidos">0</b></p>
 <div class="acoes"><button class="secundario" onclick="sair()">Sair</button></div>
 </div>
 
@@ -209,6 +211,153 @@ document.getElementById(id).classList.add('active');
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
 botao.classList.add('active');
 }
+// ===== Escola Bíblica (cursos) =====
+const CURSOS=[
+{id:"introducao",titulo:"Introdução à Bíblia",descricao:"Conheça a história, a estrutura e os ensinamentos das Escrituras.",aulas:[
+{titulo:"O que é a Bíblia",ref:"2 Timóteo 3:16-17; Salmos 119:105",texto:["A Bíblia é a Palavra de Deus escrita por homens inspirados pelo Espírito Santo, ao longo de muitos séculos. Ela não é um livro só: é uma biblioteca de 66 livros, divididos em Antigo Testamento (39) e Novo Testamento (27).","Paulo escreve que toda a Escritura é inspirada por Deus e útil para ensinar, corrigir e instruir na justiça (2 Timóteo 3:16-17). O salmista a chama de lâmpada para os pés e luz para o caminho (Salmos 119:105): ela mostra o próximo passo e a direção da vida.","Para refletir: qual área da sua vida precisa hoje da luz da Palavra?"]},
+{titulo:"Antigo Testamento: a promessa",ref:"Gênesis 1:1; Gênesis 12:1-3; Êxodo 20:1-17",texto:["O Antigo Testamento começa com a criação: 'No princípio criou Deus os céus e a terra' (Gênesis 1:1). Depois da queda do homem, Deus chama Abraão e promete abençoar, por meio dele, todas as famílias da terra (Gênesis 12:1-3).","De Abraão nasce o povo de Israel. Deus liberta esse povo da escravidão no Egito e lhe entrega os Dez Mandamentos (Êxodo 20), mostrando como viver em aliança com Ele e com o próximo.","Os profetas, mais tarde, denunciam a injustiça e anunciam a vinda do Messias. Todo o Antigo Testamento aponta para Jesus."]},
+{titulo:"Novo Testamento: o cumprimento",ref:"Mateus 1:21; João 1:14; Atos 1:8",texto:["O Novo Testamento conta a vida, a morte e a ressurreição de Jesus. O anjo anuncia que Ele salvará o seu povo dos pecados (Mateus 1:21), e João afirma: 'o Verbo se fez carne e habitou entre nós' (João 1:14).","Depois da ressurreição, Jesus envia os discípulos com a promessa do Espírito Santo: 'recebereis poder... e ser-me-eis testemunhas' (Atos 1:8). Nasce a Igreja.","As cartas dos apóstolos ensinam a viver a fé no dia a dia, e o Apocalipse fecha a Bíblia com a esperança da volta de Cristo e de um novo céu e uma nova terra (Apocalipse 21:1-4)."]},
+{titulo:"Como ler a Bíblia",ref:"Josué 1:8; Atos 17:11; Tiago 1:22",texto:["Comece pelos Evangelhos (Mateus, Marcos, Lucas e João) para conhecer Jesus, e leia um pouco todos os dias. Deus ordena a Josué meditar na Palavra dia e noite (Josué 1:8).","Os bereanos são elogiados porque examinavam as Escrituras todos os dias para conferir o que ouviam (Atos 17:11). Faça perguntas ao texto: quem fala, para quem, o que isso ensina sobre Deus e sobre mim?","E não seja só ouvinte: Tiago 1:22 manda ser praticante da Palavra. Leitura sem prática vira informação; com prática, vira transformação."]},
+{titulo:"A mensagem central: Jesus",ref:"Lucas 24:27; João 3:16; Romanos 10:9",texto:["No caminho de Emaús, Jesus explicou, começando por Moisés e todos os profetas, o que as Escrituras diziam a respeito dele (Lucas 24:27). A Bíblia inteira tem um centro: Cristo.","João 3:16 resume o evangelho: Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna.","A resposta a essa mensagem é fé e confissão: 'se com a tua boca confessares ao Senhor Jesus, e em teu coração creres que Deus o ressuscitou dentre os mortos, serás salvo' (Romanos 10:9)."]}]},
+{id:"vida-jesus",titulo:"Vida de Jesus",descricao:"Do nascimento à ressurreição: quem foi Jesus e o que Ele ensinou.",aulas:[
+{titulo:"O nascimento de Jesus",ref:"Lucas 2:1-20; Mateus 2:1-12",texto:["Jesus nasceu em Belém, nos dias do imperador César Augusto, filho de Maria, da linhagem de Davi (Lucas 2). Foi deitado numa manjedoura, e anjos anunciaram aos pastores: 'nasceu o Salvador, que é Cristo, o Senhor'.","Magos do Oriente vieram adorá-lo e ofereceram ouro, incenso e mirra (Mateus 2). Desde o berço, Jesus é apresentado como Rei e Salvador, não só de Israel, mas de todas as nações.","Aos 12 anos, Ele já estava no templo entre os mestres, e dizia ser necessário cuidar dos negócios do Pai (Lucas 2:49)."]},
+{titulo:"Batismo e tentação",ref:"Mateus 3:13-17; Mateus 4:1-11",texto:["Por volta dos 30 anos, Jesus foi batizado por João no rio Jordão. O céu se abriu, o Espírito desceu como pomba e a voz do Pai declarou: 'Este é o meu Filho amado' (Mateus 3:17).","Logo depois, foi levado ao deserto e tentado por Satanás três vezes. A cada tentação, respondeu com a Escritura: 'Está escrito' (Mateus 4). Ele venceu onde Adão e Israel haviam caído.","Jesus entende a nossa tentação, porque foi tentado em tudo, mas sem pecado (Hebreus 4:15). Nele há socorro para quem é tentado."]},
+{titulo:"Ensinos e milagres",ref:"Mateus 5-7; Marcos 1:40-42; João 6:1-14",texto:["No Sermão do Monte (Mateus 5-7), Jesus ensina as bem-aventuranças, o amor aos inimigos, a oração do Pai Nosso e a regra de ouro: fazer aos outros o que queremos que nos façam.","Seus milagres mostram compaixão e autoridade: curou um leproso tocando nele (Marcos 1:40-42) e alimentou mais de cinco mil pessoas com cinco pães e dois peixes (João 6).","Jesus resumiu a Lei em dois mandamentos: amar a Deus de todo o coração e amar o próximo como a si mesmo (Mateus 22:37-40)."]},
+{titulo:"A cruz",ref:"Lucas 23:33-46; Isaías 53:5; João 19:30",texto:["Traído por Judas, julgado injustamente e condenado à cruz, Jesus carregou os nossos pecados. Isaías já anunciara: 'Ele foi ferido pelas nossas transgressões... e pelas suas pisaduras fomos sarados' (Isaías 53:5).","Mesmo na cruz, Ele orou pelos que o crucificavam: 'Pai, perdoa-lhes, porque não sabem o que fazem' (Lucas 23:34), e prometeu o paraíso ao ladrão arrependido.","Ao morrer, declarou: 'Está consumado' (João 19:30) — a obra da salvação estava completa. O véu do templo se rasgou: o caminho para Deus foi aberto."]},
+{titulo:"Ressurreição e envio",ref:"Mateus 28:1-10; 1 Coríntios 15:3-8; Mateus 28:19-20",texto:["No terceiro dia, o túmulo estava vazio. O anjo anunciou às mulheres: 'Ele não está aqui, porque já ressuscitou' (Mateus 28:6). Jesus apareceu vivo aos discípulos e a mais de quinhentos irmãos de uma vez (1 Coríntios 15:6).","A ressurreição é o coração da fé cristã: se Cristo não ressuscitou, a fé é vã; mas Ele ressuscitou, e por isso há esperança de vida eterna (1 Coríntios 15).","Antes de subir ao céu, Jesus enviou os discípulos: 'Ide, fazei discípulos de todas as nações... e eis que eu estou convosco todos os dias' (Mateus 28:19-20)."]}]},
+{id:"salmos-oracao",titulo:"Salmos e Oração",descricao:"Aprenda a orar com os Salmos: louvor, confiança, arrependimento e gratidão.",aulas:[
+{titulo:"O que são os Salmos",ref:"Salmos 1; Salmos 150",texto:["O livro de Salmos reúne 150 cânticos e orações do povo de Deus, muitos deles de Davi. É o hinário e o livro de orações da Bíblia: nele cabem alegria, tristeza, medo, gratidão e esperança.","O Salmo 1 abre o livro mostrando dois caminhos: o do justo, que medita na Palavra dia e noite como árvore plantada junto às águas, e o do ímpio, como palha levada pelo vento.","O Salmo 150 fecha com louvor total: tudo o que tem fôlego louve ao Senhor. Orar com os Salmos é aprender a falar com Deus com as palavras que Ele mesmo nos deu."]},
+{titulo:"Louvor e gratidão",ref:"Salmos 100; Salmos 103:1-5",texto:["O Salmo 100 convida: 'Entrai pelas suas portas com gratidão, e em seus átrios com louvor'. Gratidão não depende das circunstâncias; é reconhecimento de quem Deus é e do que Ele fez.","Davi ordena à própria alma: 'Bendize, ó minha alma, ao Senhor, e não te esqueças de nenhum dos seus benefícios' (Salmos 103:2). Ele perdoa, sara, resgata e coroa de bondade.","Prática: antes de pedir qualquer coisa, agradeça a Deus por três bênçãos concretas do seu dia."]},
+{titulo:"Confiança no medo",ref:"Salmos 23; Salmos 46:1-3",texto:["O Salmo 23 apresenta Deus como Pastor: nada falta, Ele guia, restaura a alma e acompanha até pelo vale da sombra da morte. A confiança não vem da ausência de perigo, mas da presença do Pastor.","O Salmo 46 declara: 'Deus é o nosso refúgio e fortaleza, socorro bem presente na angústia'. Mesmo que a terra se mude e os montes se abalem, o povo de Deus não teme.","Quando o medo apertar, leia o Salmo 23 em voz alta, devagar, trocando o 'ele' por 'Tu': 'Tu estás comigo'."]},
+{titulo:"Arrependimento e perdão",ref:"Salmos 51; Salmos 32:1-5",texto:["Depois de pecar gravemente, Davi orou o Salmo 51: 'Cria em mim, ó Deus, um coração puro'. Ele não deu desculpas; confessou, pediu misericórdia e restauração da alegria da salvação.","O Salmo 32 mostra o alívio do perdão: enquanto calava, os ossos envelheciam; quando confessou, Deus perdoou. 'Bem-aventurado aquele cuja transgressão é perdoada'.","Oração de arrependimento não afasta de Deus: aproxima. Ele não despreza um coração quebrantado e contrito (Salmos 51:17)."]},
+{titulo:"O Pai Nosso: modelo de oração",ref:"Mateus 6:9-13; Filipenses 4:6-7",texto:["Jesus ensinou a orar chamando Deus de Pai: santificado seja o teu nome, venha o teu reino, seja feita a tua vontade. Primeiro Deus e o seu reino; depois as nossas necessidades.","Pedimos o pão de cada dia (dependência), o perdão das dívidas perdoando os devedores (reconciliação) e livramento da tentação e do mal (proteção).","Paulo completa: em tudo, pela oração e súplica, com ações de graças, apresentem seus pedidos a Deus — e a paz de Deus guardará coração e mente (Filipenses 4:6-7)."]}]}
+];
+const LS_CURSOS='rc_cursos_progresso';
+let cursoAberto=null, aulaAberta=null;
+function chaveProgresso(){ const c=contaAtual(); return c?c.id:'visitante'; }
+function progressoCursos(){ const tudo=lerLS(LS_CURSOS,{}); return tudo[chaveProgresso()]||{}; }
+function salvarProgressoCursos(prog){
+ const tudo=lerLS(LS_CURSOS,{}); tudo[chaveProgresso()]=prog; gravarLS(LS_CURSOS,tudo);
+ if(MODO_NUVEM&&perfilNuvem&&sb){
+  sb.from('perfis').update({cursos_progresso:prog}).eq('id',perfilNuvem.id).then(()=>{},()=>{});
+ }
+ atualizarContadorCursos();
+}
+function cursoConcluido(curso,prog){ return (prog[curso.id]||[]).length>=curso.aulas.length; }
+function atualizarContadorCursos(){
+ const el=document.getElementById('cursos-concluidos'); if(!el) return;
+ const prog=progressoCursos();
+ el.textContent=CURSOS.filter(c=>cursoConcluido(c,prog)).length;
+}
+async function carregarProgressoNuvem(){
+ if(!MODO_NUVEM||!perfilNuvem||!sb) return;
+ try{
+  const {data,error}=await sb.from('perfis').select('cursos_progresso').eq('id',perfilNuvem.id).single();
+  if(error||!data||!data.cursos_progresso) return;
+  const local=progressoCursos(), nuvem=data.cursos_progresso, junto={...local};
+  Object.keys(nuvem).forEach(k=>{ junto[k]=[...new Set([...(local[k]||[]),...(nuvem[k]||[])])]; });
+  const tudo=lerLS(LS_CURSOS,{}); tudo[chaveProgresso()]=junto; gravarLS(LS_CURSOS,tudo);
+ }catch(e){}
+ atualizarContadorCursos(); renderizarCursos();
+}
+function renderizarCursos(){
+ const caixa=document.getElementById('cursos-conteudo'); if(!caixa) return;
+ caixa.innerHTML='';
+ const prog=progressoCursos();
+ if(aulaAberta!==null&&cursoAberto!==null) return renderizarAula(caixa,prog);
+ if(cursoAberto!==null) return renderizarCurso(caixa,prog);
+ CURSOS.forEach((curso,i)=>{
+  const feitas=(prog[curso.id]||[]).length, total=curso.aulas.length;
+  const card=document.createElement('div'); card.className='card';
+  const tag=document.createElement('span'); tag.className='tag';
+  tag.textContent=cursoConcluido(curso,prog)?'CURSO CONCLUÍDO ✓':'CURSO · '+total+' AULAS';
+  const h=document.createElement('h3'); h.textContent=curso.titulo;
+  const d=document.createElement('p'); d.textContent=curso.descricao;
+  const barra=document.createElement('div'); barra.className='barra';
+  const dentro=document.createElement('div'); dentro.style.width=Math.round(feitas/total*100)+'%'; barra.appendChild(dentro);
+  const info=document.createElement('p'); info.className='muted'; info.textContent=feitas+' de '+total+' aulas concluídas';
+  const btn=document.createElement('button'); btn.textContent=feitas?'Continuar curso':'Acessar curso';
+  btn.onclick=()=>{ cursoAberto=i; aulaAberta=null; renderizarCursos(); };
+  card.append(tag,h,d,barra,info,btn); caixa.appendChild(card);
+ });
+}
+function renderizarCurso(caixa,prog){
+ const curso=CURSOS[cursoAberto], feitas=prog[curso.id]||[];
+ const voltar=document.createElement('button'); voltar.className='secundario'; voltar.textContent='← Cursos';
+ voltar.onclick=()=>{ cursoAberto=null; renderizarCursos(); };
+ const h=document.createElement('h3'); h.textContent=curso.titulo;
+ const d=document.createElement('p'); d.className='muted'; d.textContent=curso.descricao;
+ caixa.append(voltar,h,d);
+ curso.aulas.forEach((aula,i)=>{
+  const card=document.createElement('div'); card.className='card aula-item';
+  const info=document.createElement('div');
+  const t=document.createElement('b'); t.textContent=(feitas.includes(i)?'✓ ':'')+'Aula '+(i+1)+': '+aula.titulo;
+  const r=document.createElement('div'); r.className='muted'; r.textContent=aula.ref;
+  info.append(t,r);
+  const btn=document.createElement('button'); btn.textContent=feitas.includes(i)?'Reler':'Ler';
+  btn.onclick=()=>{ aulaAberta=i; renderizarCursos(); };
+  card.append(info,btn); caixa.appendChild(card);
+ });
+ if(cursoConcluido(curso,prog)){
+  const btn=document.createElement('button'); btn.textContent='🏅 Ver certificado';
+  btn.onclick=()=>renderizarCertificado(caixa,curso);
+  caixa.appendChild(btn);
+ }
+}
+function renderizarAula(caixa,prog){
+ const curso=CURSOS[cursoAberto], aula=curso.aulas[aulaAberta];
+ const voltar=document.createElement('button'); voltar.className='secundario'; voltar.textContent='← '+curso.titulo;
+ voltar.onclick=()=>{ aulaAberta=null; renderizarCursos(); };
+ const card=document.createElement('div'); card.className='card';
+ const tag=document.createElement('span'); tag.className='tag';
+ tag.textContent='AULA '+(aulaAberta+1)+' DE '+curso.aulas.length+' · '+aula.ref;
+ const h=document.createElement('h3'); h.textContent=aula.titulo;
+ card.append(tag,h);
+ aula.texto.forEach(par=>{ const p=document.createElement('p'); p.className='texto-aula'; p.textContent=par; card.appendChild(p); });
+ const feitas=prog[curso.id]||[], jaFeita=feitas.includes(aulaAberta);
+ const acoes=document.createElement('div'); acoes.className='acoes';
+ const concluir=document.createElement('button');
+ concluir.textContent=jaFeita?'✓ Aula concluída':'Marcar aula como concluída';
+ concluir.disabled=jaFeita;
+ concluir.onclick=()=>{
+  const p2=progressoCursos(); const lista=p2[curso.id]||[];
+  if(!lista.includes(aulaAberta)) lista.push(aulaAberta);
+  p2[curso.id]=lista; salvarProgressoCursos(p2);
+  if(cursoConcluido(curso,p2)){ aulaAberta=null; renderizarCursos(); const c2=document.getElementById('cursos-conteudo'); renderizarCertificado(c2,curso); }
+  else if(aulaAberta<curso.aulas.length-1){ aulaAberta++; renderizarCursos(); }
+  else { aulaAberta=null; renderizarCursos(); }
+ };
+ acoes.appendChild(concluir);
+ if(aulaAberta<curso.aulas.length-1){
+  const prox=document.createElement('button'); prox.className='secundario'; prox.textContent='Próxima aula →';
+  prox.onclick=()=>{ aulaAberta++; renderizarCursos(); }; acoes.appendChild(prox);
+ }
+ card.appendChild(acoes);
+ caixa.append(voltar,card);
+ caixa.scrollIntoView();
+}
+function renderizarCertificado(caixa,curso){
+ caixa.innerHTML='';
+ const conta=contaAtual();
+ const nome=conta?conta.nome:'Aluno(a) da Rede Cristã';
+ const cert=document.createElement('div'); cert.className='card certificado';
+ const cruz=document.createElement('div'); cruz.style.fontSize='36px'; cruz.textContent='✝';
+ const tag=document.createElement('span'); tag.className='tag'; tag.textContent='CERTIFICADO DE CONCLUSÃO';
+ const h=document.createElement('h3'); h.textContent=curso.titulo;
+ const p1=document.createElement('p'); p1.textContent='Certificamos que';
+ const nomeEl=document.createElement('h3'); nomeEl.textContent=nome;
+ const p2=document.createElement('p');
+ p2.textContent='concluiu todas as '+curso.aulas.length+' aulas do curso "'+curso.titulo+'" na Escola Bíblica da Rede Cristã, em '+new Date().toLocaleDateString('pt-BR')+'.';
+ const verso=document.createElement('p'); verso.className='muted';
+ verso.textContent='"Lâmpada para os meus pés é a tua palavra, e luz, para o meu caminho." — Salmos 119:105';
+ cert.append(cruz,tag,h,p1,nomeEl,p2,verso);
+ const voltar=document.createElement('button'); voltar.className='secundario'; voltar.textContent='← Voltar ao curso';
+ voltar.onclick=()=>renderizarCursos();
+ caixa.append(cert,voltar);
+ caixa.scrollIntoView();
+}
+
+
 // ===== Contas locais (sem servidor: tudo fica neste aparelho) =====
 const LS_CONTAS='rc_contas', LS_SESSAO='rc_sessao', LS_POSTS='rc_posts';
 function lerLS(chave,padrao){ try{ const v=localStorage.getItem(chave); return v?JSON.parse(v):padrao; }catch(e){ return padrao; } }
@@ -396,6 +545,8 @@ function atualizarTela(){
   document.getElementById('total').textContent=MODO_NUVEM?postsNuvem.filter(p=>p.autor_id===conta.id).length:lerLS(LS_POSTS,[]).filter(p=>p.autorId===conta.id).length;
  }
  renderizarPosts();
+ atualizarContadorCursos();
+ renderizarCursos();
 }
 // ===== Conta na nuvem (Supabase Auth + banco com RLS) =====
 async function carregarPerfilNuvem(user){
@@ -408,6 +559,7 @@ async function carregarPerfilNuvem(user){
   data=ins.data||novo;
  }
  perfilNuvem={...data,email:user.email};
+ carregarProgressoNuvem();
 }
 async function carregarPostsNuvem(){
  const {data,error}=await sb.from('publicacoes')
@@ -495,6 +647,7 @@ correto?'Correto! Noé construiu a arca. (Gênesis 6–7)':'Não foi dessa vez! 
 document.getElementById('opcoes').querySelectorAll('button').forEach(b=>b.disabled=true);
 }
 
+
 const LIVROS=["Gênesis","Êxodo","Levítico","Números","Deuteronômio","Josué","Juízes","Rute","1 Samuel","2 Samuel","1 Reis","2 Reis","1 Crônicas","2 Crônicas","Esdras","Neemias","Ester","Jó","Salmos","Provérbios","Eclesiastes","Cantares","Isaías","Jeremias","Lamentações","Ezequiel","Daniel","Oséias","Joel","Amós","Obadias","Jonas","Miquéias","Naum","Habacuque","Sofonias","Ageu","Zacarias","Malaquias","Mateus","Marcos","Lucas","João","Atos","Romanos","1 Coríntios","2 Coríntios","Gálatas","Efésios","Filipenses","Colossenses","1 Tessalonicenses","2 Tessalonicenses","1 Timóteo","2 Timóteo","Tito","Filemom","Hebreus","Tiago","1 Pedro","2 Pedro","1 João","2 João","3 João","Judas","Apocalipse"];
 const SIGLAS=["gn","ex","lv","nm","dt","js","jz","rt","1sm","2sm","1rs","2rs","1cr","2cr","ed","ne","et","jo","sl","pv","ec","ct","is","jr","lm","ez","dn","os","jl","am","ob","jn","mq","na","hc","sf","ag","zc","ml","mt","mc","lc","joao","at","rm","1co","2co","gl","ef","fp","cl","1ts","2ts","1tm","2tm","tt","fm","hb","tg","1pe","2pe","1jo","2jo","3jo","jd","ap"];
 let BIBLIA=null, carregando=null, livroAtual=0, capAtual=0;
@@ -581,6 +734,8 @@ async function pesquisar(){
  else if(achados>=50){ const p=document.createElement('p'); p.className='muted'; p.textContent='Mostrando os 50 primeiros resultados.'; res.appendChild(p); }
 }
 mostrarLivros();
+renderizarCursos();
+carregarProgressoNuvem();
 </script>
 
 </body>
