@@ -52,7 +52,7 @@ main h2{color:#0b2f52;text-shadow:0 1px 0 rgba(255,255,255,.35)}
 .post .cabecalho{display:flex;align-items:center;gap:10px}
 .secundario{background:#e1edf9;color:#12568f}
 .perigo{background:#fdecec;color:#b3261e}
-.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 label{font-size:13px;color:#4f637c;font-weight:bold}
 .barra{height:10px;background:#c9ddef;border-radius:6px;overflow:hidden;margin:8px 0}
 .barra div{height:100%;background:#12568f}
@@ -83,9 +83,11 @@ select{width:100%;padding:13px;border:1px solid #b4cde6;border-radius:9px;font-s
 .previa-foto img{width:100%;max-height:320px;object-fit:cover;border-radius:12px;display:block}
 .btn-orando{background:#e1edf9;color:#12568f}
 .btn-orando.ativo{background:#12568f;color:#f2f8ff}
-.btn-amem,.btn-comentarios{background:#e1edf9;color:#12568f;display:inline-flex;align-items:center;gap:7px}
-.btn-amem svg{width:20px;height:20px;flex:none}
+.btn-amem,.btn-comentarios,.btn-orando{background:#e1edf9;color:#12568f;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;line-height:1}
+.btn-amem svg{width:19px;height:19px;flex:none}
+.btn-amem svg path{fill:#1a73c9}
 .btn-amem.ativo{background:#12568f;color:#f2f8ff}
+.btn-amem.ativo svg path{fill:#8ec9f5}
 .comentarios{border-top:1px solid #dcebf7;margin-top:12px;padding-top:10px}
 .comentario{display:flex;gap:9px;padding:8px 0;border-bottom:1px solid #eef4fb}
 .comentario:last-of-type{border-bottom:0}
@@ -1099,7 +1101,7 @@ async function alternarOracao(post){
  atualizarFeedECirculo();
 }
 
-const SVG_MAOS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8c-1.9 2.3-3.5 5.6-3.5 8.9 0 2 .7 3.7 1.9 5L8.5 20h3l.5-2.1.5 2.1h3l-1.9-3.3c1.2-1.3 1.9-3 1.9-5 0-3.3-1.6-6.6-3.5-8.9z"/><path d="M12 2.8v13.4"/><path d="M9.7 7.6c.6 1.9.9 3.8.9 5.7M14.3 7.6c-.6 1.9-.9 3.8-.9 5.7"/></svg>';
+const SVG_CORACAO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
 function atualizarFeedECirculo(){
  renderizarPosts();
  const msg=document.getElementById('circulo-mensagem');
@@ -1249,14 +1251,12 @@ function elementoPost(post){
  const acoes=document.createElement('div'); acoes.className='acoes';
  const btnAmem=document.createElement('button');
  btnAmem.className='btn-amem'+(post.meuAmem?' ativo':'');
- btnAmem.innerHTML=SVG_MAOS;
+ btnAmem.innerHTML=SVG_CORACAO;
  const rotAmem=document.createElement('span');
- rotAmem.textContent=post.meuAmem?'Amém ✓':'Amém';
+ rotAmem.textContent=(post.meuAmem?'Amém ✓':'Amém')+' ('+post.amens+')';
  btnAmem.appendChild(rotAmem);
  btnAmem.title=post.meuAmem?'Você deu Amém. Toque para desfazer.':'Dar Amém';
  btnAmem.onclick=()=>alternarAmem(post);
- const contAmem=document.createElement('span'); contAmem.className='muted';
- contAmem.textContent=post.amens===1?'1 Amém':post.amens+' Améns';
  const totalCom=post.comentarios.length;
  const btnCom=document.createElement('button'); btnCom.className='btn-comentarios';
  btnCom.textContent='Comentários ('+totalCom+')';
@@ -1265,7 +1265,7 @@ function elementoPost(post){
   if(comentariosAbertos.has(post.id)){ comentariosAbertos.delete(post.id); secCom.style.display='none'; }
   else{ comentariosAbertos.add(post.id); secCom.style.display='block'; }
  };
- acoes.append(btnAmem,contAmem,btnCom);
+ acoes.append(btnAmem,btnCom);
  if(post.tipo==='oracao'){
   const btn=document.createElement('button'); btn.className='btn-orando'+(post.orando?' ativo':'');
   btn.textContent=post.orando?'Estou orando ✓':'Estou orando';
