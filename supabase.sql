@@ -151,3 +151,73 @@ create policy "publicacoes visiveis" on public.publicacoes for select using (
 
 -- Cronometros de uso (totais por ano/aba no perfil; so os totais)
 alter table public.perfis add column if not exists tempos jsonb;
+
+-- Notificacoes (sininho): comentario, Amem, circulo, mensagem e oracao
+create table if not exists public.notificacoes (
+  id uuid primary key default gen_random_uuid(),
+  destinatario_id uuid not null references public.perfis(id) on delete cascade,
+  ator_id uuid not null references public.perfis(id) on delete cascade,
+  tipo text not null check (tipo in ('comentario','amem','oracao','circulo_pedido','circulo_aceito','mensagem')),
+  publicacao_id uuid references public.publicacoes(id) on delete cascade,
+  referencia_id uuid,
+  chave text not null,
+  lida boolean not null default false,
+  criado_em timestamptz default now(),
+  check (destinatario_id <> ator_id)
+);
+create unique index if not exists notificacoes_chave_unica
+  on public.notificacoes (chave) where lida = false;
+create index if not exists notificacoes_destinatario_data
+  on public.notificacoes (destinatario_id, criado_em desc);
+alter table public.notificacoes enable row level security;
+drop policy if exists "ver minhas notificacoes" on public.notificacoes;
+create policy "ver minhas notificacoes" on public.notificacoes for select
+  using (auth.uid() = destinatario_id);
+drop policy if exists "criar notificacao da minha acao" on public.notificacoes;
+create policy "criar notificacao da minha acao" on public.notificacoes for insert with check (
+  auth.uid() = notificacoes.ator_id
+  and notificacoes.destinatario_id <> notificacoes.ator_id and (
+    (notificacoes.tipo = 'comentario' and exists (
+      select 1 from public.comentarios c
+      join public.publicacoes p on p.id = c.publicacao_id
+      where c.id = notificacoes.referencia_id and c.autor_id = notificacoes.ator_id
+        and c.publicacao_id = notificacoes.publicacao_id
+        and p.autor_id = notificacoes.destinatario_id))
+    or (notificacoes.tipo = 'amem' and exists (
+      select 1 from public.amens a
+      join public.publicacoes p on p.id = a.publicacao_id
+      where a.usuario_id = notificacoes.ator_id
+        and a.publicacao_id = notificacoes.publicacao_id
+        and p.autor_id = notificacoes.destinatario_id))
+    or (notificacoes.tipo = 'oracao' and exists (
+      select 1 from public.oracoes o
+      join public.publicacoes p on p.id = o.publicacao_id
+      where o.usuario_id = notificacoes.ator_id
+        and o.publicacao_id = notificacoes.publicacao_id
+        and p.autor_id = notificacoes.destinatario_id))
+    or (notificacoes.tipo = 'circulo_pedido' and exists (
+      select 1 from public.amizades a
+      where a.id = notificacoes.referencia_id
+        and a.solicitante_id = notificacoes.ator_id
+        and a.destinatario_id = notificacoes.destinatario_id
+        and a.status = 'pendente'))
+    or (notificacoes.tipo = 'circulo_aceito' and exists (
+      select 1 from public.amizades a
+      where a.id = notificacoes.referencia_id
+        and a.solicitante_id = notificacoes.destinatario_id
+        and a.destinatario_id = notificacoes.ator_id
+        and a.status = 'aceita'))
+    or (notificacoes.tipo = 'mensagem' and exists (
+      select 1 from public.mensagens m
+      where m.id = notificacoes.referencia_id
+        and m.remetente_id = notificacoes.ator_id
+        and m.destinatario_id = notificacoes.destinatario_id))
+  )
+);
+drop policy if exists "marcar minha notificacao lida" on public.notificacoes;
+create policy "marcar minha notificacao lida" on public.notificacoes for update
+  using (auth.uid() = destinatario_id)
+  with check (auth.uid() = destinatario_id);
+drop policy if exists "apagar minha notificacao" on public.notificacoes;
+create policy "apagar minha notificacao" on public.notificacoes for delete
+  using (auth.uid() = destinatario_id);

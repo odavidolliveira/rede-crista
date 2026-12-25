@@ -92,9 +92,10 @@ colar no site pra você — são públicas, não dão acesso de dono.
 ## Limites honestos
 - Plano grátis do Supabase: aguenta bem o começo (centenas de usuários).
   Projeto grátis sem uso por muito tempo pode pausar — é só reativar no painel.
-- Login na nuvem é com **e-mail e senha** (o @usuário é o nome público).
-- Esqueci a senha: o Supabase tem recuperação por e-mail, mas a tela disso
-  ainda não foi feita no site — é o próximo passo quando você quiser.
+- Login na nuvem é com **e-mail ou @usuário e senha**.
+- Esqueci a senha: na tela de entrar, **Esqueci minha senha** envia o link
+  de recuperação do Supabase para o e-mail da conta; ao voltar pelo link, o
+  site mostra a tela para criar a nova senha.
 - Excluir conta pelo site apaga perfil e publicações; o login (e-mail) só
   você apaga no painel: **Authentication → Users**.
 - Foto de perfil fica salva como imagem pequena dentro do próprio perfil.
@@ -176,7 +177,7 @@ e-mail e ninguém lista os e-mails dos outros). Funciona também para contas
 criadas antes, porque lê o @ guardado no cadastro. Sem rodar esse SQL, o
 login por @ avisa para entrar com o e-mail.
 
-## Arrumar o retorno do e-mail de confirmação (localhost)
+## Arrumar o retorno dos e-mails de confirmação e recuperação de senha (localhost)
 
 Se ao clicar no link do e-mail abrir `localhost:3000`, é a configuração do
 projeto — não se muda pelo código do site:
@@ -184,8 +185,9 @@ projeto — não se muda pelo código do site:
 1. No Supabase, menu **Authentication** → **URL Configuration**.
 2. Em **Site URL**, coloque: `https://odavidolliveira.github.io/rede-crista/`
 3. Em **Redirect URLs**, adicione a mesma: `https://odavidolliveira.github.io/rede-crista/`
-4. Salve. Os próximos e-mails de confirmação já voltam para o site certo.
-   (Quem já confirmou não precisa confirmar de novo; é só entrar.)
+4. Salve. Os próximos e-mails de confirmação e de recuperação de senha já
+   voltam para o site certo. (Quem já confirmou não precisa confirmar de
+   novo; é só entrar. O link de recuperação abre a tela de nova senha.)
 
 ## Círculo (amizade mútua)
 
@@ -350,3 +352,97 @@ alter table public.perfis add column if not exists tempos jsonb;
 
 Sem rodar: os tempos ficam guardados só neste aparelho e o Perfil avisa;
 o resto do site continua normal.
+
+## Notificações (sininho) e recuperação de senha
+
+O sininho no topo mostra avisos de **comentário no seu post, Amém no seu
+post, pedido de círculo recebido/aceito, mensagem nova e alguém orando pelo
+seu pedido**. Tocar num aviso marca como lido e leva ao post, ao círculo ou
+à conversa. Para funcionar na nuvem, rode no **SQL Editor** (nova consulta
+→ colar → Run). É o mesmo código da seção "Notificacoes (sininho)" no fim
+do arquivo `supabase.sql`:
+
+```sql
+-- Notificacoes (sininho): comentario, Amem, circulo, mensagem e oracao
+create table if not exists public.notificacoes (
+  id uuid primary key default gen_random_uuid(),
+  destinatario_id uuid not null references public.perfis(id) on delete cascade,
+  ator_id uuid not null references public.perfis(id) on delete cascade,
+  tipo text not null check (tipo in ('comentario','amem','oracao','circulo_pedido','circulo_aceito','mensagem')),
+  publicacao_id uuid references public.publicacoes(id) on delete cascade,
+  referencia_id uuid,
+  chave text not null,
+  lida boolean not null default false,
+  criado_em timestamptz default now(),
+  check (destinatario_id <> ator_id)
+);
+create unique index if not exists notificacoes_chave_unica
+  on public.notificacoes (chave) where lida = false;
+create index if not exists notificacoes_destinatario_data
+  on public.notificacoes (destinatario_id, criado_em desc);
+alter table public.notificacoes enable row level security;
+drop policy if exists "ver minhas notificacoes" on public.notificacoes;
+create policy "ver minhas notificacoes" on public.notificacoes for select
+  using (auth.uid() = destinatario_id);
+drop policy if exists "criar notificacao da minha acao" on public.notificacoes;
+create policy "criar notificacao da minha acao" on public.notificacoes for insert with check (
+  auth.uid() = notificacoes.ator_id
+  and notificacoes.destinatario_id <> notificacoes.ator_id and (
+    (notificacoes.tipo = 'comentario' and exists (
+      select 1 from public.comentarios c
+      join public.publicacoes p on p.id = c.publicacao_id
+      where c.id = notificacoes.referencia_id and c.autor_id = notificacoes.ator_id
+        and c.publicacao_id = notificacoes.publicacao_id
+        and p.autor_id = notificacoes.destinatario_id))
+    or (notificacoes.tipo = 'amem' and exists (
+      select 1 from public.amens a
+      join public.publicacoes p on p.id = a.publicacao_id
+      where a.usuario_id = notificacoes.ator_id
+        and a.publicacao_id = notificacoes.publicacao_id
+        and p.autor_id = notificacoes.destinatario_id))
+    or (notificacoes.tipo = 'oracao' and exists (
+      select 1 from public.oracoes o
+      join public.publicacoes p on p.id = o.publicacao_id
+      where o.usuario_id = notificacoes.ator_id
+        and o.publicacao_id = notificacoes.publicacao_id
+        and p.autor_id = notificacoes.destinatario_id))
+    or (notificacoes.tipo = 'circulo_pedido' and exists (
+      select 1 from public.amizades a
+      where a.id = notificacoes.referencia_id
+        and a.solicitante_id = notificacoes.ator_id
+        and a.destinatario_id = notificacoes.destinatario_id
+        and a.status = 'pendente'))
+    or (notificacoes.tipo = 'circulo_aceito' and exists (
+      select 1 from public.amizades a
+      where a.id = notificacoes.referencia_id
+        and a.solicitante_id = notificacoes.destinatario_id
+        and a.destinatario_id = notificacoes.ator_id
+        and a.status = 'aceita'))
+    or (notificacoes.tipo = 'mensagem' and exists (
+      select 1 from public.mensagens m
+      where m.id = notificacoes.referencia_id
+        and m.remetente_id = notificacoes.ator_id
+        and m.destinatario_id = notificacoes.destinatario_id))
+  )
+);
+drop policy if exists "marcar minha notificacao lida" on public.notificacoes;
+create policy "marcar minha notificacao lida" on public.notificacoes for update
+  using (auth.uid() = destinatario_id)
+  with check (auth.uid() = destinatario_id);
+drop policy if exists "apagar minha notificacao" on public.notificacoes;
+create policy "apagar minha notificacao" on public.notificacoes for delete
+  using (auth.uid() = destinatario_id);
+```
+
+As regras: só o dono lê e marca as próprias notificações como lidas; quem
+fez a ação só cria aviso se a ação existir de verdade (comentário, Amém,
+oração, pedido/aceite de círculo ou mensagem), para ninguém forjar aviso
+para outra pessoa. A chave única impede duplicar o mesmo aviso enquanto ele
+estiver não lido. Sem rodar esse SQL, o sininho avisa na tela que falta
+ligar as notificações no banco — o resto do site continua normal.
+
+A **recuperação de senha** não precisa de SQL: na tela de entrar, "Esqueci
+minha senha" pede o e-mail e o Supabase envia o link. Para o link voltar
+para o site (e não para `localhost`), confira a configuração de URL acima:
+**Authentication → URL Configuration → Site URL** e **Redirect URLs** com
+`https://odavidolliveira.github.io/rede-crista/`.

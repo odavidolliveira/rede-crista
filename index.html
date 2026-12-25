@@ -129,6 +129,17 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 .tempo-linha{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #eef4fb}
 .tempo-linha:last-child{border-bottom:0}
 .tempo-linha.total{font-weight:bold;color:#12568f}
+header{position:relative;padding-left:64px;padding-right:64px}
+.btn-sininho{position:absolute;top:16px;right:16px;width:46px;height:46px;border-radius:50%;background:rgba(250,252,255,.16);color:#f2f8ff;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid rgba(242,248,255,.45)}
+.btn-sininho svg{width:25px;height:25px}
+.btn-sininho.ativo{background:#f2f8ff;color:#12568f}
+.selo-sininho{position:absolute;top:-5px;right:-5px;background:#b3261e;color:#fff;border-radius:20px;min-width:22px;padding:2px 6px;font-size:11px;font-weight:bold;line-height:1.2}
+.notificacao{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;background:rgba(250,252,255,.95);color:#1c2c40;border:1px solid #c9ddef;border-radius:12px;padding:13px;margin:10px 0;font-weight:normal}
+.notificacao.nao-lida{border-left:5px solid #12568f;background:#eef6ff}
+.notificacao .corpo{flex:1;min-width:0;line-height:1.45}
+.notificacao .quando{display:block;color:#4f637c;font-size:12px;margin-top:4px}
+.notificacao .ponto{width:10px;height:10px;border-radius:50%;background:#12568f;flex:none;margin-top:6px}
+.link-senha{background:none;color:#12568f;padding:6px 0;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -139,6 +150,7 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 <p>Fé, Palavra e Comunhão.</p>
 <p class="verso-cab">“Vinde a mim, todos os que estais cansados e oprimidos, e eu vos aliviarei.” — Mateus 11:28</p>
 </div>
+<button class="btn-sininho" id="btn-notificacoes" onclick="abrirNotificacoes()" title="Notificações" aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="selo-sininho" id="selo-notificacoes" style="display:none"></span></button>
 </header>
 
 <nav>
@@ -235,9 +247,25 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 <div id="conversas-conteudo"></div>
 </section>
 
+<section id="notificacoes" class="page">
+<h2>Notificações</h2>
+<p class="muted">Avisos de comentários, Améns, pedidos de círculo, mensagens e orações pelo seu pedido.</p>
+<div id="notificacoes-conteudo"></div>
+</section>
+
 <section id="perfil" class="page">
 <h2>Meu perfil</h2>
 <p class="muted" id="aviso-conta">Conta local neste aparelho: sem servidor ainda. Seus dados ficam só neste navegador — limpar os dados do navegador apaga a conta. A senha é guardada só como código (hash), nunca em texto puro. É uma demonstração local, não uma conta na nuvem.</p>
+
+<div class="card" id="form-nova-senha" style="display:none">
+<h3>Criar nova senha</h3>
+<p class="muted">Você chegou pelo link de recuperação. Escolha uma nova senha para a sua conta.</p>
+<label>Nova senha (mínimo 6 caracteres)</label>
+<input id="nova-senha" type="password" autocomplete="new-password" placeholder="Nova senha">
+<label>Repita a nova senha</label>
+<input id="nova-senha-confirma" type="password" autocomplete="new-password" placeholder="Repita a nova senha">
+<div class="acoes"><button onclick="definirNovaSenha()">Salvar nova senha</button></div>
+</div>
 
 <div id="perfil-deslogado">
 <div class="card" id="form-entrar">
@@ -248,6 +276,16 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 <input id="login-senha" type="password" autocomplete="current-password" placeholder="Sua senha">
 <div class="acoes"><button onclick="entrar()">Entrar</button>
 <button class="secundario" onclick="alternarForm(true)">Criar conta</button></div>
+<button class="link-senha" onclick="alternarForm('recuperar')">Esqueci minha senha</button>
+</div>
+
+<div class="card" id="form-recuperar" style="display:none">
+<h3>Recuperar senha</h3>
+<p class="muted">Digite o e-mail da sua conta. Enviaremos um link para você criar uma nova senha.</p>
+<label>E-mail</label>
+<input id="recuperar-email" type="email" autocomplete="email" placeholder="voce@email.com">
+<div class="acoes"><button onclick="pedirRecuperacaoSenha()">Enviar link</button>
+<button class="secundario" onclick="alternarForm(false)">Voltar para entrar</button></div>
 </div>
 
 <div class="card" id="form-criar" style="display:none">
@@ -372,6 +410,7 @@ let sb=null, perfilNuvem=null, postsNuvem=[], cursosNuvem=[];
 let filtroFeed='todos', amizades=[], circuloSemTabela=false, pessoasCache={}, perfilPublico=null, resultadosBusca=null;
 let postsSemColunas=false, oracoesNuvem=[], amensNuvem=[], comentariosNuvem=[];
 let amensSemTabela=false, comentariosSemTabela=false, destinoSemColuna=false;
+let notificacoes=[], notificacoesSemTabela=false, pollingNotificacoes=null, modoRecuperacaoSenha=false;
 const comentariosAbertos=new Set(), rascunhosComentario={};
 function contaAtual(){ return MODO_NUVEM ? perfilNuvem : contaLogada(); }
 </script>
@@ -383,7 +422,10 @@ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'))
 if(botao) botao.classList.add('active');
 else if(id==='circulo'){ const bp=document.querySelector('nav button[data-aba="perfil"]'); if(bp) bp.classList.add('active'); }
 try{ tempoTrocarAba(id); }catch(e){}
+const sininho=document.getElementById('btn-notificacoes');
+if(sininho) sininho.classList.toggle('ativo',id==='notificacoes');
 if(id==='circulo') renderizarCirculo();
+if(id==='notificacoes'){ renderizarNotificacoes(); carregarNotificacoes().then(()=>renderizarNotificacoes()); }
 if(id==='conversas'){ carregarMensagens().then(()=>renderizarConversas()); renderizarConversas(); }
 }
 function irParaAba(id){ const b=document.querySelector('nav button[data-aba="'+id+'"]'); if(b) b.click(); else abrir(id,null); }
@@ -1026,8 +1068,17 @@ async function hashSenha(senha,salt){
 function novoSalt(){ const a=new Uint8Array(16); (window.crypto||{}).getRandomValues?crypto.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*256); return [...a].map(b=>b.toString(16).padStart(2,'0')).join(''); }
 function usuarioValido(u){ return /^[a-z0-9_.]{3,20}$/.test(u); }
 function alternarForm(criar){
- document.getElementById('form-criar').style.display=criar?'block':'none';
- document.getElementById('form-entrar').style.display=criar?'none':'block';
+ const recuperar=criar==='recuperar';
+ document.getElementById('form-criar').style.display=criar===true?'block':'none';
+ document.getElementById('form-entrar').style.display=(criar===false||criar===undefined)?'block':'none';
+ const formRec=document.getElementById('form-recuperar');
+ if(formRec) formRec.style.display=recuperar?'block':'none';
+ if(recuperar){
+  const login=(document.getElementById('login-id')||{}).value||'';
+  const email=document.getElementById('recuperar-email');
+  if(email&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(login.trim())) email.value=login.trim().toLowerCase();
+  if(email) email.focus();
+ }
 }
 async function criarConta(){
  if(MODO_NUVEM) return criarContaNuvem();
@@ -1062,8 +1113,8 @@ async function entrar(){
  atualizarTela();
 }
 async function sair(){
- if(MODO_NUVEM){ try{ await salvarTemposNuvem(); }catch(e){} await sb.auth.signOut(); perfilNuvem=null; amizades=[]; perfilPublico=null; filtroFeed='todos'; atualizarTela(); return; }
- localStorage.removeItem(LS_SESSAO); atualizarTela();
+ if(MODO_NUVEM){ try{ await salvarTemposNuvem(); }catch(e){} await sb.auth.signOut(); perfilNuvem=null; amizades=[]; notificacoes=[]; perfilPublico=null; filtroFeed='todos'; atualizarTela(); return; }
+ localStorage.removeItem(LS_SESSAO); notificacoes=[]; atualizarTela();
 }
 async function excluirConta(){
  if(MODO_NUVEM) return excluirContaNuvem();
@@ -1162,13 +1213,16 @@ async function alternarOracao(post){
    ? await sb.from('oracoes').delete().eq('publicacao_id',post.id).eq('usuario_id',conta.id)
    : await sb.from('oracoes').insert({publicacao_id:post.id,usuario_id:conta.id});
   if(resp.error) return alert('Não consegui registrar: '+resp.error.message+' (Se a tabela de orações ainda não foi criada no Supabase, o dono precisa rodar o SQL das instruções.)');
+  if(!post.orando) await criarNotificacao({tipo:'oracao',destinatarioId:post.autorId,publicacaoId:post.id,chave:'oracao:'+post.id+':'+conta.id});
   await carregarPostsNuvem();
  }else{
   const posts=lerLS(LS_POSTS,[]);
   const alvo=posts.find(x=>x.id===post.id); if(!alvo) return;
   alvo.oracoes=alvo.oracoes||[];
-  alvo.oracoes=alvo.oracoes.includes(conta.id)?alvo.oracoes.filter(i=>i!==conta.id):alvo.oracoes.concat(conta.id);
+  const jaOrava=alvo.oracoes.includes(conta.id);
+  alvo.oracoes=jaOrava?alvo.oracoes.filter(i=>i!==conta.id):alvo.oracoes.concat(conta.id);
   gravarLS(LS_POSTS,posts);
+  if(!jaOrava) await criarNotificacao({tipo:'oracao',destinatarioId:post.autorId,publicacaoId:post.id,chave:'oracao:'+post.id+':'+conta.id});
  }
  atualizarFeedECirculo();
 }
@@ -1195,13 +1249,16 @@ async function alternarAmem(post){
    ? await sb.from('amens').delete().eq('publicacao_id',post.id).eq('usuario_id',conta.id)
    : await sb.from('amens').insert({publicacao_id:post.id,usuario_id:conta.id});
   if(resp.error) return alert('Não consegui registrar o Amém: '+resp.error.message);
+  if(!post.meuAmem) await criarNotificacao({tipo:'amem',destinatarioId:post.autorId,publicacaoId:post.id,chave:'amem:'+post.id+':'+conta.id});
   await carregarPostsNuvem();
  }else{
   const posts=lerLS(LS_POSTS,[]);
   const alvo=posts.find(x=>x.id===post.id); if(!alvo) return;
   alvo.amens=alvo.amens||[];
-  alvo.amens=alvo.amens.includes(conta.id)?alvo.amens.filter(i=>i!==conta.id):alvo.amens.concat(conta.id);
+  const jaDeuAmem=alvo.amens.includes(conta.id);
+  alvo.amens=jaDeuAmem?alvo.amens.filter(i=>i!==conta.id):alvo.amens.concat(conta.id);
   gravarLS(LS_POSTS,posts);
+  if(!jaDeuAmem) await criarNotificacao({tipo:'amem',destinatarioId:post.autorId,publicacaoId:post.id,chave:'amem:'+post.id+':'+conta.id});
  }
  atualizarFeedECirculo();
 }
@@ -1213,15 +1270,18 @@ async function comentar(post,area){
  if(texto.length>1000) return alert('Comentário muito longo (máximo 1000 caracteres).');
  if(MODO_NUVEM){
   if(comentariosSemTabela) return alert('Os comentários ainda não foram ligados no banco: falta rodar o SQL das tabelas amens e comentarios no Supabase (instruções do projeto). Seu texto continua aqui.');
-  const resp=await sb.from('comentarios').insert({publicacao_id:post.id,autor_id:conta.id,texto});
+  const resp=await sb.from('comentarios').insert({publicacao_id:post.id,autor_id:conta.id,texto}).select('id').single();
   if(resp.error) return alert('Não consegui comentar: '+resp.error.message+' Seu texto continua aqui.');
+  if(resp.data&&resp.data.id) await criarNotificacao({tipo:'comentario',destinatarioId:post.autorId,publicacaoId:post.id,referenciaId:resp.data.id,chave:'comentario:'+resp.data.id});
   await carregarPostsNuvem();
  }else{
   const posts=lerLS(LS_POSTS,[]);
   const alvo=posts.find(x=>x.id===post.id); if(!alvo) return;
   alvo.comentarios=alvo.comentarios||[];
-  alvo.comentarios.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),autorId:conta.id,texto,data:new Date().toISOString()});
+  const novoComentario={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),autorId:conta.id,texto,data:new Date().toISOString()};
+  alvo.comentarios.push(novoComentario);
   if(!gravarLS(LS_POSTS,posts)) return alert('Não consegui salvar o comentário neste aparelho. Seu texto continua aqui.');
+  await criarNotificacao({tipo:'comentario',destinatarioId:post.autorId,publicacaoId:post.id,referenciaId:novoComentario.id,chave:'comentario:'+novoComentario.id});
  }
  delete rascunhosComentario[post.id];
  comentariosAbertos.add(post.id);
@@ -1299,7 +1359,7 @@ function secaoComentarios(post){
 }
 function elementoPost(post){
  const autor=post.autor;
- const el=document.createElement('div'); el.className='post';
+ const el=document.createElement('div'); el.className='post'; el.dataset.postId=post.id;
  const cab=document.createElement('div'); cab.className='cabecalho';
  cab.appendChild(montarAvatar(autor,true));
  const quem=document.createElement('div');
@@ -1535,6 +1595,7 @@ function atualizarTela(){
  try{ atualizarResumoCirculoPerfil(); }catch(e){}
  try{ renderizarPainelPerfil(); }catch(e){}
  try{ atualizarSeloConversas(); }catch(e){}
+ try{ atualizarSeloNotificacoes(); if(document.getElementById('notificacoes').classList.contains('active')) renderizarNotificacoes(); }catch(e){}
  atualizarContadorCursos();
  try{ atualizarConquistas(); }catch(e){}
  try{ renderizarTempos(); }catch(e){}
@@ -1542,7 +1603,7 @@ function atualizarTela(){
 }
 // ===== Conta na nuvem (Supabase Auth + banco com RLS) =====
 async function carregarPerfilNuvem(user){
- if(!user){ perfilNuvem=null; amizades=[]; return; }
+ if(!user){ perfilNuvem=null; amizades=[]; notificacoes=[]; atualizarSeloNotificacoes(); return; }
  let {data,error}=await sb.from('perfis').select('*').eq('id',user.id).single();
  if(error||!data){
   const meta=user.user_metadata||{};
@@ -1554,6 +1615,7 @@ async function carregarPerfilNuvem(user){
  carregarProgressoNuvem();
  carregarAmizades();
  carregarMensagens();
+ carregarNotificacoes();
 }
 async function carregarPostsNuvem(){
  // A FK precisa ser nomeada: a tabela oracoes criou uma segunda relação
@@ -1655,6 +1717,60 @@ async function entrarNuvem(){
  await carregarPerfilNuvem(data.user);
  await carregarPostsNuvem(); atualizarTela();
 }
+
+function urlRetornoSite(){ return 'https://odavidolliveira.github.io/rede-crista/'; }
+async function pedirRecuperacaoSenha(){
+ if(!MODO_NUVEM||!sb) return alert('Esta conta é local, só neste aparelho, e não tem recuperação por e-mail. Entre com a senha que você criou aqui.');
+ const email=document.getElementById('recuperar-email').value.trim().toLowerCase();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return alert('Digite o e-mail da sua conta.');
+ const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:urlRetornoSite()});
+ if(error) return alert('Não consegui enviar o link agora. Confira o e-mail e tente de novo em alguns minutos. ('+error.message+')');
+ document.getElementById('login-id').value=email;
+ alternarForm(false);
+ alert('Se houver uma conta com esse e-mail, enviamos um link de recuperação. Abra o e-mail, toque no link e crie uma nova senha aqui no site.');
+}
+function mostrarFormularioNovaSenha(){
+ modoRecuperacaoSenha=true;
+ const form=document.getElementById('form-nova-senha');
+ if(form) form.style.display='block';
+ irParaAba('perfil');
+ const campo=document.getElementById('nova-senha');
+ if(campo) campo.focus();
+}
+function detectarRetornoRecuperacao(){
+ const hash=new URLSearchParams((location.hash||'').replace(/^#/,''));
+ const busca=new URLSearchParams(location.search||'');
+ const erro=hash.get('error_description')||hash.get('error')||busca.get('error_description')||busca.get('error');
+ if(erro){
+  alert('Esse link de recuperação não vale mais ou já foi usado. Peça um novo link em "Esqueci minha senha".');
+  try{ history.replaceState(null,'',location.pathname); }catch(e){}
+  irParaAba('perfil'); alternarForm('recuperar');
+  return false;
+ }
+ if(hash.get('type')==='recovery'||busca.get('type')==='recovery'){
+  modoRecuperacaoSenha=true;
+  return true;
+ }
+ return false;
+}
+async function definirNovaSenha(){
+ const senha=document.getElementById('nova-senha').value;
+ const confirma=document.getElementById('nova-senha-confirma').value;
+ if(senha.length<6) return alert('A nova senha precisa de pelo menos 6 caracteres.');
+ if(senha!==confirma) return alert('As senhas não são iguais. Confira e tente de novo.');
+ if(!MODO_NUVEM||!sb) return alert('Não consegui falar com o serviço de contas. Confira a internet e tente de novo.');
+ const {data,error}=await sb.auth.updateUser({password:senha});
+ if(error) return alert('Não consegui salvar a nova senha. O link pode ter vencido: peça um novo em "Esqueci minha senha". ('+error.message+')');
+ modoRecuperacaoSenha=false;
+ document.getElementById('nova-senha').value='';
+ document.getElementById('nova-senha-confirma').value='';
+ document.getElementById('form-nova-senha').style.display='none';
+ try{ history.replaceState(null,'',location.pathname); }catch(e){}
+ if(data&&data.user) await carregarPerfilNuvem(data.user);
+ await carregarPostsNuvem(); atualizarTela(); irParaAba('perfil');
+ alert('Senha alterada. Você já está dentro da sua conta com a nova senha.');
+}
+
 async function salvarPerfilNuvem(){
  if(!perfilNuvem) return;
  const nome=document.getElementById('ed-nome').value.trim();
@@ -1689,6 +1805,7 @@ async function excluirContaNuvem(){
 }
 async function iniciarNuvem(){
  if(!MODO_NUVEM) return;
+ detectarRetornoRecuperacao();
  if(typeof supabase==='undefined'){ alert('Não consegui carregar o serviço de contas. Confira a internet.'); return; }
  sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
  const {data}=await sb.auth.getSession();
@@ -1696,9 +1813,12 @@ async function iniciarNuvem(){
  await carregarPostsNuvem();
  await carregarCursosNuvem();
  atualizarTela();
- sb.auth.onAuthStateChange(async(_evento,session)=>{
+ if(modoRecuperacaoSenha) mostrarFormularioNovaSenha();
+ sb.auth.onAuthStateChange(async(evento,session)=>{
+  if(evento==='PASSWORD_RECOVERY') modoRecuperacaoSenha=true;
   await carregarPerfilNuvem(session?session.user:null);
   await carregarPostsNuvem(); await carregarCursosNuvem(); atualizarTela();
+  if(modoRecuperacaoSenha) mostrarFormularioNovaSenha();
  });
 }
 iniciarNuvem();
@@ -1764,19 +1884,22 @@ function pessoaConhecida(id){
 async function pedirCirculo(pessoa){
  const conta=contaAtual(); if(!conta) return irParaAba('perfil');
  if(MODO_NUVEM){
-  const {error}=await sb.from('amizades').insert({solicitante_id:conta.id,destinatario_id:pessoa.id});
+  const {data:pedidoCriado,error}=await sb.from('amizades').insert({solicitante_id:conta.id,destinatario_id:pessoa.id}).select('id').single();
   if(error){
    if(tabelaAmizadesFaltando(error)){ circuloSemTabela=true; renderizarCirculo(); }
    return alert('Não consegui enviar o pedido: '+error.message);
   }
+  if(pedidoCriado&&pedidoCriado.id) await criarNotificacao({tipo:'circulo_pedido',destinatarioId:pessoa.id,referenciaId:pedidoCriado.id,chave:'circulo-pedido:'+pedidoCriado.id});
   await carregarAmizades();
  }else{
   const lista=amizadesLocais();
   if(lista.some(a=>(a.solicitanteId===conta.id&&a.destinatarioId===pessoa.id)||(a.solicitanteId===pessoa.id&&a.destinatarioId===conta.id)))
    return alert('Já existe um pedido entre vocês.');
-  lista.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
-   solicitanteId:conta.id,destinatarioId:pessoa.id,status:'pendente',criadoEm:new Date().toISOString()});
+  const novoPedido={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+   solicitanteId:conta.id,destinatarioId:pessoa.id,status:'pendente',criadoEm:new Date().toISOString()};
+  lista.push(novoPedido);
   gravarLS(LS_AMIZADES,lista);
+  await criarNotificacao({tipo:'circulo_pedido',destinatarioId:pessoa.id,referenciaId:novoPedido.id,chave:'circulo-pedido:'+novoPedido.id});
  }
  pessoasCache[pessoa.id]=pessoa;
  renderizarCirculo(); renderizarPosts();
@@ -1788,12 +1911,14 @@ async function responderPedido(linha,aceitar){
    ? await sb.from('amizades').update({status:'aceita'}).eq('id',linha.id)
    : await sb.from('amizades').delete().eq('id',linha.id);
   if(resp.error) return alert('Não consegui: '+resp.error.message);
+  if(aceitar) await criarNotificacao({tipo:'circulo_aceito',destinatarioId:linha.solicitante_id,referenciaId:linha.id,chave:'circulo-aceito:'+linha.id});
   await carregarAmizades();
  }else{
   let lista=amizadesLocais();
   if(aceitar) lista=lista.map(a=>a.id===linha.id?{...a,status:'aceita'}:a);
   else lista=lista.filter(a=>a.id!==linha.id);
   gravarLS(LS_AMIZADES,lista);
+  if(aceitar) await criarNotificacao({tipo:'circulo_aceito',destinatarioId:linha.solicitante_id,referenciaId:linha.id,chave:'circulo-aceito:'+linha.id});
  }
  renderizarCirculo(); renderizarPosts();
 }
@@ -2144,19 +2269,22 @@ async function enviarMensagem(texto){
  texto=(texto||'').trim(); if(!texto||!conversaAberta) return false;
  const conta=contaAtual(); if(!conta) return false;
  if(MODO_NUVEM){
-  const {error}=await sb.from('mensagens')
-   .insert({remetente_id:conta.id,destinatario_id:conversaAberta,texto});
+  const {data:mensagemCriada,error}=await sb.from('mensagens')
+   .insert({remetente_id:conta.id,destinatario_id:conversaAberta,texto}).select('id').single();
   if(error){
    if(tabelaMensagensFaltando(error)){ mensagensSemTabela=true; renderizarConversas(); }
    alert('Não consegui enviar: '+error.message);
    return false;
   }
+  if(mensagemCriada&&mensagemCriada.id) await criarNotificacao({tipo:'mensagem',destinatarioId:conversaAberta,referenciaId:mensagemCriada.id,chave:'mensagem:'+mensagemCriada.id});
   await carregarMensagens();
  }else{
   const lista=mensagensLocais();
-  lista.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
-   de:conta.id,para:conversaAberta,texto,data:new Date().toISOString(),lida:false});
+  const novaMensagem={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+   de:conta.id,para:conversaAberta,texto,data:new Date().toISOString(),lida:false};
+  lista.push(novaMensagem);
   if(!gravarLS(LS_MENSAGENS,lista)){ alert('Não consegui salvar neste aparelho.'); return false; }
+  await criarNotificacao({tipo:'mensagem',destinatarioId:conversaAberta,referenciaId:novaMensagem.id,chave:'mensagem:'+novaMensagem.id});
  }
  renderizarConversas();
  return true;
@@ -2261,6 +2389,221 @@ function renderizarConversas(manterTexto){
  });
  caixa.appendChild(card);
 }
+
+// ===== Notificações (sininho) =====
+// Avisos de comentário, Amém, círculo, mensagem e oração. Na nuvem, a
+// tabela notificacoes tem RLS: só o dono lê e marca como lida; quem fez a
+// ação cria o aviso para a outra pessoa. Neste aparelho, as contas locais
+// simulam com a mesma lista.
+const LS_NOTIFICACOES='rc_notificacoes';
+function notificacoesLocais(){ return lerLS(LS_NOTIFICACOES,[]); }
+function tabelaNotificacoesFaltando(error){
+ if(!error) return false;
+ const m=(error.message||'')+' '+(error.code||'');
+ return /notificacoes/.test(m)&&(/does not exist|schema cache|42P01|PGRST205|not find/i.test(m));
+}
+function normalizarNotificacao(n){
+ if(MODO_NUVEM&&n.destinatario_id!==undefined){
+  return {id:n.id,tipo:n.tipo,destinatarioId:n.destinatario_id,atorId:n.ator_id,
+   ator:n.perfis||pessoasCache[n.ator_id]||null,publicacaoId:n.publicacao_id||null,
+   referenciaId:n.referencia_id||null,lida:!!n.lida,data:n.criado_em};
+ }
+ return {id:n.id,tipo:n.tipo,destinatarioId:n.destinatarioId,atorId:n.atorId,
+  ator:contas().find(c=>c.id===n.atorId)||null,publicacaoId:n.publicacaoId||null,
+  referenciaId:n.referenciaId||null,lida:!!n.lida,data:n.data};
+}
+function minhasNotificacoes(){
+ const conta=contaAtual(); if(!conta) return [];
+ if(MODO_NUVEM) return notificacoes.map(normalizarNotificacao);
+ return notificacoesLocais().filter(n=>n.destinatarioId===conta.id)
+  .slice().reverse().map(normalizarNotificacao);
+}
+async function criarNotificacao(aviso){
+ const conta=contaAtual();
+ if(!conta||!aviso||!aviso.destinatarioId||aviso.destinatarioId===conta.id) return false;
+ const chave=aviso.chave||[aviso.tipo,aviso.referenciaId||aviso.publicacaoId||'',conta.id,aviso.destinatarioId].join(':');
+ try{
+  if(MODO_NUVEM){
+   if(!sb||notificacoesSemTabela) return false;
+   const {error}=await sb.from('notificacoes').insert({
+    destinatario_id:aviso.destinatarioId,ator_id:conta.id,tipo:aviso.tipo,
+    publicacao_id:aviso.publicacaoId||null,referencia_id:aviso.referenciaId||null,chave});
+   if(error){
+    if(tabelaNotificacoesFaltando(error)) notificacoesSemTabela=true;
+    return false; // aviso repetido ou tabela faltando nunca quebra a ação principal
+   }
+   return true;
+  }
+  const lista=notificacoesLocais();
+  if(lista.some(n=>n.chave===chave&&!n.lida)) return false;
+  lista.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+   tipo:aviso.tipo,destinatarioId:aviso.destinatarioId,atorId:conta.id,
+   publicacaoId:aviso.publicacaoId||null,referenciaId:aviso.referenciaId||null,
+   chave,lida:false,data:new Date().toISOString()});
+  return gravarLS(LS_NOTIFICACOES,lista);
+ }catch(e){ return false; }
+}
+async function carregarNotificacoes(){
+ if(!MODO_NUVEM){ atualizarSeloNotificacoes(); return; }
+ if(!sb||!perfilNuvem){ notificacoes=[]; atualizarSeloNotificacoes(); return; }
+ const {data,error}=await sb.from('notificacoes')
+  .select('id,tipo,destinatario_id,ator_id,publicacao_id,referencia_id,lida,criado_em,perfis!notificacoes_ator_id_fkey(id,nome,usuario,foto)')
+  .eq('destinatario_id',perfilNuvem.id).order('criado_em',{ascending:false}).limit(100);
+ if(error){
+  notificacoesSemTabela=tabelaNotificacoesFaltando(error);
+  notificacoes=[];
+ }else{
+  notificacoesSemTabela=false;
+  notificacoes=data||[];
+  notificacoes.forEach(n=>{ if(n.perfis) pessoasCache[n.ator_id]=n.perfis; });
+ }
+ atualizarSeloNotificacoes();
+}
+function totalNotificacoesNaoLidas(){
+ return minhasNotificacoes().filter(n=>!n.lida).length;
+}
+function atualizarSeloNotificacoes(){
+ const selo=document.getElementById('selo-notificacoes'); if(!selo) return;
+ const n=totalNotificacoesNaoLidas();
+ selo.style.display=n?'inline-block':'none';
+ selo.textContent=n>99?'99+':n;
+ const btn=document.getElementById('btn-notificacoes');
+ if(btn) btn.setAttribute('aria-label',n?('Notificações, '+n+' não lidas'):'Notificações');
+}
+async function marcarNotificacaoLida(notificacao){
+ if(!notificacao||notificacao.lida) return;
+ const conta=contaAtual(); if(!conta) return;
+ if(MODO_NUVEM){
+  const {error}=await sb.from('notificacoes').update({lida:true})
+   .eq('id',notificacao.id).eq('destinatario_id',conta.id);
+  if(error) return;
+  notificacoes.forEach(n=>{ if(n.id===notificacao.id) n.lida=true; });
+ }else{
+  gravarLS(LS_NOTIFICACOES,notificacoesLocais().map(n=>n.id===notificacao.id?{...n,lida:true}:n));
+ }
+ notificacao.lida=true;
+ atualizarSeloNotificacoes();
+}
+async function marcarTodasNotificacoesLidas(){
+ const conta=contaAtual(); if(!conta) return;
+ if(MODO_NUVEM){
+  const {error}=await sb.from('notificacoes').update({lida:true})
+   .eq('destinatario_id',conta.id).eq('lida',false);
+  if(error) return alert('Não consegui marcar como lidas: '+error.message);
+  notificacoes.forEach(n=>n.lida=true);
+ }else{
+  gravarLS(LS_NOTIFICACOES,notificacoesLocais().map(n=>n.destinatarioId===conta.id?{...n,lida:true}:n));
+ }
+ atualizarSeloNotificacoes(); renderizarNotificacoes();
+}
+function textoNotificacao(n){
+ const nome=n.ator&&n.ator.nome?n.ator.nome:'Alguém da comunidade';
+ if(n.tipo==='comentario') return nome+' comentou na sua publicação.';
+ if(n.tipo==='amem') return nome+' deu Amém na sua publicação.';
+ if(n.tipo==='oracao') return nome+' está orando pelo seu pedido.';
+ if(n.tipo==='circulo_pedido') return nome+' pediu para entrar no seu círculo.';
+ if(n.tipo==='circulo_aceito') return nome+' aceitou seu pedido e entrou no seu círculo.';
+ if(n.tipo==='mensagem') return nome+' enviou uma mensagem para você.';
+ return nome+' interagiu com você na Rede Cristã.';
+}
+function destacarPost(id){
+ setTimeout(()=>{
+  const el=[...document.querySelectorAll('[data-post-id]')].find(e=>e.dataset.postId===String(id));
+  if(!el) return;
+  el.scrollIntoView({behavior:'smooth',block:'center'});
+  const antes=el.style.boxShadow;
+  el.style.boxShadow='0 0 0 3px #c9a227, 0 2px 10px rgba(18,48,86,.18)';
+  setTimeout(()=>{ el.style.boxShadow=antes; },2500);
+ },80);
+}
+async function clicarNotificacao(n){
+ await marcarNotificacaoLida(n);
+ if(n.tipo==='mensagem'){
+  abrirConversa(n.ator||pessoaConhecida(n.atorId));
+  return;
+ }
+ if(n.tipo==='circulo_pedido'||n.tipo==='circulo_aceito'){
+  if(n.ator) pessoasCache[n.atorId]=n.ator;
+  perfilPublico=null;
+  irParaAba('circulo'); renderizarCirculo();
+  return;
+ }
+ if(n.publicacaoId){
+  if(n.tipo==='comentario') comentariosAbertos.add(n.publicacaoId);
+  let post=todosPosts().find(p=>p.id===n.publicacaoId);
+  if(!post&&MODO_NUVEM){ await carregarPostsNuvem(); post=todosPosts().find(p=>p.id===n.publicacaoId); }
+  if(post&&post.destino==='perfil'){
+   irParaAba('perfil'); renderizarPainelPerfil();
+  }else{
+   filtroFeed='todos'; irParaAba('inicio'); renderizarPosts();
+  }
+  destacarPost(n.publicacaoId);
+  return;
+ }
+ if(n.atorId) abrirPerfilPublico(n.atorId,n.ator);
+}
+function abrirNotificacoes(){ abrir('notificacoes',null); }
+function renderizarNotificacoes(){
+ const caixa=document.getElementById('notificacoes-conteudo'); if(!caixa) return;
+ caixa.innerHTML='';
+ const conta=contaAtual();
+ if(!conta){
+  const card=document.createElement('div'); card.className='card';
+  const h=document.createElement('h3'); h.textContent='Entre para ver seus avisos';
+  const p=document.createElement('p'); p.className='muted';
+  p.textContent='Comentários, Améns, pedidos de círculo, mensagens e orações aparecem aqui quando você está na sua conta.';
+  const btn=document.createElement('button'); btn.textContent='Ir para o Perfil';
+  btn.onclick=()=>irParaAba('perfil');
+  card.append(h,p,btn); caixa.appendChild(card);
+  atualizarSeloNotificacoes(); return;
+ }
+ if(MODO_NUVEM&&notificacoesSemTabela){
+  const card=document.createElement('div'); card.className='card';
+  const h=document.createElement('h3'); h.textContent='Falta ligar as notificações no banco';
+  const p=document.createElement('p'); p.className='muted';
+  p.textContent='A tabela de notificações ainda não foi criada no Supabase. O dono do projeto precisa rodar o SQL das notificações (está nas instruções do projeto) no Editor SQL. Depois disso, o sininho funciona sem mudar o site.';
+  card.append(h,p); caixa.appendChild(card);
+ }
+ const lista=minhasNotificacoes();
+ if(lista.some(n=>!n.lida)){
+  const acoes=document.createElement('div'); acoes.className='acoes';
+  const todas=document.createElement('button'); todas.className='secundario';
+  todas.textContent='Marcar todas como lidas';
+  todas.onclick=marcarTodasNotificacoesLidas;
+  acoes.appendChild(todas); caixa.appendChild(acoes);
+ }
+ if(!lista.length){
+  const card=document.createElement('div'); card.className='card';
+  const p=document.createElement('p'); p.className='muted';
+  p.textContent='Nenhum aviso ainda. Quando alguém comentar, der Amém, pedir seu círculo, mandar mensagem ou orar pelo seu pedido, aparece aqui.';
+  card.appendChild(p); caixa.appendChild(card);
+ }
+ lista.forEach(n=>{
+  const linha=document.createElement('button');
+  linha.className='notificacao'+(n.lida?'':' nao-lida');
+  linha.appendChild(montarAvatar(n.ator,true));
+  const corpo=document.createElement('span'); corpo.className='corpo';
+  const texto=document.createElement('span'); texto.textContent=textoNotificacao(n);
+  const quando=document.createElement('span'); quando.className='quando';
+  quando.textContent=new Date(n.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  corpo.append(texto,quando); linha.appendChild(corpo);
+  if(!n.lida){ const ponto=document.createElement('span'); ponto.className='ponto'; linha.appendChild(ponto); }
+  linha.onclick=()=>clicarNotificacao(n);
+  caixa.appendChild(linha);
+ });
+ atualizarSeloNotificacoes();
+}
+function iniciarPollingNotificacoes(){
+ if(pollingNotificacoes) return;
+ pollingNotificacoes=setInterval(async()=>{
+  if(document.visibilityState==='hidden'||!contaAtual()) return;
+  await carregarNotificacoes();
+  const pagina=document.getElementById('notificacoes');
+  if(pagina&&pagina.classList.contains('active')) renderizarNotificacoes();
+ },15000);
+}
+iniciarPollingNotificacoes();
+
 // ===== Desafio Bíblico (quiz) =====
 // Só joga com conta (local ou nuvem): o recorde fica no perfil da pessoa.
 const LS_DESAFIO='rc_desafio';
