@@ -111,6 +111,17 @@ select{width:100%;padding:13px;border:1px solid #b4cde6;border-radius:9px;font-s
 .chat-envio textarea{flex:1}
 nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 6px;font-size:11px;margin-left:3px}
 @media (max-width:767px){nav button{font-size:10px;padding:7px 1px}}
+.perfil-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.btn-engrenagem{background:#e1edf9;color:#12568f;border-radius:50%;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+.btn-engrenagem svg{width:24px;height:24px}
+.btn-engrenagem.ativo{background:#12568f;color:#f2f8ff}
+.verso-desafio{background:#f7fbff;border-left:4px solid #c9a227;border-radius:8px;padding:12px 14px;margin:12px 0;line-height:1.65}
+.verso-desafio .ref{color:#12568f;font-weight:bold;font-size:13px}
+.verso-desafio p{margin:6px 0}
+.grade-fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.grade-fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
+.painel-trancado{text-align:center;padding:18px 12px}
+.painel-trancado svg{width:34px;height:34px;color:#12568f}
 </style>
 </head>
 <body>
@@ -128,7 +139,6 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 <button data-aba="biblia" onclick="abrir('biblia',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5z"/><path d="M5 3v18"/><path d="M9 7h6"/></svg>Bíblia</button>
 <button data-aba="cursos" onclick="abrir('cursos',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v6"/></svg>Cursos</button>
 <button data-aba="desafio" onclick="abrir('desafio',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 21h8M10 17h4l.5 4h-5z"/></svg>Desafio</button>
-<button data-aba="circulo" onclick="abrir('circulo',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.6c2.4.2 4.2 1.7 4.8 4.4"/></svg>Círculo</button>
 <button data-aba="conversas" onclick="abrir('conversas',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8 11h8M8 14h5"/></svg>Conversas<span class="selo-nav" id="selo-conversas" style="display:none"></span></button>
 <button data-aba="perfil" onclick="abrir('perfil',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Perfil</button>
 </nav>
@@ -244,7 +254,10 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 
 <div id="perfil-logado" style="display:none">
 <div class="card">
+<div class="perfil-topo">
 <div class="avatar" id="perfil-avatar"></div>
+<button class="btn-engrenagem" id="btn-engrenagem" onclick="alternarEditarPerfil()" title="Editar perfil" aria-label="Editar perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button>
+</div>
 <h3 id="perfil-nome"></h3>
 <p class="muted" id="perfil-usuario"></p>
 <p id="perfil-bio"></p>
@@ -263,7 +276,7 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 <div class="acoes"><button onclick="irParaAba('circulo')">Abrir meu círculo</button></div>
 </div>
 
-<div class="card">
+<div class="card" id="card-editar-perfil" style="display:none">
 <h3>Editar perfil</h3>
 <label>Nome</label>
 <input id="ed-nome">
@@ -275,6 +288,12 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 <input id="ed-foto" type="file" accept="image/*">
 <div class="acoes"><button onclick="salvarPerfil()">Salvar</button>
 <button class="secundario" onclick="removerFoto()">Remover foto</button></div>
+</div>
+
+<div class="card">
+<h3>Minhas publicações</h3>
+<p class="muted">Seu painel: só você e quem está no seu círculo veem suas publicações aqui no perfil.</p>
+<div id="perfil-painel-posts"></div>
 </div>
 
 <div class="card">
@@ -311,11 +330,12 @@ function abrir(id,botao){
 document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 document.getElementById(id).classList.add('active');
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-botao.classList.add('active');
+if(botao) botao.classList.add('active');
+else if(id==='circulo'){ const bp=document.querySelector('nav button[data-aba="perfil"]'); if(bp) bp.classList.add('active'); }
 if(id==='circulo') renderizarCirculo();
 if(id==='conversas'){ carregarMensagens().then(()=>renderizarConversas()); renderizarConversas(); }
 }
-function irParaAba(id){ const b=document.querySelector('nav button[data-aba="'+id+'"]'); if(b) b.click(); }
+function irParaAba(id){ const b=document.querySelector('nav button[data-aba="'+id+'"]'); if(b) b.click(); else abrir(id,null); }
 // ===== Escola Bíblica (cursos) =====
 const CURSOS=[
 {id:"introducao",titulo:"Introdução à Bíblia",descricao:"Conheça a história, a estrutura e os ensinamentos das Escrituras.",aulas:[
@@ -1104,6 +1124,7 @@ async function alternarOracao(post){
 const SVG_CORACAO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
 function atualizarFeedECirculo(){
  renderizarPosts();
+ try{ renderizarPainelPerfil(); }catch(e){}
  const msg=document.getElementById('circulo-mensagem');
  const busca=document.getElementById('busca-pessoa');
  const rascunho=msg?msg.value:null, termo=busca?busca.value:null;
@@ -1290,7 +1311,7 @@ function renderizarPosts(){
   posts=posts.filter(p=>permitidos.has(p.autorId));
   if(!posts.length){
    const vazio=document.createElement('div'); vazio.className='post';
-   vazio.textContent='Nenhuma publicação do seu círculo ainda. Na aba Círculo, encontre pessoas e monte o seu.';
+   vazio.textContent='Nenhuma publicação do seu círculo ainda. No seu círculo, dentro do Perfil, encontre pessoas e monte o seu.';
    caixa.appendChild(vazio);
   }
  }
@@ -1397,6 +1418,7 @@ function atualizarTela(){
  renderizarPosts();
  try{ renderizarCirculo(); }catch(e){}
  try{ atualizarResumoCirculoPerfil(); }catch(e){}
+ try{ renderizarPainelPerfil(); }catch(e){}
  try{ atualizarSeloConversas(); }catch(e){}
  atualizarContadorCursos();
  try{ atualizarConquistas(); }catch(e){}
@@ -1601,6 +1623,7 @@ async function carregarAmizades(){
   (pessoas||[]).forEach(p=>pessoasCache[p.id]=p);
  }
  renderizarCirculo(); renderizarPosts();
+ try{ atualizarResumoCirculoPerfil(); renderizarPainelPerfil(); }catch(e){}
 }
 function pessoaConhecida(id){
  if(pessoasCache[id]) return pessoasCache[id];
@@ -1730,9 +1753,47 @@ async function abrirPerfilPublico(id,conhecido){
 function postsDaPessoa(id){
  return todosPosts().filter(p=>p.autorId===id&&podeVerPost(p));
 }
+function alternarEditarPerfil(){
+ const card=document.getElementById('card-editar-perfil');
+ const btn=document.getElementById('btn-engrenagem');
+ if(!card) return;
+ const abrirCard=card.style.display==='none';
+ card.style.display=abrirCard?'block':'none';
+ if(btn) btn.classList.toggle('ativo',abrirCard);
+ if(abrirCard) card.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function podeVerPainel(pessoaId){
+ const conta=contaAtual(); if(!conta) return false;
+ return pessoaId===conta.id||idsDoCirculo().includes(pessoaId);
+}
+function painelPostsPessoa(pessoaId){
+ const caixa=document.createElement('div');
+ const posts=postsDaPessoa(pessoaId);
+ const comFoto=posts.filter(p=>p.foto&&/^data:image\//.test(p.foto));
+ if(comFoto.length){
+  const grade=document.createElement('div'); grade.className='grade-fotos';
+  comFoto.forEach(p=>{
+   const img=document.createElement('img'); img.src=p.foto; img.alt='Foto da publicação'; img.loading='lazy';
+   grade.appendChild(img);
+  });
+  caixa.appendChild(grade);
+ }
+ if(!posts.length){
+  const vazio=document.createElement('p'); vazio.className='muted';
+  vazio.textContent='Nenhuma publicação ainda.'; caixa.appendChild(vazio);
+ }
+ posts.forEach(p=>caixa.appendChild(elementoPost(p)));
+ return caixa;
+}
+function renderizarPainelPerfil(){
+ const caixa=document.getElementById('perfil-painel-posts'); if(!caixa) return;
+ const conta=contaAtual(); caixa.innerHTML='';
+ if(!conta) return;
+ caixa.appendChild(painelPostsPessoa(conta.id));
+}
 function renderizarPerfilPublico(caixa){
  const pessoa=perfilPublico;
- const voltar=document.createElement('button'); voltar.className='secundario'; voltar.textContent='← Meu Círculo';
+ const voltar=document.createElement('button'); voltar.className='secundario'; voltar.textContent='← Voltar';
  voltar.onclick=()=>{ perfilPublico=null; renderizarCirculo(); };
  caixa.appendChild(voltar);
  const card=document.createElement('div'); card.className='card';
@@ -1766,12 +1827,16 @@ function renderizarPerfilPublico(caixa){
  }
  const hP=document.createElement('h3'); hP.textContent='Publicações';
  caixa.appendChild(hP);
- const posts=postsDaPessoa(pessoa.id);
- if(!posts.length){
-  const vazio=document.createElement('p'); vazio.className='muted';
-  vazio.textContent='Nenhuma publicação ainda.'; caixa.appendChild(vazio);
+ if(podeVerPainel(pessoa.id)){
+  caixa.appendChild(painelPostsPessoa(pessoa.id));
+ }else{
+  const trancado=document.createElement('div'); trancado.className='card painel-trancado';
+  trancado.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
+  const aviso=document.createElement('p'); aviso.className='muted';
+  aviso.textContent='As publicações e fotos de '+(pessoa.nome||'esta pessoa').split(' ')[0]+' aqui no perfil são só para quem está no círculo dela. Peça para entrar no círculo para ver.';
+  trancado.appendChild(aviso);
+  caixa.appendChild(trancado);
  }
- posts.forEach(p=>caixa.appendChild(elementoPost(p)));
 }
 function secaoPessoas(caixa,titulo,linhas,vazioTexto){
  const h=document.createElement('h3'); h.textContent=titulo+' ('+linhas.length+')';
@@ -1986,7 +2051,7 @@ function renderizarConversas(manterTexto){
   const card=document.createElement('div'); card.className='card';
   const h=document.createElement('h3'); h.textContent='Para conversar, você precisa de uma conta';
   const p=document.createElement('p'); p.className='muted';
-  p.textContent='Crie sua conta ou entre no Perfil. Depois, toque em Conversar no perfil de alguém ou na aba Círculo.';
+  p.textContent='Crie sua conta ou entre no Perfil. Depois, toque em Conversar no perfil de alguém ou no seu círculo, dentro do Perfil.';
   const btn=document.createElement('button'); btn.textContent='Ir para o Perfil';
   btn.onclick=()=>irParaAba('perfil');
   card.append(h,p,btn); caixa.appendChild(card); return;
@@ -2044,7 +2109,7 @@ function renderizarConversas(manterTexto){
  if(!ids.length){
   const card=document.createElement('div'); card.className='card';
   const p=document.createElement('p'); p.className='muted';
-  p.textContent='Nenhuma conversa ainda. Encontre uma pessoa na aba Círculo e toque em Conversar.';
+  p.textContent='Nenhuma conversa ainda. Encontre uma pessoa no seu círculo, dentro do Perfil, e toque em Conversar.';
   const btn=document.createElement('button'); btn.textContent='Ir para o Círculo';
   btn.onclick=()=>irParaAba('circulo');
   card.append(p,btn); caixa.appendChild(card); return;
@@ -2333,6 +2398,13 @@ function responderDesafio(opcao,botao,lista){
   ?'<b>Correto! +'+ganhos+' pontos.</b> ('+p[4]+')'
   :(opcao?'<b>Não foi dessa vez.</b> A resposta certa é: '+p[3][0]+'. ('+p[4]+')'
          :'<b>Tempo esgotado!</b> A resposta certa é: '+p[3][0]+'. ('+p[4]+')');
+ const versoBox=document.createElement('div'); versoBox.className='verso-desafio';
+ const refEl=document.createElement('div'); refEl.className='ref';
+ refEl.textContent='Está escrito em '+p[4];
+ const corpoVerso=document.createElement('div');
+ corpoVerso.innerHTML='<p class="muted">Carregando o texto da Bíblia…</p>';
+ versoBox.append(refEl,corpoVerso);
+ mostrarVersoDesafio(p[4],corpoVerso);
  const acoes=document.createElement('div'); acoes.className='acoes';
  const proxima=document.createElement('button');
  proxima.textContent=rodada.indice+1<rodada.perguntas.length?'Próxima pergunta':'Ver resultado';
@@ -2341,7 +2413,69 @@ function responderDesafio(opcao,botao,lista){
   if(rodada.indice<rodada.perguntas.length) mostrarPergunta(); else finalizarRodada();
  };
  acoes.appendChild(proxima);
- feedback.append(msg,acoes);
+ feedback.append(msg,versoBox,acoes);
+}
+function analisarReferencia(ref){
+ const texto=norm(ref);
+ let idx=-1, resto='';
+ LIVROS.forEach((livro,i)=>{
+  const nome=norm(livro);
+  if(texto===nome||texto.startsWith(nome+' ')){
+   if(idx<0||nome.length>norm(LIVROS[idx]).length){ idx=i; resto=texto.slice(nome.length).trim(); }
+  }
+ });
+ if(idx<0) return null;
+ const m=resto.match(/^(\d+)(?:\s*:\s*(\d+)(?:\s*-\s*(\d+))?)?(?:\s*-\s*(\d+))?$/);
+ if(!m) return {livro:idx,cap:0,ini:1,fim:3};
+ let cap=parseInt(m[1])-1, ini=m[2]?parseInt(m[2]):1, fim=m[3]?parseInt(m[3]):(m[2]?ini:3);
+ if(!m[2]&&m[4]){
+  // "Ester 4-7" é faixa de capítulos; em livro de 1 capítulo
+  // (ex.: Filemom 10-16) é faixa de versículos do capítulo 1.
+  if(BIBLIA&&BIBLIA[idx].chapters.length===1){ cap=0; ini=parseInt(m[1]); fim=parseInt(m[4]); }
+ }
+ return {livro:idx,cap,ini,fim};
+}
+async function mostrarVersoDesafio(ref,caixa){
+ function botaoBiblia(){
+  const b=document.createElement('button'); b.className='secundario';
+  b.textContent='Abrir na Bíblia';
+  b.onclick=()=>{
+   irParaAba('biblia');
+   const campo=document.getElementById('busca');
+   if(campo){ campo.value=ref; pesquisar(); }
+  };
+  return b;
+ }
+ try{ await carregarBiblia(); }
+ catch(e){
+  caixa.innerHTML='';
+  const p=document.createElement('p'); p.className='muted';
+  p.textContent='Não consegui baixar a Bíblia agora. A referência é '+ref+'.';
+  caixa.append(p,botaoBiblia()); return;
+ }
+ const r=analisarReferencia(ref);
+ caixa.innerHTML='';
+ if(!r||!BIBLIA[r.livro]||!BIBLIA[r.livro].chapters[r.cap]){
+  const p=document.createElement('p'); p.className='muted';
+  p.textContent='Leia em '+ref+' na aba Bíblia.';
+  caixa.append(p,botaoBiblia()); return;
+ }
+ const versos=BIBLIA[r.livro].chapters[r.cap];
+ const fim=Math.min(r.fim,versos.length,r.ini+5);
+ for(let v=r.ini;v<=fim;v++){
+  const p=document.createElement('p'); p.className='verso';
+  const b=document.createElement('b'); b.textContent=v;
+  p.append(b,document.createTextNode(versos[v-1]));
+  caixa.appendChild(p);
+ }
+ if(r.fim>fim){
+  const mais=document.createElement('p'); mais.className='muted';
+  mais.textContent='… continue lendo em '+ref+'.';
+  caixa.appendChild(mais);
+ }
+ const acoes=document.createElement('div'); acoes.className='acoes';
+ acoes.appendChild(botaoBiblia());
+ caixa.appendChild(acoes);
 }
 function finalizarRodada(){
  const caixa=document.getElementById('desafio-conteudo');
@@ -2474,6 +2608,7 @@ async function pesquisar(){
 mostrarLivros();
 renderizarCursos();
 carregarProgressoNuvem();
+try{ atualizarResumoCirculoPerfil(); renderizarPainelPerfil(); }catch(e){}
 </script>
 
 </body>
