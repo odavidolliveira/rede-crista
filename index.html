@@ -212,6 +212,34 @@ header{position:relative;padding-left:64px;padding-right:64px}
 .btn-instalar{background:#c9a227;color:#0b2f52}
 .btn-compartilhar-app{background:rgba(250,252,255,.16);color:#f2f8ff;border:1px solid rgba(242,248,255,.55)}
 .btn-instalar svg,.btn-compartilhar-app svg{width:19px;height:19px;flex:none}
+
+.busca-louvor{display:flex;align-items:center;gap:8px}
+.busca-louvor svg{width:22px;height:22px;flex:none;color:#12568f}
+.busca-louvor input{flex:1;margin:0}
+.louvor-linha{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #dcebf7}
+.louvor-linha:last-child{border-bottom:0}
+.louvor-capa{width:48px;height:48px;border-radius:50%;background:#0b2f52;color:#c9a227;display:flex;align-items:center;justify-content:center;flex:none}
+.louvor-capa svg{width:34px;height:34px}
+.louvor-info{flex:1;min-width:0}
+.louvor-info b{display:block}
+.louvor-tocando{background:#eef6ff;border-radius:12px;padding-left:8px;padding-right:8px}
+.btn-play-louvor{border-radius:50%;width:46px;height:46px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+.btn-play-louvor svg{width:20px;height:20px}
+#player-louvor{position:fixed;left:10px;right:10px;bottom:86px;z-index:60;background:rgba(11,47,82,.97);color:#f2f8ff;border:1px solid #c9a227;border-radius:16px;padding:12px 14px;box-shadow:0 6px 22px rgba(11,47,82,.35);display:none}
+#player-louvor.visivel{display:block}
+@media (min-width:768px){#player-louvor{left:auto;right:18px;bottom:18px;width:420px}}
+.player-topo{display:flex;align-items:center;gap:10px}
+.player-info{flex:1;min-width:0}
+.player-info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-info span{font-size:12px;color:#cfe4f7}
+.player-botoes{display:flex;gap:6px;align-items:center}
+.player-botoes button{background:rgba(250,252,255,.16);color:#f2f8ff;border-radius:50%;width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center}
+.player-botoes button svg{width:19px;height:19px}
+.player-progresso{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px}
+.player-progresso input{flex:1;margin:0;padding:0;accent-color:#c9a227}
+body.com-player main{padding-bottom:210px}
+@media (min-width:768px){body.com-player main{padding-bottom:40px}}
+@media (max-width:767px){nav button{flex:1;min-width:0;font-size:9.5px}nav button svg{width:20px;height:20px}}
 .instalar-ajuda{color:#f3e5bd;font-size:13px;line-height:1.55;margin:10px auto 0;max-width:480px}
 </style>
 </head>
@@ -237,6 +265,7 @@ header{position:relative;padding-left:64px;padding-right:64px}
 <button data-aba="diario" onclick="abrir('diario',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5z"/><path d="M5 3v18"/><path d="M15 8l-5.5 5.5L8 15l1.5-1.5L15 8z"/></svg>Diário</button>
 <button data-aba="cursos" onclick="abrir('cursos',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v6"/></svg>Cursos</button>
 <button data-aba="desafio" onclick="abrir('desafio',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 21h8M10 17h4l.5 4h-5z"/></svg>Desafio</button>
+<button data-aba="louvor" onclick="abrir('louvor',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="14" r="7.5"/><circle cx="10" cy="14" r="2.2"/><path d="M17.5 3v8.5"/><path d="M17.5 3c1.8.4 3 1.6 3.2 3.4-1.2-.9-2.2-1.2-3.2-1.1"/><circle cx="15.3" cy="11.7" r="2.1" fill="currentColor" stroke="none"/><path d="M21 9.5v6"/><circle cx="18.9" cy="15.7" r="2" fill="currentColor" stroke="none"/></svg>Louvor</button>
 <button data-aba="conversas" onclick="abrir('conversas',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8 11h8M8 14h5"/></svg>Conversas<span class="selo-nav" id="selo-conversas" style="display:none"></span></button>
 <button data-aba="perfil" onclick="abrir('perfil',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Perfil</button>
 </nav>
@@ -330,6 +359,29 @@ header{position:relative;padding-left:64px;padding-right:64px}
 <p class="muted">Quiz de perguntas da Bíblia: 10 por rodada, com pontos e recorde no seu perfil. Para jogar, entre na sua conta.</p>
 <div id="desafio-conteudo"></div>
 <div id="jogos-conteudo"></div>
+</section>
+
+
+<section id="louvor" class="page">
+<h2>Louvor</h2>
+<p class="muted">Louvor e hinos tocando dentro do app. Busque uma música ou uma pessoa, e quem é músico pode publicar o seu louvor aqui e no perfil.</p>
+<div class="card">
+<div class="busca-louvor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="busca-louvor" placeholder="Buscar música, pessoa ou @usuário" oninput="renderizarLouvor()"></div>
+</div>
+<div id="louvor-lista"></div>
+<div class="card">
+<h3>Publicar meu louvor</h3>
+<p class="muted">Você toca ou canta na igreja? Publique seu trabalho: ele aparece aqui na aba Louvor e no seu perfil. Só publique áudio seu ou que você tem direito de compartilhar.</p>
+<p class="muted" id="louvor-aviso-publicar"></p>
+<label>Título do louvor</label>
+<input id="louvor-titulo" placeholder="Ex.: Chuva de Graça (violão e voz)">
+<label>Arquivo de áudio do aparelho (até 3 MB)</label>
+<input id="louvor-arquivo" type="file" accept="audio/*">
+<label>Ou link direto do áudio (mp3, ogg, m4a...)</label>
+<input id="louvor-link" placeholder="https://.../meu-louvor.mp3">
+<div class="acoes"><button onclick="publicarLouvor()">Publicar louvor</button></div>
+</div>
+<p class="muted">Hinos clássicos livres: as gravações em português da Harpa Cristã encontradas na internet não declaram licença, então começamos com gravações de licença clara (crédito em cada faixa). Os louvores da rede são de quem publicou.</p>
 </section>
 
 <section id="circulo" class="page">
@@ -488,6 +540,14 @@ header{position:relative;padding-left:64px;padding-right:64px}
 <div id="perfil-painel-posts"></div>
 </div>
 
+
+<div class="card">
+<h3>Meus louvores</h3>
+<p class="muted">Os louvores que você publicar aparecem aqui e na aba Louvor.</p>
+<div id="perfil-louvores"></div>
+<div class="acoes"><button onclick="irParaAba('louvor')">Publicar um louvor</button></div>
+</div>
+
 <div class="card">
 <h3>Minha jornada</h3>
 <p>Continue estudando e conhecendo a Palavra.</p>
@@ -499,6 +559,22 @@ header{position:relative;padding-left:64px;padding-right:64px}
 
 </main>
 
+
+
+<div id="player-louvor" role="region" aria-label="Tocando agora">
+<div class="player-topo">
+<div class="louvor-capa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="14" r="7.5"/><circle cx="10" cy="14" r="2.2"/><path d="M17.5 3v8.5"/><path d="M17.5 3c1.8.4 3 1.6 3.2 3.4-1.2-.9-2.2-1.2-3.2-1.1"/><circle cx="15.3" cy="11.7" r="2.1" fill="currentColor" stroke="none"/><path d="M21 9.5v6"/><circle cx="18.9" cy="15.7" r="2" fill="currentColor" stroke="none"/></svg></div>
+<div class="player-info"><b id="player-titulo"></b><span id="player-autor"></span></div>
+<div class="player-botoes">
+<button onclick="louvorAnterior()" title="Anterior" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+<button id="player-play" onclick="alternarPlayLouvor()" title="Tocar ou pausar" aria-label="Tocar ou pausar"></button>
+<button onclick="louvorProxima()" title="Próxima" aria-label="Próxima"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+<button onclick="fecharPlayerLouvor()" title="Fechar player" aria-label="Fechar player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+</div>
+</div>
+<div class="player-progresso"><span id="player-tempo">0:00</span><input id="player-barra" type="range" min="0" max="100" value="0" step="0.1" aria-label="Progresso da música" oninput="buscarNaMusica(this.value)"><span id="player-duracao">0:00</span></div>
+<p class="muted" id="player-aviso" style="color:#f3e5bd;margin:6px 0 0"></p>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -538,6 +614,7 @@ if(id==='circulo') renderizarCirculo();
 if(id==='notificacoes'){ renderizarNotificacoes(); carregarNotificacoes().then(()=>renderizarNotificacoes()); }
 if(id==='biblia'){ try{ renderizarDiaria(); }catch(e){} carregarMarcacoesDiario().then(()=>{ if(BIBLIA&&document.querySelector('#biblia-conteudo .verso')) reabrirCapituloAtual(); }); }
 if(id==='diario'){ renderizarDiario(); carregarMarcacoesDiario().then(()=>renderizarDiario()); }
+if(id==='louvor'){ try{ renderizarLouvor(); carregarLouvores().then(()=>renderizarLouvor()); }catch(e){} }
 if(id==='conversas'){ carregarBloqueios(); carregarConversasApagadas().then(()=>renderizarConversas()); carregarMensagens().then(()=>renderizarConversas()); renderizarConversas(); }
 }
 function irParaAba(id){ const b=document.querySelector('nav button[data-aba="'+id+'"]'); if(b) b.click(); else abrir(id,null); }
@@ -2425,6 +2502,7 @@ function renderizarPerfilPublico(caixa){
    cardCurso.append(t,d,btn); caixa.appendChild(cardCurso);
   });
  }
+ try{ const secL=secaoLouvoresPessoa(pessoa); if(secL) caixa.appendChild(secL); }catch(e){}
  const hP=document.createElement('h3'); hP.textContent='Publicações';
  caixa.appendChild(hP);
  if(podeVerPainel(pessoa.id)){
@@ -5037,6 +5115,309 @@ carregarProgressoNuvem();
 try{ atualizarResumoCirculoPerfil(); renderizarPainelPerfil(); }catch(e){}
 </script>
 
+
+<script>
+// ===== Louvor (música dentro do app) =====
+// Hinos clássicos com gravação de licença clara + louvores publicados
+// pelos músicos da rede (tabela louvores, RLS: todos ouvem, só o autor
+// publica e apaga o dele). Sem a tabela, a aba toca os hinos clássicos
+// e avisa ao tentar publicar. O player é fixo: continua tocando ao
+// navegar nas outras abas.
+const HINOS_CLASSICOS=[
+ {id:'classico-noite-de-paz',titulo:'Noite de Paz',autor:'Harpa Cristã 120 · instrumental de Kevin MacLeod (CC BY 2.0)',usuario:'',classico:true,
+  audio:'https://upload.wikimedia.org/wikipedia/commons/transcoded/2/24/Silent_Night_%28Kevin_MacLeod%29_%28ISRC_USUAN1100075%29.oga/Silent_Night_%28Kevin_MacLeod%29_%28ISRC_USUAN1100075%29.oga.mp3'},
+ {id:'classico-castelo-forte',titulo:'Castelo Forte',autor:'Martinho Lutero · cantado por Gareth Hughes (CC BY-SA 3.0)',usuario:'',classico:true,
+  audio:'https://upload.wikimedia.org/wikipedia/commons/transcoded/4/45/Ein%27_Feste_Burg.ogg/Ein%27_Feste_Burg.ogg.mp3'},
+ {id:'classico-graca-maravilhosa',titulo:'Graça Maravilhosa (Amazing Grace)',autor:'Sacred Harp Singing Society · domínio público',usuario:'',classico:true,
+  audio:'https://upload.wikimedia.org/wikipedia/commons/transcoded/0/01/Amazing_Grace_-_Sacred_Harp_Singing_Society.ogg/Amazing_Grace_-_Sacred_Harp_Singing_Society.ogg.mp3'}
+];
+const LS_LOUVORES='rc_louvores_locais';
+const LIMITE_AUDIO_BYTES=3*1024*1024;
+let louvoresNuvem=[], louvoresSemTabela=false, louvoresCarregados=false;
+let filaLouvor=[], indiceLouvor=-1;
+const audioLouvor=(typeof Audio!=='undefined')?new Audio():null;
+if(audioLouvor){ audioLouvor.preload='metadata'; }
+function normLouvor(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
+function louvoresLocais(){ return lerLS(LS_LOUVORES,[]); }
+function todosLouvores(){
+ const daRede=MODO_NUVEM?louvoresNuvem:louvoresLocais();
+ return [...daRede,...HINOS_CLASSICOS];
+}
+function louvoresFiltrados(){
+ const campo=document.getElementById('busca-louvor');
+ const termo=normLouvor(campo?campo.value:'').replace(/^@/,'');
+ const lista=todosLouvores();
+ if(!termo) return lista;
+ return lista.filter(l=>normLouvor(l.titulo).includes(termo)
+  ||normLouvor(l.autor).includes(termo)
+  ||normLouvor(l.usuario).includes(termo));
+}
+function tabelaLouvoresFaltando(error){
+ return !!(error&&(error.code==='42P01'||error.code==='PGRST205'||/louvores/.test(error.message||'')));
+}
+async function carregarLouvores(){
+ if(!MODO_NUVEM||!sb){ louvoresCarregados=true; return; }
+ try{
+  const {data,error}=await sb.from('louvores')
+   .select('id,autor_id,titulo,audio_url,criado_em')
+   .order('criado_em',{ascending:false}).limit(100);
+  if(error){ louvoresSemTabela=tabelaLouvoresFaltando(error); louvoresCarregados=true; return; }
+  louvoresSemTabela=false;
+  const linhas=data||[];
+  const ids=[...new Set(linhas.map(l=>l.autor_id))];
+  let perfis={};
+  if(ids.length){
+   const resp=await sb.from('perfis').select('id,nome,usuario,foto').in('id',ids);
+   (resp.data||[]).forEach(p=>{ perfis[p.id]=p; pessoasCache[p.id]=p; });
+  }
+  louvoresNuvem=linhas.map(l=>({
+   id:l.id,autorId:l.autor_id,titulo:l.titulo,audio:l.audio_url,criadoEm:l.criado_em,
+   autor:(perfis[l.autor_id]||{}).nome||'Membro da comunidade',
+   usuario:(perfis[l.autor_id]||{}).usuario||''
+  }));
+ }catch(e){}
+ louvoresCarregados=true;
+ try{ renderizarLouvoresPerfil(); }catch(e){}
+}
+function iconeCD(){
+ const d=document.createElement('div'); d.className='louvor-capa';
+ d.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="14" r="7.5"/><circle cx="10" cy="14" r="2.2"/><path d="M17.5 3v8.5"/><path d="M17.5 3c1.8.4 3 1.6 3.2 3.4-1.2-.9-2.2-1.2-3.2-1.1"/><circle cx="15.3" cy="11.7" r="2.1" fill="currentColor" stroke="none"/><path d="M21 9.5v6"/><circle cx="18.9" cy="15.7" r="2" fill="currentColor" stroke="none"/></svg>';
+ return d;
+}
+function svgPlay(){ return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>'; }
+function svgPause(){ return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'; }
+function tocandoAgora(l){
+ return audioLouvor&&filaLouvor[indiceLouvor]&&filaLouvor[indiceLouvor].id===l.id&&!audioLouvor.paused;
+}
+function linhaLouvor(l,lista){
+ const linha=document.createElement('div'); linha.className='louvor-linha'+(tocandoAgora(l)?' louvor-tocando':'');
+ linha.appendChild(iconeCD());
+ const info=document.createElement('div'); info.className='louvor-info';
+ const t=document.createElement('b'); t.textContent=l.titulo;
+ const a=document.createElement('span'); a.className='muted';
+ a.textContent=l.autor+(l.usuario?' · @'+l.usuario:'')+(l.classico?' · hino clássico livre':'');
+ if(l.autorId&&!l.classico){
+  a.style.cursor='pointer';
+  a.title='Ver perfil';
+  a.onclick=()=>abrirPerfilPublico(l.autorId,{id:l.autorId,nome:l.autor,usuario:l.usuario});
+ }
+ info.append(t,a); linha.appendChild(info);
+ const conta=contaAtual();
+ if(conta&&l.autorId===conta.id){
+  const apagar=document.createElement('button'); apagar.className='perigo'; apagar.textContent='Apagar';
+  apagar.onclick=()=>apagarLouvor(l);
+  linha.appendChild(apagar);
+ }
+ const play=document.createElement('button'); play.className='btn-play-louvor';
+ play.innerHTML=tocandoAgora(l)?svgPause():svgPlay();
+ play.title=tocandoAgora(l)?'Pausar':'Tocar';
+ play.setAttribute('aria-label',(tocandoAgora(l)?'Pausar ':'Tocar ')+l.titulo);
+ play.onclick=()=>tocarLouvor(l,lista);
+ linha.appendChild(play);
+ return linha;
+}
+function renderizarLouvor(){
+ const caixa=document.getElementById('louvor-lista'); if(!caixa) return;
+ caixa.innerHTML='';
+ const aviso=document.getElementById('louvor-aviso-publicar');
+ if(aviso){
+  aviso.textContent=!contaAtual()
+   ? 'Para publicar, entre na sua conta na aba Perfil. Ouvir não precisa de conta.'
+   : (MODO_NUVEM&&louvoresSemTabela)
+     ? 'Falta ligar os louvores no banco: o dono do projeto precisa rodar o SQL da aba Louvor no Supabase. Até lá dá para ouvir os hinos clássicos, mas publicar fica bloqueado.'
+     : 'Arquivo até 3 MB (música curta ou comprimida) ou link direto do áudio.';
+ }
+ const lista=louvoresFiltrados();
+ const daRede=lista.filter(l=>!l.classico), classicos=lista.filter(l=>l.classico);
+ const campo=document.getElementById('busca-louvor');
+ const buscando=!!(campo&&campo.value.trim());
+ function secao(titulo,itens,vazio){
+  const h=document.createElement('h3'); h.textContent=titulo; caixa.appendChild(h);
+  const card=document.createElement('div'); card.className='card';
+  if(!itens.length){
+   const p=document.createElement('p'); p.className='muted'; p.textContent=vazio; card.appendChild(p);
+  }else itens.forEach(l=>card.appendChild(linhaLouvor(l,lista)));
+  caixa.appendChild(card);
+ }
+ secao('Louvores da comunidade',daRede,buscando
+  ? 'Nenhum louvor da comunidade com esse nome ou pessoa.'
+  : 'Ninguém publicou louvor ainda. Se você é músico, o primeiro pode ser o seu.');
+ secao('Hinos clássicos livres',classicos,'Nenhum hino clássico com esse nome.');
+ renderizarLouvoresPerfil();
+}
+function renderizarLouvoresPerfil(){
+ const caixa=document.getElementById('perfil-louvores'); if(!caixa) return;
+ const conta=contaAtual(); caixa.innerHTML='';
+ if(!conta) return;
+ const meus=todosLouvores().filter(l=>l.autorId===conta.id);
+ if(!meus.length){
+  const p=document.createElement('p'); p.className='muted';
+  p.textContent='Você ainda não publicou nenhum louvor.'; caixa.appendChild(p); return;
+ }
+ meus.forEach(l=>caixa.appendChild(linhaLouvor(l,meus)));
+}
+function secaoLouvoresPessoa(pessoa){
+ const louvores=todosLouvores().filter(l=>l.autorId===pessoa.id);
+ if(!louvores.length) return null;
+ const caixa=document.createElement('div');
+ const h=document.createElement('h3');
+ h.textContent='Louvores de '+(pessoa.nome||'').split(' ')[0];
+ caixa.appendChild(h);
+ const card=document.createElement('div'); card.className='card';
+ louvores.forEach(l=>card.appendChild(linhaLouvor(l,louvores)));
+ caixa.appendChild(card);
+ return caixa;
+}
+function formatarTempo(seg){
+ if(!isFinite(seg)||seg<0) seg=0;
+ const m=Math.floor(seg/60), s=Math.floor(seg%60);
+ return m+':'+String(s).padStart(2,'0');
+}
+function atualizarPlayer(){
+ const player=document.getElementById('player-louvor'); if(!player) return;
+ const atual=filaLouvor[indiceLouvor];
+ if(!atual||!audioLouvor){ player.classList.remove('visivel'); document.body.classList.remove('com-player'); return; }
+ player.classList.add('visivel'); document.body.classList.add('com-player');
+ document.getElementById('player-titulo').textContent=atual.titulo;
+ document.getElementById('player-autor').textContent=atual.autor+(atual.usuario?' · @'+atual.usuario:'');
+ document.getElementById('player-play').innerHTML=audioLouvor.paused?svgPlay():svgPause();
+ document.getElementById('player-tempo').textContent=formatarTempo(audioLouvor.currentTime);
+ document.getElementById('player-duracao').textContent=formatarTempo(audioLouvor.duration);
+ const barra=document.getElementById('player-barra');
+ if(audioLouvor.duration>0&&document.activeElement!==barra)
+  barra.value=String(audioLouvor.currentTime/audioLouvor.duration*100);
+}
+function tocarLouvor(l,lista){
+ if(!audioLouvor) return;
+ if(filaLouvor[indiceLouvor]&&filaLouvor[indiceLouvor].id===l.id){
+  alternarPlayLouvor(); return;
+ }
+ filaLouvor=(lista&&lista.length?lista:todosLouvores()).slice();
+ indiceLouvor=filaLouvor.findIndex(x=>x.id===l.id);
+ if(indiceLouvor<0){ filaLouvor=[l]; indiceLouvor=0; }
+ const aviso=document.getElementById('player-aviso'); if(aviso) aviso.textContent='';
+ audioLouvor.src=l.audio;
+ audioLouvor.play().catch(()=>{
+  if(aviso) aviso.textContent='Não consegui tocar este áudio. Confira sua internet ou tente outra faixa.';
+  atualizarPlayer();
+ });
+ atualizarPlayer(); renderizarLouvor();
+}
+function alternarPlayLouvor(){
+ if(!audioLouvor||indiceLouvor<0) return;
+ if(audioLouvor.paused) audioLouvor.play().catch(()=>{});
+ else audioLouvor.pause();
+ atualizarPlayer(); renderizarLouvor();
+}
+function louvorProxima(){
+ if(!filaLouvor.length) return;
+ const prox=filaLouvor[(indiceLouvor+1)%filaLouvor.length];
+ indiceLouvor=-1; tocarLouvor(prox,filaLouvor);
+}
+function louvorAnterior(){
+ if(!filaLouvor.length) return;
+ if(audioLouvor&&audioLouvor.currentTime>3){ audioLouvor.currentTime=0; return; }
+ const ant=filaLouvor[(indiceLouvor-1+filaLouvor.length)%filaLouvor.length];
+ indiceLouvor=-1; tocarLouvor(ant,filaLouvor);
+}
+function buscarNaMusica(valor){
+ if(audioLouvor&&audioLouvor.duration>0)
+  audioLouvor.currentTime=Number(valor)/100*audioLouvor.duration;
+}
+function fecharPlayerLouvor(){
+ if(audioLouvor){ audioLouvor.pause(); audioLouvor.removeAttribute('src'); audioLouvor.load(); }
+ filaLouvor=[]; indiceLouvor=-1;
+ atualizarPlayer(); renderizarLouvor();
+}
+if(audioLouvor){
+ audioLouvor.addEventListener('timeupdate',atualizarPlayer);
+ audioLouvor.addEventListener('loadedmetadata',atualizarPlayer);
+ audioLouvor.addEventListener('play',()=>{ atualizarPlayer(); renderizarLouvor(); });
+ audioLouvor.addEventListener('pause',()=>{ atualizarPlayer(); renderizarLouvor(); });
+ audioLouvor.addEventListener('ended',()=>louvorProxima());
+ audioLouvor.addEventListener('error',()=>{
+  const aviso=document.getElementById('player-aviso');
+  if(aviso&&indiceLouvor>=0) aviso.textContent='Este áudio não carregou. Pode ser o link ou a internet.';
+  atualizarPlayer();
+ });
+}
+function lerArquivoAudio(arquivo){
+ return new Promise((resolve,reject)=>{
+  const leitor=new FileReader();
+  leitor.onload=()=>resolve(leitor.result);
+  leitor.onerror=()=>reject(new Error('Não consegui ler o arquivo.'));
+  leitor.readAsDataURL(arquivo);
+ });
+}
+async function publicarLouvor(){
+ const conta=contaAtual();
+ if(!conta){ alert('Entre na sua conta (aba Perfil) para publicar seu louvor.'); irParaAba('perfil'); return; }
+ const titulo=document.getElementById('louvor-titulo').value.trim();
+ const arquivo=document.getElementById('louvor-arquivo').files[0];
+ const link=document.getElementById('louvor-link').value.trim();
+ if(!titulo){ alert('Dê um título ao louvor.'); return; }
+ if(!arquivo&&!link){ alert('Escolha um arquivo de áudio ou cole o link direto do áudio.'); return; }
+ if(arquivo&&link){ alert('Escolha só um: arquivo ou link.'); return; }
+ let audio='';
+ if(arquivo){
+  if(arquivo.size>LIMITE_AUDIO_BYTES){
+   alert('Este arquivo tem '+(arquivo.size/1048576).toFixed(1)+' MB e o limite é 3 MB. Comprima a música ou publique pelo link direto do áudio.');
+   return;
+  }
+  if(arquivo.type&&!arquivo.type.startsWith('audio/')){ alert('Este arquivo não é um áudio.'); return; }
+  try{ audio=await lerArquivoAudio(arquivo); }
+  catch(e){ alert(e.message); return; }
+ }else{
+  if(/youtube\.com|youtu\.be/i.test(link)){
+   alert('Link do YouTube não toca no player. Cole o link direto do arquivo de áudio (mp3, ogg, m4a) ou envie o arquivo.');
+   return;
+  }
+  if(!/^https:\/\//i.test(link)||!/\.(mp3|ogg|oga|opus|m4a|wav)(\?.*)?$/i.test(link)){
+   alert('O link precisa ser direto para o áudio e terminar em .mp3, .ogg, .m4a ou .wav.');
+   return;
+  }
+  audio=link;
+ }
+ if(MODO_NUVEM){
+  if(louvoresSemTabela){
+   alert('Falta ligar os louvores no banco: o dono do projeto precisa rodar o SQL da aba Louvor no Supabase. Seu louvor não foi publicado ainda.');
+   return;
+  }
+  const {error}=await sb.from('louvores').insert({autor_id:conta.id,titulo,audio_url:audio});
+  if(error){
+   louvoresSemTabela=tabelaLouvoresFaltando(error);
+   alert(louvoresSemTabela
+    ? 'Falta ligar os louvores no banco: o dono do projeto precisa rodar o SQL da aba Louvor no Supabase. Seu louvor não foi publicado ainda.'
+    : 'Não consegui publicar: '+error.message);
+   renderizarLouvor(); return;
+  }
+  await carregarLouvores();
+ }else{
+  const lista=louvoresLocais();
+  lista.unshift({id:'local-'+Date.now(),autorId:conta.id,titulo,audio,
+   autor:conta.nome,usuario:conta.usuario,criadoEm:new Date().toISOString()});
+  if(!gravarLS(LS_LOUVORES,lista)){ alert('Sem espaço neste aparelho para guardar o áudio. Tente um arquivo menor ou o link.'); return; }
+ }
+ document.getElementById('louvor-titulo').value='';
+ document.getElementById('louvor-arquivo').value='';
+ document.getElementById('louvor-link').value='';
+ alert('Louvor publicado! Ele já aparece na aba Louvor e no seu perfil.');
+ renderizarLouvor();
+}
+async function apagarLouvor(l){
+ if(!confirm('Apagar o louvor "'+l.titulo+'"? Ele sai da aba Louvor e do seu perfil.')) return;
+ if(MODO_NUVEM){
+  const {error}=await sb.from('louvores').delete().eq('id',l.id);
+  if(error){ alert('Não consegui apagar: '+error.message); return; }
+  await carregarLouvores();
+ }else{
+  gravarLS(LS_LOUVORES,louvoresLocais().filter(x=>x.id!==l.id));
+ }
+ if(filaLouvor[indiceLouvor]&&filaLouvor[indiceLouvor].id===l.id) fecharPlayerLouvor();
+ renderizarLouvor();
+}
+carregarLouvores().then(()=>{ try{ renderizarLouvor(); }catch(e){} });
+</script>
 
 <script>
 // ===== Instalar como aplicativo (PWA) =====

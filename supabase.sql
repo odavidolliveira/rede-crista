@@ -415,3 +415,27 @@ create policy "editar meu diario" on public.diario for update
 drop policy if exists "apagar do meu diario" on public.diario;
 create policy "apagar do meu diario" on public.diario for delete
   using (auth.uid() = usuario_id);
+
+-- Aba Louvor: louvores publicados pelos musicos da rede.
+-- Todos ouvem (leitura publica); so o autor publica e apaga o dele.
+-- audio_url guarda link direto https ou o arquivo pequeno em data URL
+-- (limite de tamanho no site: 3 MB; a coluna aceita ate ~4,5 milhoes
+-- de caracteres para caber o arquivo codificado).
+create table if not exists public.louvores (
+  id uuid primary key default gen_random_uuid(),
+  autor_id uuid not null references public.perfis(id) on delete cascade,
+  titulo text not null check (char_length(titulo) between 1 and 160),
+  audio_url text not null check (char_length(audio_url) <= 4500000),
+  criado_em timestamptz default now());
+create index if not exists louvores_data
+  on public.louvores (criado_em desc);
+alter table public.louvores enable row level security;
+drop policy if exists "ouvir louvores" on public.louvores;
+create policy "ouvir louvores" on public.louvores for select
+  using (true);
+drop policy if exists "publicar meu louvor" on public.louvores;
+create policy "publicar meu louvor" on public.louvores for insert
+  with check (auth.uid() = autor_id);
+drop policy if exists "apagar meu louvor" on public.louvores;
+create policy "apagar meu louvor" on public.louvores for delete
+  using (auth.uid() = autor_id);

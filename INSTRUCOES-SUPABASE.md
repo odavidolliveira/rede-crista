@@ -723,3 +723,47 @@ aparelho sobe sozinho para a conta. A imagem do versículo é gerada no
 próprio navegador (não precisa de banco): Salvar baixa a imagem e
 Compartilhar usa o compartilhamento do aparelho quando ele oferece;
 senão, salva a imagem e copia o texto, avisando na tela.
+
+## Aba Louvor (música dentro do app)
+
+A aba **Louvor** (ícone de CD com notas musicais) toca hinos clássicos de
+licença clara já dentro do app, tem busca por música, pessoa ou @, e quem
+é músico publica o próprio louvor (arquivo de áudio até 3 MB ou link
+direto mp3/ogg/m4a), que aparece na aba e no perfil dele. O player fica
+fixo e continua tocando ao navegar nas outras abas. Só o autor apaga o
+louvor dele.
+
+Rode este SQL (Editor SQL → nova consulta → colar → Run) para ligar a
+publicação no banco:
+
+```sql
+create table if not exists public.louvores (
+  id uuid primary key default gen_random_uuid(),
+  autor_id uuid not null references public.perfis(id) on delete cascade,
+  titulo text not null check (char_length(titulo) between 1 and 160),
+  audio_url text not null check (char_length(audio_url) <= 4500000),
+  criado_em timestamptz default now());
+create index if not exists louvores_data
+  on public.louvores (criado_em desc);
+alter table public.louvores enable row level security;
+drop policy if exists "ouvir louvores" on public.louvores;
+create policy "ouvir louvores" on public.louvores for select
+  using (true);
+drop policy if exists "publicar meu louvor" on public.louvores;
+create policy "publicar meu louvor" on public.louvores for insert
+  with check (auth.uid() = autor_id);
+drop policy if exists "apagar meu louvor" on public.louvores;
+create policy "apagar meu louvor" on public.louvores for delete
+  using (auth.uid() = autor_id);
+```
+
+As regras: leitura pública (todos ouvem, mesmo sem conta); publicar e
+apagar só o dono do louvor (`auth.uid() = autor_id`). Sem rodar esse SQL,
+a aba toca os hinos clássicos normalmente e avisa na tela, ao tentar
+publicar, que falta ligar os louvores no banco — nada é publicado pela
+metade. Os hinos clássicos iniciais têm gravação de licença clara com
+crédito na faixa (Noite de Paz instrumental de Kevin MacLeod, CC BY 2.0;
+Castelo Forte cantado por Gareth Hughes, CC BY-SA 3.0; Graça Maravilhosa
+pela Sacred Harp Singing Society, domínio público), porque as gravações
+em português da Harpa Cristã encontradas na internet não declaram licença
+das gravações.
