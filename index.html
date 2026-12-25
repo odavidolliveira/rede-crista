@@ -2201,11 +2201,17 @@ async function permitirNotificacoesNesteAparelho(){
  renderizarCartaoDevocional6h();
 }
 async function cancelarNotificacaoNatal(){
+ // Nome antigo: fecha os avisos de qualquer comunicado das
+ // datas que estiverem mostrados (Natal incluído).
  if(!suporteNotificacao()) return;
  try{
   const registro=await registroSW(); if(!registro) return;
-  const lista=await notificacoesComTag(registro,'feliz-natal-'+new Date().getFullYear());
-  lista.forEach(n=>{ try{ n.close(); }catch(e){} });
+  const tags=ocorrenciasComunicados(new Date()).map(tagComunicado);
+  tags.push('feliz-natal-'+new Date().getFullYear());
+  for(const tag of [...new Set(tags)]){
+   const lista=await notificacoesComTag(registro,tag);
+   lista.forEach(n=>{ try{ n.close(); }catch(e){} });
+  }
  }catch(e){}
 }
 function renderizarPainelAlarido(){
@@ -2506,135 +2512,267 @@ function desativarVersiculo12h(){
  agendarSincronizacao();
  renderizarCartaoDevocional6h();
 }
-// ===== Comunicado de Feliz Natal (para todos) =====
-// Janela: todo ano, da véspera (24/12 às 18h) até o fim do dia
-// 26/12, no horário do aparelho. Cartão no topo do Início para
-// todo mundo (logado ou visitante), com fechar que lembra por
-// conta neste aparelho. Quem já tem permissão de notificação
-// recebe UMA notificação de Feliz Natal ao abrir o app no
-// período (sem servidor de push, ela chega ao abrir o app);
-// quem não tem permissão não é incomodado com pedido automático.
+// ===== Comunicados das datas (para todos) =====
+// Calendário anual no estilo do Natal: imagem bonita com título
+// elegante, versículo e "Rede Cristã ✝️", cartão no topo do
+// Início e UMA notificação por data/ano para quem está com o
+// alarido ligado e já permitiu notificações neste aparelho
+// (sem servidor de push, ela chega ao abrir o app no período).
+// Janela de cada data: da véspera às 18h até o fim do dia
+// seguinte (Natal até o fim do dia 26; Sexta-feira Santa só até
+// o fim da sexta). Fechar lembra por conta neste aparelho.
+// Cada imagem fica num arquivo .js próprio, carregado sob
+// demanda só no período da data, para não pesar o app o ano
+// todo. Data sem arquivo de imagem ainda mostra o cartão só
+// com o texto e notifica sem imagem grande.
+const LS_COMUNICADOS_FECHADOS='rc_comunicados_fechados';
+const LS_COMUNICADOS_NOTIFICADOS='rc_comunicados_notificados';
 const LS_NATAL_FECHADO='rc_natal_fechado';
 const LS_NATAL_NOTIFICADO='rc_natal_notificado';
-let promessaImagemNatal=null;
-let estadoCartaoNatal='';
-let notificandoNatal=false;
-function periodoNatal(agora){
- agora=agora||new Date();
- const ano=agora.getFullYear();
- const inicio=new Date(ano,11,24,18,0,0,0);
- const fim=new Date(ano,11,27,0,0,0,0); // exclusivo: some em 27/12
- return agora>=inicio&&agora<fim;
+let promessasImagensComunicados={};
+let estadoCartoesComunicados='';
+let notificandoComunicados=false;
+function pascoaDoAno(ano){
+ // Computus gregoriano (algoritmo anônimo).
+ const a=ano%19,b=Math.floor(ano/100),c=ano%100;
+ const d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25);
+ const g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30;
+ const i=Math.floor(c/4),k=c%4;
+ const l=(32+2*e+2*i-h-k)%7;
+ const m=Math.floor((a+11*h+22*l)/451);
+ const mes=Math.floor((h+l-7*m+114)/31); // 3=março, 4=abril
+ const dia=((h+l-7*m+114)%31)+1;
+ return new Date(ano,mes-1,dia);
 }
-function chaveNatal(){
+function somarDias(data,dias){
+ const d=new Date(data.getFullYear(),data.getMonth(),data.getDate());
+ d.setDate(d.getDate()+dias);
+ return d;
+}
+function enesimoDiaSemana(ano,mes,diaSemana,n){
+ const primeiro=new Date(ano,mes,1);
+ const deslocamento=(diaSemana-primeiro.getDay()+7)%7;
+ return new Date(ano,mes,1+deslocamento+(n-1)*7);
+}
+const COMUNICADOS=[
+ {id:'ano-novo',emoji:'🎆',titulo:'Feliz Ano Novo!',
+  verso:'“As misericórdias do Senhor renovam-se cada manhã. Grande é a tua fidelidade.” — Lamentações 3:22-23',
+  arquivo:'comunicado-ano-novo.js',
+  alt:'Feliz Ano Novo — vila ao amanhecer com luzes no céu. Grande é a tua fidelidade. Lamentações 3:23',
+  data:(ano)=>new Date(ano,0,1),diasDepois:1},
+ {id:'sexta-santa',emoji:'✝️',titulo:'Sexta-feira Santa',
+  verso:'“Ele foi ferido por causa das nossas transgressões, e pelas suas feridas fomos sarados.” — Isaías 53:5',
+  arquivo:'comunicado-sexta-santa.js',
+  alt:'Sexta-feira Santa — cruz no Calvário ao entardecer. Isaías 53:5',
+  data:(ano)=>somarDias(pascoaDoAno(ano),-2),diasDepois:0},
+ {id:'pascoa',emoji:'🌅',titulo:'Feliz Páscoa!',
+  verso:'“Ele não está aqui; ressuscitou!” — Mateus 28:6',
+  arquivo:'comunicado-pascoa.js',
+  alt:'Feliz Páscoa — túmulo vazio com a pedra removida ao nascer do sol. Ele não está aqui; ressuscitou! Mateus 28:6',
+  data:(ano)=>pascoaDoAno(ano),diasDepois:1},
+ {id:'pentecostes',emoji:'🔥',titulo:'Pentecostes',
+  verso:'“Recebereis a virtude do Espírito Santo, que há de vir sobre vós; e sereis minhas testemunhas.” — Atos 1:8',
+  arquivo:'comunicado-pentecostes.js',
+  alt:'Pentecostes — línguas de fogo e luz sobre os discípulos. Atos 1:8',
+  data:(ano)=>somarDias(pascoaDoAno(ano),49),diasDepois:1},
+ {id:'maes',emoji:'💐',titulo:'Feliz Dia das Mães!',
+  verso:'“Seus filhos se levantam e a chamam bem-aventurada.” — Provérbios 31:28',
+  arquivo:'comunicado-maes.js',
+  alt:'Feliz Dia das Mães — mãe abraçando os filhos num jardim. Provérbios 31:28',
+  data:(ano)=>enesimoDiaSemana(ano,4,0,2),diasDepois:1},
+ {id:'pais',emoji:'👨',titulo:'Feliz Dia dos Pais!',
+  verso:'“O justo anda na sua integridade; felizes os seus filhos depois dele.” — Provérbios 20:7',
+  arquivo:'comunicado-pais.js',
+  alt:'Feliz Dia dos Pais — pai de mãos dadas com o filho no caminho. Provérbios 20:7',
+  data:(ano)=>enesimoDiaSemana(ano,7,0,2),diasDepois:1},
+ {id:'acao-de-gracas',emoji:'🙏',titulo:'Ação de Graças',
+  verso:'“Em tudo dai graças.” — 1 Tessalonicenses 5:18',
+  arquivo:'comunicado-acao-de-gracas.js',
+  alt:'Ação de Graças — mesa farta e família agradecendo. 1 Tessalonicenses 5:18',
+  data:(ano)=>enesimoDiaSemana(ano,10,4,4),diasDepois:1},
+ {id:'dia-da-biblia',emoji:'📖',titulo:'Dia da Bíblia',
+  verso:'“Lâmpada para os meus pés é a tua palavra, e luz para o meu caminho.” — Salmos 119:105',
+  arquivo:'comunicado-dia-da-biblia.js',
+  alt:'Dia da Bíblia — Bíblia aberta com luz dourada. Salmos 119:105',
+  data:(ano)=>enesimoDiaSemana(ano,11,0,2),diasDepois:1},
+ {id:'natal',emoji:'🎄',titulo:'Feliz Natal!',
+  verso:'“Hoje vos nasceu o Salvador, que é Cristo, o Senhor.” — Lucas 2:11',
+  arquivo:'natal.js',
+  alt:'Feliz Natal — Belém à noite, com a estrela sobre a manjedoura. Hoje vos nasceu o Salvador, que é Cristo, o Senhor. Lucas 2:11',
+  data:(ano)=>new Date(ano,11,25),diasDepois:1}
+];
+function ocorrenciasComunicados(agora){
+ agora=agora||new Date();
+ const ativas=[];
+ COMUNICADOS.forEach((com)=>{
+  // Ano anterior e seguinte também: a janela do Ano Novo
+  // começa em 31/12 do ano anterior.
+  [agora.getFullYear()-1,agora.getFullYear(),agora.getFullYear()+1].forEach((ano)=>{
+   const dia=com.data(ano);
+   const inicio=somarDias(dia,-1); inicio.setHours(18,0,0,0);
+   const fim=somarDias(dia,com.diasDepois+1); // exclusivo
+   if(agora>=inicio&&agora<fim) ativas.push({com:com,ano:ano,chave:com.id+'-'+ano,inicio:inicio,fim:fim});
+  });
+ });
+ return ativas.sort((a,b)=>a.inicio-b.inicio);
+}
+function periodoNatal(agora){
+ return ocorrenciasComunicados(agora).some((o)=>o.com.id==='natal');
+}
+function chaveContaComunicado(){
  try{ return chaveProgresso(); }catch(e){ return 'visitante'; }
 }
-function natalFechado(ano){
- const tudo=lerLS(LS_NATAL_FECHADO,{});
- return !!(tudo&&tudo[chaveNatal()]===ano);
+function comunicadoFechado(ocorrencia){
+ const tudo=lerLS(LS_COMUNICADOS_FECHADOS,{})||{};
+ const daConta=tudo[chaveContaComunicado()]||{};
+ if(daConta[ocorrencia.chave]) return true;
+ // Compatibilidade com o fechar antigo, só do Natal.
+ if(ocorrencia.com.id==='natal'){
+  const antigo=lerLS(LS_NATAL_FECHADO,{})||{};
+  if(antigo[chaveContaComunicado()]===ocorrencia.ano) return true;
+ }
+ return false;
 }
-function fecharNatal(ano){
- const tudo=lerLS(LS_NATAL_FECHADO,{})||{};
- tudo[chaveNatal()]=ano;
- gravarLS(LS_NATAL_FECHADO,tudo);
- estadoCartaoNatal='';
- renderizarNatal();
+function fecharComunicado(ocorrencia){
+ const tudo=lerLS(LS_COMUNICADOS_FECHADOS,{})||{};
+ const conta=chaveContaComunicado();
+ tudo[conta]=tudo[conta]||{};
+ tudo[conta][ocorrencia.chave]=true;
+ gravarLS(LS_COMUNICADOS_FECHADOS,tudo);
+ estadoCartoesComunicados='';
+ renderizarComunicados();
 }
-function carregarImagemNatal(){
- if(window.IMAGEM_NATAL) return Promise.resolve(window.IMAGEM_NATAL);
- if(promessaImagemNatal) return promessaImagemNatal;
- promessaImagemNatal=new Promise((resolve,reject)=>{
+function imagemComunicadoCarregada(com){
+ if(com.id==='natal') return window.IMAGEM_NATAL||null;
+ return (window.IMAGENS_COMUNICADOS&&window.IMAGENS_COMUNICADOS[com.id])||null;
+}
+function carregarImagemComunicado(com){
+ const pronta=imagemComunicadoCarregada(com);
+ if(pronta) return Promise.resolve(pronta);
+ if(promessasImagensComunicados[com.id]) return promessasImagensComunicados[com.id];
+ promessasImagensComunicados[com.id]=new Promise((resolve,reject)=>{
   const s=document.createElement('script');
-  s.src='natal.js';
-  s.onload=()=>{ if(window.IMAGEM_NATAL) resolve(window.IMAGEM_NATAL); else reject(new Error('sem imagem')); };
-  s.onerror=()=>{ promessaImagemNatal=null; reject(new Error('falha ao carregar')); };
+  s.src=com.arquivo;
+  s.onload=()=>{
+   const src=imagemComunicadoCarregada(com);
+   if(src) resolve(src);
+   else{ delete promessasImagensComunicados[com.id]; reject(new Error('sem imagem')); }
+  };
+  s.onerror=()=>{ delete promessasImagensComunicados[com.id]; reject(new Error('falha ao carregar')); };
   document.head.appendChild(s);
  });
- return promessaImagemNatal;
+ return promessasImagensComunicados[com.id];
 }
-function renderizarNatal(){
+function renderizarComunicados(){
  const caixa=document.getElementById('comunicado-natal'); if(!caixa) return;
- const agora=new Date();
- const ano=agora.getFullYear();
- if(!periodoNatal(agora)||natalFechado(ano)){
+ const ativas=ocorrenciasComunicados(new Date()).filter((o)=>!comunicadoFechado(o));
+ if(!ativas.length){
   if(caixa.firstChild) caixa.innerHTML='';
-  estadoCartaoNatal='';
+  estadoCartoesComunicados='';
   return;
  }
- const estado=ano+':'+chaveNatal();
- if(estado===estadoCartaoNatal&&caixa.firstChild) return; // já está na tela
- estadoCartaoNatal=estado;
+ const estado=ativas.map((o)=>o.chave).join(',')+':'+chaveContaComunicado();
+ if(estado===estadoCartoesComunicados&&caixa.firstChild) return; // já está na tela
+ estadoCartoesComunicados=estado;
  caixa.innerHTML='';
- const card=document.createElement('div'); card.className='card cartao-natal';
- const fechar=document.createElement('button');
- fechar.type='button'; fechar.className='btn-fechar-natal';
- fechar.textContent='×'; fechar.title='Fechar comunicado';
- fechar.setAttribute('aria-label','Fechar comunicado de Feliz Natal');
- fechar.onclick=()=>fecharNatal(ano);
- const img=document.createElement('img');
- img.alt='Feliz Natal — Belém à noite, com a estrela sobre a manjedoura. Hoje vos nasceu o Salvador, que é Cristo, o Senhor. Lucas 2:11';
- img.style.display='none';
- carregarImagemNatal().then((src)=>{ img.src=src; img.style.display='block'; }).catch(()=>{});
- const texto=document.createElement('div'); texto.className='cartao-natal-texto';
- const h=document.createElement('h3'); h.textContent='🎄 Feliz Natal!';
- const verso=document.createElement('p'); verso.className='verso-natal';
- verso.textContent='“Hoje vos nasceu o Salvador, que é Cristo, o Senhor.” — Lucas 2:11';
- const assinatura=document.createElement('p'); assinatura.className='assinatura-natal';
- assinatura.textContent='Com carinho, Rede Cristã ✝️';
- texto.append(h,verso,assinatura);
- card.append(fechar,img,texto);
- caixa.appendChild(card);
+ ativas.forEach((ocorrencia)=>{
+  const com=ocorrencia.com;
+  const card=document.createElement('div'); card.className='card cartao-natal cartao-comunicado';
+  const fechar=document.createElement('button');
+  fechar.type='button'; fechar.className='btn-fechar-natal';
+  fechar.textContent='×'; fechar.title='Fechar comunicado';
+  fechar.setAttribute('aria-label','Fechar comunicado de '+com.titulo);
+  fechar.onclick=()=>fecharComunicado(ocorrencia);
+  const img=document.createElement('img');
+  img.alt=com.alt;
+  img.style.display='none';
+  carregarImagemComunicado(com).then((src)=>{ img.src=src; img.style.display='block'; }).catch(()=>{});
+  const texto=document.createElement('div'); texto.className='cartao-natal-texto';
+  const h=document.createElement('h3'); h.textContent=com.emoji+' '+com.titulo;
+  const verso=document.createElement('p'); verso.className='verso-natal';
+  verso.textContent=com.verso;
+  const assinatura=document.createElement('p'); assinatura.className='assinatura-natal';
+  assinatura.textContent='Com carinho, Rede Cristã ✝️';
+  texto.append(h,verso,assinatura);
+  card.append(fechar,img,texto);
+  caixa.appendChild(card);
+ });
 }
-async function notificarNatalUmaVez(){
- const agora=new Date();
- const ano=agora.getFullYear();
- if(notificandoNatal||!periodoNatal(agora)) return;
+function comunicadoJaNotificado(ocorrencia){
+ const tudo=lerLS(LS_COMUNICADOS_NOTIFICADOS,{})||{};
+ if(tudo[ocorrencia.chave]) return true;
+ // Compatibilidade com a marca antiga, só do Natal.
+ if(ocorrencia.com.id==='natal'&&lerLS(LS_NATAL_NOTIFICADO,0)===ocorrencia.ano) return true;
+ return false;
+}
+function marcarComunicadoNotificado(ocorrencia){
+ const tudo=lerLS(LS_COMUNICADOS_NOTIFICADOS,{})||{};
+ tudo[ocorrencia.chave]=true;
+ gravarLS(LS_COMUNICADOS_NOTIFICADOS,tudo);
+ if(ocorrencia.com.id==='natal') gravarLS(LS_NATAL_NOTIFICADO,ocorrencia.ano);
+}
+function tagComunicado(ocorrencia){
+ return ocorrencia.com.id==='natal'?'feliz-natal-'+ocorrencia.ano:'comunicado-'+ocorrencia.chave;
+}
+async function notificarComunicadosUmaVez(){
+ if(notificandoComunicados) return;
+ const ativas=ocorrenciasComunicados(new Date());
+ if(!ativas.length) return;
  if(!alaridoLigado()) return; // sino desligado: comunicado não notifica
  if(!suporteNotificacao()||Notification.permission!=='granted') return;
- if(lerLS(LS_NATAL_NOTIFICADO,0)===ano) return; // já foi este ano
- notificandoNatal=true;
+ notificandoComunicados=true;
  try{
-  const tag='feliz-natal-'+ano;
   const registro=await registroSW();
-  if(registro){
-   const existentes=await notificacoesComTag(registro,tag);
-   if(existentes.length){ gravarLS(LS_NATAL_NOTIFICADO,ano); return; }
+  for(const ocorrencia of ativas){
+   if(!alaridoLigado()) return;
+   if(comunicadoJaNotificado(ocorrencia)) continue;
+   const com=ocorrencia.com;
+   const tag=tagComunicado(ocorrencia);
+   if(registro){
+    const existentes=await notificacoesComTag(registro,tag);
+    if(existentes.length){ marcarComunicadoNotificado(ocorrencia); continue; }
+   }
+   let imagem=null;
+   try{ imagem=await carregarImagemComunicado(com); }catch(e){}
+   const titulo=com.emoji+' '+com.titulo;
+   const opcoes={
+    body:com.verso,
+    icon:ICONE_NOTIFICACAO,
+    badge:SELO_NOTIFICACAO,
+    tag:tag,
+    data:{url:'./#comunicado'}
+   };
+   if(imagem) opcoes.image=imagem;
+   const mostrar=async(op)=>{
+    if(!alaridoLigado()) throw new Error('sino desligado');
+    if(registro&&registro.showNotification) await registro.showNotification(titulo,op);
+    else new Notification(titulo,op);
+   };
+   try{ await mostrar(opcoes); }
+   catch(e){
+    // Alguns aparelhos recusam a imagem grande: tenta sem ela,
+    // para a notificação chegar de qualquer jeito.
+    if(!opcoes.image) continue;
+    delete opcoes.image;
+    try{ await mostrar(opcoes); }catch(e2){ continue; }
+   }
+   marcarComunicadoNotificado(ocorrencia);
   }
-  let imagem=null;
-  try{ imagem=await carregarImagemNatal(); }catch(e){}
-  const opcoes={
-   body:'“Hoje vos nasceu o Salvador, que é Cristo, o Senhor.” — Lucas 2:11',
-   icon:ICONE_NOTIFICACAO,
-   badge:SELO_NOTIFICACAO,
-   tag:tag,
-   data:{url:'./#natal'}
-  };
-  if(imagem) opcoes.image=imagem;
-  const mostrar=async(op)=>{
-   if(!alaridoLigado()) throw new Error('sino desligado');
-   if(registro&&registro.showNotification) await registro.showNotification('🎄 Feliz Natal!',op);
-   else new Notification('🎄 Feliz Natal!',op);
-  };
-  try{ await mostrar(opcoes); }
-  catch(e){
-   // Alguns aparelhos recusam a imagem grande: tenta sem ela,
-   // para a notificação chegar de qualquer jeito.
-   if(!opcoes.image) return;
-   delete opcoes.image;
-   try{ await mostrar(opcoes); }catch(e2){ return; }
-  }
-  gravarLS(LS_NATAL_NOTIFICADO,ano);
- }finally{ notificandoNatal=false; }
+ }finally{ notificandoComunicados=false; }
 }
-function prepararNatal(){
- try{ renderizarNatal(); }catch(e){}
- notificarNatalUmaVez();
+function prepararComunicados(){
+ try{ renderizarComunicados(); }catch(e){}
+ notificarComunicadosUmaVez();
 }
-function abrirNatalPeloLink(){
+// Nome antigo mantido: sino, sincronização e abertura do app
+// chamam prepararNatal() e passam a preparar todas as datas.
+function prepararNatal(){ prepararComunicados(); }
+function abrirComunicadoPeloLink(){
  irParaAba('inicio');
  window.scrollTo({top:0,behavior:'smooth'});
- renderizarNatal();
+ renderizarComunicados();
 }
+function abrirNatalPeloLink(){ abrirComunicadoPeloLink(); }
 function renderizarCartaoDevocional6h(){
  const caixa=document.getElementById('devocional-notificacao'); if(!caixa) return;
  caixa.innerHTML='';
@@ -2717,7 +2855,7 @@ try{
  prepararDevocional6h();
  prepararVersiculo12h();
  prepararNatal();
- // Reconfere a cada minuto: entra/sai da janela de Natal e
+ // Reconfere a cada minuto: entra/sai da janela dos comunicados e
  // acompanha a conta que terminar de carregar, sem recarregar.
  setInterval(prepararNatal,60000);
  document.addEventListener('visibilitychange',()=>{
@@ -2727,7 +2865,7 @@ try{
   navigator.serviceWorker.addEventListener('message',(evento)=>{
    if(evento.data&&evento.data.tipo==='abrir-devocional') abrirDevocionalPeloLink();
    if(evento.data&&evento.data.tipo==='abrir-versiculo') abrirVersiculoPeloLink();
-   if(evento.data&&evento.data.tipo==='abrir-natal') abrirNatalPeloLink();
+   if(evento.data&&(evento.data.tipo==='abrir-natal'||evento.data.tipo==='abrir-comunicado')) abrirComunicadoPeloLink();
    if(evento.data&&evento.data.tipo==='abrir-notificacoes') abrirNotificacoes();
   });
  }
@@ -2739,9 +2877,9 @@ try{
   // Chegou tocando na notificação do meio-dia: abre a Bíblia.
   setTimeout(abrirVersiculoPeloLink,300);
  }
- if(location.hash==='#natal'){
-  // Chegou tocando na notificação de Natal: abre no comunicado.
-  setTimeout(abrirNatalPeloLink,300);
+ if(location.hash==='#natal'||location.hash==='#comunicado'){
+  // Chegou tocando na notificação de um comunicado: abre nele.
+  setTimeout(abrirComunicadoPeloLink,300);
  }
  if(location.hash==='#notificacoes'){
   // Chegou tocando num aviso novo (ex.: mensagem do chat).
