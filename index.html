@@ -2195,11 +2195,29 @@ function atualizarTela(){
 async function carregarPerfilNuvem(user){
  if(!user){ perfilNuvem=null; amizades=[]; notificacoes=[]; bloqueiosNuvem=[]; conversasApagadasNuvem=[]; marcacoesNuvem=[]; diarioNuvem=[]; atualizarSeloNotificacoes(); return; }
  let {data,error}=await sb.from('perfis').select('*').eq('id',user.id).single();
- if(error||!data){
+ if(error&&error.code!=='PGRST116'){
+  // Falha passageira de leitura NUNCA recria o perfil: isso apagava
+  // foto e bio guardadas. Tenta ler de novo; se falhar, não escreve nada.
+  const deNovo=await sb.from('perfis').select('*').eq('id',user.id).single();
+  data=deNovo.data; error=deNovo.error;
+ }
+ if(!data&&error&&error.code==='PGRST116'){
+  // Só cria perfil quando ele realmente não existe, e com insert:
+  // se já existir, o banco recusa em vez de sobrescrever foto/bio.
   const meta=user.user_metadata||{};
   const novo={id:user.id,nome:meta.nome||'Sem nome',usuario:meta.usuario||('user'+user.id.slice(0,8)),bio:'',foto:''};
-  const ins=await sb.from('perfis').upsert(novo).select().single();
-  data=ins.data||novo;
+  const ins=await sb.from('perfis').insert(novo).select().single();
+  if(ins.data) data=ins.data;
+  else{
+   const relido=await sb.from('perfis').select('*').eq('id',user.id).single();
+   data=relido.data||novo;
+  }
+ }
+ if(!data){
+  // Sem conseguir ler nem criar: usa os dados da conta só na tela,
+  // sem gravar nada por cima do perfil guardado.
+  const meta=user.user_metadata||{};
+  data={id:user.id,nome:meta.nome||'Sem nome',usuario:meta.usuario||('user'+user.id.slice(0,8)),bio:'',foto:''};
  }
  perfilNuvem={...data,email:user.email};
  carregarProgressoNuvem();
@@ -2388,10 +2406,12 @@ async function salvarPerfilNuvem(){
   const existe=await sb.from('perfis').select('usuario').eq('usuario',usuario);
   if(existe.data&&existe.data.length) return alert('Esse @usuário já existe. Escolha outro.');
  }
- let foto=perfilNuvem.foto||'';
+ // Só manda a foto quando a pessoa escolheu uma nova: salvar nome/bio
+ // nunca apaga a foto guardada (remover foto tem botão próprio).
+ const dados={nome,usuario,bio};
  const arquivo=document.getElementById('ed-foto').files[0];
- if(arquivo){ try{ foto=await fotoParaDataURL(arquivo); }catch(e){ return alert('Não consegui ler essa foto.'); } }
- const {data,error}=await sb.from('perfis').update({nome,usuario,bio,foto}).eq('id',perfilNuvem.id).select().single();
+ if(arquivo){ try{ dados.foto=await fotoParaDataURL(arquivo); }catch(e){ return alert('Não consegui ler essa foto.'); } }
+ const {data,error}=await sb.from('perfis').update(dados).eq('id',perfilNuvem.id).select().single();
  if(error) return alert('Não consegui salvar: '+error.message);
  perfilNuvem={...data,email:perfilNuvem.email};
  document.getElementById('ed-foto').value='';
