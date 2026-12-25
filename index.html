@@ -123,17 +123,8 @@ label{font-size:13px;color:#4f637c;font-weight:bold}
 
 <section id="desafio" class="page">
 <h2>Desafio Bíblico</h2>
-<div class="card">
-<span class="tag">PERGUNTA DE DEMONSTRAÇÃO</span>
-<h3>Quem construiu a arca?</h3>
-<div id="opcoes">
-<p><button onclick="responder(false)">A) Moisés</button></p>
-<p><button onclick="responder(true)">B) Noé</button></p>
-<p><button onclick="responder(false)">C) Abraão</button></p>
-<p><button onclick="responder(false)">D) Davi</button></p>
-</div>
-<div id="resposta"></div>
-</div>
+<p class="muted">Quiz de perguntas da Bíblia: 10 por rodada, com pontos e recorde no seu perfil. Para jogar, entre na sua conta.</p>
+<div id="desafio-conteudo"></div>
 </section>
 
 <section id="perfil" class="page">
@@ -175,7 +166,7 @@ label{font-size:13px;color:#4f637c;font-weight:bold}
 <p class="muted" id="perfil-email"></p>
 <hr>
 <p>Publicações: <b id="total">0</b></p>
-<p>Conquistas: 0</p>
+<p>Conquistas: <b id="conquistas">0</b> <span class="muted" id="conquistas-lista"></span></p>
 <p>Cursos concluídos: <b id="cursos-concluidos">0</b></p>
 <div class="acoes"><button class="secundario" onclick="sair()">Sair</button></div>
 </div>
@@ -274,6 +265,7 @@ async function carregarProgressoNuvem(){
   const tudo=lerLS(LS_CURSOS,{}); tudo[chaveProgresso()]=junto; gravarLS(LS_CURSOS,tudo);
  }catch(e){}
  carregarAnotacoesNuvem();
+ try{ carregarDesafioNuvem(); }catch(e){}
  atualizarContadorCursos(); renderizarCursos();
 }
 
@@ -891,6 +883,7 @@ function atualizarTela(){
  }
  renderizarPosts();
  atualizarContadorCursos();
+ try{ atualizarConquistas(); }catch(e){}
  renderizarCursos();
 }
 // ===== Conta na nuvem (Supabase Auth + banco com RLS) =====
@@ -988,11 +981,325 @@ async function iniciarNuvem(){
 }
 iniciarNuvem();
 atualizarTela();
-function responder(correto){
-document.getElementById('resposta').textContent=
-correto?'Correto! Noé construiu a arca. (Gênesis 6–7)':'Não foi dessa vez! A resposta correta é Noé. (Gênesis 6–7)';
-document.getElementById('opcoes').querySelectorAll('button').forEach(b=>b.disabled=true);
+// ===== Desafio Bíblico (quiz) =====
+// Só joga com conta (local ou nuvem): o recorde fica no perfil da pessoa.
+const LS_DESAFIO='rc_desafio';
+const PERGUNTAS=[
+// tema, nível, pergunta, [resposta certa, erradas...], referência
+["at","facil","Quem construiu a arca para escapar do dilúvio?",["Noé","Moisés","Abraão","Davi"],"Gênesis 6"],
+["at","facil","Quem abriu o mar Vermelho para o povo de Israel passar?",["Moisés","Josué","Elias","Samuel"],"Êxodo 14"],
+["at","facil","Quem derrotou o gigante Golias com uma pedra?",["Davi","Saul","Sansão","Gideão"],"1 Samuel 17"],
+["at","facil","Quem foi lançado na cova dos leões e saiu vivo?",["Daniel","Jeremias","Jonas","José"],"Daniel 6"],
+["at","facil","Qual era o nome do jardim onde Adão e Eva viviam?",["Éden","Getsêmani","Betel","Hebrom"],"Gênesis 2"],
+["at","facil","Quem sonhou com uma escada que ligava a terra ao céu?",["Jacó","Isaque","José","Esaú"],"Gênesis 28"],
+["at","facil","Qual rainha arriscou a vida para salvar o povo judeu?",["Ester","Rute","Débora","Abigail"],"Ester 4-7"],
+["at","facil","Quem foi engolido por um grande peixe por fugir de Deus?",["Jonas","Amós","Naum","Joel"],"Jonas 1-2"],
+["jesus","facil","Em qual cidade Jesus nasceu?",["Belém","Nazaré","Jerusalém","Cafarnaum"],"Mateus 2:1"],
+["jesus","facil","Quem era a mãe de Jesus?",["Maria","Marta","Isabel","Ana"],"Lucas 1-2"],
+["jesus","facil","Quantos apóstolos Jesus escolheu?",["12","7","10","70"],"Mateus 10:1-4"],
+["jesus","facil","Com o que Jesus alimentou mais de cinco mil pessoas?",["Cinco pães e dois peixes","Sete pães e um peixe","Maná do céu","Frutas e mel"],"João 6:1-14"],
+["jesus","facil","Sobre o que Jesus andou para ir ao encontro dos discípulos?",["Sobre as águas do mar","Sobre as nuvens","Sobre o deserto","Sobre o telhado do templo"],"Mateus 14:22-33"],
+["jesus","facil","Em que dia Jesus ressuscitou?",["No terceiro dia","No sétimo dia","No mesmo dia","Depois de quarenta dias"],"Mateus 28:1-6"],
+["jesus","facil","Qual foi o primeiro milagre de Jesus?",["Transformar água em vinho","Curar um cego","Andar sobre as águas","Ressuscitar Lázaro"],"João 2:1-11"],
+["jesus","facil","Em qual rio Jesus foi batizado?",["Jordão","Nilo","Eufrates","Tigre"],"Mateus 3:13-17"],
+["igreja","facil","Em qual festa o Espírito Santo desceu sobre os discípulos?",["Pentecostes","Páscoa","Tabernáculos","Ano Novo judeu"],"Atos 2"],
+["igreja","facil","Qual era o nome de Paulo antes da conversão?",["Saulo","Silas","Barnabé","Timóteo"],"Atos 9"],
+["igreja","facil","Quem escreveu o livro de Apocalipse?",["João","Pedro","Paulo","Tiago"],"Apocalipse 1:9"],
+["igreja","facil","Segundo Gálatas 5, o fruto do Espírito começa com qual palavra?",["Amor","Força","Riqueza","Fama"],"Gálatas 5:22-23"],
+["igreja","facil","Segundo Tiago, a fé sem obras é...",["Morta","Forte","Secreta","Perfeita"],"Tiago 2:26"],
+["igreja","facil","Em Efésios 6, Paulo fala da armadura de quem?",["De Deus","De Roma","Do rei","Dos anjos"],"Efésios 6:11"],
+["igreja","facil","Quem foi o primeiro mártir da igreja, apedrejado?",["Estevão","Filipe","Tiago","Matias"],"Atos 7"],
+["igreja","facil","Qual apóstolo foi chamado de apóstolo dos gentios?",["Paulo","Pedro","André","João"],"Romanos 11:13"],
+["at","medio","Onde estava a força de Sansão?",["Nos cabelos","Nos braços","Na espada","Nos olhos"],"Juízes 16"],
+["at","medio","Qual rei pediu sabedoria a Deus em vez de riquezas?",["Salomão","Davi","Saul","Roboão"],"1 Reis 3"],
+["at","medio","Qual profeta fez descer fogo do céu no monte Carmelo?",["Elias","Eliseu","Isaías","Miqueias"],"1 Reis 18"],
+["at","medio","Quem virou uma estátua de sal ao olhar para trás?",["A mulher de Ló","Sara","Rebeca","Raquel"],"Gênesis 19:26"],
+["at","medio","Qual torre os homens tentaram construir até o céu?",["Babel","Siloé","Eder","Migdal"],"Gênesis 11"],
+["at","medio","Qual alimento Deus mandou do céu no deserto?",["Maná","Codornizes apenas","Pão de cevada","Mel silvestre"],"Êxodo 16"],
+["at","medio","Quem construiu o primeiro templo em Jerusalém?",["Salomão","Davi","Zorobabel","Herodes"],"1 Reis 6"],
+["at","medio","Quem era a sogra de Rute?",["Noemi","Orfa","Ana","Penina"],"Rute 1"],
+["jesus","medio","Na parábola do filho pródigo, o que o pai fez ao ver o filho voltar?",["Correu ao encontro dele","Fechou a porta","Pediu o dinheiro de volta","Mandou ele trabalhar primeiro"],"Lucas 15:20"],
+["jesus","medio","Quem subiu numa árvore para ver Jesus passar?",["Zaqueu","Nicodemos","Bartimeu","Simão"],"Lucas 19:1-10"],
+["jesus","medio","Qual apóstolo negou Jesus três vezes?",["Pedro","João","Tomé","Filipe"],"Mateus 26:69-75"],
+["jesus","medio","Por quantas moedas Judas traiu Jesus?",["30 moedas de prata","10 moedas de ouro","100 denários","7 moedas de prata"],"Mateus 26:15"],
+["jesus","medio","Onde Jesus ensinou as bem-aventuranças?",["No Sermão do Monte","No templo","Num barco","No deserto"],"Mateus 5"],
+["jesus","medio","Qual cego clamou 'Jesus, Filho de Davi, tem misericórdia de mim'?",["Bartimeu","Lázaro","Malco","Cleopas"],"Marcos 10:46-52"],
+["jesus","medio","Quem Jesus ressuscitou depois de quatro dias no túmulo?",["Lázaro","Jairo","Tabita","Êutico"],"João 11"],
+["jesus","medio","Quais dois personagens apareceram na transfiguração de Jesus?",["Moisés e Elias","Abraão e Isaque","Davi e Salomão","Pedro e João"],"Mateus 17:1-8"],
+["igreja","medio","Qual centurião romano recebeu Pedro em sua casa?",["Cornélio","Júlio","Longino","Cláudio"],"Atos 10"],
+["igreja","medio","Quem acompanhou Paulo na primeira viagem missionária?",["Barnabé","Silas","Lucas","Apolo"],"Atos 13"],
+["igreja","medio","Quem era a mãe de Timóteo?",["Eunice","Loide","Priscila","Febe"],"2 Timóteo 1:5"],
+["igreja","medio","Qual escravo fugitivo Paulo mandou de volta a Filemom?",["Onésimo","Epafras","Demas","Tíquico"],"Filemom 10-16"],
+["igreja","medio","Segundo Hebreus 11, a fé é a certeza de coisas que...",["Se esperam","Se veem","Se compram","Se herdam"],"Hebreus 11:1"],
+["igreja","medio","Qual igreja foi elogiada por não negar a fé, mesmo com pouca força?",["Filadélfia","Laodiceia","Sardes","Tiatira"],"Apocalipse 3:7-13"],
+["igreja","medio","Quem caiu da janela enquanto Paulo pregava até tarde?",["Êutico","Tércio","Sópatro","Aristarco"],"Atos 20:7-12"],
+["igreja","medio","Qual casal ensinou o caminho de Deus a Apolo?",["Áquila e Priscila","Ananias e Safira","Zacarias e Isabel","Félix e Drusila"],"Atos 18:24-26"],
+["at","dificil","Quem era o rei de Salém e sacerdote que abençoou Abraão?",["Melquisedeque","Abimeleque","Quedorlaomer","Adoni-Zedeque"],"Gênesis 14:18-20"],
+["at","dificil","Quem andou com Deus e foi levado sem morrer, pai de Matusalém?",["Enoque","Lameque","Sete","Jarede"],"Gênesis 5:21-24"],
+["at","dificil","Qual profeta se casou com Gômer por ordem de Deus?",["Oseias","Amós","Joel","Malaquias"],"Oseias 1"],
+["at","dificil","Qual rei achou o livro da Lei durante a reforma do templo?",["Josias","Ezequias","Joás","Acaz"],"2 Reis 22"],
+["at","dificil","Quem sustentou as mãos de Moisés junto com Arão na batalha contra Amaleque?",["Hur","Josué","Calebe","Jetro"],"Êxodo 17:8-13"],
+["at","dificil","Qual profeta foi repreendido pela própria jumenta?",["Balaão","Balaque","Corá","Datã"],"Números 22"],
+["at","dificil","Qual juiz fez um voto que custou a própria filha?",["Jefté","Gideão","Sansão","Eli"],"Juízes 11"],
+["at","dificil","Qual rei viu a sombra do relógio de sol voltar dez graus?",["Ezequias","Manassés","Uzias","Jotão"],"Isaías 38:8"],
+["jesus","dificil","Quem procurou Jesus de noite para conversar sobre nascer de novo?",["Nicodemos","José de Arimateia","Gamaliel","Caifás"],"João 3:1-21"],
+["jesus","dificil","Junto a qual poço Jesus conversou com a mulher samaritana?",["Poço de Jacó","Poço de Berseba","Poço de Harã","Poço de Midiã"],"João 4:5-6"],
+["jesus","dificil","Quem foi obrigado a carregar a cruz de Jesus?",["Simão, o cireneu","José de Arimateia","Nicodemos","Barrabás"],"Mateus 27:32"],
+["jesus","dificil","Quem cedeu o próprio túmulo novo para o corpo de Jesus?",["José de Arimateia","Nicodemos","Lázaro","Simão, o leproso"],"Mateus 27:57-60"],
+["jesus","dificil","Para qual aldeia iam os dois discípulos que reconheceram Jesus ao partir o pão?",["Emaús","Betânia","Caná","Naím"],"Lucas 24:13-35"],
+["jesus","dificil","Qual apóstolo também era chamado Dídimo?",["Tomé","Natanael","Tadeu","Matias"],"João 20:24"],
+["jesus","dificil","Quem pediu que seus dois filhos se assentassem um à direita e outro à esquerda de Jesus?",["A mãe dos filhos de Zebedeu","Maria, mãe de Jesus","Marta","Joana"],"Mateus 20:20-21"],
+["jesus","dificil","De quem Jesus disse: 'Nem mesmo em Israel achei tamanha fé'?",["Do centurião romano","De Pedro","Da mulher siro-fenícia","De Jairo"],"Mateus 8:5-10"],
+["igreja","dificil","Quem Paulo recomendou como diaconisa da igreja de Cencreia?",["Febe","Priscila","Júlia","Ninfa"],"Romanos 16:1"],
+["igreja","dificil","Quem Paulo chamou de 'meu irmão, cooperador e companheiro de lutas', enviado pelos filipenses?",["Epafrodito","Epafras","Timóteo","Silas"],"Filipenses 2:25"],
+["igreja","dificil","Quem abandonou Paulo por amar o presente século?",["Demas","Crescente","Tito","Marcos"],"2 Timóteo 4:10"],
+["igreja","dificil","Qual igreja foi repreendida por ser morna, nem fria nem quente?",["Laodiceia","Éfeso","Pérgamo","Esmirna"],"Apocalipse 3:14-22"],
+["igreja","dificil","Quantas igrejas da Ásia receberam cartas em Apocalipse?",["Sete","Cinco","Doze","Três"],"Apocalipse 1:11"],
+["igreja","dificil","Quem era o eloquente pregador de Alexandria, poderoso nas Escrituras?",["Apolo","Barnabé","Silas","Estêvão"],"Atos 18:24"],
+["igreja","dificil","Qual foi a primeira pessoa convertida na Europa, vendedora de púrpura?",["Lídia","Febe","Dâmaris","Cláudia"],"Atos 16:14-15"],
+["at","facil","Quem recebeu os Dez Mandamentos no monte Sinai?",["Moisés","Arão","Josué","Elias"],"Êxodo 20"],
+["at","facil","Quem era o pai de Isaque?",["Abraão","Jacó","Ló","Noé"],"Gênesis 21"],
+["at","medio","Qual profeta viu um vale de ossos secos voltarem à vida?",["Ezequiel","Daniel","Jeremias","Isaías"],"Ezequiel 37"],
+["at","medio","Quem sucedeu Davi como rei de Israel?",["Salomão","Absalão","Adonias","Roboão"],"1 Reis 1-2"],
+["at","dificil","Qual rei teve os polegares cortados, como ele fizera com outros reis?",["Adoni-Bezeque","Agague","Og","Seom"],"Juízes 1:6-7"],
+["at","dificil","Qual profeta foi preso por só profetizar o mal contra o rei Acabe?",["Micaías","Elias","Eliseu","Obadias"],"1 Reis 22"],
+["jesus","facil","Quem era o pai terreno que criou Jesus?",["José","Zacarias","Simão","Joaquim"],"Mateus 1"],
+["jesus","facil","Em qual cidade Jesus cresceu?",["Nazaré","Belém","Jericó","Betânia"],"Lucas 2:39-40"],
+["jesus","medio","Na parábola do semeador, o que representam as sementes?",["A Palavra de Deus","O dinheiro","Os anjos","As obras da Lei"],"Mateus 13:1-23"],
+["jesus","medio","Há quantos anos sofria a mulher que tocou nas vestes de Jesus?",["Doze anos","Sete anos","Trinta e oito anos","Quarenta anos"],"Marcos 5:25-34"],
+["jesus","dificil","Qual discípulo perguntou quantas vezes devia perdoar o irmão?",["Pedro","João","André","Filipe"],"Mateus 18:21-22"],
+["jesus","dificil","Na casa de quem, em Betânia, uma mulher derramou perfume sobre Jesus?",["Simão, o leproso","Lázaro","Zaqueu","Jairo"],"Mateus 26:6-13"],
+["igreja","facil","Quem escreveu o livro de Atos dos Apóstolos?",["Lucas","Paulo","Pedro","Marcos"],"Atos 1:1"],
+["igreja","facil","Em qual cidade os discípulos estavam no dia de Pentecostes?",["Jerusalém","Antioquia","Éfeso","Corinto"],"Atos 2"],
+["igreja","medio","Qual casal mentiu ao Espírito Santo sobre o preço de um campo?",["Ananias e Safira","Áquila e Priscila","Félix e Drusila","Zacarias e Isabel"],"Atos 5:1-11"],
+["igreja","medio","Em qual cidade um terremoto abriu a prisão de Paulo e Silas?",["Filipos","Tessalônica","Berea","Atenas"],"Atos 16:16-40"],
+["igreja","dificil","Qual igreja foi repreendida por ter deixado o primeiro amor?",["Éfeso","Esmirna","Sardes","Filadélfia"],"Apocalipse 2:1-7"],
+["igreja","dificil","Quem Paulo disse que lhe causou muitos males, o latoeiro?",["Alexandre","Demas","Himeneu","Fileto"],"2 Timóteo 4:14"],
+["igreja","dificil","Quem escreveu a carta aos Romanos ditada por Paulo?",["Tércio","Tíquico","Onésimo","Lucas"],"Romanos 16:22"]
+];
+const TEMAS_DESAFIO={todos:"Todos os temas",at:"Antigo Testamento",jesus:"Vida de Jesus",igreja:"Igreja e Cartas"};
+const NIVEIS_DESAFIO={todos:"Todos os níveis",facil:"Fácil",medio:"Médio",dificil:"Difícil"};
+const PONTOS_NIVEL={facil:100,medio:150,dificil:200};
+let rodada=null, timerDesafio=null;
+function embaralhar(lista){ const a=[...lista]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function dadosDesafio(){ const tudo=lerLS(LS_DESAFIO,{}); return tudo[chaveProgresso()]||{recordes:{},rodadas:0,melhorAcertos:0,melhorPontos:0,temas:{}}; }
+function salvarDadosDesafio(d){
+ const tudo=lerLS(LS_DESAFIO,{}); tudo[chaveProgresso()]=d; gravarLS(LS_DESAFIO,tudo);
+ if(MODO_NUVEM&&perfilNuvem&&sb){
+  sb.from('perfis').update({desafio_recorde:d}).eq('id',perfilNuvem.id).then(()=>{},()=>{});
+ }
+ atualizarConquistas();
 }
+async function carregarDesafioNuvem(){
+ if(!MODO_NUVEM||!perfilNuvem||!sb) return;
+ try{
+  const {data,error}=await sb.from('perfis').select('desafio_recorde').eq('id',perfilNuvem.id).single();
+  if(error||!data||!data.desafio_recorde) return;
+  const local=dadosDesafio(), nuvem=data.desafio_recorde;
+  const junto={recordes:{...(nuvem.recordes||{})},rodadas:Math.max(local.rodadas||0,nuvem.rodadas||0),
+   melhorAcertos:Math.max(local.melhorAcertos||0,nuvem.melhorAcertos||0),
+   melhorPontos:Math.max(local.melhorPontos||0,nuvem.melhorPontos||0),
+   temas:{...(nuvem.temas||{}),...(local.temas||{})}};
+  Object.keys(local.recordes||{}).forEach(k=>{ junto.recordes[k]=Math.max(junto.recordes[k]||0,local.recordes[k]); });
+  const tudo=lerLS(LS_DESAFIO,{}); tudo[chaveProgresso()]=junto; gravarLS(LS_DESAFIO,tudo);
+ }catch(e){}
+ atualizarConquistas(); renderizarDesafio();
+}
+function conquistasDesafio(){
+ const d=dadosDesafio(), lista=[];
+ if(d.rodadas>=1) lista.push("Primeira rodada");
+ if(d.rodadas>=5) lista.push("5 rodadas jogadas");
+ if(d.melhorAcertos>=8) lista.push("8+ acertos numa rodada");
+ if(d.melhorAcertos>=10) lista.push("Rodada perfeita");
+ if(d.melhorPontos>=1000) lista.push("1.000 pontos numa rodada");
+ if(Object.keys(d.temas||{}).length>=3) lista.push("Jogou todos os temas");
+ return lista;
+}
+function atualizarConquistas(){
+ const el=document.getElementById('conquistas'); if(!el) return;
+ const lista=conquistasDesafio();
+ el.textContent=lista.length;
+ const detalhe=document.getElementById('conquistas-lista');
+ if(detalhe) detalhe.textContent=lista.length?"("+lista.join(" · ")+")":"";
+}
+function irParaPerfil(){ document.querySelectorAll('nav button')[4].click(); }
+function renderizarDesafio(temaPre,nivelPre){
+ const caixa=document.getElementById('desafio-conteudo'); if(!caixa) return;
+ clearInterval(timerDesafio); rodada=null;
+ caixa.innerHTML='';
+ const conta=contaAtual();
+ const card=document.createElement('div'); card.className='card';
+ const titulo=document.createElement('h3'); titulo.textContent='Quiz bíblico — 10 perguntas por rodada';
+ const texto=document.createElement('p'); texto.className='muted';
+ texto.textContent='Escolha o tema e o nível, responda as 4 alternativas e some pontos. Acertar rápido vale bônus quando o tempo está ligado.';
+ card.append(titulo,texto);
+ const rotTema=document.createElement('label'); rotTema.textContent='Tema';
+ const selTema=document.createElement('select'); selTema.id='desafio-tema';
+ Object.keys(TEMAS_DESAFIO).forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent=TEMAS_DESAFIO[k]; selTema.appendChild(o); });
+ const rotNivel=document.createElement('label'); rotNivel.textContent='Nível';
+ const selNivel=document.createElement('select'); selNivel.id='desafio-nivel';
+ Object.keys(NIVEIS_DESAFIO).forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent=NIVEIS_DESAFIO[k]; selNivel.appendChild(o); });
+ [selTema,selNivel].forEach(s=>{ s.style.cssText='width:100%;padding:13px;border:1px solid #b4cde6;border-radius:9px;font-size:15px;margin:6px 0;background:white'; });
+ const rotTempo=document.createElement('label');
+ rotTempo.style.cssText='display:flex;align-items:center;gap:8px;margin:10px 0;font-size:14px';
+ const chkTempo=document.createElement('input'); chkTempo.type='checkbox'; chkTempo.id='desafio-tempo'; chkTempo.checked=true;
+ chkTempo.style.cssText='width:20px;height:20px;margin:0';
+ rotTempo.append(chkTempo,document.createTextNode('Tempo de 20 segundos por pergunta (com bônus de rapidez)'));
+ const recorde=document.createElement('p'); recorde.className='muted'; recorde.id='desafio-recorde';
+ function mostrarRecorde(){
+  if(!conta){ recorde.textContent='O recorde fica salvo no seu perfil.'; return; }
+  const d=dadosDesafio(), chave=selTema.value+'/'+selNivel.value;
+  recorde.textContent=d.recordes[chave]
+   ?'Seu recorde neste modo: '+d.recordes[chave]+' pontos · Rodadas jogadas: '+d.rodadas
+   :'Você ainda não tem recorde neste modo. Rodadas jogadas: '+d.rodadas;
+ }
+ if(temaPre) selTema.value=temaPre; if(nivelPre) selNivel.value=nivelPre;
+ selTema.onchange=mostrarRecorde; selNivel.onchange=mostrarRecorde; mostrarRecorde();
+ const aviso=document.createElement('div'); aviso.id='desafio-aviso';
+ const acoes=document.createElement('div'); acoes.className='acoes';
+ const jogar=document.createElement('button'); jogar.textContent='Jogar';
+ jogar.onclick=()=>{
+  if(!contaAtual()){
+   aviso.innerHTML='';
+   const p=document.createElement('p');
+   p.innerHTML='<b>Para jogar, você precisa de uma conta.</b> Crie sua conta ou entre na aba Perfil — assim seu recorde fica salvo no seu perfil.';
+   const b=document.createElement('button'); b.textContent='Ir para o Perfil'; b.onclick=irParaPerfil;
+   aviso.append(p,b);
+   return;
+  }
+  iniciarRodada(selTema.value,selNivel.value,chkTempo.checked);
+ };
+ acoes.appendChild(jogar);
+ card.append(rotTema,selTema,rotNivel,selNivel,rotTempo,recorde,aviso,acoes);
+ caixa.appendChild(card);
+}
+function iniciarRodada(tema,nivel,comTempo){
+ const pool=PERGUNTAS.filter(p=>(tema==='todos'||p[0]===tema)&&(nivel==='todos'||p[1]===nivel));
+ rodada={tema,nivel,comTempo,perguntas:embaralhar(pool).slice(0,10),indice:0,pontos:0,acertos:0,respondida:false,restante:20};
+ mostrarPergunta();
+}
+function mostrarPergunta(){
+ const caixa=document.getElementById('desafio-conteudo');
+ clearInterval(timerDesafio);
+ const p=rodada.perguntas[rodada.indice];
+ rodada.respondida=false; rodada.restante=20;
+ caixa.innerHTML='';
+ const card=document.createElement('div'); card.className='card';
+ const topo=document.createElement('p'); topo.className='tag';
+ topo.textContent='PERGUNTA '+(rodada.indice+1)+' DE '+rodada.perguntas.length+' · '+TEMAS_DESAFIO[p[0]].toUpperCase()+' · '+NIVEIS_DESAFIO[p[1]].toUpperCase();
+ const placar=document.createElement('p'); placar.className='muted';
+ placar.textContent='Pontos: '+rodada.pontos+' · Acertos: '+rodada.acertos;
+ const barra=document.createElement('div'); barra.className='barra';
+ const preenchimento=document.createElement('div');
+ preenchimento.style.width=(rodada.indice/rodada.perguntas.length*100)+'%';
+ barra.appendChild(preenchimento);
+ card.append(topo,placar,barra);
+ let tempoEl=null, barraTempo=null;
+ if(rodada.comTempo){
+  tempoEl=document.createElement('p'); tempoEl.className='muted'; tempoEl.textContent='Tempo: 20s';
+  barraTempo=document.createElement('div'); barraTempo.className='barra';
+  const dentro=document.createElement('div'); dentro.style.width='100%'; barraTempo.appendChild(dentro);
+  card.append(tempoEl,barraTempo);
+  timerDesafio=setInterval(()=>{
+   rodada.restante=Math.max(0,rodada.restante-0.1);
+   tempoEl.textContent='Tempo: '+Math.ceil(rodada.restante)+'s';
+   dentro.style.width=(rodada.restante/20*100)+'%';
+   if(rodada.restante<=0){ clearInterval(timerDesafio); responderDesafio(null); }
+  },100);
+ }
+ const pergunta=document.createElement('h3'); pergunta.textContent=p[2];
+ card.appendChild(pergunta);
+ const letras=['A','B','C','D'];
+ const opcoes=embaralhar(p[3].map((texto,i)=>({texto,certa:i===0})));
+ const lista=document.createElement('div');
+ opcoes.forEach((op,i)=>{
+  const linha=document.createElement('p');
+  const b=document.createElement('button');
+  b.className='secundario'; b.style.cssText='width:100%;text-align:left;font-size:15px;padding:14px';
+  b.textContent=letras[i]+') '+op.texto;
+  b.onclick=()=>responderDesafio(op,b,lista);
+  linha.appendChild(b); lista.appendChild(linha);
+ });
+ card.appendChild(lista);
+ const feedback=document.createElement('div'); feedback.id='desafio-feedback';
+ card.appendChild(feedback);
+ caixa.appendChild(card);
+}
+function responderDesafio(opcao,botao,lista){
+ if(!rodada||rodada.respondida) return;
+ rodada.respondida=true;
+ clearInterval(timerDesafio);
+ const p=rodada.perguntas[rodada.indice];
+ const acertou=!!(opcao&&opcao.certa);
+ let ganhos=0;
+ if(acertou){
+  ganhos=PONTOS_NIVEL[p[1]]+(rodada.comTempo?Math.round(rodada.restante/20*50):0);
+  rodada.pontos+=ganhos; rodada.acertos++;
+ }
+ if(lista){
+  lista.querySelectorAll('button').forEach(b=>{
+   b.disabled=true;
+   if(b.textContent.slice(3)===p[3][0]){ b.style.background='#1e7d32'; b.style.color='white'; }
+   else if(b===botao){ b.style.background='#b3261e'; b.style.color='white'; }
+  });
+ }
+ const feedback=document.getElementById('desafio-feedback');
+ const msg=document.createElement('p');
+ msg.innerHTML=acertou
+  ?'<b>Correto! +'+ganhos+' pontos.</b> ('+p[4]+')'
+  :(opcao?'<b>Não foi dessa vez.</b> A resposta certa é: '+p[3][0]+'. ('+p[4]+')'
+         :'<b>Tempo esgotado!</b> A resposta certa é: '+p[3][0]+'. ('+p[4]+')');
+ const acoes=document.createElement('div'); acoes.className='acoes';
+ const proxima=document.createElement('button');
+ proxima.textContent=rodada.indice+1<rodada.perguntas.length?'Próxima pergunta':'Ver resultado';
+ proxima.onclick=()=>{
+  rodada.indice++;
+  if(rodada.indice<rodada.perguntas.length) mostrarPergunta(); else finalizarRodada();
+ };
+ acoes.appendChild(proxima);
+ feedback.append(msg,acoes);
+}
+function finalizarRodada(){
+ const caixa=document.getElementById('desafio-conteudo');
+ const d=dadosDesafio(), chave=rodada.tema+'/'+rodada.nivel;
+ const recordeAnterior=d.recordes[chave]||0;
+ const novoRecorde=rodada.pontos>recordeAnterior;
+ d.recordes[chave]=Math.max(recordeAnterior,rodada.pontos);
+ d.rodadas=(d.rodadas||0)+1;
+ d.melhorAcertos=Math.max(d.melhorAcertos||0,rodada.acertos);
+ d.melhorPontos=Math.max(d.melhorPontos||0,rodada.pontos);
+ d.temas=d.temas||{};
+ if(rodada.tema!=='todos') d.temas[rodada.tema]=true;
+ salvarDadosDesafio(d);
+ const total=rodada.perguntas.length;
+ const mensagem=rodada.acertos===total?'Rodada perfeita! Você conhece bem a Palavra.'
+  :rodada.acertos>=8?'Excelente! Continue firme no estudo da Bíblia.'
+  :rodada.acertos>=5?'Bom caminho! A Palavra é lâmpada para os pés (Salmos 119:105).'
+  :'Não desanime: cada pergunta é uma chance de aprender. Tente de novo!';
+ caixa.innerHTML='';
+ const card=document.createElement('div'); card.className='card certificado';
+ const rotulo=document.createElement('span'); rotulo.className='tag'; rotulo.textContent='RESULTADO DA RODADA';
+ const pontos=document.createElement('h3'); pontos.textContent=rodada.pontos+' pontos';
+ const acertos=document.createElement('p');
+ acertos.innerHTML='Você acertou <b>'+rodada.acertos+' de '+total+'</b> perguntas.';
+ const msg=document.createElement('p'); msg.textContent=mensagem;
+ const rec=document.createElement('p'); rec.className='muted';
+ rec.textContent=novoRecorde?'Novo recorde neste modo! Salvo no seu perfil.'
+  :'Seu recorde neste modo continua '+d.recordes[chave]+' pontos.';
+ const acoes=document.createElement('div'); acoes.className='acoes';
+ acoes.style.justifyContent='center';
+ const deNovo=document.createElement('button'); deNovo.textContent='Jogar de novo';
+ const tema=rodada.tema,nivel=rodada.nivel,comTempo=rodada.comTempo;
+ deNovo.onclick=()=>iniciarRodada(tema,nivel,comTempo);
+ const trocar=document.createElement('button'); trocar.className='secundario'; trocar.textContent='Trocar tema/nível';
+ trocar.onclick=()=>renderizarDesafio(tema,nivel);
+ acoes.append(deNovo,trocar);
+ card.append(rotulo,pontos,acertos,msg,rec,acoes);
+ caixa.appendChild(card);
+ rodada=null;
+}
+renderizarDesafio();
+atualizarConquistas();
 
 
 const LIVROS=["Gênesis","Êxodo","Levítico","Números","Deuteronômio","Josué","Juízes","Rute","1 Samuel","2 Samuel","1 Reis","2 Reis","1 Crônicas","2 Crônicas","Esdras","Neemias","Ester","Jó","Salmos","Provérbios","Eclesiastes","Cantares","Isaías","Jeremias","Lamentações","Ezequiel","Daniel","Oséias","Joel","Amós","Obadias","Jonas","Miquéias","Naum","Habacuque","Sofonias","Ageu","Zacarias","Malaquias","Mateus","Marcos","Lucas","João","Atos","Romanos","1 Coríntios","2 Coríntios","Gálatas","Efésios","Filipenses","Colossenses","1 Tessalonicenses","2 Tessalonicenses","1 Timóteo","2 Timóteo","Tito","Filemom","Hebreus","Tiago","1 Pedro","2 Pedro","1 João","2 João","3 João","Judas","Apocalipse"];
