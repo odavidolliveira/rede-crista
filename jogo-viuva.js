@@ -126,8 +126,13 @@ function obterProgresso(){
   try{ p=dadosJogoBiblico(JOGO_ID); }catch(e){}
  }
  p=p||{};
+ // 1 fase fechada = 1 ponto, toda vez que ganhar (rejogar vale).
+ // Recálculo inicial: fases já fechadas viram pontos; depois acumula.
  return {faseMaxima:p.faseMaxima||0,concluiu:p.concluiu||0,
-  tentativas:p.tentativas||0,pontos:p.pontos||0};
+  tentativas:p.tentativas||0,
+  pontos:p.pontosV3?(p.pontos||0):
+   ((p.concluiu||0)>0?FASES.length:
+   Math.min(FASES.length,Math.max(0,p.faseMaxima||0))),pontosV3:1};
 }
 function salvarProgresso(p){
  E.progresso=p;
@@ -846,11 +851,12 @@ function completarFase(){
  var ultima=E.fase>=FASES.length-1;
  var p=obterProgresso();
  p.tentativas=(p.tentativas||0)+1;
- p.pontos=Math.max(p.pontos||0,(E.fase+1)*30);
+ E.ultimoGanhoPonto=1; // ganhar de novo conta de novo
  if(ultima){
   p.concluiu=(p.concluiu||0)+1;
   p.faseMaxima=FASES.length-1;
  }else p.faseMaxima=Math.max(p.faseMaxima||0,E.fase+1);
+ p.pontos=(p.pontos||0)+1;
  salvarProgresso(p);
  try{
   if(ultima) limparSnapshotViuva();
@@ -871,6 +877,9 @@ function mostrarPainelFaseCompleta(ultima){
   TITULO.toUpperCase()+' · FASE '+(E.fase+1)+' DE '+FASES.length));
  caixa.appendChild(el('h3','',ultima?FINAL_TITULO:'Você passou de fase!'));
  caixa.appendChild(el('p','jv-historia',ultima?FINAL_TEXTO:fase.historia));
+ caixa.appendChild(el('p','jv-objetivo',
+  '+1 ponto · '+
+  '⭐ '+p.pontos+' pontos'));
  caixaVersiculo(caixa,ultima?FINAL_REF:fase.ref);
  if(ultima){
   caixa.appendChild(el('p','jv-objetivo',

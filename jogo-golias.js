@@ -236,9 +236,14 @@ function obterProgresso(){
   }
  }catch(e){}
  p=p||{};
+ // 1 fase fechada = 1 ponto, toda vez que ganhar (rejogar vale).
+ // Recálculo inicial: fases já fechadas viram pontos; depois acumula.
  return {faseMaxima:p.faseMaxima||0,concluiu:p.concluiu||0,
-  tentativas:p.tentativas||0,pontos:p.pontos||0,
-  jornada6:p.jornada6?1:0};
+  tentativas:p.tentativas||0,
+  pontos:p.pontosV3?(p.pontos||0):
+   ((p.concluiu||0)>0?FASES.length:
+   Math.min(FASES.length,Math.max(0,p.faseMaxima||0))),
+  jornada6:p.jornada6?1:0,pontosV3:1};
 }
 // Progresso antigo era de 3 fases com a mesma luta repetida. Mapeia uma
 // unica vez para a jornada de 6: quem estava na 2a luta entra no vale
@@ -259,7 +264,7 @@ function migrarProgressoAntigo(){
 }
 function salvarProgresso(p){
  var limpo={faseMaxima:p.faseMaxima||0,concluiu:p.concluiu||0,
-  tentativas:p.tentativas||0,pontos:p.pontos||0,jornada6:1};
+  tentativas:p.tentativas||0,pontos:p.pontos||0,jornada6:1,pontosV3:1};
  try{
   if(E.callbacks.salvarProgresso){ E.callbacks.salvarProgresso(JOGO_ID,limpo); return limpo; }
   if(typeof salvarJogoBiblico==='function'){ salvarJogoBiblico(JOGO_ID,limpo); return limpo; }
@@ -2529,8 +2534,10 @@ function mostrarVitoria(){
  var fase=FASES[E.fase];
  var ultima=E.fase>=FASES.length-1;
  var p=obterProgresso();
+ E.ultimoGanhoPonto=1; // ganhar de novo conta de novo
  if(ultima){ p.concluiu=(p.concluiu||0)+1; p.faseMaxima=FASES.length-1; }
  else p.faseMaxima=Math.max(p.faseMaxima||0,E.fase+1);
+ p.pontos=(p.pontos||0)+1;
  p=salvarProgresso(p);
  marcarFaseCompletaSnapshot();
  if(ultima){
@@ -2546,7 +2553,8 @@ function mostrarVitoria(){
  caixa.appendChild(el('p','jg-historia',fase.vitoriaTexto));
  caixaVersiculo(caixa,fase.vitoriaRef);
  caixa.appendChild(el('p','jg-ref',
-  'Progresso salvo no seu perfil: fase '+(E.fase+2)+' de '+
+  '+1 ponto · '+
+  '⭐ '+(p.pontos||0)+' pontos · fase '+(E.fase+2)+' de '+
   FASES.length+' liberada.'));
  linhaBotoes(caixa,[
   {texto:'Próxima fase',classe:'jg-azul',
@@ -2581,8 +2589,8 @@ function mostrarFinal(p){
  caixa.appendChild(el('p','jg-historia',FINAL_TEXTO));
  caixaVersiculo(caixa,FINAL_REF);
  caixa.appendChild(el('p','jg-ref',
-  'Progresso salvo no seu perfil: '+(p.concluiu||1)+' vitória(s) · '+
-  (p.tentativas||0)+' pedras atiradas.'));
+  'Progresso salvo no seu perfil: '+(p.concluiu||1)+' vitória(s) · ⭐ '+
+  (p.pontos||0)+' pontos · '+(p.tentativas||0)+' pedras atiradas.'));
  linhaBotoes(caixa,[
   {texto:'Jogar de novo',classe:'jg-azul',fn:function(){ montarFase(0); }},
   botaoAviso(function(){ mostrarFinal(p); }),

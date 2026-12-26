@@ -215,6 +215,24 @@ var CSS_JM=[
 '.jm-caixa-cena .jm-verso-box .ref{font-size:11.5px;margin:0 0 3px}',
 '.jm-caixa-cena .jm-linha-botoes{margin-top:8px;justify-content:flex-end;flex:none}',
 '.jm-caixa-cena .jm-linha-botoes button{flex:none;min-width:0;padding:9px 18px;font-size:15px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
+// Painel final de fase: mesmo padrao do OvelhaDoku - caixa bonita
+// CENTRALIZADA, versiculo inteiro em destaque e botoes alinhados em
+// grade, sem faixa no topo escondendo o versiculo.
+'.jm-painel-final{background:rgba(5,25,45,.55);align-items:center;justify-content:center;padding:14px;pointer-events:auto}',
+'.jm-caixa-final{width:100%;max-width:min(520px,100%);max-height:92dvh;overflow:auto;padding:18px 18px 16px;border-radius:22px;border:2px solid #bcd9ef;border-top:7px solid #e8b93d;background:linear-gradient(180deg,#ffffff,#eef6fd);color:#33506b;text-align:center;box-shadow:0 18px 44px rgba(5,25,45,.45)}',
+'.jm-caixa-final .jm-cena-texto{overflow:visible;flex:none}',
+'.jm-caixa-final .jm-tag{color:#5b84a8;font-size:11px}',
+'.jm-caixa-final h3{font-size:23px;line-height:1.2;color:#123a5c;margin:5px 0 6px}',
+'.jm-caixa-final .jm-historia{font-size:14.5px;line-height:1.45;margin:0 0 10px;color:#33506b}',
+'.jm-caixa-final .jm-objetivo{display:inline-block;background:#e3f0fa;border:1px solid #bcd9ef;border-radius:999px;padding:6px 13px;font-size:12.5px;line-height:1.45;margin:0 0 4px;color:#2c5a7c}',
+'.jm-caixa-final .jm-verso-box{background:#fff8e6;border:2px solid #e8b93d;border-left:7px solid #e8b93d;border-radius:14px;padding:13px 15px;margin:12px 0 2px;font-size:15.5px;line-height:1.6;color:#4a3319;text-align:left}',
+'.jm-caixa-final .jm-verso-box .ref{color:#a86e00;font-size:13px;margin:0 0 5px;text-align:center}',
+'.jm-caixa-final .jm-verso-box .verso{font-size:15.5px;line-height:1.6;margin:4px 0}',
+'.jm-caixa-final .jm-verso-box .acoes{justify-content:center;margin-top:8px}',
+'.jm-caixa-final .jm-verso-box .acoes button{border:1px solid #e8b93d;background:#fff;color:#a86e00;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:800;cursor:pointer}',
+'.jm-caixa-final .jm-linha-botoes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px;justify-content:stretch}',
+'.jm-caixa-final .jm-linha-botoes button{width:100%;min-width:0;min-height:52px;padding:12px 10px;font-size:15px;border-radius:14px;box-shadow:0 3px 0 rgba(18,58,92,.3)}',
+'.jm-caixa-final .jm-linha-botoes button:first-child:nth-last-child(3){grid-column:1/-1}',
 '.jm-tela.jm-em-cena .jm-hud{opacity:0}',
 '@media (prefers-reduced-motion: reduce){.jm-arca-wrap,.jm-nuvem,.jm-ondas,.jm-carta,.jm-leaozao .jm-leao{animation:none}.jm-carta-inner{transition:none}}'
 ].join('\n');
@@ -236,10 +254,15 @@ function obterProgresso(){
   try{ p=dadosJogoBiblico(JOGO_ID); }catch(e){}
  }
  p=p||{};
+ // 1 fase fechada = 1 ponto, toda vez que ganhar (rejogar vale).
+ // Recálculo inicial: fases já fechadas viram pontos; depois acumula.
  return {faseMaxima:p.faseMaxima||0,concluiu:p.concluiu||0,
-  tentativas:p.tentativas||0,pontos:p.pontos||0,
+  tentativas:p.tentativas||0,
+  pontos:p.pontosV3?(p.pontos||0):
+   ((p.concluiu||0)>0?FASES.length:
+   Math.min(FASES.length,Math.max(0,p.faseMaxima||0))),
   trofeuLeao:p.trofeuLeao||0,trofeuElefante:p.trofeuElefante||0,
-  trofeuPreguica:p.trofeuPreguica||0};
+  trofeuPreguica:p.trofeuPreguica||0,pontosV3:1};
 }
 function salvarProgresso(p){
  E.progresso=p;
@@ -798,13 +821,15 @@ function virarCarta(carta){
 // cena=true: faixa pequena no topo, cena limpa embaixo (intro/fim de
 // fase). O texto vai numa area rolavel e os botoes ficam sempre
 // acessiveis embaixo da faixa, pequenos.
-function caixaPainel(cena){
+function caixaPainel(cena,extra){
  var painel=document.getElementById('jm-painel');
  painel.innerHTML='';
- painel.className='jm-painel'+(cena?' jm-painel-cena':'');
+ painel.className='jm-painel'+(cena?' jm-painel-cena':'')+
+  (extra?' jm-painel-'+extra:'');
  painel.style.display='flex';
  if(E.tela) E.tela.classList.toggle('jm-em-cena',!!cena);
- var caixa=el('div','jm-caixa'+(cena?' jm-caixa-cena':''));
+ var caixa=el('div','jm-caixa'+(cena?' jm-caixa-cena':'')+
+  (extra?' jm-caixa-'+extra:''));
  painel.appendChild(caixa);
  return caixa;
 }
@@ -860,7 +885,7 @@ function botaoAviso(voltarFn){
 function mostrarIntro(){
  E.modo='painel';
  var fase=FASES[E.fase];
- var caixa=caixaPainel(true);
+ var caixa=caixaPainel(true,'final');
  var texto=caixaCenaTexto(caixa);
  texto.appendChild(el('p','jm-tag',
   TITULO.toUpperCase()+' · FASE '+(E.fase+1)+' DE '+FASES.length));
@@ -987,7 +1012,7 @@ function completarFase(){
  E.casaisSomados=(E.casaisSomados||0)+FASES[E.fase].casais;
  var p=obterProgresso();
  p.tentativas=(p.tentativas||0)+1;
- p.pontos=Math.max(p.pontos||0,(E.fase+1)*30);
+ E.ultimoGanhoPonto=1; // ganhar de novo conta de novo
  if(ultima){
   p.concluiu=(p.concluiu||0)+1;
   p.faseMaxima=FASES.length-1;
@@ -996,6 +1021,7 @@ function completarFase(){
   if(media<5) p.trofeuElefante=1;
   if(media>=25) p.trofeuPreguica=1;
  }else p.faseMaxima=Math.max(p.faseMaxima||0,E.fase+1);
+ p.pontos=(p.pontos||0)+1;
  salvarProgresso(p);
  if(ultima&&E.callbacks.aoConcluir){
   try{ E.callbacks.aoConcluir(JOGO_ID,p); }catch(e){}
@@ -1024,22 +1050,23 @@ function mostrarPainelFaseCompleta(ultima){
  var fase=FASES[E.fase];
  var p=obterProgresso();
  E.modo='painel';
- var caixa=caixaPainel(true);
+ var caixa=caixaPainel(true,'final');
  var texto=caixaCenaTexto(caixa);
  texto.appendChild(el('p','jm-tag',
   TITULO.toUpperCase()+' · FASE '+(E.fase+1)+' DE '+FASES.length));
  texto.appendChild(el('h3','',ultima?FINAL_TITULO:'Você passou de fase!'));
  texto.appendChild(el('p','jm-historia',ultima?FINAL_TEXTO:fase.historia));
  texto.appendChild(el('p','jm-objetivo',
-  'Casais: '+fase.casais+' de '+fase.casais+
+  '+1 ponto · '+
+  '⭐ '+p.pontos+' pontos · Casais: '+fase.casais+' de '+fase.casais+
   ' · Tentativas: '+E.tentativas+
   ' · Tempo: '+formatarTempo(E.segundos)+
   (ultima?' · Tempo total: '+formatarTempo(E.tempoTotal):'')));
  caixaVersiculo(texto,ultima?FINAL_REF:fase.ref);
  if(ultima){
   texto.appendChild(el('p','jm-objetivo',
-   'Progresso salvo no seu perfil: '+p.concluiu+' vitória(s) · '+
-   p.tentativas+' fases concluídas.'));
+   'Progresso salvo no seu perfil: '+p.concluiu+' vitória(s) · ⭐ '+
+   p.pontos+' pontos · '+p.tentativas+' fases concluídas.'));
   linhaBotoes(caixa,[
    {texto:'🔄 Embaralhar de novo',classe:'jm-verde',fn:function(){
      prepararFase(E.fase,false);

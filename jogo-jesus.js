@@ -291,8 +291,8 @@ var CASAS=[];
 })();
 // ===== Easter eggs: milagres secundarios escondidos =====
 // Sem marcador no mapa, sem feixe de luz, sem aviso: quem anda pelo
-// mapa encontra. Cada um so uma vez, pontuando pela categoria (cura +3,
-// milagre +2, ensinar +3). Locais a >=6 de qualquer ponto de missao.
+// mapa encontra. Cada easter egg vale +3 pontos (David), uma vez
+// cada um (colecao). Locais a >=6 de qualquer ponto de missao.
 var EASTER_EGGS=[
  {id:'sogra-pedro',titulo:'A sogra de Pedro',ref:'Marcos 1:29-31',categoria:'cura',
   x:210.5,y:119.0,npc:'Sogra de Pedro',cor:'#a04a6b',botao:'💬 Falar com a sogra de Pedro',
@@ -630,6 +630,7 @@ function migrarProgressoJesus(p){
  }
  if(!Array.isArray(p.easterEggs)) p.easterEggs=[];
  if(!Array.isArray(p.perguntas)) p.perguntas=[];
+ if(!Array.isArray(p.sermoes)) p.sermoes=[];
  return p;
 }
 function progressoJesus(){
@@ -677,9 +678,10 @@ function atualizarRelogioHud(){
  if(er&&J) er.textContent=formatarRelogio(horaVisualAtual());
 }
 // ===== Pontos e evolucao =====
-// Missao +1; categoria soma por cima (ensinar/cura +3, milagre +2,
-// ajudar/ovelha +5). Bonus secretos existem, mas o jogo nao os explica:
-// so aparece o "+N" flutuando quando acontece. Descobrir faz parte.
+// Regra do David: 1 tarefa = 1 ponto, toda vez que ganhar (rejogar
+// missao e vencer conta de novo). Extras so os que ele definiu:
+// ensinar +3, curar +3, milagre +2 (vinho de Cana e milagre),
+// salvar ovelha +5, ajudar +5, morrer -2. Sem bonus inventado.
 var VALOR_CATEGORIA={ensinar:3,cura:3,milagre:2,ajudar:5,ovelha:5,nenhuma:0};
 var ROTULO_CATEGORIA={ensinar:'ensinar',cura:'cura',milagre:'milagre',ajudar:'ajudar',ovelha:'ovelha salva'};
 var NIVEIS_JESUS=[
@@ -691,16 +693,33 @@ function nivelDePontos(pontos){
  NIVEIS_JESUS.forEach(function(n){ if(pontos>=n.pontos) atual=n; });
  return atual;
 }
-// Pontos da escala antiga (centenas) viram o equivalente na nova escala:
-// o que as missoes ja concluidas valeriam hoje. Depois disso, pontosV2=1.
+// Redefinicao da pontuacao (David): o total antigo e descartado e
+// recalculado do que o progresso comprova — missoes fechadas com o
+// extra da situacao, easter eggs achados, perguntas respondidas e
+// multidoes ensinadas registradas. Extra antigo sem registro
+// (ovelha livre salva, morte) nao e inventado. Depois, pontosV3=1
+// e o total acumula normalmente (extras de situacao contam).
 function pontosNormalizados(p){
  if(!p) return 0;
- if(p.pontosV2) return Math.max(0,p.pontos||0);
- if(!(p.pontos>0)) return 0;
+ if(p.pontosV3) return Math.max(0,p.pontos||0);
  var concluidas=p.concluiu>0?MISSOES.length:Math.min(MISSOES.length,p.faseMaxima||0);
  var total=0;
  for(var i=0;i<concluidas;i++) total+=1+(VALOR_CATEGORIA[MISSOES[i].categoria]||0);
+ (p.easterEggs||[]).forEach(function(id){
+  if(EASTER_EGGS.some(function(e){ return e.id===id; })) total+=3;
+ });
+ total+=(p.perguntas||[]).length;
+ total+=(p.sermoes||[]).length*3;
  return total;
+}
+function salvarPontosJesus(){
+ if(!J) return;
+ var p=progressoJesus();
+ p.pontos=J.pontos; p.pontosV2=1; p.pontosV3=1;
+ p.easterEggs=J.easterEggsEncontrados.slice();
+ p.perguntas=J.perguntasRespondidas.slice();
+ p.sermoes=Object.keys(J.sermoesFeitos||{}).map(Number);
+ salvarProgressoJesus(p);
 }
 function flutuarTexto(texto,classe){
  var caixa=document.getElementById('jj-flutuantes'); if(!caixa) return;
@@ -719,15 +738,10 @@ function ganharPontos(n,icone){
   flutuarTexto('⭐ Novo nível: '+nivelDepois.titulo,'jj-flutua-nivel');
  atualizarHud();
 }
-// Resgate de ovelha (missao ou livre): +5 e, sem explicar nada, bonus
-// quando duas vidas sao salvas em curtissimo tempo.
+// Resgate de ovelha (missao ou livre): salvar ovelha = +5 (David).
 function registrarResgateOvelha(){
  ganharPontos(5,'🐑');
- var agora=performance.now();
- if(J.ultimoResgateOvelha&&agora-J.ultimoResgateOvelha<5000){
-  J.ultimoResgateOvelha=0;
-  ganharPontos(2,'🐑🐑');
- }else J.ultimoResgateOvelha=agora;
+ salvarPontosJesus();
 }
 // ===== Discipulos que seguem Jesus =====
 // Chamou, passou a seguir: Pedro e Andre (missao 3), Tiago e Joao (4),
@@ -1042,7 +1056,7 @@ function aplicarEstadoRestaurado(estado){
  J.distCam=numeroSnapshot(estado.distCam,J.distCam,8,22);
  J.direcao=numeroSnapshot(estado.direcao,J.direcao);
  J.vidas=Math.round(numeroSnapshot(estado.vidas,J.vidas,1,6));
- J.pontos=Math.round(numeroSnapshot(estado.pontos,J.pontos,0,100000));
+ // pontos vêm da conta recalculada, nunca do snapshot antigo
  if(Array.isArray(estado.itensPegos)){
   J.coletados=0;
   J.itens.forEach(function(item,i){
@@ -1076,7 +1090,7 @@ function aplicarEstadoRestaurado(estado){
  // a missao restaurada ainda nao foi concluida (senao o snapshot seria
  // o de avanco, estado null): nunca marca ela como feita
  J.ultimaMissaoConcluida=Math.min(J.ultimaMissaoConcluida,J.missao-1);
- J.sermoesFeitos={};
+ // união com as multidões já ensinadas registradas na conta
  chavesSnapshot(estado.sermoesFeitos).forEach(function(k){
   var idx=Number(k);
   if(idx===Math.round(idx)&&idx>=0&&idx<MULTIDOES.length)
@@ -1128,7 +1142,10 @@ function abrirJogoJesus(missaoInicial,estadoRestaurar){
  J={missao:missaoInicial,x:0,y:0,yaw:0,pitch:0.5,distCam:13,camVelYaw:0,camVelPitch:0,vento:0,pedroAgua:null,direcao:0,passo:0,vidas:6,pontos:pontosNormalizados(progressoJesus()),
     rodando:true,pausado:false,cutscene:false,coletados:0,carregando:false,itemEntregue:false,ovelhaSegue:false,
     lobos:[],itens:[],teclas:{},joy:{x:0,y:0,ativo:false,id:null},cam:{id:null,ultimoX:0,ultimoY:0},
-    correr:false,invencivelAte:0,sermoesFeitos:{},ultimoQuadro:0,tempoMissao:0,pronto3d:false,
+    correr:false,invencivelAte:0,ultimoQuadro:0,tempoMissao:0,pronto3d:false,
+    sermoesFeitos:(function(){ var m={};
+     (progressoJesus().sermoes||[]).forEach(function(i){ m[i]=true; });
+     return m; })(),
     altura:0,alturaAlvo:0,noTelhado:null,virado:1,andando:false,cena:null,orandoAte:0,ultimaOracao:-60000,oracoesFeitas:{},
     ovelhasLivres:[],tempoProximaOvelha:40,ultimoResgateOvelha:0,perdeuCoracaoMissao:false,morto:false,
     bonusSessao:{},ladoRio:0,dentroRio:false,ultimoGanhoMissao:null,
@@ -1221,9 +1238,10 @@ function salvarJogo(){
  if(!J) return;
  var p=progressoJesus();
  p.faseMaxima=Math.max(p.faseMaxima||0,J.missao);
- p.pontos=J.pontos; p.pontosV2=1;
+ p.pontos=J.pontos; p.pontosV2=1; p.pontosV3=1;
  p.easterEggs=J.easterEggsEncontrados.slice();
  p.perguntas=J.perguntasRespondidas.slice();
+ p.sermoes=Object.keys(J.sermoesFeitos||{}).map(Number);
  p.tentativas=(p.tentativas||0)+1;
  salvarProgressoJesus(p);
 }
@@ -1565,15 +1583,11 @@ function acaoAtual(){
  var idxMultidao=pertoDaMultidao();
  if(idxMultidao>=0) return {texto:'📖 Ensinar',fn:function(){
   var sermao=SERMOES[idxMultidao%SERMOES.length];
-  var primeira=!J.sermoesFeitos[idxMultidao];
   J.sermoesFeitos[idxMultidao]=true;
   mostrarCutscene(sermao.titulo,sermao.ref,sermao.falas,function(){
-   var ensinadas=Object.keys(J.sermoesFeitos).length;
-   if(ensinadas>=3&&!J.bonusSessao.tresMultidoes){
-    J.bonusSessao.tresMultidoes=true; ganharPontos(2,'📖');
-   }
+   salvarPontosJesus(); // ensinar +3, toda vez
    fecharPainelVoltar();
-  },primeira?3:0,
+  },3,
    {multidao:true,audioBase:'s'+((idxMultidao%SERMOES.length)+1)});
  }};
  // fruta: abaixo das acoes de missao, da ovelha e do Ensinar livre
@@ -1631,12 +1645,12 @@ function encontrarEasterEgg(egg){
  if(J.easterEggsEncontrados.indexOf(egg.id)>=0) return;
  mostrarCutscene(egg.titulo,egg.ref,egg.falas,function(){
   J.easterEggsEncontrados.push(egg.id);
-  ganharPontos(VALOR_CATEGORIA[egg.categoria]||0,'🥚');
+  ganharPontos(3,'🥚'); // cada easter egg paga 3 pontos
   flutuarTexto('🥚 Easter egg encontrado ('+J.easterEggsEncontrados.length+
    ' de '+EASTER_EGGS.length+')','jj-flutua-nivel');
   var p=progressoJesus();
   p.easterEggs=J.easterEggsEncontrados.slice();
-  p.pontos=J.pontos; p.pontosV2=1;
+  p.pontos=J.pontos; p.pontosV2=1; p.pontosV3=1;
   salvarProgressoJesus(p);
   sincronizarEasterEggs3D();
   fecharPainelVoltar();
@@ -1994,7 +2008,7 @@ function responderPergunta(pergunta,certa){
  J.perguntasRespondidas.push(pergunta.discipulo);
  var p=progressoJesus();
  p.perguntas=J.perguntasRespondidas.slice();
- p.pontos=J.pontos+1; p.pontosV2=1;
+ p.pontos=J.pontos+1; p.pontosV2=1; p.pontosV3=1;
  salvarProgressoJesus(p);
  mostrarCutscene(pergunta.discipulo+' pergunta',pergunta.ref,
   [[pergunta.discipulo,pergunta.pergunta],
@@ -2075,12 +2089,8 @@ function orar(){
  var lugarDeOracao=ehMonte(J.x,J.y)||ehDeserto(J.x,J.y);
  mostrarCutscene('Jesus ora ao Pai',oracao.ref,
   [['Jesus',oracao.texto],['Narrador','E uma luz do céu desceu sobre ele, e o coração se encheu de paz.']],
-  function(){
-   if(lugarDeOracao&&!J.bonusSessao.oracaoRetiro){
-    J.bonusSessao.oracaoRetiro=true; ganharPontos(1,'🙏');
-   }
-   fecharPainelVoltar();
-  },0,{oracao:true,audioBase:'o'+(indiceOracao+1)});
+  function(){ fecharPainelVoltar(); },
+  0,{oracao:true,audioBase:'o'+(indiceOracao+1)});
 }
 function quadro(agora,sessao){
  if(!J||!J.rodando||sessao!==sessaoJesus) return;
@@ -2224,9 +2234,7 @@ function atualizar(dt){
  if(ehRio(J.x,J.y)){ J.dentroRio=true; }
  else{
   var ladoAgora=J.x<centroRioAtual?-1:1;
-  if(J.dentroRio&&J.ladoRio&&ladoAgora!==J.ladoRio&&!J.bonusSessao.atravessouJordao){
-   J.bonusSessao.atravessouJordao=true; ganharPontos(1,'💧');
-  }
+  // atravessar o Jordao nao pontua: so missao e extras do David
   J.dentroRio=false; J.ladoRio=ladoAgora;
  }
  // espinhos no deserto e nas margens
@@ -2255,6 +2263,7 @@ function machucar(motivo){
  if(J.vidas<=0&&!J.morto){
   J.morto=true;
   ganharPontos(-2);
+  salvarPontosJesus();
   var m=MISSOES[J.missao];
   mostrarPainel('<h3>Você caiu no caminho</h3><p>'+motivo+'</p><p class="jj-ref">Mas o Bom Pastor não desiste: tente a missão de novo.</p>',
    [{texto:'Tentar de novo',classe:'jj-azul',fn:function(){ prepararMissao(J.missao,true); }}]);
@@ -2459,7 +2468,10 @@ function tocarYoutube(videoId){
     },
     onStateChange:function(ev){
      // 1 = tocando, 2 = pausado, 0 = terminou -> proxima da pasta
-     if(ev.data===0){ avancarMusica(1); return; }
+     if(ev.data===0){ // louvor ate o fim: +1 ponto (se ouviu)
+      try{ if(typeof concluirLouvorPontos==='function'&&ev.target.getDuration)
+       concluirLouvorPontos(ev.target.getDuration()||0); }catch(e){}
+      avancarMusica(1); return; }
      MUS.tocando=(ev.data===1);
      if(ev.data===1||ev.data===2) registrarMidiaMusicaJogo();
      atualizarPainelMusica();
@@ -2513,7 +2525,11 @@ function tocarMusica(item,fila,opcoes){
   audio.volume=volumeMusicaEfetivo();
   MUS.audioEl=audio;
   audio.addEventListener('ended',function(){
-   if(MUS.audioEl===audio) avancarMusica(1);
+   if(MUS.audioEl===audio){
+    try{ if(typeof concluirLouvorPontos==='function')
+     concluirLouvorPontos(audio.duration||0); }catch(e){}
+    avancarMusica(1);
+   }
   });
   audio.addEventListener('error',function(){
    if(MUS.audioEl===audio) avancarMusica(1); // falhou: pula para a proxima
@@ -3053,20 +3069,20 @@ function concluirMissao(){
  var m=MISSOES[J.missao];
  if(m.itens){ J.itemEntregue=true; sincronizarCarga3D(); }
  var valorCategoria=VALOR_CATEGORIA[m.categoria]||0;
- J.ultimoGanhoMissao={missao:1,categoria:m.categoria,valorCategoria:valorCategoria};
+ // 1 tarefa = 1 ponto, toda vez: rejogar a missao e vencer conta
+ // de novo, com o extra da situacao.
+ J.ultimoGanhoMissao={missao:1,categoria:m.categoria,
+  valorCategoria:valorCategoria};
  ganharPontos(1);
  if(m.categoria==='ovelha') registrarResgateOvelha();
  else if(valorCategoria) ganharPontos(valorCategoria);
- if(!J.perdeuCoracaoMissao&&!J.bonusSessao.semDanoMissao){
-  // bonus secreto: terminar a missao sem perder coracao (1x por sessao)
-  J.bonusSessao.semDanoMissao=true; ganharPontos(1,'❤️');
- }
  mostrarCutscene(m.titulo,m.ref,m.falas,function(){
   var p=progressoJesus();
   p.faseMaxima=Math.max(p.faseMaxima||0,J.missao+1);
-  p.pontos=J.pontos; p.pontosV2=1;
+  p.pontos=J.pontos; p.pontosV2=1; p.pontosV3=1;
   p.easterEggs=J.easterEggsEncontrados.slice();
   p.perguntas=J.perguntasRespondidas.slice();
+  p.sermoes=Object.keys(J.sermoesFeitos||{}).map(Number);
   if(m.final) p.concluiu=(p.concluiu||0)+1;
   salvarProgressoJesus(p);
   // snapshot avanca para a proxima missao (estado null = do inicio

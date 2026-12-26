@@ -398,6 +398,13 @@ function obterProgresso(){
  copia.faseMaxima=p.faseMaxima||0;
  copia.concluiu=p.concluiu||0;
  copia.tentativas=p.tentativas||0;
+ // 1 fase fechada = 1 ponto, toda vez que ganhar (rejogar vale).
+ // Recálculo inicial: fases já fechadas viram pontos; depois acumula.
+ var totalFases=(E.jogo&&E.jogo.fases)?E.jogo.fases.length:10;
+ copia.pontos=p.pontosV3?(p.pontos||0):
+  (copia.concluiu>0?totalFases:
+  Math.min(totalFases,Math.max(0,copia.faseMaxima)));
+ copia.pontosV3=1;
  return copia;
 }
 function salvarProgresso(p){
@@ -2001,7 +2008,9 @@ function avancarProgressoEspecial(){
  E.progressoEspecialNestaFase=true;
  var p=obterProgresso();
  p.tentativas=(p.tentativas||0)+1;
+ E.ultimoGanhoPonto=1; // ganhar de novo conta de novo
  p.faseMaxima=Math.max(p.faseMaxima||0,E.fase+1);
+ p.pontos=(p.pontos||0)+1;
  salvarProgresso(p);
  marcarFaseCompletaSnapshot();
  return p;
@@ -2228,16 +2237,20 @@ function responder(op){
  var p=obterProgresso();
  p.tentativas=(p.tentativas||0)+1;
  var ultima=E.fase>=jogo.fases.length-1;
+ E.ultimoGanhoPonto=0;
  if(op.certa){
+  E.ultimoGanhoPonto=1; // ganhar de novo conta de novo
   if(ultima){ p.concluiu=(p.concluiu||0)+1; p.faseMaxima=jogo.fases.length-1; }
   else p.faseMaxima=Math.max(p.faseMaxima||0,E.fase+1);
+  p.pontos=(p.pontos||0)+1;
  }
  salvarProgresso(p);
  if(op.certa) marcarFaseCompletaSnapshot();
  definirModo('resultado');
  var caixa=caixaPainel();
  var msg=el('p','jd-resultado '+(op.certa?'certo':'errado'),
-  (op.certa?'Você passou de fase! ':'Não foi assim... ')+op.consequencia);
+  (op.certa?'Você passou de fase! ':'Não foi assim... ')+op.consequencia+
+  (op.certa?' +1 ponto · ⭐ '+p.pontos+' pontos':''));
  caixa.appendChild(msg);
  var versoBox=el('div','jd-verso');
  versoBox.appendChild(el('p','ref','Está escrito em '+fase.ref));
@@ -2307,8 +2320,8 @@ function mostrarFinal(p){
  caixa.appendChild(versoBox);
  mostrarVersiculo(E.jogo.finalRef,corpo);
  caixa.appendChild(el('p','jd-ref',
-  'Progresso salvo no seu perfil: '+(p.concluiu||1)+' vitória(s) · '+
-  (p.tentativas||0)+' escolhas feitas.'));
+  'Progresso salvo no seu perfil: '+(p.concluiu||1)+' vitória(s) · ⭐ '+
+  (p.pontos||0)+' pontos · '+(p.tentativas||0)+' escolhas feitas.'));
  linhaBotoes(caixa,[
   {texto:'Jogar de novo',classe:'jd-azul',fn:function(){ montarFase(0); }},
   botaoAviso(function(){ mostrarFinal(p); }),

@@ -2,8 +2,11 @@
 // Desenho do David: grade de cores igual ao jogo dos gatos —
 // 1 ovelha por cor, 1 por linha e coluna, ovelhas não podem se
 // tocar (nem na diagonal). Slogan: "Encontre as ovelhas perdidas".
-// Clicar 1x no quadrado marca X; clicar de novo tenta pôr a ovelha
-// (só a carinha 🐑, sem corpinho). Achou: só a ovelha aparece,
+// Toque 1x no quadrado marca X e toque 1x (sem pressa) no X
+// desmarca, sem perder vida. Só o toque 2x seguido no mesmo
+// quadrado tenta pôr a ovelha (só a carinha 🐑, sem corpinho) —
+// e só perde vida se tentar assim e errar (decisão do David,
+// 2026-12-26). Achou: só a ovelha aparece,
 // com "Beeeee" — quem marca os X é o jogador (decisão do David,
 // 2026-12-26: nada de X automático completando a resposta).
 // 3 vidas em
@@ -22,7 +25,12 @@
 //   Snapshot 'rc_jogo_em_andamento' = {jogo:'ovelhadoku', fase,
 //   estado, salvoEm}; sair pelo botão limpa, completar o nível
 //   guarda o próximo. Progresso id 'ovelhadoku': {faseMaxima,
-//   concluiu, tentativas, pontos, semErro}.
+//   concluiu, tentativas, pontos, semErro, poderes, poderesRev}.
+// Pontuação simples (David): passar de nível = 1 ponto, toda vez
+// nível (repetir não pontua). Nada de +100 por ovelha nem bônus de
+// tempo/vidas: tempo e vidas são só informação. Inventário de
+// poderes tem revisão (poderesRev): poder usado continua usado ao
+// atualizar/reabrir/trocar de aparelho; +3 de cada a cada 10 níveis.
 (function(){
 'use strict';
 
@@ -34,6 +42,10 @@ var NIVEL_MAXIMO=9999;
 var CORES=['#8b7fd4','#f2d06b','#7fc97f','#4fae9b','#5b7fb8',
  '#6fc3e7','#a98a68','#d98a4b','#c97fa8','#f2a7bb'];
 var E=null;
+// Janela do toque duplo: 2 toques seguidos no mesmo quadrado
+// dentro dela tentam abrir a ovelha; fora dela, é toque simples
+// (marcar/desmarcar X, sem perder vida).
+var JANELA_TOQUE_DUPLO=400;
 
 function el(tag,classe,texto){
  var e=document.createElement(tag);
@@ -262,6 +274,13 @@ var CSS_JO=[
 '.jo-hud .jo-num small{font-size:11.5px;color:#9a7c55;font-weight:700}',
 '.jo-hud .jo-num b{font-size:16px;color:#6b4a2a;line-height:1.1}',
 '.jo-vidas{display:flex;gap:2px;font-size:21px;line-height:1;justify-content:center}',
+// Progresso visual do nivel (pedido do David): uma carinha para cada
+// cor da grade no topo - apagada ate achar a ovelha daquela cor,
+// acende colorida quando acha. Nao confundir com as 3 vidinhas.
+'.jo-carinhas{display:flex;gap:4px;justify-content:center;width:min(560px,100%);margin-top:6px}',
+'.jo-carinha{flex:1;max-width:44px;height:34px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:clamp(15px,4.6vw,20px);line-height:1;opacity:.38;filter:grayscale(1);box-shadow:inset 0 0 0 2px rgba(255,255,255,.65);box-sizing:border-box}',
+'.jo-carinha.achada{opacity:1;filter:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.9),0 3px 8px rgba(90,60,35,.3)}',
+'.jo-carinha.acendeu{animation:jo-pulinho .55s ease}',
 '.jo-vida{display:inline-block}',
 '.jo-vida.saindo{animation:jo-vida-sai .9s ease-in forwards}',
 '@keyframes jo-vida-sai{0%{transform:translateY(0) rotate(0);opacity:1}35%{transform:translateY(-14px) rotate(-14deg);opacity:1}100%{transform:translate(46px,-34px) rotate(24deg) scale(.6);opacity:0}}',
@@ -272,7 +291,7 @@ var CSS_JO=[
 '.jo-regra .jo-mini i{width:11px;height:11px;border-radius:2.5px;background:#e3d3b8;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;color:#8a6a44}',
 '.jo-regra .jo-mini i.x{background:#f3e2c2}',
 '.jo-palco{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:10px 0 4px;box-sizing:border-box}',
-'.jo-grade{background:#fffdf7;border-radius:20px;padding:8px;box-shadow:0 10px 26px rgba(122,90,54,.22);display:grid;gap:3px;width:min(94vw,520px,calc(100dvh - 212px));min-width:250px;aspect-ratio:1;box-sizing:border-box}',
+'.jo-grade{background:#fffdf7;border-radius:20px;padding:8px;box-shadow:0 10px 26px rgba(122,90,54,.22);display:grid;gap:3px;width:min(94vw,520px,calc(100dvh - 252px));min-width:250px;aspect-ratio:1;box-sizing:border-box}',
 '.jo-casa{border:0;border-radius:16%;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden}',
 '.jo-casa:focus-visible{outline:3px solid #7a5a36;outline-offset:1px}',
 '.jo-casa .jo-x{font-weight:900;color:rgba(90,60,35,.72);font-size:clamp(13px,4.4vw,24px)}',
@@ -282,6 +301,7 @@ var CSS_JO=[
 '.jo-casa.achada .jo-carinha{animation:jo-pulinho .55s ease}',
 '@keyframes jo-pulinho{0%{transform:translateY(0) scale(.6)}45%{transform:translateY(-22%) scale(1.18) rotate(-5deg)}70%{transform:translateY(0) scale(.94)}100%{transform:translateY(0) scale(1)}}',
 '.jo-casa.treme{animation:jo-treme .4s ease}',
+'.jo-casa.desmarcando{opacity:.55}',
 '.jo-casa.espiando{box-shadow:inset 0 0 0 3px #ffd94d,0 0 22px 6px rgba(255,217,77,.95);filter:brightness(1.35)}',
 '.jo-casa .jo-espiada{font-size:clamp(20px,7.2vw,40px);display:inline-block;opacity:.92;filter:drop-shadow(0 0 8px rgba(255,217,77,1))}',
 '.jo-poder.armado{outline:4px solid #ffd94d;background:#fff3c9}',
@@ -309,7 +329,26 @@ var CSS_JO=[
 '.jo-azul{background:#1a73c9}.jo-vermelho{background:#c92b3a}.jo-amarelo{background:#e8b93d;color:#3a2c00!important}.jo-preto{background:#111}.jo-verde{background:#2e8a4f}',
 '.jo-caixa textarea{width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font-size:16px}',
 '.jo-painel-cena{background:transparent;align-items:flex-start;padding:8px;pointer-events:none}',
-'.jo-caixa-cena{pointer-events:auto;display:flex;flex-direction:column;max-width:min(680px,96vw);max-height:min(42dvh,360px);padding:9px 13px;border-radius:14px;background:rgba(43,32,20,.93)}',
+'.jo-caixa-cena{pointer-events:auto;display:flex;flex-direction:column;max-width:min(680px,96vw);max-height:min(42dvh,360px);padding:9px 13px;border-radius:14px;background:rgba(43,32,20,.93);overflow:hidden}',
+// Painel final (vitoria/derrota): caixa bonita CENTRALIZADA, versiculo
+// inteiro em destaque como recompensa da fase e botoes alinhados em
+// grade. Nada de faixa grudada no topo nem versiculo escondido atras
+// dos botoes (pedido do David vendo o print do nivel 4).
+'.jo-painel-final{background:rgba(60,42,22,.55);align-items:center;justify-content:center;padding:14px;pointer-events:auto}',
+'.jo-caixa-final{width:100%;max-width:min(520px,100%);max-height:92dvh;overflow:auto;padding:18px 18px 16px;border-radius:22px;border:2px solid #ecd9ae;border-top:7px solid #7fb069;background:linear-gradient(180deg,#fffdf7,#fdf3df);color:#5b4632;text-align:center;box-shadow:0 18px 44px rgba(60,42,22,.45)}',
+'.jo-caixa-final .jo-cena-texto{overflow:visible;flex:none}',
+'.jo-caixa-final .jo-tag{color:#9a7c55;font-size:11px}',
+'.jo-caixa-final h3{font-size:23px;line-height:1.2;color:#6b4a2a;margin:5px 0 6px}',
+'.jo-caixa-final .jo-historia{font-size:14.5px;line-height:1.45;margin:0 0 10px;color:#7a5a36}',
+'.jo-caixa-final .jo-objetivo{display:inline-block;background:#f3e8cf;border:1px solid #ecd9ae;border-radius:999px;padding:6px 13px;font-size:12.5px;line-height:1.45;margin:0 0 4px;color:#7a5a36}',
+'.jo-caixa-final .jo-verso-box{background:#fff8e6;border:2px solid #e8b93d;border-left:7px solid #e8b93d;border-radius:14px;padding:13px 15px;margin:12px 0 2px;font-size:15.5px;line-height:1.6;color:#4a3319;text-align:left}',
+'.jo-caixa-final .jo-verso-box .ref{color:#a86e00;font-size:13px;margin:0 0 5px;text-align:center}',
+'.jo-caixa-final .jo-verso-box .verso{font-size:15.5px;line-height:1.6;margin:4px 0}',
+'.jo-caixa-final .jo-verso-box .acoes{justify-content:center;margin-top:8px}',
+'.jo-caixa-final .jo-verso-box .acoes button{border:1px solid #e8b93d;background:#fff;color:#a86e00;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:800;cursor:pointer}',
+'.jo-caixa-final .jo-linha-botoes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px;justify-content:stretch}',
+'.jo-caixa-final .jo-linha-botoes button{width:100%;min-width:0;min-height:52px;padding:12px 10px;font-size:15px;border-radius:14px;box-shadow:0 3px 0 rgba(90,60,35,.3)}',
+'.jo-caixa-final .jo-linha-botoes button:first-child:nth-last-child(3){grid-column:1/-1}',
 '.jo-cena-texto{overflow:auto;min-height:0;flex:1;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}',
 '.jo-caixa-cena h3{margin:2px 0 4px;font-size:15px}',
 '.jo-caixa-cena .jo-tag{font-size:11.5px;letter-spacing:1.5px}',
@@ -343,10 +382,21 @@ function normalizarPoderes(poderes){
   ovelha:qtd(poderes.ovelha!==undefined?poderes.ovelha:poderes.vida)};
 }
 function salvarPoderesProgresso(){
+ // Cada mexida no inventário sobe a revisão: no merge da conta,
+ // quem mexeu por último manda — poder usado não ressuscita.
+ E.poderesRev=(E.poderesRev||0)+1;
  var p=obterProgresso();
  p.poderes={dica:E.poderes.dica,leao:E.poderes.leao,
   ovelha:E.poderes.ovelha};
+ p.poderesRev=E.poderesRev;
  salvarProgresso(p);
+}
+function pontosDoProgresso(p){
+ // Recálculo inicial: níveis já passados viram pontos. Depois o
+ // total acumula: passar de nível vale +1 toda vez, repetido ou não.
+ if(p.pontosV3) return Math.max(0,p.pontos||0);
+ return (p.concluiu||0)>0?NIVEL_MAXIMO:
+  Math.min(NIVEL_MAXIMO,Math.max(0,p.faseMaxima||0));
 }
 function obterProgresso(){
  var p=null;
@@ -357,8 +407,9 @@ function obterProgresso(){
  }
  p=p||{};
  return {faseMaxima:p.faseMaxima||0,concluiu:p.concluiu||0,
-  tentativas:p.tentativas||0,pontos:p.pontos||0,semErro:p.semErro||0,
-  poderes:normalizarPoderes(p.poderes)};
+  tentativas:p.tentativas||0,pontos:pontosDoProgresso(p),
+  semErro:p.semErro||0,poderes:normalizarPoderes(p.poderes),
+  poderesRev:p.poderesRev||0,pontosV3:1};
 }
 function salvarProgresso(p){
  E.progresso=p;
@@ -409,7 +460,7 @@ function salvarSnapshot(){
  if(E.achadas>=E.n||E.vidas<=0) return;
  gravarSnapshot(E.nivel-1,{
   v:1,nivel:E.nivel,n:E.n,regioes:E.regioes,solucao:E.solucao,
-  marcas:E.marcas,vidas:E.vidas,poderes:E.poderes,pontos:E.pontos,
+  marcas:E.marcas,vidas:E.vidas,
   segundos:E.segundos,erros:E.erros,achadas:E.achadas});
 }
 function salvarSnapshotThrottle(){
@@ -461,8 +512,9 @@ function validarEstado(estado){
  if(vidas<=0) return null;
  return {nivel:nivel,n:n,regioes:estado.regioes,solucao:estado.solucao,
   marcas:estado.marcas,vidas:vidas,
-  poderes:normalizarPoderes(estado.poderes||{dica:estado.dicas}),
-  pontos:numeroOk(estado.pontos)?Math.max(0,Math.floor(estado.pontos)):0,
+  // poderes/pontos de snapshot antigo são ignorados: inventário e
+  // pontos vêm da conta, nunca de uma foto velha da partida.
+  poderes:null,pontos:0,
   segundos:numeroOk(estado.segundos)?Math.max(0,Math.floor(estado.segundos)):0,
   erros:numeroOk(estado.erros)?Math.max(0,Math.floor(estado.erros)):0,
   achadas:achadas};
@@ -643,13 +695,15 @@ function iniciarJogoOvelhaDoku(container,callbacks){
  E={
   callbacks:callbacks,container:alvo,modo:'painel',modoAntesPause:'jogando',
   nivel:1,n:5,regioes:[],solucao:[],marcas:[],achadas:0,
-  vidas:3,poderes:{dica:3,leao:3,ovelha:3},pontos:0,segundos:0,erros:0,
+  vidas:3,poderes:{dica:3,leao:3,ovelha:3},poderesRev:0,pontos:0,segundos:0,erros:0,
   intervalo:null,timers:[],audio:null,musica:null,
   fechado:false,progresso:null,ouvintes:[],ultimoSnapshot:0,dicaArmada:false,
-  casas:[],restaurado:false
+  casas:[],restaurado:false,ultimoToqueCasa:null,toquePendente:null
  };
  E.progresso=obterProgresso();
  E.poderes=normalizarPoderes(E.progresso.poderes);
+ E.poderesRev=E.progresso.poderesRev||0;
+ E.pontos=E.progresso.pontos||0;
  var faseInicial=callbacks.faseInicial;
  if(typeof faseInicial!=='number'||isNaN(faseInicial))
   faseInicial=Math.min(E.progresso.faseMaxima,NIVEL_MAXIMO-1);
@@ -719,12 +773,16 @@ function montarOverlay(){
  hud.append(numNivel,vidas,numTempo,pause);
  tela.appendChild(hud);
 
+ var carinhas=el('div','jo-carinhas'); carinhas.id='jo-carinhas';
+ carinhas.setAttribute('aria-label','Ovelhas achadas por cor');
+ tela.appendChild(carinhas);
+
  // Sem slogan nem cartoes de regra na partida (David): so o
  // necessario pra jogar; as regras moram no pause.
  var palco=el('div','jo-palco');
  var grade=el('div','jo-grade'); grade.id='jo-grade';
  grade.setAttribute('aria-label',
-  'Grade do OvelhaDoku: toque 1 vez para marcar X, toque de novo para tentar pôr a ovelha');
+  'Grade do OvelhaDoku: toque 1 vez para marcar ou desmarcar X, toque 2 vezes seguidas para tentar pôr a ovelha');
  palco.appendChild(grade);
  tela.appendChild(palco);
 
@@ -745,6 +803,7 @@ function montarOverlay(){
  var limpar=el('button','jo-limpar','Limpar X'); limpar.type='button';
  limpar.onclick=function(){
   if(!E||E.modo!=='jogando') return;
+  esquecerToquesCasa();
   var limpou=false;
   E.marcas.forEach(function(linha){
    linha.forEach(function(m,c,arr){
@@ -801,8 +860,37 @@ function limparTimers(){
  E.timers.forEach(function(id){ clearTimeout(id); });
  E.timers=[];
 }
+// Toque simples x duplo (David, 2026-12-26): 1 toque marca ou
+// desmarca o X sem perder vida; só 2 toques seguidos no mesmo
+// quadrado tentam abrir a ovelha. No X que já estava marcado, o
+// 1º toque espera a janela do duplo: se vier o 2º, tenta abrir;
+// se não vier, desmarca sozinho, sem rugido nem X vermelho.
+function cancelarToquePendente(){
+ if(E&&E.toquePendente){
+  clearTimeout(E.toquePendente.timer);
+  E.toquePendente=null;
+ }
+}
+function esquecerToquesCasa(){
+ if(!E) return;
+ cancelarToquePendente();
+ E.ultimoToqueCasa=null;
+}
+function resolverToquePendente(){
+ if(!E||!E.toquePendente) return;
+ var pendente=E.toquePendente;
+ cancelarToquePendente();
+ E.ultimoToqueCasa=null;
+ if(E.marcas[pendente.r]&&E.marcas[pendente.r][pendente.c]===1){
+  E.marcas[pendente.r][pendente.c]=0;
+  pintarCasa(pendente.r,pendente.c);
+  salvarSnapshot();
+ }
+}
 function fecharInterno(avisarSaida){
  if(!E) return;
+ resolverToquePendente();
+ esquecerToquesCasa();
  if(avisarSaida) limparSnapshotSeMeu();
  else salvarSnapshot();
  pararMusica();
@@ -848,6 +936,39 @@ function pintarHud(){
    false;
  });
  pintarVidas(false);
+ pintarCarinhas();
+}
+function pintarCarinhas(){
+ var caixa=document.getElementById('jo-carinhas');
+ if(!caixa||!E.regioes||!E.regioes.length) return;
+ // Uma carinha por cor/regiao do nivel (5x5=5 ... 10x10=10).
+ if(caixa.children.length!==E.n){
+  caixa.innerHTML='';
+  for(var i=0;i<E.n;i++){
+   var carinha=el('span','jo-carinha','🐑');
+   carinha.style.background=CORES[i%CORES.length];
+   caixa.appendChild(carinha);
+  }
+  E.carinhasAchadas={};
+ }
+ var achadas={};
+ for(var r=0;r<E.n;r++)
+  for(var c=0;c<E.n;c++)
+   if(E.marcas[r]&&E.marcas[r][c]===2) achadas[E.regioes[r][c]]=true;
+ var antes=E.carinhasAchadas||{};
+ for(var j=0;j<E.n;j++){
+  var item=caixa.children[j];
+  var achou=!!achadas[j];
+  item.classList.toggle('achada',achou);
+  if(achou&&!antes[j]&&E.modo==='jogando'){
+   item.classList.remove('acendeu');
+   void item.offsetWidth; // reinicia o pulinho
+   item.classList.add('acendeu');
+  }
+ }
+ E.carinhasAchadas=achadas;
+ caixa.setAttribute('aria-label',
+  'Ovelhas achadas: '+E.achadas+' de '+E.n);
 }
 function pintarVidas(animarSaida){
  var caixa=document.getElementById('jo-vidas');
@@ -884,6 +1005,8 @@ function mostrarFala(texto,ms){
 
 // ===== Grade =====
 function prepararNivel(nivel,estadoRestaurado){
+ esquecerToquesCasa();
+ E.carinhasAchadas={};
  E.dicaArmada=false;
  pararRelogio();
  pararMusica();
@@ -894,8 +1017,11 @@ function prepararNivel(nivel,estadoRestaurado){
   E.solucao=estadoRestaurado.solucao;
   E.marcas=estadoRestaurado.marcas;
   E.vidas=estadoRestaurado.vidas;
-  E.poderes=normalizarPoderes(estadoRestaurado.poderes);
-  E.pontos=estadoRestaurado.pontos;
+  // inventário e pontos da conta (não do snapshot)
+  var progAtual=obterProgresso();
+  E.poderes=normalizarPoderes(progAtual.poderes);
+  E.poderesRev=progAtual.poderesRev||0;
+  E.pontos=progAtual.pontos||0;
   E.segundos=estadoRestaurado.segundos;
   E.erros=estadoRestaurado.erros;
   E.achadas=estadoRestaurado.achadas;
@@ -907,7 +1033,7 @@ function prepararNivel(nivel,estadoRestaurado){
   E.marcas=Array.from({length:E.n},function(){
    return Array(E.n).fill(0);
   });
-  E.vidas=3; E.pontos=0; // poderes sao inventario: nao resetam por nivel
+  E.vidas=3; // poderes e pontos sao da conta: nao resetam por nivel
   E.segundos=0; E.erros=0; E.achadas=0;
   E.restaurado=false;
  }
@@ -945,11 +1071,12 @@ function pintarCasa(r,c){
  if(!casa) return;
  var marca=E.marcas[r][c];
  casa.innerHTML='';
+ casa.classList.remove('desmarcando');
  casa.classList.toggle('achada',marca===2);
  if(marca===1){
   casa.appendChild(el('span','jo-x','✕'));
   casa.setAttribute('aria-label',
-   'Linha '+(r+1)+', coluna '+(c+1)+': marcado X. Toque de novo para tentar pôr a ovelha');
+   'Linha '+(r+1)+', coluna '+(c+1)+': marcado X. Toque 1 vez para desmarcar, ou 2 vezes seguidas para tentar pôr a ovelha');
  }else if(marca===2){
   casa.appendChild(el('span','jo-carinha','🐑'));
   casa.setAttribute('aria-label',
@@ -964,7 +1091,7 @@ function pintarCasa(r,c){
    'Linha '+(r+1)+', coluna '+(c+1)+': errou aqui, X vermelho');
  }else{
   casa.setAttribute('aria-label',
-   'Linha '+(r+1)+', coluna '+(c+1)+': toque para marcar X');
+   'Linha '+(r+1)+', coluna '+(c+1)+': toque 1 vez para marcar X, ou 2 vezes seguidas para tentar pôr a ovelha');
  }
 }
 function pintarGrade(){
@@ -977,17 +1104,53 @@ function colocarOvelha(r,c,porDica){
  // jogador. Vale igual pro poder da cabecinha 🐑.
  E.marcas[r][c]=2;
  E.achadas++;
- E.pontos+=porDica?40:100;
  pintarGrade();
  pintarHud();
  balir();
  salvarSnapshot();
  if(E.achadas>=E.n) completarNivel();
 }
+function tentarOvelha(r,c){
+ // Só chega aqui no toque 2x seguido: acertou, a ovelha
+ // aparece; errou, perde vida + X vermelho + rugido.
+ esquecerToquesCasa();
+ if(E.solucao[r]===c){
+  colocarOvelha(r,c,false);
+  if(E&&E.modo==='jogando')
+   mostrarFala('Beeeee! Achou uma ovelha perdida 🐑 ('+
+    E.achadas+' de '+E.n+')',2000);
+ }else{
+  E.marcas[r][c]=4; // errou: fica X vermelho na casa
+  E.erros++;
+  E.vidas--;
+  pintarCasa(r,c);
+  pintarVidas(true); // cabecinha vai saindo
+  pintarHud();
+  rugir();
+  var casaErro=E.casas[r][c];
+  casaErro.classList.remove('treme');
+  void casaErro.offsetWidth;
+  casaErro.classList.add('treme');
+  salvarSnapshot();
+  if(E.vidas<=0) perderNivel();
+  else mostrarFala('🦁 O leão rugiu! Não era aí. Restam '+
+   E.vidas+(E.vidas===1?' vida':' vidas')+'.',2600);
+ }
+}
 function tocarCasa(r,c){
  if(!E||E.modo!=='jogando') return;
- var marca=E.marcas[r][c];
+ var agora=Date.now();
+ // Tocou em outro quadrado: o toque simples anterior se
+ // confirma (desmarca o X) e não conta como duplo neste.
+ if(E.toquePendente&&(E.toquePendente.r!==r||E.toquePendente.c!==c))
+  resolverToquePendente();
+ else if(E.ultimoToqueCasa&&(E.ultimoToqueCasa.r!==r||
+   E.ultimoToqueCasa.c!==c))
+  E.ultimoToqueCasa=null;
  if(E.dicaArmada){
+  resolverToquePendente();
+  E.ultimoToqueCasa=null;
+  var marca=E.marcas[r][c];
   // 💡 Lâmpada: clareia o quadrado selecionado pra ver o que
   // tem embaixo, sem pôr a ovelha nem marcar X.
   if(marca===2||marca===3||marca===4){
@@ -997,7 +1160,6 @@ function tocarCasa(r,c){
   E.dicaArmada=false;
   E.poderes.dica--;
   salvarPoderesProgresso();
-  E.pontos=Math.max(0,E.pontos-30);
   var casaEspia=E.casas[r][c];
   var temOvelha=E.solucao[r]===c;
   casaEspia.innerHTML='';
@@ -1016,57 +1178,59 @@ function tocarCasa(r,c){
   salvarSnapshot();
   return;
  }
- if(marca===2){
-  // Só a carinha, pulinho discreto de novo.
-  var casa=E.casas[r][c];
-  casa.classList.remove('achada');
-  void casa.offsetWidth;
-  casa.classList.add('achada');
-  return;
- }
- if(marca===3||marca===4){
-  mostrarFala(marca===4
-   ?'Aqui já errou: X vermelho. 🦁'
-   :'Aqui já está riscado: não tem ovelha. 🐑',2400);
+ var marca=E.marcas[r][c];
+ if(marca===2||marca===3||marca===4){
+  // Ovelha achada, X do leão e X vermelho de erro: toque não
+  // faz nada (erro não desmarca).
+  E.ultimoToqueCasa=null;
   return;
  }
  if(marca===0){
-  // 1º toque: marca X.
+  // Toque simples em quadrado vazio: marca X. Se o 2º toque
+  // vier seguido neste mesmo quadrado, vira tentativa.
   E.marcas[r][c]=1;
+  E.ultimoToqueCasa={r:r,c:c,quando:agora};
   pintarCasa(r,c);
   tocarNotas([520]);
   salvarSnapshot();
   return;
  }
- // 2º toque no X: tenta pôr a ovelha.
- if(E.solucao[r]===c){
-  colocarOvelha(r,c,false);
-  if(E.modo==='jogando')
-   mostrarFala('Beeeee! Achou uma ovelha perdida 🐑 ('+
-    E.achadas+' de '+E.n+')',2000);
- }else{
-  E.marcas[r][c]=4; // errou: fica X vermelho na casa
-  E.erros++;
-  E.vidas--;
-  E.pontos=Math.max(0,E.pontos-25);
-  pintarCasa(r,c);
-  pintarVidas(true); // cabecinha vai saindo
-  pintarHud();
-  rugir();
-  var casaErro=E.casas[r][c];
-  casaErro.classList.remove('treme');
-  void casaErro.offsetWidth;
-  casaErro.classList.add('treme');
-  salvarSnapshot();
-  if(E.vidas<=0) perderNivel();
-  else mostrarFala('🦁 O leão rugiu! Não era aí. Restam '+
-   E.vidas+(E.vidas===1?' vida':' vidas')+'.',2600);
+ // marca===1: X meu. Só tenta abrir a ovelha no toque 2x
+ // seguido — seja o 2º toque logo após marcar, seja o 2º toque
+ // logo após tocar num X que já estava marcado. Toque simples
+ // (depois de um tempo) só desmarca, sem perder vida.
+ if(E.toquePendente&&E.toquePendente.r===r&&E.toquePendente.c===c){
+  tentarOvelha(r,c);
+  return;
  }
+ if(E.ultimoToqueCasa&&E.ultimoToqueCasa.r===r&&
+    E.ultimoToqueCasa.c===c&&
+    agora-E.ultimoToqueCasa.quando<=JANELA_TOQUE_DUPLO){
+  tentarOvelha(r,c);
+  return;
+ }
+ E.ultimoToqueCasa=null;
+ var pendente={r:r,c:c,quando:agora,timer:null};
+ E.toquePendente=pendente;
+ if(E.casas[r]&&E.casas[r][c])
+  E.casas[r][c].classList.add('desmarcando');
+ pendente.timer=agendar(function(){
+  if(!E||E.toquePendente!==pendente) return;
+  E.toquePendente=null;
+  if(E.marcas[r]&&E.marcas[r][c]===1){
+   E.marcas[r][c]=0;
+   pintarCasa(r,c);
+   tocarNotas([392]);
+   salvarSnapshot();
+  }
+ },JANELA_TOQUE_DUPLO);
 }
 function usarDica(){
  // 💡 Lâmpada: arma o poder; o próximo quadrado tocado clareia
  // pra ver o que tem embaixo.
  if(!E||E.modo!=='jogando'||E.poderes.dica<=0) return;
+ resolverToquePendente();
+ E.ultimoToqueCasa=null;
  E.dicaArmada=!E.dicaArmada;
  var botao=document.getElementById('jo-dica');
  if(botao) botao.classList.toggle('armado',E.dicaArmada);
@@ -1078,6 +1242,8 @@ function usarDica(){
 function usarLeao(){
  // 🦁 Poder do leão: risca 3 X onde não tem ovelha.
  if(!E||E.modo!=='jogando'||E.poderes.leao<=0) return;
+ resolverToquePendente();
+ E.ultimoToqueCasa=null;
  var candidatas=[];
  for(var r=0;r<E.n;r++)for(var c=0;c<E.n;c++)
   if(E.marcas[r][c]===0&&E.solucao[r]!==c) candidatas.push([r,c]);
@@ -1090,7 +1256,6 @@ function usarLeao(){
  embaralhar(candidatas).slice(0,3).forEach(function(par){
   E.marcas[par[0]][par[1]]=3;
  });
- E.pontos=Math.max(0,E.pontos-20);
  pintarGrade();
  pintarHud();
  rugir();
@@ -1100,13 +1265,14 @@ function usarLeao(){
 function usarOvelha(){
  // 🐑 Poder da cabecinha: desvenda uma ovelha perdida.
  if(!E||E.modo!=='jogando'||E.poderes.ovelha<=0) return;
+ resolverToquePendente();
+ E.ultimoToqueCasa=null;
  var faltando=[];
  for(var r=0;r<E.n;r++)
   if(E.marcas[r][E.solucao[r]]!==2) faltando.push(r);
  if(!faltando.length) return;
  E.poderes.ovelha--;
  salvarPoderesProgresso();
- E.pontos=Math.max(0,E.pontos-40);
  var linha=faltando[Math.floor(Math.random()*faltando.length)];
  colocarOvelha(linha,E.solucao[linha],true);
  if(E.modo==='jogando')
@@ -1115,12 +1281,14 @@ function usarOvelha(){
 }
 
 // ===== Painéis =====
-function caixaPainel(cena){
+function caixaPainel(cena,extra){
  var painel=document.getElementById('jo-painel');
  painel.innerHTML='';
- painel.className='jo-painel'+(cena?' jo-painel-cena':'');
+ painel.className='jo-painel'+(cena?' jo-painel-cena':'')+
+  (extra?' jo-painel-'+extra:'');
  painel.style.display='flex';
- var caixa=el('div','jo-caixa'+(cena?' jo-caixa-cena':''));
+ var caixa=el('div','jo-caixa'+(cena?' jo-caixa-cena':'')+
+  (extra?' jo-caixa-'+extra:''));
  painel.appendChild(caixa);
  return caixa;
 }
@@ -1177,6 +1345,7 @@ function botaoAviso(voltarFn){
   fn:function(){ abrirAvisoCriador(voltarFn); }};
 }
 function comecarPartida(){
+ esquecerToquesCasa();
  fecharPainel();
  E.modo='jogando';
  pintarHud();
@@ -1194,7 +1363,7 @@ function mostrarIntro(){
  texto.appendChild(el('p','jo-ref2','Está escrito em Lucas 15:4-6'));
  texto.appendChild(el('p','jo-historia',
   'São '+E.n+' ovelhas perdidas escondidas na grade '+E.n+'x'+E.n+
-  '. Toque 1 vez num quadrado para marcar X e toque de novo para tentar pôr a ovelha.'));
+  '. Toque 1 vez num quadrado para marcar ou desmarcar X. Toque 2 vezes seguidas no mesmo quadrado para tentar pôr a ovelha — só perde vida se tentar assim e errar.'));
  texto.appendChild(el('p','jo-objetivo',
   '1 ovelha por cor · 1 por linha e coluna · nenhuma encostando na outra. '+
   'Você tem 3 vidas 🐑🐑🐑. Poderes embaixo: 💡 dica, 🦁 leão e 🐑 vida — a cada 10 níveis ganha 3 de cada.'));
@@ -1229,6 +1398,8 @@ function continuarDoPause(){
  tocarMusica();
 }
 function abrirPause(preservar){
+ resolverToquePendente();
+ E.ultimoToqueCasa=null;
  if(!preservar){
   E.modoAntesPause=E.modo;
   pararRelogio();
@@ -1243,10 +1414,10 @@ function abrirPause(preservar){
  caixa.appendChild(el('p','jo-ref2','Está escrito em Lucas 15:4-6'));
  caixa.appendChild(el('p','jo-historia',
   '1 ovelha por cor, 1 por linha e coluna, nenhuma encostando na outra. '+
-  'Toque 1 vez para marcar X; toque de novo para tentar pôr a ovelha.'));
+  'Toque 1 vez para marcar ou desmarcar X, sem perder vida. Toque 2 vezes seguidas no mesmo quadrado para tentar pôr a ovelha — só perde vida se tentar assim e errar.'));
  caixa.appendChild(el('p','jo-objetivo',
   'Ovelhas achadas: '+E.achadas+' de '+E.n+
-  ' · Vidas: '+E.vidas+' · Pontuação: '+E.pontos+
+  ' · Vidas: '+E.vidas+' · ⭐ '+E.pontos+' pontos'+
   ' · Tempo: '+formatarTempo(E.segundos)));
  linhaBotoes(caixa,[
   {texto:'Continuar',classe:'jo-azul',fn:function(){ continuarDoPause(); }},
@@ -1329,22 +1500,26 @@ function enviarAvisoCriador(msg,cb){
 
 // ===== Fim de nível =====
 function completarNivel(){
+ esquecerToquesCasa();
  pararRelogio();
  pararMusica();
- var bonusTempo=Math.max(0,300-E.segundos);
- E.pontos+=bonusTempo+E.vidas*50;
- pintarHud();
  var ultimo=E.nivel>=NIVEL_MAXIMO;
  var p=obterProgresso();
+ // 1 tarefa = 1 ponto, toda vez que passar (rejogar vale).
+ // Poderes +3 só ao chegar num nível múltiplo de 10 pela 1ª vez.
+ var nivelNovo=!(p.concluiu>0)&&E.nivel>(p.faseMaxima||0);
+ var ganhoPonto=1;
+ E.ultimoGanhoPonto=ganhoPonto;
  p.tentativas=(p.tentativas||0)+1;
- p.pontos=Math.max(p.pontos||0,E.pontos);
  if(E.erros===0) p.semErro=(p.semErro||0)+1;
- var ganhouPoderes=E.nivel%10===0;
+ var ganhouPoderes=E.nivel%10===0&&nivelNovo;
  if(ganhouPoderes){
   E.poderes.dica+=3; E.poderes.leao+=3; E.poderes.ovelha+=3;
+  E.poderesRev=(E.poderesRev||0)+1;
  }
  p.poderes={dica:E.poderes.dica,leao:E.poderes.leao,
   ovelha:E.poderes.ovelha};
+ p.poderesRev=E.poderesRev||0;
  if(ultimo){
   p.concluiu=(p.concluiu||0)+1;
   p.faseMaxima=NIVEL_MAXIMO-1;
@@ -1353,10 +1528,13 @@ function completarNivel(){
   p.faseMaxima=Math.max(p.faseMaxima||0,E.nivel);
   gravarSnapshot(E.nivel,null); // próximo nível (fase = nível atual)
  }
+ p.pontos=(p.pontos||0)+1;
+ E.pontos=p.pontos;
+ pintarHud();
  salvarProgresso(p);
  tocarNotas([523,659,784,1047]);
  E.modo='painel';
- var caixa=caixaPainel(true);
+ var caixa=caixaPainel(true,'final');
  var texto=caixaCenaTexto(caixa);
  texto.appendChild(el('p','jo-tag',
   TITULO.toUpperCase()+' · NÍVEL '+E.nivel+' DE '+NIVEL_MAXIMO));
@@ -1365,10 +1543,10 @@ function completarNivel(){
  texto.appendChild(el('p','jo-historia',
   ultimo
    ?'Nível 9999 completo! Como o pastor da parábola, você procurou cada ovelha perdida — e o céu se alegra por cada uma que volta.'
-   :'Beeeee! As '+E.n+' ovelhas perdidas foram encontradas. '+
-    'Alegrai-vos comigo, porque achei a minha ovelha perdida.'));
+   :'Beeeee! As '+E.n+' ovelhas perdidas foram encontradas.'));
  texto.appendChild(el('p','jo-objetivo',
-  'Pontuação: '+E.pontos+' · Tempo: '+formatarTempo(E.segundos)+
+  '+1 ponto · '+
+  '⭐ '+E.pontos+' pontos · Tempo: '+formatarTempo(E.segundos)+
   ' · Vidas restantes: '+E.vidas+
   (E.erros===0?' · Sem errar nenhuma vez! ⭐':'')+
   (ganhouPoderes?' · 🎁 +3 de cada poder: 💡🦁🐑':'')));
@@ -1387,14 +1565,14 @@ function completarNivelPainelDeNovo(){
  // Volta do aviso sem somar progresso de novo: só o painel.
  E.modo='painel';
  var ultimo=E.nivel>=NIVEL_MAXIMO;
- var caixa=caixaPainel(true);
+ var caixa=caixaPainel(true,'final');
  var texto=caixaCenaTexto(caixa);
  texto.appendChild(el('p','jo-tag',
   TITULO.toUpperCase()+' · NÍVEL '+E.nivel+' DE '+NIVEL_MAXIMO));
  texto.appendChild(el('h3','',
   ultimo?'Todas as ovelhas achadas! 🏆':'Você achou todas! 🐑'));
  texto.appendChild(el('p','jo-objetivo',
-  'Pontuação: '+E.pontos+' · Tempo: '+formatarTempo(E.segundos)));
+  '⭐ '+E.pontos+' pontos · Tempo: '+formatarTempo(E.segundos)));
  caixaVersiculo(texto,'Lucas 15:6');
  var botoes=[];
  if(!ultimo) botoes.push({texto:'Próximo nível',classe:'jo-azul',
@@ -1406,22 +1584,23 @@ function completarNivelPainelDeNovo(){
  linhaBotoes(caixa,botoes);
 }
 function perderNivel(){
+ esquecerToquesCasa();
  pararRelogio();
  pararMusica();
  E.modo='painel';
  // Sem vidas: o snapshot volta para o começo deste nível.
  gravarSnapshot(E.nivel-1,null);
- var caixa=caixaPainel(true);
+ var caixa=caixaPainel(true,'final');
  var texto=caixaCenaTexto(caixa);
  texto.appendChild(el('p','jo-tag',
   TITULO.toUpperCase()+' · NÍVEL '+E.nivel));
  texto.appendChild(el('h3','','O leão espantou o rebanho 🦁'));
  texto.appendChild(el('p','jo-historia',
   'As 3 cabecinhas de ovelha foram embora. Não desanime: '+
-  'o bom Pastor não desiste de nenhuma. Tente o nível de novo!'));
+  'o bom Pastor não desiste de nenhuma.'));
  texto.appendChild(el('p','jo-objetivo',
   'Ovelhas achadas: '+E.achadas+' de '+E.n+
-  ' · Pontuação: '+E.pontos+' · Tempo: '+formatarTempo(E.segundos)));
+  ' · Tempo: '+formatarTempo(E.segundos)));
  caixaVersiculo(texto,'João 10:11');
  linhaBotoes(caixa,[
   {texto:'Tentar de novo',classe:'jo-azul',
@@ -1433,7 +1612,7 @@ function perderNivel(){
 }
 function perderNivelPainelDeNovo(){
  E.modo='painel';
- var caixa=caixaPainel(true);
+ var caixa=caixaPainel(true,'final');
  var texto=caixaCenaTexto(caixa);
  texto.appendChild(el('p','jo-tag',
   TITULO.toUpperCase()+' · NÍVEL '+E.nivel));

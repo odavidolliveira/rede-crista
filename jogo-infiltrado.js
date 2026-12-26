@@ -699,7 +699,9 @@ function obterProgresso(){
  }
  p=p||{};
  return {faseMaxima:p.faseMaxima||0,concluiu:p.concluiu||0,
-  tentativas:p.tentativas||0,pontos:p.pontos||0,
+  tentativas:p.tentativas||0,
+  // vencer a partida = 1 ponto (legado inflado vira nº de vitórias)
+  pontos:p.pontosV3?(p.pontos||0):(p.concluiu||0),pontosV3:1,
   vitoriasCidadao:p.vitoriasCidadao||0,
   vitoriasInfiltrado:p.vitoriasInfiltrado||0,
   likesRecebidos:p.likesRecebidos||0};
@@ -1459,21 +1461,25 @@ function registrarProgressoFim(){
  var p=E.publica;
  if(!p||p.fase!=='fim'||!E.segredo) return;
  if(E.progressoSalvoPartida===p.id) return;
- E.progressoSalvoPartida=p.id;
  var eu=p.jogadores.filter(function(j){
   return j.id===E.multi.meuId; })[0];
  if(!eu||eu.bot) return;
+ if(obterProgresso().ultimaPartidaPontuada===p.id){
+  E.progressoSalvoPartida=p.id; return; // reconectar no fim nao dobra
+ }
+ E.progressoSalvoPartida=p.id;
  var venci=(p.vencedor==='cidadaos'&&E.segredo.papel==='cidadao')||
   (p.vencedor==='infiltrados'&&E.segredo.papel==='infiltrado');
  var prog=obterProgresso();
  prog.tentativas=(prog.tentativas||0)+1;
- prog.pontos=(prog.pontos||0)+(venci?10:3);
+ prog.pontos=(prog.pontos||0)+(venci?1:0);
  if(venci){
   prog.concluiu=(prog.concluiu||0)+1;
   if(E.segredo.papel==='cidadao')
    prog.vitoriasCidadao=(prog.vitoriasCidadao||0)+1;
   else prog.vitoriasInfiltrado=(prog.vitoriasInfiltrado||0)+1;
  }
+ prog.ultimaPartidaPontuada=p.id;
  salvarProgresso(prog);
 }
 
@@ -1703,12 +1709,17 @@ function atualizarDiretorioSalas(){
  if(lista&&E.mostrarSalasAbertas) desenharListaSalasAbertas(lista);
 }
 function anunciarSalaAberta(){
- if(!E||!E.multi.ativo||!E.multi.host||E.multi.padrao) return;
+ // Anuncia tambem a sala padrao: e assim que o Salao de Jogos
+ // (embaixo da grade) mostra todas as salas ao vivo.
+ if(!E||!E.multi.ativo||!E.multi.host) return;
  var diretorio=garantirDiretorioSalas();
  if(!diretorio||!diretorio.canal||!diretorio.conectado) return;
  try{
   diretorio.canal.track({codigo:E.multi.codigo,
    anfitriao:E.multi.meuNome,tamanhoSala:E.tamanhoSala,
+   nomeSala:E.multi.nomeSala||'',
+   pessoas:E.multi.presenca.map(function(p){ return p.nome; })
+    .slice(0,10),
    dentro:Math.max(1,E.multi.presenca.length),fase:E.modo});
   diretorio.anunciando=true;
  }catch(e){}
@@ -2691,14 +2702,30 @@ function desenharChat(corpo,publica){
   var entrada=el('div','ji-entrada');
   var campo=document.createElement('input');
   campo.id='ji-descricao';
-  campo.name='pista-infiltrado';
+  campo.name='pista-jogo';
+  campo.type='text';
   campo.maxLength=140;
   campo.placeholder='Descreva sem falar a palavra...';
+  // Anti "senha salva" do Android: atributos completos desde a
+  // criacao + somente leitura ate o foco (libera logo apos focar,
+  // para o teclado abrir sem o gerenciador de senhas oferecer).
   campo.setAttribute('autocomplete','off');
+  campo.setAttribute('autocorrect','off');
   campo.setAttribute('autocapitalize','sentences');
+  campo.setAttribute('spellcheck','false');
+  campo.setAttribute('aria-autocomplete','none');
+  campo.setAttribute('data-form-type','other');
   campo.setAttribute('data-lpignore','true');
   campo.setAttribute('data-1p-ignore','true');
+  campo.setAttribute('data-bwignore','true');
   campo.setAttribute('enterkeyhint','send');
+  campo.readOnly=true;
+  campo.addEventListener('focus',function(){
+   setTimeout(function(){ campo.readOnly=false; },60);
+  });
+  campo.addEventListener('pointerdown',function(){
+   setTimeout(function(){ campo.readOnly=false; },60);
+  });
   campo.value=E.rascunho||'';
   campo.addEventListener('input',function(){ E.rascunho=campo.value; });
   var enviar=el('button','ji-verde','Enviar');
@@ -2867,8 +2894,16 @@ function desenharInicio(corpo){
  entrada.className='ji-entrada-codigo';
  entrada.id='ji-codigo-entrada';
  entrada.maxLength=5; entrada.placeholder='CÓDIGO';
+ entrada.name='codigo-sala-jogo'; entrada.type='text';
  entrada.setAttribute('autocapitalize','characters');
  entrada.setAttribute('autocomplete','off');
+ entrada.setAttribute('autocorrect','off');
+ entrada.setAttribute('spellcheck','false');
+ entrada.setAttribute('aria-autocomplete','none');
+ entrada.setAttribute('data-form-type','other');
+ entrada.setAttribute('data-lpignore','true');
+ entrada.setAttribute('data-1p-ignore','true');
+ entrada.setAttribute('data-bwignore','true');
  var linhaCodigo=el('div','ji-codigo-linha');
  linhaCodigo.appendChild(entrada);
  var bCodigo=el('button','ji-amarelo','Entrar com código');
@@ -2975,7 +3010,8 @@ function desenharLobby(corpo){
  }
  if(E.callbacks.convidarAmigos) linhaBotoes(cartao,[
   {texto:'👥 Convidar amigos',classe:'ji-verde',
-   fn:function(){ E.callbacks.convidarAmigos(E.multi.codigo); }}
+   fn:function(){ E.callbacks.convidarAmigos(E.multi.codigo,
+     Math.max(1,E.multi.presenca.length)); }}
  ]);
  linhaBotoes(cartao,[
   {texto:textoBotaoMicrofone(),classe:'ji-azul',
@@ -3194,6 +3230,12 @@ function desenharFim(corpo,publica){
   infiltradoVenceu?'O inimigo venceu 🔥':
    '🏠 Os cidadãos venceram!');
  corpo.appendChild(titulo);
+ var euVenci=E.segredo&&((publica.vencedor==='cidadaos'&&
+   E.segredo.papel==='cidadao')||(publica.vencedor==='infiltrados'&&
+   E.segredo.papel==='infiltrado'));
+ corpo.appendChild(el('div','ji-final-sub',
+  euVenci?'+1 ponto · ⭐ '+(obterProgresso().pontos||0)+' pontos neste jogo':
+   'Vencer a partida vale 1 ponto.'));
  if(infiltradoVenceu){
   var tronos=el('div','ji-tronos');
   publica.jogadores.filter(function(j){

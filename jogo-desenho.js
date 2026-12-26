@@ -379,7 +379,19 @@ var CSS_JD=[
  '.jdes-partida .jdes-linha-botoes button{flex:1 1 0;min-width:0}',
  '.jdes-partida .jdes-palpite-linha{align-items:stretch}',
  '.jdes-partida .jdes-ferramentas .jdes-pinceis{align-items:stretch}',
- '.jdes-partida .jdes-pincel{display:flex;align-items:center;justify-content:center}'
+ '.jdes-partida .jdes-pincel{display:flex;align-items:center;justify-content:center}',
+ // v1.67: palavra fixa do desenhista e lousa sem cobrir o resto.
+ // A lousa grande transbordava do quadro e tapava o cartao da
+ // palavra/rodada/tempo e as carinhas (prints do David).
+ '.jdes-partida .jdes-quadro{position:relative;z-index:1;overflow:hidden}',
+ '.jdes-partida .jdes-canvas{flex:0 1 auto;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain}',
+ '.jdes-partida .jdes-cartao,.jdes-partida .jdes-jogadores,.jdes-partida .jdes-acertaram,.jdes-partida .jdes-ferramentas,.jdes-partida .jdes-chat,.jdes-partida .jdes-linha-botoes,.jdes-partida .jdes-palpite-linha{position:relative;z-index:2}',
+ '.jdes-palavra-fixa{background:linear-gradient(140deg,#fff3d6,#ffe1a1);border:2px solid #e8b93d;border-radius:12px;padding:7px 10px;margin:3px 0 2px;text-align:center;font-size:clamp(18px,5.4vw,24px);font-weight:800;color:#5c3405;line-height:1.2;overflow-wrap:break-word}',
+ '.jdes-palavra-fixa small{display:block;font-size:11px;letter-spacing:1.6px;color:#b7791f;font-weight:800}',
+ '.jdes-partida .jdes-jogadores,.jdes-partida .jdes-acertaram{background:rgba(255,255,255,.92);border-radius:14px;padding:5px 8px;box-sizing:border-box;box-shadow:0 6px 16px rgba(90,45,0,.25)}',
+ '.jdes-partida .jdes-acertaram:empty{display:none;background:none;box-shadow:none}',
+ '.jdes-partida .jdes-nome{color:#5c3405;text-shadow:none;max-width:84px}',
+ '.jdes-partida .jdes-jogador{min-width:60px}'
 ].join('\n');
 
 function injetarCss(){
@@ -400,7 +412,10 @@ function obterProgresso(){
  }
  p=p||{};
  return {faseMaxima:p.faseMaxima||0,concluiu:p.concluiu||0,
-  tentativas:p.tentativas||0,pontos:p.pontos||0,
+  tentativas:p.tentativas||0,
+  // redefinição: total antigo recalculado dos acertos registrados
+  // (1 por acerto); daqui pra frente o placar 3/2/1 acumula por cima
+  pontos:p.pontosV3?(p.pontos||0):(p.acertos||0),pontosV3:1,
   acertos:p.acertos||0,desenhos:p.desenhos||0,
   likesRecebidos:p.likesRecebidos||0};
 }
@@ -758,6 +773,7 @@ function comecarPartida(jogadores){
 }
 function prepararTurno(){
  var p=E.partida;
+ E.palpiteTocou=false; E.pediuSegredoTurno=null;
  p.fase='escolha';
  p.palavraIdx=null;
  p.tracos=[]; p.palpites=[]; p.acertaram={}; p.ganhosTurno={};
@@ -851,8 +867,9 @@ function mascaraPalavra(){
  if(!p||p.palavraIdx===null||p.palavraIdx===undefined) return '';
  var palavra=PALAVRAS[p.palavraIdx][0];
  if(p.fase==='revelacao'||p.fase==='fim') return palavra;
- if(!p.dicaFormacao) return '';
- var decorridos=(Date.now()-p.inicioDesenho)/1000;
+ // Formacao (lacunas) sempre visivel para quem adivinha; as
+ // letras so aparecem depois que o desenhista libera a dica.
+ var decorridos=p.dicaFormacao?(Date.now()-p.inicioDesenho)/1000:-1;
  var total=p.ordemLetras.length;
  var revelar=0;
  if(decorridos>=50) revelar=Math.ceil(total*0.55);
@@ -1030,6 +1047,10 @@ function registrarProgressoFim(){
  var eu=p.jogadores.filter(function(j){
   return j.id===E.multi.meuId; })[0];
  if(!eu||eu.bot) return;
+ var progAntes=obterProgresso();
+ if(progAntes.ultimaPartidaPontuada===p.id){
+  E.progressoSalvoPartida=p.id; return; // reconectar no fim nao dobra
+ }
  E.progressoSalvoPartida=p.id;
  var maior=Math.max.apply(null,p.jogadores.map(function(j){
   return j.pontos||0; }));
@@ -1040,6 +1061,7 @@ function registrarProgressoFim(){
  prog.acertos=(prog.acertos||0)+(eu.acertos||0);
  prog.desenhos=(prog.desenhos||0)+(eu.desenhos||0);
  if(venci) prog.concluiu=(prog.concluiu||0)+1;
+ prog.ultimaPartidaPontuada=p.id;
  salvarProgresso(prog);
 }
 // Traço vindo do desenhista (hospedeiro guarda; todos desenham)
@@ -1680,12 +1702,17 @@ function atualizarDiretorioSalas(){
  if(lista&&E.mostrarSalasAbertas) desenharListaSalasAbertas(lista);
 }
 function anunciarSalaAberta(){
- if(!E||!E.multi.ativo||!E.multi.host||E.multi.padrao) return;
+ // Anuncia tambem a sala padrao: e assim que o Salao de Jogos
+ // (embaixo da grade) mostra todas as salas ao vivo.
+ if(!E||!E.multi.ativo||!E.multi.host) return;
  var diretorio=garantirDiretorioSalas();
  if(!diretorio||!diretorio.canal||!diretorio.conectado) return;
  try{
   diretorio.canal.track({codigo:E.multi.codigo,
    anfitriao:E.multi.meuNome,tamanhoSala:E.tamanhoSala,
+   nomeSala:E.multi.nomeSala||'',
+   pessoas:E.multi.presenca.map(function(p){ return p.nome; })
+    .slice(0,10),
    dentro:Math.max(1,E.multi.presenca.length),fase:E.modo});
   diretorio.anunciando=true;
  }catch(e){}
@@ -2701,7 +2728,8 @@ function desenharLobby(corpo){
  }
  if(E.callbacks.convidarAmigos) linhaBotoes(cartao,[
   {texto:'👥 Convidar amigos',classe:'jdes-verde',
-   fn:function(){ E.callbacks.convidarAmigos(E.multi.codigo); }}
+   fn:function(){ E.callbacks.convidarAmigos(E.multi.codigo,
+     Math.max(1,E.multi.presenca.length)); }}
  ]);
  linhaBotoes(cartao,[
   {texto:textoBotaoMicrofone(),classe:'jdes-azul',
@@ -3021,10 +3049,27 @@ function desenharPartida(corpo){
   cartao.appendChild(el('p','jdes-objetivo',ganhos.length?
    'Pontos da rodada: '+ganhos.join(' · '):
    'Ninguém acertou desta vez. 🙏'));
+ }else if(souDesenhista){
+  // Palavra FIXA no topo durante toda a rodada (nao e aviso que
+  // some): o desenhista sempre sabe o que tem que desenhar.
+  var palavraDesenhar=(E.segredo&&E.segredo.palavra)||
+   (E.partida&&E.partida.palavraIdx!==null&&
+    E.partida.palavraIdx!==undefined?
+    PALAVRAS[E.partida.palavraIdx][0]:'');
+  if(!palavraDesenhar&&E.multi.ativo&&!E.multi.host&&
+     E.pediuSegredoTurno!==publica.turno){
+   // convidado desenhista sem o segredo (reconectou?): pede de novo
+   E.pediuSegredoTurno=publica.turno;
+   enviarMulti('acao',{tipo:'pedir-estado',de:E.multi.meuId});
+  }
+  var caixaPalavra=el('div','jdes-palavra-fixa');
+  caixaPalavra.id='jdes-palavra-desenhar';
+  caixaPalavra.appendChild(el('small','','🎨 DESENHE ESTA PALAVRA'));
+  caixaPalavra.appendChild(document.createTextNode(
+   palavraDesenhar?palavraDesenhar.toUpperCase():'...'));
+  cartao.appendChild(caixaPalavra);
  }else{
-  cartao.appendChild(el('h3','',souDesenhista?
-   '🎨 Desenhe: '+(E.segredo&&E.segredo.palavra||''):
-   '👀 Que desenho é esse?'));
+  cartao.appendChild(el('h3','','👀 Que desenho é esse?'));
   if(jaAcertei&&!souDesenhista)
    cartao.appendChild(el('p','jdes-objetivo',
     '✅ Você acertou! Agora é só assistir e torcer. 🎉'));
@@ -3087,16 +3132,37 @@ function desenharPartida(corpo){
    campo.className='jdes-palpite';
    campo.maxLength=60;
    campo.placeholder='Chute aqui... ex.: arca';
-   campo.name='chute-desenho';
+   campo.name='palpite-jogo';
+   campo.type='text';
+   // Anti "senha salva" do Android/Chrome, o mais forte que a
+   // pagina permite: atributos completos desde a criacao e campo
+   // somente leitura ate o toque/foco (o gerenciador de senhas
+   // nao oferece credencial em campo readonly; ao focar, libera
+   // para digitar). Depois do primeiro toque na rodada, os
+   // campos recriados nas atualizacoes ja nascem editaveis.
    campo.setAttribute('autocomplete','off');
    campo.setAttribute('autocorrect','off');
    campo.setAttribute('autocapitalize','none');
+   campo.setAttribute('spellcheck','false');
+   campo.setAttribute('aria-autocomplete','none');
+   campo.setAttribute('data-form-type','other');
    campo.setAttribute('data-lpignore','true');
    campo.setAttribute('data-1p-ignore','true');
+   campo.setAttribute('data-bwignore','true');
    campo.setAttribute('enterkeyhint','send');
+   if(!E.palpiteTocou) campo.readOnly=true;
+   function liberarChute(){
+    E.palpiteTocou=true;
+    if(campo.readOnly){
+     setTimeout(function(){ campo.readOnly=false; },60);
+    }
+   }
+   campo.addEventListener('pointerdown',liberarChute);
+   campo.addEventListener('touchstart',liberarChute,{passive:true});
    campo.value=E.rascunhoPalpite||'';
    campo.oninput=function(){ E.rascunhoPalpite=campo.value; };
    campo.onfocus=function(){
+    liberarChute();
     // teclado aberto: a lousa encolhe (CSS) e continua visivel
     if(E.corpo) E.corpo.classList.add('jdes-teclado-aberto');
    };
@@ -3294,30 +3360,49 @@ function abrirAvisoCriador(){
   {texto:'Enviar aviso',classe:'jdes-vermelho',fn:function(){
     var texto=(campo.value||'').trim();
     if(!texto) return;
-    enviarAvisoCriador(texto);
-    fecharPainel(); continuarDoPause();
+    caixa.innerHTML='';
+    caixa.appendChild(el('h3','','📣 Avise o criador'));
+    var retorno=el('p','jdes-texto','Enviando o aviso... 🙏');
+    caixa.appendChild(retorno);
+    enviarAvisoCriador(texto,function(ok){
+     retorno.textContent=ok
+      ?'Obrigado! O criador foi avisado. 🙏'
+      :'Aviso guardado neste aparelho; sobe quando houver conexão. 🙏';
+     linhaBotoes(caixa,[{texto:'Continuar',classe:'jdes-azul',
+      fn:function(){ fecharPainel(); continuarDoPause(); }}]);
+    });
    }},
   {texto:'Voltar',classe:'jdes-azul',fn:function(){
     fecharPainel(); E.pausado=false; abrirPause(); }}
  ]);
 }
-function enviarAvisoCriador(texto){
+function enviarAvisoCriador(texto,cb){
+ // Mesmas colunas do Ministerio de Jesus (tabela avisos_criador:
+ // usuario_id/fase/referencia/mensagem). So confirma sucesso se
+ // o banco aceitar; sem banco, fica guardado neste aparelho.
+ var usuario=obterUsuario();
+ var registro={fase:TITULO,referencia:'',mensagem:texto,
+  usuario:usuario?(usuario.usuario||usuario.nome||''):'',
+  criado_em:new Date().toISOString()};
  try{
   var fila=[];
   try{ fila=JSON.parse(localStorage.getItem(
    'rc_avisos_criador')||'[]'); }catch(e){}
-  fila.push({jogo:JOGO_ID,texto:texto,em:Date.now()});
+  fila.push(registro);
   localStorage.setItem('rc_avisos_criador',JSON.stringify(fila));
  }catch(e){}
  var cliente=obterSupabase();
- var usuario=obterUsuario();
  if(cliente&&usuario){
   try{
    cliente.from('avisos_criador').insert({
-    jogo:JOGO_ID,texto:texto,usuario_id:usuario.id
-   }).then(function(){},function(){});
+    usuario_id:usuario.id,fase:registro.fase,
+    referencia:registro.referencia,mensagem:texto
+   }).then(function(resp){ if(cb) cb(!resp.error); },
+    function(){ if(cb) cb(false); });
+   return;
   }catch(e){}
  }
+ if(cb) cb(false);
 }
 
 // ===== Entrada e saída =====
