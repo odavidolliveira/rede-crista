@@ -1529,7 +1529,7 @@ function agendarSincronizacao(){
  sincTimer=setTimeout(()=>{ carregarSincronizacaoNuvem(); },800);
 }
 function sincronizarAoAbrirAba(id){
- if(['cursos','livros','jogos','perfil','louvor','desafio'].indexOf(id)<0) return;
+ if(['cursos','livros','filmes','jogos','perfil','louvor','desafio'].indexOf(id)<0) return;
  if(!MODO_NUVEM||!perfilNuvem) return;
  if(Date.now()-sincUltimaCarga<15000) return;
  carregarSincronizacaoNuvem();
