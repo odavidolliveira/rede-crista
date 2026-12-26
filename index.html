@@ -127,6 +127,13 @@ select{width:100%;padding:13px;border:1px solid var(--borda);border-radius:9px;f
 .quiz-opcao:disabled{opacity:.85}
 .selo-tipo{display:inline-block;background:var(--fundo-claro);color:var(--primaria);border-radius:20px;padding:3px 10px;font-size:12px;font-weight:bold;margin:4px 4px 4px 0}
 .selo-tipo.circulo{background:#f3e5bd;color:#6b5410}
+/* Criador da Rede: nome e @ dourados + selo, só @odavidolliveira.
+   Dourado escuro nos temas claros e claro no dark, sempre legível. */
+.nome-criador{color:#8a6508!important;font-weight:700}
+.link-autor.nome-criador:hover{color:#6b4e06!important}
+.selo-criador{display:inline-block;background:linear-gradient(180deg,#f7dc7a,#e3b93c);color:#4a3603;border:1px solid #b98f16;border-radius:20px;padding:2px 9px;font-size:11.5px;font-weight:800;margin:2px 4px 2px 6px;vertical-align:middle;white-space:nowrap}
+body[data-tema="dark"] .nome-criador{color:#f5d67b!important}
+body[data-tema="dark"] .link-autor.nome-criador:hover{color:#ffe9a3!important}
 .foto-post{width:100%;max-height:520px;object-fit:cover;border-radius:12px;margin:8px 0;display:block}
 .previa-foto{display:none;margin:8px 0}
 .previa-foto img{width:100%;max-height:320px;object-fit:cover;border-radius:12px;display:block}
@@ -952,6 +959,7 @@ document.addEventListener('click',function(e){
 </div>
 <h3 id="perfil-nome"></h3>
 <p class="muted" id="perfil-usuario"></p>
+<p id="perfil-selo-criador" style="display:none;margin:2px 0"></p>
 <p id="perfil-bio"></p>
 <p class="aviso-bloqueio" id="aviso-bloqueio-perfil" style="display:none"></p>
 <hr>
@@ -1125,6 +1133,9 @@ const comentariosAbertos=new Set(), rascunhosComentario={};
 const editandoPosts=new Set(), editandoComentarios=new Set(), rascunhosEdicaoPost={}, rascunhosEdicaoComentario={};
 function contaAtual(){ return MODO_NUVEM ? perfilNuvem : contaLogada(); }
 function ehCriador(){ const c=contaAtual(); return !!(c&&String(c.usuario||'').toLowerCase()==='odavidolliveira'); }
+function ehUsuarioCriador(pessoa){ const u=typeof pessoa==='string'?pessoa:(pessoa&&pessoa.usuario); return String(u||'').trim().toLowerCase().replace(/^@/,'')==='odavidolliveira'; }
+function seloCriadorEl(){ const selo=document.createElement('span'); selo.className='selo-criador'; selo.textContent='👑 Criador'; selo.title='Criador da Rede Cristã'; return selo; }
+function dourarSeCriador(el,pessoa){ if(el&&ehUsuarioCriador(pessoa)) el.classList.add('nome-criador'); return el; }
 function textoBastidor(neutro,detalhe){ return ehCriador()&&detalhe?detalhe:neutro; }
 // ===== Filtro de palavrões (bloqueia o envio, não mascara) =====
 // Normaliza acento, caixa, leetspeak simples e letras repetidas.
@@ -1939,8 +1950,8 @@ function renderizarCursos(){
   card.append(tag,h,d);
   if(!curso.oficial){
    const autor=document.createElement('p'); autor.className='muted';
-   autor.textContent='por '+(curso.autorNome||'Membro da comunidade')+(curso.autorUsuario?' (@'+curso.autorUsuario+')':'');
-   card.appendChild(autor);
+   autor.textContent='por '+(curso.autorNome||'Membro da comunidade')+(curso.autorUsuario?' (@'+curso.autorUsuario+')':''); dourarSeCriador(autor,curso.autorUsuario);
+   card.appendChild(autor); if(ehUsuarioCriador(curso.autorUsuario)) card.appendChild(seloCriadorEl());
    if(curso.seloAutoria) card.appendChild(seloAutoriaEl(curso.autorUsuario));
   }
   card.append(barra,info,btn);
@@ -1974,8 +1985,8 @@ function renderizarCurso(caixa,prog){
  caixa.append(voltar,h,d);
  if(!curso.oficial){
   const autor=document.createElement('p'); autor.className='muted';
-  autor.textContent='Curso da comunidade, por '+(curso.autorNome||'Membro da comunidade')+(curso.autorUsuario?' (@'+curso.autorUsuario+')':'');
-  caixa.appendChild(autor);
+  autor.textContent='Curso da comunidade, por '+(curso.autorNome||'Membro da comunidade')+(curso.autorUsuario?' (@'+curso.autorUsuario+')':''); dourarSeCriador(autor,curso.autorUsuario);
+  caixa.appendChild(autor); if(ehUsuarioCriador(curso.autorUsuario)) caixa.appendChild(seloCriadorEl());
   if(curso.seloAutoria) caixa.appendChild(seloAutoriaEl(curso.autorUsuario));
  }
  curso.aulas.forEach((aula,i)=>{
@@ -3790,13 +3801,13 @@ function secaoComentarios(post){
   linha.appendChild(montarAvatar(c.autor,true));
   const corpo=document.createElement('div'); corpo.className='corpo';
   const nome=document.createElement('button'); nome.className='link-autor';
-  nome.textContent=c.autor?c.autor.nome:'Conta removida';
+  nome.textContent=c.autor?c.autor.nome:'Conta removida'; dourarSeCriador(nome,c.autor);
   if(c.autor&&c.autorId) nome.onclick=()=>abrirPerfilPublico(c.autorId,c.autor);
   const arrob=document.createElement('span'); arrob.className='muted';
-  arrob.textContent=c.autor?' @'+c.autor.usuario:'';
+  arrob.textContent=c.autor?' @'+c.autor.usuario:''; dourarSeCriador(arrob,c.autor);
   const data=document.createElement('span'); data.className='tag';
   data.textContent=new Date(c.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-  corpo.append(nome,arrob);
+  corpo.append(nome,arrob); if(ehUsuarioCriador(c.autor)) corpo.appendChild(seloCriadorEl());
   if(editandoComentarios.has(c.id)){
    corpo.appendChild(caixaEdicao(
     rascunhosEdicaoComentario[c.id]!==undefined?rascunhosEdicaoComentario[c.id]:c.texto,1000,
@@ -3849,10 +3860,10 @@ function elementoPost(post){
  cab.appendChild(montarAvatar(autor,true));
  const quem=document.createElement('div');
  const nome=document.createElement('button'); nome.className='link-autor';
- nome.textContent=autor?autor.nome:'Conta removida';
+ nome.textContent=autor?autor.nome:'Conta removida'; dourarSeCriador(nome,autor);
  if(autor&&post.autorId) nome.onclick=()=>abrirPerfilPublico(post.autorId,autor);
- const arrob=document.createElement('div'); arrob.className='muted'; arrob.textContent=autor?'@'+autor.usuario:'';
- quem.append(nome,arrob); cab.appendChild(quem);
+ const arrob=document.createElement('div'); arrob.className='muted'; arrob.textContent=autor?'@'+autor.usuario:''; dourarSeCriador(arrob,autor);
+ quem.append(nome); if(ehUsuarioCriador(autor)) quem.appendChild(seloCriadorEl()); quem.appendChild(arrob); cab.appendChild(quem);
  const contaAutor=contaAtual();
  if(contaAutor&&post.autorId===contaAutor.id){
   cab.appendChild(botoesAutor('publicação',
@@ -4187,8 +4198,13 @@ function atualizarTela(){
   av.innerHTML='';
   if(conta.foto){ const img=document.createElement('img'); img.src=conta.foto; img.alt=''; av.appendChild(img); }
   else av.textContent=iniciais(conta.nome);
-  document.getElementById('perfil-nome').textContent=conta.nome;
-  document.getElementById('perfil-usuario').textContent='@'+conta.usuario;
+  const elNomePerfil=document.getElementById('perfil-nome');
+  elNomePerfil.textContent=conta.nome; elNomePerfil.classList.toggle('nome-criador',ehUsuarioCriador(conta));
+  const elUsuarioPerfil=document.getElementById('perfil-usuario');
+  elUsuarioPerfil.textContent='@'+conta.usuario; elUsuarioPerfil.classList.toggle('nome-criador',ehUsuarioCriador(conta));
+  const elSeloPerfil=document.getElementById('perfil-selo-criador');
+  elSeloPerfil.innerHTML=''; elSeloPerfil.style.display=ehUsuarioCriador(conta)?'block':'none';
+  if(ehUsuarioCriador(conta)) elSeloPerfil.appendChild(seloCriadorEl());
   document.getElementById('perfil-bio').textContent=conta.bio||'';
   document.getElementById('ed-nome').value=conta.nome;
   document.getElementById('ed-usuario').value=conta.usuario;
@@ -4632,11 +4648,11 @@ function linhaPessoa(pessoa,comBotoes){
  const linha=document.createElement('div'); linha.className='pessoa-linha';
  linha.appendChild(montarAvatar(pessoa,true));
  const quem=document.createElement('div'); quem.className='quem';
- const nome=document.createElement('button'); nome.className='link-autor'; nome.textContent=pessoa.nome;
+ const nome=document.createElement('button'); nome.className='link-autor'; nome.textContent=pessoa.nome; dourarSeCriador(nome,pessoa);
  nome.onclick=()=>abrirPerfilPublico(pessoa.id,pessoa);
  const arrob=document.createElement('div'); arrob.className='muted';
- arrob.textContent=pessoa.usuario?'@'+pessoa.usuario:'';
- quem.append(nome,arrob); linha.appendChild(quem);
+ arrob.textContent=pessoa.usuario?'@'+pessoa.usuario:''; dourarSeCriador(arrob,pessoa);
+ quem.append(nome); if(ehUsuarioCriador(pessoa)) quem.appendChild(seloCriadorEl()); quem.appendChild(arrob); linha.appendChild(quem);
  if(comBotoes) linha.appendChild(botoesEstado(pessoa));
  return linha;
 }
@@ -4933,11 +4949,11 @@ function renderizarPerfilPublico(caixa){
  caixa.appendChild(voltar);
  const card=document.createElement('div'); card.className='card';
  card.appendChild(montarAvatar(pessoa,false));
- const h=document.createElement('h3'); h.textContent=pessoa.nome||'Membro da comunidade';
+ const h=document.createElement('h3'); h.textContent=pessoa.nome||'Membro da comunidade'; dourarSeCriador(h,pessoa);
  const arrob=document.createElement('p'); arrob.className='muted';
- arrob.textContent=pessoa.usuario?'@'+pessoa.usuario:'';
+ arrob.textContent=pessoa.usuario?'@'+pessoa.usuario:''; dourarSeCriador(arrob,pessoa);
  const bio=document.createElement('p'); bio.textContent=pessoa.bio||'';
- card.append(h,arrob,bio);
+ card.append(h,arrob); if(ehUsuarioCriador(pessoa)){ const linhaSelo=document.createElement('p'); linhaSelo.style.margin='2px 0'; linhaSelo.appendChild(seloCriadorEl()); card.appendChild(linhaSelo); } card.appendChild(bio);
  if(contaAtual()) card.appendChild(botoesEstado(pessoa));
  else{
   const aviso=document.createElement('p'); aviso.className='muted';
@@ -5049,11 +5065,12 @@ function renderizarCirculo(){
    item.setAttribute('aria-label','Conversar com '+(pessoa.nome||'esta pessoa'));
    item.appendChild(montarAvatar(pessoa,false));
    const nomeRap=document.createElement('span'); nomeRap.className='circulo-rapido-nome';
-   nomeRap.textContent=pessoa.nome||'Pessoa';
+   nomeRap.textContent=pessoa.nome||'Pessoa'; dourarSeCriador(nomeRap,pessoa);
    item.appendChild(nomeRap);
+   if(ehUsuarioCriador(pessoa)) item.appendChild(seloCriadorEl());
    if(pessoa.usuario){
     const arrobRap=document.createElement('span'); arrobRap.className='circulo-rapido-arrob';
-    arrobRap.textContent='@'+pessoa.usuario;
+    arrobRap.textContent='@'+pessoa.usuario; dourarSeCriador(arrobRap,pessoa);
     item.appendChild(arrobRap);
    }
    item.onclick=()=>abrirConversa(pessoa);
@@ -5801,10 +5818,10 @@ function renderizarConversas(manterTexto){
   const linha=document.createElement('button'); linha.className='conversa-linha';
   linha.appendChild(montarAvatar(pessoa,true));
   const quem=document.createElement('div'); quem.className='quem';
-  const nome=document.createElement('b'); nome.textContent=pessoa.nome;
+  const nome=document.createElement('b'); nome.textContent=pessoa.nome; dourarSeCriador(nome,pessoa);
   const prev=document.createElement('div'); prev.className='muted ultima';
   prev.textContent=(estaBloqueado(id)?'Bloqueado · ':'')+(ultima.remetente_id===conta.id?'Você: ':'')+previaMensagemChat(ultima.texto);
-  quem.append(nome,prev); linha.appendChild(quem);
+  quem.append(nome); if(ehUsuarioCriador(pessoa)) quem.appendChild(seloCriadorEl()); quem.appendChild(prev); linha.appendChild(quem);
   if(nl){ const selo=document.createElement('span'); selo.className='nao-lidas'; selo.textContent=nl; linha.appendChild(selo); }
   linha.onclick=()=>abrirConversa(pessoa);
   item.append(linha,botaoLixeira(pessoa,false));
@@ -8435,7 +8452,7 @@ function renderizarPastaLouvores(){
   const info=document.createElement('div'); info.className='louvor-info';
   const t=document.createElement('b'); t.textContent=item.titulo;
   const a=document.createElement('span'); a.className='muted'; a.textContent=item.autor||'';
-  info.append(t,a); linha.appendChild(info);
+  info.append(t,a); if(!l.classico&&ehUsuarioCriador(l.usuario)) info.appendChild(seloCriadorEl()); linha.appendChild(info);
   const compartilhar=document.createElement('button'); compartilhar.className='secundario';
   compartilhar.textContent='Compartilhar';
   compartilhar.onclick=()=>{
@@ -8520,7 +8537,7 @@ function linhaLouvor(l,lista){
  const info=document.createElement('div'); info.className='louvor-info';
  const t=document.createElement('b'); t.textContent=l.titulo;
  const a=document.createElement('span'); a.className='muted';
- a.textContent=l.autor+(l.usuario?' · @'+l.usuario:'')+(l.classico?' · hino clássico livre':'');
+ a.textContent=l.autor+(l.usuario?' · @'+l.usuario:'')+(l.classico?' · hino clássico livre':''); if(!l.classico) dourarSeCriador(a,l.usuario);
  if(l.autorId&&!l.classico){
   a.style.cursor='pointer';
   a.title='Ver perfil';
