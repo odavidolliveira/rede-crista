@@ -1194,7 +1194,18 @@ async function usuarioJaExiste(usuario){
 <script>
 const ABAS_MENU=['inicio','biblia','livros','filmes','louvor','cursos','desafio','jogos','conversas','circulo','perfil'];
 function abrir(id,botao){
-if(ABAS_MENU.includes(id)){ try{ localStorage.setItem('rc_aba_atual',id); }catch(e){} }
+if(ABAS_MENU.includes(id)){
+ try{ localStorage.setItem('rc_aba_atual',id); }catch(e){}
+ // A aba também vai para o endereço (#filmes): atualizar a página
+ // volta para onde a pessoa estava mesmo se o armazenamento local
+ // for limpo/particionado (PWA x navegador). Nunca mexe em hash de
+ // recuperação/confirmação de e-mail.
+ try{
+  const h=location.hash||'';
+  if(!/access_token|type=recovery|error/.test(h+location.search))
+   history.replaceState(null,'',location.pathname+location.search+'#'+id);
+ }catch(e){}
+}
 document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 document.getElementById(id).classList.add('active');
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
@@ -9917,13 +9928,35 @@ try{ renderizarCursos(); }catch(e){}
 // Manter a aba ao atualizar: reabre onde a pessoa estava. Links de
 // notificação/convite/recuperação têm prioridade e seguem o destino deles.
 (function(){
- try{
-  const hash=location.hash||'', busca=location.search||'';
-  if(['#natal','#comunicado','#devocional','#versiculo','#notificacoes','#criar-conta'].includes(hash)) return;
-  if(/criar-conta|access_token|type=recovery|error/.test(hash+busca)) return;
-  const aba=localStorage.getItem('rc_aba_atual');
-  if(aba&&aba!=='inicio'&&typeof ABAS_MENU!=='undefined'&&ABAS_MENU.includes(aba)) irParaAba(aba);
- }catch(e){}
+ function restaurarAba(){
+  try{
+   const hash=location.hash||'', busca=location.search||'';
+   if(['#natal','#comunicado','#devocional','#versiculo','#notificacoes','#criar-conta'].includes(hash)) return;
+   if(/criar-conta|access_token|type=recovery|error/.test(hash+busca)) return;
+   if(typeof ABAS_MENU==='undefined') return;
+   // Endereço manda (#filmes); sem ele, vale a última aba salva.
+   const doEndereco=hash.replace(/^#/,'');
+   const aba=ABAS_MENU.includes(doEndereco)?doEndereco:localStorage.getItem('rc_aba_atual');
+   if(aba&&aba!=='inicio'&&ABAS_MENU.includes(aba)){
+    const ativa=document.querySelector('.page.active');
+    if(!ativa||ativa.id!==aba) irParaAba(aba);
+   }
+  }catch(e){}
+ }
+ restaurarAba();
+ // Segunda chance: se algo assíncrono (login, boas-vindas) voltar
+ // para o Início logo após abrir, restaura de novo uma vez.
+ setTimeout(restaurarAba,700);
+ // Salva também ao sair/esconder o app, não só ao clicar na aba.
+ function salvarAbaAtual(){
+  try{
+   const ativa=document.querySelector('.page.active');
+   if(ativa&&typeof ABAS_MENU!=='undefined'&&ABAS_MENU.includes(ativa.id))
+    localStorage.setItem('rc_aba_atual',ativa.id);
+  }catch(e){}
+ }
+ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') salvarAbaAtual(); });
+ window.addEventListener('pagehide',salvarAbaAtual);
 })();
 </script>
 <script src="jogo-jesus.js"></script>
