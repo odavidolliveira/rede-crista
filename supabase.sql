@@ -648,3 +648,98 @@ drop trigger if exists limitar_mensagem_fora_do_circulo on public.mensagens;
 create trigger limitar_mensagem_fora_do_circulo
   before insert on public.mensagens
   for each row execute function public.limitar_mensagem_fora_do_circulo();
+
+-- Pasta da Rede: biblioteca musical de todos (colegiado de 3 poderes)
+-- Qualquer pessoa logada adiciona um louvor do YouTube para avaliação.
+-- 3 curtidas de OUTRAS pessoas aprovam; 1 reprovação remove na hora.
+-- Quem adicionou não vota no próprio (pode retirar o próprio).
+-- Um voto por pessoa por louvor. A trava vale no banco, não só na tela:
+-- votos só entram pela função votar_biblioteca.
+-- Só adiciona: não apaga nem altera nada que já existe (nem horas).
+-- Pode rodar de novo sem problema.
+create table if not exists public.biblioteca_louvores (
+  id uuid primary key default gen_random_uuid(),
+  video_id text not null unique check (video_id ~ '^[A-Za-z0-9_-]{11}$'),
+  titulo text not null check (char_length(titulo) <= 200),
+  autor text not null default '' check (char_length(autor) <= 200),
+  adicionado_por uuid not null references public.perfis(id) on delete cascade,
+  status text not null default 'avaliacao' check (status in ('avaliacao','aprovado')),
+  criado_em timestamptz not null default now(),
+  aprovado_em timestamptz
+);
+create table if not exists public.biblioteca_votos (
+  louvor_id uuid not null references public.biblioteca_louvores(id) on delete cascade,
+  usuario_id uuid not null references public.perfis(id) on delete cascade,
+  voto text not null check (voto in ('curtir','reprovar')),
+  criado_em timestamptz not null default now(),
+  primary key (louvor_id, usuario_id)
+);
+alter table public.biblioteca_louvores enable row level security;
+alter table public.biblioteca_votos enable row level security;
+drop policy if exists "ver a pasta da rede" on public.biblioteca_louvores;
+create policy "ver a pasta da rede" on public.biblioteca_louvores
+  for select using (true);
+drop policy if exists "adicionar a pasta da rede" on public.biblioteca_louvores;
+create policy "adicionar a pasta da rede" on public.biblioteca_louvores
+  for insert with check (auth.uid() = adicionado_por and status = 'avaliacao');
+drop policy if exists "ver votos da pasta da rede" on public.biblioteca_votos;
+create policy "ver votos da pasta da rede" on public.biblioteca_votos
+  for select using (true);
+-- Sem policy de insert/update/delete direto: voto, aprovação, remoção e
+-- retirada só acontecem pelas funções abaixo (security definer).
+create or replace function public.votar_biblioteca(p_louvor uuid, p_voto text)
+returns text language plpgsql security definer set search_path = public as $$
+declare
+  item public.biblioteca_louvores%rowtype;
+  curtidas integer;
+begin
+  if auth.uid() is null then
+    raise exception 'Entre na sua conta para votar na Pasta da Rede.';
+  end if;
+  if p_voto not in ('curtir','reprovar') then
+    raise exception 'Voto inválido.';
+  end if;
+  -- Trava o louvor: votos simultâneos não furam a contagem.
+  select * into item from public.biblioteca_louvores
+   where id = p_louvor for update;
+  if not found then
+    raise exception 'Este louvor não está mais em avaliação.';
+  end if;
+  if item.status <> 'avaliacao' then
+    raise exception 'Este louvor já foi aprovado.';
+  end if;
+  if item.adicionado_por = auth.uid() then
+    raise exception 'Quem adicionou não vota no próprio louvor.';
+  end if;
+  insert into public.biblioteca_votos (louvor_id, usuario_id, voto)
+  values (p_louvor, auth.uid(), p_voto)
+  on conflict (louvor_id, usuario_id) do update set voto = excluded.voto;
+  if p_voto = 'reprovar' then
+    delete from public.biblioteca_louvores where id = p_louvor;
+    return 'removido';
+  end if;
+  select count(*) into curtidas from public.biblioteca_votos
+   where louvor_id = p_louvor and voto = 'curtir';
+  if curtidas >= 3 then
+    update public.biblioteca_louvores
+       set status = 'aprovado', aprovado_em = now()
+     where id = p_louvor;
+    return 'aprovado';
+  end if;
+  return 'avaliacao';
+end $$;
+grant execute on function public.votar_biblioteca(uuid, text) to authenticated;
+create or replace function public.retirar_biblioteca(p_louvor uuid)
+returns text language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Entre na sua conta para retirar o louvor.';
+  end if;
+  delete from public.biblioteca_louvores
+   where id = p_louvor and adicionado_por = auth.uid() and status = 'avaliacao';
+  if not found then
+    raise exception 'Só quem adicionou pode retirar, e só enquanto está em avaliação.';
+  end if;
+  return 'retirado';
+end $$;
+grant execute on function public.retirar_biblioteca(uuid) to authenticated;
