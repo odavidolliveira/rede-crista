@@ -1,7 +1,7 @@
 // Rede Cristã — service worker leve.
 // Estratégia: rede primeiro para a página e os arquivos do site, para nunca
 // prender ninguém numa versão velha; o cache só entra quando está offline.
-const CACHE = 'rede-crista-v60';
+const CACHE = 'rede-crista-v62';
 const ESSENCIAL = [
   './',
   './index.html',
@@ -9,7 +9,12 @@ const ESSENCIAL = [
   './icone.svg',
   './icone-maskable.svg',
   './devocionais.js',
-  './jogo-jesus.js'
+  './jogo-jesus.js',
+  './jogo-davi.js',
+  './jogo-golias.js',
+  './jogo-arca.js',
+  './jogo-viuva.js',
+  './jogo-memoria.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -93,7 +98,7 @@ self.addEventListener('notificationclick', (event) => {
   const urlDestino = (event.notification.data && event.notification.data.url) || './#devocional';
   const destino = new URL(urlDestino, self.location.href).href;
   const tipo = urlDestino.includes('#versiculo') ? 'abrir-versiculo'
-    : (urlDestino.includes('#natal')||urlDestino.includes('#comunicado')) ? 'abrir-comunicado'
+    : (urlDestino.includes('#natal')||urlDestino.includes('#comunicado')||urlDestino.includes('#sistema')) ? 'abrir-comunicado'
     : urlDestino.includes('#notificacoes') ? 'abrir-notificacoes' : 'abrir-devocional';
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((janelas) => {

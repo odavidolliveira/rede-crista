@@ -935,6 +935,7 @@ function montarOverlay(){
 }
 function abrirJogoJesus(missaoInicial){
  montarOverlay();
+ carregarVozes(); // baixa os vozes-N.js enquanto o jogador anda
  J={missao:missaoInicial,x:0,y:0,yaw:0,pitch:0.5,distCam:13,camVelYaw:0,camVelPitch:0,vento:0,pedroAgua:null,direcao:0,passo:0,vidas:6,pontos:pontosNormalizados(progressoJesus()),
     rodando:true,pausado:false,cutscene:false,coletados:0,carregando:false,itemEntregue:false,ovelhaSegue:false,
     lobos:[],itens:[],teclas:{},joy:{x:0,y:0,ativo:false,id:null},cam:{id:null,ultimoX:0,ultimoY:0},
@@ -2322,12 +2323,14 @@ function ligarMusica(){
 // MP3 que ja comecou a tocar nunca cai para o TTS (era isso que fazia a
 // voz repetir: o play() rejeitava/erro tardio e o TTS falava a mesma
 // linha por cima do MP3). Avancar/fechar invalida a geracao e para tudo.
-var geracaoVoz=0, audioFalaAtual=null, ttsAtual=null;
+var geracaoVoz=0, audioFalaAtual=null, ttsAtual=null, ttsTimer=null;
 function pararAudioFala(){
  if(audioFalaAtual){
   var antigo=audioFalaAtual;
   audioFalaAtual=null;
   antigo._descartado=true; // erro tardio do load() nao vira TTS
+  if(antigo._vigia){ clearInterval(antigo._vigia); antigo._vigia=null; }
+  if(antigo._esperaCarga){ clearTimeout(antigo._esperaCarga); antigo._esperaCarga=null; }
   try{ antigo.pause(); antigo.removeAttribute('src'); antigo.load(); }catch(e){}
  }
 }
@@ -2336,31 +2339,93 @@ function pararVoz(){
  definirDucking(false);
  pararAudioFala();
  ttsAtual=null;
+ if(ttsTimer){ clearTimeout(ttsTimer); ttsTimer=null; }
  try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){}
 }
-function falarVoz(texto,quem,geracao){
+// Parte a fala em pedacos curtos para o TTS: o Chrome corta
+// utterance longa no meio (~15s) e as vezes nem dispara onend,
+// deixando a musica abaixada para sempre. Pedaco a pedaco, cada um
+// com vigia de tempo, a fala inteira sai e o ducking sempre volta.
+function pedacosFala(texto){
+ var frases=String(texto).match(/[^.!?;:]+[.!?;:]*/g)||[String(texto)];
+ var pedacos=[],atual='';
+ frases.forEach(function(frase){
+  frase=frase.trim(); if(!frase) return;
+  while(frase.length>120){
+   var corte=frase.lastIndexOf(' ',120);
+   if(corte<40) corte=120;
+   if(atual){ pedacos.push(atual); atual=''; }
+   pedacos.push(frase.slice(0,corte).trim());
+   frase=frase.slice(corte).trim();
+  }
+  if(atual&&(atual+' '+frase).length>120){ pedacos.push(atual); atual=frase; }
+  else atual=atual?atual+' '+frase:frase;
+ });
+ if(atual) pedacos.push(atual);
+ return pedacos.length?pedacos:[String(texto)];
+}
+function falarVoz(texto,quem,geracao,jaEsperouVozes){
  try{
-  if(!('speechSynthesis' in window)) return;
+  if(!('speechSynthesis' in window)||VOL.vozes<=0) return;
   if(geracao!==undefined&&geracao!==geracaoVoz) return;
-  window.speechSynthesis.cancel();
-  var u=new SpeechSynthesisUtterance(texto);
-  u.lang='pt-BR';
-  u.volume=VOL.vozes;
-  u._geracao=geracao;
+  var synth=window.speechSynthesis;
+  // Na primeira fala a lista de vozes pode vir vazia: sem esperar, o
+  // aparelho le portugues com voz de outra lingua (ou nao le).
+  if(!jaEsperouVozes&&synth.getVoices&&!synth.getVoices().length
+   &&synth.addEventListener){
+   var retomou=false;
+   var retomar=function(){
+    if(retomou) return; retomou=true;
+    try{ synth.removeEventListener('voiceschanged',retomar); }catch(e){}
+    falarVoz(texto,quem,geracao,true);
+   };
+   synth.addEventListener('voiceschanged',retomar);
+   setTimeout(retomar,700);
+   return;
+  }
+  synth.cancel();
+  var pedacos=pedacosFala(texto),indicePedaco=0;
   definirDucking(true);
-  u.onend=function(){ if(ttsAtual===u){ ttsAtual=null; definirDucking(false); } };
-  u.onerror=function(){ if(ttsAtual===u){ ttsAtual=null; definirDucking(false); } };
-  var ehJesus=quem==='Jesus';
-  u.rate=ehJesus?0.88:0.95;
-  u.pitch=ehJesus?0.72:(quem==='Narrador'?0.85:0.92);
-  var vozes=window.speechSynthesis.getVoices().filter(function(v){ return /^pt/i.test(v.lang); });
-  var nomesHomem=/daniel|ricardo|felipe|ant[oô]nio|jo[aã]o|pedro|carlos|paulo|male|homem/i;
-  var escolhida=null;
-  for(var i=0;i<vozes.length;i++){ if(nomesHomem.test(vozes[i].name)){ escolhida=vozes[i]; break; } }
-  if(!escolhida&&vozes.length) escolhida=vozes[0];
-  if(escolhida) u.voice=escolhida;
-  ttsAtual=u;
-  window.speechSynthesis.speak(u);
+  function proximoPedaco(){
+   if(geracao!==undefined&&geracao!==geracaoVoz) return;
+   if(indicePedaco>=pedacos.length){
+    ttsAtual=null; definirDucking(false); return;
+   }
+   var u=new SpeechSynthesisUtterance(pedacos[indicePedaco++]);
+   u.lang='pt-BR';
+   u.volume=VOL.vozes;
+   u._geracao=geracao;
+   var ehJesus=quem==='Jesus';
+   u.rate=ehJesus?0.88:0.95;
+   u.pitch=ehJesus?0.72:(quem==='Narrador'?0.85:0.92);
+   var vozes=synth.getVoices().filter(function(v){ return /^pt/i.test(v.lang); });
+   var nomesHomem=/daniel|ricardo|felipe|ant[oô]nio|jo[aã]o|pedro|carlos|paulo|male|homem/i;
+   var escolhida=null;
+   for(var i=0;i<vozes.length;i++){ if(nomesHomem.test(vozes[i].name)){ escolhida=vozes[i]; break; } }
+   if(!escolhida&&vozes.length) escolhida=vozes[0];
+   if(escolhida) u.voice=escolhida;
+   ttsAtual=u;
+   var avancou=false;
+   function avancar(){
+    if(avancou) return; avancou=true;
+    if(ttsTimer){ clearTimeout(ttsTimer); ttsTimer=null; }
+    if(ttsAtual===u) proximoPedaco();
+   }
+   u.onend=avancar;
+   u.onerror=function(evento){
+    // cancelamento nosso (avancar/fechar): quem parou ja cuidou do resto
+    if(evento&&(evento.error==='canceled'||evento.error==='interrupted')){
+     if(ttsTimer){ clearTimeout(ttsTimer); ttsTimer=null; }
+     return;
+    }
+    avancar(); // erro num pedaco nao mata o resto da fala
+   };
+   // vigia: se o onend nunca vier, a fila anda mesmo assim
+   ttsTimer=setTimeout(avancar,
+    Math.max(4000,u.text.length/(10*u.rate)*1000+4000));
+   synth.speak(u);
+  }
+  proximoPedaco();
  }catch(e){ definirDucking(false); }
 }
 function nomeArquivoVoz(base,indice){
@@ -2371,19 +2436,25 @@ function nomeArquivoVoz(base,indice){
 }
 // As vozes gravadas viajam em vozes-N.js (base64), carregadas so ao
 // abrir o jogo, porque a publicacao no GitHub aceita apenas texto.
-var vozesCarregando=null, urlsVoz={};
+var vozesCarregando=null, urlsVoz={}, arquivosVozOk={};
 function carregarVozes(){
- if(window.VOZES_JOGO&&window.VOZES_JOGO['m32-4']) return Promise.resolve(true);
+ if(Object.keys(arquivosVozOk).length>=7) return Promise.resolve(true);
  if(vozesCarregando) return vozesCarregando;
- vozesCarregando=Promise.all([1,2,3,4,5,6,7].map(function(n){
+ var faltam=[1,2,3,4,5,6,7].filter(function(n){ return !arquivosVozOk[n]; });
+ vozesCarregando=Promise.all(faltam.map(function(n){
   return new Promise(function(resolve){
    var sc=document.createElement('script');
    sc.src='vozes-'+n+'.js';
-   sc.onload=function(){ resolve(true); };
+   sc.onload=function(){ arquivosVozOk[n]=true; resolve(true); };
    sc.onerror=function(){ resolve(false); };
    document.head.appendChild(sc);
   });
- })).then(function(){ return !!window.VOZES_JOGO; });
+ })).then(function(){
+  // libera a proxima fala para tentar de novo o que faltou, em vez
+  // de ficar no TTS a sessao inteira por uma falha passageira
+  vozesCarregando=null;
+  return !!window.VOZES_JOGO;
+ });
  return vozesCarregando;
 }
 function urlVoz(chave){
@@ -2401,6 +2472,7 @@ function urlVoz(chave){
 // NUNCA comecou a tocar. Exatamente uma fonte por linha.
 function tocarFala(base,indice,texto,quem,total){
  pararVoz(); // para a fala anterior (MP3 e TTS) e invalida pendencias
+ if(VOL.vozes<=0) return; // vozes no mudo: nem toca, nem abaixa a musica
  var geracao=geracaoVoz;
  var chave=nomeArquivoVoz(base,indice);
  if(!chave||typeof Audio==='undefined'){ falarVoz(texto,quem,geracao); return; }
@@ -2410,16 +2482,48 @@ function tocarFala(base,indice,texto,quem,total){
  audio.loop=false;
  audio.volume=VOL.vozes;
  var comecou=false, caiu=false;
+ function limparVigias(){
+  if(audio._vigia){ clearInterval(audio._vigia); audio._vigia=null; }
+  if(audio._esperaCarga){ clearTimeout(audio._esperaCarga); audio._esperaCarga=null; }
+ }
  function reserva(){
   // TTS so se o MP3 nunca tocou, a fala ainda e a atual e nao foi
   // descartada — senao a linha repetiria por cima do MP3.
   if(caiu||comecou||audio._descartado) return;
   if(geracao!==geracaoVoz||audioFalaAtual!==audio) return;
-  caiu=true; audioFalaAtual=null;
+  caiu=true; audioFalaAtual=null; limparVigias();
   falarVoz(texto,quem,geracao);
  }
- audio.addEventListener('playing',function(){ comecou=true; });
+ // Se os vozes-N.js demorarem demais (rede lenta na 1a cutscene), a
+ // fala nao fica muda esperando: cai para a voz do aparelho. O MP3
+ // que chegar depois e ignorado pela geracao/reserva.
+ audio._esperaCarga=setTimeout(function(){ if(!comecou) reserva(); },10000);
+ audio.addEventListener('playing',function(){
+  comecou=true;
+  if(audio._esperaCarga){ clearTimeout(audio._esperaCarga); audio._esperaCarga=null; }
+  if(audio._vigia) return;
+  // Vigia de travamento: MP3 que para no meio (rede/decodificacao)
+  // nao deixa a musica abaixada para sempre nem repete no TTS o que
+  // ja foi ouvido: tenta retomar 1x e depois solta o ducking.
+  var ultimoTempo=-1,paradoMs=0,tentouRetomar=false;
+  audio._vigia=setInterval(function(){
+   if(audioFalaAtual!==audio||audio._descartado){ limparVigias(); return; }
+   if(audio.currentTime!==ultimoTempo){
+    ultimoTempo=audio.currentTime; paradoMs=0; return;
+   }
+   paradoMs+=1000;
+   if(paradoMs<7000) return;
+   if(!tentouRetomar){
+    tentouRetomar=true; paradoMs=0;
+    var promessa=audio.play();
+    if(promessa&&promessa.catch) promessa.catch(function(){});
+   }else{
+    limparVigias(); audioFalaAtual=null; definirDucking(false);
+   }
+  },1000);
+ });
  audio.addEventListener('ended',function(){
+  limparVigias();
   if(audioFalaAtual===audio){ audioFalaAtual=null; definirDucking(false); }
  });
  audio.addEventListener('error',reserva);
@@ -2504,6 +2608,7 @@ function mostrarCutscene(titulo,ref,falas,aoTerminar,pontosBonus,opcoes){
   linhaTocada=indice;
   var fala=falas[indice];
   J.cena.indice=indice; J.cena.falaInicio=performance.now();
+  J.cena.textoRevelado=false;
   tocarFala(opcoes.audioBase,indice,fala[1],fala[0],falas.length);
   var painel=document.getElementById('jj-painel'); if(!painel) return;
   painel.innerHTML='';
@@ -2515,6 +2620,13 @@ function mostrarCutscene(titulo,ref,falas,aoTerminar,pontosBonus,opcoes){
   var btn=el('button','jj-azul jj-btn-cena',indice<falas.length-1?'Continuar ▶':'Amém');
   btn.type='button';
   btn.onclick=function(){
+   // legenda ainda "digitando": o toque mostra a fala inteira (sem
+   // parar a voz); so o proximo toque avanca. Ninguem perde o fim
+   // do texto por tocar cedo demais.
+   if(J.cena&&!J.cena.textoRevelado
+    &&(performance.now()-J.cena.falaInicio)/1000*38<fala[1].length){
+    J.cena.textoRevelado=true; return;
+   }
    if(avancando||btn.disabled) return; // toque duplo nao pula/repete
    btn.disabled=true; avancando=true;
    setTimeout(function(){ avancando=false; },120);
@@ -2788,7 +2900,11 @@ function textoSprite(texto,fundo,corTexto,escalaX,escalaY){
  ctx.lineTo(r,120); ctx.quadraticCurveTo(8,120,8,128-r);
  ctx.lineTo(8,r); ctx.quadraticCurveTo(8,8,r,8); ctx.closePath(); ctx.fill();
  ctx.fillStyle=corTexto;
- ctx.font='bold '+Math.min(52,Math.floor(900/Math.max(8,texto.length)))+'px Arial';
+ var fonteSprite=Math.min(52,Math.floor(900/Math.max(8,texto.length)));
+ ctx.font='bold '+fonteSprite+'px Arial';
+ while(fonteSprite>10&&ctx.measureText(texto).width>468){
+  fonteSprite-=2; ctx.font='bold '+fonteSprite+'px Arial';
+ }
  ctx.textAlign='center'; ctx.textBaseline='middle';
  ctx.fillText(texto,256,68);
  var tex=new THREE.CanvasTexture(canvas);
@@ -5027,6 +5143,70 @@ function desenharPessoa(ctx,x,y,esc,cor,jesus,passo,opcoes){
  }
  ctx.restore();
 }
+// Retangulo arredondado sem depender de ctx.roundRect (Safari antigo
+// nao tem: lancava erro a cada quadro e a cena congelava sem texto).
+function caminhoArredondado(ctx,x,y,larg,alt,raio){
+ raio=Math.min(raio,larg/2,alt/2);
+ ctx.beginPath();
+ ctx.moveTo(x+raio,y);
+ ctx.lineTo(x+larg-raio,y); ctx.quadraticCurveTo(x+larg,y,x+larg,y+raio);
+ ctx.lineTo(x+larg,y+alt-raio); ctx.quadraticCurveTo(x+larg,y+alt,x+larg-raio,y+alt);
+ ctx.lineTo(x+raio,y+alt); ctx.quadraticCurveTo(x,y+alt,x,y+alt-raio);
+ ctx.lineTo(x,y+raio); ctx.quadraticCurveTo(x,y,x+raio,y);
+ ctx.closePath();
+}
+// Quebra o texto em linhas que CABEM na largura util, medindo com a
+// MESMA fonte que sera desenhada (antes media em H*0.030 e desenhava
+// em H*0.033: a linha saia ~10% mais larga e vazava do balao).
+// Palavra maior que a linha e partida por letras. Cada linha guarda
+// o deslocamento no texto inteiro, para a legenda "digitando" revelar
+// sem mudar a quebra nem o tamanho do balao.
+function quebrarLinhasBalao(ctx,texto,largUtil){
+ var linhas=[],atual='',inicioAtual=0,pos=0;
+ function fechar(){ linhas.push({texto:atual,inicio:inicioAtual}); atual=''; }
+ texto.split(' ').forEach(function(palavra){
+  var inicioPalavra=pos; pos+=palavra.length+1;
+  var teste=atual?atual+' '+palavra:palavra;
+  if(ctx.measureText(teste).width<=largUtil){ if(!atual) inicioAtual=inicioPalavra; atual=teste; return; }
+  if(atual) fechar();
+  inicioAtual=inicioPalavra;
+  while(palavra.length>1&&ctx.measureText(palavra).width>largUtil){
+   var corte=palavra.length-1;
+   while(corte>1&&ctx.measureText(palavra.slice(0,corte)).width>largUtil) corte--;
+   atual=palavra.slice(0,corte); fechar();
+   inicioAtual+=corte; palavra=palavra.slice(corte);
+  }
+  atual=palavra;
+ });
+ if(atual||!linhas.length) fechar();
+ return linhas;
+}
+// Layout do balao calculado sobre o texto INTEIRO (o balao nao cresce
+// nem reflui enquanto a legenda aparece). Largura/fonte em px CSS
+// (W/H vem em px do aparelho, com DPR): em celular deitado o balao
+// fica mais largo que os antigos 680px do aparelho (=340px CSS) e a
+// fonte encolhe o necessario para a altura caber na metade de cima
+// da tela, sem cobrir os personagens nem sair da tela.
+function layoutBalao(ctx,W,H,texto){
+ var dpr=window.innerWidth?Math.max(1,Math.min(2,W/window.innerWidth)):1;
+ var cssW=W/dpr,cssH=H/dpr;
+ var largCSS=cssW<340?cssW-16:Math.min(cssW-20,Math.max(300,Math.min(cssW*0.66,640)));
+ var fonteCSS=Math.max(14,Math.min(19,cssH*0.05));
+ var layout=null;
+ while(true){
+  var fonte=fonteCSS*dpr;
+  ctx.font=fonte+'px Arial';
+  var padX=Math.max(13*dpr,fonte*0.85);
+  var linhas=quebrarLinhasBalao(ctx,texto,largCSS*dpr-2*padX);
+  var linhaAlt=fonte*1.34,nomeAlt=fonte*1.28;
+  var alt=fonte*0.55+nomeAlt+linhas.length*linhaAlt+fonte*0.45;
+  layout={larg:largCSS*dpr,alt:alt,linhas:linhas,fonte:fonte,padX:padX,
+   linhaAlt:linhaAlt,nomeAlt:nomeAlt,dpr:dpr};
+  if(alt<=H*0.5||fonteCSS<=11.5) break;
+  fonteCSS-=1;
+ }
+ return layout;
+}
 function desenharCena(ctx,W,H){
  var cena=J.cena; if(!cena) return false;
  var agora=performance.now();
@@ -5166,7 +5346,8 @@ function desenharCena(ctx,W,H){
   ctx.font='bold '+Math.round(H*0.028)+'px Arial'; ctx.textAlign='center';
   ctx.fillStyle='rgba(10,25,40,.72)';
   var largNome=ctx.measureText(cena.outro).width+22;
-  ctx.beginPath(); ctx.roundRect(outroX-largNome/2,chaoY-escOutro*3.35,largNome,H*0.045,9); ctx.fill();
+  largNome=Math.min(largNome,W-16);
+  caminhoArredondado(ctx,Math.max(8,Math.min(W-largNome-8,outroX-largNome/2)),chaoY-escOutro*3.35,largNome,H*0.045,9); ctx.fill();
   ctx.fillStyle='#fff'; ctx.fillText(cena.outro,outroX,chaoY-escOutro*3.35+H*0.032);
  }
  // Jesus entra andando e depois fala gesticulando / ora ajoelhado
@@ -5203,44 +5384,44 @@ function desenharCena(ctx,W,H){
   var dy=H*0.25+((semear(d+81)*H*0.55+agora/90*(0.3+semear(d+91)))%(H*0.55));
   ctx.beginPath(); ctx.arc(dx,dy,1.6+semear(d+101)*2.2,0,Math.PI*2); ctx.fill();
  }
- // balao de fala com legenda aparecendo
+ // balao de fala com legenda aparecendo: tamanho/quebra calculados
+ // sobre o texto inteiro; so a revelacao das letras avanca com o tempo
  var texto=fala[1];
  var decorrido=(agora-cena.falaInicio)/1000;
- var letras=Math.min(texto.length,Math.floor(decorrido*26));
- var visivel=texto.slice(0,letras);
- var balaoLarg=Math.min(W*0.54,680);
- ctx.font=Math.round(H*0.03)+'px Arial';
- var linhas=[],linhaAtual='';
- visivel.split(' ').forEach(function(palavra){
-  var teste=linhaAtual?linhaAtual+' '+palavra:palavra;
-  if(ctx.measureText(teste).width>balaoLarg-36&&linhaAtual){ linhas.push(linhaAtual); linhaAtual=palavra; }
-  else linhaAtual=teste;
- });
- if(linhaAtual) linhas.push(linhaAtual);
- if(!linhas.length) linhas=[''];
- var balaoAlt=H*0.068+linhas.length*H*0.038;
- var balaoX=quemFala==='Jesus'?Math.max(14,jesusX-balaoLarg*0.28)
-  :(quemFala==='Narrador'?W/2-balaoLarg/2:Math.min(W-balaoLarg-14,outroX-balaoLarg*0.72));
- var balaoY=H*0.095;
+ var letras=cena.textoRevelado?texto.length
+  :Math.min(texto.length,Math.floor(decorrido*38));
+ var balao=layoutBalao(ctx,W,H,texto);
+ var balaoLarg=balao.larg,balaoAlt=balao.alt;
+ var balaoX=quemFala==='Jesus'?jesusX-balaoLarg*0.28
+  :(quemFala==='Narrador'?W/2-balaoLarg/2:outroX-balaoLarg*0.72);
+ balaoX=Math.max(8,Math.min(W-balaoLarg-8,balaoX));
+ var balaoY=Math.max(H*0.08,Math.min(H*0.095,H*0.58-balaoAlt));
  ctx.fillStyle='rgba(255,252,244,.96)';
- ctx.strokeStyle='rgba(120,90,40,.5)'; ctx.lineWidth=2;
- ctx.beginPath(); ctx.roundRect(balaoX,balaoY,balaoLarg,balaoAlt,16); ctx.fill(); ctx.stroke();
- // rabinho do balao
+ ctx.strokeStyle='rgba(120,90,40,.5)'; ctx.lineWidth=Math.max(1.5,balao.dpr);
+ caminhoArredondado(ctx,balaoX,balaoY,balaoLarg,balaoAlt,16*balao.dpr); ctx.fill(); ctx.stroke();
+ // rabinho do balao (sempre dentro da largura do balao)
  var raboX=quemFala==='Jesus'?jesusX:(quemFala==='Narrador'?W/2:outroX);
+ raboX=Math.max(balaoX+20*balao.dpr,Math.min(balaoX+balaoLarg-20*balao.dpr,raboX));
  ctx.fillStyle='rgba(255,252,244,.96)';
  ctx.beginPath();
- ctx.moveTo(raboX-13,balaoY+balaoAlt-2);
- ctx.lineTo(raboX+13,balaoY+balaoAlt-2);
- ctx.lineTo(raboX,balaoY+balaoAlt+H*0.045);
+ ctx.moveTo(raboX-13*balao.dpr,balaoY+balaoAlt-2);
+ ctx.lineTo(raboX+13*balao.dpr,balaoY+balaoAlt-2);
+ ctx.lineTo(raboX,balaoY+balaoAlt+H*0.04);
  ctx.closePath(); ctx.fill();
  ctx.textAlign='left';
  ctx.fillStyle='#8a6d00';
- ctx.font='bold '+Math.round(H*0.026)+'px Arial';
- ctx.fillText(quemFala,balaoX+18,balaoY+H*0.04);
+ var fonteNome=balao.fonte*0.82;
+ ctx.font='bold '+fonteNome+'px Arial';
+ while(fonteNome>9&&ctx.measureText(quemFala).width>balaoLarg-2*balao.padX){
+  fonteNome-=1; ctx.font='bold '+fonteNome+'px Arial';
+ }
+ ctx.fillText(quemFala,balaoX+balao.padX,balaoY+balao.fonte*0.55+fonteNome);
  ctx.fillStyle='#26303a';
- ctx.font=Math.round(H*0.033)+'px Arial';
- linhas.forEach(function(linha,li){
-  ctx.fillText(linha,balaoX+18,balaoY+H*0.04+(li+1)*H*0.042);
+ ctx.font=balao.fonte+'px Arial';
+ balao.linhas.forEach(function(linha,li){
+  var visivel=linha.texto.slice(0,Math.max(0,letras-linha.inicio));
+  if(visivel) ctx.fillText(visivel,balaoX+balao.padX,
+   balaoY+balao.fonte*0.55+balao.nomeAlt+(li+0.85)*balao.linhaAlt);
  });
  // faixas pretas de cinema entrando
  var faixa=Math.min(1,t/0.7)*H*0.075;
@@ -5295,10 +5476,10 @@ var CSS_JJ=[
 '.jj-hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 12px;pointer-events:none;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.65)}',
 '.jj-hud-esq{display:flex;flex-direction:column;gap:2px;max-width:62%;opacity:1;transition:opacity .8s ease}',
 '.jj-hud-esq.jj-missao-oculta{opacity:0}',
-'.jj-hud-esq b{font-size:16px}.jj-hud-esq span{font-size:13.5px}',
+'.jj-hud-esq b{font-size:16px;overflow-wrap:anywhere}.jj-hud-esq span{font-size:13.5px;overflow-wrap:anywhere}',
 '.jj-hud-dir{display:flex;align-items:center;gap:10px;font-weight:bold}',
 '#jj-pause{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(10,30,50,.65);color:#fff;font-size:17px;cursor:pointer}',
-'.jj-bee{position:absolute;top:17%;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:999px;padding:4px 16px;font-weight:bold;color:#5a4310;pointer-events:none}',
+'.jj-bee{position:absolute;top:17%;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:999px;padding:4px 16px;font-weight:bold;color:#5a4310;pointer-events:none;max-width:92vw;text-align:center}',
 '.jj-joy{position:absolute;left:26px;bottom:26px;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);touch-action:none}',
 '.jj-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.78);border:2px solid rgba(20,50,80,.5);transform:translate(-50%,-50%);pointer-events:none}',
 '.jj-botoes{position:absolute;right:24px;bottom:30px;display:flex;flex-direction:column;gap:14px;align-items:flex-end}',
@@ -5307,20 +5488,20 @@ var CSS_JJ=[
 '#jj-correr.ativo{background:#e8a33d}',
 '.jj-virar{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;text-align:center;background:#10283f;color:#fff;padding:24px}',
 '.jj-painel{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(5,15,28,.55);padding:16px;box-sizing:border-box}',
-'.jj-caixa{background:rgba(13,32,54,.96);color:#eef4fb;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:20px 22px;max-width:620px;width:100%;max-height:92%;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.5)}',
+'.jj-caixa{background:rgba(13,32,54,.96);color:#eef4fb;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:20px 22px;max-width:620px;width:100%;max-height:92%;overflow:auto;overflow-wrap:anywhere;box-shadow:0 18px 50px rgba(0,0,0,.5)}',
 '.jj-caixa h3{margin:4px 0 8px;font-size:23px;color:#fff}',
 '.jj-ano{letter-spacing:2px;font-size:12px;font-weight:bold;color:#ffd94d;margin:0}',
 '.jj-ref{color:#b9c9da;font-size:13.5px}',
 '.jj-fala{font-size:19px;line-height:1.5}',
 '.jj-versiculo{font-family:Lora,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Georgia,serif;font-style:italic;font-size:19px;line-height:1.5;color:#ffe9b0}',
 '.jj-linha-botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}',
-'.jj-linha-botoes button{flex:1;min-width:140px;border:0;border-radius:12px;padding:15px 16px;font-size:16.5px;font-weight:bold;cursor:pointer;color:#fff}',
+'.jj-linha-botoes button{flex:1;min-width:min(140px,100%);border:0;border-radius:12px;padding:15px 16px;font-size:16.5px;font-weight:bold;cursor:pointer;color:#fff;overflow-wrap:anywhere;white-space:normal}',
 '.jj-azul{background:#1a73c9}.jj-vermelho{background:#c92b3a}.jj-amarelo{background:#e8b93d;color:#3a2c00!important}.jj-preto{background:#111}',
 '#jj-orar{background:rgba(122,82,0,.78)}',
 '.jj-painel-cena{background:transparent;align-items:flex-end;justify-content:center;pointer-events:none;padding:0 10px 8px}',
-'.jj-legenda{pointer-events:none;display:flex;align-items:flex-end;gap:12px;background:transparent;border:0;padding:0;width:100%;color:#eef4fb;text-align:left;box-sizing:border-box}',
-'.jj-legenda-info{pointer-events:none;flex:0 1 auto;min-width:0;background:rgba(10,22,38,.45);border-radius:999px;padding:4px 12px}',
-'.jj-legenda-info .jj-ano{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+'.jj-legenda{pointer-events:none;display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px 12px;background:transparent;border:0;padding:0;width:100%;color:#eef4fb;text-align:left;box-sizing:border-box}',
+'.jj-legenda-info{pointer-events:none;flex:0 1 auto;min-width:0;max-width:min(78vw,560px);background:rgba(10,22,38,.55);border-radius:14px;padding:5px 12px}',
+'.jj-legenda-info .jj-ano{white-space:normal;overflow-wrap:anywhere;line-height:1.35}',
 '.jj-legenda-info .jj-ref{margin:1px 0 0;font-size:12px}',
 '.jj-legenda .jj-linha-botoes{margin:0 0 0 auto;flex:none}',
 '.jj-legenda .jj-btn-cena{pointer-events:auto;flex:none;min-width:0;padding:9px 18px;font-size:14.5px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
@@ -5344,7 +5525,7 @@ var CSS_JJ=[
 '.jj-musica-agora button:disabled{opacity:.35}',
 '.jj-volume input{flex:1;accent-color:#ffd94d;height:28px}',
 '.jj-flutuantes{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}',
-'.jj-flutua{position:absolute;top:34%;transform:translateX(-50%);font-size:30px;font-weight:bold;color:#ffd94d;text-shadow:0 2px 8px rgba(0,0,0,.75);animation:jj-subir 1.6s ease-out forwards;white-space:nowrap}',
+'.jj-flutua{position:absolute;top:34%;transform:translateX(-50%);font-size:30px;font-weight:bold;color:#ffd94d;text-shadow:0 2px 8px rgba(0,0,0,.75);animation:jj-subir 1.6s ease-out forwards;max-width:92vw;text-align:center;overflow-wrap:anywhere}',
 '.jj-flutua-neg{color:#ff6b5e}',
 '.jj-flutua-nivel{top:22%;font-size:24px;color:#ffe9a0;background:rgba(10,22,38,.55);border-radius:999px;padding:6px 18px}',
 '.jj-flutua-coracao{font-size:26px}',
@@ -5393,6 +5574,9 @@ window.JOGO_JESUS_DADOS.esconderNomeMissao=esconderNomeMissao;
 window.JOGO_JESUS_DADOS.mostrarCutscene=mostrarCutscene;
 window.JOGO_JESUS_DADOS.fecharPainelVoltar=fecharPainelVoltar;
 window.JOGO_JESUS_DADOS.tocarFala=tocarFala;
+window.JOGO_JESUS_DADOS.layoutBalao=layoutBalao;
+window.JOGO_JESUS_DADOS.pedacosFala=pedacosFala;
+window.JOGO_JESUS_DADOS.desenharCena=desenharCena;
 window.JOGO_JESUS_DADOS.pararVoz=pararVoz;
 window.JOGO_JESUS_DADOS.moverComColisao=moverComColisao;
 window.JOGO_JESUS_DADOS.distanciaAteCasa=distanciaAteCasa;

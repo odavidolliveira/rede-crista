@@ -1,0 +1,822 @@
+// ===== Casais da Arca (jogo de memória leve) =====
+// Desenho do David: a arca em cima, balançando sobre as águas, e
+// embaixo o mar azul com as cartinhas. Clicar nas cartas e achar os
+// animais iguais — os casais de dois em dois (dois leões, duas
+// zebras...), como em Gênesis 6-7. Sem biblioteca externa: DOM + CSS,
+// leve no celular. Pause azul Continuar / amarelo Salvar / vermelho
+// Avise o criador / preto Sair.
+//
+// API (quem chama é o index.html, igual aos outros jogos):
+//   window.iniciarJogoMemoria(container, callbacks)
+//     callbacks: faseInicial, obterProgresso(id), salvarProgresso(id,p),
+//       mostrarVersiculo(ref, elemento), avisarCriador(info), aoSair(),
+//       aoConcluir(id, progresso), obterSupabase(), obterUsuario().
+//   Retorna {fechar, estado} ou null. window.JOGO_MEMORIA_DADOS expõe
+//   os dados do card. Progresso id 'memoria': {faseMaxima, concluiu,
+//   tentativas, pontos}, o mesmo formato que o merge da conta guarda.
+(function(){
+'use strict';
+
+var JOGO_ID='memoria';
+var TITULO='Casais da Arca';
+var DESCRICAO='Jogo de memória leve: a arca balança lá em cima e, no mar azul aqui embaixo, as cartinhas escondem os animais. Vire duas cartas e ache os casais iguais — dois leões, duas zebras — de dois em dois, como Deus mandou Noé fazer.';
+var FINAL_TITULO='Todos os casais dentro da arca!';
+var FINAL_TEXTO='De dois em dois entraram na arca, macho e fêmea, como Deus ordenou a Noé — e o Senhor fechou a porta. Depois da chuva, Deus pôs o arco nas nuvens como sinal da aliança.';
+var FINAL_REF='Gênesis 7:9';
+
+// Cada casal é personalizado: carta do macho e carta da fêmea
+// (leão e leoa, galo e galinha...), com selo ♂/♀ e lacinho nela.
+var ANIMAIS=[
+ {id:'leao',emoji:'🦁',macho:'Leão',femea:'Leoa'},
+ {id:'zebra',emoji:'🦓',macho:'Zebra',femea:'Zebra'},
+ {id:'elefante',emoji:'🐘',macho:'Elefante',femea:'Elefanta'},
+ {id:'girafa',emoji:'🦒',macho:'Girafa',femea:'Girafa'},
+ {id:'ovelha',emoji:'🐑',macho:'Carneiro',femea:'Ovelha'},
+ {id:'pomba',emoji:'🕊️',macho:'Pombo',femea:'Pomba'},
+ {id:'cavalo',emoji:'🐴',macho:'Cavalo',femea:'Égua'},
+ {id:'camelo',emoji:'🐫',macho:'Camelo',femea:'Camela'},
+ {id:'urso',emoji:'🐻',macho:'Urso',femea:'Ursa'},
+ {id:'coelho',emoji:'🐇',macho:'Coelho',femea:'Coelha'},
+ {id:'tartaruga',emoji:'🐢',macho:'Tartaruga',femea:'Tartaruga'},
+ {id:'galo',emoji:'🐓',macho:'Galo',femea:'Galinha'}
+];
+
+var FASES=[
+ {titulo:'Fase 1 — De dois em dois',ref:'Gênesis 6:19-20',casais:6,colunas:4,
+  espiada:2600,
+  historia:'Deus manda Noé fazer a arca e avisa: de todo ser vivente, dois de cada espécie entrarão na arca para conservar a vida. A arca já balança sobre as águas — agora ache os casais escondidos nas cartinhas do mar.',
+  objetivo:'Vire duas cartas e ache os 6 casais: macho e fêmea de cada animal.'},
+ {titulo:'Fase 2 — Entraram na arca',ref:'Gênesis 7:8-9',casais:8,colunas:4,
+  espiada:1800,
+  historia:'Os animais vêm vindo de dois em dois: aves, gado e tudo o que rasteja sobre a terra. Entraram com Noé na arca, macho e fêmea, como Deus ordenou. São mais casais desta vez — preste atenção onde cada um se esconde.',
+  objetivo:'Ache os 8 casais de macho e fêmea, com menos tentativas.'},
+ {titulo:'Fase 3 — O Senhor fechou a porta',ref:'Gênesis 7:16',casais:10,colunas:5,
+  espiada:0,
+  historia:'A chuva vem vindo e a arca balança mais forte. Faltam os últimos casais: sem espiada desta vez, só a sua memória. Quando todos entrarem, o Senhor fecha a porta.',
+  objetivo:'Ache os 10 casais de macho e fêmea, sem espiada.'}
+];
+
+var E=null;
+
+function el(tag,classe,texto){
+ var e=document.createElement(tag);
+ if(classe) e.className=classe;
+ if(texto!==undefined) e.textContent=texto;
+ return e;
+}
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function embaralhar(lista){
+ var a=lista.slice();
+ for(var i=a.length-1;i>0;i--){
+  var j=Math.floor(Math.random()*(i+1));
+  var t=a[i]; a[i]=a[j]; a[j]=t;
+ }
+ return a;
+}
+function formatarTempo(seg){
+ seg=Math.max(0,Math.floor(seg));
+ var m=Math.floor(seg/60), s=seg%60;
+ return m+':'+(s<10?'0':'')+s;
+}
+
+var CSS_JM=[
+'.jm-tela{position:fixed;inset:0;z-index:999;overflow:hidden;display:flex;flex-direction:column;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif;background:linear-gradient(180deg,#bfe3f7 0%,#8ec9ec 34%,#2e7fc2 35%,#1a5f9e 100%)}',
+'.jm-tela button,.jm-tela textarea{font-family:inherit;font-weight:600}',
+'.jm-ceu{position:relative;flex:none;height:27%;min-height:132px;overflow:hidden}',
+'.jm-sol{position:absolute;top:12px;right:18px;font-size:34px;filter:drop-shadow(0 2px 6px rgba(246,211,101,.9))}',
+'.jm-nuvem{position:absolute;font-size:30px;opacity:.95;animation:jm-deriva 26s linear infinite alternate}',
+'@keyframes jm-deriva{from{transform:translateX(-8px)}to{transform:translateX(26px)}}',
+'.jm-arca-wrap{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);text-align:center;animation:jm-balanco 3.6s ease-in-out infinite;transform-origin:50% 88%}',
+'@keyframes jm-balanco{0%,100%{transform:translateX(-50%) rotate(-2.4deg) translateY(0)}50%{transform:translateX(-50%) rotate(2.4deg) translateY(-5px)}}',
+'.jm-arca{font-size:clamp(58px,15vw,92px);line-height:1;filter:drop-shadow(0 6px 10px rgba(20,60,100,.35))}',
+'.jm-dentro{position:absolute;left:50%;top:6%;transform:translateX(-50%);display:flex;gap:1px;font-size:clamp(13px,3.6vw,19px);white-space:nowrap;min-height:1.2em;text-shadow:0 1px 3px rgba(255,255,255,.8)}',
+'.jm-ondas{position:absolute;left:0;right:0;bottom:-4px;height:26px;pointer-events:none;background:radial-gradient(circle at 14px -4px,transparent 15px,rgba(255,255,255,.55) 16px,transparent 17px);background-size:44px 26px;animation:jm-onda 2.8s linear infinite}',
+'@keyframes jm-onda{from{background-position-x:0}to{background-position-x:44px}}',
+'.jm-hud{position:absolute;top:0;left:0;right:0;z-index:4;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px 10px;box-sizing:border-box;padding:10px 12px;pointer-events:none;color:#123a5c}',
+'.jm-hud-esq{display:flex;flex-direction:column;gap:2px;max-width:62%;min-width:0;overflow-wrap:break-word;text-shadow:0 1px 3px rgba(255,255,255,.8)}',
+'.jm-hud-esq b{font-size:16px}.jm-hud-esq span{font-size:13.5px;line-height:1.35;font-weight:600}',
+'.jm-hud-dir{display:flex;align-items:center;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}',
+'#jm-embaralhar{pointer-events:auto;width:46px;height:46px;flex:none;border-radius:50%;border:2px solid rgba(46,138,79,.65);background:rgba(255,255,255,.92);color:#2e8a4f;font-size:21px;cursor:pointer;line-height:1}',
+'.jm-contador{background:rgba(255,255,255,.88);border:2px solid rgba(255,201,39,.95);border-radius:999px;padding:7px 13px;font-size:15px;font-weight:bold;color:#123a5c;box-sizing:border-box;text-align:center;line-height:1.3}',
+'#jm-pause{pointer-events:auto;width:46px;height:46px;flex:none;border-radius:50%;border:2px solid rgba(18,58,92,.5);background:rgba(255,255,255,.88);color:#123a5c;font-size:17px;cursor:pointer}',
+'.jm-mar{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px 12px 18px;box-sizing:border-box}',
+'.jm-grade{display:grid;gap:clamp(7px,2vw,12px);width:min(560px,100%);max-height:100%}',
+'.jm-carta{position:relative;aspect-ratio:3/4;border:0;padding:0;background:transparent;cursor:pointer;perspective:600px;-webkit-tap-highlight-color:transparent}',
+'.jm-carta:focus-visible{outline:3px solid #ffd94d;outline-offset:2px;border-radius:14px}',
+'.jm-carta-inner{position:absolute;inset:0;transition:transform .38s ease;transform-style:preserve-3d}',
+'.jm-carta.virada .jm-carta-inner{transform:rotateY(180deg)}',
+'.jm-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box;overflow:hidden}',
+'.jm-verso{background:linear-gradient(160deg,#3f9ad6,#1a5f9e);border:2px solid rgba(255,255,255,.75);box-shadow:0 5px 12px rgba(8,45,80,.4);color:#fff;font-size:clamp(20px,6vw,32px)}',
+'.jm-verso small{font-size:clamp(9px,2.6vw,12px);font-weight:bold;letter-spacing:1px;opacity:.9}',
+'.jm-frente{background:linear-gradient(170deg,#fffdf4,#ffefc4);border:2px solid #e8b93d;box-shadow:0 5px 12px rgba(8,45,80,.35);transform:rotateY(180deg)}',
+'.jm-frente .jm-emoji{font-size:clamp(28px,9vw,52px);line-height:1.05}',
+'.jm-frente .jm-nome{font-size:clamp(10px,3vw,14px);font-weight:bold;color:#6b4a2a;line-height:1.1;text-align:center;padding:0 2px}',
+'.jm-sexo{position:absolute;top:4px;left:6px;font-size:15px;font-weight:bold;line-height:1}',
+'.jm-sexo-m{color:#1a73c9}.jm-sexo-f{color:#d63384}',
+'.jm-laco{position:absolute;top:2px;right:22px;font-size:15px;line-height:1}',
+'.jm-carta{animation:jm-lancar .45s ease both}',
+'@keyframes jm-lancar{from{opacity:0;transform:translateY(26px) rotate(-5deg) scale(.8)}to{opacity:1;transform:translateY(0) rotate(0) scale(1)}}',
+'.jm-carta.achada{cursor:default}',
+'.jm-carta.achada .jm-frente{background:linear-gradient(170deg,#eaffea,#c8f2c8);border-color:#2e8a4f;box-shadow:0 0 0 3px rgba(46,138,79,.45),0 5px 12px rgba(8,45,80,.3)}',
+'.jm-carta.achada .jm-frente:after{content:"✓";position:absolute;top:3px;right:7px;color:#2e8a4f;font-weight:bold;font-size:15px}',
+'.jm-fala{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:5;width:max-content;max-width:min(620px,92vw);box-sizing:border-box;overflow-wrap:break-word;line-height:1.4;background:rgba(255,248,230,.97);color:#4a3319;border-radius:22px;padding:9px 18px;font-weight:bold;font-size:15.5px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3);pointer-events:none}',
+'.jm-leaozao{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(20,40,70,.35);pointer-events:none;text-align:center;padding:16px;box-sizing:border-box}',
+'.jm-leaozao .jm-leao{font-size:clamp(150px,52vw,280px);line-height:1;animation:jm-rugir 1.6s ease-in-out infinite;filter:drop-shadow(0 14px 24px rgba(0,0,0,.45))}',
+'@keyframes jm-rugir{0%,100%{transform:scale(1) rotate(-2deg)}30%{transform:scale(1.14) rotate(2deg)}55%{transform:scale(1.05) rotate(-1deg)}}',
+'.jm-leaozao b{color:#fff;font-size:clamp(19px,5.5vw,27px);text-shadow:0 2px 8px rgba(0,0,0,.65);overflow-wrap:break-word}',
+'.jm-painel{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(5,25,45,.55);padding:16px;box-sizing:border-box}',
+'.jm-caixa{background:rgba(13,32,54,.97);color:#eef4fb;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:20px 22px;max-width:660px;width:100%;max-height:94%;max-height:94dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 18px 50px rgba(0,0,0,.5);box-sizing:border-box}',
+'.jm-caixa h3{margin:4px 0 8px;font-size:23px;color:#fff}',
+'.jm-tag{letter-spacing:2px;font-size:12px;font-weight:bold;color:#ffd94d;margin:0}',
+'.jm-ref2{color:#b9c9da;font-size:13.5px}',
+'.jm-historia{font-size:16.5px;line-height:1.55}',
+'.jm-objetivo{font-size:14px;color:#ffd94d;font-weight:bold;line-height:1.5}',
+'.jm-verso-box{font-family:Lora,Georgia,serif;background:rgba(255,255,255,.07);border-left:4px solid #ffd94d;border-radius:8px;padding:12px 14px;margin:12px 0;line-height:1.65}',
+'.jm-verso-box .ref{color:#ffd94d;font-weight:bold;font-size:13px;margin:0 0 6px}',
+'.jm-linha-botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;flex:none}',
+'.jm-linha-botoes button{flex:1;min-width:min(140px,100%);overflow-wrap:break-word;white-space:normal;border:0;border-radius:12px;padding:15px 16px;font-size:16.5px;font-weight:bold;cursor:pointer;color:#fff}',
+'.jm-azul{background:#1a73c9}.jm-vermelho{background:#c92b3a}.jm-amarelo{background:#e8b93d;color:#3a2c00!important}.jm-preto{background:#111}.jm-verde{background:#2e8a4f}',
+'.jm-caixa textarea{width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font-size:16px}',
+'@media (prefers-reduced-motion: reduce){.jm-arca-wrap,.jm-nuvem,.jm-ondas,.jm-carta,.jm-leaozao .jm-leao{animation:none}.jm-carta-inner{transition:none}}'
+].join('\n');
+
+function injetarCss(){
+ if(document.getElementById('jogo-memoria-css')) return;
+ var style=document.createElement('style');
+ style.id='jogo-memoria-css';
+ style.textContent=CSS_JM;
+ (document.head||document.body).appendChild(style);
+}
+
+// ===== Progresso / usuario / supabase (callbacks ou globais) =====
+function obterProgresso(){
+ var p=null;
+ if(E.callbacks.obterProgresso){
+  try{ p=E.callbacks.obterProgresso(JOGO_ID); }catch(e){}
+ }else if(typeof dadosJogoBiblico==='function'){
+  try{ p=dadosJogoBiblico(JOGO_ID); }catch(e){}
+ }
+ p=p||{};
+ return {faseMaxima:p.faseMaxima||0,concluiu:p.concluiu||0,
+  tentativas:p.tentativas||0,pontos:p.pontos||0,
+  trofeuLeao:p.trofeuLeao||0,trofeuElefante:p.trofeuElefante||0,
+  trofeuPreguica:p.trofeuPreguica||0};
+}
+function salvarProgresso(p){
+ E.progresso=p;
+ if(E.callbacks.salvarProgresso){
+  try{ E.callbacks.salvarProgresso(JOGO_ID,p); }catch(e){}
+ }else if(typeof salvarJogoBiblico==='function'){
+  try{ salvarJogoBiblico(JOGO_ID,p); }catch(e){}
+ }
+}
+function obterUsuario(){
+ if(E.callbacks.obterUsuario){
+  try{ return E.callbacks.obterUsuario(); }catch(e){ return null; }
+ }
+ if(typeof contaAtual==='function'){
+  try{
+   var c=contaAtual();
+   return c?{id:c.id||c.usuario,nome:c.nome||c.usuario,usuario:c.usuario}:null;
+  }catch(e){}
+ }
+ return null;
+}
+function obterSupabase(){
+ if(E.callbacks.obterSupabase){
+  try{ return E.callbacks.obterSupabase(); }catch(e){ return null; }
+ }
+ return (typeof sb!=='undefined')?sb:null;
+}
+
+// ===== Som leve (respeita o alarido desligado) =====
+function tocarNotas(notas){
+ try{
+  if(typeof alaridoLigado==='function'&&!alaridoLigado()) return;
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC) return;
+  if(!E.audio) E.audio=new AC();
+  if(E.audio.state==='suspended') E.audio.resume();
+  var t0=E.audio.currentTime;
+  notas.forEach(function(n,i){
+   var osc=E.audio.createOscillator(), g=E.audio.createGain();
+   osc.type='sine'; osc.frequency.value=n;
+   g.gain.setValueAtTime(0.0001,t0+i*0.11);
+   g.gain.exponentialRampToValueAtTime(0.14,t0+i*0.11+0.02);
+   g.gain.exponentialRampToValueAtTime(0.0001,t0+i*0.11+0.22);
+   osc.connect(g); g.connect(E.audio.destination);
+   osc.start(t0+i*0.11); osc.stop(t0+i*0.11+0.25);
+  });
+ }catch(e){}
+}
+
+function rugirLeao(){
+ try{
+  if(typeof alaridoLigado==='function'&&!alaridoLigado()) return;
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC) return;
+  if(!E.audio) E.audio=new AC();
+  if(E.audio.state==='suspended') E.audio.resume();
+  var ctx=E.audio,t0=ctx.currentTime;
+  var osc=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+  osc.type='sawtooth';
+  osc.frequency.setValueAtTime(82,t0);
+  osc.frequency.exponentialRampToValueAtTime(46,t0+1.5);
+  f.type='lowpass'; f.frequency.value=420;
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(0.32,t0+0.18);
+  g.gain.setValueAtTime(0.32,t0+1.1);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+1.7);
+  osc.connect(f); f.connect(g); g.connect(ctx.destination);
+  osc.start(t0); osc.stop(t0+1.75);
+ }catch(e){}
+}
+function trombetearElefante(){
+ try{
+  if(typeof alaridoLigado==='function'&&!alaridoLigado()) return;
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC) return;
+  if(!E.audio) E.audio=new AC();
+  if(E.audio.state==='suspended') E.audio.resume();
+  var ctx=E.audio,t0=ctx.currentTime;
+  var osc=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+  osc.type='sawtooth';
+  // Tromba pra frente: o som sobe e treme, igual trombeta de elefante.
+  osc.frequency.setValueAtTime(380,t0);
+  osc.frequency.exponentialRampToValueAtTime(920,t0+0.55);
+  osc.frequency.setValueAtTime(920,t0+0.8);
+  osc.frequency.exponentialRampToValueAtTime(640,t0+1.5);
+  var vib=ctx.createOscillator(),vg=ctx.createGain();
+  vib.frequency.value=26; vg.gain.value=38;
+  vib.connect(vg); vg.connect(osc.frequency);
+  f.type='bandpass'; f.frequency.value=1100; f.Q.value=1.1;
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(0.26,t0+0.12);
+  g.gain.setValueAtTime(0.26,t0+1.15);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+1.65);
+  osc.connect(f); f.connect(g); g.connect(ctx.destination);
+  osc.start(t0); vib.start(t0); osc.stop(t0+1.7); vib.stop(t0+1.7);
+ }catch(e){}
+}
+function mostrarBichozao(emoji,titulo,tempoTotal,limite){
+ var caixa=el('div','jm-leaozao'); caixa.id='jm-leaozao';
+ caixa.appendChild(el('div','jm-leao',emoji));
+ caixa.appendChild(el('b','',
+  titulo+' Você completou em '+formatarTempo(tempoTotal)+
+  (limite>=10?' — 10 minutos ou mais! 🦥':' — menos de '+limite+' minutos! 🎉')));
+ E.tela.appendChild(caixa);
+}
+
+// ===== Montagem da tela =====
+function iniciarJogoMemoria(container,callbacks){
+ callbacks=callbacks||{};
+ var alvo=typeof container==='string'?document.getElementById(container):container;
+ if(!alvo) return null;
+ if(E) fecharInterno(false);
+ injetarCss();
+ var antigo=document.getElementById('jogo-memoria-tela');
+ if(antigo) antigo.remove();
+
+ E={
+  callbacks:callbacks,container:alvo,modo:'painel',modoAntesPause:'jogando',
+  fase:0,cartas:[],abertas:[],travado:false,achados:0,tentativas:0,
+  segundos:0,tempoTotal:0,rodandoRelogio:false,intervalo:null,timers:[],audio:null,
+  fechado:false,progresso:null,ouvintes:[]
+ };
+ E.progresso=obterProgresso();
+ var faseInicial=callbacks.faseInicial;
+ if(typeof faseInicial!=='number'||isNaN(faseInicial)){
+  faseInicial=E.progresso.concluiu>0?0:
+   Math.min(E.progresso.faseMaxima,FASES.length-1);
+ }
+ E.fase=clamp(Math.floor(faseInicial),0,FASES.length-1);
+
+ montarOverlay();
+ ligarTeclas();
+ prepararFase(E.fase,true);
+ return {fechar:function(){ fecharInterno(true); },
+         estado:function(){ return E; }};
+}
+
+function montarOverlay(){
+ var tela=el('div','jm-tela'); tela.id='jogo-memoria-tela';
+
+ var ceu=el('div','jm-ceu');
+ ceu.appendChild(el('div','jm-sol','☀️'));
+ var nuvem1=el('div','jm-nuvem','☁️');
+ nuvem1.style.left='6%'; nuvem1.style.top='16px';
+ var nuvem2=el('div','jm-nuvem','☁️');
+ nuvem2.style.left='68%'; nuvem2.style.top='44px';
+ nuvem2.style.animationDelay='-12s';
+ ceu.append(nuvem1,nuvem2);
+ var arcaWrap=el('div','jm-arca-wrap');
+ var dentro=el('div','jm-dentro'); dentro.id='jm-dentro';
+ dentro.setAttribute('aria-label','Casais já dentro da arca');
+ var arca=el('div','jm-arca','🛶');
+ arca.setAttribute('aria-hidden','true');
+ arcaWrap.append(dentro,arca);
+ ceu.appendChild(arcaWrap);
+ ceu.appendChild(el('div','jm-ondas'));
+ tela.appendChild(ceu);
+
+ var hud=el('div','jm-hud');
+ var esq=el('div','jm-hud-esq');
+ var tituloHud=el('b','',TITULO); tituloHud.id='jm-hud-titulo';
+ var objetivoHud=el('span',''); objetivoHud.id='jm-hud-objetivo';
+ esq.append(tituloHud,objetivoHud);
+ var dir=el('div','jm-hud-dir');
+ var contador=el('span','jm-contador','🐾 0/6');
+ contador.id='jm-contador';
+ var relogio=el('span','jm-contador','🕒 0:00 · 0 tentativas');
+ relogio.id='jm-relogio';
+ var embaralharBtn=el('button','','🔄'); embaralharBtn.id='jm-embaralhar';
+ embaralharBtn.type='button';
+ embaralharBtn.setAttribute('aria-label','Desistir e embaralhar de novo');
+ embaralharBtn.title='Desistir e embaralhar de novo';
+ embaralharBtn.onclick=function(){
+  if(E&&(E.modo==='jogando'||E.modo==='espiada')){
+   prepararFase(E.fase,false);
+   mostrarFala('Cartinhas embaralhadas de novo! 🔄',1600);
+  }
+ };
+ var pause=el('button','','❚❚'); pause.id='jm-pause'; pause.type='button';
+ pause.setAttribute('aria-label','Pausar');
+ pause.onclick=function(){
+  if(E&&(E.modo==='jogando'||E.modo==='espiada')) abrirPause();
+ };
+ dir.append(contador,relogio,embaralharBtn,pause);
+ hud.append(esq,dir);
+ tela.appendChild(hud);
+
+ var mar=el('div','jm-mar');
+ var grade=el('div','jm-grade'); grade.id='jm-grade';
+ grade.setAttribute('aria-label','Cartinhas no mar: vire duas e ache o casal igual');
+ mar.appendChild(grade);
+ var fala=el('div','jm-fala'); fala.id='jm-fala'; fala.style.display='none';
+ mar.appendChild(fala);
+ tela.appendChild(mar);
+
+ var painel=el('div','jm-painel'); painel.id='jm-painel';
+ painel.style.display='none';
+ tela.appendChild(painel);
+
+ document.body.appendChild(tela);
+ E.tela=tela;
+}
+
+function ouvir(alvo,tipo,fn,opcoes){
+ alvo.addEventListener(tipo,fn,opcoes);
+ E.ouvintes.push([alvo,tipo,fn,opcoes]);
+}
+function ligarTeclas(){
+ ouvir(document,'keydown',function(ev){
+  if(!E||E.fechado) return;
+  if(ev.key==='Escape'||ev.key==='p'||ev.key==='P'){
+   if(E.modo==='jogando'||E.modo==='espiada') abrirPause();
+   else if(E.modo==='pause') continuarDoPause();
+  }
+ });
+}
+function agendar(fn,ms){
+ var id=setTimeout(fn,ms);
+ E.timers.push(id);
+ return id;
+}
+function limparTimers(){
+ E.timers.forEach(function(id){ clearTimeout(id); });
+ E.timers=[];
+}
+function fecharInterno(avisarSaida){
+ if(!E) return;
+ limparTimers();
+ pararRelogio();
+ E.ouvintes.forEach(function(o){
+  try{ o[0].removeEventListener(o[1],o[2],o[3]); }catch(e){}
+ });
+ if(E.tela) E.tela.remove();
+ var callbacks=E.callbacks;
+ E=null;
+ if(avisarSaida&&callbacks.aoSair){
+  try{ callbacks.aoSair(); }catch(e){}
+ }
+}
+
+// ===== Relógio / contadores =====
+function iniciarRelogio(){
+ if(E.intervalo) return;
+ E.rodandoRelogio=true;
+ E.intervalo=setInterval(function(){
+  if(!E||!E.rodandoRelogio) return;
+  E.segundos++;
+  atualizarHud();
+ },1000);
+}
+function pararRelogio(){
+ E.rodandoRelogio=false;
+ if(E.intervalo){ clearInterval(E.intervalo); E.intervalo=null; }
+}
+function atualizarHud(){
+ var fase=FASES[E.fase];
+ var contador=document.getElementById('jm-contador');
+ if(contador) contador.textContent='🐾 '+E.achados+'/'+fase.casais+' casais';
+ var relogio=document.getElementById('jm-relogio');
+ if(relogio) relogio.textContent='🕒 '+formatarTempo(E.segundos)+
+  ' · '+E.tentativas+(E.tentativas===1?' tentativa':' tentativas');
+ var objetivo=document.getElementById('jm-hud-objetivo');
+ if(objetivo) objetivo.textContent=fase.titulo;
+}
+function mostrarFala(texto,ms){
+ var fala=document.getElementById('jm-fala');
+ if(!fala) return;
+ fala.textContent=texto;
+ fala.style.display='block';
+ agendar(function(){ if(fala) fala.style.display='none'; },ms||2200);
+}
+
+// ===== Fase / cartas =====
+function prepararFase(indice,comIntro){
+ limparTimers();
+ pararRelogio();
+ E.fase=clamp(indice,0,FASES.length-1);
+ E.abertas=[]; E.travado=false; E.achados=0; E.tentativas=0; E.segundos=0;
+ var fase=FASES[E.fase];
+ var escolhidos=embaralhar(ANIMAIS).slice(0,fase.casais);
+ var baralho=[];
+ escolhidos.forEach(function(animal){
+  baralho.push({animal:animal,sexo:'m'});
+  baralho.push({animal:animal,sexo:'f'});
+ });
+ E.cartas=embaralhar(baralho).map(function(c,i){
+  return {animal:c.animal,sexo:c.sexo,indice:i,virada:false,achada:false,botao:null};
+ });
+ var dentro=document.getElementById('jm-dentro');
+ if(dentro) dentro.textContent='';
+ montarGrade();
+ atualizarHud();
+ if(comIntro) mostrarIntro();
+ else comecarPartida();
+}
+function montarGrade(){
+ var fase=FASES[E.fase];
+ var grade=document.getElementById('jm-grade');
+ grade.innerHTML='';
+ grade.style.gridTemplateColumns='repeat('+fase.colunas+',1fr)';
+ // Cartas cabem na altura do mar sem rolar a tela.
+ var linhas=Math.ceil(E.cartas.length/fase.colunas);
+ grade.style.width='min(560px,100%,calc((100dvh - 300px) * '+
+  (fase.colunas*0.75/linhas).toFixed(3)+'))';
+ E.cartas.forEach(function(carta){
+  var botao=el('button','jm-carta'); botao.type='button';
+  botao.setAttribute('aria-label','Carta virada para baixo');
+  var inner=el('span','jm-carta-inner');
+  var verso=el('span','jm-face jm-verso');
+  verso.appendChild(el('span','','🌊'));
+  verso.appendChild(el('small','','ARCA'));
+  var frente=el('span','jm-face jm-frente');
+  var femea=carta.sexo==='f';
+  frente.appendChild(el('span','jm-sexo '+(femea?'jm-sexo-f':'jm-sexo-m'),
+   femea?'♀':'♂'));
+  if(femea) frente.appendChild(el('span','jm-laco','🎀'));
+  frente.appendChild(el('span','jm-emoji',carta.animal.emoji));
+  frente.appendChild(el('span','jm-nome',
+   femea?carta.animal.femea:carta.animal.macho));
+  inner.append(verso,frente);
+  botao.appendChild(inner);
+  botao.style.animationDelay=(E.cartas.indexOf(carta)*35)+'ms';
+  botao.onclick=function(){ virarCarta(carta); };
+  carta.botao=botao;
+  grade.appendChild(botao);
+ });
+}
+function pintarCarta(carta){
+ carta.botao.classList.toggle('virada',carta.virada||carta.achada);
+ carta.botao.classList.toggle('achada',carta.achada);
+ var nomeCarta=carta.sexo==='f'?carta.animal.femea:carta.animal.macho;
+ carta.botao.setAttribute('aria-label',carta.achada
+  ?('Casal achado: '+carta.animal.macho+' e '+carta.animal.femea)
+  :(carta.virada?nomeCarta:'Carta virada para baixo'));
+}
+function comecarPartida(){
+ fecharPainel();
+ var fase=FASES[E.fase];
+ if(fase.espiada>0){
+  E.modo='espiada'; E.travado=true;
+  E.cartas.forEach(function(c){ c.virada=true; pintarCarta(c); });
+  mostrarFala('Olhe bem onde cada casal se esconde… 👀',fase.espiada);
+  agendar(function(){
+   if(!E||E.modo!=='espiada') return;
+   E.cartas.forEach(function(c){ c.virada=false; pintarCarta(c); });
+   E.travado=false; E.modo='jogando';
+   iniciarRelogio();
+   mostrarFala('Agora ache os casais! 🛶',1600);
+  },fase.espiada);
+ }else{
+  E.modo='jogando';
+  iniciarRelogio();
+  mostrarFala('Ache os casais! 🛶',1600);
+ }
+}
+function virarCarta(carta){
+ if(!E||E.modo!=='jogando'||E.travado) return;
+ if(carta.virada||carta.achada) return;
+ if(!E.rodandoRelogio) iniciarRelogio();
+ carta.virada=true;
+ pintarCarta(carta);
+ tocarNotas([660]);
+ E.abertas.push(carta);
+ if(E.abertas.length<2) return;
+ E.tentativas++;
+ atualizarHud();
+ var a=E.abertas[0], b=E.abertas[1];
+ E.abertas=[];
+ if(a.animal.id===b.animal.id){
+  a.achada=true; b.achada=true;
+  pintarCarta(a); pintarCarta(b);
+  E.achados++;
+  atualizarHud();
+  var dentro=document.getElementById('jm-dentro');
+  if(dentro) dentro.textContent+=a.animal.emoji;
+  tocarNotas([784,988]);
+  var fase=FASES[E.fase];
+  if(E.achados>=fase.casais){
+   E.travado=true;
+   pararRelogio();
+   tocarNotas([523,659,784,1047]);
+   mostrarFala('Todos os casais entraram! 🌈',1800);
+   agendar(function(){ if(E) completarFase(); },1400);
+  }else{
+   mostrarFala(a.animal.macho+' e '+a.animal.femea+' dentro da arca! '+a.animal.emoji,1700);
+  }
+ }else{
+  E.travado=true;
+  agendar(function(){
+   if(!E) return;
+   a.virada=false; b.virada=false;
+   pintarCarta(a); pintarCarta(b);
+   E.travado=false;
+  },850);
+ }
+}
+
+// ===== Painéis =====
+function caixaPainel(){
+ var painel=document.getElementById('jm-painel');
+ painel.innerHTML='';
+ painel.style.display='flex';
+ var caixa=el('div','jm-caixa');
+ painel.appendChild(caixa);
+ return caixa;
+}
+function fecharPainel(){
+ var painel=document.getElementById('jm-painel');
+ if(painel){ painel.style.display='none'; painel.innerHTML=''; }
+}
+function linhaBotoes(caixa,botoes){
+ var linha=el('div','jm-linha-botoes');
+ botoes.forEach(function(b){
+  var botao=el('button',b.classe,b.texto); botao.type='button';
+  botao.onclick=b.fn;
+  linha.appendChild(botao);
+ });
+ caixa.appendChild(linha);
+}
+function caixaVersiculo(caixa,ref){
+ var verso=el('div','jm-verso-box');
+ verso.appendChild(el('p','ref','Está escrito em '+ref));
+ var corpo=el('div','','Carregando o versículo…');
+ verso.appendChild(corpo);
+ caixa.appendChild(verso);
+ var fnVerso=E.callbacks.mostrarVersiculo||
+  (typeof mostrarVersoDesafio==='function'?mostrarVersoDesafio:null);
+ if(!fnVerso){ corpo.textContent='Leia em '+ref+' na aba Bíblia.'; return; }
+ try{
+  var r=fnVerso(ref,corpo);
+  if(r&&r.catch) r.catch(function(){
+   if(corpo.textContent.indexOf('Carregando')===0)
+    corpo.textContent='Leia em '+ref+' na aba Bíblia.';
+  });
+ }catch(e){ corpo.textContent='Leia em '+ref+' na aba Bíblia.'; }
+}
+function mostrarPainelSimples(titulo,texto,botoes,ref){
+ E.modo='painel';
+ var caixa=caixaPainel();
+ caixa.appendChild(el('h3','',titulo));
+ caixa.appendChild(el('p','jm-historia',texto));
+ if(ref) caixaVersiculo(caixa,ref);
+ linhaBotoes(caixa,botoes);
+}
+function botaoAviso(voltarFn){
+ return {texto:'Avise o criador',classe:'jm-vermelho',
+  fn:function(){ abrirAvisoCriador(voltarFn); }};
+}
+function mostrarIntro(){
+ E.modo='painel';
+ var fase=FASES[E.fase];
+ var caixa=caixaPainel();
+ caixa.appendChild(el('p','jm-tag',
+  TITULO.toUpperCase()+' · FASE '+(E.fase+1)+' DE '+FASES.length));
+ caixa.appendChild(el('h3','',fase.titulo));
+ caixa.appendChild(el('p','jm-ref2','Está escrito em '+fase.ref));
+ caixa.appendChild(el('p','jm-historia',fase.historia));
+ caixa.appendChild(el('p','jm-objetivo',fase.objetivo));
+ caixaVersiculo(caixa,fase.ref);
+ linhaBotoes(caixa,[
+  {texto:'Continuar',classe:'jm-azul',fn:function(){ comecarPartida(); }},
+  botaoAviso(function(){ mostrarIntro(); }),
+  {texto:'Sair',classe:'jm-preto',fn:function(){ fecharInterno(true); }}
+ ]);
+}
+function continuarDoPause(){
+ fecharPainel();
+ E.modo=E.modoAntesPause==='espiada'?'espiada':'jogando';
+ if(E.modo==='jogando'&&E.achados<FASES[E.fase].casais)
+  iniciarRelogio();
+}
+function abrirPause(preservar){
+ if(!preservar){
+  E.modoAntesPause=E.modo;
+  pararRelogio();
+ }
+ E.modo='pause';
+ var fase=FASES[E.fase];
+ var caixa=caixaPainel();
+ caixa.appendChild(el('p','jm-tag',TITULO.toUpperCase()+' · PAUSA'));
+ caixa.appendChild(el('h3','',fase.titulo));
+ caixa.appendChild(el('p','jm-ref2','Está escrito em '+fase.ref));
+ caixa.appendChild(el('p','jm-historia',fase.historia));
+ caixa.appendChild(el('p','jm-objetivo',
+  'Casais achados: '+E.achados+' de '+fase.casais+
+  ' · Tentativas: '+E.tentativas+' · Tempo: '+formatarTempo(E.segundos)));
+ linhaBotoes(caixa,[
+  {texto:'Continuar',classe:'jm-azul',fn:function(){ continuarDoPause(); }},
+  {texto:'Salvar',classe:'jm-amarelo',fn:function(){
+    var p=obterProgresso();
+    p.faseMaxima=Math.max(p.faseMaxima,E.fase);
+    salvarProgresso(p);
+    mostrarPainelSimples('Progresso salvo ✓',
+     'Sua jornada está guardada na sua conta: você continua da '+
+     fase.titulo.toLowerCase()+'.',
+     [{texto:'Continuar',classe:'jm-azul',fn:function(){
+        continuarDoPause();
+      }}]);
+   }},
+  botaoAviso(function(){ abrirPause(true); }),
+  {texto:'Sair',classe:'jm-preto',fn:function(){ fecharInterno(true); }}
+ ]);
+}
+function abrirAvisoCriador(voltarFn){
+ E.modo='aviso';
+ var fase=FASES[E.fase];
+ var caixa=caixaPainel();
+ caixa.appendChild(el('h3','','Avise o criador'));
+ caixa.appendChild(el('p','jm-ref2',
+  'Fase: '+TITULO+' — '+fase.titulo+' ('+fase.ref+')'));
+ caixa.appendChild(el('p','',
+  'Encontrou um problema nesta fase? Escreva aqui que o criador do jogo recebe.'));
+ var texto=document.createElement('textarea');
+ texto.id='jm-aviso-texto'; texto.rows=4;
+ texto.placeholder='Digite o problema aqui...';
+ caixa.appendChild(texto);
+ var linha=el('div','jm-linha-botoes');
+ var enviar=el('button','jm-vermelho','Enviar aviso'); enviar.type='button';
+ enviar.onclick=function(){
+  var msg=texto.value.trim();
+  if(!msg){ texto.focus(); return; }
+  enviar.disabled=true; enviar.textContent='Enviando...';
+  enviarAvisoCriador(msg,function(ok){
+   mostrarPainelSimples(ok?'Aviso enviado ✓':'Aviso guardado',
+    ok?'Obrigado! O criador vai ver o problema nesta fase.'
+      :'Sem conexão com o banco agora: o aviso ficou guardado neste aparelho e sobe depois.',
+    [{texto:'Continuar',classe:'jm-azul',fn:voltarFn}]);
+  });
+ };
+ var voltar=el('button','jm-azul','Voltar'); voltar.type='button';
+ voltar.onclick=voltarFn;
+ linha.append(enviar,voltar);
+ caixa.appendChild(linha);
+ try{ texto.focus(); }catch(e){}
+}
+function enviarAvisoCriador(msg,cb){
+ var fase=FASES[E.fase];
+ var info={jogoId:JOGO_ID,jogoTitulo:TITULO,faseIndice:E.fase,
+  faseTitulo:fase.titulo,referencia:fase.ref,mensagem:msg};
+ if(E.callbacks.avisarCriador){
+  try{
+   var r=E.callbacks.avisarCriador(info);
+   if(r&&r.then) r.then(function(ok){ cb(ok!==false); },function(){ cb(false); });
+   else cb(r!==false);
+  }catch(e){ cb(false); }
+  return;
+ }
+ var conta=obterUsuario();
+ var registro={fase:TITULO+' — '+fase.titulo,referencia:fase.ref,
+  mensagem:msg,usuario:conta?(conta.usuario||conta.nome||''):'',
+  criado_em:new Date().toISOString()};
+ try{
+  var fila=JSON.parse(localStorage.getItem('rc_avisos_criador')||'[]');
+  fila.push(registro);
+  localStorage.setItem('rc_avisos_criador',JSON.stringify(fila));
+ }catch(e){}
+ var cliente=obterSupabase();
+ if(cliente&&conta&&conta.id){
+  cliente.from('avisos_criador').insert({usuario_id:conta.id,fase:registro.fase,
+   referencia:registro.referencia,mensagem:msg})
+   .then(function(resp){ cb(!resp.error); },function(){ cb(false); });
+ }else cb(false);
+}
+
+// ===== Conclusão de fase / final =====
+function completarFase(){
+ var ultima=E.fase>=FASES.length-1;
+ E.tempoTotal+=E.segundos;
+ var p=obterProgresso();
+ p.tentativas=(p.tentativas||0)+1;
+ p.pontos=Math.max(p.pontos||0,(E.fase+1)*30);
+ if(ultima){
+  p.concluiu=(p.concluiu||0)+1;
+  p.faseMaxima=FASES.length-1;
+  if(E.tempoTotal<180) p.trofeuLeao=1;
+  if(E.tempoTotal<120) p.trofeuElefante=1;
+  if(E.tempoTotal>=600) p.trofeuPreguica=1;
+ }else p.faseMaxima=Math.max(p.faseMaxima||0,E.fase+1);
+ salvarProgresso(p);
+ if(ultima&&E.callbacks.aoConcluir){
+  try{ E.callbacks.aoConcluir(JOGO_ID,p); }catch(e){}
+ }
+ if(ultima&&(E.tempoTotal<180||E.tempoTotal>=600)){
+  // Conquistas de tempo do jogo (nao sao easter eggs): menos de 2
+  // minutos elefante, menos de 3 leao Rei da selva, 10 ou mais preguica.
+  if(E.tempoTotal<120){
+   mostrarBichozao('🐘','Memória de elefante!',E.tempoTotal,2);
+   trombetearElefante();
+  }else if(E.tempoTotal<180){
+   mostrarBichozao('🦁','Rei da selva!',E.tempoTotal,3);
+   rugirLeao();
+  }else{
+   mostrarBichozao('🦥','Preguiça!',E.tempoTotal,10);
+  }
+  agendar(function(){
+   var leao=document.getElementById('jm-leaozao');
+   if(leao) leao.remove();
+   if(E) mostrarPainelFaseCompleta(true);
+  },2800);
+ }else mostrarPainelFaseCompleta(ultima);
+}
+function mostrarPainelFaseCompleta(ultima){
+ var fase=FASES[E.fase];
+ var p=obterProgresso();
+ E.modo='painel';
+ var caixa=caixaPainel();
+ caixa.appendChild(el('p','jm-tag',
+  TITULO.toUpperCase()+' · FASE '+(E.fase+1)+' DE '+FASES.length));
+ caixa.appendChild(el('h3','',ultima?FINAL_TITULO:'Você passou de fase!'));
+ caixa.appendChild(el('p','jm-historia',ultima?FINAL_TEXTO:fase.historia));
+ caixa.appendChild(el('p','jm-objetivo',
+  'Casais: '+fase.casais+' de '+fase.casais+
+  ' · Tentativas: '+E.tentativas+
+  ' · Tempo: '+formatarTempo(E.segundos)+
+  (ultima?' · Tempo total: '+formatarTempo(E.tempoTotal):'')));
+ caixaVersiculo(caixa,ultima?FINAL_REF:fase.ref);
+ if(ultima){
+  caixa.appendChild(el('p','jm-objetivo',
+   'Progresso salvo no seu perfil: '+p.concluiu+' vitória(s) · '+
+   p.tentativas+' fases concluídas.'));
+  linhaBotoes(caixa,[
+   {texto:'🔄 Embaralhar de novo',classe:'jm-verde',fn:function(){
+     prepararFase(E.fase,false);
+    }},
+   {texto:'Jogar de novo',classe:'jm-azul',fn:function(){
+     prepararFase(0,true);
+    }},
+   botaoAviso(function(){ mostrarPainelFaseCompleta(true); }),
+   {texto:'Voltar aos jogos',classe:'jm-preto',fn:function(){
+     fecharInterno(true);
+    }}
+  ]);
+ }else{
+  linhaBotoes(caixa,[
+   {texto:'Próxima fase',classe:'jm-azul',fn:function(){
+     prepararFase(E.fase+1,true);
+    }},
+   {texto:'🔄 Embaralhar de novo',classe:'jm-verde',fn:function(){
+     prepararFase(E.fase,false);
+    }},
+   botaoAviso(function(){ mostrarPainelFaseCompleta(false); }),
+   {texto:'Sair',classe:'jm-preto',fn:function(){ fecharInterno(true); }}
+  ]);
+ }
+}
+
+window.iniciarJogoMemoria=iniciarJogoMemoria;
+window.fecharJogoMemoria=function(){ fecharInterno(false); };
+window.JOGO_MEMORIA_DADOS={
+ id:JOGO_ID,titulo:TITULO,descricao:DESCRICAO,
+ finalTitulo:FINAL_TITULO,finalTexto:FINAL_TEXTO,finalRef:FINAL_REF,
+ fases:FASES.map(function(f){
+  return {titulo:f.titulo,historia:f.historia,ref:f.ref,versiculo:f.ref};
+ }),
+ iniciar:iniciarJogoMemoria,
+ fechar:function(){ fecharInterno(false); },
+ estado:function(){ return E; }
+};
+})();

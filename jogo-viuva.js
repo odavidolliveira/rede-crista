@@ -1,0 +1,1423 @@
+// ===== A Viúva e o Azeite (2D leve, canvas) =====
+// Jogo educativo de 2 Reis 4:1-7, todo dentro da casa da viuva: o
+// cobrador vem cobrar e sai, ela ora no quarto, sai para falar com
+// Eliseu, pega 10 vasilhas emprestadas e volta para casa; fechou a
+// porta, vem a cutscene do azeite enchendo as vasilhas.
+// Sem biblioteca externa e sem mapa grande: um cenario so, a casa,
+// pensado para rodar leve no celular. Joystick para andar, botao de
+// acao contextual, WASD/setas + E/espaco no PC, pause azul Continuar /
+// amarelo Salvar / vermelho Avise o criador / preto Sair.
+//
+// API (quem chama e o index.html, igual aos outros jogos):
+//   window.iniciarJogoViuva(container, callbacks)
+//     callbacks: faseInicial, obterProgresso(id), salvarProgresso(id,p),
+//       mostrarVersiculo(ref, elemento), avisarCriador(info), aoSair(),
+//       aoConcluir(id, progresso), obterSupabase(), obterUsuario().
+//   Retorna {fechar, estado} ou null. window.JOGO_VIUVA_DADOS expoe os
+//   dados do card. Progresso id 'viuva': {faseMaxima, concluiu,
+//   tentativas, pontos}, o mesmo formato que o merge da conta guarda.
+(function(){
+'use strict';
+
+var JOGO_ID='viuva';
+var TITULO='A Viúva e o Azeite';
+var DESCRICAO='Dentro da casa da viúva: o cobrador vem cobrar a dívida e ameaça levar os dois filhos. Com uma só botija de azeite em casa, ela recebe a palavra de Eliseu, ora no quarto, sai para falar com Eliseu, pega 10 vasilhas emprestadas e volta para casa; depois fecha a porta e o azeite enche todas — e o azeite não acaba até encher a última vasilha.';
+var FINAL_TITULO='A dívida foi paga!';
+var FINAL_TEXTO='Ela vendeu o azeite, pagou a dívida e ainda viveu do que sobrou com os filhos. O pouco que havia em casa, entregue a Deus, foi suficiente — porque o azeite só parou quando não havia mais vasilha.';
+var FINAL_REF='2 Reis 4:7';
+var TOTAL_VASILHAS=10;
+
+var FASES=[
+ {titulo:'Fase 1 — O cobrador vem',ref:'2 Reis 4:1-4',
+  historia:'O marido morreu, a dívida ficou, e o credor vem à casa cobrar, ameaçando levar os dois filhos para serem servos. Depois que ele sai, a viúva ora no quarto, sai de casa e clama a Eliseu. Em casa só há uma botija de azeite — e Eliseu manda pedir emprestadas muitas vasilhas vazias aos vizinhos.',
+  objetivo:'Ore no quarto, saia para falar com Eliseu e guarde as vasilhas.'},
+ {titulo:'Fase 2 — Fechar a porta e derramar',ref:'2 Reis 4:5-6',
+  historia:'As vasilhas emprestadas estão dentro de casa. Como Eliseu ordenou, a viúva fecha a porta sobre si e sobre os filhos e começa a derramar o azeite da botija — e ele não acaba, vasilha após vasilha.',
+  objetivo:'Feche a porta e veja o azeite encher as vasilhas.'},
+ {titulo:'Fase 3 — Pagar a dívida',ref:'2 Reis 4:7',
+  historia:'Todas as vasilhas estão cheias, e o azeite só parou quando não havia mais nenhuma. Eliseu diz: "Vai, vende o azeite, e paga a tua dívida; e tu e teus filhos vivei do resto." Leve as vasilhas cheias até a porta, uma por vez.',
+  objetivo:'Venda as vasilhas cheias na porta e pague o cobrador.'}
+];
+
+// Posicoes fixas da casa (mundo logico 1000x620, camera parada).
+var PORTA={x:500,y:528};
+var MESA={x:400,y:306};
+var ORACAO={x:772,y:330};
+var GUARDAR=[
+ {x:145,y:196},{x:228,y:196},{x:145,y:266},{x:228,y:266},
+ {x:145,y:336},{x:228,y:336},{x:145,y:406},{x:228,y:406},
+ {x:145,y:476},{x:228,y:476}
+];
+// Vasilhas emprestadas do lado de fora, junto as casas dos vizinhos:
+// ela pega 10, uma por vez, e volta para casa com cada uma.
+var VASILHAS_FORA=[
+ {x:150,y:430},{x:250,y:452},{x:350,y:430},{x:660,y:430},
+ {x:760,y:452},{x:860,y:430},{x:180,y:528},{x:320,y:540},
+ {x:700,y:540},{x:850,y:528}
+];
+var CORES_VASILHA=['#b5651d','#8a5a33','#c98a3a','#9c4a2f','#a8743f','#7a4a21'];
+
+var E=null;
+
+function el(tag,classe,texto){
+ var e=document.createElement(tag);
+ if(classe) e.className=classe;
+ if(texto!==undefined) e.textContent=texto;
+ return e;
+}
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function distancia(x1,y1,x2,y2){ return Math.hypot(x2-x1,y2-y1); }
+function interpolar(a,b,t){ return a+(b-a)*clamp(t,0,1); }
+
+var CSS_JV=[
+'.jv-tela{position:fixed;inset:0;z-index:999;background:#2b1d12;overflow:hidden;touch-action:none;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif}',
+'.jv-tela button,.jv-tela textarea{font-family:inherit;font-weight:600}',
+'.jv-canvas{position:absolute;inset:0;display:block}',
+'.jv-hud{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px 10px;box-sizing:border-box;padding:10px 12px;pointer-events:none;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}',
+'.jv-hud-esq{display:flex;flex-direction:column;gap:2px;max-width:64%;min-width:0;overflow-wrap:break-word}',
+'.jv-hud-esq b{font-size:16px}.jv-hud-esq span{font-size:13.5px;line-height:1.35}',
+'.jv-hud-dir{display:flex;align-items:center;gap:10px;flex:none}',
+'.jv-contador{background:rgba(43,29,18,.72);border:2px solid rgba(255,217,77,.85);border-radius:999px;padding:9px 16px;font-size:17px;font-weight:bold;max-width:42vw;box-sizing:border-box;text-align:center;overflow-wrap:break-word;line-height:1.3}',
+'#jv-pause{pointer-events:auto;width:46px;height:46px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(43,29,18,.72);color:#fff;font-size:17px;cursor:pointer}',
+'.jv-fala{position:absolute;top:78px;left:50%;transform:translateX(-50%);z-index:3;width:max-content;max-width:min(620px,92vw);box-sizing:border-box;max-height:36vh;max-height:36dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;overflow-wrap:break-word;line-height:1.4;background:rgba(255,248,230,.96);color:#4a3319;border-radius:22px;padding:9px 18px;font-weight:bold;font-size:15.5px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}',
+'.jv-joy{position:absolute;left:26px;bottom:26px;z-index:3;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);touch-action:none}',
+'.jv-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.8);border:2px solid rgba(74,51,25,.55);transform:translate(-50%,-50%);pointer-events:none}',
+'.jv-botoes{position:absolute;right:24px;bottom:34px;z-index:3;display:flex;flex-direction:column;gap:14px;align-items:flex-end}',
+'.jv-botoes button{border:2px solid rgba(255,255,255,.8);border-radius:999px;padding:17px 24px;font-size:17px;font-weight:bold;color:#fff;background:#1a73c9;cursor:pointer;touch-action:none;max-width:62vw;overflow-wrap:break-word;white-space:normal;line-height:1.3}',
+'.jv-botoes button:disabled{opacity:.55;cursor:default}',
+'.jv-dialogo{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;width:min(680px,94vw);max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);flex-direction:column;background:rgba(20,32,54,.96);color:#eef4fb;border:1px solid rgba(255,217,77,.55);border-radius:18px;padding:16px 18px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.5)}',
+'.jv-dialogo .jv-falante{color:#ffd94d;font-weight:bold;font-size:14px;letter-spacing:1px;margin:0 0 6px;text-transform:uppercase;flex:none;overflow-wrap:break-word}',
+'.jv-dialogo .jv-texto{font-size:clamp(15px,4.4vw,17px);line-height:1.55;margin:0;overflow:auto;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word}',
+'.jv-dialogo .jv-ref{color:#b9c9da;font-size:13.5px;margin:8px 0 0;flex:none;overflow-wrap:break-word}',
+'.jv-painel{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(5,15,28,.55);padding:16px;box-sizing:border-box}',
+'.jv-caixa{background:rgba(13,32,54,.97);color:#eef4fb;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:20px 22px;max-width:660px;width:100%;max-height:94%;max-height:94dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 18px 50px rgba(0,0,0,.5);box-sizing:border-box}',
+'.jv-caixa h3{margin:4px 0 8px;font-size:23px;color:#fff}',
+'.jv-tag{letter-spacing:2px;font-size:12px;font-weight:bold;color:#ffd94d;margin:0}',
+'.jv-ref2{color:#b9c9da;font-size:13.5px}',
+'.jv-historia{font-size:16.5px;line-height:1.55}',
+'.jv-objetivo{font-size:14px;color:#ffd94d;font-weight:bold;line-height:1.5}',
+'.jv-verso{font-family:Lora,Georgia,serif;background:rgba(255,255,255,.07);border-left:4px solid #ffd94d;border-radius:8px;padding:12px 14px;margin:12px 0;line-height:1.65}',
+'.jv-verso .ref{color:#ffd94d;font-weight:bold;font-size:13px;margin:0 0 6px}',
+'.jv-linha-botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;flex:none}',
+'.jv-linha-botoes button{flex:1;min-width:min(140px,100%);overflow-wrap:break-word;white-space:normal;border:0;border-radius:12px;padding:15px 16px;font-size:16.5px;font-weight:bold;cursor:pointer;color:#fff}',
+'.jv-azul{background:#1a73c9}.jv-vermelho{background:#c92b3a}.jv-amarelo{background:#e8b93d;color:#3a2c00!important}.jv-preto{background:#111}.jv-verde{background:#2e8a4f}',
+'.jv-caixa textarea{width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font-size:16px}'
+].join('\n');
+
+function injetarCss(){
+ if(document.getElementById('jogo-viuva-css')) return;
+ var style=document.createElement('style');
+ style.id='jogo-viuva-css';
+ style.textContent=CSS_JV;
+ (document.head||document.body).appendChild(style);
+}
+
+// ===== Progresso / usuario / supabase (callbacks ou globais) =====
+function obterProgresso(){
+ var p=null;
+ if(E.callbacks.obterProgresso){
+  try{ p=E.callbacks.obterProgresso(JOGO_ID); }catch(e){}
+ }else if(typeof dadosJogoBiblico==='function'){
+  try{ p=dadosJogoBiblico(JOGO_ID); }catch(e){}
+ }
+ p=p||{};
+ return {faseMaxima:p.faseMaxima||0,concluiu:p.concluiu||0,
+  tentativas:p.tentativas||0,pontos:p.pontos||0};
+}
+function salvarProgresso(p){
+ E.progresso=p;
+ if(E.callbacks.salvarProgresso){
+  try{ E.callbacks.salvarProgresso(JOGO_ID,p); }catch(e){}
+ }else if(typeof salvarJogoBiblico==='function'){
+  try{ salvarJogoBiblico(JOGO_ID,p); }catch(e){}
+ }
+}
+function obterUsuario(){
+ if(E.callbacks.obterUsuario){
+  try{ return E.callbacks.obterUsuario(); }catch(e){ return null; }
+ }
+ if(typeof contaAtual==='function'){
+  try{
+   var c=contaAtual();
+   return c?{id:c.id||c.usuario,nome:c.nome||c.usuario,usuario:c.usuario}:null;
+  }catch(e){}
+ }
+ return null;
+}
+function obterSupabase(){
+ if(E.callbacks.obterSupabase){
+  try{ return E.callbacks.obterSupabase(); }catch(e){ return null; }
+ }
+ return (typeof sb!=='undefined')?sb:null;
+}
+
+// ===== Montagem da tela =====
+function iniciarJogoViuva(container,callbacks){
+ callbacks=callbacks||{};
+ var alvo=typeof container==='string'?document.getElementById(container):container;
+ if(!alvo) return null;
+ if(E) fecharInterno(false);
+ injetarCss();
+ var antigo=document.getElementById('jogo-viuva-tela');
+ if(antigo) antigo.remove();
+
+ E={
+  callbacks:callbacks,container:alvo,modo:'cutscene',modoAntesPause:'jogando',
+  fase:0,etapa:'',tempo:0,ultimoQuadro:0,raf:0,fechado:false,
+  jogador:{x:360,y:410,dir:1,passo:0,andando:false,ajoelhada:false},
+  filhos:[{x:292,y:348,dir:1},{x:452,y:348,dir:-1}],
+  cobrador:{x:PORTA.x,y:612,visivel:false,dir:-1},
+  eliseu:{x:680,y:486,visivel:false,dir:-1},cena:'casa',posicaoCena:null,
+  vizinho:{x:PORTA.x-64,y:548,visivel:false},
+  carregando:null,guardadas:0,cheias:0,vendidas:0,moedas:0,
+  entregaPronta:false,entregaTimer:0,portaAberta:true,orou:false,
+  enchendo:0,nivelAtual:0,derramando:false,dividaPaga:false,
+  joy:{x:0,y:0,ativo:false,id:null},teclas:{},
+  acaoSegurando:false,cutscene:null,falaAte:0,progresso:null,
+  reduzido:!!(window.matchMedia&&
+   window.matchMedia('(prefers-reduced-motion: reduce)').matches),
+  ouvintes:[]
+ };
+ E.progresso=obterProgresso();
+ var faseInicial=callbacks.faseInicial;
+ if(typeof faseInicial!=='number'||isNaN(faseInicial)){
+  faseInicial=E.progresso.concluiu>0?0:
+   Math.min(E.progresso.faseMaxima,FASES.length-1);
+ }
+ E.fase=clamp(Math.floor(faseInicial),0,FASES.length-1);
+
+ montarOverlay();
+ ligarEntradas();
+ redimensionar();
+ prepararFase(E.fase,true);
+ E.ultimoQuadro=(window.performance&&performance.now)?performance.now():Date.now();
+ E.raf=requestAnimationFrame(quadro);
+ return {fechar:function(){ fecharInterno(true); },
+         estado:function(){ return E; }};
+}
+
+function montarOverlay(){
+ var tela=el('div','jv-tela'); tela.id='jogo-viuva-tela';
+ var canvas=document.createElement('canvas');
+ canvas.className='jv-canvas'; canvas.id='jv-canvas';
+ canvas.setAttribute('aria-label','Casa da viúva: ande com o joystick e use o botão de ação');
+ tela.appendChild(canvas);
+
+ var hud=el('div','jv-hud');
+ var esq=el('div','jv-hud-esq');
+ var tituloHud=el('b','',TITULO); tituloHud.id='jv-hud-titulo';
+ var objetivoHud=el('span',''); objetivoHud.id='jv-hud-objetivo';
+ esq.append(tituloHud,objetivoHud);
+ var dir=el('div','jv-hud-dir');
+ var contador=el('span','jv-contador','🏺 0/'+TOTAL_VASILHAS);
+ contador.id='jv-contador';
+ var pause=el('button','','❚❚'); pause.id='jv-pause'; pause.type='button';
+ pause.setAttribute('aria-label','Pausar');
+ pause.onclick=function(){
+  if(E&&(E.modo==='jogando'||E.modo==='cutscene')) abrirPause();
+ };
+ dir.append(contador,pause);
+ hud.append(esq,dir);
+ tela.appendChild(hud);
+
+ var fala=el('div','jv-fala'); fala.id='jv-fala'; fala.style.display='none';
+ tela.appendChild(fala);
+
+ var joy=el('div','jv-joy'); joy.id='jv-joy';
+ joy.setAttribute('aria-label','Joystick para andar pela casa');
+ var knob=el('div','jv-knob'); knob.id='jv-knob';
+ joy.appendChild(knob);
+ tela.appendChild(joy);
+
+ var botoes=el('div','jv-botoes');
+ var acao=el('button','','Ação'); acao.id='jv-acao'; acao.type='button';
+ botoes.appendChild(acao);
+ tela.appendChild(botoes);
+
+ var dialogo=el('div','jv-dialogo'); dialogo.id='jv-dialogo';
+ dialogo.style.display='none';
+ tela.appendChild(dialogo);
+
+ var painel=el('div','jv-painel'); painel.id='jv-painel';
+ painel.style.display='none';
+ tela.appendChild(painel);
+
+ document.body.appendChild(tela);
+ E.tela=tela; E.canvas=canvas;
+ try{ E.ctx=canvas.getContext('2d'); }catch(e){ E.ctx=null; }
+}
+
+function ouvir(alvo,tipo,fn,opcoes){
+ alvo.addEventListener(tipo,fn,opcoes);
+ E.ouvintes.push([alvo,tipo,fn,opcoes]);
+}
+function ligarEntradas(){
+ var joy=document.getElementById('jv-joy');
+ var knob=document.getElementById('jv-knob');
+ function moverJoy(ev){
+  var r=joy.getBoundingClientRect();
+  var cx=r.left+r.width/2, cy=r.top+r.height/2;
+  var dx=ev.clientX-cx, dy=ev.clientY-cy;
+  var max=r.width/2-8;
+  var d=Math.hypot(dx,dy);
+  if(d>max){ dx=dx/d*max; dy=dy/d*max; }
+  E.joy.x=dx/max; E.joy.y=dy/max;
+  knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';
+ }
+ ouvir(joy,'pointerdown',function(ev){
+  ev.preventDefault();
+  E.joy.ativo=true; E.joy.id=ev.pointerId;
+  try{ joy.setPointerCapture(ev.pointerId); }catch(e){}
+  moverJoy(ev);
+ });
+ ouvir(joy,'pointermove',function(ev){
+  if(E.joy.ativo&&ev.pointerId===E.joy.id) moverJoy(ev);
+ });
+ function soltarJoy(ev){
+  if(ev.pointerId!==E.joy.id) return;
+  E.joy.ativo=false; E.joy.id=null; E.joy.x=0; E.joy.y=0;
+  knob.style.transform='translate(-50%,-50%)';
+ }
+ ouvir(joy,'pointerup',soltarJoy);
+ ouvir(joy,'pointercancel',soltarJoy);
+
+ var acao=document.getElementById('jv-acao');
+ ouvir(acao,'pointerdown',function(ev){
+  ev.preventDefault(); apertarAcao();
+ });
+ function soltarAcao(){ E.acaoSegurando=false; }
+ ouvir(acao,'pointerup',soltarAcao);
+ ouvir(acao,'pointerleave',soltarAcao);
+ ouvir(acao,'pointercancel',soltarAcao);
+
+ ouvir(window,'resize',redimensionar);
+ ouvir(document,'visibilitychange',function(){
+  if(document.hidden) pararVozCutscene();
+ });
+ ouvir(document,'keydown',function(ev){
+  var alvo=ev.target;
+  if(alvo&&(['INPUT','TEXTAREA','SELECT'].indexOf(alvo.tagName)>=0||
+   alvo.isContentEditable)) return;
+  var k=ev.key.toLowerCase();
+  if(['arrowleft','arrowright','arrowup','arrowdown',' '].indexOf(k)>=0)
+   ev.preventDefault();
+  if(k==='escape'||k==='p'){
+   if(E.modo==='jogando'||E.modo==='cutscene') abrirPause();
+   return;
+  }
+  E.teclas[k]=true;
+  if((k==='e'||k===' ')&&!ev.repeat) apertarAcao();
+ });
+ ouvir(document,'keyup',function(ev){
+  var k=ev.key.toLowerCase();
+  E.teclas[k]=false;
+  if(k==='e'||k===' ') E.acaoSegurando=false;
+ });
+}
+function redimensionar(){
+ if(!E||!E.canvas) return;
+ var dpr=Math.min(1.5,window.devicePixelRatio||1);
+ E.largura=window.innerWidth; E.altura=window.innerHeight;
+ E.canvas.width=Math.round(E.largura*dpr);
+ E.canvas.height=Math.round(E.altura*dpr);
+ E.canvas.style.width=E.largura+'px';
+ E.canvas.style.height=E.altura+'px';
+ E.dpr=dpr;
+ // A casa inteira cabe na tela: sem camera andando, sem mapa grande.
+ E.escala=Math.min(E.largura/1000,E.altura/620);
+ E.ox=(E.largura-1000*E.escala)/2;
+ E.oy=(E.altura-620*E.escala)/2;
+}
+
+// ===== Fases e cutscenes (tudo dentro da casa) =====
+function prepararFase(indice,comCutscene){
+ E.fase=indice;
+ E.jogador={x:360,y:410,dir:1,passo:0,andando:false,ajoelhada:false};
+ E.filhos=[{x:292,y:348,dir:1},{x:452,y:348,dir:-1}];
+ E.cobrador={x:PORTA.x,y:612,visivel:false,dir:-1};
+ E.eliseu={x:680,y:486,visivel:false,dir:-1};
+ E.cena='casa'; E.posicaoCena=null;
+ E.vizinho={x:PORTA.x-64,y:548,visivel:false};
+ E.carregando=null; E.acaoSegurando=false; E.derramando=false;
+ E.nivelAtual=0; E.enchendo=0;
+ if(indice===0){
+  E.guardadas=0; E.cheias=0; E.vendidas=0; E.moedas=0;
+  E.portaAberta=true; E.orou=false; E.dividaPaga=false;
+  E.etapa='orar'; E.entregaPronta=false; E.entregaTimer=0;
+ }else if(indice===1){
+  E.guardadas=TOTAL_VASILHAS; E.cheias=0; E.vendidas=0;
+  E.portaAberta=true; E.orou=true;
+  E.etapa='fechar-porta'; E.entregaPronta=false;
+ }else{
+  E.guardadas=TOTAL_VASILHAS; E.cheias=TOTAL_VASILHAS; E.vendidas=0;
+  E.moedas=0; E.portaAberta=true; E.orou=true; E.dividaPaga=false;
+  E.etapa='pegar-cheia'; E.entregaPronta=false;
+  E.cobrador.visivel=true; E.cobrador.x=PORTA.x+74; E.cobrador.y=548;
+  E.vizinho.visivel=true; E.vizinho.x=PORTA.x-74; E.vizinho.y=548;
+ }
+ atualizarHud(true);
+ if(comCutscene) iniciarCutscene(cutsceneDaFase(indice),function(){
+  definirModo('jogando');
+ });
+ else definirModo('jogando');
+}
+
+function cutsceneDaFase(indice){
+ if(indice===0) return [
+  {id:'casa',falante:'Na casa da viúva',ref:'2 Reis 4:1',
+   texto:'O marido morreu e a dívida ficou. Na casa, só a viúva, os dois filhos — e uma botija de azeite.'},
+  {id:'cobrador-entra',falante:'Toc, toc...',ref:'2 Reis 4:1',
+   texto:'Alguém bate à porta. É o credor, vindo cobrar o que o marido devia.'},
+  {id:'cobrador-cobra',falante:'O credor',ref:'2 Reis 4:1',
+   texto:'"A dívida venceu. Se não pagar, levarei os seus dois filhos para serem servos."'},
+  {id:'viuva-responde',falante:'A viúva',ref:'2 Reis 4:1',
+   texto:'"Meu marido temia ao Senhor, e o credor veio para levar os meus dois filhos para serem servos. E eu não tenho nada em casa, senão uma botija de azeite."'},
+  {id:'cobrador-sai',falante:'O credor sai',ref:'2 Reis 4:1',
+   texto:'O credor vai embora, mas a ameaça fica. Antes de sair para clamar a Eliseu, a viúva vai orar no quarto.'},
+  {id:'ir-orar',falante:'A viúva',ref:'Salmos 62:8',
+   texto:'"Derramai perante ele o vosso coração; Deus é o nosso refúgio." Ande pela casa até o quarto e ore.'}
+ ];
+ if(indice===1) return [
+  {id:'vasilhas-prontas',falante:'Dentro de casa',ref:'2 Reis 4:5',
+   texto:'As vasilhas emprestadas estão guardadas na sala e os filhos ajudam a mãe. Agora feche a porta, como Eliseu ordenou, e derrame.'}
+ ];
+ return [
+  {id:'vender',falante:'A palavra de Eliseu',ref:'2 Reis 4:7',
+   texto:'"Vai, vende o azeite, e paga a tua dívida; e tu e teus filhos vivei do resto." O comprador e o credor esperam junto à porta.'}
+ ];
+}
+
+// Voz do aparelho lendo a fala do balao, se houver e o alarido
+// estiver ligado. Cuidados para nao cortar/repetir/trocar a fala:
+// - limpa reticencias/travessao/referencia entre parenteses;
+// - quebra em frases curtas enfileiradas (fala longa numa utterance
+//   so e cortada no meio por alguns navegadores);
+// - cancela a fala anterior e espera um instante antes de falar
+//   (cancel+speak no mesmo instante derruba a fala nova no Android);
+// - um token invalida falas velhas: avancar/pular/fechar nao deixa
+//   a fala anterior voltar nem comecar atrasada;
+// - prefere voz pt-BR (a primeira voz pt da lista pode ser pt-PT);
+// - parar so cancela se quem esta falando e este jogo (nao corta
+//   uma leitura comecada fora dele).
+var vozTokenCutscene=0, vozAtivaCutscene=false;
+function falarCutscene(texto){
+ try{
+  if(!('speechSynthesis' in window)||!texto) return;
+  if(typeof alaridoLigado==='function'&&!alaridoLigado()) return;
+  var limpo=String(texto)
+   .replace(/\s*\([^)]*\)\s*$/,'')
+   .replace(/\.\.\./g,'. ')
+   .replace(/\s*[\u2014\u2013]\s*/g,', ')
+   .replace(/\s+/g,' ').trim();
+  if(!limpo) return;
+  var frases=limpo.match(/[^.!?;]+[.!?;]*/g)||[limpo];
+  var partes=[];
+  frases.forEach(function(frase){
+   frase=frase.trim();
+   while(frase.length>140){
+    var corte=frase.lastIndexOf(',',140);
+    if(corte<60) corte=frase.lastIndexOf(' ',140);
+    if(corte<60) corte=140;
+    partes.push(frase.slice(0,corte+1).trim());
+    frase=frase.slice(corte+1).trim();
+   }
+   if(frase) partes.push(frase);
+  });
+  var meuToken=++vozTokenCutscene;
+  vozAtivaCutscene=true;
+  window.speechSynthesis.cancel();
+  setTimeout(function(){
+   if(meuToken!==vozTokenCutscene) return; // avancou/pulou: nao fala
+   try{
+    if(window.speechSynthesis.paused) window.speechSynthesis.resume();
+    var vozes=window.speechSynthesis.getVoices()||[];
+    var voz=null,i;
+    for(i=0;i<vozes.length&&!voz;i++)
+     if(/^pt[-_]BR$/i.test(vozes[i].lang||'')) voz=vozes[i];
+    for(i=0;i<vozes.length&&!voz;i++)
+     if(/^pt/i.test(vozes[i].lang||'')) voz=vozes[i];
+    partes.forEach(function(parte,indice){
+     var u=new SpeechSynthesisUtterance(parte);
+     u.lang='pt-BR'; u.rate=0.95; u.pitch=0.95;
+     if(voz) u.voice=voz;
+     if(indice===partes.length-1){
+      u.onend=u.onerror=function(){
+       if(meuToken===vozTokenCutscene) vozAtivaCutscene=false;
+      };
+     }
+     window.speechSynthesis.speak(u);
+    });
+   }catch(e){ if(meuToken===vozTokenCutscene) vozAtivaCutscene=false; }
+  },70);
+ }catch(e){}
+}
+function pararVozCutscene(){
+ vozTokenCutscene++;
+ if(!vozAtivaCutscene) return;
+ vozAtivaCutscene=false;
+ try{
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
+ }catch(e){}
+}
+function iniciarCutscene(passos,aoTerminar){
+ E.cutscene={passos:passos,indice:0,tempo:0,aoTerminar:aoTerminar};
+ definirModo('cutscene');
+ mostrarPassoCutscene();
+}
+function mostrarPassoCutscene(){
+ var dialogo=document.getElementById('jv-dialogo');
+ if(!dialogo||!E.cutscene) return;
+ var passo=E.cutscene.passos[E.cutscene.indice];
+ E.cutscene.tempo=0;
+ dialogo.innerHTML='';
+ dialogo.appendChild(el('p','jv-falante',passo.falante));
+ dialogo.appendChild(el('p','jv-texto',passo.texto));
+ if(passo.ref) dialogo.appendChild(el('p','jv-ref','Está escrito em '+passo.ref));
+ var linha=el('div','jv-linha-botoes');
+ var continuar=el('button','jv-azul',
+  E.cutscene.indice>=E.cutscene.passos.length-1?'Começar':'Continuar');
+ continuar.type='button';
+ continuar.onclick=avancarCutscene;
+ linha.appendChild(continuar);
+ dialogo.appendChild(linha);
+ dialogo.style.display='flex';
+ var textoDialogo=dialogo.querySelector('.jv-texto');
+ if(textoDialogo) textoDialogo.scrollTop=0;
+ atualizarControlesVisiveis();
+ falarCutscene(passo.texto);
+}
+function avancarCutscene(){
+ if(!E.cutscene) return;
+ var agora=Date.now();
+ if(agora-(E.cutscene.ultimoAvanco||0)<350) return; // toque duplo nao pula
+ E.cutscene.ultimoAvanco=agora;
+ pararVozCutscene();
+ E.cutscene.indice++;
+ if(E.cutscene.indice>=E.cutscene.passos.length){
+  var fim=E.cutscene.aoTerminar;
+  E.cutscene=null;
+  document.getElementById('jv-dialogo').style.display='none';
+  if(fim) fim();
+ }else mostrarPassoCutscene();
+}
+// Posicoes dos atores durante a cutscene (a casa e o cenario).
+function atoresCutscene(){
+ var passo=E.cutscene?E.cutscene.passos[E.cutscene.indice]:null;
+ var t=E.reduzido?1:clamp((E.cutscene?E.cutscene.tempo:0)/1.8,0,1);
+ var c=E.cobrador;
+ c.visivel=false;
+ E.eliseu.visivel=false;
+ E.cena='casa';
+ E.posicaoCena=null;
+ if(!passo) return;
+ if(passo.cena==='fora'){
+  E.cena='fora';
+  E.eliseu.visivel=true;
+  if(passo.id==='sai-casa'){
+   E.posicaoCena={x:interpolar(500,590,t),y:interpolar(438,486,t),dir:1};
+   E.eliseu.x=680; E.eliseu.y=486;
+  }else if(passo.id==='volta-casa'){
+   E.posicaoCena={x:interpolar(590,500,t),y:interpolar(486,438,t),dir:-1};
+   E.eliseu.x=interpolar(680,880,t); E.eliseu.y=486;
+  }else{
+   E.posicaoCena={x:590,y:486,dir:1};
+   E.eliseu.x=680; E.eliseu.y=486;
+  }
+  return;
+ }
+ if(passo.id.indexOf('enche-')===0){
+  E.posicaoCena={x:MESA.x-118,y:MESA.y+66,dir:1};
+  return;
+ }
+ if(passo.id==='orando'||passo.id==='depois-oracao'){
+  E.posicaoCena={x:ORACAO.x,y:ORACAO.y,dir:-1,
+   ajoelhada:passo.id==='orando'};
+  return;
+ }
+ if(passo.id==='cobrador-entra'){
+  c.visivel=true;
+  c.x=interpolar(PORTA.x,PORTA.x,t);
+  c.y=interpolar(612,452,t);
+  E.portaAberta=t>0.25;
+ }else if(passo.id==='cobrador-cobra'||passo.id==='viuva-responde'){
+  c.visivel=true; c.x=PORTA.x; c.y=452; E.portaAberta=true;
+ }else if(passo.id==='cobrador-sai'){
+  c.visivel=true;
+  c.x=PORTA.x;
+  c.y=interpolar(452,612,t);
+  E.portaAberta=t<0.8;
+ }else if(passo.id==='ir-orar'){
+  E.portaAberta=true;
+ }
+}
+
+function definirModo(modo){
+ E.modo=modo;
+ atualizarControlesVisiveis();
+}
+function atualizarControlesVisiveis(){
+ var jogando=E&&E.modo==='jogando';
+ ['jv-joy','jv-acao'].forEach(function(id){
+  var e=document.getElementById(id);
+  if(e) e.style.display=jogando?'':'none';
+ });
+ var dialogo=document.getElementById('jv-dialogo');
+ if(dialogo&&E&&E.modo!=='cutscene') dialogo.style.display='none';
+}
+function falar(texto){
+ var fala=document.getElementById('jv-fala');
+ if(!fala) return;
+ fala.textContent=texto;
+ fala.style.display='block';
+ fala.scrollTop=0;
+ // nunca some antes de dar tempo de ler a fala inteira
+ E.falaAte=E.tempo+Math.max(2.6,1+texto.length/18);
+}
+
+// ===== Paineis, pause e aviso ao criador =====
+function caixaPainel(){
+ var painel=document.getElementById('jv-painel');
+ painel.innerHTML='';
+ var caixa=el('div','jv-caixa');
+ painel.appendChild(caixa);
+ painel.style.display='flex';
+ return caixa;
+}
+function fecharPainel(){
+ var painel=document.getElementById('jv-painel');
+ if(painel) painel.style.display='none';
+}
+function linhaBotoes(caixa,botoes){
+ var linha=el('div','jv-linha-botoes');
+ botoes.forEach(function(b){
+  var botao=el('button',b.classe||'jv-azul',b.texto);
+  botao.type='button';
+  botao.onclick=b.fn;
+  linha.appendChild(botao);
+ });
+ caixa.appendChild(linha);
+ return linha;
+}
+function caixaVersiculo(caixa,ref){
+ var verso=el('div','jv-verso');
+ verso.appendChild(el('p','ref','Está escrito em '+ref));
+ var corpo=el('div','','Carregando o versículo…');
+ verso.appendChild(corpo);
+ caixa.appendChild(verso);
+ var fnVerso=E.callbacks.mostrarVersiculo||
+  (typeof mostrarVersoDesafio==='function'?mostrarVersoDesafio:null);
+ if(!fnVerso){ corpo.textContent='Leia em '+ref+' na aba Bíblia.'; return; }
+ try{
+  var r=fnVerso(ref,corpo);
+  if(r&&r.catch) r.catch(function(){
+   if(corpo.textContent.indexOf('Carregando')===0)
+    corpo.textContent='Leia em '+ref+' na aba Bíblia.';
+  });
+ }catch(e){ corpo.textContent='Leia em '+ref+' na aba Bíblia.'; }
+}
+function mostrarPainelSimples(titulo,texto,botoes,ref){
+ definirModo('painel');
+ var caixa=caixaPainel();
+ caixa.appendChild(el('h3','',titulo));
+ caixa.appendChild(el('p','jv-historia',texto));
+ if(ref) caixaVersiculo(caixa,ref);
+ linhaBotoes(caixa,botoes);
+}
+function botaoAviso(voltarFn){
+ return {texto:'Avise o criador',classe:'jv-vermelho',
+  fn:function(){ abrirAvisoCriador(voltarFn); }};
+}
+function abrirPause(preservar){
+ pararVozCutscene(); // pausou: a voz para; ao voltar, a fala e relida
+ if(!preservar) E.modoAntesPause=E.modo;
+ definirModo('pause');
+ var fase=FASES[E.fase];
+ var caixa=caixaPainel();
+ caixa.appendChild(el('p','jv-tag',TITULO.toUpperCase()+' · PAUSA'));
+ caixa.appendChild(el('h3','',fase.titulo));
+ caixa.appendChild(el('p','jv-ref2','Está escrito em '+fase.ref));
+ caixa.appendChild(el('p','jv-historia',fase.historia));
+ caixa.appendChild(el('p','jv-objetivo',objetivoAtual()));
+ linhaBotoes(caixa,[
+  {texto:'Continuar',classe:'jv-azul',fn:function(){
+    fecharPainel();
+    definirModo(E.modoAntesPause==='cutscene'?'cutscene':'jogando');
+    if(E.modo==='cutscene') mostrarPassoCutscene();
+   }},
+  {texto:'Salvar',classe:'jv-amarelo',fn:function(){
+    var p=obterProgresso();
+    p.faseMaxima=Math.max(p.faseMaxima,E.fase);
+    salvarProgresso(p);
+    mostrarPainelSimples('Progresso salvo ✓',
+     'Sua jornada está guardada na sua conta: você continua da '+
+     fase.titulo.toLowerCase()+'.',
+     [{texto:'Continuar',classe:'jv-azul',fn:function(){
+        fecharPainel();
+        definirModo(E.modoAntesPause==='cutscene'?'cutscene':'jogando');
+        if(E.modo==='cutscene') mostrarPassoCutscene();
+      }}]);
+   }},
+  botaoAviso(function(){ abrirPause(true); }),
+  {texto:'Sair',classe:'jv-preto',fn:function(){ fecharInterno(true); }}
+ ]);
+}
+function abrirAvisoCriador(voltarFn){
+ definirModo('aviso');
+ var fase=FASES[E.fase];
+ var caixa=caixaPainel();
+ caixa.appendChild(el('h3','','Avise o criador'));
+ caixa.appendChild(el('p','jv-ref2',
+  'Fase: '+TITULO+' — '+fase.titulo+' ('+fase.ref+')'));
+ caixa.appendChild(el('p','',
+  'Encontrou um problema nesta fase? Escreva aqui que o criador do jogo recebe.'));
+ var texto=document.createElement('textarea');
+ texto.id='jv-aviso-texto'; texto.rows=4;
+ texto.placeholder='Digite o problema aqui...';
+ caixa.appendChild(texto);
+ var linha=el('div','jv-linha-botoes');
+ var enviar=el('button','jv-vermelho','Enviar aviso'); enviar.type='button';
+ enviar.onclick=function(){
+  var msg=texto.value.trim();
+  if(!msg){ texto.focus(); return; }
+  enviar.disabled=true; enviar.textContent='Enviando...';
+  enviarAvisoCriador(msg,function(ok){
+   mostrarPainelSimples(ok?'Aviso enviado ✓':'Aviso guardado',
+    ok?'Obrigado! O criador vai ver o problema nesta fase.'
+      :'Sem conexão com o banco agora: o aviso ficou guardado neste aparelho e sobe depois.',
+    [{texto:'Continuar',classe:'jv-azul',fn:voltarFn}]);
+  });
+ };
+ var voltar=el('button','jv-azul','Voltar'); voltar.type='button';
+ voltar.onclick=voltarFn;
+ linha.append(enviar,voltar);
+ caixa.appendChild(linha);
+ try{ texto.focus(); }catch(e){}
+}
+function enviarAvisoCriador(msg,cb){
+ var fase=FASES[E.fase];
+ var info={jogoId:JOGO_ID,jogoTitulo:TITULO,faseIndice:E.fase,
+  faseTitulo:fase.titulo,referencia:fase.ref,mensagem:msg};
+ if(E.callbacks.avisarCriador){
+  try{
+   var r=E.callbacks.avisarCriador(info);
+   if(r&&r.then) r.then(function(ok){ cb(ok!==false); },function(){ cb(false); });
+   else cb(r!==false);
+  }catch(e){ cb(false); }
+  return;
+ }
+ var conta=obterUsuario();
+ var registro={fase:TITULO+' — '+fase.titulo,referencia:fase.ref,
+  mensagem:msg,usuario:conta?(conta.usuario||conta.nome||''):'',
+  criado_em:new Date().toISOString()};
+ try{
+  var fila=JSON.parse(localStorage.getItem('rc_avisos_criador')||'[]');
+  fila.push(registro);
+  localStorage.setItem('rc_avisos_criador',JSON.stringify(fila));
+ }catch(e){}
+ var cliente=obterSupabase();
+ if(cliente&&conta&&conta.id){
+  cliente.from('avisos_criador').insert({usuario_id:conta.id,fase:registro.fase,
+   referencia:registro.referencia,mensagem:msg})
+   .then(function(resp){ cb(!resp.error); },function(){ cb(false); });
+ }else cb(false);
+}
+
+// ===== Conclusao de fase / final =====
+function completarFase(){
+ var ultima=E.fase>=FASES.length-1;
+ var p=obterProgresso();
+ p.tentativas=(p.tentativas||0)+1;
+ p.pontos=Math.max(p.pontos||0,(E.fase+1)*30);
+ if(ultima){
+  p.concluiu=(p.concluiu||0)+1;
+  p.faseMaxima=FASES.length-1;
+ }else p.faseMaxima=Math.max(p.faseMaxima||0,E.fase+1);
+ salvarProgresso(p);
+ if(ultima&&E.callbacks.aoConcluir){
+  try{ E.callbacks.aoConcluir(JOGO_ID,p); }catch(e){}
+ }
+ mostrarPainelFaseCompleta(ultima);
+}
+function mostrarPainelFaseCompleta(ultima){
+ var fase=FASES[E.fase];
+ var p=obterProgresso();
+ definirModo('painel');
+ var caixa=caixaPainel();
+ caixa.appendChild(el('p','jv-tag',
+  TITULO.toUpperCase()+' · FASE '+(E.fase+1)+' DE '+FASES.length));
+ caixa.appendChild(el('h3','',ultima?FINAL_TITULO:'Você passou de fase!'));
+ caixa.appendChild(el('p','jv-historia',ultima?FINAL_TEXTO:fase.historia));
+ caixaVersiculo(caixa,ultima?FINAL_REF:fase.ref);
+ if(ultima){
+  caixa.appendChild(el('p','jv-objetivo',
+   'Progresso salvo no seu perfil: '+p.concluiu+' vitória(s) · '+
+   p.tentativas+' fases concluídas.'));
+  linhaBotoes(caixa,[
+   {texto:'Jogar de novo',classe:'jv-azul',fn:function(){
+     fecharPainel(); prepararFase(0,true);
+    }},
+   botaoAviso(function(){ mostrarPainelFaseCompleta(true); }),
+   {texto:'Voltar aos jogos',classe:'jv-preto',fn:function(){
+     fecharInterno(true);
+    }}
+  ]);
+ }else{
+  linhaBotoes(caixa,[
+   {texto:'Próxima fase',classe:'jv-azul',fn:function(){
+     fecharPainel(); prepararFase(E.fase+1,true);
+    }},
+   botaoAviso(function(){ mostrarPainelFaseCompleta(false); }),
+   {texto:'Sair',classe:'jv-preto',fn:function(){ fecharInterno(true); }}
+  ]);
+ }
+}
+function completarFasePainelFinal(){
+ // Reabre o painel final depois do aviso, sem somar outra vitoria.
+ var p=obterProgresso();
+ definirModo('painel');
+ var caixa=caixaPainel();
+ caixa.appendChild(el('h3','',FINAL_TITULO));
+ caixa.appendChild(el('p','jv-historia',FINAL_TEXTO));
+ caixaVersiculo(caixa,FINAL_REF);
+ caixa.appendChild(el('p','jv-objetivo',
+  'Progresso salvo no seu perfil: '+p.concluiu+' vitória(s).'));
+ linhaBotoes(caixa,[
+  {texto:'Jogar de novo',classe:'jv-azul',fn:function(){
+    fecharPainel(); prepararFase(0,true);
+   }},
+  {texto:'Voltar aos jogos',classe:'jv-preto',fn:function(){
+    fecharInterno(true);
+   }}
+ ]);
+}
+
+// ===== Jogatina dentro da casa =====
+function objetivoAtual(){
+ if(E.fase===0){
+  if(E.etapa==='orar') return 'Ande pela casa até o quarto e ore junto à cama.';
+  if(E.etapa==='sair') return 'Saia de casa para clamar a Eliseu.';
+  if(E.etapa==='pegar-fora')
+   return 'Pegue uma vasilha emprestada ('+(E.guardadas+1)+' de '+TOTAL_VASILHAS+').';
+  if(E.etapa==='voltar-casa') return 'Volte para casa com a vasilha.';
+  if(E.etapa==='sair-buscar') return 'Saia para buscar outra vasilha.';
+  if(E.carregando) return 'Leve a vasilha até o canto marcado na sala.';
+  return 'Guarde as vasilhas dentro de casa.';
+ }
+ if(E.fase===1){
+  if(E.etapa==='fechar-porta') return 'Feche a porta da casa, como Eliseu ordenou.';
+  return 'Feche a porta para o azeite começar a encher.';
+ }
+ if(E.etapa==='pegar-cheia') return 'Pegue uma vasilha cheia no canto da sala.';
+ if(E.etapa==='vender') return 'Leve a vasilha cheia até a porta para vender.';
+ return 'Pague o cobrador junto à porta.';
+}
+function contadorAtual(){
+ if(E.fase===0) return '🏺 '+E.guardadas+'/'+TOTAL_VASILHAS;
+ if(E.fase===1) return '🫒 '+E.cheias+'/'+TOTAL_VASILHAS;
+ return '🪙 '+E.vendidas+'/'+TOTAL_VASILHAS;
+}
+function atualizarHud(forcar){
+ var titulo=document.getElementById('jv-hud-titulo');
+ var objetivo=document.getElementById('jv-hud-objetivo');
+ var contador=document.getElementById('jv-contador');
+ var textoTitulo=TITULO+' · '+FASES[E.fase].titulo;
+ var textoObjetivo=objetivoAtual();
+ var textoContador=contadorAtual();
+ if(titulo&&(forcar||titulo.textContent!==textoTitulo))
+  titulo.textContent=textoTitulo;
+ if(objetivo&&(forcar||objetivo.textContent!==textoObjetivo))
+  objetivo.textContent=textoObjetivo;
+ if(contador&&(forcar||contador.textContent!==textoContador))
+  contador.textContent=textoContador;
+ var acao=document.getElementById('jv-acao');
+ if(acao){
+  var interacao=interacaoAtual();
+  var rotulo=interacao?interacao.rotulo:'Ação';
+  if(acao.textContent!==rotulo) acao.textContent=rotulo;
+  acao.disabled=!interacao;
+ }
+}
+function pontoInteracao(){
+ if(E.fase===0){
+  if(E.etapa==='orar') return ORACAO;
+  if(E.etapa==='sair'||E.etapa==='sair-buscar') return {x:PORTA.x,y:500};
+  if(E.etapa==='pegar-fora') return VASILHAS_FORA[E.guardadas];
+  if(E.etapa==='voltar-casa') return {x:500,y:448};
+  if(E.carregando) return GUARDAR[E.guardadas];
+  return null;
+ }
+ if(E.fase===1){
+  if(E.etapa==='fechar-porta') return {x:PORTA.x,y:500};
+  return {x:MESA.x,y:MESA.y+72};
+ }
+ if(E.etapa==='pegar-cheia') return GUARDAR[E.vendidas];
+ if(E.etapa==='vender') return {x:PORTA.x-42,y:500};
+ return {x:PORTA.x+42,y:500};
+}
+function interacaoAtual(){
+ if(!E||E.modo!=='jogando') return null;
+ var ponto=pontoInteracao();
+ if(!ponto) return null;
+ var perto=distancia(E.jogador.x,E.jogador.y,ponto.x,ponto.y)<=86;
+ if(!perto) return null;
+ var rotulo='Ação';
+ if(E.fase===0){
+  rotulo=E.etapa==='orar'?'Orar 🙏':
+   E.etapa==='sair'?'Sair de casa':
+   E.etapa==='pegar-fora'?'Pegar vasilha':
+   E.etapa==='voltar-casa'?'Entrar em casa':
+   E.etapa==='sair-buscar'?'Sair buscar vasilha':
+   'Guardar vasilha';
+ }
+ else if(E.fase===1){
+  rotulo='Fechar a porta';
+ }else{
+  rotulo=E.etapa==='pegar-cheia'?'Pegar vasilha cheia':
+   E.etapa==='vender'?'Vender vasilha':'Pagar a dívida';
+ }
+ return {ponto:ponto,rotulo:rotulo};
+}
+function apertarAcao(){
+ if(!E||E.modo!=='jogando') return;
+ E.acaoSegurando=true;
+ var interacao=interacaoAtual();
+ if(!interacao) return;
+ if(E.fase===0){
+  if(E.etapa==='orar'){
+   E.jogador.ajoelhada=true;
+   iniciarCutscene([
+    {id:'orando',falante:'Orando no quarto',ref:'Salmos 62:8',
+     texto:'A viúva se ajoelha no quarto e derrama o coração diante de Deus: a dívida, os filhos e a botija quase vazia.'},
+    {id:'depois-oracao',falante:'A viúva se levanta',ref:'2 Reis 4:1',
+     texto:'Ela se levanta em paz. Agora vai sair de casa e clamar ao profeta Eliseu.'}
+   ],function(){
+    E.jogador.ajoelhada=false;
+    E.orou=true;
+    E.etapa='sair';
+    definirModo('jogando');
+    falar('Saia de casa para falar com Eliseu. 🚪');
+   });
+   return;
+  }
+  if(E.etapa==='sair'){
+   iniciarCutscene([
+    {id:'sai-casa',cena:'fora',falante:'Fora de casa',ref:'2 Reis 4:1',
+     texto:'A viúva sai de casa e encontra o profeta Eliseu. Ela clama a ele, contando tudo.'},
+    {id:'eliseu-pergunta',cena:'fora',falante:'Eliseu',ref:'2 Reis 4:2',
+     texto:'"Que te hei de fazer? Dize-me que é o que tens em casa."'},
+    {id:'viuva-botija',cena:'fora',falante:'A viúva',ref:'2 Reis 4:2',
+     texto:'"A tua serva não tem nada em casa, senão uma botija de azeite."'},
+    {id:'eliseu-instrucao',cena:'fora',falante:'Eliseu',ref:'2 Reis 4:3-4',
+     texto:'"Vai, pede emprestadas vasilhas a todos os teus vizinhos, vasilhas vazias, não poucas. Depois entra, fecha a porta sobre ti e sobre teus filhos, e derrama o azeite em todas aquelas vasilhas."'},
+    {id:'volta-casa',cena:'fora',falante:'De volta para casa',ref:'2 Reis 4:3',
+     texto:'Ela volta com a palavra do profeta e vai de vizinho em vizinho: são 10 vasilhas vazias para pegar e levar para casa.'}
+   ],function(){
+    E.etapa='pegar-fora';
+    E.cena='fora';
+    E.jogador.x=590; E.jogador.y=486; E.jogador.dir=1;
+    E.portaAberta=true;
+    definirModo('jogando');
+    falar('Pegue 10 vasilhas emprestadas, uma por vez. 🏺');
+   });
+   return;
+  }
+  if(E.etapa==='pegar-fora'&&!E.carregando){
+   E.carregando={cheia:false,cor:CORES_VASILHA[E.guardadas%CORES_VASILHA.length]};
+   E.etapa='voltar-casa';
+   falar('Uma por vez, com cuidado. Volte para casa. 🏺');
+  }else if(E.etapa==='voltar-casa'&&E.carregando){
+   E.cena='casa';
+   E.jogador.x=PORTA.x; E.jogador.y=486;
+   E.etapa='guardar';
+   falar('Guarde a vasilha no canto da sala.');
+  }else if(E.etapa==='guardar'&&E.carregando){
+   E.carregando=null;
+   E.guardadas++;
+   falar(E.guardadas>=TOTAL_VASILHAS?
+    'As 10 vasilhas estão dentro de casa!':
+    'Guardada! Faltam '+(TOTAL_VASILHAS-E.guardadas)+'.');
+   if(E.guardadas>=TOTAL_VASILHAS){ completarFase(); return; }
+   E.etapa='sair-buscar';
+  }else if(E.etapa==='sair-buscar'){
+   E.cena='fora';
+   E.jogador.x=500; E.jogador.y=486; E.jogador.dir=1;
+   E.etapa='pegar-fora';
+   falar('Pegue a próxima vasilha emprestada. 🏺');
+  }
+ }else if(E.fase===1){
+  if(E.etapa==='fechar-porta'){
+   E.portaAberta=false;
+   E.etapa='enchendo';
+   iniciarCutscene([
+    {id:'enche-1',falante:'A porta se fecha',ref:'2 Reis 4:5',
+     texto:'Ela fecha a porta sobre si e sobre os filhos. O filho traz uma vasilha, e ela começa a derramar da botija — e o azeite não acaba.'},
+    {id:'enche-2',falante:'Vasilha após vasilha',ref:'2 Reis 4:5-6',
+     texto:'"Traz-me ainda uma vasilha." Uma enche, outra vem, outra enche — o azeite continua correndo da botija pequena.'},
+    {id:'enche-3',falante:'Não há mais vasilha',ref:'2 Reis 4:6',
+     texto:'"Traz-me ainda uma vasilha." — "Não há mais vasilha nenhuma." Então o azeite parou. As 10 vasilhas estão cheias!'}
+   ],function(){
+    E.cheias=TOTAL_VASILHAS;
+    E.nivelAtual=0;
+    completarFase();
+   });
+   return;
+  }
+ }else{
+  if(E.etapa==='pegar-cheia'&&!E.carregando){
+   E.carregando={cheia:true,cor:CORES_VASILHA[E.vendidas%CORES_VASILHA.length]};
+   E.etapa='vender';
+   falar('Cheia até a boca! Leve até a porta. 🫒');
+  }else if(E.etapa==='vender'&&E.carregando){
+   E.carregando=null;
+   E.vendidas++;
+   E.moedas+=10;
+   falar('Vendida! 🪙 '+E.moedas+' moedas juntadas.');
+   if(E.vendidas>=TOTAL_VASILHAS){
+    E.etapa='pagar';
+    falar('Agora pague o cobrador. A dívida tem fim!');
+   }else E.etapa='pegar-cheia';
+  }else if(E.etapa==='pagar'){
+   E.dividaPaga=true;
+   iniciarCutscene([
+    {id:'pagando',falante:'A dívida paga',ref:'2 Reis 4:7',
+     texto:'A viúva entrega o valor ao credor, junto à porta. Os filhos estão livres — ninguém vai levá-los.'},
+    {id:'sobrou',falante:'E ainda sobrou',ref:'2 Reis 4:7',
+     texto:'"Paga a tua dívida; e tu e teus filhos vivei do resto." Sobrou azeite para viver.'}
+   ],function(){ completarFase(); });
+   return;
+  }
+ }
+ atualizarHud(true);
+}
+
+function colidirCasa(p){
+ if(E.cena==='fora'){
+  p.x=clamp(p.x,64,936);
+  p.y=clamp(p.y,392,566);
+  return;
+ }
+ p.x=clamp(p.x,112,888);
+ p.y=clamp(p.y,158,532);
+ // Parede do quarto (x=625), com a porta do quarto no meio.
+ if(Math.abs(p.x-625)<24&&!(p.y>332&&p.y<408)){
+  p.x=p.x<625?601:649;
+ }
+ // Mesa da sala e cama do quarto: nao atravessa.
+ [[MESA.x-78,MESA.y-42,MESA.x+78,MESA.y+42],
+  [688,150,884,238]].forEach(function(r){
+  if(p.x>r[0]-18&&p.x<r[2]+18&&p.y>r[1]-14&&p.y<r[3]+20){
+   var empurros=[
+    [Math.abs(p.x-(r[0]-18)),'x',r[0]-18],
+    [Math.abs(p.x-(r[2]+18)),'x',r[2]+18],
+    [Math.abs(p.y-(r[1]-14)),'y',r[1]-14],
+    [Math.abs(p.y-(r[3]+20)),'y',r[3]+20]
+   ].sort(function(a,b){ return a[0]-b[0]; });
+   p[empurros[0][1]]=empurros[0][2];
+  }
+ });
+}
+function atualizar(dt){
+ E.tempo+=dt;
+ var fala=document.getElementById('jv-fala');
+ if(fala&&E.tempo>E.falaAte) fala.style.display='none';
+ if(E.modo==='cutscene'&&E.cutscene){
+  E.cutscene.tempo+=dt;
+  atoresCutscene();
+  return;
+ }
+ if(E.modo!=='jogando') return;
+
+ // Andar: joystick ou teclado.
+ var dx=E.joy.x, dy=E.joy.y;
+ if(E.teclas['arrowleft']||E.teclas['a']) dx-=1;
+ if(E.teclas['arrowright']||E.teclas['d']) dx+=1;
+ if(E.teclas['arrowup']||E.teclas['w']) dy-=1;
+ if(E.teclas['arrowdown']||E.teclas['s']) dy+=1;
+ var d=Math.hypot(dx,dy);
+ E.jogador.andando=d>0.18;
+ if(E.jogador.andando){
+  var velocidade=238;
+  E.jogador.x+=dx/d*Math.min(1,d)*velocidade*dt;
+  E.jogador.y+=dy/d*Math.min(1,d)*velocidade*dt;
+  if(Math.abs(dx)>0.12) E.jogador.dir=dx>0?1:-1;
+  E.jogador.passo+=dt*9;
+  colidirCasa(E.jogador);
+ }
+
+
+ atualizarHud(false);
+}
+function quadro(agora){
+ if(!E||E.fechado) return;
+ var dt=clamp((agora-E.ultimoQuadro)/1000,0,0.05);
+ E.ultimoQuadro=agora;
+ atualizar(dt);
+ desenhar();
+ E.raf=requestAnimationFrame(quadro);
+}
+function fecharInterno(chamarAoSair){
+ if(!E) return;
+ var callbacks=E.callbacks;
+ pararVozCutscene();
+ E.fechado=true;
+ if(E.raf) cancelAnimationFrame(E.raf);
+ E.ouvintes.forEach(function(o){
+  try{ o[0].removeEventListener(o[1],o[2],o[3]); }catch(e){}
+ });
+ if(E.tela) E.tela.remove();
+ E=null;
+ if(chamarAoSair&&callbacks.aoSair){
+  try{ callbacks.aoSair(); }catch(e){}
+ }
+}
+
+// ===== Desenho 2D leve (casa por dentro e rua em frente) =====
+function ret(ctx,x,y,l,a,cor){ ctx.fillStyle=cor; ctx.fillRect(x,y,l,a); }
+function circulo(ctx,x,y,r,cor){
+ ctx.fillStyle=cor; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+}
+function texto(ctx,txt,x,y,cor,tamanho,negrito){
+ ctx.fillStyle=cor;
+ ctx.font=(negrito?'bold ':'')+(tamanho||15)+'px Poppins,Arial,sans-serif';
+ ctx.textAlign='center';
+ ctx.fillText(txt,x,y);
+ ctx.textAlign='left';
+}
+function desenharVasilha(ctx,x,y,escala,cor,nivel){
+ var l=34*escala,a=42*escala;
+ ctx.fillStyle='rgba(0,0,0,.18)';
+ ctx.beginPath(); ctx.ellipse(x,y+3,l*0.55,6*escala,0,0,Math.PI*2); ctx.fill();
+ ctx.fillStyle=cor;
+ ctx.beginPath();
+ ctx.moveTo(x-l*0.28,y-a);
+ ctx.lineTo(x+l*0.28,y-a);
+ ctx.bezierCurveTo(x+l*0.62,y-a*0.72,x+l*0.55,y-a*0.18,x+l*0.3,y);
+ ctx.lineTo(x-l*0.3,y);
+ ctx.bezierCurveTo(x-l*0.55,y-a*0.18,x-l*0.62,y-a*0.72,x-l*0.28,y-a);
+ ctx.closePath(); ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.22)';
+ ctx.beginPath(); ctx.ellipse(x-l*0.18,y-a*0.55,l*0.13,a*0.3,0.25,0,Math.PI*2); ctx.fill();
+ ret(ctx,x-l*0.34,y-a-6*escala,l*0.68,8*escala,'#6e4520');
+ if(nivel>0){
+  var altura=a*0.82*clamp(nivel,0,1);
+  ctx.fillStyle='#e8b93d';
+  ctx.beginPath();
+  ctx.ellipse(x,y-4*escala-altura,l*0.3,5*escala,0,0,Math.PI*2);
+  ctx.fill();
+  if(nivel>=1) circulo(ctx,x,y-a-8*escala,4*escala,'#ffd94d');
+ }
+}
+function desenharPessoa(ctx,x,y,o){
+ o=o||{};
+ var esc=o.escala||1;
+ var balanco=(o.andando&&!E.reduzido)?Math.sin(o.passo||0)*5*esc:0;
+ var respiro=E.reduzido?0:Math.sin(E.tempo*2.2+x*0.01)*1.6*esc;
+ var baseY=y+(o.ajoelhada?16*esc:0);
+ ctx.fillStyle='rgba(0,0,0,.22)';
+ ctx.beginPath(); ctx.ellipse(x,y+4,26*esc,7*esc,0,0,Math.PI*2); ctx.fill();
+ // Pernas / vestido
+ if(o.vestido){
+  ctx.fillStyle=o.roupa;
+  ctx.beginPath();
+  ctx.moveTo(x-15*esc,baseY-58*esc);
+  ctx.lineTo(x+15*esc,baseY-58*esc);
+  ctx.lineTo(x+27*esc+balanco*0.4,baseY);
+  ctx.lineTo(x-27*esc-balanco*0.4,baseY);
+  ctx.closePath(); ctx.fill();
+ }else{
+  ctx.strokeStyle=o.calca||'#4a3a28';
+  ctx.lineWidth=10*esc; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(x,baseY-42*esc);
+  ctx.lineTo(x-13*esc+balanco,baseY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x,baseY-42*esc);
+  ctx.lineTo(x+13*esc-balanco,baseY); ctx.stroke();
+  ret(ctx,x-17*esc,baseY-72*esc,34*esc,36*esc,o.roupa);
+ }
+ if(o.vestido) ret(ctx,x-16*esc,baseY-76*esc,32*esc,24*esc,o.roupa);
+ ret(ctx,x-17*esc,baseY-56*esc,34*esc,7*esc,o.faixa||'#6e4520');
+ // Bracos
+ ctx.strokeStyle='#c98a54'; ctx.lineWidth=8*esc; ctx.lineCap='round';
+ var maoY=o.ajoelhada?baseY-34*esc:baseY-38*esc;
+ ctx.beginPath(); ctx.moveTo(x-14*esc,baseY-70*esc);
+ ctx.lineTo(x-27*esc-balanco*0.5,maoY); ctx.stroke();
+ ctx.beginPath(); ctx.moveTo(x+14*esc,baseY-70*esc);
+ ctx.lineTo(x+27*esc+balanco*0.5,maoY); ctx.stroke();
+ // Cabeca, cabelo/veu/barba
+ var cabY=baseY-92*esc+respiro;
+ circulo(ctx,x,cabY,17*esc,'#c98a54');
+ if(o.veu){
+  ctx.fillStyle=o.veu;
+  ctx.beginPath(); ctx.arc(x,cabY-2*esc,19*esc,Math.PI*0.95,Math.PI*2.05); ctx.fill();
+  ret(ctx,x-19*esc,cabY-4*esc,8*esc,34*esc,o.veu);
+  ret(ctx,x+11*esc,cabY-4*esc,8*esc,34*esc,o.veu);
+ }else{
+  ctx.fillStyle=o.cabelo||'#3a2a1a';
+  ctx.beginPath(); ctx.arc(x,cabY-4*esc,17*esc,Math.PI,Math.PI*2); ctx.fill();
+ }
+ if(o.barba){
+  ctx.fillStyle=o.barba;
+  ctx.beginPath();
+  ctx.moveTo(x-13*esc,cabY+4*esc);
+  ctx.lineTo(x+13*esc,cabY+4*esc);
+  ctx.lineTo(x,cabY+34*esc);
+  ctx.closePath(); ctx.fill();
+ }
+ circulo(ctx,x-6*esc,cabY,2.2*esc,'#2b1d12');
+ circulo(ctx,x+6*esc,cabY,2.2*esc,'#2b1d12');
+ if(o.rotulo) texto(ctx,o.rotulo,x,cabY-28*esc,'#fff8e6',15,true);
+}
+function desenharMarcador(ctx,ponto){
+ if(!ponto||E.modo!=='jogando') return;
+ var pulso=E.reduzido?0:Math.sin(E.tempo*5)*4;
+ ctx.strokeStyle='#ffd94d'; ctx.lineWidth=4;
+ ctx.beginPath();
+ ctx.ellipse(ponto.x,ponto.y+8,34+pulso,12+pulso*0.35,0,0,Math.PI*2);
+ ctx.stroke();
+ texto(ctx,'▼',ponto.x,ponto.y-58-pulso,'#ffd94d',24,true);
+}
+function posicaoJogadora(){
+ if(E.modo==='cutscene'&&E.posicaoCena) return E.posicaoCena;
+ return E.jogador;
+}
+function desenharJogadora(ctx){
+ var p=posicaoJogadora();
+ desenharPessoa(ctx,p.x,p.y,{
+  roupa:'#7a4a7a',faixa:'#5b355e',veu:'#e8dcc8',vestido:true,
+  dir:p.dir,passo:E.jogador.passo,andando:E.jogador.andando,
+  ajoelhada:!!p.ajoelhada||!!E.jogador.ajoelhada,
+  rotulo:E.modo==='cutscene'?'Viúva':''
+ });
+ if(E.carregando){
+  desenharVasilha(ctx,p.x+(p.dir||1)*30,p.y-34,0.92,
+   E.carregando.cor,E.carregando.cheia?1:0);
+ }
+}
+function desenharFilhos(ctx){
+ E.filhos.forEach(function(f,i){
+  var x=f.x,y=f.y;
+  if(E.fase===1&&E.modo==='cutscene'){
+   x=i===0?MESA.x+112:MESA.x+178;
+   y=MESA.y+66;
+  }
+  desenharPessoa(ctx,x,y,{
+   roupa:i===0?'#2e7a4f':'#12568f',cabelo:'#241812',escala:0.78,
+   rotulo:E.modo==='cutscene'?'Filho':''
+  });
+ });
+}
+function desenharCasa(ctx){
+ // Parede do fundo e chao de tabuas.
+ ret(ctx,0,0,1000,620,'#241708');
+ ret(ctx,72,82,856,492,'#e8d3ae');
+ ret(ctx,72,82,856,150,'#f0deb8');
+ ret(ctx,72,232,856,342,'#b98a5a');
+ ctx.strokeStyle='rgba(110,69,32,.35)'; ctx.lineWidth=2;
+ for(var y=258;y<574;y+=34){
+  ctx.beginPath(); ctx.moveTo(72,y); ctx.lineTo(928,y); ctx.stroke();
+ }
+ // Telhado visto por dentro / viga.
+ ret(ctx,52,58,896,30,'#7a4a21');
+ ret(ctx,72,88,856,14,'#5b3a1e');
+ // Janelas com luz.
+ [[238,128],[742,128]].forEach(function(j){
+  ret(ctx,j[0]-52,j[1]-38,104,82,'#bfe3f5');
+  ret(ctx,j[0]-52,j[1]-38,104,10,'#7a4a21');
+  ret(ctx,j[0]-5,j[1]-38,10,82,'#7a4a21');
+  circulo(ctx,j[0]+28,j[1]-14,13,'#ffd94d');
+ });
+ texto(ctx,'Sala',350,126,'#7a4a21',17,true);
+ texto(ctx,'Quarto',772,126,'#7a4a21',17,true);
+ // Tapetes.
+ ctx.fillStyle='#8e4a4a';
+ ctx.beginPath(); ctx.ellipse(390,452,190,54,0,0,Math.PI*2); ctx.fill();
+ ctx.fillStyle='#a85a5a';
+ ctx.beginPath(); ctx.ellipse(390,452,150,38,0,0,Math.PI*2); ctx.fill();
+ ctx.fillStyle='#5b6b9e';
+ ctx.beginPath(); ctx.ellipse(ORACAO.x,ORACAO.y+22,104,34,0,0,Math.PI*2); ctx.fill();
+ // Parede do quarto com porta no meio.
+ ret(ctx,617,102,16,232,'#d9c49a');
+ ret(ctx,617,408,16,166,'#d9c49a');
+ ret(ctx,610,326,30,10,'#7a4a21');
+ ret(ctx,610,402,30,10,'#7a4a21');
+ // Cama do quarto.
+ ret(ctx,688,176,196,62,'#7a4a21');
+ ret(ctx,696,184,180,44,'#e8e2d4');
+ ret(ctx,696,202,180,26,'#5b6b9e');
+ ret(ctx,706,188,48,24,'#fff8e6');
+ // Prateleira e lamparina.
+ ret(ctx,108,150,150,10,'#7a4a21');
+ desenharVasilha(ctx,140,150,0.62,'#8a5a33',0);
+ desenharVasilha(ctx,196,150,0.52,'#b5651d',0);
+ circulo(ctx,560,176,10,'#ffd94d');
+ ret(ctx,554,184,12,22,'#6e4520');
+ // Mesa com a botija de azeite.
+ ret(ctx,MESA.x-86,MESA.y-34,172,18,'#7a4a21');
+ ret(ctx,MESA.x-72,MESA.y-16,14,58,'#5b3a1e');
+ ret(ctx,MESA.x+58,MESA.y-16,14,58,'#5b3a1e');
+ desenharVasilha(ctx,MESA.x-38,MESA.y-34,0.78,'#8a5a33',1);
+ texto(ctx,'botija',MESA.x-38,MESA.y-92,'#6e4520',13,true);
+ // Vasilhas guardadas / cheias no canto da sala.
+ for(var i=0;i<TOTAL_VASILHAS;i++){
+  var pos=GUARDAR[i];
+  var mostrar=false,nivel=0;
+  if(E.fase===0){ mostrar=i<E.guardadas; }
+  else if(E.fase===1){
+   if(E.modo==='cutscene'&&E.cutscene&&
+      E.cutscene.passos[E.cutscene.indice].id.indexOf('enche-')===0){
+    mostrar=false; // na cutscene elas ficam enfileiradas junto a mesa
+   }else{ mostrar=true; nivel=i<E.cheias?1:0; }
+  }else{
+   mostrar=i>=E.vendidas&&!(E.carregando&&i===E.vendidas);
+   nivel=1;
+  }
+  if(mostrar) desenharVasilha(ctx,pos.x,pos.y,0.9,
+   CORES_VASILHA[i%CORES_VASILHA.length],nivel);
+ }
+ // Cutscene do azeite: 10 vasilhas enfileiradas enchendo.
+ if(E.modo==='cutscene'&&E.cutscene){
+  var passo=E.cutscene.passos[E.cutscene.indice];
+  if(passo.id.indexOf('enche-')===0){
+   var etapaNum=parseInt(passo.id.slice(6),10);
+   var t=E.reduzido?1:clamp(E.cutscene.tempo/2.4,0,1);
+   var cheiasVisiveis=(etapaNum-1)*3.4+t*3.4;
+   for(var j=0;j<TOTAL_VASILHAS;j++){
+    var vx=210+j*58, vy=438;
+    var nivelJ=clamp(cheiasVisiveis-j,0,1);
+    desenharVasilha(ctx,vx,vy,0.92,
+     CORES_VASILHA[j%CORES_VASILHA.length],nivelJ);
+    if(nivelJ>0&&nivelJ<1){
+     ctx.strokeStyle='#e8b93d'; ctx.lineWidth=5; ctx.lineCap='round';
+     ctx.beginPath();
+     ctx.moveTo(MESA.x-38,MESA.y-72);
+     ctx.quadraticCurveTo((MESA.x+vx)/2,360,vx,vy-44);
+     ctx.stroke();
+    }
+   }
+   texto(ctx,'🫒 o azeite não acaba',500,386,'#fff8e6',20,true);
+  }
+  if(passo.id==='orando'){
+   ctx.fillStyle='rgba(255,217,77,.20)';
+   ctx.beginPath();
+   ctx.moveTo(742,92); ctx.lineTo(802,92);
+   ctx.lineTo(852,392); ctx.lineTo(692,392);
+   ctx.closePath(); ctx.fill();
+   texto(ctx,'🙏',ORACAO.x,ORACAO.y-118,'#ffd94d',30,true);
+  }
+ }
+ // Porta da frente (embaixo, no meio).
+ ret(ctx,452,500,96,74,'#5b3a1e');
+ if(E.portaAberta){
+  ctx.fillStyle='#8a5a33';
+  ctx.beginPath();
+  ctx.moveTo(452,500); ctx.lineTo(408,524);
+  ctx.lineTo(408,596); ctx.lineTo(452,574);
+  ctx.closePath(); ctx.fill();
+  ret(ctx,462,508,76,66,'#3a2a18');
+ }else{
+  ret(ctx,458,506,84,68,'#8a5a33');
+  ctx.strokeStyle='#5b3a1e'; ctx.lineWidth=3;
+  [478,500,522].forEach(function(x){
+   ctx.beginPath(); ctx.moveTo(x,506); ctx.lineTo(x,574); ctx.stroke();
+  });
+  circulo(ctx,528,542,6,'#ffd94d');
+ }
+ texto(ctx,'porta',500,494,'#fff8e6',13,true);
+ // Pessoas da casa.
+ desenharFilhos(ctx);
+ if(E.vizinho.visivel&&E.fase===2){
+  desenharPessoa(ctx,E.vizinho.x,E.vizinho.y,{
+   roupa:'#2e7a4f',cabelo:'#241812',barba:'#241812',rotulo:'Comprador'});
+ }
+ if(E.cobrador.visivel){
+  desenharPessoa(ctx,E.cobrador.x,E.cobrador.y,{
+   roupa:'#3a3a44',faixa:'#17171c',cabelo:'#17100a',barba:'#17100a',
+   escala:1.06,rotulo:'Credor'});
+  ret(ctx,E.cobrador.x+24,E.cobrador.y-64,20,28,'#e8dcc8');
+ }
+ desenharJogadora(ctx);
+ desenharMarcador(ctx,pontoInteracao());
+}
+function desenharCasaFachada(ctx,x,y,larg,cor,rotulo){
+ ret(ctx,x-larg/2,y-120,larg,120,cor);
+ ctx.fillStyle='#9c4a2f';
+ ctx.beginPath();
+ ctx.moveTo(x-larg/2-18,y-120);
+ ctx.lineTo(x,y-178);
+ ctx.lineTo(x+larg/2+18,y-120);
+ ctx.closePath(); ctx.fill();
+ ret(ctx,x-24,y-72,48,72,'#5b3a1e');
+ ret(ctx,x-larg/2+22,y-96,42,42,'#bfe3f5');
+ ret(ctx,x+larg/2-64,y-96,42,42,'#bfe3f5');
+ if(rotulo) texto(ctx,rotulo,x,y-190,'#4a3319',15,true);
+}
+function desenharFora(ctx){
+ ret(ctx,0,0,1000,620,'#a8d0f0');
+ circulo(ctx,884,76,34,'#ffd94d');
+ ctx.fillStyle='rgba(255,255,255,.92)';
+ [[150,76],[420,58],[680,88]].forEach(function(n){
+  ctx.beginPath();
+  ctx.arc(n[0],n[1],26,0,Math.PI*2);
+  ctx.arc(n[0]+32,n[1]+6,20,0,Math.PI*2);
+  ctx.fill();
+ });
+ ret(ctx,0,330,1000,290,'#7fae5a');
+ ret(ctx,0,452,1000,168,'#cbb27a');
+ ctx.strokeStyle='rgba(122,74,33,.35)'; ctx.lineWidth=3;
+ for(var x=30;x<1000;x+=74){
+  ctx.beginPath(); ctx.moveTo(x,620); ctx.lineTo(x+44,452); ctx.stroke();
+ }
+ // Casa da viuva no meio e casas dos vizinhos dos lados.
+ desenharCasaFachada(ctx,150,452,190,'#e6d3ae','');
+ desenharCasaFachada(ctx,850,452,190,'#dfc9a8','');
+ desenharCasaFachada(ctx,500,452,250,'#f0deb8','Casa da viúva');
+ // Arvores.
+ [[70,470],[930,470],[300,486],[716,486]].forEach(function(a){
+  ret(ctx,a[0]-7,a[1]-54,14,54,'#7a4a21');
+  circulo(ctx,a[0],a[1]-82,42,'#3f7a34');
+  circulo(ctx,a[0]-30,a[1]-58,28,'#4c8a3e');
+  circulo(ctx,a[0]+30,a[1]-58,28,'#4c8a3e');
+ });
+ // Vasilhas emprestadas esperando junto aos vizinhos.
+ if(E.fase===0&&E.etapa==='pegar-fora'){
+  for(var i=E.guardadas;i<TOTAL_VASILHAS;i++){
+   var pos=VASILHAS_FORA[i];
+   desenharPessoa(ctx,pos.x+34,pos.y,{
+    roupa:['#12568f','#2e7a4f','#a03a2a','#5b4a9e'][i%4],
+    cabelo:'#241812',escala:0.92,rotulo:i===E.guardadas?'Vizinha':''});
+   desenharVasilha(ctx,pos.x,pos.y,0.95,
+    CORES_VASILHA[i%CORES_VASILHA.length],0);
+  }
+ }
+ if(E.eliseu.visivel){
+  desenharPessoa(ctx,E.eliseu.x,E.eliseu.y,{
+   roupa:'#6b4a2a',faixa:'#4a3319',cabelo:'#e8e2d4',barba:'#e8e2d4',
+   escala:1.04,rotulo:'Eliseu'});
+ }
+ desenharJogadora(ctx);
+ desenharMarcador(ctx,pontoInteracao());
+}
+function desenhar(){
+ if(!E||!E.ctx) return;
+ var ctx=E.ctx;
+ ctx.setTransform(1,0,0,1,0,0);
+ ctx.fillStyle='#241708';
+ ctx.fillRect(0,0,E.canvas.width,E.canvas.height);
+ ctx.setTransform(E.dpr*E.escala,0,0,E.dpr*E.escala,
+  E.dpr*E.ox,E.dpr*E.oy);
+ if(E.cena==='fora') desenharFora(ctx);
+ else desenharCasa(ctx);
+}
+
+window.iniciarJogoViuva=iniciarJogoViuva;
+window.fecharJogoViuva=function(){ fecharInterno(false); };
+window.JOGO_VIUVA_DADOS={
+ id:JOGO_ID,titulo:TITULO,descricao:DESCRICAO,
+ finalTitulo:FINAL_TITULO,finalTexto:FINAL_TEXTO,finalRef:FINAL_REF,
+ fases:FASES.map(function(f){
+  return {titulo:f.titulo,historia:f.historia,ref:f.ref,versiculo:f.ref};
+ }),
+ iniciar:iniciarJogoViuva,
+ fechar:function(){ fecharInterno(false); },
+ estado:function(){ return E; }
+};
+})();
