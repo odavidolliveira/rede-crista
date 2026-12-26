@@ -564,6 +564,10 @@ button,input,textarea,select{font-family:var(--fonte-app)}
  nav::-webkit-scrollbar-thumb{background:var(--primaria);border-radius:8px}
 }
 .filmes-secao{margin:26px 0 6px;color:var(--titulo);font-size:21px}
+.filmes-secao-btn{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:transparent;color:var(--titulo);font-size:21px;font-weight:700;padding:16px 4px 10px;cursor:pointer;border-bottom:1px solid var(--borda-suave)}
+.filmes-secao-btn:hover{color:var(--primaria)}
+.filmes-secao-seta{font-size:16px;color:var(--primaria);margin-left:12px}
+.filmes-secao-lista{padding-bottom:6px}
 .filme-item{border-bottom:1px solid var(--borda-suave)}
 .filme-titulo{display:block;width:100%;text-align:left;background:transparent;color:var(--texto);font-size:17px;font-weight:600;padding:14px 4px;cursor:pointer}
 .filme-titulo:hover{color:var(--primaria)}
@@ -9631,9 +9635,28 @@ function renderizarFilmes(){
  const caixa=document.getElementById('filmes-conteudo'); if(!caixa||filmesRenderizado) return;
  filmesRenderizado=true;
  FILMES_SECOES.forEach(secao=>{
-  const h=document.createElement('h3'); h.className='filmes-secao'; h.textContent=secao.titulo;
-  caixa.appendChild(h);
-  secao.itens.forEach(filme=>caixa.appendChild(itemFilme(filme)));
+  const btn=document.createElement('button'); btn.type='button'; btn.className='filmes-secao-btn';
+  btn.setAttribute('aria-expanded','false');
+  const rotulo=document.createElement('span'); rotulo.textContent=secao.titulo;
+  const seta=document.createElement('span'); seta.className='filmes-secao-seta'; seta.textContent='▸';
+  btn.append(rotulo,seta);
+  const lista=document.createElement('div'); lista.className='filmes-secao-lista'; lista.style.display='none';
+  secao.itens.forEach(filme=>lista.appendChild(itemFilme(filme)));
+  btn.onclick=()=>{
+   const abrir=lista.style.display==='none';
+   if(abrir){ lista.style.display=''; }
+   else{
+    // Recolher para os vídeos abertos da seção e fecha os itens.
+    lista.querySelectorAll('.filme-corpo').forEach(corpo=>{
+     corpo.style.display='none'; corpo.innerHTML=''; delete corpo.dataset.montado;
+    });
+    lista.querySelectorAll('[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false'));
+    lista.style.display='none';
+   }
+   btn.setAttribute('aria-expanded',abrir?'true':'false');
+   seta.textContent=abrir?'▾':'▸';
+  };
+  caixa.append(btn,lista);
  });
 }
 
