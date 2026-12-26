@@ -26,6 +26,16 @@
 //         'rc_avisos_criador' + tabela avisos_criador no Supabase).
 //       aoSair()     // chamado ao sair/voltar (ex.: renderizarJogoDavi)
 //       aoConcluir(id, progresso) // ao derrubar o Golias da ultima fase
+//       restaurarEstado: estado salvo do snapshot 'rc_jogo_em_andamento'
+//         (ver abaixo); com ele a fase abre PAUSADA exatamente onde
+//         estava. Sem ele (null/ausente), cutscene/intro normais.
+// Continuar exatamente onde estava: snapshot continuo em localStorage
+// 'rc_jogo_em_andamento' = {jogo:'golias', fase, estado, salvoEm}.
+// Salva a cada ~2s dentro da fase (nunca no painel de vitoria/final/
+// derrota), ao esconder a aba e no pagehide. Sair voluntario limpa o
+// snapshot deste jogo; completar a fase aponta para a proxima
+// (estado:null) e completar o jogo limpa. Fechar sem avisarSaida
+// (app morto) mantem o snapshot.
 //   Retorna {fechar:function(){}, estado:function(){}} ou null se o
 //   container nao existir. window.fecharJogoGolias() fecha sem aoSair.
 //   window.JOGO_GOLIAS_DADOS expoe id/titulo/descricao/fases para o card.
@@ -113,15 +123,15 @@ var CSS_JG=[
 '.jg-golpes{display:flex;gap:12px}',
 '.jg-golpes button{width:64px;height:64px;border-radius:50%!important;padding:0!important;font-size:26px!important}',
 '.jg-cutscene{position:absolute;inset:0;z-index:7;pointer-events:none;display:none}',
-'.jg-cutscene .barra{position:absolute;left:0;right:0;height:9vh;background:#000}',
+'.jg-cutscene .barra{position:absolute;left:0;right:0;height:0;background:transparent}',
 '.jg-cutscene .barra-cima{top:0}.jg-cutscene .barra-baixo{bottom:0}',
-'.jg-cut-balao{position:absolute;left:50%;bottom:calc(9vh + 66px);transform:translateX(-50%);width:min(640px,92vw);max-height:calc(82vh - 78px);max-height:calc(82dvh - 78px);display:flex;flex-direction:column;pointer-events:auto;background:rgba(8,22,38,.9);color:#fff;border-radius:16px;padding:14px 18px;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.45)}',
-'.jg-cut-balao .quem{color:#ffd94d;font-weight:bold;font-size:13px;letter-spacing:1px;margin:0 0 5px;flex:none;overflow-wrap:break-word}',
-'.jg-cut-balao .texto{font-family:Lora,Georgia,serif;font-size:clamp(15px,4.4vw,17.5px);line-height:1.5;margin:0;overflow:auto;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word}',
-'.jg-cut-balao .ref{color:#b9c9da;font-size:13px;margin:7px 0 0;flex:none;overflow-wrap:break-word}',
-'.jg-cut-botoes{position:absolute;right:16px;bottom:calc(9vh + 12px);display:flex;gap:10px;pointer-events:auto}',
-'.jg-cut-botoes button{border:0;border-radius:999px;padding:12px 20px;font-size:15.5px;font-weight:bold;color:#fff;background:#1a73c9;cursor:pointer}',
-'.jg-cut-botoes .pular{background:rgba(10,30,50,.75)}',
+'.jg-cut-balao{position:absolute;top:10px;left:12px;width:min(560px,72vw);max-height:27vh;max-height:27dvh;display:flex;flex-direction:column;pointer-events:auto;background:rgba(8,22,38,.82);color:#fff;border-radius:12px;padding:8px 12px;box-sizing:border-box;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
+'.jg-cut-balao .quem{color:#ffd94d;font-weight:bold;font-size:11px;letter-spacing:1px;margin:0;flex:none;overflow-wrap:break-word}',
+'.jg-cut-balao .texto{font-family:Lora,Georgia,serif;font-size:clamp(13px,3.4vw,14.5px);line-height:1.4;margin:2px 0 0;overflow:auto;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word}',
+'.jg-cut-balao .ref{color:#b9c9da;font-size:11.5px;margin:3px 0 0;flex:none;overflow-wrap:break-word}',
+'.jg-cut-botoes{position:absolute;top:10px;right:12px;display:flex;gap:8px;pointer-events:auto}',
+'.jg-cut-botoes button{border:0;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:bold;color:#fff;background:#1a73c9;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35)}',
+'.jg-cut-botoes .pular{background:rgba(10,30,50,.6);padding:7px 11px;font-size:12.5px}',
 '#jg-pause{pointer-events:auto;width:46px;height:46px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(10,30,50,.65);color:#fff;font-size:17px;cursor:pointer}',
 '.jg-fala{position:absolute;top:74px;left:50%;transform:translateX(-50%);z-index:3;width:max-content;max-width:min(620px,92vw);box-sizing:border-box;max-height:36vh;max-height:36dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;overflow-wrap:break-word;line-height:1.4;background:rgba(255,255,255,.95);color:#5a1f1f;border-radius:22px;padding:9px 18px;font-weight:bold;font-size:15.5px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}',
 '.jg-joy{position:absolute;left:26px;bottom:26px;z-index:3;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);touch-action:none}',
@@ -212,6 +222,206 @@ function mostrarVersiculo(ref,caixa){
  }catch(e){ caixa.textContent='Leia em '+ref+' na aba Bíblia.'; }
 }
 
+
+// ===== Continuar exatamente onde estava (snapshot) =====
+// Contrato com o app: localStorage 'rc_jogo_em_andamento' guarda
+// {jogo:'golias', fase:<indice>, estado:{...}|null, salvoEm}.
+// estado:null = fase concluida, continuar abre a proxima fase normal.
+var CHAVE_EM_ANDAMENTO='rc_jogo_em_andamento';
+function numValido(v,padrao,min,max){
+ v=Number(v);
+ if(!isFinite(v)) return padrao;
+ return clamp(v,min,max);
+}
+function intValido(v,padrao,min,max){
+ return Math.round(numValido(v,padrao,min,max));
+}
+function estadoSerializavel(){
+ // Pausado logo apos restaurar: regrava a etapa original (cutscene/
+ // gigante caindo) para nao perder onde estava se o app morrer aqui.
+ if(E.modo==='pausa'&&E.estadoRetomarPendente)
+  return E.estadoRetomarPendente;
+ return {v:1,fase:E.fase,modo:E.modo,etapa:E.etapa,
+  x:E.x,z:E.z,y:E.y,vy:E.vy,noChao:!!E.noChao,
+  direcao:E.direcao,passo:E.passo,tempo:E.tempo,
+  yaw:E.yaw,pitch:E.pitch,distCam:E.distCam,
+  pedras:E.pedras,vidas:E.vidas,invulneravel:E.invulneravel,
+  pedrasChaoPegas:E.pedrasChao.map(function(p){ return !!p.pega; }),
+  golias:{x:E.golias.x,z:E.golias.z,caindo:E.golias.caindo,
+   cambaleando:E.golias.cambaleando},
+  escudeiro:{x:E.escudeiro.x,z:E.escudeiro.z,
+   atordoado:E.escudeiro.atordoado},
+  cutsceneMeioFeita:!!E.cutsceneMeioFeita,
+  samuel:{x:E.samuel.x,z:E.samuel.z,chegou:E.samuel.chegou},
+  falaIndice:E.falaIndice,
+  projetil:E.projetil?{t:E.projetil.t,de:E.projetil.de,
+   para:E.projetil.para,acertou:!!E.projetil.acertou,
+   noEscudo:!!E.projetil.noEscudo}:null,
+  cutscene:E.cutscene?{origem:E.cutscene.origem||'intro',
+   indice:E.cutscene.indice,passos:E.cutscene.passos}:null};
+}
+function podeSalvarSnapshot(){
+ // Dentro da fase sim; vitoria/final/derrota/erro/aviso nao (senao
+ // sobrescreveria o apontamento para a proxima fase ou o estado
+ // anterior a queda de Davi).
+ return !!(E&&E.rodando&&
+  ['jogando','cutscene','intro','pausa'].indexOf(E.modo)>=0);
+}
+function salvarSnapshot(){
+ if(!podeSalvarSnapshot()) return;
+ try{
+  localStorage.setItem(CHAVE_EM_ANDAMENTO,JSON.stringify({
+   jogo:JOGO_ID,fase:E.fase,
+   estado:estadoSerializavel(),salvoEm:Date.now()}));
+  E.ultimoSnapshot=Date.now();
+ }catch(e){}
+}
+function salvarSnapshotSeVenceu(){
+ if(E&&Date.now()-(E.ultimoSnapshot||0)>=2000) salvarSnapshot();
+}
+function limparSnapshotSeDesteJogo(){
+ try{
+  var snap=JSON.parse(localStorage.getItem(CHAVE_EM_ANDAMENTO)||'null');
+  if(snap&&snap.jogo===JOGO_ID)
+   localStorage.removeItem(CHAVE_EM_ANDAMENTO);
+ }catch(e){}
+}
+function marcarFaseCompletaSnapshot(){
+ var ultima=FASES.length-1;
+ if(E.fase>=ultima){ limparSnapshotSeDesteJogo(); return; }
+ try{
+  localStorage.setItem(CHAVE_EM_ANDAMENTO,JSON.stringify({
+   jogo:JOGO_ID,fase:Math.min(E.fase+1,ultima),
+   estado:null,salvoEm:Date.now()}));
+  E.ultimoSnapshot=Date.now();
+ }catch(e){}
+}
+function pontoValido(p,padrao){
+ p=(p&&typeof p==='object')?p:{};
+ return {x:numValido(p.x,padrao.x,-60,60),
+  y:numValido(p.y,padrao.y,-10,40),
+  z:numValido(p.z,padrao.z,-80,80)};
+}
+function retomarCutsceneRestaurada(c){
+ var origens=['intro','meio','final'];
+ var origem=origens.indexOf(c.origem)>=0?c.origem:'intro';
+ var passos=null;
+ if(Array.isArray(c.passos)){
+  passos=c.passos.filter(function(p){
+   return p&&typeof p.texto==='string'&&p.texto;
+  }).map(function(p){
+   var passo={cam:pontoValido(p.cam,{x:7.5,y:3.4,z:Z_GOLIAS-11}),
+    olhar:pontoValido(p.olhar,{x:0,y:2,z:Z_GOLIAS}),
+    quem:typeof p.quem==='string'?p.quem:'NARRADOR',
+    texto:p.texto,ref:typeof p.ref==='string'?p.ref:''};
+   if(p.acao==='samuel-chega') passo.acao='samuel-chega';
+   return passo;
+  });
+ }
+ if(!passos||!passos.length){
+  // estado velho/parcial: cutscene de abertura da fase
+  passos=passosCutsceneIntro(); origem='intro';
+ }
+ iniciarCutscene(passos,
+  origem==='final'?mostrarVitoria:
+  origem==='meio'?function(){ definirModo('jogando'); }:mostrarIntro,
+  origem);
+ E.cutscene.indice=intValido(c.indice,0,0,passos.length-1);
+ mostrarPassoCutscene();
+}
+function aplicarEstadoRestaurado(est){
+ // Estado parcial/velho nunca quebra: cada campo tem fallback.
+ est=(est&&typeof est==='object')?est:{};
+ E.x=numValido(est.x,0,-LIMITE_X,LIMITE_X);
+ E.z=numValido(est.z,Z_DAVI,LIMITE_Z_MIN,LIMITE_Z_MAX);
+ E.y=numValido(est.y,0,0,6);
+ E.vy=numValido(est.vy,0,-30,15);
+ E.noChao=est.noChao!==false&&E.y<=0;
+ if(E.noChao){ E.y=0; E.vy=0; }
+ E.direcao=numValido(est.direcao,0,-Math.PI*2,Math.PI*2);
+ E.passo=numValido(est.passo,0,0,1e6);
+ E.tempo=numValido(est.tempo,0,0,1e6);
+ E.yaw=numValido(est.yaw,0,-Math.PI*2,Math.PI*2);
+ E.pitch=numValido(est.pitch,0.4,0.14,1.05);
+ E.distCam=numValido(est.distCam,11.5,7,18);
+ E.teclas={}; E.joy.x=0; E.joy.y=0; E.joy.ativo=false;
+ E.correr=false; E.empurrao=0; E.andando=false;
+ E.camVelYaw=0; E.camVelPitch=0;
+ E.girando=false; E.soco=0; E.chute=0; E.cooldownGolpe=0;
+ if(['pedras','aproximar','mirar'].indexOf(est.etapa)>=0)
+  E.etapa=est.etapa;
+ E.pedras=intValido(est.pedras,0,0,TOTAL_PEDRAS);
+ E.vidas=intValido(est.vidas,2,0,2);
+ E.invulneravel=numValido(est.invulneravel,0,0,2);
+ if(Array.isArray(est.pedrasChaoPegas))
+  E.pedrasChao.forEach(function(p,i){
+   p.pega=est.pedrasChaoPegas[i]===true;
+   p.grupo.visible=!p.pega;
+  });
+ var g=(est.golias&&typeof est.golias==='object')?est.golias:{};
+ E.golias.x=numValido(g.x,0,-12,12);
+ E.golias.z=numValido(g.z,Z_GOLIAS,8,LIMITE_Z_MAX);
+ E.golias.caindo=numValido(g.caindo,0,0,10);
+ E.golias.cambaleando=numValido(g.cambaleando,0,0,3);
+ E.golias.ataque=0; E.golias.cooldownAtaque=2;
+ var esc=(est.escudeiro&&typeof est.escudeiro==='object')?
+  est.escudeiro:{};
+ E.escudeiro.x=numValido(esc.x,0,-14,14);
+ E.escudeiro.z=numValido(esc.z,Z_GOLIAS-6.5,Z_GOLIAS-11,Z_GOLIAS-2);
+ E.escudeiro.atordoado=numValido(esc.atordoado,0,0,4);
+ E.escudeiro.ataque=0; E.escudeiro.cooldownAtaque=1.2;
+ E.cutsceneMeioFeita=est.cutsceneMeioFeita===true;
+ var sam=(est.samuel&&typeof est.samuel==='object')?est.samuel:{};
+ E.samuel.x=numValido(sam.x,E.samuel.x,-40,0);
+ E.samuel.z=numValido(sam.z,E.samuel.z,-40,10);
+ E.samuel.chegou=numValido(sam.chegou,0,0,1);
+ E.falaIndice=intValido(est.falaIndice,0,0,999);
+ E.projetil=null;
+ if(est.projetil&&typeof est.projetil==='object'&&
+    E.golias.caindo===0){
+  var pedra=peca(E.grupoCena,new THREE.SphereGeometry(0.13,9,8),
+   material(0x9a9a9a),E.x,1.7,E.z);
+  E.projetil={mesh:pedra,
+   t:numValido(est.projetil.t,0,0,0.99),duracao:0.62,
+   de:pontoValido(est.projetil.de,{x:E.x,y:1.75,z:E.z}),
+   para:pontoValido(est.projetil.para,
+    {x:E.golias.x,y:3.95,z:E.golias.z}),
+   acertou:est.projetil.acertou===true,
+   noEscudo:est.projetil.noEscudo===true};
+ }
+ if(E.pivoGolias) E.pivoGolias.position.set(E.golias.x,0,E.golias.z);
+ if(E.golias.caindo>0) atualizarGolias(0); // ja caido no chao
+ if(E.escudeiroObj)
+  E.escudeiroObj.grupo.position.set(E.escudeiro.x,0,E.escudeiro.z);
+ atualizarPedrasVisiveis();
+ atualizarHud();
+ E.estadoRetomarPendente=null; E.retomarAposPausa=null;
+ var etapaDaFase=!(typeof est.fase==='number'&&est.fase!==E.fase);
+ if(etapaDaFase&&est.modo==='cutscene'&&
+    est.cutscene&&typeof est.cutscene==='object'){
+  E.estadoRetomarPendente=est;
+  var cutSalva=est.cutscene;
+  E.retomarAposPausa=function(){ retomarCutsceneRestaurada(cutSalva); };
+ }else if(etapaDaFase&&E.golias.caindo>0){
+  // Pedra ja tinha derrubado o gigante: continuar leva a cutscene
+  // final e a vitoria, sem ficar preso com ele caido.
+  E.estadoRetomarPendente=est;
+  E.retomarAposPausa=iniciarCutsceneFinal;
+ }else if(etapaDaFase&&E.vidas<=0){
+  E.estadoRetomarPendente=est;
+  E.retomarAposPausa=mostrarDerrota;
+ }
+ atualizarCamera(0); // camera ja no lugar, sem viajar ate Davi
+ abrirPause(true); // pronto para continuar, sem apagar progresso
+}
+function continuarDoPause(){
+ if(!E) return;
+ var retomar=E.retomarAposPausa;
+ E.retomarAposPausa=null; E.estadoRetomarPendente=null;
+ if(retomar) retomar(); else definirModo('jogando');
+ salvarSnapshot();
+}
+
 // ===== Abertura =====
 function iniciarJogoGolias(container,callbacks){
  var caixa=(typeof container==='string')?document.getElementById(container):container;
@@ -236,9 +446,17 @@ function iniciarJogoGolias(container,callbacks){
     falaIndice:0,tempoFala:6,tempo:0,ultimoQuadro:0,
     renderer:null,scene:null,camera:null,grupoCena:null,
     davi:null,goliasObj:null,escudeiroObj:null,animados:[],agua:null,
-    raf:0,timerHud:0,timers:[],ouvintes:[]};
+    raf:0,timerHud:0,timers:[],ouvintes:[],
+    restaurarPendente:(callbacks.restaurarEstado&&
+     typeof callbacks.restaurarEstado==='object')?
+     callbacks.restaurarEstado:null,
+    retomarAposPausa:null,estadoRetomarPendente:null,ultimoSnapshot:0};
+ aquecerVozes();
  var faseInicial;
  if(typeof callbacks.faseInicial==='number') faseInicial=callbacks.faseInicial;
+ else if(E.restaurarPendente&&
+         typeof E.restaurarPendente.fase==='number')
+  faseInicial=E.restaurarPendente.fase;
  else{
   var p=obterProgresso();
   faseInicial=p.concluiu>0?0:Math.min(p.faseMaxima,FASES.length-1);
@@ -461,8 +679,9 @@ function ligarControles(){
  joy.addEventListener('pointercancel',soltarJoy);
  ouvir(window,'resize',redimensionar);
  ouvir(document,'visibilitychange',function(){
-  if(document.hidden) pararVozCutscene();
+  if(document.hidden){ salvarSnapshot(); pararVozCutscene(); }
  });
+ ouvir(window,'pagehide',function(){ salvarSnapshot(); });
  ouvir(document,'keydown',teclaBaixo);
  ouvir(document,'keyup',teclaCima);
 }
@@ -508,7 +727,7 @@ function teclaBaixo(e){
  if(k==='g'&&E.modo==='jogando'&&!e.repeat) golpear('chute');
  if(k==='escape'||k==='p'){
   if(E.modo==='jogando') abrirPause();
-  else if(E.modo==='pausa') definirModo('jogando');
+  else if(E.modo==='pausa') continuarDoPause();
  }
 }
 function teclaCima(e){
@@ -817,8 +1036,14 @@ function montarFase(indice){
  atualizarHud();
  atualizarPedrasVisiveis();
  atualizarBotaoAcao();
+ if(E.restaurarPendente){
+  var estadoRestaurar=E.restaurarPendente;
+  E.restaurarPendente=null;
+  aplicarEstadoRestaurado(estadoRestaurar);
+  return;
+ }
  // cutscene educativa abrindo a fase; depois o painel da historia
- iniciarCutscene(passosCutsceneIntro(),mostrarIntro);
+ iniciarCutscene(passosCutsceneIntro(),mostrarIntro,'intro');
 }
 function construirCena(){
  if(!E.renderer){
@@ -1067,6 +1292,7 @@ function quadro(agora){
   atualizarCutscene(dt);
   atualizarGolias(dt);
  }
+ salvarSnapshotSeVenceu();
  if(E.tempoReacao>0){ E.tempoReacao-=dt; if(E.tempoReacao<=0) E.reacao='normal'; }
  animarCena(dt);
  if(E.renderer&&E.scene) E.renderer.render(E.scene,E.camera);
@@ -1084,7 +1310,7 @@ function atualizarMovimento(dt){
   if(mag>1){ frente/=mag; lado/=mag; mag=1; }
   // movimento relativo a camera; joystick nunca gira a camera
   var sen=Math.sin(E.yaw), cos=Math.cos(E.yaw);
-  var dx=(sen*frente+cos*lado), dz=(cos*frente-sen*lado);
+  var dx=(sen*frente-cos*lado), dz=(cos*frente+sen*lado); // direita da tela = direita do personagem
   var vel=(E.correr?13.5:7.6)*mag;
   if(Math.abs(E.z-Z_RIBEIRO)<2.2&&E.y<0.4) vel*=0.72; // agua do ribeiro
   E.x=clamp(E.x+dx*vel*dt,-LIMITE_X,LIMITE_X);
@@ -1133,7 +1359,7 @@ function atualizarEtapa(){
   if(nova==='mirar'&&!E.cutsceneMeioFeita&&E.golias.caindo===0){
    // cutscene do meio: a troca de falas antes da funda (17:44-45)
    E.cutsceneMeioFeita=true;
-   iniciarCutscene(passosCutsceneMeio(),function(){ definirModo('jogando'); });
+   iniciarCutscene(passosCutsceneMeio(),function(){ definirModo('jogando'); },'meio');
   }else if(nova==='mirar')
    mostrarFala('Davi: "Eu venho a ti em nome do Senhor dos Exércitos!"',4);
  }
@@ -1476,19 +1702,7 @@ function atualizarProjetil(dt){
   var sessao=E;
   var timer=setTimeout(function(){
    if(E!==sessao||!E.rodando) return;
-   // cutscene final: o gigante caido de rosto em terra, Israel
-   // gritando e os filisteus fugindo (17:49-52)
-   iniciarCutscene([
-    {cam:{x:E.golias.x+8,y:3.6,z:E.golias.z-9},
-     olhar:{x:E.golias.x,y:0.8,z:E.golias.z-2},
-     quem:'A PALAVRA',
-     texto:'"E Davi meteu a mão no alforje, e tomou dali uma pedra, e com a funda lha atirou, e feriu o filisteu na testa; e a pedra se lhe cravou na testa, e caiu com o rosto em terra."',
-     ref:'1 Samuel 17:49'},
-    {cam:{x:-13,y:6,z:-16},olhar:{x:0,y:1.5,z:8},
-     quem:'NARRADOR',
-     texto:'Vendo os filisteus que o seu valente estava morto, fugiram. E os homens de Israel gritaram e os perseguiram. Samuel, do monte, ergue as mãos: a batalha era do Senhor.',
-     ref:'1 Samuel 17:51-52'}],
-    mostrarVitoria);
+   iniciarCutsceneFinal();
   },2300);
   E.timers.push(timer);
  }else{
@@ -1513,6 +1727,21 @@ function atualizarProjetil(dt){
   }
   atualizarBotaoAcao();
  }
+}
+function iniciarCutsceneFinal(){
+ // cutscene final: o gigante caido de rosto em terra, Israel
+ // gritando e os filisteus fugindo (17:49-52)
+ iniciarCutscene([
+  {cam:{x:E.golias.x+8,y:3.6,z:E.golias.z-9},
+   olhar:{x:E.golias.x,y:0.8,z:E.golias.z-2},
+   quem:'A PALAVRA',
+   texto:'"E Davi meteu a mão no alforje, e tomou dali uma pedra, e com a funda lha atirou, e feriu o filisteu na testa; e a pedra se lhe cravou na testa, e caiu com o rosto em terra."',
+   ref:'1 Samuel 17:49'},
+  {cam:{x:-13,y:6,z:-16},olhar:{x:0,y:1.5,z:8},
+   quem:'NARRADOR',
+   texto:'Vendo os filisteus que o seu valente estava morto, fugiram. E os homens de Israel gritaram e os perseguiram. Samuel, do monte, ergue as mãos: a batalha era do Senhor.',
+   ref:'1 Samuel 17:51-52'}],
+  mostrarVitoria,'final');
 }
 function animarCena(dt){
  if(!E.davi) return;
@@ -1682,13 +1911,72 @@ function passosCutsceneMeio(){
 // - prefere voz pt-BR (a primeira voz pt da lista pode ser pt-PT);
 // - parar so cancela se quem esta falando e este jogo (nao corta
 //   uma leitura comecada fora dele).
+// Narrador dos jogos: interruptor no pause, lembrado no aparelho.
+// Desligado, a voz cala mas o texto continua no balao.
+function narradorLigado(){
+ try{ return localStorage.getItem('rc_narrador_jogos')!=='0'; }
+ catch(e){ return true; }
+}
+function botaoNarrador(){
+ var b=el('button','',''); b.type='button';
+ b.style.cssText='width:100%;border:0;border-radius:12px;padding:13px 16px;'+
+  'font-size:15.5px;font-weight:bold;cursor:pointer;color:#123a5c;'+
+  'background:#e8f2fb;margin-top:12px';
+ function rotulo(){
+  b.textContent=narradorLigado()
+   ?'🔊 Narrador: ligado (toque para desligar)'
+   :'🔇 Narrador: desligado (o texto continua no balão)';
+ }
+ rotulo();
+ b.onclick=function(){
+  try{ localStorage.setItem('rc_narrador_jogos',narradorLigado()?'0':'1'); }
+  catch(e){}
+  if(!narradorLigado()) pararVozCutscene();
+  rotulo();
+ };
+ return b;
+}
 var vozTokenCutscene=0, vozAtivaCutscene=false;
+// A lista de vozes do aparelho costuma vir vazia na primeira chamada
+// (e a fala sai na voz padrao, robotica/estrangeira). Aquecer cedo e,
+// se ainda nao houver voz pt, esperar o voiceschanged um instante
+// antes de falar — sem atrasar a cutscene nem repetir a fala.
+function aquecerVozes(){
+ try{
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.getVoices();
+  if(window.speechSynthesis.addEventListener)
+   window.speechSynthesis.addEventListener('voiceschanged',
+    function(){}, {once:true});
+ }catch(e){}
+}
+function melhorVozPt(){
+ var vozes=[];
+ try{ vozes=window.speechSynthesis.getVoices()||[]; }catch(e){}
+ var voz=null,pontos=-1;
+ for(var i=0;i<vozes.length;i++){
+  if(!/^pt/i.test(vozes[i].lang||'')) continue;
+  var nome=vozes[i].name||'';
+  var p=/^pt[-_]BR$/i.test(vozes[i].lang||'')?4:0;
+  // vozes naturais/neural do aparelho soam muito melhor
+  if(/natural|neural|online|premium|enhanced/i.test(nome)) p+=4;
+  if(/google|microsoft/i.test(nome)) p+=3;
+  if(/francisca|ant[oô]nio|luciana|daniel|maria|felipe|fernanda/i
+     .test(nome)) p+=2;
+  // vozes compactas/antigas sao as roboticas
+  if(/compact|espeak|festival|robot/i.test(nome)) p-=5;
+  if(p>pontos){ pontos=p; voz=vozes[i]; }
+ }
+ return voz;
+}
 function falarCutscene(texto){
  try{
   if(!('speechSynthesis' in window)||!texto) return;
   if(typeof alaridoLigado==='function'&&!alaridoLigado()) return;
+  if(!narradorLigado()) return; // texto continua no balao
   var limpo=String(texto)
    .replace(/\s*\([^)]*\)\s*$/,'')
+   .replace(/["“”«»*_#]/g,'')
    .replace(/\.\.\./g,'. ')
    .replace(/\s*[\u2014\u2013]\s*/g,', ')
    .replace(/\s+/g,' ').trim();
@@ -1697,10 +1985,10 @@ function falarCutscene(texto){
   var partes=[];
   frases.forEach(function(frase){
    frase=frase.trim();
-   while(frase.length>140){
-    var corte=frase.lastIndexOf(',',140);
-    if(corte<60) corte=frase.lastIndexOf(' ',140);
-    if(corte<60) corte=140;
+   while(frase.length>90){
+    var corte=frase.lastIndexOf(',',90);
+    if(corte<35) corte=frase.lastIndexOf(' ',90);
+    if(corte<35) corte=90;
     partes.push(frase.slice(0,corte+1).trim());
     frase=frase.slice(corte+1).trim();
    }
@@ -1709,19 +1997,22 @@ function falarCutscene(texto){
   var meuToken=++vozTokenCutscene;
   vozAtivaCutscene=true;
   window.speechSynthesis.cancel();
-  setTimeout(function(){
+  var tentativas=0;
+  function falarAgora(){
    if(meuToken!==vozTokenCutscene) return; // avancou/pulou: nao fala
+   var voz=melhorVozPt();
+   if(!voz&&tentativas<8){
+    // vozes ainda carregando: espera um pouco em vez de falar feio
+    tentativas++;
+    setTimeout(falarAgora,90);
+    return;
+   }
    try{
     if(window.speechSynthesis.paused) window.speechSynthesis.resume();
-    var vozes=window.speechSynthesis.getVoices()||[];
-    var voz=null,i;
-    for(i=0;i<vozes.length&&!voz;i++)
-     if(/^pt[-_]BR$/i.test(vozes[i].lang||'')) voz=vozes[i];
-    for(i=0;i<vozes.length&&!voz;i++)
-     if(/^pt/i.test(vozes[i].lang||'')) voz=vozes[i];
     partes.forEach(function(parte,indice){
      var u=new SpeechSynthesisUtterance(parte);
-     u.lang='pt-BR'; u.rate=0.95; u.pitch=0.95;
+     u.lang=(voz&&/^pt/i.test(voz.lang||''))?voz.lang:'pt-BR';
+     u.rate=0.88; u.pitch=1; u.volume=1; // ritmo calmo, volume cheio
      if(voz) u.voice=voz;
      if(indice===partes.length-1){
       u.onend=u.onerror=function(){
@@ -1731,7 +2022,9 @@ function falarCutscene(texto){
      window.speechSynthesis.speak(u);
     });
    }catch(e){ if(meuToken===vozTokenCutscene) vozAtivaCutscene=false; }
-  },70);
+  }
+  // cancel+speak no mesmo instante derruba a fala nova no Android
+  setTimeout(falarAgora,70);
  }catch(e){}
 }
 function pararVozCutscene(){
@@ -1742,8 +2035,9 @@ function pararVozCutscene(){
   if('speechSynthesis' in window) window.speechSynthesis.cancel();
  }catch(e){}
 }
-function iniciarCutscene(passos,aoTerminar){
+function iniciarCutscene(passos,aoTerminar,origem){
  E.cutscene={passos:passos,indice:0,tempo:0,aoTerminar:aoTerminar,
+  origem:origem||'intro',
   deCam:E.camera?E.camera.position.clone():null};
  definirModo('cutscene');
  mostrarPassoCutscene();
@@ -1882,6 +2176,7 @@ function mostrarVitoria(){
  if(ultima){ p.concluiu=(p.concluiu||0)+1; p.faseMaxima=FASES.length-1; }
  else p.faseMaxima=Math.max(p.faseMaxima||0,E.fase+1);
  p=salvarProgresso(p);
+ marcarFaseCompletaSnapshot();
  if(ultima){
   mostrarFinal(p);
   if(E.callbacks.aoConcluir){
@@ -1928,6 +2223,7 @@ function mostrarVitoriaDeNovo(p){
 }
 function mostrarFinal(p){
  p=p||obterProgresso();
+ limparSnapshotSeDesteJogo(); // jogo completo: nada para continuar
  definirModo('final');
  var caixa=caixaPainel();
  caixa.appendChild(el('h3','',FINAL_TITULO));
@@ -1942,21 +2238,26 @@ function mostrarFinal(p){
   {texto:'Voltar aos jogos',classe:'jg-preto',fn:function(){ fecharInterno(true); }}
  ]);
 }
-function abrirPause(){
+function abrirPause(voltou){
  var fase=FASES[E.fase];
  E.girando=false; // pausar no meio do giro cancela o arremesso
  definirModo('pausa');
  var caixa=caixaPainel();
- caixa.appendChild(el('h3','','Pausado'));
+ caixa.appendChild(el('h3','',voltou?'Você voltou! ⏸':'Pausado'));
  caixa.appendChild(el('p','jg-ref',fase.titulo+' · '+fase.ref));
+ if(voltou) caixa.appendChild(el('p','jg-historia',
+  'Continuando exatamente de onde você parou. '+
+  'Toque em Continuar quando estiver pronto.'));
+ caixa.appendChild(botaoNarrador());
  linhaBotoes(caixa,[
-  {texto:'Continuar',classe:'jg-azul',fn:function(){ definirModo('jogando'); }},
+  {texto:'Continuar',classe:'jg-azul',fn:continuarDoPause},
   {texto:'Salvar',classe:'jg-amarelo',fn:function(){
     // guarda a fase atual como ponto de continuacao (o merge por maximo
     // do index nunca deixa o progresso voltar para tras)
     var p=obterProgresso();
     p.faseMaxima=Math.max(p.faseMaxima||0,E.fase);
     salvarProgresso(p);
+    salvarSnapshot();
     mostrarPainelSimples('Progresso salvo ✓',
      'Sua jornada está guardada na sua conta: você continua da '+
      fase.titulo.toLowerCase()+'.',
@@ -2032,6 +2333,7 @@ function enviarAvisoCriador(msg,cb){
 // ===== Saida com dispose completo =====
 function fecharInterno(avisarSaida){
  if(!E) return;
+ if(avisarSaida) limparSnapshotSeDesteJogo(); // sair de proposito
  var sessao=E;
  E=null;
  sessao.rodando=false;

@@ -73,6 +73,7 @@ var CSS_JV=[
 '.jv-tela{position:fixed;inset:0;z-index:999;background:#2b1d12;overflow:hidden;touch-action:none;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif}',
 '.jv-tela button,.jv-tela textarea{font-family:inherit;font-weight:600}',
 '.jv-canvas{position:absolute;inset:0;display:block}',
+'.jv-virar{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;text-align:center;background:#10283f;color:#fff;padding:24px;box-sizing:border-box}',
 '.jv-hud{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px 10px;box-sizing:border-box;padding:10px 12px;pointer-events:none;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}',
 '.jv-hud-esq{display:flex;flex-direction:column;gap:2px;max-width:64%;min-width:0;overflow-wrap:break-word}',
 '.jv-hud-esq b{font-size:16px}.jv-hud-esq span{font-size:13.5px;line-height:1.35}',
@@ -85,10 +86,14 @@ var CSS_JV=[
 '.jv-botoes{position:absolute;right:24px;bottom:34px;z-index:3;display:flex;flex-direction:column;gap:14px;align-items:flex-end}',
 '.jv-botoes button{border:2px solid rgba(255,255,255,.8);border-radius:999px;padding:17px 24px;font-size:17px;font-weight:bold;color:#fff;background:#1a73c9;cursor:pointer;touch-action:none;max-width:62vw;overflow-wrap:break-word;white-space:normal;line-height:1.3}',
 '.jv-botoes button:disabled{opacity:.55;cursor:default}',
-'.jv-dialogo{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;width:min(680px,94vw);max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);flex-direction:column;background:rgba(20,32,54,.96);color:#eef4fb;border:1px solid rgba(255,217,77,.55);border-radius:18px;padding:16px 18px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.5)}',
-'.jv-dialogo .jv-falante{color:#ffd94d;font-weight:bold;font-size:14px;letter-spacing:1px;margin:0 0 6px;text-transform:uppercase;flex:none;overflow-wrap:break-word}',
-'.jv-dialogo .jv-texto{font-size:clamp(15px,4.4vw,17px);line-height:1.55;margin:0;overflow:auto;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word}',
-'.jv-dialogo .jv-ref{color:#b9c9da;font-size:13.5px;margin:8px 0 0;flex:none;overflow-wrap:break-word}',
+'#jv-ajuda{background:#2e8a4f;font-size:15.5px;padding:14px 20px}',
+'.jv-dialogo{position:absolute;left:50%;top:74px;transform:translateX(-50%);z-index:6;width:min(560px,94vw);max-height:36vh;max-height:36dvh;flex-direction:column;background:rgba(20,32,54,.88);color:#eef4fb;border:1px solid rgba(255,217,77,.55);border-radius:14px;padding:10px 14px;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.4)}',
+'.jv-dialogo .jv-falante{color:#ffd94d;font-weight:bold;font-size:12px;letter-spacing:1px;margin:0 0 3px;text-transform:uppercase;flex:none;overflow-wrap:break-word}',
+'.jv-dialogo .jv-texto{font-size:clamp(13.5px,3.8vw,15px);line-height:1.45;margin:0;overflow:auto;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word}',
+'.jv-dialogo .jv-ref{color:#b9c9da;font-size:12px;margin:4px 0 0;flex:none;overflow-wrap:break-word}',
+'.jv-dialogo .jv-linha-botoes{margin-top:8px}',
+'.jv-dialogo .jv-linha-botoes{justify-content:flex-end}',
+'.jv-dialogo .jv-linha-botoes button{flex:0 0 auto;min-width:0;padding:7px 14px;font-size:13.5px;border-radius:999px}',
 '.jv-painel{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(5,15,28,.55);padding:16px;box-sizing:border-box}',
 '.jv-caixa{background:rgba(13,32,54,.97);color:#eef4fb;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:20px 22px;max-width:660px;width:100%;max-height:94%;max-height:94dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 18px 50px rgba(0,0,0,.5);box-sizing:border-box}',
 '.jv-caixa h3{margin:4px 0 8px;font-size:23px;color:#fff}',
@@ -170,6 +175,7 @@ function iniciarJogoViuva(container,callbacks){
   eliseu:{x:680,y:486,visivel:false,dir:-1},cena:'casa',posicaoCena:null,
   vizinho:{x:PORTA.x-64,y:548,visivel:false},
   carregando:null,guardadas:0,cheias:0,vendidas:0,moedas:0,
+  ajuda:null,pegadas:[],proximoFilho:0,
   entregaPronta:false,entregaTimer:0,portaAberta:true,orou:false,
   enchendo:0,nivelAtual:0,derramando:false,dividaPaga:false,
   joy:{x:0,y:0,ativo:false,id:null},teclas:{},
@@ -188,8 +194,19 @@ function iniciarJogoViuva(container,callbacks){
 
  montarOverlay();
  ligarEntradas();
+ try{
+  var prom=E.tela.requestFullscreen&&E.tela.requestFullscreen();
+  if(prom&&prom.catch) prom.catch(function(){});
+ }catch(e){}
+ setTimeout(function(){
+  try{ if(screen.orientation&&screen.orientation.lock)
+   screen.orientation.lock('landscape').catch(function(){}); }catch(e){}
+ },350);
  redimensionar();
- prepararFase(E.fase,true);
+ if(callbacks.restaurarEstado){
+  prepararFase(E.fase,false);
+  restaurarEstadoViuva(callbacks.restaurarEstado);
+ }else prepararFase(E.fase,true);
  E.ultimoQuadro=(window.performance&&performance.now)?performance.now():Date.now();
  E.raf=requestAnimationFrame(quadro);
  return {fechar:function(){ fecharInterno(true); },
@@ -231,7 +248,11 @@ function montarOverlay(){
 
  var botoes=el('div','jv-botoes');
  var acao=el('button','','Ação'); acao.id='jv-acao'; acao.type='button';
- botoes.appendChild(acao);
+ var ajuda=el('button','','Pedir ajuda aos filhos'); ajuda.id='jv-ajuda';
+ ajuda.type='button'; ajuda.style.display='none';
+ ajuda.setAttribute('aria-label','Pedir ajuda aos filhos para buscar uma vasilha');
+ ajuda.onclick=function(){ pedirAjudaFilhos(); };
+ botoes.append(ajuda,acao);
  tela.appendChild(botoes);
 
  var dialogo=el('div','jv-dialogo'); dialogo.id='jv-dialogo';
@@ -241,6 +262,14 @@ function montarOverlay(){
  var painel=el('div','jv-painel'); painel.id='jv-painel';
  painel.style.display='none';
  tela.appendChild(painel);
+
+ var virar=el('div','jv-virar'); virar.id='jv-virar';
+ var virarCaixa=el('div','');
+ var virarIcone=el('p','','📱↻'); virarIcone.style.cssText='font-size:44px;margin:0';
+ virarCaixa.append(virarIcone,el('b','','Vire o celular de lado'),
+  el('p','','Todos os jogos são deitados, pra não confundir.'));
+ virar.appendChild(virarCaixa);
+ tela.appendChild(virar);
 
  document.body.appendChild(tela);
  E.tela=tela; E.canvas=canvas;
@@ -292,8 +321,9 @@ function ligarEntradas(){
 
  ouvir(window,'resize',redimensionar);
  ouvir(document,'visibilitychange',function(){
-  if(document.hidden) pararVozCutscene();
+  if(document.hidden){ pararVozCutscene(); salvarSnapshotViuva(); }
  });
+ ouvir(window,'pagehide',function(){ salvarSnapshotViuva(); });
  ouvir(document,'keydown',function(ev){
   var alvo=ev.target;
   if(alvo&&(['INPUT','TEXTAREA','SELECT'].indexOf(alvo.tagName)>=0||
@@ -307,6 +337,7 @@ function ligarEntradas(){
   }
   E.teclas[k]=true;
   if((k==='e'||k===' ')&&!ev.repeat) apertarAcao();
+  if(k==='h'&&!ev.repeat) pedirAjudaFilhos();
  });
  ouvir(document,'keyup',function(ev){
   var k=ev.key.toLowerCase();
@@ -324,6 +355,9 @@ function redimensionar(){
  E.canvas.style.height=E.altura+'px';
  E.dpr=dpr;
  // A casa inteira cabe na tela: sem camera andando, sem mapa grande.
+ var virar=document.getElementById('jv-virar');
+ if(virar) virar.style.display=
+  (window.innerHeight>window.innerWidth&&window.innerWidth<900)?'flex':'none';
  E.escala=Math.min(E.largura/1000,E.altura/620);
  E.ox=(E.largura-1000*E.escala)/2;
  E.oy=(E.altura-620*E.escala)/2;
@@ -339,6 +373,7 @@ function prepararFase(indice,comCutscene){
  E.cena='casa'; E.posicaoCena=null;
  E.vizinho={x:PORTA.x-64,y:548,visivel:false};
  E.carregando=null; E.acaoSegurando=false; E.derramando=false;
+ E.ajuda=null; E.pegadas=[]; E.proximoFilho=0;
  E.nivelAtual=0; E.enchendo=0;
  if(indice===0){
   E.guardadas=0; E.cheias=0; E.vendidas=0; E.moedas=0;
@@ -399,11 +434,37 @@ function cutsceneDaFase(indice){
 // - prefere voz pt-BR (a primeira voz pt da lista pode ser pt-PT);
 // - parar so cancela se quem esta falando e este jogo (nao corta
 //   uma leitura comecada fora dele).
+// Narrador dos jogos: interruptor no pause, lembrado no aparelho.
+// Desligado, a voz cala mas o texto continua no balao.
+function narradorLigado(){
+ try{ return localStorage.getItem('rc_narrador_jogos')!=='0'; }
+ catch(e){ return true; }
+}
+function botaoNarrador(){
+ var b=el('button','',''); b.type='button';
+ b.style.cssText='width:100%;border:0;border-radius:12px;padding:13px 16px;'+
+  'font-size:15.5px;font-weight:bold;cursor:pointer;color:#123a5c;'+
+  'background:#e8f2fb;margin-top:12px';
+ function rotulo(){
+  b.textContent=narradorLigado()
+   ?'🔊 Narrador: ligado (toque para desligar)'
+   :'🔇 Narrador: desligado (o texto continua no balão)';
+ }
+ rotulo();
+ b.onclick=function(){
+  try{ localStorage.setItem('rc_narrador_jogos',narradorLigado()?'0':'1'); }
+  catch(e){}
+  if(!narradorLigado()) pararVozCutscene();
+  rotulo();
+ };
+ return b;
+}
 var vozTokenCutscene=0, vozAtivaCutscene=false;
 function falarCutscene(texto){
  try{
   if(!('speechSynthesis' in window)||!texto) return;
   if(typeof alaridoLigado==='function'&&!alaridoLigado()) return;
+  if(!narradorLigado()) return; // texto continua no balao
   var limpo=String(texto)
    .replace(/\s*\([^)]*\)\s*$/,'')
    .replace(/\.\.\./g,'. ')
@@ -414,10 +475,10 @@ function falarCutscene(texto){
   var partes=[];
   frases.forEach(function(frase){
    frase=frase.trim();
-   while(frase.length>140){
-    var corte=frase.lastIndexOf(',',140);
-    if(corte<60) corte=frase.lastIndexOf(' ',140);
-    if(corte<60) corte=140;
+   while(frase.length>90){
+    var corte=frase.lastIndexOf(',',90);
+    if(corte<35) corte=frase.lastIndexOf(' ',90);
+    if(corte<35) corte=90;
     partes.push(frase.slice(0,corte+1).trim());
     frase=frase.slice(corte+1).trim();
    }
@@ -431,14 +492,19 @@ function falarCutscene(texto){
    try{
     if(window.speechSynthesis.paused) window.speechSynthesis.resume();
     var vozes=window.speechSynthesis.getVoices()||[];
-    var voz=null,i;
-    for(i=0;i<vozes.length&&!voz;i++)
-     if(/^pt[-_]BR$/i.test(vozes[i].lang||'')) voz=vozes[i];
-    for(i=0;i<vozes.length&&!voz;i++)
-     if(/^pt/i.test(vozes[i].lang||'')) voz=vozes[i];
+    // prefere voz natural pt-BR do aparelho (Google/Microsoft/nomes
+    // conhecidos); senao a primeira pt-BR, senao qualquer pt
+    var voz=null,i,pontos=-1;
+    for(i=0;i<vozes.length;i++){
+     if(!/^pt/i.test(vozes[i].lang||'')) continue;
+     var p=/^pt[-_]BR$/i.test(vozes[i].lang||'')?2:0;
+     if(/natural|google|microsoft|francisca|ant[oô]nio|luciana|daniel/i
+        .test(vozes[i].name||'')) p+=3;
+     if(p>pontos){ pontos=p; voz=vozes[i]; }
+    }
     partes.forEach(function(parte,indice){
      var u=new SpeechSynthesisUtterance(parte);
-     u.lang='pt-BR'; u.rate=0.95; u.pitch=0.95;
+     u.lang='pt-BR'; u.rate=0.88; u.pitch=1; u.volume=1;
      if(voz) u.voice=voz;
      if(indice===partes.length-1){
       u.onend=u.onerror=function(){
@@ -561,6 +627,10 @@ function atualizarControlesVisiveis(){
   var e=document.getElementById(id);
   if(e) e.style.display=jogando?'':'none';
  });
+ if(!jogando){
+  var bAjuda=document.getElementById('jv-ajuda');
+  if(bAjuda) bAjuda.style.display='none';
+ }
  var dialogo=document.getElementById('jv-dialogo');
  if(dialogo&&E&&E.modo!=='cutscene') dialogo.style.display='none';
 }
@@ -638,6 +708,7 @@ function abrirPause(preservar){
  caixa.appendChild(el('p','jv-ref2','Está escrito em '+fase.ref));
  caixa.appendChild(el('p','jv-historia',fase.historia));
  caixa.appendChild(el('p','jv-objetivo',objetivoAtual()));
+ caixa.appendChild(botaoNarrador());
  linhaBotoes(caixa,[
   {texto:'Continuar',classe:'jv-azul',fn:function(){
     fecharPainel();
@@ -723,6 +794,53 @@ function enviarAvisoCriador(msg,cb){
 }
 
 // ===== Conclusao de fase / final =====
+// ===== Continuar onde estava: snapshot continuo + ao sair do app.
+// Sair pelo botao limpa; app fechado/escondido mantem e o app reabre
+// o jogo pausado exatamente aqui (fase, etapa, posicao, vasilhas).
+function salvarSnapshotViuva(){
+ if(!E||E.fechado) return;
+ if(E.modo!=='jogando'&&E.modo!=='cutscene') return;
+ try{
+  localStorage.setItem('rc_jogo_em_andamento',JSON.stringify({
+   jogo:JOGO_ID,fase:E.fase,salvoEm:Date.now(),
+   estado:{etapa:E.etapa,cena:E.cena,
+    jogador:{x:E.jogador.x,y:E.jogador.y,dir:E.jogador.dir},
+    guardadas:E.guardadas,pegadas:E.pegadas,carregando:E.carregando,
+    cheias:E.cheias,vendidas:E.vendidas,moedas:E.moedas,
+    portaAberta:E.portaAberta,orou:E.orou,dividaPaga:E.dividaPaga,
+    ajuda:E.ajuda,proximoFilho:E.proximoFilho}
+  }));
+ }catch(e){}
+}
+function limparSnapshotViuva(){
+ try{
+  var snap=JSON.parse(localStorage.getItem('rc_jogo_em_andamento')||'null');
+  if(snap&&snap.jogo===JOGO_ID)
+   localStorage.removeItem('rc_jogo_em_andamento');
+ }catch(e){}
+}
+function restaurarEstadoViuva(estado){
+ if(!estado||typeof estado!=='object'){ definirModo('jogando'); return; }
+ var etapas=['orar','sair','pegar-fora','voltar-casa','guardar',
+  'sair-buscar','fechar-porta','pegar-cheia','vender','pagar'];
+ if(etapas.indexOf(estado.etapa)>=0) E.etapa=estado.etapa;
+ if(estado.cena==='casa'||estado.cena==='fora') E.cena=estado.cena;
+ if(estado.jogador&&isFinite(estado.jogador.x)&&isFinite(estado.jogador.y)){
+  E.jogador.x=estado.jogador.x; E.jogador.y=estado.jogador.y;
+  E.jogador.dir=estado.jogador.dir||1;
+ }
+ ['guardadas','cheias','vendidas','moedas','proximoFilho'].forEach(function(k){
+  if(isFinite(estado[k])) E[k]=estado[k];
+ });
+ if(Array.isArray(estado.pegadas)) E.pegadas=estado.pegadas;
+ E.carregando=estado.carregando||null;
+ E.ajuda=(estado.ajuda&&estado.ajuda.etapa)?estado.ajuda:null;
+ if(typeof estado.portaAberta==='boolean') E.portaAberta=estado.portaAberta;
+ E.orou=!!estado.orou; E.dividaPaga=!!estado.dividaPaga;
+ atualizarHud(true);
+ definirModo('jogando');
+ abrirPause(); // voltou: pausado, pronto pra continuar
+}
 function completarFase(){
  var ultima=E.fase>=FASES.length-1;
  var p=obterProgresso();
@@ -733,6 +851,11 @@ function completarFase(){
   p.faseMaxima=FASES.length-1;
  }else p.faseMaxima=Math.max(p.faseMaxima||0,E.fase+1);
  salvarProgresso(p);
+ try{
+  if(ultima) limparSnapshotViuva();
+  else localStorage.setItem('rc_jogo_em_andamento',JSON.stringify({
+   jogo:JOGO_ID,fase:E.fase+1,estado:null,salvoEm:Date.now()}));
+ }catch(e){}
  if(ultima&&E.callbacks.aoConcluir){
   try{ E.callbacks.aoConcluir(JOGO_ID,p); }catch(e){}
  }
@@ -796,8 +919,13 @@ function objetivoAtual(){
  if(E.fase===0){
   if(E.etapa==='orar') return 'Ande pela casa até o quarto e ore junto à cama.';
   if(E.etapa==='sair') return 'Saia de casa para clamar a Eliseu.';
-  if(E.etapa==='pegar-fora')
-   return 'Pegue uma vasilha emprestada ('+(E.guardadas+1)+' de '+TOTAL_VASILHAS+').';
+  if(E.etapa==='pegar-fora'){
+   var prox=proximaVasilha();
+   if(prox===null)
+    return 'Espere seu filho trazer a última vasilha, devagarinho. 👦';
+   return 'Pegue uma vasilha emprestada ('+(prox+1)+' de '+TOTAL_VASILHAS+').'+
+    (E.ajuda?' Seu filho está trazendo outra. 👦':'');
+  }
   if(E.etapa==='voltar-casa') return 'Volte para casa com a vasilha.';
   if(E.etapa==='sair-buscar') return 'Saia para buscar outra vasilha.';
   if(E.carregando) return 'Leve a vasilha até o canto marcado na sala.';
@@ -829,6 +957,8 @@ function atualizarHud(forcar){
   objetivo.textContent=textoObjetivo;
  if(contador&&(forcar||contador.textContent!==textoContador))
   contador.textContent=textoContador;
+ var bAjuda=document.getElementById('jv-ajuda');
+ if(bAjuda) bAjuda.style.display=ajudaDisponivel()?'':'none';
  var acao=document.getElementById('jv-acao');
  if(acao){
   var interacao=interacaoAtual();
@@ -841,7 +971,10 @@ function pontoInteracao(){
  if(E.fase===0){
   if(E.etapa==='orar') return ORACAO;
   if(E.etapa==='sair'||E.etapa==='sair-buscar') return {x:PORTA.x,y:500};
-  if(E.etapa==='pegar-fora') return VASILHAS_FORA[E.guardadas];
+  if(E.etapa==='pegar-fora'){
+   var prox=proximaVasilha();
+   return prox===null?null:VASILHAS_FORA[prox];
+  }
   if(E.etapa==='voltar-casa') return {x:500,y:448};
   if(E.carregando) return GUARDAR[E.guardadas];
   return null;
@@ -922,7 +1055,11 @@ function apertarAcao(){
    return;
   }
   if(E.etapa==='pegar-fora'&&!E.carregando){
-   E.carregando={cheia:false,cor:CORES_VASILHA[E.guardadas%CORES_VASILHA.length]};
+   var indicePego=proximaVasilha();
+   if(indicePego===null) return;
+   E.pegadas[indicePego]=true;
+   E.carregando={cheia:false,indice:indicePego,
+    cor:CORES_VASILHA[indicePego%CORES_VASILHA.length]};
    E.etapa='voltar-casa';
    falar('Uma por vez, com cuidado. Volte para casa. 🏺');
   }else if(E.etapa==='voltar-casa'&&E.carregando){
@@ -990,6 +1127,77 @@ function apertarAcao(){
  atualizarHud(true);
 }
 
+// ===== Ajuda dos filhos: um deles busca uma vasilha em paralelo,
+// devagarinho (mais lento que a viuva, nao tao devagar), carregando
+// a vasilha visivel ate guardar no canto da sala. A mae continua o
+// fluxo dela; cada vasilha tem dono (pegadas), ninguem pega a mesma.
+function proximaVasilha(){
+ for(var i=0;i<TOTAL_VASILHAS;i++) if(!E.pegadas[i]) return i;
+ return null;
+}
+function ajudaDisponivel(){
+ return !!(E&&E.modo==='jogando'&&E.fase===0&&!E.ajuda&&
+  ['pegar-fora','voltar-casa','sair-buscar','guardar'].indexOf(E.etapa)>=0&&
+  proximaVasilha()!==null);
+}
+function pedirAjudaFilhos(){
+ if(!ajudaDisponivel()) return;
+ var indice=proximaVasilha();
+ E.pegadas[indice]=true; // reserva: a mae pega a proxima
+ var filho=E.proximoFilho%2;
+ E.proximoFilho++;
+ if(E.cena==='fora'){
+  // O filho sai pela porta da casa.
+  E.ajuda={filho:filho,indice:indice,cena:'fora',etapa:'buscar',
+   x:PORTA.x,y:486,dir:1,passo:0,andando:true,carregando:false};
+ }else{
+  var casa=E.filhos[filho];
+  E.ajuda={filho:filho,indice:indice,cena:'casa',etapa:'sair-casa',
+   x:casa.x,y:casa.y,dir:1,passo:0,andando:true,carregando:false};
+ }
+ falar('Seu filho foi buscar uma vasilha, devagarinho. 👦');
+ atualizarHud(true);
+}
+function atualizarAjuda(dt){
+ var a=E.ajuda;
+ if(!a) return;
+ var alvo;
+ if(a.etapa==='sair-casa') alvo={x:PORTA.x,y:486};
+ else if(a.etapa==='buscar') alvo=VASILHAS_FORA[a.indice];
+ else if(a.etapa==='voltar') alvo={x:PORTA.x,y:486};
+ else alvo=GUARDAR[Math.min(E.guardadas,TOTAL_VASILHAS-1)];
+ var dx=alvo.x-a.x, dy=alvo.y-a.y;
+ var d=Math.hypot(dx,dy);
+ // Devagarinho: a viuva anda a 238; o filho, a 190 (175 carregando).
+ var velocidade=a.carregando?175:190;
+ a.andando=d>10;
+ if(a.andando){
+  var passo=Math.min(d,velocidade*dt);
+  a.x+=dx/d*passo; a.y+=dy/d*passo;
+  if(Math.abs(dx)>4) a.dir=dx>0?1:-1;
+  a.passo+=dt*8;
+  return;
+ }
+ a.andando=false;
+ if(a.etapa==='sair-casa'){
+  a.cena='fora'; a.x=PORTA.x; a.y=486; a.etapa='buscar';
+ }else if(a.etapa==='buscar'){
+  a.carregando=true; a.etapa='voltar';
+ }else if(a.etapa==='voltar'){
+  a.cena='casa'; a.x=PORTA.x; a.y=486; a.etapa='guardar';
+ }else{
+  E.ajuda=null;
+  E.guardadas++;
+  if(E.guardadas>=TOTAL_VASILHAS){
+   falar('Seu filho guardou a última vasilha!');
+   completarFase();
+   return;
+  }
+  falar('Seu filho guardou a vasilha! Faltam '+
+   (TOTAL_VASILHAS-E.guardadas)+'. 👦');
+  atualizarHud(true);
+ }
+}
 function colidirCasa(p){
  if(E.cena==='fora'){
   p.x=clamp(p.x,64,936);
@@ -1044,7 +1252,11 @@ function atualizar(dt){
   colidirCasa(E.jogador);
  }
 
-
+ atualizarAjuda(dt);
+ if(E.tempo-(E.ultimoSnapshot||0)>=2){
+  E.ultimoSnapshot=E.tempo;
+  salvarSnapshotViuva();
+ }
  atualizarHud(false);
 }
 function quadro(agora){
@@ -1057,6 +1269,7 @@ function quadro(agora){
 }
 function fecharInterno(chamarAoSair){
  if(!E) return;
+ if(chamarAoSair) limparSnapshotViuva(); // saiu porque quis
  var callbacks=E.callbacks;
  pararVozCutscene();
  E.fechado=true;
@@ -1064,6 +1277,9 @@ function fecharInterno(chamarAoSair){
  E.ouvintes.forEach(function(o){
   try{ o[0].removeEventListener(o[1],o[2],o[3]); }catch(e){}
  });
+ try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){}
+ try{ if(screen.orientation&&screen.orientation.unlock)
+  screen.orientation.unlock(); }catch(e){}
  if(E.tela) E.tela.remove();
  E=null;
  if(chamarAoSair&&callbacks.aoSair){
@@ -1192,8 +1408,25 @@ function desenharJogadora(ctx){
    E.carregando.cor,E.carregando.cheia?1:0);
  }
 }
+function desenharFilho(ctx,i,x,y,passo,andando,carregando,rotulo){
+ desenharPessoa(ctx,x,y,{
+  roupa:i===0?'#2e7a4f':'#12568f',cabelo:'#241812',escala:0.78,
+  passo:passo,andando:andando,rotulo:rotulo||''
+ });
+ if(carregando){
+  desenharVasilha(ctx,x+24,y-26,0.8,
+   CORES_VASILHA[carregando.indice%CORES_VASILHA.length],0);
+ }
+}
 function desenharFilhos(ctx){
  E.filhos.forEach(function(f,i){
+  var a=E.ajuda;
+  if(a&&a.filho===i){
+   if(a.cena!=='casa') return; // esta la fora buscando
+   desenharFilho(ctx,i,a.x,a.y,a.passo,a.andando,
+    a.carregando?a:null,'Filho');
+   return;
+  }
   var x=f.x,y=f.y;
   if(E.fase===1&&E.modo==='cutscene'){
    x=i===0?MESA.x+112:MESA.x+178;
@@ -1378,15 +1611,23 @@ function desenharFora(ctx){
   circulo(ctx,a[0]+30,a[1]-58,28,'#4c8a3e');
  });
  // Vasilhas emprestadas esperando junto aos vizinhos.
- if(E.fase===0&&E.etapa==='pegar-fora'){
-  for(var i=E.guardadas;i<TOTAL_VASILHAS;i++){
+ if(E.fase===0&&(E.etapa==='pegar-fora'||E.ajuda)){
+  var proxRua=proximaVasilha();
+  for(var i=0;i<TOTAL_VASILHAS;i++){
+   var esperandoFilho=E.ajuda&&E.ajuda.indice===i&&!E.ajuda.carregando;
+   if(E.pegadas[i]&&!esperandoFilho) continue;
    var pos=VASILHAS_FORA[i];
    desenharPessoa(ctx,pos.x+34,pos.y,{
     roupa:['#12568f','#2e7a4f','#a03a2a','#5b4a9e'][i%4],
-    cabelo:'#241812',escala:0.92,rotulo:i===E.guardadas?'Vizinha':''});
+    cabelo:'#241812',escala:0.92,
+    rotulo:(i===proxRua||esperandoFilho)?'Vizinha':''});
    desenharVasilha(ctx,pos.x,pos.y,0.95,
     CORES_VASILHA[i%CORES_VASILHA.length],0);
   }
+ }
+ if(E.ajuda&&E.ajuda.cena==='fora'){
+  desenharFilho(ctx,E.ajuda.filho,E.ajuda.x,E.ajuda.y,E.ajuda.passo,
+   E.ajuda.andando,E.ajuda.carregando?E.ajuda:null,'Filho');
  }
  if(E.eliseu.visivel){
   desenharPessoa(ctx,E.eliseu.x,E.eliseu.y,{

@@ -36,6 +36,16 @@
 //         e de conta na Rede).
 //       obterUsuario() -> {id, nome, usuario} ou null. Sem ele, tenta o
 //         global contaAtual() do index.html.
+//       restaurarEstado: o snapshot guardado (ou so o estado dele) para
+//         continuar exatamente onde estava, abrindo pausado. Se a
+//         partida era numa sala multiplayer, restaura sozinho com o
+//         que ja tinha (animais entregues/carregando/posicao/tempo).
+//   Continuar de onde parou: snapshot em localStorage na chave
+//   'rc_jogo_em_andamento' = {jogo:'arca', fase, estado, salvoEm},
+//   salvo a cada ~2s jogando e ao esconder/fechar a pagina. Sair pelo
+//   botao Sair limpa o snapshot; completar a fase guarda a proxima
+//   fase com estado:null; completar o jogo limpa. Intro/vitoria/final
+//   sao faixa pequena no topo (cena limpa, Continuar pequeno).
 //   Retorna {fechar:function(){}, estado:function(){}} ou null se o
 //   container nao existir. window.fecharJogoArca() fecha sem aoSair.
 //   window.JOGO_ARCA_DADOS expoe id/titulo/descricao/fases para o card.
@@ -54,6 +64,10 @@
 // entregue some para todos e conta no contador compartilhado). Quem
 // entra depois que a fase comecou recebe o estado atual do anfitriao e
 // entra na fase. Se o anfitriao sair no meio, quem ficou assume a sala.
+// Voz entre jogadores: botao de microfone (HUD, lobby e dentro do
+// pause) com permissao do navegador; WebRTC par a par, sinalizacao
+// pelo mesmo canal Realtime e STUN publico (sem TURN: algumas redes
+// podem bloquear a voz, o jogo continua normal).
 (function(){
 'use strict';
 
@@ -177,6 +191,11 @@ var CSS_JA=[
 '.ja-hud-dir{display:flex;align-items:center;gap:10px;flex:none}',
 '.ja-contador{background:rgba(10,30,50,.65);border:2px solid rgba(255,255,255,.8);border-radius:999px;padding:9px 16px;font-size:17px;font-weight:bold;max-width:46vw;box-sizing:border-box;text-align:center;overflow-wrap:break-word;line-height:1.3}',
 '.ja-contador.ja-urgente{background:rgba(160,30,30,.8)}',
+'#ja-microfone{pointer-events:auto;width:46px;height:46px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(10,30,50,.65);color:#fff;font-size:19px;cursor:pointer}',
+'#ja-microfone.ja-mic-ligado{background:#1e7a3c}',
+'#ja-microfone.ja-falando{box-shadow:0 0 0 4px rgba(74,222,128,.85)}',
+'.ja-voz-quem{position:absolute;top:74px;right:12px;z-index:4;background:rgba(10,30,50,.75);color:#fff;border:2px solid rgba(74,222,128,.9);border-radius:999px;padding:6px 14px;font-weight:bold;font-size:14px;max-width:70vw;overflow-wrap:break-word}',
+'.ja-voz-aviso{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:8;width:max-content;max-width:min(560px,92vw);box-sizing:border-box;background:rgba(255,255,255,.96);color:#4a3319;border-radius:18px;padding:10px 18px;font-weight:bold;font-size:15px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.35)}',
 '#ja-pause{pointer-events:auto;width:46px;height:46px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(10,30,50,.65);color:#fff;font-size:17px;cursor:pointer}',
 '.ja-fala{position:absolute;top:74px;left:50%;transform:translateX(-50%);z-index:3;width:max-content;max-width:min(620px,92vw);box-sizing:border-box;max-height:36vh;max-height:36dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;overflow-wrap:break-word;line-height:1.4;background:rgba(255,255,255,.95);color:#4a3319;border-radius:22px;padding:9px 18px;font-weight:bold;font-size:15.5px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}',
 '.ja-joy{position:absolute;left:26px;bottom:26px;z-index:3;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);touch-action:none}',
@@ -214,6 +233,23 @@ var CSS_JA=[
 '.ja-entrada-codigo{width:100%;box-sizing:border-box;border-radius:12px;padding:14px;font-size:24px;font-weight:bold;letter-spacing:6px;text-align:center;text-transform:uppercase}',
 '.ja-lista{list-style:none;margin:10px 0;padding:0}',
 '.ja-lista li{background:rgba(255,255,255,.08);border-radius:10px;padding:10px 14px;margin:6px 0;font-size:15.5px}',
+// Cutscene/intro limpa (pedido do David): faixa discreta no TOPO, texto
+// pequeno e rolavel, cena 3D visivel embaixo, botoes pequenos em pilula
+// (padrao do Ministerio de Jesus), nunca botaozao cobrindo a cena.
+'.ja-painel-cena{background:transparent;align-items:flex-start;padding:8px;pointer-events:none}',
+'.ja-caixa-cena{pointer-events:auto;display:flex;flex-direction:column;max-width:min(680px,96vw);max-height:min(38dvh,340px);padding:9px 13px;border-radius:14px;background:rgba(13,32,54,.92)}',
+'.ja-cena-texto{overflow:auto;min-height:0;flex:1;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}',
+'.ja-caixa-cena h3{margin:2px 0 4px;font-size:16px}',
+'.ja-caixa-cena .ja-tag{font-size:10.5px;letter-spacing:1.5px}',
+'.ja-caixa-cena .ja-ref{font-size:12px;margin:2px 0}',
+'.ja-caixa-cena .ja-historia{font-size:13.5px;line-height:1.42;margin:5px 0}',
+'.ja-caixa-cena .ja-objetivo{font-size:12.5px;line-height:1.4;margin:5px 0}',
+'.ja-caixa-cena .ja-verso{padding:7px 10px;margin:7px 0;font-size:13px;line-height:1.45}',
+'.ja-caixa-cena .ja-verso .ref{font-size:11.5px;margin:0 0 3px}',
+'.ja-caixa-cena .ja-verso p{margin:3px 0}',
+'.ja-caixa-cena .ja-arcoiris{height:32px;margin:6px auto 2px}',
+'.ja-caixa-cena .ja-linha-botoes{margin-top:8px;justify-content:flex-end;flex:none}',
+'.ja-caixa-cena .ja-linha-botoes button{flex:none;min-width:0;padding:9px 18px;font-size:14.5px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
 '.ja-arcoiris{height:74px;border-radius:999px 999px 0 0;margin:14px auto 4px;max-width:420px;background:radial-gradient(ellipse at 50% 100%,transparent 52%,#7a4a9e 53%,#7a4a9e 60%,#1a73c9 61%,#1a73c9 68%,#2e8a4f 69%,#2e8a4f 76%,#ffd94d 77%,#ffd94d 84%,#e07a2c 85%,#e07a2c 92%,#c92b3a 93%,#c92b3a 100%)}'
 ].join('\n');
 function injetarCss(){
@@ -293,6 +329,214 @@ function obterUsuario(){
  return null;
 }
 
+// ===== Bloqueio multiplayer por 24h =====
+// 10 denúncias no Cidadão ou Infiltrado? bloqueiam os jogos
+// multiplayer: aqui a sala (criar/entrar/convidar) não abre, mas
+// jogar sozinho (1 jogador) continua liberado. Antes do SQL
+// rodar, estado 'indisponivel' e nada bloqueia.
+function formatarRestanteBloqueio(ms){
+ var total=Math.max(0,Math.ceil(ms/1000));
+ var h=Math.floor(total/3600), m=Math.floor(total%3600/60),
+     seg=total%60;
+ function dois(n){ return (n<10?'0':'')+n; }
+ return dois(h)+':'+dois(m)+':'+dois(seg);
+}
+function bloqueadoMultiplayer(){
+ return !!(E&&E.bloqueio&&E.bloqueio.estado==='pronto'&&
+  E.bloqueio.bloqueadoAte>Date.now());
+}
+function textoBloqueioMultiplayer(){
+ return '🚫 Bloqueado por 24 horas nos jogos multiplayer · faltam '+
+  formatarRestanteBloqueio(E.bloqueio.bloqueadoAte-Date.now())+
+  '. Você pode jogar sozinho (1 jogador).';
+}
+function verificarBloqueio(cb){
+ cb=cb||function(){};
+ var cliente=obterSupabase(), usuario=obterUsuario();
+ if(!E){ cb(false); return; }
+ if(!cliente||!usuario||!usuario.id||!cliente.rpc){
+  E.bloqueio.estado='indisponivel'; cb(true); return;
+ }
+ var sessao=E, estava=bloqueadoMultiplayer(), promessa;
+ try{ promessa=cliente.rpc('status_bloqueio_jogos'); }
+ catch(e){ E.bloqueio.estado='indisponivel'; cb(true); return; }
+ Promise.resolve(promessa).then(function(resp){
+  if(E!==sessao){ cb(false); return; }
+  if(!resp||resp.error||!resp.data){
+   E.bloqueio.estado='indisponivel'; cb(true); return;
+  }
+  E.bloqueio.estado='pronto';
+  E.bloqueio.bloqueadoAte=resp.data.bloqueado_ate?
+   Date.parse(resp.data.bloqueado_ate)||0:0;
+  E.bloqueio.ultimaVerificacao=Date.now();
+  var agoraBloqueado=bloqueadoMultiplayer();
+  if(agoraBloqueado&&E.multi.ativo){
+   // Bloqueio fechou no meio da sala: sai da sala na hora.
+   sairDaSala(); E.multi.ativo=false;
+   mostrarSala(textoBloqueioMultiplayer());
+  }else if(estava!==agoraBloqueado&&E.modo==='escolha'){
+   mostrarEscolha();
+  }
+  cb(!agoraBloqueado);
+ },function(){
+  if(E===sessao) E.bloqueio.estado='indisponivel';
+  cb(true);
+ });
+}
+function garantirSalaLiberada(cb){
+ if(bloqueadoMultiplayer()){
+  mostrarSala(textoBloqueioMultiplayer()); cb(false); return;
+ }
+ verificarBloqueio(function(pode){
+  if(!pode) mostrarSala(textoBloqueioMultiplayer());
+  cb(pode);
+ });
+}
+
+// ===== Continuar de onde parou (snapshot rc_jogo_em_andamento) =====
+var CHAVE_SNAPSHOT='rc_jogo_em_andamento';
+function numeroOk(v){ return typeof v==='number'&&isFinite(v); }
+function arred(v){ return Math.round(v*100)/100; }
+function gravarSnapshot(fase,estado){
+ try{
+  localStorage.setItem(CHAVE_SNAPSHOT,JSON.stringify(
+   {jogo:JOGO_ID,fase:fase,estado:estado,salvoEm:Date.now()}));
+  if(E) E.ultimoSnapshot=Date.now();
+ }catch(e){}
+}
+function limparSnapshotSeMeu(){
+ try{
+  var atual=JSON.parse(localStorage.getItem(CHAVE_SNAPSHOT)||'null');
+  if(atual&&atual.jogo===JOGO_ID) localStorage.removeItem(CHAVE_SNAPSHOT);
+ }catch(e){}
+}
+// So salva jogando (ou pausado no meio da partida): painel de fase
+// completa/intro/escolha nunca sobrescreve o snapshot guardado.
+function salvarSnapshot(){
+ if(!E||!E.rodando||E.faseEncerrada) return;
+ if(E.modo!=='jogando'&&E.modo!=='pausa') return;
+ if(!E.animais.length||E.tempoRestante<=0) return;
+ var entreguesIds=[];
+ var animais=E.animais.map(function(a){
+  if(a.estado==='entregue') entreguesIds.push(a.id);
+  return {id:a.id,x:arred(a.x),z:arred(a.z),direcao:arred(a.direcao),
+   estado:a.estado,
+   dono:a.estado==='carregado'?(a.dono===E.multi.meuId?'eu':'outro'):null};
+ });
+ gravarSnapshot(E.fase,{
+  v:1,fase:E.fase,personagem:E.personagem,
+  numJogadores:Math.round(E.totalAnimais/ANIMAIS_POR_JOGADOR),
+  totalAnimais:E.totalAnimais,semente:E.semente,multi:!!E.multi.ativo,
+  x:arred(E.x),z:arred(E.z),direcao:arred(E.direcao),
+  yaw:arred(E.yaw),pitch:arred(E.pitch),
+  carregando:E.carregando,entregues:E.entregues,
+  entreguesIds:entreguesIds,animais:animais,
+  tempoRestante:Math.round(E.tempoRestante*10)/10});
+}
+function salvarSnapshotThrottle(){
+ if(E&&Date.now()-(E.ultimoSnapshot||0)>=2000) salvarSnapshot();
+}
+// Completou a fase: proxima fase com estado:null; completou o jogo: limpa.
+function snapshotFaseCompleta(){
+ if(E.fase>=FASES.length-1) limparSnapshotSeMeu();
+ else gravarSnapshot(Math.min(E.fase+1,FASES.length-1),null);
+}
+function ligarSnapshot(){
+ ouvir(document,'visibilitychange',function(){
+  if(document.visibilityState==='hidden') salvarSnapshot();
+ });
+ ouvir(window,'pagehide',function(){ salvarSnapshot(); });
+}
+// Aceita o snapshot inteiro {jogo,fase,estado} ou so o estado.
+// Snapshot de outro jogo e ignorado (e nunca apagado aqui).
+function lerRestaurar(callbacks){
+ var r=callbacks.restaurarEstado;
+ if(!r||typeof r!=='object') return null;
+ if(r.jogo&&r.jogo!==JOGO_ID) return null;
+ if('estado' in r||('fase' in r&&r.jogo===JOGO_ID))
+  return {fase:numeroOk(r.fase)?clamp(Math.floor(r.fase),0,FASES.length-1):null,
+   estado:(r.estado&&typeof r.estado==='object')?r.estado:null,
+   tinhaEstado:r.estado!==null&&r.estado!==undefined};
+ return {fase:numeroOk(r.fase)?clamp(Math.floor(r.fase),0,FASES.length-1):null,
+  estado:r,tinhaEstado:true};
+}
+// Valida/normaliza o estado guardado; parcial/velho -> null (fallback
+// para a escolha normal, sem quebrar e sem apagar o progresso).
+function validarEstado(estado,fase){
+ if(!estado||typeof estado!=='object') return null;
+ var jogadores=1;
+ if([7,14,21,28].indexOf(estado.totalAnimais)>=0)
+  jogadores=estado.totalAnimais/ANIMAIS_POR_JOGADOR;
+ else if(numeroOk(estado.numJogadores))
+  jogadores=clamp(Math.floor(estado.numJogadores),1,4);
+ var total=jogadores*ANIMAIS_POR_JOGADOR;
+ var entreguesIds=[],vistos={};
+ function marcarEntregue(id){
+  if(numeroOk(id)&&id>=0&&id<total&&!vistos[id]){
+   vistos[id]=true; entreguesIds.push(Math.floor(id));
+  }
+ }
+ if(Array.isArray(estado.entreguesIds)) estado.entreguesIds.forEach(marcarEntregue);
+ var animais={};
+ if(Array.isArray(estado.animais)) estado.animais.forEach(function(a){
+  if(!a||!numeroOk(a.id)||a.id<0||a.id>=total) return;
+  animais[Math.floor(a.id)]=a;
+  if(a.estado==='entregue') marcarEntregue(a.id);
+ });
+ if(entreguesIds.length>=total) return null; // ja estava completa
+ var carregando=null;
+ if(numeroOk(estado.carregando)&&estado.carregando>=0&&
+    estado.carregando<total&&!vistos[Math.floor(estado.carregando)])
+  carregando=Math.floor(estado.carregando);
+ return {
+  personagem:numeroOk(estado.personagem)?
+   clamp(Math.floor(estado.personagem),0,PERSONAGENS.length-1):0,
+  jogadores:jogadores,totalAnimais:total,
+  semente:numeroOk(estado.semente)?estado.semente:Math.floor(Math.random()*1e9),
+  x:numeroOk(estado.x)?clamp(estado.x,-LIMITE,LIMITE):0,
+  z:numeroOk(estado.z)?clamp(estado.z,-LIMITE,Z_PORTA+0.4):Z_JOGADOR,
+  direcao:numeroOk(estado.direcao)?estado.direcao:0,
+  yaw:numeroOk(estado.yaw)?estado.yaw:0,
+  pitch:numeroOk(estado.pitch)?clamp(estado.pitch,0.14,1.05):0.42,
+  carregando:carregando,entreguesIds:entreguesIds,animais:animais,
+  tempoRestante:numeroOk(estado.tempoRestante)?
+   clamp(estado.tempoRestante,0.5,FASES[fase].tempo):FASES[fase].tempo};
+}
+// Aplica o estado validado depois de montarFase e abre PAUSADO.
+// Era sala multiplayer? Restaura sozinho: quem outro jogador carregava
+// volta livre onde estava, nada fica preso num jogador que nao existe.
+function aplicarEstadoRestaurado(estado){
+ E.multi.ativo=false;
+ E.numJogadores=estado.jogadores;
+ E.x=estado.x; E.z=estado.z; E.y=alturaChao(estado.x,estado.z);
+ E.vy=0; E.noChao=true; E.direcao=estado.direcao;
+ E.yaw=estado.yaw; E.pitch=estado.pitch;
+ E.tempoRestante=estado.tempoRestante;
+ E.animais.forEach(function(a){
+  var salvo=estado.animais[a.id];
+  if(a.estado==='entregue'){ a.modelo.grupo.visible=false; return; }
+  if(salvo&&numeroOk(salvo.x)&&numeroOk(salvo.z)){
+   a.x=clamp(salvo.x,-LIMITE+2,LIMITE-2);
+   a.z=clamp(salvo.z,-LIMITE+2,15);
+   a.alvoX=a.x; a.alvoZ=a.z; a.hostX=a.x; a.hostZ=a.z;
+   if(numeroOk(salvo.direcao)){ a.direcao=salvo.direcao; a.hostDir=salvo.direcao; }
+  }
+  if(a.id===estado.carregando){
+   a.estado='carregado'; a.dono=E.multi.meuId; E.carregando=a.id;
+  }else if(a.estado==='carregado'){
+   a.estado='livre'; a.dono=null; a.espera=2;
+  }
+ });
+ if(E.carregando!==null&&
+    (!E.animais[E.carregando]||E.animais[E.carregando].estado!=='carregado'))
+  E.carregando=null;
+ atualizarAnimais(0); // poe cada animal no lugar (colo/corda/campo)
+ atualizarCamera(0);
+ atualizarHud();
+ atualizarBotaoAcao();
+ abrirPause();
+}
+
 // ===== Abertura =====
 function iniciarJogoArca(container,callbacks){
  var caixa=(typeof container==='string')?document.getElementById(container):container;
@@ -316,11 +560,26 @@ function iniciarJogoArca(container,callbacks){
      meuNome:'',presenca:[],remotos:{},iniciou:false,conectado:false},
     renderer:null,scene:null,camera:null,grupoCena:null,grupoAnimais:null,
     jogador:null,corda:null,nuvens:[],chuva:null,particulas:[],
-    audio:null,raf:0,timerHud:0,timerFala:0,timers:[],ouvintes:[]};
+    audio:null,raf:0,timerHud:0,timerFala:0,timers:[],ouvintes:[],
+    voz:{ligado:false,stream:null,pares:{},falando:{},
+     timerNivel:0,timerAviso:0,pedindo:false,analisadorLocal:null},
+    bloqueio:{estado:'desconhecido',bloqueadoAte:0,
+     ultimaVerificacao:0},
+    ultimoSnapshot:0};
  try{ usuario=obterUsuario(); }catch(e){}
  E.multi.meuId=(usuario&&usuario.id)?String(usuario.id):
   'jogador-'+Math.random().toString(36).slice(2,10);
  E.multi.meuNome=(usuario&&(usuario.nome||usuario.usuario))||'';
+ // Convite pra jogar: entra direto na sala do convite (anfitriao
+ // ou convidado), sem passar pela escolha. Personagem varia pelo
+ // id para nao cair todo mundo de Noe.
+ var salaConvite=callbacks.salaConvite||null;
+ if(salaConvite&&salaConvite.codigo){
+  var somaId=0, idTxt=String(E.multi.meuId);
+  for(var ci=0;ci<idTxt.length;ci++) somaId+=idTxt.charCodeAt(ci);
+  E.personagem=salaConvite.host?0:1+(somaId%7);
+  E.numJogadores=4;
+ }
  var faseInicial;
  if(typeof callbacks.faseInicial==='number') faseInicial=callbacks.faseInicial;
  else{
@@ -328,8 +587,24 @@ function iniciarJogoArca(container,callbacks){
   faseInicial=p.concluiu>0?0:Math.min(p.faseMaxima,FASES.length-1);
  }
  E.fase=clamp(Math.floor(faseInicial)||0,0,FASES.length-1);
+ // Continuar de onde parou: a fase do snapshot manda; estado valido
+ // pula escolha/sala e abre pausado; estado:null/invalido segue o
+ // fluxo normal (escolha) na fase guardada, sem quebrar.
+ var restaurar=lerRestaurar(callbacks);
+ var estadoRestaurado=null;
+ if(restaurar){
+  if(restaurar.fase!==null) E.fase=restaurar.fase;
+  else if(restaurar.estado&&numeroOk(restaurar.estado.fase))
+   E.fase=clamp(Math.floor(restaurar.estado.fase),0,FASES.length-1);
+  if(restaurar.tinhaEstado){
+   estadoRestaurado=validarEstado(restaurar.estado,E.fase);
+   if(!estadoRestaurado) limparSnapshotSeMeu();
+   else E.personagem=estadoRestaurado.personagem;
+  }
+ }
  montarOverlay();
  ligarControles();
+ ligarSnapshot();
  mostrarPainelSimples('Carregando o mundo 3D...',
   'Preparando o campo, a arca de madeira e os animais. 🙏',[]);
  var sessao=E;
@@ -337,9 +612,23 @@ function iniciarJogoArca(container,callbacks){
   if(E!==sessao||!E.rodando) return;
   try{
    construirCena();
-   montarFase(E.fase,{semente:Math.floor(Math.random()*1e9),
-    jogadores:1,mostrarIntro:false});
-   mostrarEscolha();
+   if(estadoRestaurado){
+    var carregados={};
+    if(estadoRestaurado.carregando!==null)
+     carregados[estadoRestaurado.carregando]=E.multi.meuId;
+    montarFase(E.fase,{semente:estadoRestaurado.semente,
+     jogadores:estadoRestaurado.jogadores,
+     tempo:estadoRestaurado.tempoRestante,
+     entreguesIds:estadoRestaurado.entreguesIds,
+     carregados:carregados});
+    aplicarEstadoRestaurado(estadoRestaurado);
+   }else{
+    montarFase(E.fase,{semente:Math.floor(Math.random()*1e9),
+     jogadores:1,mostrarIntro:false});
+    if(salaConvite&&salaConvite.codigo)
+     entrarNaSala(String(salaConvite.codigo).toUpperCase(),!!salaConvite.host);
+    else mostrarEscolha();
+   }
   }catch(e){
    if(window.console) console.error(TITULO+':',e);
    mostrarErro('Não consegui abrir o 3D',
@@ -359,6 +648,11 @@ function iniciarJogoArca(container,callbacks){
   try{ if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }catch(e){}
  },350);
  redimensionar();
+ verificarBloqueio();
+ E.timerBloqueio=setInterval(function(){
+  if(E) verificarBloqueio();
+ },30000);
+ E.timers.push(E.timerBloqueio);
  E.raf=requestAnimationFrame(quadro);
  return {fechar:function(){ fecharInterno(true); },
          estado:function(){ return E; }};
@@ -379,11 +673,21 @@ function montarOverlay(){
  var pause=el('button','','❚❚'); pause.id='ja-pause'; pause.type='button';
  pause.setAttribute('aria-label','Pausar');
  pause.onclick=function(){ if(E&&E.modo==='jogando') abrirPause(); };
- dir.append(contador,relogio,pause);
+ var mic=el('button','','🎙️'); mic.id='ja-microfone'; mic.type='button';
+ mic.style.display='none';
+ mic.setAttribute('aria-label','Ativar microfone para conversar na sala');
+ mic.setAttribute('aria-pressed','false');
+ mic.title='Microfone: conversar com a sala';
+ mic.onclick=function(){ alternarMicrofone(); };
+ dir.append(contador,relogio,mic,pause);
  hud.append(esq,dir);
  tela.appendChild(hud);
  var fala=el('div','ja-fala'); fala.id='ja-fala'; fala.style.display='none';
  tela.appendChild(fala);
+ var quem=el('div','ja-voz-quem'); quem.id='ja-voz-quem';
+ quem.style.display='none'; tela.appendChild(quem);
+ var avisoVoz=el('div','ja-voz-aviso'); avisoVoz.id='ja-voz-aviso';
+ avisoVoz.style.display='none'; tela.appendChild(avisoVoz);
  var joy=el('div','ja-joy'); joy.id='ja-joy';
  var knob=el('div','ja-knob'); knob.id='ja-knob'; joy.appendChild(knob);
  tela.appendChild(joy);
@@ -1272,6 +1576,8 @@ function quadro(agora){
   atualizarTempo(dt);
   atualizarMulti(dt);
  }
+ if(E.modo==='jogando'||(E.modo==='pausa'&&E.multi.ativo))
+  salvarSnapshotThrottle();
  animarCena(dt);
  if(E.renderer&&E.scene&&E.camera) E.renderer.render(E.scene,E.camera);
 }
@@ -1288,7 +1594,7 @@ function atualizarMovimento(dt){
   if(mag>1){ frente/=mag; lado/=mag; mag=1; }
   // movimento relativo a camera; joystick nunca gira a camera
   var sen=Math.sin(E.yaw), cos=Math.cos(E.yaw);
-  var dx=(sen*frente+cos*lado), dz=(cos*frente-sen*lado);
+  var dx=(sen*frente-cos*lado), dz=(cos*frente+sen*lado); // direita da tela = direita do personagem
   var vel=(E.correr?12.5:7.2)*mag;
   if(E.carregando!==null&&!E.animais[E.carregando].pequeno) vel*=0.82;
   E.x=clamp(E.x+dx*vel*dt,-LIMITE,LIMITE);
@@ -1704,6 +2010,7 @@ function entregarAnimal(a,local){
  atualizarHud();
  if(E.entregues>=E.totalAnimais&&!E.faseEncerrada){
   E.faseEncerrada=true;
+  snapshotFaseCompleta();
   var sessao=E;
   var timer=setTimeout(function(){
    if(E===sessao&&E.rodando) mostrarVitoria();
@@ -1714,18 +2021,21 @@ function entregarAnimal(a,local){
 function tempoEsgotado(){
  if(E.faseEncerrada) return;
  E.faseEncerrada=true;
+ // a chuva chegou: continuar depois e tentar esta fase de novo
+ gravarSnapshot(E.fase,null);
  var p=obterProgresso();
  p.tentativas=(p.tentativas||0)+1;
  p=salvarProgresso(p);
  definirModo('tempo');
- var caixa=caixaPainel();
- caixa.appendChild(el('h3','','A chuva chegou 🌧️'));
- caixa.appendChild(el('p','ja-historia',
+ var caixa=caixaPainel(true);
+ var texto=caixaCenaTexto(caixa);
+ texto.appendChild(el('h3','','A chuva chegou 🌧️'));
+ texto.appendChild(el('p','ja-historia',
   'As primeiras gotas começaram a cair e ainda faltavam animais no campo — '+
   E.entregues+' de '+E.totalAnimais+' já estavam dentro da arca. '+
   'Não faz mal: Noé também teve que ter paciência e cuidado com cada animal. '+
   'Respire, olhe onde os casais estão e tente de novo.'));
- caixa.appendChild(el('p','ja-ref',
+ texto.appendChild(el('p','ja-ref',
   'Tentativas até aqui: '+(p.tentativas||0)+'.'));
  var botoes=[];
  if(!E.multi.ativo||E.multi.host){
@@ -1733,7 +2043,7 @@ function tempoEsgotado(){
    recomecarFase();
   }});
  }else{
-  caixa.appendChild(el('p','ja-objetivo',
+  texto.appendChild(el('p','ja-objetivo',
    'Esperando o anfitrião da sala começar de novo...'));
  }
  botoes.push(botaoAviso(tempoEsgotadoDeNovo));
@@ -1743,9 +2053,10 @@ function tempoEsgotado(){
 // Voltar do aviso sem somar tentativa outra vez.
 function tempoEsgotadoDeNovo(){
  definirModo('tempo');
- var caixa=caixaPainel();
- caixa.appendChild(el('h3','','A chuva chegou 🌧️'));
- caixa.appendChild(el('p','ja-historia',
+ var caixa=caixaPainel(true);
+ var texto=caixaCenaTexto(caixa);
+ texto.appendChild(el('h3','','A chuva chegou 🌧️'));
+ texto.appendChild(el('p','ja-historia',
   'Ainda faltavam animais no campo. Tente de novo, com calma e cuidado.'));
  var botoes=[];
  if(!E.multi.ativo||E.multi.host)
@@ -1774,11 +2085,20 @@ function comecarJogando(){
 }
 
 // ===== Paineis (escolha, sala, intro, vitoria, final, pausa, aviso) =====
-function caixaPainel(){
+// cena=true: faixa pequena no topo, cena 3D limpa embaixo
+// (intro/vitoria/final/tempo). Texto rolavel, botoes pequenos sempre
+// acessiveis embaixo da faixa.
+function caixaPainel(cena){
  E.painel.innerHTML='';
- var caixa=el('div','ja-caixa');
+ E.painel.className='ja-painel'+(cena?' ja-painel-cena':'');
+ var caixa=el('div','ja-caixa'+(cena?' ja-caixa-cena':''));
  E.painel.appendChild(caixa);
  return caixa;
+}
+function caixaCenaTexto(caixa){
+ var texto=el('div','ja-cena-texto');
+ caixa.appendChild(texto);
+ return texto;
 }
 function linhaBotoes(caixa,botoes){
  var linha=el('div','ja-linha-botoes');
@@ -1845,15 +2165,28 @@ function mostrarEscolha(){
  caixa.appendChild(el('p','ja-ref',
   'São 7 animais por jogador: sozinho são 7 animais, com 2 pessoas são 14, '+
   'com 3 são 21 e com 4 são 28. Jogar junto precisa de internet e de conta na Rede.'));
+ if(bloqueadoMultiplayer()){
+  caixa.appendChild(el('p','ja-objetivo',
+   textoBloqueioMultiplayer()));
+  if(E.numJogadores>1) E.numJogadores=1;
+ }
  var opcoes=el('div','ja-opcoes');
  [1,2,3,4].forEach(function(n){
   var btn=el('button',n===E.numJogadores?'ja-escolhido':'',
    n===1?'1 · Sozinho':n+' jogadores');
   btn.type='button';
+  if(n>1&&bloqueadoMultiplayer()) btn.disabled=true;
   btn.onclick=function(){ E.numJogadores=n; mostrarEscolha(); };
   opcoes.appendChild(btn);
  });
  caixa.appendChild(opcoes);
+ if(E.callbacks.convidarAmigos) linhaBotoes(caixa,[
+  {texto:bloqueadoMultiplayer()?'🚫 Convidar bloqueado':
+    '👥 Convidar amigos online',classe:'ja-verde',
+   desabilitado:bloqueadoMultiplayer(),fn:function(){
+   E.callbacks.convidarAmigos();
+  }}
+ ]);
  linhaBotoes(caixa,[
   {texto:E.numJogadores===1?'Continuar':'Continuar para a sala',
    classe:'ja-azul',fn:function(){
@@ -1870,13 +2203,14 @@ function mostrarEscolha(){
 function mostrarIntro(){
  var fase=FASES[E.fase];
  definirModo('intro');
- var caixa=caixaPainel();
- caixa.appendChild(el('p','ja-tag',
-  TITULO.toUpperCase()+' · FASE '+(E.fase+1)+' DE '+FASES.length));
- caixa.appendChild(el('h3','',fase.titulo));
- caixa.appendChild(el('p','ja-historia',fase.historia));
- caixaVersiculo(caixa,fase.ref);
- caixa.appendChild(el('p','ja-objetivo',
+ var caixa=caixaPainel(true);
+ var texto=caixaCenaTexto(caixa);
+ texto.appendChild(el('p','ja-tag',
+  TITULO.toUpperCase()+' · FASE '+(E.fase+1)+' DE '+FASES.length+' · '+fase.ref));
+ texto.appendChild(el('h3','',fase.titulo));
+ texto.appendChild(el('p','ja-historia',fase.historia));
+ caixaVersiculo(texto,fase.ref);
+ texto.appendChild(el('p','ja-objetivo',
   'Objetivo: levar '+E.totalAnimais+' animais para dentro da arca em '+
   formatarTempo(fase.tempo)+', antes de a chuva chegar. '+
   'Ande com o joystick (no PC, W/A/S/D ou setas) e arraste a tela para girar a câmera. '+
@@ -1890,6 +2224,7 @@ function mostrarIntro(){
  ]);
 }
 function mostrarVitoria(){
+ snapshotFaseCompleta();
  // Mesma regra de progresso dos outros jogos: terminar a fase avanca
  // faseMaxima (ultima fase soma concluiu e faseMaxima fica no ultimo
  // indice). Pontos: 10 por animal entregue + bonus da fase.
@@ -1909,15 +2244,16 @@ function mostrarVitoria(){
   return;
  }
  definirModo('vitoria');
- var caixa=caixaPainel();
- caixa.appendChild(el('h3','','Todos dentro! 🐾'));
- caixa.appendChild(el('p','ja-historia',
+ var caixa=caixaPainel(true);
+ var texto=caixaCenaTexto(caixa);
+ texto.appendChild(el('h3','','Todos dentro! 🐾'));
+ texto.appendChild(el('p','ja-historia',
   'Os '+E.totalAnimais+' animais entraram de dois em dois e a porta da arca '+
   'se fechou. Você venceu a '+fase.titulo.toLowerCase()+' com '+
   formatarTempo(E.tempoRestante)+' de sobra — mas as nuvens da próxima '+
   'fase estão mais escuras.'));
- caixaVersiculo(caixa,'Gênesis 7:16');
- caixa.appendChild(el('p','ja-ref',
+ caixaVersiculo(texto,'Gênesis 7:16');
+ texto.appendChild(el('p','ja-ref',
   'Progresso salvo no seu perfil: fase '+(E.fase+2)+' liberada · '+
   (p.pontos||0)+' pontos.'));
  var botoes=[];
@@ -1931,7 +2267,7 @@ function mostrarVitoria(){
    avancarFaseSala(E.fase+1);
   }});
  }else{
-  caixa.appendChild(el('p','ja-objetivo',
+  texto.appendChild(el('p','ja-objetivo',
    'Esperando o anfitrião da sala começar a próxima fase...'));
  }
  botoes.push(botaoAviso(function(){ mostrarVitoriaDeNovo(p); }));
@@ -1942,11 +2278,12 @@ function mostrarVitoria(){
 // Voltar do "Avise o criador" para a vitoria SEM salvar/concluir de novo.
 function mostrarVitoriaDeNovo(p){
  definirModo('vitoria');
- var caixa=caixaPainel();
- caixa.appendChild(el('h3','','Todos dentro! 🐾'));
- caixa.appendChild(el('p','ja-historia',
+ var caixa=caixaPainel(true);
+ var texto=caixaCenaTexto(caixa);
+ texto.appendChild(el('h3','','Todos dentro! 🐾'));
+ texto.appendChild(el('p','ja-historia',
   'Os animais entraram de dois em dois e a porta da arca se fechou.'));
- caixaVersiculo(caixa,'Gênesis 7:16');
+ caixaVersiculo(texto,'Gênesis 7:16');
  var botoes=[];
  if(!E.multi.ativo){
   botoes.push({texto:'Próxima fase',classe:'ja-azul',fn:function(){
@@ -1965,14 +2302,16 @@ function mostrarVitoriaDeNovo(p){
 }
 function mostrarFinal(p){
  p=p||obterProgresso();
+ limparSnapshotSeMeu(); // completou o jogo
  definirModo('final');
- var caixa=caixaPainel();
- caixa.appendChild(el('div','ja-arcoiris'));
- caixa.appendChild(el('h3','',FINAL_TITULO+' 🌈'));
- caixa.appendChild(el('p','ja-historia',FINAL_TEXTO));
- caixaVersiculo(caixa,'Gênesis 7:16');
- caixaVersiculo(caixa,FINAL_REF);
- caixa.appendChild(el('p','ja-ref',
+ var caixa=caixaPainel(true);
+ var texto=caixaCenaTexto(caixa);
+ texto.appendChild(el('div','ja-arcoiris'));
+ texto.appendChild(el('h3','',FINAL_TITULO+' 🌈'));
+ texto.appendChild(el('p','ja-historia',FINAL_TEXTO));
+ caixaVersiculo(texto,'Gênesis 7:16');
+ caixaVersiculo(texto,FINAL_REF);
+ texto.appendChild(el('p','ja-ref',
   'Progresso salvo no seu perfil: '+(p.concluiu||1)+' vez(es) completando o jogo · '+
   (p.pontos||0)+' pontos · '+(p.tentativas||0)+' tentativa(s) em que a chuva chegou antes.'));
  var botoes=[];
@@ -1986,7 +2325,7 @@ function mostrarFinal(p){
    avancarFaseSala(0);
   }});
  }else{
-  caixa.appendChild(el('p','ja-objetivo',
+  texto.appendChild(el('p','ja-objetivo',
    'Esperando o anfitrião da sala decidir se jogam de novo...'));
  }
  botoes.push(botaoAviso(function(){ mostrarFinal(p); }));
@@ -2013,6 +2352,7 @@ function abrirPause(){
     var p=obterProgresso();
     p.faseMaxima=Math.max(p.faseMaxima||0,E.fase);
     salvarProgresso(p);
+    salvarSnapshot();
     mostrarPainelSimples('Progresso salvo ✓',
      'Sua jornada está guardada na sua conta: você continua da '+
      fase.titulo.toLowerCase()+'.',
@@ -2022,6 +2362,22 @@ function abrirPause(){
   botaoAviso(abrirPause),
   {texto:'Sair',classe:'ja-preto',fn:function(){ fecharInterno(true); }}
  ]);
+ // Microfone dentro do pause (jogos multiplayer): ativar/desativar
+ // sem sair da fase; na sala, os jogadores se ouvem.
+ linhaBotoes(caixa,[
+  {texto:textoBotaoMicrofone(),
+   classe:E.voz.ligado?'ja-verde':'ja-azul',
+   fn:function(){
+    var sessao=E;
+    Promise.resolve(alternarMicrofone()).then(function(){
+     if(E===sessao&&E.modo==='pausa') abrirPause();
+    });
+   }}
+ ]);
+ if(!E.multi.ativo)
+  caixa.appendChild(el('p','ja-ref',
+   'O microfone é para conversar com os jogadores da sala: '+
+   'entre numa sala com código para usar.'));
 }
 // Mesmo padrao do abrirAvisoCriador/enviarAvisoCriador do jogo-davi.js.
 function abrirAvisoCriador(voltarFn){
@@ -2108,6 +2464,15 @@ function mostrarSala(mensagem){
   'se começarem em '+E.numJogadores+', serão '+(ANIMAIS_POR_JOGADOR*E.numJogadores)+
   ' animais para levar à arca.'));
  if(mensagem) caixa.appendChild(el('p','ja-objetivo',mensagem));
+ if(bloqueadoMultiplayer()){
+  if(!mensagem) caixa.appendChild(el('p','ja-objetivo',
+   textoBloqueioMultiplayer()));
+  linhaBotoes(caixa,[
+   {texto:'Jogar sozinho',classe:'ja-azul',fn:function(){ jogarSozinho(); }},
+   {texto:'Voltar',classe:'ja-preto',fn:function(){ mostrarEscolha(); }}
+  ]);
+  return;
+ }
  var usuario=obterUsuario();
  var cliente=obterSupabase();
  if(!cliente||!usuario||!usuario.id){
@@ -2166,6 +2531,11 @@ function jogarSozinho(){
  mostrarIntro();
 }
 function entrarNaSala(codigo,host){
+ garantirSalaLiberada(function(pode){
+  if(pode) entrarNaSalaInterno(codigo,host);
+ });
+}
+function entrarNaSalaInterno(codigo,host){
  var cliente=obterSupabase();
  var usuario=obterUsuario();
  if(!cliente||!usuario||!usuario.id){ mostrarSala(); return; }
@@ -2221,6 +2591,9 @@ function entrarNaSala(codigo,host){
  canal.on('broadcast',{event:'soltar'},function(msg){
   if(E===sessao) receberSoltar(msg&&msg.payload);
  });
+ canal.on('broadcast',{event:'voz'},function(msg){
+  if(E===sessao) receberSinalVoz(msg&&msg.payload);
+ });
  var respondeu=false;
  var timerFalha=setTimeout(function(){
   if(E!==sessao||respondeu) return;
@@ -2239,8 +2612,13 @@ function entrarNaSala(codigo,host){
     E.multi.conectado=true;
     try{
      canal.track({id:E.multi.meuId,nome:E.multi.meuNome,
-      personagem:E.personagem,host:E.multi.host});
+      personagem:E.personagem,host:E.multi.host,
+      voz:!!(E.voz&&E.voz.ligado)});
     }catch(e){}
+    atualizarBotaoMicrofone();
+    if(E.callbacks.aoEntrarSala){
+     try{ E.callbacks.aoEntrarSala(codigo); }catch(e){}
+    }
     mostrarLobby();
    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
     if(respondeu) return;
@@ -2261,9 +2639,12 @@ function entrarNaSala(codigo,host){
 }
 function sairDaSala(){
  if(!E||!E.multi) return;
+ desligarVozTotal(); // sair da sala/jogo desliga o microfone
  var canal=E.multi.canal;
  E.multi.canal=null;
  E.multi.conectado=false;
+ E.multi.ativo=false;
+ atualizarBotaoMicrofone();
  E.multi.iniciou=false;
  E.multi.presenca=[];
  for(var rid in E.multi.remotos) removerRemoto(rid);
@@ -2312,6 +2693,25 @@ function mostrarLobby(){
   sairDaSala(); E.multi.ativo=false; mostrarEscolha();
  }});
  linhaBotoes(caixa,botoes);
+ if(E.callbacks.convidarAmigos) linhaBotoes(caixa,[
+  {texto:'👥 Convidar amigos',classe:'ja-verde',fn:function(){
+   E.callbacks.convidarAmigos(E.multi.codigo);
+  }}
+ ]);
+ // Conversar por voz ja no lobby, para testar o microfone.
+ linhaBotoes(caixa,[
+  {texto:textoBotaoMicrofone(),
+   classe:E.voz.ligado?'ja-verde':'ja-azul',
+   fn:function(){
+    var sessao=E;
+    Promise.resolve(alternarMicrofone()).then(function(){
+     if(E===sessao&&E.modo==='lobby') mostrarLobby();
+    });
+   }}
+ ]);
+ caixa.appendChild(el('p','ja-ref',
+  'Com o microfone ligado, quem está na sala ouve você. '+
+  'O navegador pede permissão antes.'));
 }
 function preencherListaSala(lista){
  lista=lista||document.getElementById('ja-lista-sala');
@@ -2327,6 +2727,7 @@ function preencherListaSala(lista){
   var quem=(p.nome||def.nome)+' · '+def.emoji+' '+def.nome;
   if(p.id===E.multi.meuId) quem+=' (você)';
   if(p.host) quem+=' · anfitrião 👑';
+  if(p.voz) quem+=' · 🎙️';
   lista.appendChild(el('li','',quem));
  });
 }
@@ -2341,13 +2742,14 @@ function atualizarPresenca(){
    var p=entradas[entradas.length-1];
    lista.push({id:String(p.id||chave),nome:p.nome||'',
     personagem:(typeof p.personagem==='number')?p.personagem:0,
-    host:!!p.host});
+    host:!!p.host,voz:!!p.voz});
   }
  }
  // eu sempre apareco na lista, mesmo se a presenca demorar
  if(!lista.some(function(p){ return p.id===E.multi.meuId; }))
   lista.push({id:E.multi.meuId,nome:E.multi.meuNome,
-   personagem:E.personagem,host:E.multi.host});
+   personagem:E.personagem,host:E.multi.host,
+      voz:!!(E.voz&&E.voz.ligado)});
  lista.sort(function(a,b){
   if(a.host!==b.host) return a.host?-1:1;
   return a.id<b.id?-1:1;
@@ -2378,6 +2780,7 @@ function atualizarPresenca(){
      enviarMulti('soltar',{animal:a.id,x:a.x,z:a.z});
     }
    }
+   fecharParVoz(rid);
    removerRemoto(rid);
    if(E.modo==='jogando')
     mostrarFala((saiu.nome||'Um jogador')+' saiu da sala.',3.5);
@@ -2389,11 +2792,18 @@ function atualizarPresenca(){
   E.multi.host=true;
   try{
    E.multi.canal.track({id:E.multi.meuId,nome:E.multi.meuNome,
-    personagem:E.personagem,host:true});
+    personagem:E.personagem,host:true,
+     voz:!!(E.voz&&E.voz.ligado)});
   }catch(e){}
   if(E.modo==='jogando')
    mostrarFala('O anfitrião saiu. Você assumiu a sala — a fase continua!',4);
   else if(E.modo==='lobby') mostrarLobby();
+ }
+ // quem chegou agora e meu microfone esta ligado: chama para a voz
+ if(E.voz.ligado){
+  lista.forEach(function(p){
+   if(p.id!==E.multi.meuId&&!idsAntes[p.id]) chamarParaVoz(p.id);
+  });
  }
  // quem entrou depois que a fase comecou recebe o estado atual
  if(E.multi.host&&E.multi.iniciou&&E.modo==='jogando'){
@@ -2465,6 +2875,11 @@ function payloadInicio(semente,jogadores,extra){
  return payload;
 }
 function comecarFaseSala(){
+ garantirSalaLiberada(function(pode){
+  if(pode) comecarFaseSalaInterno();
+ });
+}
+function comecarFaseSalaInterno(){
  var jogadores=clamp(E.multi.presenca.length||1,1,E.numJogadores);
  var semente=Math.floor(Math.random()*1e9);
  E.multi.iniciou=true;
@@ -2473,6 +2888,11 @@ function comecarFaseSala(){
  comecarJogando();
 }
 function avancarFaseSala(novaFase){
+ garantirSalaLiberada(function(pode){
+  if(pode) avancarFaseSalaInterno(novaFase);
+ });
+}
+function avancarFaseSalaInterno(novaFase){
  var jogadores=clamp(E.multi.presenca.length||1,1,4);
  var semente=Math.floor(Math.random()*1e9);
  E.multi.iniciou=true;
@@ -2583,6 +3003,7 @@ function receberEntregar(p){
  atualizarBotaoAcao();
  if(E.entregues>=E.totalAnimais&&!E.faseEncerrada){
   E.faseEncerrada=true;
+  snapshotFaseCompleta();
   var sessao=E;
   var timer=setTimeout(function(){
    if(E===sessao&&E.rodando) mostrarVitoria();
@@ -2614,10 +3035,410 @@ function receberTempo(p){
   E.tempoRestante=p.restante;
 }
 
+// ===== Voz entre jogadores da sala (WebRTC) =====
+// Botao de microfone no HUD, no lobby e dentro do pause. Ligar pede
+// permissao ao navegador (getUserMedia); desligar para a trilha na
+// hora (ninguem ouve), mas continua ouvindo quem esta falando.
+// Sinalizacao (oferta/resposta/ICE) vai pelo broadcast 'voz' do mesmo
+// canal Realtime da sala; midia par a par com STUN publico, sem TURN:
+// em algumas redes a voz pode nao conectar — aviso gentil e o jogo
+// continua normal. Sair da sala/jogo desliga tudo.
+var STUN_VOZ=[{urls:'stun:stun.l.google.com:19302'},
+ {urls:'stun:stun1.l.google.com:19302'}];
+function textoBotaoMicrofone(){
+ return E&&E.voz.ligado?'🔇 Desligar microfone':'🎙️ Ativar microfone';
+}
+function avisarVoz(texto){
+ var aviso=document.getElementById('ja-voz-aviso');
+ if(!aviso||!E) return;
+ aviso.textContent=texto;
+ aviso.style.display='block';
+ clearTimeout(E.voz.timerAviso);
+ var sessao=E;
+ E.voz.timerAviso=setTimeout(function(){
+  if(E===sessao) aviso.style.display='none';
+ },5200);
+}
+function atualizarBotaoMicrofone(){
+ var mic=document.getElementById('ja-microfone');
+ if(!mic||!E) return;
+ mic.style.display=E.multi.ativo?'':'none';
+ mic.textContent=E.voz.ligado?'🎙️':'🔇';
+ mic.classList.toggle('ja-mic-ligado',!!E.voz.ligado);
+ mic.setAttribute('aria-pressed',E.voz.ligado?'true':'false');
+ mic.setAttribute('aria-label',E.voz.ligado?
+  'Desligar microfone':'Ativar microfone para conversar na sala');
+ mic.title=E.voz.ligado?'Microfone ligado: a sala ouve você':
+  'Microfone desligado: toque para conversar com a sala';
+}
+function anunciarPresencaVoz(){
+ if(!E.multi.canal||!E.multi.conectado) return;
+ try{
+  E.multi.canal.track({id:E.multi.meuId,nome:E.multi.meuNome,
+   personagem:E.personagem,host:E.multi.host,voz:!!E.voz.ligado});
+ }catch(e){}
+}
+function enviarSinalVoz(para,tipo,extra){
+ var payload={de:E.multi.meuId,para:para||null,tipo:tipo,
+  nome:E.multi.meuNome};
+ if(extra) for(var k in extra) payload[k]=extra[k];
+ enviarMulti('voz',payload);
+}
+function alternarMicrofone(){
+ if(!E) return Promise.resolve(false);
+ if(E.voz.ligado){ desligarMicrofone(); return Promise.resolve(false); }
+ if(!E.multi.ativo||!E.multi.conectado){
+  avisarVoz('O microfone é para conversar na sala: entre numa sala '+
+   'com código e ative por aqui. 🎙️');
+  return Promise.resolve(false);
+ }
+ if(E.voz.pedindo) return Promise.resolve(false);
+ var midia=navigator.mediaDevices;
+ if(!midia||!midia.getUserMedia||typeof RTCPeerConnection==='undefined'){
+  avisarVoz('Este aparelho/navegador não liberou microfone aqui. '+
+   'Sem problema: o jogo continua normal. 🙏');
+  return Promise.resolve(false);
+ }
+ E.voz.pedindo=true;
+ var sessao=E;
+ return midia.getUserMedia({audio:{echoCancellation:true,
+   noiseSuppression:true,autoGainControl:true},video:false})
+  .then(function(stream){
+   if(E!==sessao){ pararStream(stream); return false; }
+   E.voz.pedindo=false;
+   E.voz.stream=stream;
+   E.voz.analisadorLocal=null;
+   E.voz.ligado=true;
+   atualizarBotaoMicrofone();
+   anunciarPresencaVoz();
+   monitorarNivelVoz();
+   // pares que ja existiam (eu so ouvindo): minha voz entra neles
+   var trilhaNova=stream.getAudioTracks()[0];
+   for(var idPar in E.voz.pares){
+    var parExistente=E.voz.pares[idPar];
+    if(parExistente.remetente&&trilhaNova){
+     try{
+      var trocaPar=parExistente.remetente.replaceTrack(trilhaNova);
+      if(trocaPar&&trocaPar.catch) trocaPar.catch(function(){});
+     }catch(e){}
+    }
+   }
+   // chama quem ja esta na sala; quem chegar depois e chamado na
+   // presenca. O menor id inicia a oferta (evita os dois ofertando).
+   E.multi.presenca.forEach(function(p){
+    if(p.id!==E.multi.meuId) chamarParaVoz(p.id);
+   });
+   avisarVoz('🎙️ Microfone ligado: quem está na sala ouve você.');
+   return true;
+  })
+  .catch(function(){
+   if(E===sessao) E.voz.pedindo=false;
+   avisarVoz('Microfone não liberado (permissão negada ou sem '+
+    'microfone). Sem problema: o jogo continua normal e você '+
+    'ainda ouve quem ligar o dele. 🙏');
+   return false;
+  });
+}
+function pararStream(stream){
+ if(!stream) return;
+ try{
+  stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} });
+ }catch(e){}
+}
+function desligarMicrofone(){
+ if(!E) return;
+ E.voz.ligado=false;
+ pararStream(E.voz.stream);
+ E.voz.stream=null;
+ E.voz.analisadorLocal=null;
+ // tira minha voz dos pares, mas sigo ouvindo a sala
+ for(var id in E.voz.pares){
+  var par=E.voz.pares[id];
+  if(par.remetente){
+   try{
+    var r=par.remetente.replaceTrack(null);
+    if(r&&r.catch) r.catch(function(){});
+   }catch(e){}
+  }
+ }
+ E.voz.falando[E.multi.meuId]=false;
+ atualizarQuemFalando();
+ atualizarBotaoMicrofone();
+ anunciarPresencaVoz();
+ avisarVoz('🔇 Microfone desligado. Você ainda ouve a sala.');
+}
+function desligarVozTotal(){
+ if(!E||!E.voz) return;
+ if(E.multi.ativo&&E.multi.conectado)
+  enviarSinalVoz(null,'tchau');
+ E.voz.ligado=false;
+ pararStream(E.voz.stream);
+ E.voz.stream=null;
+ E.voz.analisadorLocal=null;
+ for(var id in E.voz.pares) fecharParVoz(id);
+ E.voz.pares={};
+ E.voz.falando={};
+ clearInterval(E.voz.timerNivel);
+ E.voz.timerNivel=0;
+ atualizarQuemFalando();
+ atualizarBotaoMicrofone();
+}
+function chamarParaVoz(id){
+ if(!E.voz.ligado) return;
+ if(String(E.multi.meuId)<String(id)){
+  var par=garantirParVoz(id);
+  if(par) ofertarVoz(id);
+ }else{
+  // o outro lado (menor id) inicia; aviso que estou pronto
+  enviarSinalVoz(id,'pronto');
+ }
+}
+function garantirParVoz(id){
+ var par=E.voz.pares[id];
+ if(par) return par;
+ if(typeof RTCPeerConnection==='undefined') return null;
+ var pc;
+ try{ pc=new RTCPeerConnection({iceServers:STUN_VOZ}); }
+ catch(e){ return null; }
+ par={pc:pc,remetente:null,audio:null,analisador:null,
+  filaIce:[],ofertando:false};
+ E.voz.pares[id]=par;
+ var sessao=E;
+ if(E.voz.ligado&&E.voz.stream){
+  E.voz.stream.getAudioTracks().forEach(function(trilha){
+   par.remetente=pc.addTrack(trilha,E.voz.stream);
+  });
+ }else if(pc.addTransceiver){
+  // so ouvindo por enquanto; ligar o mic depois reusa este par
+  var trans=pc.addTransceiver('audio',{direction:'recvonly'});
+  par.remetente=trans&&trans.sender;
+ }
+ pc.onicecandidate=function(ev){
+  if(E!==sessao||!ev.candidate) return;
+  var c=ev.candidate;
+  enviarSinalVoz(id,'ice',{candidato:{
+   candidate:c.candidate,sdpMid:c.sdpMid,
+   sdpMLineIndex:c.sdpMLineIndex}});
+ };
+ pc.ontrack=function(ev){
+  if(E!==sessao) return;
+  var stream=(ev.streams&&ev.streams[0])||null;
+  if(!stream&&typeof MediaStream!=='undefined'&&ev.track){
+   stream=new MediaStream([ev.track]);
+  }
+  if(!stream) return;
+  if(!par.audio){
+   par.audio=document.createElement('audio');
+   par.audio.autoplay=true;
+   par.audio.setAttribute('playsinline','');
+   par.audio.style.display='none';
+   if(E.tela) E.tela.appendChild(par.audio);
+  }
+  par.audio.srcObject=stream;
+  var tocando=par.audio.play&&par.audio.play();
+  if(tocando&&tocando.catch) tocando.catch(function(){});
+  par.analisador=criarAnalisadorVoz(stream);
+  monitorarNivelVoz();
+ };
+ pc.onconnectionstatechange=function(){
+  if(E!==sessao) return;
+  if(pc.connectionState==='failed'){
+   avisarVoz('A voz com um jogador não conectou nesta rede '+
+    '(pode ser bloqueio da internet). O jogo continua normal. 🙏');
+   fecharParVoz(id);
+  }else if(pc.connectionState==='closed'){
+   fecharParVoz(id);
+  }
+ };
+ return par;
+}
+function ofertarVoz(id){
+ var par=garantirParVoz(id);
+ if(!par||par.ofertando) return;
+ var pc=par.pc;
+ if(pc.signalingState&&pc.signalingState!=='stable') return;
+ par.ofertando=true;
+ var sessao=E;
+ pc.createOffer().then(function(oferta){
+  return pc.setLocalDescription(oferta);
+ }).then(function(){
+  par.ofertando=false;
+  if(E!==sessao) return;
+  var local=pc.localDescription;
+  if(local) enviarSinalVoz(id,'oferta',
+   {sdp:{type:local.type,sdp:local.sdp}});
+ }).catch(function(){ par.ofertando=false; });
+}
+function receberSinalVoz(p){
+ if(!p||!p.de||p.de===E.multi.meuId) return;
+ if(p.para&&p.para!==E.multi.meuId) return;
+ var id=String(p.de);
+ if(p.tipo==='tchau'){ fecharParVoz(id); return; }
+ if(p.tipo==='pronto'){
+  // outro ligou o mic e eu sou o menor id: eu inicio a oferta
+  if(String(E.multi.meuId)<id){
+   var parPronto=garantirParVoz(id);
+   if(parPronto) ofertarVoz(id);
+  }
+  return;
+ }
+ if(p.tipo==='oferta'&&p.sdp){
+  var par=garantirParVoz(id);
+  if(!par) return;
+  var pc=par.pc, sessao=E;
+  // meu mic ligado mas o par nasceu so ouvindo: entra na conversa
+  var precisaRenegociar=false;
+  if(E.voz.ligado&&E.voz.stream&&par.remetente&&
+     !par.remetente.track){
+   var trilha=E.voz.stream.getAudioTracks()[0];
+   if(trilha){
+    try{
+     var troca=par.remetente.replaceTrack(trilha);
+     if(troca&&troca.catch) troca.catch(function(){});
+    }catch(e){}
+    precisaRenegociar=true;
+   }
+  }
+  pc.setRemoteDescription(new RTCSessionDescription(p.sdp))
+   .then(function(){ return pc.createAnswer(); })
+   .then(function(resposta){ return pc.setLocalDescription(resposta); })
+   .then(function(){
+    if(E!==sessao) return;
+    esvaziarFilaIce(par);
+    var local=pc.localDescription;
+    if(local) enviarSinalVoz(id,'resposta',
+     {sdp:{type:local.type,sdp:local.sdp}});
+    if(precisaRenegociar) ofertarVoz(id);
+   }).catch(function(){});
+  return;
+ }
+ if(p.tipo==='resposta'&&p.sdp){
+  var parResp=E.voz.pares[id];
+  if(!parResp) return;
+  parResp.pc.setRemoteDescription(new RTCSessionDescription(p.sdp))
+   .then(function(){ esvaziarFilaIce(parResp); })
+   .catch(function(){});
+  return;
+ }
+ if(p.tipo==='ice'&&p.candidato){
+  var parIce=E.voz.pares[id];
+  if(!parIce) return;
+  if(parIce.pc.remoteDescription){
+   parIce.pc.addIceCandidate(new RTCIceCandidate(p.candidato))
+    .catch(function(){});
+  }else{
+   parIce.filaIce.push(p.candidato);
+  }
+ }
+}
+function esvaziarFilaIce(par){
+ var fila=par.filaIce||[];
+ par.filaIce=[];
+ fila.forEach(function(candidato){
+  try{
+   par.pc.addIceCandidate(new RTCIceCandidate(candidato))
+    .catch(function(){});
+  }catch(e){}
+ });
+}
+function fecharParVoz(id){
+ if(!E||!E.voz) return;
+ var par=E.voz.pares[id];
+ if(!par) return;
+ delete E.voz.pares[id];
+ delete E.voz.falando[id];
+ try{ par.pc.onicecandidate=null; par.pc.ontrack=null;
+  par.pc.onconnectionstatechange=null; }catch(e){}
+ try{ par.pc.close(); }catch(e){}
+ if(par.audio){
+  try{ par.audio.pause(); par.audio.srcObject=null; }catch(e){}
+  if(par.audio.parentNode) par.audio.parentNode.removeChild(par.audio);
+ }
+ atualizarQuemFalando();
+}
+// Indicador de quem esta falando: nivel do microfone local e de cada
+// voz recebida (WebAudio), checado 5x por segundo.
+function criarAnalisadorVoz(stream){
+ try{
+  if(!E.audio){
+   var AC=window.AudioContext||window.webkitAudioContext;
+   if(!AC) return null;
+   E.audio=new AC();
+  }
+  if(E.audio.state==='suspended'){
+   var promessa=E.audio.resume();
+   if(promessa&&promessa.catch) promessa.catch(function(){});
+  }
+  var fonte=E.audio.createMediaStreamSource(stream);
+  var analisador=E.audio.createAnalyser();
+  analisador.fftSize=512;
+  fonte.connect(analisador);
+  return analisador;
+ }catch(e){ return null; }
+}
+function nivelAnalisador(analisador){
+ if(!analisador) return 0;
+ var dados=new Uint8Array(analisador.fftSize||512);
+ analisador.getByteTimeDomainData(dados);
+ var soma=0;
+ for(var i=0;i<dados.length;i++){
+  var v=(dados[i]-128)/128;
+  soma+=v*v;
+ }
+ return Math.sqrt(soma/dados.length);
+}
+function monitorarNivelVoz(){
+ if(!E||E.voz.timerNivel) return;
+ var sessao=E;
+ E.voz.timerNivel=setInterval(function(){
+  if(E!==sessao){ clearInterval(sessao.voz.timerNivel); return; }
+  var mudou=false;
+  var meuNivel=(E.voz.ligado&&E.voz.stream)?
+   nivelAnalisador(E.voz.analisadorLocal||
+    (E.voz.analisadorLocal=criarAnalisadorVoz(E.voz.stream))):0;
+  var euFalando=meuNivel>0.045;
+  if(!!E.voz.falando[E.multi.meuId]!==euFalando){
+   E.voz.falando[E.multi.meuId]=euFalando; mudou=true;
+  }
+  for(var id in E.voz.pares){
+   var falando=nivelAnalisador(E.voz.pares[id].analisador)>0.045;
+   if(!!E.voz.falando[id]!==falando){
+    E.voz.falando[id]=falando; mudou=true;
+   }
+  }
+  if(mudou) atualizarQuemFalando();
+ },200);
+}
+function nomeJogadorVoz(id){
+ if(id===E.multi.meuId) return 'Você';
+ var p=E.multi.presenca.filter(function(x){ return x.id===id; })[0];
+ if(p&&p.nome) return p.nome;
+ var r=E.multi.remotos[id];
+ if(r&&r.nome) return r.nome;
+ return 'Jogador';
+}
+function atualizarQuemFalando(){
+ var quem=document.getElementById('ja-voz-quem');
+ var mic=document.getElementById('ja-microfone');
+ if(!E) return;
+ var falando=Object.keys(E.voz.falando).filter(function(id){
+  return E.voz.falando[id];
+ });
+ if(mic) mic.classList.toggle('ja-falando',
+  !!E.voz.falando[E.multi.meuId]);
+ if(!quem) return;
+ if(!falando.length){ quem.style.display='none'; return; }
+ quem.textContent='🎙️ '+falando.map(nomeJogadorVoz).join(', ')+
+  (falando.length===1?' está falando':' estão falando');
+ quem.style.display='block';
+}
+
 // ===== Saida com dispose completo =====
 function fecharInterno(avisarSaida){
  if(!E) return;
  var sessao=E;
+ if(avisarSaida) limparSnapshotSeMeu(); // Sair voluntario
+ else salvarSnapshot(); // fechou sem Sair: continua de onde estava
  sairDaSala();
  E=null;
  sessao.rodando=false;
@@ -2660,6 +3481,14 @@ window.JOGO_ARCA_DADOS={id:JOGO_ID,titulo:TITULO,descricao:DESCRICAO,
   return {titulo:f.titulo,historia:f.historia,ref:f.ref,versiculo:f.ref};
  }),
  iniciar:iniciarJogoArca,
+ sala:{entrar:entrarNaSala,mostrar:mostrarSala},
+ bloqueio:{verificar:verificarBloqueio,
+  bloqueado:bloqueadoMultiplayer,
+  formatarRestante:formatarRestanteBloqueio,
+  estado:function(){ return E?E.bloqueio:null; }},
  fechar:function(){ fecharInterno(false); },
- estado:function(){ return E; }};
+ estado:function(){ return E; },
+ voz:{alternar:alternarMicrofone,sinal:receberSinalVoz,
+  desligar:desligarVozTotal,
+  estado:function(){ return E?E.voz:null; }}};
 })();

@@ -861,31 +861,35 @@ function el(tag,classe,texto){
 function renderizarCardJesus(){
  var caixa=document.getElementById('jogo-jesus-conteudo'); if(!caixa) return;
  caixa.innerHTML='';
- var card=el('div','card jogo-card');
+ var card=el('article','jogo-tile destaque cor-jesus');
+ card.dataset.secao='3d';
+ card.setAttribute('aria-label','Ministério de Jesus');
+ var selo=el('span','jogo-selo popular','🔥 Popular'); card.appendChild(selo);
+ var arte=el('div','jogo-cena'); arte.setAttribute('aria-hidden','true');
+ ['✝️','🐑','☀️'].forEach(function(e){ var sp=el('span','',e); arte.appendChild(sp); });
+ card.appendChild(arte);
  card.appendChild(el('h3','','Ministério de Jesus'));
- card.appendChild(el('p','muted','Você já imaginou andar com Jesus? Nesta jornada, você acompanha os 3 anos do ministério dele: o batismo no Jordão, o chamado dos discípulos, os milagres, as multidões no monte e a noite da Santa Ceia. Explore a Galileia, ouça as palavras de Jesus e viva cada momento como ele aconteceu.'));
- card.appendChild(el('p','muted',MISSOES.length+' missões • mundo aberto em 3D • vire o celular de lado para jogar'));
+ card.appendChild(el('p','desc','Ande com Jesus pelos 3 anos do ministério dele, do batismo no Jordão à Santa Ceia.'));
  var conta=(typeof contaAtual==='function')?contaAtual():null;
  var p=progressoJesus();
- var prog=el('p','muted');
- if(!conta) prog.textContent='Para jogar, entre na sua conta — assim seu progresso fica salvo.';
- else if(p.concluiu>0) prog.textContent='Você já completou a jornada '+p.concluiu+(p.concluiu===1?' vez':' vezes')+' · ⭐ '+pontosNormalizados(p)+' pontos · '+nivelDePontos(pontosNormalizados(p)).titulo+' · 🥚 Easter eggs: '+(p.easterEggs||[]).length+' de '+EASTER_EGGS.length+'. Pode jogar de novo.';
- else if(p.faseMaxima>0) prog.textContent='Sua jornada: missão '+(p.faseMaxima+1)+' de '+MISSOES.length+' · ⭐ '+pontosNormalizados(p)+' pontos · '+nivelDePontos(pontosNormalizados(p)).titulo+'.';
- else prog.textContent='';
- if(prog.textContent) card.appendChild(prog);
- var acoes=el('div','acoes');
- var jogar=el('button','',p.faseMaxima>0&&!p.concluiu?'Continuar a jornada':'Jogar: Ministério de Jesus');
- jogar.onclick=function(){
+ if(conta&&(p.concluiu>0||p.faseMaxima>0)){
+  var prog=el('p','prog');
+  prog.textContent=p.concluiu>0
+   ?'🏆 Completou '+p.concluiu+(p.concluiu===1?' vez':' vezes')+' · ⭐ '+pontosNormalizados(p)+' pontos · '+nivelDePontos(pontosNormalizados(p)).titulo+' · 🥚 '+(p.easterEggs||[]).length+' de '+EASTER_EGGS.length
+   :'▶ Missão '+(p.faseMaxima+1)+' de '+MISSOES.length+' · ⭐ '+pontosNormalizados(p)+' pontos · '+nivelDePontos(pontosNormalizados(p)).titulo;
+  card.appendChild(prog);
+ }
+ var entrar=el('button','jogo-entrar',p.faseMaxima>0&&!p.concluiu?'▶ Continuar a jornada':'▶ Entrar');
+ entrar.type='button';
+ var abrir=function(){
+  // Card abre a tela do jogo; quem entra e o botao Jogar dela.
+  if(typeof window.abrirTelaJogo==='function'){ window.abrirTelaJogo('jesus'); return; }
   if(!(typeof contaAtual==='function'&&contaAtual())){ if(typeof irParaPerfil==='function') irParaPerfil(); return; }
   abrirJogoJesus(p.concluiu>0?0:Math.min(p.faseMaxima,MISSOES.length-1));
  };
- acoes.appendChild(jogar);
- if(p.faseMaxima>0){
-  var reiniciar=el('button','secundario','Começar do Ano 1');
-  reiniciar.onclick=function(){ abrirJogoJesus(0); };
-  acoes.appendChild(reiniciar);
- }
- card.appendChild(acoes);
+ entrar.onclick=abrir;
+ card.onclick=function(e){ if(!e.target.closest('button')) abrir(); };
+ card.appendChild(entrar);
  caixa.appendChild(card);
 }
 function montarOverlay(){
@@ -933,7 +937,195 @@ function montarOverlay(){
  document.body.appendChild(tela);
  return tela;
 }
-function abrirJogoJesus(missaoInicial){
+// ===== Continuar onde estava (snapshot local) =====
+// Um unico slot compartilhado pelos jogos: {jogo:'jesus',fase:<missao>,
+// estado:{...}|null,salvoEm:<ms>}. estado:null = comecar a fase do
+// inicio (gravado ao concluir uma missao, apontando para a proxima).
+// Salva com throttle de ~2s no loop e na hora em visibilitychange
+// hidden/pagehide (app fechado/minimizado nao perde o lugar). Sair de
+// verdade pelo jogador limpa o slot (se for deste jogo); fechar com
+// {manterSnapshot:true} (ex.: erro ao montar o 3D) preserva.
+var CHAVE_EM_ANDAMENTO='rc_jogo_em_andamento';
+var ultimoSnapshotEm=0;
+var ouvintesSnapshotLigados=false;
+function numeroSnapshot(valor,padrao,min,max){
+ var n=Number(valor);
+ if(!isFinite(n)) return padrao;
+ if(min!==undefined) n=Math.max(min,n);
+ if(max!==undefined) n=Math.min(max,n);
+ return n;
+}
+function chavesSnapshot(valor){ // aceita lista ou objeto {chave:true}
+ if(Array.isArray(valor)) return valor.slice();
+ if(valor&&typeof valor==='object')
+  return Object.keys(valor).filter(function(k){ return valor[k]; });
+ return [];
+}
+function coletarEstadoSnapshot(){
+ if(!J) return null;
+ var tentadas={};
+ Object.keys(J.perguntasTentadas||{}).forEach(function(k){
+  tentadas[k]=J.perguntasTentadas[k];
+ });
+ return {
+  missao:J.missao,x:J.x,y:J.y,yaw:J.yaw,pitch:J.pitch,distCam:J.distCam,
+  direcao:J.direcao,vidas:J.vidas,pontos:J.pontos,coletados:J.coletados,
+  carregando:!!J.carregando,itemEntregue:!!J.itemEntregue,
+  ovelhaSegue:!!J.ovelhaSegue,
+  itensPegos:(J.itens||[]).map(function(item){ return !!item.pego; }),
+  horaJogo:J.horaJogo,diaJogo:J.diaJogo,tempoMissao:J.tempoMissao,
+  perdeuCoracaoMissao:!!J.perdeuCoracaoMissao,
+  ultimaMissaoConcluida:J.ultimaMissaoConcluida,
+  discipulosChamados:discipulosAtivos().map(function(d){ return d.nome; }),
+  sermoesFeitos:Object.keys(J.sermoesFeitos||{}).map(Number),
+  oracoesFeitas:Object.keys(J.oracoesFeitas||{}).map(Number),
+  bonusSessao:chavesSnapshot(J.bonusSessao),
+  easterEggs:(J.easterEggsEncontrados||[]).slice(),
+  perguntasRespondidas:(J.perguntasRespondidas||[]).slice(),
+  perguntasTentadas:tentadas,
+  noTelhadoIndice:J.noTelhado?CASAS.indexOf(J.noTelhado):-1
+ };
+}
+function salvarSnapshotJesus(forcar){
+ // Na cutscene nao salva: vale o snapshot de logo antes dela (concluir
+ // a missao grava o avanco; morrer idem, o retry recomeca a missao).
+ // Missao ja concluida aguardando o Continuar tambem nao: o snapshot
+ // de avanco (proxima missao, estado null) fica valendo.
+ if(!J||!J.rodando||J.cutscene||J.morto) return false;
+ if(J.ultimaMissaoConcluida>=J.missao) return false;
+ var agora=Date.now();
+ if(!forcar&&agora-ultimoSnapshotEm<2000) return false;
+ try{
+  localStorage.setItem(CHAVE_EM_ANDAMENTO,JSON.stringify({
+   jogo:'jesus',fase:J.missao,estado:coletarEstadoSnapshot(),salvoEm:agora}));
+  ultimoSnapshotEm=agora;
+  return true;
+ }catch(e){ return false; }
+}
+function salvarSnapshotAvanco(proxima){
+ if(proxima>=MISSOES.length){ limparSnapshotJesus(); return; }
+ try{
+  localStorage.setItem(CHAVE_EM_ANDAMENTO,JSON.stringify({
+   jogo:'jesus',fase:proxima,estado:null,salvoEm:Date.now()}));
+  ultimoSnapshotEm=Date.now(); // o loop nao sobrescreve o avanco ja
+ }catch(e){}
+}
+function limparSnapshotJesus(){
+ try{
+  var salvo=JSON.parse(localStorage.getItem(CHAVE_EM_ANDAMENTO)||'null');
+  if(salvo&&salvo.jogo==='jesus') localStorage.removeItem(CHAVE_EM_ANDAMENTO);
+ }catch(e){}
+}
+function aoEsconderSnapshot(){
+ if(document.hidden||document.visibilityState==='hidden')
+  salvarSnapshotJesus(true);
+}
+function aoSairDaPaginaSnapshot(){ salvarSnapshotJesus(true); }
+function ligarOuvintesSnapshot(){
+ if(ouvintesSnapshotLigados) return;
+ ouvintesSnapshotLigados=true;
+ document.addEventListener('visibilitychange',aoEsconderSnapshot);
+ window.addEventListener('pagehide',aoSairDaPaginaSnapshot);
+}
+function desligarOuvintesSnapshot(){
+ if(!ouvintesSnapshotLigados) return;
+ ouvintesSnapshotLigados=false;
+ document.removeEventListener('visibilitychange',aoEsconderSnapshot);
+ window.removeEventListener('pagehide',aoSairDaPaginaSnapshot);
+}
+// Aplica o estado salvo sobre a missao ja preparada. Tudo validado com
+// fallback: campo quebrado/ausente mantem o valor da missao nova, e
+// estado de outra missao e ignorado inteiro (itens nao bateriam).
+function aplicarEstadoRestaurado(estado){
+ if(!J||!estado||typeof estado!=='object'||Array.isArray(estado)) return false;
+ if(estado.missao!==undefined&&Number(estado.missao)!==J.missao) return false;
+ var m=MISSOES[J.missao];
+ J.x=numeroSnapshot(estado.x,J.x,0,MUNDO.largura);
+ J.y=numeroSnapshot(estado.y,J.y,0,MUNDO.altura);
+ J.yaw=numeroSnapshot(estado.yaw,J.yaw);
+ J.pitch=numeroSnapshot(estado.pitch,J.pitch,0.18,1.0);
+ J.distCam=numeroSnapshot(estado.distCam,J.distCam,8,22);
+ J.direcao=numeroSnapshot(estado.direcao,J.direcao);
+ J.vidas=Math.round(numeroSnapshot(estado.vidas,J.vidas,1,6));
+ J.pontos=Math.round(numeroSnapshot(estado.pontos,J.pontos,0,100000));
+ if(Array.isArray(estado.itensPegos)){
+  J.coletados=0;
+  J.itens.forEach(function(item,i){
+   item.pego=!!estado.itensPegos[i];
+   if(item.pego) J.coletados++;
+  });
+ }else{
+  J.coletados=Math.round(numeroSnapshot(estado.coletados,0,0,m.itens||0));
+  J.itens.forEach(function(item,i){ item.pego=i<J.coletados; });
+ }
+ J.itemEntregue=!!estado.itemEntregue&&!!m.itens;
+ J.carregando=!J.itemEntregue&&!!estado.carregando&&m.tipo==='entregar';
+ if(J.itemEntregue||J.carregando){ // carga completa nas maos/entregue
+  J.coletados=m.itens||0;
+  J.itens.forEach(function(item){ item.pego=true; });
+ }
+ J.ovelhaSegue=!!estado.ovelhaSegue&&!!m.ovelha;
+ var hora=Number(estado.horaJogo);
+ if(isFinite(hora)) J.horaJogo=((hora%24)+24)%24;
+ J.diaJogo=Math.round(numeroSnapshot(estado.diaJogo,J.diaJogo,0,100000));
+ J.tempoMissao=numeroSnapshot(estado.tempoMissao,0,0,86400);
+ J.perdeuCoracaoMissao=!!estado.perdeuCoracaoMissao;
+ J.ultimaMissaoConcluida=Math.round(numeroSnapshot(
+  estado.ultimaMissaoConcluida,J.ultimaMissaoConcluida,-1,MISSOES.length-1));
+ chavesSnapshot(estado.discipulosChamados).forEach(function(nome){
+  DISCIPULOS.forEach(function(d){
+   if(d.nome===nome)
+    J.ultimaMissaoConcluida=Math.max(J.ultimaMissaoConcluida,d.missao);
+  });
+ });
+ // a missao restaurada ainda nao foi concluida (senao o snapshot seria
+ // o de avanco, estado null): nunca marca ela como feita
+ J.ultimaMissaoConcluida=Math.min(J.ultimaMissaoConcluida,J.missao-1);
+ J.sermoesFeitos={};
+ chavesSnapshot(estado.sermoesFeitos).forEach(function(k){
+  var idx=Number(k);
+  if(idx===Math.round(idx)&&idx>=0&&idx<MULTIDOES.length)
+   J.sermoesFeitos[idx]=true;
+ });
+ J.oracoesFeitas={};
+ chavesSnapshot(estado.oracoesFeitas).forEach(function(k){
+  var idx=Number(k);
+  if(idx===Math.round(idx)&&idx>=0&&idx<MISSOES.length)
+   J.oracoesFeitas[idx]=true;
+ });
+ J.bonusSessao={};
+ chavesSnapshot(estado.bonusSessao).forEach(function(k){
+  if(typeof k==='string'&&k.length<60) J.bonusSessao[k]=true;
+ });
+ chavesSnapshot(estado.easterEggs).forEach(function(id){
+  var valido=EASTER_EGGS.some(function(egg){ return egg.id===id; });
+  if(valido&&J.easterEggsEncontrados.indexOf(id)<0)
+   J.easterEggsEncontrados.push(id);
+ });
+ chavesSnapshot(estado.perguntasRespondidas).forEach(function(nome){
+  if(typeof nome==='string'&&J.perguntasRespondidas.indexOf(nome)<0)
+   J.perguntasRespondidas.push(nome);
+ });
+ if(estado.perguntasTentadas&&typeof estado.perguntasTentadas==='object'){
+  Object.keys(estado.perguntasTentadas).forEach(function(k){
+   var dia=Number(estado.perguntasTentadas[k]);
+   if(isFinite(dia)) J.perguntasTentadas[k]=Math.round(dia);
+  });
+ }
+ var telhado=CASAS[Math.round(numeroSnapshot(estado.noTelhadoIndice,-1))];
+ if(telhado){
+  J.noTelhado=telhado;
+  J.altura=J.alturaAlvo=2.9*telhado.esc;
+ }else{
+  J.noTelhado=null; J.altura=0; J.alturaAlvo=0;
+ }
+ J.andando=false; J.camVelYaw=0; J.camVelPitch=0;
+ atualizarHud();
+ sincronizarMissao3D(); // se o 3D ja existe; senao ele monta ja assim
+ return true;
+}
+function abrirJogoJesus(missaoInicial,estadoRestaurar){
+ missaoInicial=Math.round(numeroSnapshot(missaoInicial,0,0,MISSOES.length-1));
  montarOverlay();
  carregarVozes(); // baixa os vozes-N.js enquanto o jogador anda
  J={missao:missaoInicial,x:0,y:0,yaw:0,pitch:0.5,distCam:13,camVelYaw:0,camVelPitch:0,vento:0,pedroAgua:null,direcao:0,passo:0,vidas:6,pontos:pontosNormalizados(progressoJesus()),
@@ -954,9 +1146,17 @@ function abrirJogoJesus(missaoInicial){
     discipulos:estadoInicialDiscipulos(),
     frutasEstado:FRUTIFERAS.map(function(){ return {temFruta:true,voltaEm:0}; })};
  prepararMissao(missaoInicial,true);
+ // Continuar onde estava: aplica o estado e ja abre PAUSADO no painel
+ // de pause, pronto para o jogador tocar Continuar (o 3D monta atras;
+ // ao montar, o painel de pause volta se ele ainda nao continuou).
+ var restaurado=estadoRestaurar?aplicarEstadoRestaurado(estadoRestaurar):false;
+ if(restaurado){ J.pausado=true; J.aguardandoPauseRestaurado=true; }
  ligarControles();
  ligarMusica();
- mostrarPainel('<h3>Carregando o mundo 3D...</h3><p>Preparando a Galileia: lago, monte, vilas e o rio Jordão. 🙏</p>',[]);
+ adotarMusicaDoLouvor(); // musica da pasta que tocava na aba Louvor
+ ligarOuvintesSnapshot();
+ if(restaurado) abrirPause();
+ else mostrarPainel('<h3>Carregando o mundo 3D...</h3><p>Preparando a Galileia: lago, monte, vilas e o rio Jordão. 🙏</p>',[]);
  carregarThree(function(){
   if(!J||!J.rodando) return;
   try{
@@ -964,17 +1164,23 @@ function abrirJogoJesus(missaoInicial){
    J.pronto3d=true;
    ligarCamera3D();
    redimensionar();
-   esconderPainel();
-   mostrarNomeMissao(5000);
+   if(J.aguardandoPauseRestaurado){
+    J.aguardandoPauseRestaurado=false;
+    J.pausado=true;
+    abrirPause(); // painel de volta, ja com o mundo montado atras
+   }else{
+    esconderPainel();
+    mostrarNomeMissao(5000);
+   }
   }catch(e){
    if(window.console) console.error('Ministério de Jesus 3D:',e);
    mostrarPainel('<h3>Não consegui abrir o 3D</h3><p>Seu aparelho não conseguiu montar o mundo 3D agora. Feche e tente de novo.</p>',
-    [{texto:'Voltar',classe:'jj-azul',fn:function(){ fecharJogoJesus(false); }}]);
+    [{texto:'Voltar',classe:'jj-azul',fn:function(){ fecharJogoJesus(false,{manterSnapshot:true}); }}]);
   }
  },function(){
   if(!J||!J.rodando) return;
   mostrarPainel('<h3>Sem internet para baixar o 3D</h3><p>O jogo em 3D precisa de internet na primeira abertura para baixar o motor do jogo. Conecte-se e tente de novo — depois ele fica guardado no aparelho.</p>',
-   [{texto:'Voltar',classe:'jj-azul',fn:function(){ fecharJogoJesus(false); }}]);
+   [{texto:'Voltar',classe:'jj-azul',fn:function(){ fecharJogoJesus(false,{manterSnapshot:true}); }}]);
  });
  var tela=document.getElementById('jogo-jesus-tela');
  try{
@@ -987,12 +1193,20 @@ function abrirJogoJesus(missaoInicial){
  redimensionar();
  requestAnimationFrame(quadro);
 }
-function fecharJogoJesus(salvar){
+// Chamadores: Sair do pause e Voltar ao app no fim da jornada (sair de
+// verdade do jogador: limpa o snapshot) e Voltar dos erros de 3D
+// (manterSnapshot, para poder continuar de onde estava ao tentar de
+// novo). A musica da pasta e entregue ao app antes de parar, sempre,
+// para continuar tocando na aba Louvor de onde parou aqui.
+function fecharJogoJesus(salvar,opcoes){
  if(!J) return;
  if(salvar) salvarJogo();
  J.rodando=false;
+ desligarOuvintesSnapshot();
+ if(!(opcoes&&opcoes.manterSnapshot)) limparSnapshotJesus();
  esconderNomeMissao(); ultimoObjetivoHud=null;
  pararVoz();
+ entregarMusicaParaLouvor();
  pararMusica(true);
  window.removeEventListener('resize',redimensionar);
  document.removeEventListener('keydown',teclaBaixo);
@@ -1871,6 +2085,7 @@ function orar(){
 }
 function quadro(agora){
  if(!J||!J.rodando) return;
+ salvarSnapshotJesus(false); // throttle interno de ~2s
  var dt=Math.min(0.05,(agora-(J.ultimoQuadro||agora))/1000||0.016);
  J.ultimoQuadro=agora;
  if(J.pronto3d&&!J.pausado&&!J.cutscene) atualizar(dt);
@@ -2059,7 +2274,8 @@ var VOL=(function(){
  return padrao;
 })();
 var MUS={aberto:false,atual:null,tipo:null,tocando:false,audioEl:null,
- ytPlayer:null,ytPronto:false,ytPendente:null,ducking:false,fila:[],indice:-1};
+ ytPlayer:null,ytPronto:false,ytPendente:null,ducking:false,fila:[],indice:-1,
+ tempoPendente:null,querTocando:true};
 function salvarVolumes(){
  try{
   localStorage.setItem('rc_jogo_volumes',JSON.stringify(VOL));
@@ -2098,6 +2314,68 @@ function definirDucking(ligado){
  aplicarVolumes();
 }
 function chaveMusica(item){ return item?(item.videoId||item.audio||item.id||item.titulo):null; }
+function registrarMidiaMusicaJogo(){
+ if(!window.RC_MIDIA||!MUS.atual) return;
+ var chave=MUS.atual.videoId?'louvor-youtube':'louvor-audio';
+ window.RC_MIDIA.registrarPersonalizado(chave,{
+  tipo:MUS.atual.videoId?'youtube':'audio',contexto:'Ministério de Jesus',
+  titulo:MUS.atual.titulo||'Louvor',autor:MUS.atual.autor||'',
+  videoId:MUS.atual.videoId||'',src:MUS.atual.audio||'',
+  tempo:tempoAtualMusica(),tocando:!!MUS.tocando,
+  dados:{daPasta:true,fila:(MUS.fila&&MUS.fila.length)?MUS.fila.slice():[MUS.atual],
+   indice:MUS.indice>=0?MUS.indice:0,rotulo:'sua pasta'}
+ },{
+  play:function(){
+   MUS.querTocando=true;
+   if(MUS.tipo==='audio'&&MUS.audioEl){
+    var promessa=MUS.audioEl.play(); MUS.tocando=true;
+    if(promessa&&promessa.catch) promessa.catch(function(){});
+   }else if(MUS.tipo==='youtube'){
+    if(MUS.ytPlayer&&MUS.ytPronto&&MUS.ytPlayer.playVideo) MUS.ytPlayer.playVideo();
+    else if(MUS.atual&&MUS.atual.videoId) tocarYoutube(MUS.atual.videoId);
+    MUS.tocando=true;
+   }
+   atualizarPainelMusica();
+  },
+  pause:function(){
+   if(MUS.tipo==='audio'&&MUS.audioEl) MUS.audioEl.pause();
+   else if(MUS.tipo==='youtube'&&MUS.ytPlayer&&MUS.ytPlayer.pauseVideo)
+    MUS.ytPlayer.pauseVideo();
+   MUS.tocando=false; atualizarPainelMusica();
+  },
+  seek:function(tempo){
+   tempo=Math.max(0,Number(tempo)||0);
+   if(MUS.tipo==='audio'&&MUS.audioEl){
+    try{ MUS.audioEl.currentTime=tempo; }catch(e){ MUS.tempoPendente=tempo; }
+   }else if(MUS.tipo==='youtube'&&MUS.ytPlayer&&MUS.ytPronto&&MUS.ytPlayer.seekTo)
+    MUS.ytPlayer.seekTo(tempo,true);
+   else MUS.tempoPendente=tempo;
+  },
+  getTempo:function(){ return tempoAtualMusica(); },
+  getDuracao:function(){
+   try{
+    if(MUS.tipo==='audio'&&MUS.audioEl&&isFinite(MUS.audioEl.duration))
+     return MUS.audioEl.duration;
+    if(MUS.tipo==='youtube'&&MUS.ytPlayer&&MUS.ytPlayer.getDuration)
+     return MUS.ytPlayer.getDuration()||0;
+   }catch(e){}
+   return 0;
+  },
+  getTocando:function(){ return !!MUS.tocando; },
+  estaNaTela:function(){ return !!document.getElementById('jogo-jesus-tela'); },
+  recriar:function(){
+   if(!MUS.atual) return false;
+   tocarMusica(MUS.atual,MUS.fila,{tempo:tempoAtualMusica(),tocando:true});
+   return true;
+  }
+ },{naoAplicarSalvo:true,
+    aoAnterior:function(){ avancarMusica(-1); },
+    aoProxima:function(){ avancarMusica(1); }});
+ window.RC_MIDIA.ativar(chave,!!MUS.tocando);
+ // O jogo assumiu a música: a suspensão do Louvor não bloqueia a
+ // retomada exata dentro do próprio jogo.
+ try{ window.RC_MIDIA.liberar('musica-pasta-jogo',false); }catch(e){}
+}
 function pararMusica(destruir){
  if(MUS.audioEl){
   try{ MUS.audioEl.pause(); MUS.audioEl.removeAttribute('src'); MUS.audioEl.load(); }catch(e){}
@@ -2111,7 +2389,8 @@ function pararMusica(destruir){
   if(destruir){ MUS.ytPlayer=null; MUS.ytPronto=false; MUS.ytPendente=null; }
  }
  MUS.tocando=false;
- if(destruir){ MUS.atual=null; MUS.tipo=null; MUS.aberto=false; MUS.fila=[]; MUS.indice=-1; }
+ if(destruir){ MUS.atual=null; MUS.tipo=null; MUS.aberto=false; MUS.fila=[]; MUS.indice=-1;
+  MUS.tempoPendente=null; MUS.querTocando=true; }
  atualizarPainelMusica();
 }
 function carregarApiYoutube(cb){
@@ -2130,10 +2409,21 @@ function carregarApiYoutube(cb){
 function tocarYoutube(videoId){
  var wrap=document.getElementById('jj-yt-wrap');
  if(wrap) wrap.style.display='block';
+ // Posicao adotada da aba Louvor (tempoPendente) entra como
+ // startSeconds; se estava pausada la, cueVideoById deixa pausada no
+ // ponto certo em vez de tocar sozinha.
+ function carregarNoPlayer(player,alvo){
+  var tempo=MUS.tempoPendente||0;
+  MUS.tempoPendente=null;
+  var pedido=tempo>0?{videoId:alvo,startSeconds:tempo}:alvo;
+  if(MUS.querTocando) player.loadVideoById(pedido);
+  else if(player.cueVideoById) player.cueVideoById(pedido);
+  else{ player.loadVideoById(pedido); if(player.pauseVideo) player.pauseVideo(); }
+ }
  function usarPlayer(){
   if(!MUS.atual||MUS.atual.videoId!==videoId) return; // trocou de musica no caminho
   if(MUS.ytPlayer&&MUS.ytPronto){
-   try{ MUS.ytPlayer.loadVideoById(videoId); aplicarVolumes(); }catch(e){}
+   try{ carregarNoPlayer(MUS.ytPlayer,videoId); aplicarVolumes(); }catch(e){}
    return;
   }
   MUS.ytPendente=videoId;
@@ -2150,14 +2440,23 @@ function tocarYoutube(videoId){
      aplicarVolumes();
      var alvo=MUS.ytPendente||videoId; MUS.ytPendente=null;
      try{
-      if(alvo!==videoId) ev.target.loadVideoById(alvo);
-      else ev.target.playVideo();
+      if(alvo!==videoId) carregarNoPlayer(ev.target,alvo);
+      else{
+       // player nasceu com este video (autoplay): acerta a posicao e
+       // o play/pause adotados
+       var tempo=MUS.tempoPendente||0;
+       MUS.tempoPendente=null;
+       if(tempo>0&&ev.target.seekTo) ev.target.seekTo(tempo,true);
+       if(MUS.querTocando) ev.target.playVideo();
+       else if(ev.target.pauseVideo) ev.target.pauseVideo();
+      }
      }catch(e){}
     },
     onStateChange:function(ev){
      // 1 = tocando, 2 = pausado, 0 = terminou -> proxima da pasta
      if(ev.data===0){ avancarMusica(1); return; }
      MUS.tocando=(ev.data===1);
+     if(ev.data===1||ev.data===2) registrarMidiaMusicaJogo();
      atualizarPainelMusica();
     },
     onError:function(){ avancarMusica(1); } // video falhou: pula sem travar
@@ -2176,23 +2475,29 @@ function avancarMusica(passo){
  }
  tocarMusica(MUS.fila[alvo],MUS.fila);
 }
-function tocarMusica(item,fila){
+// opcoes (adocao da aba Louvor): {tempo:<segundos>,tocando:<bool>} —
+// mesma faixa/fila, na mesma posicao, tocando so se estava tocando.
+function tocarMusica(item,fila,opcoes){
  if(!item) return;
  if(fila&&fila.length){
   MUS.fila=fila.slice();
   MUS.indice=MUS.fila.findIndex(function(x){ return chaveMusica(x)===chaveMusica(item); });
   if(MUS.indice<0){ MUS.fila=[item]; MUS.indice=0; }
  }
- // tocar de novo na mesma musica pausa/continua
- if(MUS.atual&&chaveMusica(MUS.atual)===chaveMusica(item)&&(MUS.audioEl||MUS.ytPlayer)){
+ // tocar de novo na mesma musica pausa/continua (adocao nao: recarrega
+ // no ponto adotado)
+ if(!opcoes&&MUS.atual&&chaveMusica(MUS.atual)===chaveMusica(item)&&(MUS.audioEl||MUS.ytPlayer)){
   alternarPlayPauseMusica();
   return;
  }
  pararMusica(false);
  MUS.atual=item;
+ var tempo=opcoes?Number(opcoes.tempo):0;
+ MUS.tempoPendente=(isFinite(tempo)&&tempo>0)?tempo:null;
+ MUS.querTocando=opcoes?!!opcoes.tocando:true;
  if(item.videoId){
   MUS.tipo='youtube';
-  MUS.tocando=true; // ate o player dizer o contrario
+  MUS.tocando=MUS.querTocando; // ate o player dizer o contrario
   tocarYoutube(item.videoId);
  }else if(item.audio){
   MUS.tipo='audio';
@@ -2208,12 +2513,38 @@ function tocarMusica(item,fila){
   audio.addEventListener('error',function(){
    if(MUS.audioEl===audio) avancarMusica(1); // falhou: pula para a proxima
   });
-  var promessa=audio.play();
-  MUS.tocando=true;
-  if(promessa&&promessa.catch) promessa.catch(function(){
-   if(MUS.audioEl===audio){ MUS.tocando=false; atualizarPainelMusica(); }
+  if(MUS.tempoPendente){
+   var tempoAlvo=MUS.tempoPendente;
+   MUS.tempoPendente=null;
+   var aplicarTempo=function(){
+    if(MUS.audioEl!==audio) return;
+    try{
+     var destino=tempoAlvo;
+     if(isFinite(audio.duration)&&audio.duration>0)
+      destino=Math.min(destino,Math.max(0,audio.duration-0.25));
+     audio.currentTime=destino;
+    }catch(e){}
+   };
+   audio.addEventListener('loadedmetadata',aplicarTempo);
+   aplicarTempo(); // alguns aparelhos ja aceitam o seek antes
+  }
+  audio.addEventListener('play',function(){
+   if(MUS.audioEl===audio){ MUS.tocando=true; registrarMidiaMusicaJogo(); }
   });
+  audio.addEventListener('pause',function(){
+   if(MUS.audioEl===audio&&document.visibilityState==='visible'){
+    MUS.tocando=false; registrarMidiaMusicaJogo();
+   }
+  });
+  if(MUS.querTocando){
+   var promessa=audio.play();
+   MUS.tocando=true;
+   if(promessa&&promessa.catch) promessa.catch(function(){
+    if(MUS.audioEl===audio){ MUS.tocando=false; atualizarPainelMusica(); }
+   });
+  }else MUS.tocando=false; // adotada pausada, no ponto certo
  }
+ registrarMidiaMusicaJogo();
  atualizarPainelMusica();
 }
 function alternarPlayPauseMusica(){
@@ -2221,8 +2552,13 @@ function alternarPlayPauseMusica(){
  if(MUS.tipo==='audio'&&MUS.audioEl){
   if(MUS.tocando){ MUS.audioEl.pause(); MUS.tocando=false; }
   else{
-   var promessa=MUS.audioEl.play(); MUS.tocando=true;
-   if(promessa&&promessa.catch) promessa.catch(function(){ MUS.tocando=false; atualizarPainelMusica(); });
+   var audioAtual=MUS.audioEl;
+   var promessa=audioAtual.play(); MUS.tocando=true;
+   if(promessa&&promessa.catch) promessa.catch(function(){
+    if(MUS.audioEl===audioAtual){
+     MUS.tocando=false; MUS.querTocando=false; atualizarPainelMusica();
+    }
+   });
   }
  }else if(MUS.tipo==='youtube'&&MUS.ytPlayer&&MUS.ytPronto){
   try{
@@ -2230,10 +2566,62 @@ function alternarPlayPauseMusica(){
    else{ MUS.ytPlayer.playVideo(); MUS.tocando=true; }
   }catch(e){}
  }else if(MUS.tipo==='youtube'&&MUS.atual.videoId){
+  MUS.querTocando=!MUS.tocando;
   tocarYoutube(MUS.atual.videoId); // player ainda carregando: tenta de novo no gesto
-  MUS.tocando=true;
+  MUS.tocando=MUS.querTocando;
  }
+ MUS.querTocando=MUS.tocando;
+ registrarMidiaMusicaJogo();
  atualizarPainelMusica();
+}
+// ===== Musica da pasta continua entre o jogo e a aba Louvor =====
+// Ao sair, entrega fila/indice/tocando/tempo para o app continuar na
+// aba Louvor; ao abrir, adota o que tocava la e pausa la (sem dobrar).
+// As tres funcoes do app sao opcionais: sem elas, comportamento antigo.
+function tempoAtualMusica(){
+ try{
+  if(MUS.tipo==='audio'&&MUS.audioEl&&isFinite(MUS.audioEl.currentTime))
+   return Math.max(0,MUS.audioEl.currentTime);
+  if(MUS.tipo==='youtube'&&MUS.ytPlayer&&MUS.ytPlayer.getCurrentTime){
+   var t=Number(MUS.ytPlayer.getCurrentTime());
+   if(isFinite(t)) return Math.max(0,t);
+  }
+ }catch(e){}
+ return MUS.tempoPendente||0;
+}
+function entregarMusicaParaLouvor(){
+ if(!MUS.atual) return false;
+ if(typeof window.continuarMusicaPastaNoLouvor!=='function') return false;
+ try{
+  window.continuarMusicaPastaNoLouvor({
+   fila:(MUS.fila&&MUS.fila.length)?MUS.fila.slice():[MUS.atual],
+   indice:MUS.indice>=0?MUS.indice:0,
+   tocando:!!MUS.tocando,
+   tempo:tempoAtualMusica()
+  });
+  return true;
+ }catch(e){ return false; }
+}
+function adotarMusicaDoLouvor(){
+ if(typeof window.estadoMusicaPastaLouvor!=='function') return false;
+ var estado=null;
+ try{ estado=window.estadoMusicaPastaLouvor(); }catch(e){ return false; }
+ if(!estado||!Array.isArray(estado.fila)||!estado.fila.length) return false;
+ var indice=Math.round(numeroSnapshot(estado.indice,0,0,estado.fila.length-1));
+ var item=estado.fila[indice];
+ if(!item||!(item.videoId||item.audio)) return false;
+ var tempo=Number(estado.tempo);
+ if(!isFinite(tempo)||tempo<0) tempo=0;
+ try{
+  if(typeof window.pausarMusicaPastaLouvor==='function')
+   window.pausarMusicaPastaLouvor();
+ }catch(e){}
+ tocarMusica(item,estado.fila,{tempo:tempo,tocando:!!estado.tocando});
+ // tocarMusica procura o item na fila pela chave; garante o indice
+ // adotado mesmo com faixas repetidas na pasta
+ MUS.indice=indice;
+ atualizarPainelMusica();
+ return true;
 }
 function atualizarPainelMusica(){
  var titulo=document.getElementById('jj-musica-titulo');
@@ -2470,8 +2858,13 @@ function urlVoz(chave){
 }
 // Toca o MP3 gravado da fala; so cai para a voz do aparelho se o MP3
 // NUNCA comecou a tocar. Exatamente uma fonte por linha.
+function narradorLigado(){
+ try{ return localStorage.getItem('rc_narrador_jogos')!=='0'; }
+ catch(e){ return true; }
+}
 function tocarFala(base,indice,texto,quem,total){
  pararVoz(); // para a fala anterior (MP3 e TTS) e invalida pendencias
+ if(!narradorLigado()) return; // narrador desligado: texto continua na faixa
  if(VOL.vozes<=0) return; // vozes no mudo: nem toca, nem abaixa a musica
  var geracao=geracaoVoz;
  var chave=nomeArquivoVoz(base,indice);
@@ -2564,7 +2957,8 @@ function esconderPainel(){
 function fecharPainelVoltar(){
  esconderPainel();
  var mostrarNome=!!(J&&J.mostrarNomeAoFechar);
- if(J){ J.pausado=false; J.cutscene=false; J.cena=null; J.mostrarNomeAoFechar=false; }
+ if(J){ J.pausado=false; J.cutscene=false; J.cena=null; J.mostrarNomeAoFechar=false;
+  J.aguardandoPauseRestaurado=false; } // continuou: o 3D nao pausa de novo
  hudEmCena(false); // HUD volta; nome da missao so reaparece se for abertura
  pararVoz();
  if(mostrarNome) mostrarNomeMissao(5000);
@@ -2608,25 +3002,27 @@ function mostrarCutscene(titulo,ref,falas,aoTerminar,pontosBonus,opcoes){
   linhaTocada=indice;
   var fala=falas[indice];
   J.cena.indice=indice; J.cena.falaInicio=performance.now();
-  J.cena.textoRevelado=false;
+  J.cena.textoRevelado=true; // fala inteira ja visivel na faixa do topo
   tocarFala(opcoes.audioBase,indice,fala[1],fala[0],falas.length);
   var painel=document.getElementById('jj-painel'); if(!painel) return;
   painel.innerHTML='';
   painel.className='jj-painel jj-painel-cena';
+  // Faixa discreta no TOPO (pedido do David): texto pequeno em cima,
+  // tela limpa para ver a cena/Jesus; fala longa rola dentro da faixa.
   var caixa=el('div','jj-legenda');
-  caixa.innerHTML='<div class="jj-legenda-info"><p class="jj-ano">🎬 '+titulo+' · '+ref+'</p>'
-   +'<p class="jj-ref">Fala '+(indice+1)+' de '+falas.length+'</p></div>';
+  var info=el('div','jj-legenda-info');
+  info.appendChild(el('span','jj-legenda-titulo','🎬 '+titulo+' · '+ref));
+  info.appendChild(el('span','jj-legenda-conta',
+   'Fala '+(indice+1)+' de '+falas.length));
+  caixa.appendChild(info);
+  var textoFala=el('div','jj-legenda-fala');
+  textoFala.appendChild(el('b','jj-legenda-quem',fala[0]+': '));
+  textoFala.appendChild(document.createTextNode(fala[1]));
+  caixa.appendChild(textoFala);
   var linha=el('div','jj-linha-botoes');
   var btn=el('button','jj-azul jj-btn-cena',indice<falas.length-1?'Continuar ▶':'Amém');
   btn.type='button';
   btn.onclick=function(){
-   // legenda ainda "digitando": o toque mostra a fala inteira (sem
-   // parar a voz); so o proximo toque avanca. Ninguem perde o fim
-   // do texto por tocar cedo demais.
-   if(J.cena&&!J.cena.textoRevelado
-    &&(performance.now()-J.cena.falaInicio)/1000*38<fala[1].length){
-    J.cena.textoRevelado=true; return;
-   }
    if(avancando||btn.disabled) return; // toque duplo nao pula/repete
    btn.disabled=true; avancando=true;
    setTimeout(function(){ avancando=false; },120);
@@ -2668,6 +3064,10 @@ function concluirMissao(){
   p.perguntas=J.perguntasRespondidas.slice();
   if(m.final) p.concluiu=(p.concluiu||0)+1;
   salvarProgressoJesus(p);
+  // snapshot avanca para a proxima missao (estado null = do inicio
+  // dela); na ultima, limpa — a jornada acabou
+  if(m.final) limparSnapshotJesus();
+  else salvarSnapshotAvanco(J.missao+1);
   // discipulo chamado nesta missao ja entra no grupo agora
   J.ultimaMissaoConcluida=J.missao;
   atualizarDiscipulos(0.016);
@@ -2707,6 +3107,13 @@ function abrirPause(){
       [{texto:'Continuar',classe:'jj-azul',fn:function(){ fecharPainelVoltar(); }}]);
     }},
    {texto:'Avise o criador',classe:'jj-vermelho',fn:function(){ abrirAvisoCriador(); }},
+   {texto:narradorLigado()?'🔊 Narrador: ligado':'🔇 Narrador: desligado',
+    classe:'jj-azul',fn:function(){
+     try{ localStorage.setItem('rc_narrador_jogos',
+       narradorLigado()?'0':'1'); }catch(e){}
+     if(!narradorLigado()) pararVoz();
+     abrirPause();
+    }},
    {texto:'Sair',classe:'jj-preto',fn:function(){ fecharJogoJesus(true); }}]);
 }
 function abrirAvisoCriador(){
@@ -5181,29 +5588,27 @@ function quebrarLinhasBalao(ctx,texto,largUtil){
  if(atual||!linhas.length) fechar();
  return linhas;
 }
-// Layout do balao calculado sobre o texto INTEIRO (o balao nao cresce
-// nem reflui enquanto a legenda aparece). Largura/fonte em px CSS
-// (W/H vem em px do aparelho, com DPR): em celular deitado o balao
-// fica mais largo que os antigos 680px do aparelho (=340px CSS) e a
-// fonte encolhe o necessario para a altura caber na metade de cima
-// da tela, sem cobrir os personagens nem sair da tela.
+// Medida da faixa de texto da cutscene (hoje desenhada no DOM, no
+// topo, pequena e rolavel — ver .jj-legenda): fonte pequena e altura
+// contida no topo, sem cobrir Jesus nem a cena. Mantida como funcao
+// pura de medida para quem precisar estimar a faixa.
 function layoutBalao(ctx,W,H,texto){
  var dpr=window.innerWidth?Math.max(1,Math.min(2,W/window.innerWidth)):1;
  var cssW=W/dpr,cssH=H/dpr;
- var largCSS=cssW<340?cssW-16:Math.min(cssW-20,Math.max(300,Math.min(cssW*0.66,640)));
- var fonteCSS=Math.max(14,Math.min(19,cssH*0.05));
+ var largCSS=Math.min(cssW-20,880);
+ var fonteCSS=Math.max(12,Math.min(13.5,cssH*0.038));
  var layout=null;
  while(true){
   var fonte=fonteCSS*dpr;
   ctx.font=fonte+'px Arial';
-  var padX=Math.max(13*dpr,fonte*0.85);
+  var padX=12*dpr;
   var linhas=quebrarLinhasBalao(ctx,texto,largCSS*dpr-2*padX);
-  var linhaAlt=fonte*1.34,nomeAlt=fonte*1.28;
-  var alt=fonte*0.55+nomeAlt+linhas.length*linhaAlt+fonte*0.45;
+  var linhaAlt=fonte*1.38,nomeAlt=fonte*1.1;
+  var alt=Math.min(H*0.3,fonte*0.5+nomeAlt+linhas.length*linhaAlt+fonte*0.4);
   layout={larg:largCSS*dpr,alt:alt,linhas:linhas,fonte:fonte,padX:padX,
    linhaAlt:linhaAlt,nomeAlt:nomeAlt,dpr:dpr};
-  if(alt<=H*0.5||fonteCSS<=11.5) break;
-  fonteCSS-=1;
+  if(alt<=H*0.3||fonteCSS<=11) break;
+  fonteCSS-=0.5;
  }
  return layout;
 }
@@ -5384,47 +5789,11 @@ function desenharCena(ctx,W,H){
   var dy=H*0.25+((semear(d+81)*H*0.55+agora/90*(0.3+semear(d+91)))%(H*0.55));
   ctx.beginPath(); ctx.arc(dx,dy,1.6+semear(d+101)*2.2,0,Math.PI*2); ctx.fill();
  }
- // balao de fala com legenda aparecendo: tamanho/quebra calculados
- // sobre o texto inteiro; so a revelacao das letras avanca com o tempo
- var texto=fala[1];
- var decorrido=(agora-cena.falaInicio)/1000;
- var letras=cena.textoRevelado?texto.length
-  :Math.min(texto.length,Math.floor(decorrido*38));
- var balao=layoutBalao(ctx,W,H,texto);
- var balaoLarg=balao.larg,balaoAlt=balao.alt;
- var balaoX=quemFala==='Jesus'?jesusX-balaoLarg*0.28
-  :(quemFala==='Narrador'?W/2-balaoLarg/2:outroX-balaoLarg*0.72);
- balaoX=Math.max(8,Math.min(W-balaoLarg-8,balaoX));
- var balaoY=Math.max(H*0.08,Math.min(H*0.095,H*0.58-balaoAlt));
- ctx.fillStyle='rgba(255,252,244,.96)';
- ctx.strokeStyle='rgba(120,90,40,.5)'; ctx.lineWidth=Math.max(1.5,balao.dpr);
- caminhoArredondado(ctx,balaoX,balaoY,balaoLarg,balaoAlt,16*balao.dpr); ctx.fill(); ctx.stroke();
- // rabinho do balao (sempre dentro da largura do balao)
- var raboX=quemFala==='Jesus'?jesusX:(quemFala==='Narrador'?W/2:outroX);
- raboX=Math.max(balaoX+20*balao.dpr,Math.min(balaoX+balaoLarg-20*balao.dpr,raboX));
- ctx.fillStyle='rgba(255,252,244,.96)';
- ctx.beginPath();
- ctx.moveTo(raboX-13*balao.dpr,balaoY+balaoAlt-2);
- ctx.lineTo(raboX+13*balao.dpr,balaoY+balaoAlt-2);
- ctx.lineTo(raboX,balaoY+balaoAlt+H*0.04);
- ctx.closePath(); ctx.fill();
- ctx.textAlign='left';
- ctx.fillStyle='#8a6d00';
- var fonteNome=balao.fonte*0.82;
- ctx.font='bold '+fonteNome+'px Arial';
- while(fonteNome>9&&ctx.measureText(quemFala).width>balaoLarg-2*balao.padX){
-  fonteNome-=1; ctx.font='bold '+fonteNome+'px Arial';
- }
- ctx.fillText(quemFala,balaoX+balao.padX,balaoY+balao.fonte*0.55+fonteNome);
- ctx.fillStyle='#26303a';
- ctx.font=balao.fonte+'px Arial';
- balao.linhas.forEach(function(linha,li){
-  var visivel=linha.texto.slice(0,Math.max(0,letras-linha.inicio));
-  if(visivel) ctx.fillText(visivel,balaoX+balao.padX,
-   balaoY+balao.fonte*0.55+balao.nomeAlt+(li+0.85)*balao.linhaAlt);
- });
+ // Sem balao grande no canvas (pedido do David): a fala vai na faixa
+ // pequena do topo (DOM, .jj-legenda, rolavel se longa) e a cena fica
+ // limpa para ver o que acontece.
  // faixas pretas de cinema entrando
- var faixa=Math.min(1,t/0.7)*H*0.075;
+ var faixa=Math.min(1,t/0.7)*H*0.04; // faixas finas: tela limpa
  ctx.fillStyle='#000';
  ctx.fillRect(0,0,W,faixa); ctx.fillRect(0,H-faixa,W,faixa);
  // vinheta
@@ -5498,13 +5867,16 @@ var CSS_JJ=[
 '.jj-linha-botoes button{flex:1;min-width:min(140px,100%);border:0;border-radius:12px;padding:15px 16px;font-size:16.5px;font-weight:bold;cursor:pointer;color:#fff;overflow-wrap:anywhere;white-space:normal}',
 '.jj-azul{background:#1a73c9}.jj-vermelho{background:#c92b3a}.jj-amarelo{background:#e8b93d;color:#3a2c00!important}.jj-preto{background:#111}',
 '#jj-orar{background:rgba(122,82,0,.78)}',
-'.jj-painel-cena{background:transparent;align-items:flex-end;justify-content:center;pointer-events:none;padding:0 10px 8px}',
-'.jj-legenda{pointer-events:none;display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px 12px;background:transparent;border:0;padding:0;width:100%;color:#eef4fb;text-align:left;box-sizing:border-box}',
-'.jj-legenda-info{pointer-events:none;flex:0 1 auto;min-width:0;max-width:min(78vw,560px);background:rgba(10,22,38,.55);border-radius:14px;padding:5px 12px}',
-'.jj-legenda-info .jj-ano{white-space:normal;overflow-wrap:anywhere;line-height:1.35}',
-'.jj-legenda-info .jj-ref{margin:1px 0 0;font-size:12px}',
-'.jj-legenda .jj-linha-botoes{margin:0 0 0 auto;flex:none}',
-'.jj-legenda .jj-btn-cena{pointer-events:auto;flex:none;min-width:0;padding:9px 18px;font-size:14.5px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
+'.jj-painel-cena{background:transparent;align-items:flex-start;justify-content:center;pointer-events:none;padding:8px 10px 0}',
+'.jj-legenda{pointer-events:none;display:flex;align-items:center;gap:6px 10px;background:rgba(10,22,38,.72);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:6px 8px 6px 12px;width:100%;max-width:min(96vw,880px);color:#eef4fb;text-align:left;box-sizing:border-box;box-shadow:0 6px 18px rgba(0,0,0,.3)}',
+'.jj-legenda-info{pointer-events:none;flex:0 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;max-width:34%}',
+'.jj-legenda-titulo{font-size:11px;font-weight:bold;letter-spacing:.4px;color:#ffd94d;line-height:1.3;overflow-wrap:anywhere}',
+'.jj-legenda-conta{font-size:10.5px;color:#b9c9da;line-height:1.3;white-space:nowrap}',
+'.jj-legenda-fala{pointer-events:auto;flex:1 1 auto;min-width:0;max-height:24vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;font-size:13.5px;line-height:1.38;overflow-wrap:anywhere;padding-right:2px}',
+'.jj-legenda-quem{color:#ffe9b0}',
+'.jj-legenda .jj-linha-botoes{margin:0;flex:none}',
+'.jj-legenda .jj-btn-cena{pointer-events:auto;flex:none;min-width:0;min-height:40px;padding:8px 14px;font-size:13.5px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
+'@media (max-width:640px){.jj-legenda-info{max-width:26%}.jj-legenda-titulo{font-size:10px}.jj-legenda-fala{font-size:13px;max-height:28vh}}',
 '.jj-hud-esq{flex:1}',
 '#jj-musica-btn{pointer-events:auto;flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:56px;padding:0;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 35% 30%,#4db2ff,#0b6fd6 65%,#084e9e);color:#fff;font-size:28px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,40,90,.55),0 0 0 2px rgba(11,111,214,.45)}',
 '.jj-musica-painel{position:absolute;top:64px;left:12px;z-index:4;width:min(340px,86vw);max-height:76vh;overflow:auto;background:rgba(13,32,54,.96);color:#eef4fb;border:1px solid rgba(255,255,255,.28);border-radius:16px;padding:14px;box-sizing:border-box;box-shadow:0 16px 44px rgba(0,0,0,.5)}',
@@ -5593,7 +5965,11 @@ window.JOGO_JESUS_DADOS.abrirJogoJesus=abrirJogoJesus;
 window.JOGO_JESUS_DADOS.fecharJogoJesus=fecharJogoJesus;
 window.JOGO_JESUS_DADOS.perguntas=PERGUNTAS_DISCIPULOS;
 window.JOGO_JESUS_DADOS.perguntaElegivel=perguntaElegivel;
-window.JOGO_JESUS_DADOS.musica={tocarMusica:tocarMusica,avancarMusica:avancarMusica,alternarPlayPauseMusica:alternarPlayPauseMusica,pararMusica:pararMusica,alternarPainelMusica:alternarPainelMusica,aplicarVolumes:aplicarVolumes,definirDucking:definirDucking,volumes:function(){ return VOL; },estado:function(){ return MUS; }};
+window.JOGO_JESUS_DADOS.musica={tocarMusica:tocarMusica,avancarMusica:avancarMusica,alternarPlayPauseMusica:alternarPlayPauseMusica,pararMusica:pararMusica,alternarPainelMusica:alternarPainelMusica,aplicarVolumes:aplicarVolumes,definirDucking:definirDucking,volumes:function(){ return VOL; },estado:function(){ return MUS; },
+ tempoAtual:tempoAtualMusica,entregarParaLouvor:entregarMusicaParaLouvor,adotarDoLouvor:adotarMusicaDoLouvor};
+window.JOGO_JESUS_DADOS.snapshot={salvar:salvarSnapshotJesus,limpar:limparSnapshotJesus,
+ coletar:coletarEstadoSnapshot,aplicar:aplicarEstadoRestaurado,chave:CHAVE_EM_ANDAMENTO};
+window.abrirJogoJesus=abrirJogoJesus;
 window.renderizarCardJesus=renderizarCardJesus;
 window.renderizarAvisosCriador=renderizarAvisosCriador;
 renderizarCardJesus();

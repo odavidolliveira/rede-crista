@@ -1,0 +1,1494 @@
+// ===== OvelhaDoku (quebra-cabeça estilo Sudoku) =====
+// Desenho do David: grade de cores igual ao jogo dos gatos —
+// 1 ovelha por cor, 1 por linha e coluna, ovelhas não podem se
+// tocar (nem na diagonal). Slogan: "Encontre as ovelhas perdidas".
+// Clicar 1x no quadrado marca X; clicar de novo tenta pôr a ovelha
+// (só a carinha 🐑, sem corpinho). Achou: X automático em volta e
+// na linha/coluna (e na mesma cor) dela, com "Beeeee". 3 vidas em
+// cabecinhas de ovelha, que vão saindo quando erra. Níveis de 1
+// até 9999, grade crescendo de 5x5 até 10x10, sempre com solução
+// única. Musiquinha durante o jogo, mudando a cada 10 fases.
+// Pause azul Continuar / amarelo Salvar / vermelho Avise o
+// criador / preto Sair.
+//
+// API (quem chama é o index.html, igual aos outros jogos):
+//   window.iniciarJogoOvelhaDoku(container, callbacks)
+//     callbacks: faseInicial (nível-1), obterProgresso(id),
+//       salvarProgresso(id,p), mostrarVersiculo(ref, elemento),
+//       avisarCriador(info), aoSair(), obterSupabase(),
+//       obterUsuario(), restaurarEstado (snapshot).
+//   Snapshot 'rc_jogo_em_andamento' = {jogo:'ovelhadoku', fase,
+//   estado, salvoEm}; sair pelo botão limpa, completar o nível
+//   guarda o próximo. Progresso id 'ovelhadoku': {faseMaxima,
+//   concluiu, tentativas, pontos, semErro}.
+(function(){
+'use strict';
+
+var JOGO_ID='ovelhadoku';
+var TITULO='OvelhaDoku';
+var SLOGAN='Encontre as ovelhas perdidas';
+var DESCRICAO='Um quebra-cabeça de ovelhas: 1 por cor, 1 por linha e coluna, sem se tocar. Encontre as ovelhas perdidas!';
+var NIVEL_MAXIMO=9999;
+var CORES=['#8b7fd4','#f2d06b','#7fc97f','#4fae9b','#5b7fb8',
+ '#6fc3e7','#a98a68','#d98a4b','#c97fa8','#f2a7bb'];
+var E=null;
+
+function el(tag,classe,texto){
+ var e=document.createElement(tag);
+ if(classe) e.className=classe;
+ if(texto!==undefined) e.textContent=texto;
+ return e;
+}
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function embaralhar(lista){
+ var a=lista.slice();
+ for(var i=a.length-1;i>0;i--){
+  var j=Math.floor(Math.random()*(i+1));
+  var t=a[i]; a[i]=a[j]; a[j]=t;
+ }
+ return a;
+}
+function formatarTempo(seg){
+ seg=Math.max(0,Math.floor(seg));
+ var m=Math.floor(seg/60), s=seg%60;
+ return m+':'+(s<10?'0':'')+s;
+}
+function tamanhoDoNivel(nivel){
+ if(nivel<=2) return 5;
+ if(nivel<=4) return 6;
+ if(nivel<=7) return 7;
+ if(nivel<=11) return 8;
+ if(nivel<=19) return 9;
+ return 10;
+}
+
+// ===== Gerador com solução única =====
+// Sorteia a solução (permutação sem encostar), cresce as regiões
+// de cores a partir de cada ovelha de forma equilibrada e depois
+// "repara": enquanto houver outra solução, muda a cor de uma casa
+// dessa outra solução para a cor vizinha, até sobrar só uma.
+// Solver em bitmask com MRV (linha com menos candidatas primeiro).
+// Se passar do prazo (celular lento, grade 10), usa o banco de
+// reserva virado/espelhado — também de solução única.
+var BANCO_RESERVA={"9":[{"s":"648135720","r":"333111000/311111222/333441112/334445555/744445556/744555556/775555666/777555666/877775666"},{"s":"860724153","r":"221111110/222444111/244455333/224555333/444555773/466557777/668777777/688877877/688888887"},{"s":"257031846","r":"000000111/000001112/000444122/354441126/554466116/554466666/577777886/577777788/777777888"},{"s":"861530247","r":"244433300/222433100/224433330/444443333/444477788/566477778/566477778/567778878/667778888"},{"s":"407136852","r":"111100000/133142222/133345522/333344566/338445566/388877566/888877576/888887777/888888777"},{"s":"586402713","r":"444330001/443333221/455332222/445533666/455553666/755556666/755588866/775888666/788888888"},{"s":"481753602","r":"222200111/222220031/222223033/222233333/722544333/722556633/727755666/777778886/788888866"},{"s":"183726405","r":"000000222/000222231/000222233/002222233/404446553/444666558/444466858/766666888/777688888"}],"10":[{"s":"3927518604","r":"2000001111/2020000001/2020200011/2222203331/2552244436/2522556436/2555566666/2555557666/8555597777/8888999997"},{"s":"5380792641","r":"3333000222/3331100222/3333110224/3336114444/3336144445/3336655545/3366655555/6336777555/6666887755/6999988777"},{"s":"9736851420","r":"2222111110/2222222111/2622222231/6622253334/6667255344/6667754444/6677755554/6677775554/6887775544/9887775544"},{"s":"7968415302","r":"2222000001/5200000011/5202222031/5222223331/5444463331/5544463111/4444663311/8447766611/8999999661/8999999661"},{"s":"4790628531","r":"3330001112/3330444112/3333444462/3555444466/5555554666/5555777776/5555776666/9599777676/9998777776/9999996666"},{"s":"9357204618","r":"1111111220/4411212223/4411222223/4412277323/4442773333/5547777733/5566677739/8866777799/8866799999/8666999999"},{"s":"7904285136","r":"2244433001/2244433351/2224433355/2224333555/2444333355/2277733359/2777866559/2777886669/7788888669/8888889999"},{"s":"9730864251","r":"3333333310/3333111110/3332221110/3333554414/3633554444/3633555544/3666654444/6678884448/7778884448/7988888888"}]};
+
+function sortearSolucao(n){
+ var sol=[];
+ function bt(r,usadas){
+  if(r===n) return true;
+  var cols=embaralhar(Array.from({length:n},function(_,i){return i;}));
+  for(var k=0;k<cols.length;k++){
+   var c=cols[k];
+   if(usadas[c]) continue;
+   if(r>0&&Math.abs(c-sol[r-1])<=1) continue;
+   sol.push(c); usadas[c]=true;
+   if(bt(r+1,usadas)) return true;
+   sol.pop(); usadas[c]=false;
+  }
+  return false;
+ }
+ bt(0,Array(n).fill(false));
+ return sol;
+}
+function crescerRegioes(n,sol){
+ var reg=[],r,c;
+ for(r=0;r<n;r++){ reg.push(Array(n).fill(-1)); }
+ sol.forEach(function(col,linha){ reg[linha][col]=linha; });
+ var tamanhos=Array(n).fill(1), faltam=n*n-n;
+ while(faltam>0){
+  var cand=[];
+  for(r=0;r<n;r++)for(c=0;c<n;c++)if(reg[r][c]<0){
+   var viz={};
+   [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+    var rr=r+d[0],cc=c+d[1];
+    if(rr>=0&&rr<n&&cc>=0&&cc<n&&reg[rr][cc]>=0) viz[reg[rr][cc]]=true;
+   });
+   Object.keys(viz).forEach(function(x){ cand.push([r,c,+x]); });
+  }
+  cand.sort(function(a,b){ return tamanhos[a[2]]-tamanhos[b[2]]; });
+  var min=tamanhos[cand[0][2]];
+  var pool=cand.filter(function(x){ return tamanhos[x[2]]<=min+1; });
+  var escolha=pool[Math.floor(Math.random()*pool.length)];
+  reg[escolha[0]][escolha[1]]=escolha[2];
+  tamanhos[escolha[2]]++; faltam--;
+ }
+ return reg;
+}
+function contarBits(x){ var k=0; while(x){ x&=x-1; k++; } return k; }
+function acharSolucoes(n,reg,limite){
+ limite=limite||2;
+ var TODAS=(1<<n)-1, linhaRegiaoCols=[],r,c,g;
+ for(r=0;r<n;r++){
+  var arr=Array(n).fill(0);
+  for(c=0;c<n;c++) arr[reg[r][c]]|=1<<c;
+  linhaRegiaoCols.push(arr);
+ }
+ var achadas=[],sol=Array(n).fill(-1);
+ function bt(colocadas,colsUsadas,regsUsadas){
+  if(achadas.length>=limite) return;
+  if(colocadas===n){ achadas.push(sol.slice()); return; }
+  var melhor=-1,melhorMascara=0,melhorQtd=99;
+  for(var linha=0;linha<n;linha++){
+   if(sol[linha]>=0) continue;
+   var proibidas=colsUsadas;
+   for(g=0;g<n;g++) if((regsUsadas>>g)&1) proibidas|=linhaRegiaoCols[linha][g];
+   [linha-1,linha+1].forEach(function(vizinha){
+    if(vizinha>=0&&vizinha<n&&sol[vizinha]>=0){
+     var cv=sol[vizinha];
+     proibidas|=1<<cv;
+     if(cv>0) proibidas|=1<<(cv-1);
+     if(cv<n-1) proibidas|=1<<(cv+1);
+    }
+   });
+   var mascara=TODAS&~proibidas, qtd=contarBits(mascara);
+   if(qtd===0) return;
+   if(qtd<melhorQtd){
+    melhor=linha; melhorMascara=mascara; melhorQtd=qtd;
+    if(qtd===1) break;
+   }
+  }
+  var masc=melhorMascara;
+  while(masc){
+   var bit=masc&-masc; masc^=bit;
+   var col=31-Math.clz32(bit);
+   sol[melhor]=col;
+   bt(colocadas+1,colsUsadas|bit,regsUsadas|(1<<reg[melhor][col]));
+   sol[melhor]=-1;
+   if(achadas.length>=limite) return;
+  }
+ }
+ bt(0,0,0);
+ return achadas;
+}
+function regiaoConectada(n,reg,regiao,excluir){
+ var celulas=[],r,c;
+ for(r=0;r<n;r++)for(c=0;c<n;c++)
+  if(reg[r][c]===regiao&&!(excluir&&excluir[0]===r&&excluir[1]===c))
+   celulas.push([r,c]);
+ if(!celulas.length) return false;
+ var vistas={},fila=[celulas[0]];
+ vistas[celulas[0][0]+','+celulas[0][1]]=true;
+ while(fila.length){
+  var atual=fila.pop();
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+   var rr=atual[0]+d[0],cc=atual[1]+d[1],k=rr+','+cc;
+   if(rr>=0&&rr<n&&cc>=0&&cc<n&&reg[rr][cc]===regiao&&
+      !(excluir&&excluir[0]===rr&&excluir[1]===cc)&&!vistas[k]){
+    vistas[k]=true; fila.push([rr,cc]);
+   }
+  });
+ }
+ return Object.keys(vistas).length===celulas.length;
+}
+function reparar(n,sol,reg,prazo){
+ for(var iter=0;iter<300;iter++){
+  if(prazo&&Date.now()>prazo) return -3;
+  var sols=acharSolucoes(n,reg,2);
+  if(sols.length===1) return iter;
+  var alt=null;
+  for(var i=0;i<sols.length;i++)
+   if(sols[i].some(function(c,r){ return c!==sol[r]; })) alt=sols[i];
+  if(!alt) alt=sols[0];
+  var movimentos=[];
+  for(var r=0;r<n;r++){
+   var c=alt[r];
+   if(c===sol[r]) continue;
+   var doadora=reg[r][c];
+   [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+    var rr=r+d[0],cc=c+d[1];
+    if(rr<0||rr>=n||cc<0||cc>=n) return;
+    var alvo=reg[rr][cc];
+    if(alvo===doadora) return;
+    if(regiaoConectada(n,reg,doadora,[r,c]))
+     movimentos.push([r,c,alvo]);
+   });
+  }
+  if(!movimentos.length) return -1;
+  var m=movimentos[Math.floor(Math.random()*movimentos.length)];
+  reg[m[0]][m[1]]=m[2];
+ }
+ return -2;
+}
+function puzzleDoBanco(n){
+ var lista=BANCO_RESERVA[n]||BANCO_RESERVA[9];
+ var item=lista[Math.floor(Math.random()*lista.length)];
+ var solBase=item.s.split('').map(Number);
+ var regBase=item.r.split('/').map(function(linha){
+  return linha.split('').map(Number);
+ });
+ // Vira/espelha (8 jeitos): continua solução única.
+ var variante=Math.floor(Math.random()*8);
+ function mapear(r,c){
+  var a=r,b=c;
+  if(variante&1) b=n-1-b;
+  if(variante&2) a=n-1-a;
+  if(variante&4){ var t=a; a=b; b=t; }
+  return [a,b];
+ }
+ var reg=[],sol=Array(n).fill(-1),r,c;
+ for(r=0;r<n;r++) reg.push(Array(n).fill(-1));
+ for(r=0;r<n;r++)for(c=0;c<n;c++){
+  var destino=mapear(r,c);
+  reg[destino[0]][destino[1]]=regBase[r][c];
+ }
+ for(r=0;r<n;r++){
+  var d2=mapear(r,solBase[r]);
+  sol[d2[0]]=d2[1];
+ }
+ return {solucao:sol,regioes:reg};
+}
+function gerarPuzzle(n){
+ var inicio=Date.now();
+ for(var tentativa=0;tentativa<80;tentativa++){
+  var sol=sortearSolucao(n);
+  var reg=crescerRegioes(n,sol);
+  if(reparar(n,sol,reg,inicio+500)>=0&&acharSolucoes(n,reg,2).length===1)
+   return {solucao:sol,regioes:reg};
+  if(Date.now()-inicio>500) break;
+ }
+ return puzzleDoBanco(n);
+}
+
+// ===== CSS =====
+var CSS_JO=[
+'.jo-tela{position:fixed;inset:0;z-index:999;overflow:hidden;display:flex;flex-direction:column;align-items:center;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif;background:linear-gradient(180deg,#fdf6ec,#f7ead9 55%,#eef3df);color:#5b4632;padding:10px 12px 14px;box-sizing:border-box}',
+'.jo-tela button,.jo-tela textarea{font-family:inherit;font-weight:600}',
+'.jo-slogan{margin:2px 0 0;font-size:clamp(19px,5.4vw,27px);font-weight:800;color:#7a5a36;text-align:center;line-height:1.15}',
+'.jo-slogan .jo-pastor{display:block;font-size:13px;font-weight:600;color:#9a7c55;margin-top:2px}',
+'.jo-hud{width:min(560px,100%);display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}',
+'.jo-hud .jo-num{text-align:center;min-width:74px}',
+'.jo-hud .jo-num small{display:block;font-size:12px;color:#9a7c55;font-weight:700}',
+'.jo-hud .jo-num b{font-size:21px;color:#6b4a2a;line-height:1.1}',
+'.jo-vidas{display:flex;gap:2px;font-size:27px;line-height:1;min-width:96px;justify-content:center}',
+'.jo-vida{display:inline-block}',
+'.jo-vida.saindo{animation:jo-vida-sai .9s ease-in forwards}',
+'@keyframes jo-vida-sai{0%{transform:translateY(0) rotate(0);opacity:1}35%{transform:translateY(-14px) rotate(-14deg);opacity:1}100%{transform:translate(46px,-34px) rotate(24deg) scale(.6);opacity:0}}',
+'.jo-pause{width:46px;height:46px;flex:none;border-radius:50%;border:2px solid rgba(122,90,54,.45);background:rgba(255,255,255,.9);color:#7a5a36;font-size:17px;cursor:pointer}',
+'.jo-regras{width:min(560px,100%);display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:9px}',
+'.jo-regra{background:rgba(255,251,243,.94);border:1px solid #ecdcc2;border-radius:13px;padding:7px 8px;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;line-height:1.25;color:#7a5a36;box-sizing:border-box}',
+'.jo-regra .jo-mini{flex:none;display:grid;grid-template-columns:repeat(3,11px);gap:1.5px}',
+'.jo-regra .jo-mini i{width:11px;height:11px;border-radius:2.5px;background:#e3d3b8;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:9px;color:#8a6a44}',
+'.jo-regra .jo-mini i.x{background:#f3e2c2}',
+'.jo-palco{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:10px 0 4px;box-sizing:border-box}',
+'.jo-grade{background:#fffdf7;border-radius:20px;padding:8px;box-shadow:0 10px 26px rgba(122,90,54,.22);display:grid;gap:3px;width:min(94vw,520px,calc(100dvh - 348px));min-width:250px;aspect-ratio:1;box-sizing:border-box}',
+'.jo-casa{border:0;border-radius:16%;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden}',
+'.jo-casa:focus-visible{outline:3px solid #7a5a36;outline-offset:1px}',
+'.jo-casa .jo-x{font-weight:900;color:rgba(90,60,35,.72);font-size:clamp(13px,4.4vw,24px)}',
+'.jo-casa .jo-x-auto{color:rgba(90,60,35,.38);font-size:clamp(10px,3.4vw,18px)}',
+'.jo-casa .jo-x-erro{color:#d92b2b;text-shadow:0 1px 0 rgba(255,255,255,.65)}',
+'.jo-casa .jo-carinha{font-size:clamp(20px,7.2vw,40px);display:inline-block;filter:drop-shadow(0 2px 2px rgba(90,60,35,.35))}',
+'.jo-casa.achada .jo-carinha{animation:jo-pulinho .55s ease}',
+'@keyframes jo-pulinho{0%{transform:translateY(0) scale(.6)}45%{transform:translateY(-22%) scale(1.18) rotate(-5deg)}70%{transform:translateY(0) scale(.94)}100%{transform:translateY(0) scale(1)}}',
+'.jo-casa.treme{animation:jo-treme .4s ease}',
+'.jo-casa.espiando{box-shadow:inset 0 0 0 3px #ffd94d,0 0 22px 6px rgba(255,217,77,.95);filter:brightness(1.35)}',
+'.jo-casa .jo-espiada{font-size:clamp(20px,7.2vw,40px);display:inline-block;opacity:.92;filter:drop-shadow(0 0 8px rgba(255,217,77,1))}',
+'.jo-poder.armado{outline:4px solid #ffd94d;background:#fff3c9}',
+'@keyframes jo-treme{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}55%{transform:translateX(4px)}80%{transform:translateX(-2px)}}',
+'.jo-acoes{width:min(560px,100%);display:flex;gap:9px;justify-content:center;margin-top:8px}',
+'.jo-acoes button{border:0;border-radius:999px;padding:12px 20px;font-size:15.5px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 rgba(122,90,54,.3)}',
+'.jo-poder{position:relative;width:62px;height:62px;border-radius:50%!important;background:#fffdf7;color:#7a5a36;font-size:29px!important;padding:0!important;display:flex;align-items:center;justify-content:center}',
+'.jo-poder:disabled{opacity:.42;cursor:default}',
+'.jo-poder .jo-badge{position:absolute;top:-5px;right:-5px;background:#e23b3b;color:#fff;border-radius:999px;min-width:23px;height:23px;padding:0 5px;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;box-sizing:border-box}',
+'.jo-poder small{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:800;color:#9a7c55;white-space:nowrap}',
+'.jo-acoes{padding-bottom:16px}',
+'.jo-limpar{background:#fff;color:#7a5a36}',
+'.jo-fala{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:6;width:max-content;max-width:min(620px,92vw);box-sizing:border-box;overflow-wrap:break-word;line-height:1.4;background:rgba(255,248,230,.97);color:#4a3319;border-radius:22px;padding:9px 18px;font-weight:bold;font-size:15.5px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.28);pointer-events:none}',
+'.jo-painel{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(60,42,22,.5);padding:16px;box-sizing:border-box}',
+'.jo-caixa{background:rgba(43,32,20,.97);color:#f7ead9;border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:20px 22px;max-width:660px;width:100%;max-height:94%;max-height:94dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 18px 50px rgba(0,0,0,.5);box-sizing:border-box}',
+'.jo-caixa h3{margin:4px 0 8px;font-size:23px;color:#fff}',
+'.jo-tag{letter-spacing:2px;font-size:12px;font-weight:bold;color:#ffd94d;margin:0}',
+'.jo-ref2{color:#d8c3a5;font-size:13.5px}',
+'.jo-historia{font-size:16.5px;line-height:1.55}',
+'.jo-objetivo{font-size:14px;color:#ffd94d;font-weight:bold;line-height:1.5}',
+'.jo-verso-box{font-family:Lora,Georgia,serif;background:rgba(255,255,255,.07);border-left:4px solid #ffd94d;border-radius:8px;padding:12px 14px;margin:12px 0;line-height:1.65}',
+'.jo-verso-box .ref{color:#ffd94d;font-weight:bold;font-size:13px;margin:0 0 6px}',
+'.jo-linha-botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;flex:none}',
+'.jo-linha-botoes button{flex:1;min-width:min(140px,100%);overflow-wrap:break-word;white-space:normal;border:0;border-radius:12px;padding:15px 16px;font-size:16.5px;font-weight:bold;cursor:pointer;color:#fff}',
+'.jo-azul{background:#1a73c9}.jo-vermelho{background:#c92b3a}.jo-amarelo{background:#e8b93d;color:#3a2c00!important}.jo-preto{background:#111}.jo-verde{background:#2e8a4f}',
+'.jo-caixa textarea{width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font-size:16px}',
+'.jo-painel-cena{background:transparent;align-items:flex-start;padding:8px;pointer-events:none}',
+'.jo-caixa-cena{pointer-events:auto;display:flex;flex-direction:column;max-width:min(680px,96vw);max-height:min(42dvh,360px);padding:9px 13px;border-radius:14px;background:rgba(43,32,20,.93)}',
+'.jo-cena-texto{overflow:auto;min-height:0;flex:1;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}',
+'.jo-caixa-cena h3{margin:2px 0 4px;font-size:16px}',
+'.jo-caixa-cena .jo-tag{font-size:10.5px;letter-spacing:1.5px}',
+'.jo-caixa-cena .jo-ref2{font-size:12px;margin:2px 0}',
+'.jo-caixa-cena .jo-historia{font-size:13.5px;line-height:1.42;margin:5px 0}',
+'.jo-caixa-cena .jo-objetivo{font-size:12.5px;line-height:1.4;margin:5px 0}',
+'.jo-caixa-cena .jo-verso-box{padding:7px 10px;margin:7px 0;font-size:13px;line-height:1.45}',
+'.jo-caixa-cena .jo-verso-box .ref{font-size:11.5px;margin:0 0 3px}',
+'.jo-caixa-cena .jo-linha-botoes{margin-top:8px;justify-content:flex-end;flex:none}',
+'.jo-caixa-cena .jo-linha-botoes button{flex:none;min-width:0;padding:9px 18px;font-size:14.5px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
+'@media (max-width:420px){.jo-regra{font-size:10.5px;padding:6px}.jo-regra .jo-mini{display:none}.jo-vidas{font-size:23px;min-width:82px}.jo-hud .jo-num{min-width:62px}}',
+'@media (prefers-reduced-motion: reduce){.jo-casa.achada .jo-carinha,.jo-casa.treme,.jo-vida.saindo{animation:none}}'
+].join('\n');
+
+function injetarCss(){
+ if(document.getElementById('jogo-ovelhadoku-css')) return;
+ var style=document.createElement('style');
+ style.id='jogo-ovelhadoku-css';
+ style.textContent=CSS_JO;
+ (document.head||document.body).appendChild(style);
+}
+
+// ===== Progresso / usuário / supabase =====
+// Poderes embaixo igual ao exemplo: 💡 lâmpada, 🦁 leão e
+// 🐑 ovelha. Começa com 3 de cada e a cada 10 níveis completos
+// ganha mais 3 de cada.
+function normalizarPoderes(poderes){
+ poderes=poderes||{};
+ function qtd(v){ return numeroOk(v)?clamp(Math.floor(v),0,9999):3; }
+ return {dica:qtd(poderes.dica),leao:qtd(poderes.leao!==undefined?poderes.leao:poderes.farejar),
+  ovelha:qtd(poderes.ovelha!==undefined?poderes.ovelha:poderes.vida)};
+}
+function salvarPoderesProgresso(){
+ var p=obterProgresso();
+ p.poderes={dica:E.poderes.dica,leao:E.poderes.leao,
+  ovelha:E.poderes.ovelha};
+ salvarProgresso(p);
+}
+function obterProgresso(){
+ var p=null;
+ if(E.callbacks.obterProgresso){
+  try{ p=E.callbacks.obterProgresso(JOGO_ID); }catch(e){}
+ }else if(typeof dadosJogoBiblico==='function'){
+  try{ p=dadosJogoBiblico(JOGO_ID); }catch(e){}
+ }
+ p=p||{};
+ return {faseMaxima:p.faseMaxima||0,concluiu:p.concluiu||0,
+  tentativas:p.tentativas||0,pontos:p.pontos||0,semErro:p.semErro||0,
+  poderes:normalizarPoderes(p.poderes)};
+}
+function salvarProgresso(p){
+ E.progresso=p;
+ if(E.callbacks.salvarProgresso){
+  try{ E.callbacks.salvarProgresso(JOGO_ID,p); }catch(e){}
+ }else if(typeof salvarJogoBiblico==='function'){
+  try{ salvarJogoBiblico(JOGO_ID,p); }catch(e){}
+ }
+}
+function obterUsuario(){
+ if(E.callbacks.obterUsuario){
+  try{ return E.callbacks.obterUsuario(); }catch(e){ return null; }
+ }
+ if(typeof contaAtual==='function'){
+  try{
+   var c=contaAtual();
+   return c?{id:c.id||c.usuario,nome:c.nome||c.usuario,usuario:c.usuario}:null;
+  }catch(e){}
+ }
+ return null;
+}
+function obterSupabase(){
+ if(E.callbacks.obterSupabase){
+  try{ return E.callbacks.obterSupabase(); }catch(e){ return null; }
+ }
+ return (typeof sb!=='undefined')?sb:null;
+}
+
+// ===== Snapshot: voltar exatamente onde estava =====
+var CHAVE_SNAPSHOT='rc_jogo_em_andamento';
+function numeroOk(v){ return typeof v==='number'&&isFinite(v); }
+function gravarSnapshot(fase,estado){
+ try{
+  localStorage.setItem(CHAVE_SNAPSHOT,JSON.stringify(
+   {jogo:JOGO_ID,fase:fase,estado:estado,salvoEm:Date.now()}));
+  if(E) E.ultimoSnapshot=Date.now();
+ }catch(e){}
+}
+function limparSnapshotSeMeu(){
+ try{
+  var atual=JSON.parse(localStorage.getItem(CHAVE_SNAPSHOT)||'null');
+  if(atual&&atual.jogo===JOGO_ID) localStorage.removeItem(CHAVE_SNAPSHOT);
+ }catch(e){}
+}
+function salvarSnapshot(){
+ if(!E||E.fechado) return;
+ if(E.modo!=='jogando'&&E.modo!=='pause') return;
+ if(E.achadas>=E.n||E.vidas<=0) return;
+ gravarSnapshot(E.nivel-1,{
+  v:1,nivel:E.nivel,n:E.n,regioes:E.regioes,solucao:E.solucao,
+  marcas:E.marcas,vidas:E.vidas,poderes:E.poderes,pontos:E.pontos,
+  segundos:E.segundos,erros:E.erros,achadas:E.achadas});
+}
+function salvarSnapshotThrottle(){
+ if(E&&Date.now()-(E.ultimoSnapshot||0)>=2000) salvarSnapshot();
+}
+function lerRestaurar(callbacks){
+ var r=callbacks.restaurarEstado;
+ if(!r||typeof r!=='object') return null;
+ if(r.jogo&&r.jogo!==JOGO_ID) return null;
+ if('estado' in r||('fase' in r&&r.jogo===JOGO_ID))
+  return {fase:numeroOk(r.fase)?clamp(Math.floor(r.fase),0,NIVEL_MAXIMO-1):null,
+   estado:(r.estado&&typeof r.estado==='object')?r.estado:null,
+   tinhaEstado:r.estado!==null&&r.estado!==undefined};
+ return {fase:numeroOk(r.nivel)?clamp(Math.floor(r.nivel)-1,0,NIVEL_MAXIMO-1):null,
+  estado:r,tinhaEstado:true};
+}
+function validarEstado(estado){
+ if(!estado||!numeroOk(estado.nivel)) return null;
+ var nivel=clamp(Math.floor(estado.nivel),1,NIVEL_MAXIMO);
+ var n=tamanhoDoNivel(nivel);
+ if(estado.n!==n) return null;
+ if(!Array.isArray(estado.regioes)||estado.regioes.length!==n) return null;
+ if(!Array.isArray(estado.solucao)||estado.solucao.length!==n) return null;
+ if(!Array.isArray(estado.marcas)||estado.marcas.length!==n) return null;
+ var cols={},regs={},r,c;
+ for(r=0;r<n;r++){
+  if(!Array.isArray(estado.regioes[r])||estado.regioes[r].length!==n) return null;
+  if(!Array.isArray(estado.marcas[r])||estado.marcas[r].length!==n) return null;
+  c=estado.solucao[r];
+  if(!numeroOk(c)||c<0||c>=n||cols[c]) return null;
+  cols[c]=true;
+  var reg=estado.regioes[r][c];
+  if(!numeroOk(reg)||reg<0||reg>=n||regs[reg]) return null;
+  regs[reg]=true;
+  if(r>0&&Math.abs(c-estado.solucao[r-1])<=1) return null;
+  for(var cc=0;cc<n;cc++){
+   var rv=estado.regioes[r][cc], mv=estado.marcas[r][cc];
+   if(!numeroOk(rv)||rv<0||rv>=n) return null;
+   if([0,1,2,3,4].indexOf(mv)<0) return null;
+   if(mv===2&&estado.solucao[r]!==cc) return null; // ovelha fora do lugar
+  }
+ }
+ var achadas=0;
+ estado.marcas.forEach(function(linha){
+  linha.forEach(function(m){ if(m===2) achadas++; });
+ });
+ if(achadas>=n) return null;
+ var vidas=numeroOk(estado.vidas)?clamp(Math.floor(estado.vidas),0,3):3;
+ if(vidas<=0) return null;
+ return {nivel:nivel,n:n,regioes:estado.regioes,solucao:estado.solucao,
+  marcas:estado.marcas,vidas:vidas,
+  poderes:normalizarPoderes(estado.poderes||{dica:estado.dicas}),
+  pontos:numeroOk(estado.pontos)?Math.max(0,Math.floor(estado.pontos)):0,
+  segundos:numeroOk(estado.segundos)?Math.max(0,Math.floor(estado.segundos)):0,
+  erros:numeroOk(estado.erros)?Math.max(0,Math.floor(estado.erros)):0,
+  achadas:achadas};
+}
+
+// ===== Sons: "Beeeee", rugido e musiquinha =====
+// Musiquinha durante o jogo, mudando a cada 10 fases (10 trilhas
+// geradas no aparelho, girando). Respeita o alarido desligado.
+var TRILHAS=[
+ {bpm:92,onda:'triangle',raiz:60,padrao:[0,4,7,4,9,7,4,2]},
+ {bpm:100,onda:'sine',raiz:62,padrao:[0,2,4,7,4,2,0,-1]},
+ {bpm:84,onda:'triangle',raiz:57,padrao:[0,3,7,10,7,3,5,3]},
+ {bpm:108,onda:'sine',raiz:65,padrao:[0,4,7,12,7,4,9,7]},
+ {bpm:76,onda:'triangle',raiz:55,padrao:[0,7,4,7,9,7,4,2]},
+ {bpm:96,onda:'sine',raiz:59,padrao:[0,2,5,4,2,0,2,4]},
+ {bpm:88,onda:'triangle',raiz:64,padrao:[0,5,4,2,0,2,4,7]},
+ {bpm:104,onda:'sine',raiz:58,padrao:[0,3,5,8,5,3,2,0]},
+ {bpm:80,onda:'triangle',raiz:62,padrao:[0,4,2,4,7,9,7,4]},
+ {bpm:112,onda:'sine',raiz:60,padrao:[0,7,12,7,9,12,9,7]}
+];
+function alaridoOk(){
+ try{ return typeof alaridoLigado!=='function'||alaridoLigado(); }
+ catch(e){ return true; }
+}
+function contextoAudio(){
+ var AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC) return null;
+ if(!E.audio) E.audio=new AC();
+ if(E.audio.state==='suspended'){
+  var pr=E.audio.resume();
+  if(pr&&pr.catch) pr.catch(function(){});
+ }
+ return E.audio;
+}
+function pararMusica(){
+ if(!E||!E.musica) return;
+ clearInterval(E.musica.timer);
+ E.musica.osciladores.forEach(function(o){
+  try{ o.stop(); }catch(e){}
+ });
+ E.musica=null;
+}
+function tocarMusica(){
+ pararMusica();
+ if(!E||E.fechado||!alaridoOk()) return;
+ var ctx=contextoAudio(); if(!ctx) return;
+ var trilha=TRILHAS[Math.floor((E.nivel-1)/10)%TRILHAS.length];
+ var mestre=ctx.createGain();
+ mestre.gain.setValueAtTime(0.0001,ctx.currentTime);
+ mestre.gain.exponentialRampToValueAtTime(0.5,ctx.currentTime+0.8);
+ mestre.connect(ctx.destination);
+ var passo=60/trilha.bpm/2;
+ var m={timer:null,osciladores:[],trilha:trilha};
+ E.musica=m;
+ var freq=function(midi){ return 440*Math.pow(2,(midi-69)/12); };
+ function nota(midi,quando,dur,onda,vol){
+  var o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=onda; o.frequency.value=freq(midi);
+  g.gain.setValueAtTime(0.0001,quando);
+  g.gain.exponentialRampToValueAtTime(vol,quando+0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001,quando+dur);
+  o.connect(g); g.connect(mestre);
+  o.start(quando); o.stop(quando+dur+0.05);
+  m.osciladores.push(o);
+  o.onended=function(){
+   var i=m.osciladores.indexOf(o);
+   if(i>=0) m.osciladores.splice(i,1);
+  };
+ }
+ var proximoLoop=ctx.currentTime+0.1;
+ function agendar(){
+  if(!E||E.musica!==m) return;
+  if(!alaridoOk()){ pararMusica(); return; }
+  while(proximoLoop<ctx.currentTime+0.7){
+   trilha.padrao.forEach(function(semitom,i){
+    nota(trilha.raiz+12+semitom,proximoLoop+i*passo*2,passo*1.8,
+     trilha.onda,0.055);
+   });
+   // Baixo suave acompanhando.
+   [0,-5].forEach(function(semitom,i){
+    nota(trilha.raiz-12+semitom,proximoLoop+i*passo*8,passo*7.4,
+     'sine',0.04);
+   });
+   proximoLoop+=passo*16;
+  }
+ }
+ agendar();
+ m.timer=setInterval(agendar,250);
+}
+function balir(){
+ // "Beeeee" da ovelhinha achada: tremidinha na voz.
+ try{
+  if(!alaridoOk()) return;
+  var ctx=contextoAudio(); if(!ctx) return;
+  var t0=ctx.currentTime;
+  var osc=ctx.createOscillator(),g=ctx.createGain(),
+      f=ctx.createBiquadFilter();
+  osc.type='sawtooth';
+  osc.frequency.setValueAtTime(620,t0);
+  osc.frequency.exponentialRampToValueAtTime(760,t0+0.12);
+  osc.frequency.setValueAtTime(760,t0+0.34);
+  osc.frequency.exponentialRampToValueAtTime(540,t0+0.55);
+  var vib=ctx.createOscillator(),vg=ctx.createGain();
+  vib.frequency.value=27; vg.gain.value=55;
+  vib.connect(vg); vg.connect(osc.frequency);
+  f.type='bandpass'; f.frequency.value=1150; f.Q.value=1.4;
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(0.16,t0+0.06);
+  g.gain.setValueAtTime(0.16,t0+0.4);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+0.6);
+  osc.connect(f); f.connect(g); g.connect(ctx.destination);
+  osc.start(t0); vib.start(t0);
+  osc.stop(t0+0.65); vib.stop(t0+0.65);
+ }catch(e){}
+}
+function rugir(){
+ // Errou: rugido de leão.
+ try{
+  if(!alaridoOk()) return;
+  var ctx=contextoAudio(); if(!ctx) return;
+  var t0=ctx.currentTime;
+  var osc=ctx.createOscillator(),g=ctx.createGain(),
+      f=ctx.createBiquadFilter();
+  osc.type='sawtooth';
+  osc.frequency.setValueAtTime(96,t0);
+  osc.frequency.exponentialRampToValueAtTime(52,t0+0.9);
+  f.type='lowpass'; f.frequency.value=460;
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(0.3,t0+0.14);
+  g.gain.setValueAtTime(0.3,t0+0.62);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+1.0);
+  osc.connect(f); f.connect(g); g.connect(ctx.destination);
+  osc.start(t0); osc.stop(t0+1.05);
+  // Ruído de garganta por cima.
+  if(ctx.createBuffer){
+   var dur=0.9,buffer=ctx.createBuffer(1,ctx.sampleRate*dur,ctx.sampleRate);
+   var dados=buffer.getChannelData(0);
+   for(var i=0;i<dados.length;i++)
+    dados[i]=(Math.random()*2-1)*(1-i/dados.length);
+   var fonte=ctx.createBufferSource(); fonte.buffer=buffer;
+   var nf=ctx.createBiquadFilter(); nf.type='lowpass'; nf.frequency.value=520;
+   var ng=ctx.createGain();
+   ng.gain.setValueAtTime(0.0001,t0);
+   ng.gain.exponentialRampToValueAtTime(0.14,t0+0.12);
+   ng.gain.exponentialRampToValueAtTime(0.0001,t0+0.95);
+   fonte.connect(nf); nf.connect(ng); ng.connect(ctx.destination);
+   fonte.start(t0);
+  }
+ }catch(e){}
+}
+function tocarNotas(notas){
+ try{
+  if(!alaridoOk()) return;
+  var ctx=contextoAudio(); if(!ctx) return;
+  var t0=ctx.currentTime;
+  notas.forEach(function(n,i){
+   var osc=ctx.createOscillator(),g=ctx.createGain();
+   osc.type='sine'; osc.frequency.value=n;
+   g.gain.setValueAtTime(0.0001,t0+i*0.11);
+   g.gain.exponentialRampToValueAtTime(0.13,t0+i*0.11+0.02);
+   g.gain.exponentialRampToValueAtTime(0.0001,t0+i*0.11+0.24);
+   osc.connect(g); g.connect(ctx.destination);
+   osc.start(t0+i*0.11); osc.stop(t0+i*0.11+0.27);
+  });
+ }catch(e){}
+}
+
+// ===== Montagem da tela =====
+function iniciarJogoOvelhaDoku(container,callbacks){
+ callbacks=callbacks||{};
+ var alvo=typeof container==='string'?document.getElementById(container):container;
+ if(!alvo) return null;
+ if(E) fecharInterno(false);
+ injetarCss();
+ var antigo=document.getElementById('jogo-ovelhadoku-tela');
+ if(antigo) antigo.remove();
+
+ E={
+  callbacks:callbacks,container:alvo,modo:'painel',modoAntesPause:'jogando',
+  nivel:1,n:5,regioes:[],solucao:[],marcas:[],achadas:0,
+  vidas:3,poderes:{dica:3,leao:3,ovelha:3},pontos:0,segundos:0,erros:0,
+  intervalo:null,timers:[],audio:null,musica:null,
+  fechado:false,progresso:null,ouvintes:[],ultimoSnapshot:0,dicaArmada:false,
+  casas:[],restaurado:false
+ };
+ E.progresso=obterProgresso();
+ E.poderes=normalizarPoderes(E.progresso.poderes);
+ var faseInicial=callbacks.faseInicial;
+ if(typeof faseInicial!=='number'||isNaN(faseInicial))
+  faseInicial=Math.min(E.progresso.faseMaxima,NIVEL_MAXIMO-1);
+ E.nivel=clamp(Math.floor(faseInicial)+1,1,NIVEL_MAXIMO);
+
+ var restaurar=lerRestaurar(callbacks);
+ var estadoRestaurado=null;
+ if(restaurar&&restaurar.tinhaEstado){
+  estadoRestaurado=validarEstado(restaurar.estado);
+  if(estadoRestaurado) E.nivel=estadoRestaurado.nivel;
+  else limparSnapshotSeMeu();
+ }else if(restaurar&&restaurar.fase!==null){
+  E.nivel=clamp(restaurar.fase+1,1,NIVEL_MAXIMO);
+ }
+
+ montarOverlay();
+ ligarTeclas();
+ ligarSnapshot();
+ prepararNivel(E.nivel,estadoRestaurado);
+ return {fechar:function(){ fecharInterno(true); },
+         estado:function(){ return E; }};
+}
+
+function miniGrade(tipo){
+ var mini=el('span','jo-mini');
+ mini.setAttribute('aria-hidden','true');
+ for(var i=0;i<9;i++){
+  var cel=el('i');
+  var r=Math.floor(i/3),c=i%3;
+  if(tipo==='cor'){
+   cel.style.background=['#c9b8e8','#c9b8e8','#e8dcc2',
+    '#c9b8e8','#f2d06b','#e8dcc2','#e8dcc2','#e8dcc2','#b8d8a8'][i];
+   if(i===4) cel.textContent='🐑';
+  }else if(tipo==='linha'){
+   if(r===1||c===1){ cel.className='x'; cel.textContent='✕'; }
+   if(i===4) cel.textContent='🐑';
+  }else{
+   if(i===4) cel.textContent='🐑';
+   else if(Math.abs(r-1)<=1&&Math.abs(c-1)<=1){
+    cel.className='x'; cel.textContent='✕';
+   }
+  }
+  mini.appendChild(cel);
+ }
+ return mini;
+}
+function montarOverlay(){
+ var tela=el('div','jo-tela'); tela.id='jogo-ovelhadoku-tela';
+
+ var slogan=el('h3','jo-slogan','🐑 '+SLOGAN);
+ slogan.appendChild(el('span','jo-pastor',
+  'O bom Pastor procura cada uma — Lucas 15'));
+ tela.appendChild(slogan);
+
+ var hud=el('div','jo-hud');
+ var numNivel=el('div','jo-num');
+ numNivel.appendChild(el('small','','Nível'));
+ var nivelValor=el('b','','1'); nivelValor.id='jo-nivel';
+ numNivel.appendChild(nivelValor);
+ var vidas=el('div','jo-vidas'); vidas.id='jo-vidas';
+ vidas.setAttribute('aria-label','Vidas');
+ var numPontos=el('div','jo-num');
+ numPontos.appendChild(el('small','','Pontuação'));
+ var pontosValor=el('b','','0'); pontosValor.id='jo-pontos';
+ numPontos.appendChild(pontosValor);
+ var numTempo=el('div','jo-num');
+ numTempo.appendChild(el('small','','Tempo'));
+ var tempoValor=el('b','','0:00'); tempoValor.id='jo-tempo';
+ numTempo.appendChild(tempoValor);
+ var pause=el('button','jo-pause','❚❚'); pause.id='jo-pause';
+ pause.type='button';
+ pause.setAttribute('aria-label','Pausar'); pause.title='Pausar';
+ pause.onclick=function(){
+  if(E&&E.modo==='jogando') abrirPause();
+ };
+ hud.append(numNivel,vidas,numPontos,numTempo,pause);
+ tela.appendChild(hud);
+
+ // Caixinhas de regra no topo, igual ao exemplo da foto.
+ var regras=el('div','jo-regras');
+ [['cor','1 ovelha por cor'],
+  ['linha','1 por linha e coluna'],
+  ['tocar','Ovelhas não podem se tocar']].forEach(function(par){
+  var caixa=el('div','jo-regra');
+  caixa.appendChild(miniGrade(par[0]));
+  caixa.appendChild(el('span','',par[1]));
+  regras.appendChild(caixa);
+ });
+ tela.appendChild(regras);
+
+ var palco=el('div','jo-palco');
+ var grade=el('div','jo-grade'); grade.id='jo-grade';
+ grade.setAttribute('aria-label',
+  'Grade do OvelhaDoku: toque 1 vez para marcar X, toque de novo para tentar pôr a ovelha');
+ palco.appendChild(grade);
+ tela.appendChild(palco);
+
+ var acoes=el('div','jo-acoes');
+ function botaoPoder(id,emoji,nome,fn){
+  var b=el('button','jo-poder',emoji); b.id=id; b.type='button';
+  b.setAttribute('aria-label',nome);
+  b.title=nome;
+  var badge=el('span','jo-badge','3'); badge.id=id+'-badge';
+  b.appendChild(badge);
+  b.appendChild(el('small','',nome));
+  b.onclick=fn;
+  return b;
+ }
+ var dica=botaoPoder('jo-dica','💡','Dica',function(){ usarDica(); });
+ var leao=botaoPoder('jo-leao','🦁','Leão',function(){ usarLeao(); });
+ var vida=botaoPoder('jo-ovelha','🐑','Ovelha',function(){ usarOvelha(); });
+ var limpar=el('button','jo-limpar','Limpar X'); limpar.type='button';
+ limpar.onclick=function(){
+  if(!E||E.modo!=='jogando') return;
+  var limpou=false;
+  E.marcas.forEach(function(linha){
+   linha.forEach(function(m,c,arr){
+    if(m===1){ arr[c]=0; limpou=true; }
+   });
+  });
+  if(limpou){ pintarGrade(); salvarSnapshot(); }
+ };
+ acoes.append(dica,leao,vida,limpar);
+ tela.appendChild(acoes);
+
+ var fala=el('div','jo-fala'); fala.id='jo-fala';
+ fala.style.display='none';
+ tela.appendChild(fala);
+
+ var painel=el('div','jo-painel'); painel.id='jo-painel';
+ painel.style.display='none';
+ tela.appendChild(painel);
+
+ document.body.appendChild(tela);
+ E.tela=tela;
+}
+
+function ouvir(alvo,tipo,fn,opcoes){
+ alvo.addEventListener(tipo,fn,opcoes);
+ E.ouvintes.push([alvo,tipo,fn,opcoes]);
+}
+function ligarTeclas(){
+ ouvir(document,'keydown',function(ev){
+  if(!E||E.fechado) return;
+  if(ev.key==='Escape'||ev.key==='p'||ev.key==='P'){
+   if(E.modo==='jogando') abrirPause();
+   else if(E.modo==='pause') continuarDoPause();
+  }
+ });
+}
+function ligarSnapshot(){
+ ouvir(document,'visibilitychange',function(){
+  if(document.visibilityState==='hidden'){
+   salvarSnapshot();
+   pararMusica();
+  }else if(E&&E.modo==='jogando'){
+   tocarMusica();
+  }
+ });
+ ouvir(window,'pagehide',function(){ salvarSnapshot(); });
+}
+function agendar(fn,ms){
+ var id=setTimeout(fn,ms);
+ E.timers.push(id);
+ return id;
+}
+function limparTimers(){
+ E.timers.forEach(function(id){ clearTimeout(id); });
+ E.timers=[];
+}
+function fecharInterno(avisarSaida){
+ if(!E) return;
+ if(avisarSaida) limparSnapshotSeMeu();
+ else salvarSnapshot();
+ pararMusica();
+ limparTimers();
+ pararRelogio();
+ E.ouvintes.forEach(function(o){
+  try{ o[0].removeEventListener(o[1],o[2],o[3]); }catch(e){}
+ });
+ if(E.tela) E.tela.remove();
+ var callbacks=E.callbacks;
+ E=null;
+ if(avisarSaida&&callbacks.aoSair){
+  try{ callbacks.aoSair(); }catch(e){}
+ }
+}
+
+// ===== Relógio / HUD =====
+function iniciarRelogio(){
+ pararRelogio();
+ E.intervalo=setInterval(function(){
+  if(!E||E.modo!=='jogando') return;
+  E.segundos++;
+  pintarHud();
+  salvarSnapshotThrottle();
+ },1000);
+}
+function pararRelogio(){
+ if(E&&E.intervalo){ clearInterval(E.intervalo); E.intervalo=null; }
+}
+function pintarHud(){
+ var nivel=document.getElementById('jo-nivel');
+ if(nivel) nivel.textContent=String(E.nivel);
+ var pontos=document.getElementById('jo-pontos');
+ if(pontos) pontos.textContent=String(E.pontos);
+ var tempo=document.getElementById('jo-tempo');
+ if(tempo) tempo.textContent=formatarTempo(E.segundos);
+ [['jo-dica',E.poderes.dica],['jo-leao',E.poderes.leao],
+  ['jo-ovelha',E.poderes.ovelha]].forEach(function(par){
+  var botao=document.getElementById(par[0]);
+  var badge=document.getElementById(par[0]+'-badge');
+  if(badge) badge.textContent=String(par[1]);
+  if(botao) botao.disabled=par[1]<=0||E.modo!=='jogando'||
+   false;
+ });
+ pintarVidas(false);
+}
+function pintarVidas(animarSaida){
+ var caixa=document.getElementById('jo-vidas');
+ if(!caixa) return;
+ if(!animarSaida&&E.vidaSaindoAte&&Date.now()<E.vidaSaindoAte) return;
+ var atuais=caixa.children.length;
+ if(!animarSaida||atuais<=E.vidas){
+  caixa.innerHTML='';
+  for(var i=0;i<E.vidas;i++)
+   caixa.appendChild(el('span','jo-vida','🐑'));
+  caixa.setAttribute('aria-label',E.vidas+' vidas');
+  return;
+ }
+ // Perdeu vida: a cabecinha vai saindo.
+ var ultima=caixa.children[caixa.children.length-1];
+ if(ultima){
+  E.vidaSaindoAte=Date.now()+920;
+  ultima.className='jo-vida saindo';
+  agendar(function(){
+   if(E) pintarVidas(false);
+  },920);
+ }
+ caixa.setAttribute('aria-label',E.vidas+' vidas');
+}
+function mostrarFala(texto,ms){
+ var fala=document.getElementById('jo-fala');
+ if(!fala) return;
+ fala.textContent=texto;
+ fala.style.display='';
+ agendar(function(){
+  if(fala) fala.style.display='none';
+ },ms||2200);
+}
+
+// ===== Grade =====
+function prepararNivel(nivel,estadoRestaurado){
+ E.dicaArmada=false;
+ pararRelogio();
+ pararMusica();
+ E.nivel=clamp(Math.floor(nivel),1,NIVEL_MAXIMO);
+ E.n=tamanhoDoNivel(E.nivel);
+ if(estadoRestaurado){
+  E.regioes=estadoRestaurado.regioes;
+  E.solucao=estadoRestaurado.solucao;
+  E.marcas=estadoRestaurado.marcas;
+  E.vidas=estadoRestaurado.vidas;
+  E.poderes=normalizarPoderes(estadoRestaurado.poderes);
+  E.pontos=estadoRestaurado.pontos;
+  E.segundos=estadoRestaurado.segundos;
+  E.erros=estadoRestaurado.erros;
+  E.achadas=estadoRestaurado.achadas;
+  E.restaurado=true;
+ }else{
+  var puzzle=gerarPuzzle(E.n);
+  E.regioes=puzzle.regioes;
+  E.solucao=puzzle.solucao;
+  E.marcas=Array.from({length:E.n},function(){
+   return Array(E.n).fill(0);
+  });
+  E.vidas=3; E.pontos=0; // poderes sao inventario: nao resetam por nivel
+  E.segundos=0; E.erros=0; E.achadas=0;
+  E.restaurado=false;
+ }
+ montarGrade();
+ pintarHud();
+ if(E.restaurado) mostrarVoltou();
+ else mostrarIntro();
+}
+function montarGrade(){
+ var grade=document.getElementById('jo-grade');
+ if(!grade) return;
+ grade.innerHTML='';
+ grade.style.gridTemplateColumns='repeat('+E.n+',1fr)';
+ grade.style.gridTemplateRows='repeat('+E.n+',1fr)';
+ E.casas=[];
+ for(var r=0;r<E.n;r++){
+  E.casas.push([]);
+  for(var c=0;c<E.n;c++){
+   (function(linha,coluna){
+    var casa=el('button','jo-casa');
+    casa.type='button';
+    casa.style.background=CORES[E.regioes[linha][coluna]%CORES.length];
+    casa.dataset.linha=linha;
+    casa.dataset.coluna=coluna;
+    casa.onclick=function(){ tocarCasa(linha,coluna); };
+    grade.appendChild(casa);
+    E.casas[linha].push(casa);
+   })(r,c);
+  }
+ }
+ pintarGrade();
+}
+function pintarCasa(r,c){
+ var casa=E.casas[r]&&E.casas[r][c];
+ if(!casa) return;
+ var marca=E.marcas[r][c];
+ casa.innerHTML='';
+ casa.classList.toggle('achada',marca===2);
+ if(marca===1){
+  casa.appendChild(el('span','jo-x','✕'));
+  casa.setAttribute('aria-label',
+   'Linha '+(r+1)+', coluna '+(c+1)+': marcado X. Toque de novo para tentar pôr a ovelha');
+ }else if(marca===2){
+  casa.appendChild(el('span','jo-carinha','🐑'));
+  casa.setAttribute('aria-label',
+   'Linha '+(r+1)+', coluna '+(c+1)+': ovelha encontrada');
+ }else if(marca===3){
+  casa.appendChild(el('span','jo-x jo-x-auto','✕'));
+  casa.setAttribute('aria-label',
+   'Linha '+(r+1)+', coluna '+(c+1)+': aqui não pode, está na linha, coluna, cor ou encostando numa ovelha');
+ }else if(marca===4){
+  casa.appendChild(el('span','jo-x jo-x-erro','✕'));
+  casa.setAttribute('aria-label',
+   'Linha '+(r+1)+', coluna '+(c+1)+': errou aqui, X vermelho');
+ }else{
+  casa.setAttribute('aria-label',
+   'Linha '+(r+1)+', coluna '+(c+1)+': toque para marcar X');
+ }
+}
+function pintarGrade(){
+ for(var r=0;r<E.n;r++)
+  for(var c=0;c<E.n;c++) pintarCasa(r,c);
+}
+function marcarAutomatico(r,c){
+ // Achou a ovelha: X em volta, na linha horizontal/vertical
+ // dela e na mesma cor.
+ var regiao=E.regioes[r][c];
+ for(var i=0;i<E.n;i++){
+  for(var j=0;j<E.n;j++){
+   if(i===r&&j===c) continue;
+   if(E.marcas[i][j]===2) continue;
+   var perto=Math.abs(i-r)<=1&&Math.abs(j-c)<=1;
+   if(i===r||j===c||perto||E.regioes[i][j]===regiao){
+    if(E.marcas[i][j]!==4) E.marcas[i][j]=3;
+   }
+  }
+ }
+}
+function colocarOvelha(r,c,porDica){
+ E.marcas[r][c]=2;
+ E.achadas++;
+ marcarAutomatico(r,c);
+ E.pontos+=porDica?40:100;
+ pintarGrade();
+ pintarHud();
+ balir();
+ salvarSnapshot();
+ if(E.achadas>=E.n) completarNivel();
+}
+function tocarCasa(r,c){
+ if(!E||E.modo!=='jogando') return;
+ var marca=E.marcas[r][c];
+ if(E.dicaArmada){
+  // 💡 Lâmpada: clareia o quadrado selecionado pra ver o que
+  // tem embaixo, sem pôr a ovelha nem marcar X.
+  if(marca===2||marca===3||marca===4){
+   mostrarFala('💡 Escolha um quadrado ainda escondido.',2200);
+   return;
+  }
+  E.dicaArmada=false;
+  E.poderes.dica--;
+  salvarPoderesProgresso();
+  E.pontos=Math.max(0,E.pontos-30);
+  var casaEspia=E.casas[r][c];
+  var temOvelha=E.solucao[r]===c;
+  casaEspia.innerHTML='';
+  casaEspia.classList.add('espiando');
+  casaEspia.appendChild(el('span','jo-espiada',temOvelha?'🐑':'💨'));
+  tocarNotas(temOvelha?[784,988]:[440,392]);
+  mostrarFala(temOvelha
+   ?'💡 Clareou: tem uma ovelha aí embaixo! 🐑'
+   :'💡 Clareou: aí embaixo não tem ovelha.',2600);
+  pintarHud();
+  agendar(function(){
+   if(!E) return;
+   casaEspia.classList.remove('espiando');
+   pintarCasa(r,c);
+  },1800);
+  salvarSnapshot();
+  return;
+ }
+ if(marca===2){
+  // Só a carinha, pulinho discreto de novo.
+  var casa=E.casas[r][c];
+  casa.classList.remove('achada');
+  void casa.offsetWidth;
+  casa.classList.add('achada');
+  return;
+ }
+ if(marca===3||marca===4){
+  mostrarFala(marca===4
+   ?'Aqui já errou: X vermelho. 🦁'
+   :'Aqui não pode: está na linha, coluna, cor ou encostando numa ovelha. 🐑',2400);
+  return;
+ }
+ if(marca===0){
+  // 1º toque: marca X.
+  E.marcas[r][c]=1;
+  pintarCasa(r,c);
+  tocarNotas([520]);
+  salvarSnapshot();
+  return;
+ }
+ // 2º toque no X: tenta pôr a ovelha.
+ if(E.solucao[r]===c){
+  colocarOvelha(r,c,false);
+  if(E.modo==='jogando')
+   mostrarFala('Beeeee! Achou uma ovelha perdida 🐑 ('+
+    E.achadas+' de '+E.n+')',2000);
+ }else{
+  E.marcas[r][c]=4; // errou: fica X vermelho na casa
+  E.erros++;
+  E.vidas--;
+  E.pontos=Math.max(0,E.pontos-25);
+  pintarCasa(r,c);
+  pintarVidas(true); // cabecinha vai saindo
+  pintarHud();
+  rugir();
+  var casaErro=E.casas[r][c];
+  casaErro.classList.remove('treme');
+  void casaErro.offsetWidth;
+  casaErro.classList.add('treme');
+  salvarSnapshot();
+  if(E.vidas<=0) perderNivel();
+  else mostrarFala('🦁 O leão rugiu! Não era aí. Restam '+
+   E.vidas+(E.vidas===1?' vida':' vidas')+'.',2600);
+ }
+}
+function usarDica(){
+ // 💡 Lâmpada: arma o poder; o próximo quadrado tocado clareia
+ // pra ver o que tem embaixo.
+ if(!E||E.modo!=='jogando'||E.poderes.dica<=0) return;
+ E.dicaArmada=!E.dicaArmada;
+ var botao=document.getElementById('jo-dica');
+ if(botao) botao.classList.toggle('armado',E.dicaArmada);
+ mostrarFala(E.dicaArmada
+  ?'💡 Toque num quadrado pra clarear e ver o que tem embaixo.'
+  :'💡 Lâmpada guardada.',2600);
+ tocarNotas(E.dicaArmada?[988]:[659]);
+}
+function usarLeao(){
+ // 🦁 Poder do leão: risca 3 X onde não tem ovelha.
+ if(!E||E.modo!=='jogando'||E.poderes.leao<=0) return;
+ var candidatas=[];
+ for(var r=0;r<E.n;r++)for(var c=0;c<E.n;c++)
+  if(E.marcas[r][c]===0&&E.solucao[r]!==c) candidatas.push([r,c]);
+ if(!candidatas.length){
+  mostrarFala('🦁 O leão não achou casa nova pra riscar.',2200);
+  return;
+ }
+ E.poderes.leao--;
+ salvarPoderesProgresso();
+ embaralhar(candidatas).slice(0,3).forEach(function(par){
+  E.marcas[par[0]][par[1]]=3;
+ });
+ E.pontos=Math.max(0,E.pontos-20);
+ pintarGrade();
+ pintarHud();
+ rugir();
+ mostrarFala('🦁 O leão riscou 3 X onde não tem ovelha!',2200);
+ salvarSnapshot();
+}
+function usarOvelha(){
+ // 🐑 Poder da cabecinha: desvenda uma ovelha perdida.
+ if(!E||E.modo!=='jogando'||E.poderes.ovelha<=0) return;
+ var faltando=[];
+ for(var r=0;r<E.n;r++)
+  if(E.marcas[r][E.solucao[r]]!==2) faltando.push(r);
+ if(!faltando.length) return;
+ E.poderes.ovelha--;
+ salvarPoderesProgresso();
+ E.pontos=Math.max(0,E.pontos-40);
+ var linha=faltando[Math.floor(Math.random()*faltando.length)];
+ colocarOvelha(linha,E.solucao[linha],true);
+ if(E.modo==='jogando')
+  mostrarFala('🐑 A cabecinha desvendou uma ovelha perdida! Beeeee',2400);
+ pintarHud();
+}
+
+// ===== Painéis =====
+function caixaPainel(cena){
+ var painel=document.getElementById('jo-painel');
+ painel.innerHTML='';
+ painel.className='jo-painel'+(cena?' jo-painel-cena':'');
+ painel.style.display='flex';
+ var caixa=el('div','jo-caixa'+(cena?' jo-caixa-cena':''));
+ painel.appendChild(caixa);
+ return caixa;
+}
+function caixaCenaTexto(caixa){
+ var texto=el('div','jo-cena-texto');
+ caixa.appendChild(texto);
+ return texto;
+}
+function fecharPainel(){
+ var painel=document.getElementById('jo-painel');
+ if(painel){
+  painel.style.display='none';
+  painel.innerHTML='';
+  painel.className='jo-painel';
+ }
+}
+function linhaBotoes(caixa,botoes){
+ var linha=el('div','jo-linha-botoes');
+ botoes.forEach(function(b){
+  var botao=el('button',b.classe,b.texto);
+  botao.type='button';
+  botao.onclick=b.fn;
+  linha.appendChild(botao);
+ });
+ caixa.appendChild(linha);
+}
+function caixaVersiculo(caixa,ref){
+ var verso=el('div','jo-verso-box');
+ verso.appendChild(el('p','ref','Está escrito em '+ref));
+ var corpo=el('div','','Carregando o versículo…');
+ verso.appendChild(corpo);
+ caixa.appendChild(verso);
+ var fnVerso=E.callbacks.mostrarVersiculo||
+  (typeof mostrarVersoDesafio==='function'?mostrarVersoDesafio:null);
+ if(!fnVerso){ corpo.textContent='Leia em '+ref+' na aba Bíblia.'; return; }
+ try{
+  var r=fnVerso(ref,corpo);
+  if(r&&r.catch) r.catch(function(){
+   if(corpo.textContent.indexOf('Carregando')===0)
+    corpo.textContent='Leia em '+ref+' na aba Bíblia.';
+  });
+ }catch(e){ corpo.textContent='Leia em '+ref+' na aba Bíblia.'; }
+}
+function mostrarPainelSimples(titulo,texto,botoes,ref){
+ E.modo='painel';
+ var caixa=caixaPainel();
+ caixa.appendChild(el('h3','',titulo));
+ caixa.appendChild(el('p','jo-historia',texto));
+ if(ref) caixaVersiculo(caixa,ref);
+ linhaBotoes(caixa,botoes);
+}
+function botaoAviso(voltarFn){
+ return {texto:'Avise o criador',classe:'jo-vermelho',
+  fn:function(){ abrirAvisoCriador(voltarFn); }};
+}
+function comecarPartida(){
+ fecharPainel();
+ E.modo='jogando';
+ pintarHud();
+ iniciarRelogio();
+ tocarMusica();
+ salvarSnapshot();
+}
+function mostrarIntro(){
+ E.modo='painel';
+ var caixa=caixaPainel(true);
+ var texto=caixaCenaTexto(caixa);
+ texto.appendChild(el('p','jo-tag',
+  TITULO.toUpperCase()+' · NÍVEL '+E.nivel+' DE '+NIVEL_MAXIMO));
+ texto.appendChild(el('h3','',SLOGAN+' 🐑'));
+ texto.appendChild(el('p','jo-ref2','Está escrito em Lucas 15:4-6'));
+ texto.appendChild(el('p','jo-historia',
+  'São '+E.n+' ovelhas perdidas escondidas na grade '+E.n+'x'+E.n+
+  '. Toque 1 vez num quadrado para marcar X e toque de novo para tentar pôr a ovelha.'));
+ texto.appendChild(el('p','jo-objetivo',
+  '1 ovelha por cor · 1 por linha e coluna · nenhuma encostando na outra. '+
+  'Você tem 3 vidas 🐑🐑🐑. Poderes embaixo: 💡 dica, 🦁 leão e 🐑 vida — a cada 10 níveis ganha 3 de cada.'));
+ caixaVersiculo(texto,'Lucas 15:4-6');
+ linhaBotoes(caixa,[
+  {texto:'Continuar',classe:'jo-azul',fn:function(){ comecarPartida(); }},
+  botaoAviso(function(){ mostrarIntro(); }),
+  {texto:'Sair',classe:'jo-preto',fn:function(){ fecharInterno(true); }}
+ ]);
+}
+function mostrarVoltou(){
+ E.modo='pause';
+ E.modoAntesPause='jogando';
+ var caixa=caixaPainel();
+ caixa.appendChild(el('p','jo-tag',TITULO.toUpperCase()+' · NÍVEL '+E.nivel));
+ caixa.appendChild(el('h3','','Você voltou! 🐑'));
+ caixa.appendChild(el('p','jo-historia',
+  'Continue exatamente onde estava: '+E.achadas+' de '+E.n+
+  ' ovelhas achadas, '+E.vidas+' vidas e '+formatarTempo(E.segundos)+
+  ' de tempo.'));
+ linhaBotoes(caixa,[
+  {texto:'Continuar',classe:'jo-azul',fn:function(){ comecarPartida(); }},
+  botaoAviso(function(){ mostrarVoltou(); }),
+  {texto:'Sair',classe:'jo-preto',fn:function(){ fecharInterno(true); }}
+ ]);
+}
+function continuarDoPause(){
+ fecharPainel();
+ E.modo='jogando';
+ pintarHud();
+ iniciarRelogio();
+ tocarMusica();
+}
+function abrirPause(preservar){
+ if(!preservar){
+  E.modoAntesPause=E.modo;
+  pararRelogio();
+  pararMusica();
+ }
+ E.modo='pause';
+ salvarSnapshot();
+ var caixa=caixaPainel();
+ caixa.appendChild(el('p','jo-tag',
+  TITULO.toUpperCase()+' · PAUSA · NÍVEL '+E.nivel));
+ caixa.appendChild(el('h3','',SLOGAN+' 🐑'));
+ caixa.appendChild(el('p','jo-ref2','Está escrito em Lucas 15:4-6'));
+ caixa.appendChild(el('p','jo-historia',
+  '1 ovelha por cor, 1 por linha e coluna, nenhuma encostando na outra. '+
+  'Toque 1 vez para marcar X; toque de novo para tentar pôr a ovelha.'));
+ caixa.appendChild(el('p','jo-objetivo',
+  'Ovelhas achadas: '+E.achadas+' de '+E.n+
+  ' · Vidas: '+E.vidas+' · Pontuação: '+E.pontos+
+  ' · Tempo: '+formatarTempo(E.segundos)));
+ linhaBotoes(caixa,[
+  {texto:'Continuar',classe:'jo-azul',fn:function(){ continuarDoPause(); }},
+  {texto:'Salvar',classe:'jo-amarelo',fn:function(){
+    var p=obterProgresso();
+    p.faseMaxima=Math.max(p.faseMaxima,E.nivel-1);
+    salvarProgresso(p);
+    salvarSnapshot();
+    mostrarPainelSimples('Progresso salvo ✓',
+     'Sua jornada está guardada na sua conta: você continua do nível '+
+     E.nivel+', exatamente onde estava.',
+     [{texto:'Continuar',classe:'jo-azul',fn:function(){
+        continuarDoPause();
+      }}]);
+   }},
+  botaoAviso(function(){ abrirPause(true); }),
+  {texto:'Sair',classe:'jo-preto',fn:function(){ fecharInterno(true); }}
+ ]);
+}
+function abrirAvisoCriador(voltarFn){
+ E.modo='aviso';
+ var caixa=caixaPainel();
+ caixa.appendChild(el('h3','','Avise o criador'));
+ caixa.appendChild(el('p','jo-ref2',
+  'Fase: '+TITULO+' — Nível '+E.nivel+' (Lucas 15:4-6)'));
+ caixa.appendChild(el('p','',
+  'Encontrou um problema neste nível? Escreva aqui que o criador do jogo recebe.'));
+ var texto=document.createElement('textarea');
+ texto.id='jo-aviso-texto'; texto.rows=4;
+ texto.placeholder='Digite o problema aqui...';
+ caixa.appendChild(texto);
+ var linha=el('div','jo-linha-botoes');
+ var enviar=el('button','jo-vermelho','Enviar aviso');
+ enviar.type='button';
+ enviar.onclick=function(){
+  var msg=texto.value.trim();
+  if(!msg){ texto.focus(); return; }
+  enviar.disabled=true; enviar.textContent='Enviando...';
+  enviarAvisoCriador(msg,function(ok){
+   mostrarPainelSimples(ok?'Aviso enviado ✓':'Aviso guardado',
+    ok?'Obrigado! O criador vai ver o problema neste nível.'
+      :'Sem conexão com o banco agora: o aviso ficou guardado neste aparelho e sobe depois.',
+    [{texto:'Continuar',classe:'jo-azul',fn:voltarFn}]);
+  });
+ };
+ var voltar=el('button','jo-azul','Voltar');
+ voltar.type='button';
+ voltar.onclick=voltarFn;
+ linha.append(enviar,voltar);
+ caixa.appendChild(linha);
+ try{ texto.focus(); }catch(e){}
+}
+function enviarAvisoCriador(msg,cb){
+ var info={jogoId:JOGO_ID,jogoTitulo:TITULO,faseIndice:E.nivel-1,
+  faseTitulo:'Nível '+E.nivel,referencia:'Lucas 15:4-6',mensagem:msg};
+ if(E.callbacks.avisarCriador){
+  try{
+   var r=E.callbacks.avisarCriador(info);
+   if(r&&r.then) r.then(function(ok){ cb(ok!==false); },function(){ cb(false); });
+   else cb(r!==false);
+  }catch(e){ cb(false); }
+  return;
+ }
+ var conta=obterUsuario();
+ var registro={fase:TITULO+' — Nível '+E.nivel,referencia:'Lucas 15:4-6',
+  mensagem:msg,usuario:conta?(conta.usuario||conta.nome||''):'',
+  criado_em:new Date().toISOString()};
+ try{
+  var fila=JSON.parse(localStorage.getItem('rc_avisos_criador')||'[]');
+  fila.push(registro);
+  localStorage.setItem('rc_avisos_criador',JSON.stringify(fila));
+ }catch(e){}
+ var cliente=obterSupabase();
+ if(cliente&&conta&&conta.id){
+  cliente.from('avisos_criador').insert({usuario_id:conta.id,
+   fase:registro.fase,referencia:registro.referencia,mensagem:msg})
+   .then(function(resp){ cb(!resp.error); },function(){ cb(false); });
+ }else cb(false);
+}
+
+// ===== Fim de nível =====
+function completarNivel(){
+ pararRelogio();
+ pararMusica();
+ var bonusTempo=Math.max(0,300-E.segundos);
+ E.pontos+=bonusTempo+E.vidas*50;
+ pintarHud();
+ var ultimo=E.nivel>=NIVEL_MAXIMO;
+ var p=obterProgresso();
+ p.tentativas=(p.tentativas||0)+1;
+ p.pontos=Math.max(p.pontos||0,E.pontos);
+ if(E.erros===0) p.semErro=(p.semErro||0)+1;
+ var ganhouPoderes=E.nivel%10===0;
+ if(ganhouPoderes){
+  E.poderes.dica+=3; E.poderes.leao+=3; E.poderes.ovelha+=3;
+ }
+ p.poderes={dica:E.poderes.dica,leao:E.poderes.leao,
+  ovelha:E.poderes.ovelha};
+ if(ultimo){
+  p.concluiu=(p.concluiu||0)+1;
+  p.faseMaxima=NIVEL_MAXIMO-1;
+  limparSnapshotSeMeu();
+ }else{
+  p.faseMaxima=Math.max(p.faseMaxima||0,E.nivel);
+  gravarSnapshot(E.nivel,null); // próximo nível (fase = nível atual)
+ }
+ salvarProgresso(p);
+ tocarNotas([523,659,784,1047]);
+ E.modo='painel';
+ var caixa=caixaPainel(true);
+ var texto=caixaCenaTexto(caixa);
+ texto.appendChild(el('p','jo-tag',
+  TITULO.toUpperCase()+' · NÍVEL '+E.nivel+' DE '+NIVEL_MAXIMO));
+ texto.appendChild(el('h3','',
+  ultimo?'Todas as ovelhas achadas! 🏆':'Você achou todas! 🐑'));
+ texto.appendChild(el('p','jo-historia',
+  ultimo
+   ?'Nível 9999 completo! Como o pastor da parábola, você procurou cada ovelha perdida — e o céu se alegra por cada uma que volta.'
+   :'Beeeee! As '+E.n+' ovelhas perdidas foram encontradas. '+
+    'Alegrai-vos comigo, porque achei a minha ovelha perdida.'));
+ texto.appendChild(el('p','jo-objetivo',
+  'Pontuação: '+E.pontos+' · Tempo: '+formatarTempo(E.segundos)+
+  ' · Vidas restantes: '+E.vidas+
+  (E.erros===0?' · Sem errar nenhuma vez! ⭐':'')+
+  (ganhouPoderes?' · 🎁 +3 de cada poder: 💡🦁🐑':'')));
+ caixaVersiculo(texto,'Lucas 15:6');
+ var botoes=[];
+ if(!ultimo) botoes.push({texto:'Próximo nível',classe:'jo-azul',
+  fn:function(){ prepararNivel(E.nivel+1,null); }});
+ botoes.push({texto:'Jogar de novo',classe:'jo-verde',
+  fn:function(){ prepararNivel(E.nivel,null); }});
+ botoes.push(botaoAviso(function(){ completarNivelPainelDeNovo(); }));
+ botoes.push({texto:'Sair',classe:'jo-preto',
+  fn:function(){ fecharInterno(true); }});
+ linhaBotoes(caixa,botoes);
+}
+function completarNivelPainelDeNovo(){
+ // Volta do aviso sem somar progresso de novo: só o painel.
+ E.modo='painel';
+ var ultimo=E.nivel>=NIVEL_MAXIMO;
+ var caixa=caixaPainel(true);
+ var texto=caixaCenaTexto(caixa);
+ texto.appendChild(el('p','jo-tag',
+  TITULO.toUpperCase()+' · NÍVEL '+E.nivel+' DE '+NIVEL_MAXIMO));
+ texto.appendChild(el('h3','',
+  ultimo?'Todas as ovelhas achadas! 🏆':'Você achou todas! 🐑'));
+ texto.appendChild(el('p','jo-objetivo',
+  'Pontuação: '+E.pontos+' · Tempo: '+formatarTempo(E.segundos)));
+ caixaVersiculo(texto,'Lucas 15:6');
+ var botoes=[];
+ if(!ultimo) botoes.push({texto:'Próximo nível',classe:'jo-azul',
+  fn:function(){ prepararNivel(E.nivel+1,null); }});
+ botoes.push({texto:'Jogar de novo',classe:'jo-verde',
+  fn:function(){ prepararNivel(E.nivel,null); }});
+ botoes.push({texto:'Sair',classe:'jo-preto',
+  fn:function(){ fecharInterno(true); }});
+ linhaBotoes(caixa,botoes);
+}
+function perderNivel(){
+ pararRelogio();
+ pararMusica();
+ E.modo='painel';
+ // Sem vidas: o snapshot volta para o começo deste nível.
+ gravarSnapshot(E.nivel-1,null);
+ var caixa=caixaPainel(true);
+ var texto=caixaCenaTexto(caixa);
+ texto.appendChild(el('p','jo-tag',
+  TITULO.toUpperCase()+' · NÍVEL '+E.nivel));
+ texto.appendChild(el('h3','','O leão espantou o rebanho 🦁'));
+ texto.appendChild(el('p','jo-historia',
+  'As 3 cabecinhas de ovelha foram embora. Não desanime: '+
+  'o bom Pastor não desiste de nenhuma. Tente o nível de novo!'));
+ texto.appendChild(el('p','jo-objetivo',
+  'Ovelhas achadas: '+E.achadas+' de '+E.n+
+  ' · Pontuação: '+E.pontos+' · Tempo: '+formatarTempo(E.segundos)));
+ caixaVersiculo(texto,'João 10:11');
+ linhaBotoes(caixa,[
+  {texto:'Tentar de novo',classe:'jo-azul',
+   fn:function(){ prepararNivel(E.nivel,null); }},
+  botaoAviso(function(){ perderNivelPainelDeNovo(); }),
+  {texto:'Sair',classe:'jo-preto',
+   fn:function(){ fecharInterno(true); }}
+ ]);
+}
+function perderNivelPainelDeNovo(){
+ E.modo='painel';
+ var caixa=caixaPainel(true);
+ var texto=caixaCenaTexto(caixa);
+ texto.appendChild(el('p','jo-tag',
+  TITULO.toUpperCase()+' · NÍVEL '+E.nivel));
+ texto.appendChild(el('h3','','O leão espantou o rebanho 🦁'));
+ texto.appendChild(el('p','jo-historia',
+  'Tente o nível de novo: o bom Pastor não desiste de nenhuma.'));
+ caixaVersiculo(texto,'João 10:11');
+ linhaBotoes(caixa,[
+  {texto:'Tentar de novo',classe:'jo-azul',
+   fn:function(){ prepararNivel(E.nivel,null); }},
+  {texto:'Sair',classe:'jo-preto',
+   fn:function(){ fecharInterno(true); }}
+ ]);
+}
+
+window.iniciarJogoOvelhaDoku=iniciarJogoOvelhaDoku;
+window.fecharJogoOvelhaDoku=function(){ fecharInterno(false); };
+window.JOGO_OVELHADOKU_DADOS={
+ id:JOGO_ID,titulo:TITULO,descricao:DESCRICAO,slogan:SLOGAN,
+ nivelMaximo:NIVEL_MAXIMO,
+ iniciar:iniciarJogoOvelhaDoku,
+ fechar:function(){ fecharInterno(false); },
+ estado:function(){ return E; },
+ gerarPuzzle:gerarPuzzle,
+ acharSolucoes:acharSolucoes,
+ tamanhoDoNivel:tamanhoDoNivel
+};
+})();

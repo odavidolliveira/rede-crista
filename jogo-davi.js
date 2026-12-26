@@ -37,6 +37,16 @@
 //         'rc_avisos_criador' + tabela avisos_criador no Supabase).
 //       aoSair()     // chamado ao sair/voltar (ex.: renderizarJogoDavi)
 //       aoConcluir(id, progresso)
+//       restaurarEstado: estado salvo do snapshot 'rc_jogo_em_andamento'
+//         (ver abaixo); com ele a fase abre PAUSADA exatamente onde
+//         estava. Sem ele (null/ausente), intro/cutscene normais.
+// Continuar exatamente onde estava: snapshot continuo em localStorage
+// 'rc_jogo_em_andamento' = {jogo:'davi'|'saul', fase, estado, salvoEm}
+// ('davi' = Deus escolhe Davi/id 'escolhe'; 'saul' = fugindo/id 'davi').
+// Salva a cada ~2s dentro da fase (nunca no painel de fase completa),
+// ao esconder a aba e no pagehide. Sair voluntario limpa o snapshot
+// deste jogo; completar a fase aponta para a proxima (estado:null) e
+// completar o jogo limpa. Fechar sem avisarSaida (app morto) mantem.
 //   Retorna {fechar:function(){}, estado:function(){}} ou null se o id ou
 //   o container nao existirem. window.fecharJogoDavi3D() fecha sem aoSair.
 // Se o Three.js nao baixar ou o WebGL falhar, mostra mensagem com Voltar
@@ -324,21 +334,21 @@ var CSS_JD=[
 '.jd-botoes button.ativo{background:#e8a33d}',
 '#jd-desviar{background:rgba(26,115,201,.75)}',
 '.jd-cutscene{position:absolute;inset:0;z-index:7;pointer-events:none;display:none}',
-'.jd-cutscene .barra{position:absolute;left:0;right:0;height:9vh;background:#000}',
+'.jd-cutscene .barra{position:absolute;left:0;right:0;height:0;background:transparent}',
 '.jd-cutscene .barra-cima{top:0}.jd-cutscene .barra-baixo{bottom:0}',
-'.jd-cut-balao{position:absolute;left:50%;bottom:calc(9vh + 66px);transform:translateX(-50%);width:min(640px,92vw);max-height:calc(82vh - 78px);max-height:calc(82dvh - 78px);display:flex;flex-direction:column;pointer-events:auto;background:rgba(8,22,38,.92);color:#fff;border-radius:16px;padding:14px 18px;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.45)}',
-'.jd-cut-balao .quem{color:#ffd94d;font-weight:bold;font-size:13px;letter-spacing:1px;margin:0 0 5px;flex:none;overflow-wrap:break-word}',
-'.jd-cut-balao .texto{font-family:Lora,Georgia,serif;font-size:clamp(15px,4.4vw,17.5px);line-height:1.5;margin:0;overflow:auto;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word}',
-'.jd-cut-balao .ref{color:#b9c9da;font-size:13px;margin:7px 0 0;flex:none;overflow-wrap:break-word}',
-'.jd-cut-botoes{position:absolute;right:16px;bottom:calc(9vh + 12px);display:flex;gap:10px;pointer-events:auto;z-index:2}',
-'.jd-cut-botoes button{border:0;border-radius:999px;padding:12px 20px;font-size:15.5px;font-weight:bold;color:#fff;background:#1a73c9;cursor:pointer}',
-'.jd-cut-botoes .pular{background:rgba(10,30,50,.75)}',
-'.jd-qte-area{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:2;display:none;flex-direction:column;align-items:center;gap:12px;pointer-events:auto}',
-'.jd-qte-feedback{color:#fff;font-weight:bold;font-size:clamp(16px,4.6vw,19px);line-height:1.35;text-shadow:0 2px 8px rgba(0,0,0,.8);text-align:center;max-width:88vw;overflow-wrap:break-word}',
-'.jd-qte-anel{width:168px;height:168px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(#ffd94d calc(var(--jd-anel,100)*1%),rgba(255,255,255,.22) 0)}',
-'.jd-qte{width:146px;height:146px;border-radius:50%;border:4px solid #fff;background:rgba(10,30,50,.82);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px;box-sizing:border-box;touch-action:none}',
-'.jd-qte .emoji{font-size:40px;line-height:1}',
-'.jd-qte .rotulo{font-size:17px;font-weight:bold;line-height:1.15;text-align:center}',
+'.jd-cut-balao{position:absolute;top:10px;left:12px;width:min(560px,72vw);max-height:27vh;max-height:27dvh;display:flex;flex-direction:column;pointer-events:auto;background:rgba(8,22,38,.82);color:#fff;border-radius:12px;padding:8px 12px;box-sizing:border-box;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
+'.jd-cut-balao .quem{color:#ffd94d;font-weight:bold;font-size:11px;letter-spacing:1px;margin:0;flex:none;overflow-wrap:break-word}',
+'.jd-cut-balao .texto{font-family:Lora,Georgia,serif;font-size:clamp(13px,3.4vw,14.5px);line-height:1.4;margin:2px 0 0;overflow:auto;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word}',
+'.jd-cut-balao .ref{color:#b9c9da;font-size:11.5px;margin:3px 0 0;flex:none;overflow-wrap:break-word}',
+'.jd-cut-botoes{position:absolute;top:10px;right:12px;display:flex;gap:8px;pointer-events:auto;z-index:2}',
+'.jd-cut-botoes button{border:0;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:bold;color:#fff;background:#1a73c9;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35)}',
+'.jd-cut-botoes .pular{background:rgba(10,30,50,.6);padding:7px 11px;font-size:12.5px}',
+'.jd-qte-area{position:absolute;right:14px;bottom:26px;z-index:2;display:none;flex-direction:column;align-items:center;gap:8px;pointer-events:auto}',
+'.jd-qte-feedback{color:#fff;font-weight:bold;font-size:clamp(14px,4vw,17px);line-height:1.3;text-shadow:0 2px 8px rgba(0,0,0,.85);text-align:center;max-width:min(240px,58vw);overflow-wrap:break-word;background:rgba(8,22,38,.55);border-radius:12px;padding:6px 10px}',
+'.jd-qte-anel{width:122px;height:122px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(#ffd94d calc(var(--jd-anel,100)*1%),rgba(255,255,255,.22) 0)}',
+'.jd-qte{width:104px;height:104px;border-radius:50%;border:4px solid #fff;background:rgba(10,30,50,.82);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px;box-sizing:border-box;touch-action:none}',
+'.jd-qte .emoji{font-size:30px;line-height:1}',
+'.jd-qte .rotulo{font-size:14.5px;font-weight:bold;line-height:1.15;text-align:center}',
 '.jd-qte.preparo{opacity:.75;transform:scale(.92)}',
 '.jd-qte.agora{background:#c92b3a;animation:jd-qte-pulso .45s ease-in-out infinite alternate}',
 '.jd-qte.sucesso{background:#1e8a49;animation:none}',
@@ -348,7 +358,7 @@ var CSS_JD=[
 '.jd-especial{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:5;display:none;gap:12px;flex-wrap:wrap;justify-content:center;width:min(680px,94vw)}',
 '.jd-especial button{flex:1;min-width:min(210px,100%);overflow-wrap:break-word;white-space:normal;border:3px solid #fff;border-radius:16px;padding:17px 18px;font-size:18px;font-weight:bold;color:#fff;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.45);touch-action:none}',
 '.jd-especial .certo{background:#1e8a49}.jd-especial .errado{background:#c92b3a}.jd-especial .acao{background:#1a73c9}',
-'.jd-legenda-evento{position:absolute;left:50%;bottom:12vh;transform:translateX(-50%);z-index:5;display:none;width:min(640px,92vw);max-height:70vh;max-height:70dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;background:rgba(8,22,38,.92);color:#fff;border-radius:16px;padding:14px 18px;box-sizing:border-box;text-align:center;font-family:Lora,Georgia,serif;font-size:clamp(15px,4.6vw,18px);line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer}',
+'.jd-legenda-evento{position:absolute;top:10px;left:12px;z-index:5;display:none;width:min(560px,72vw);max-height:27vh;max-height:27dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;background:rgba(8,22,38,.82);color:#fff;border-radius:12px;padding:8px 12px;box-sizing:border-box;text-align:left;font-family:Lora,Georgia,serif;font-size:clamp(13px,3.4vw,14.5px);line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}',
 '@media (prefers-reduced-motion:reduce){.jd-qte.agora,.jd-qte.falha{animation:none}}'
 ].join('\n');
 function injetarCss(){
@@ -413,6 +423,184 @@ function mostrarVersiculo(ref,caixa){
  }catch(e){ caixa.textContent='Leia em '+ref+' na aba Bíblia.'; }
 }
 
+
+// ===== Continuar exatamente onde estava (snapshot) =====
+// Contrato com o app: localStorage 'rc_jogo_em_andamento' guarda
+// {jogo:'davi'|'saul', fase:<indice>, estado:{...}|null, salvoEm}.
+// estado:null = fase concluida, continuar abre a proxima fase normal.
+var CHAVE_EM_ANDAMENTO='rc_jogo_em_andamento';
+function idSnapshot(){ return E.jogoId==='escolhe'?'davi':'saul'; }
+function numValido(v,padrao,min,max){
+ v=Number(v);
+ if(!isFinite(v)) return padrao;
+ return clamp(v,min,max);
+}
+function intValido(v,padrao,min,max){
+ return Math.round(numValido(v,padrao,min,max));
+}
+function estadoSerializavel(){
+ // Pausado logo apos restaurar: regrava a etapa original (cutscene/
+ // evento) para nao perder onde estava se o app morrer no pause.
+ if(E.modo==='pausa'&&E.estadoRetomarPendente)
+  return E.estadoRetomarPendente;
+ return {v:1,fase:E.fase,modo:E.modo,
+  x:E.x,z:E.z,y:E.y,vy:E.vy,noChao:!!E.noChao,
+  direcao:E.direcao,passo:E.passo,tempo:E.tempo,
+  yaw:E.yaw,pitch:E.pitch,distCam:E.distCam,
+  cutscenesVistas:Object.keys(E.cutscenesVistas).map(Number),
+  lancaBotijaVisivel:E.objetosFase.lancaBotija?
+   !!E.objetosFase.lancaBotija.visible:null,
+  cutscene:E.cutscene?{origem:E.cutscene.origem||'fuga',
+   indice:E.cutscene.indice,estadoQte:E.cutscene.estado,
+   repeticoes:E.cutscene.repeticoes||0,
+   passos:E.cutscene.dados.passos,
+   acao:E.cutscene.dados.acao||null}:null,
+  evento:E.eventoEspecial?{tipo:E.eventoEspecial.tipo}:null};
+}
+function podeSalvarSnapshot(){
+ // Dentro da fase sim; painel de fase completa/final/erro/aviso nao
+ // (senao sobrescreveria o apontamento para a proxima fase).
+ return !!(E&&E.rodando&&
+  ['jogando','cutscene','evento','intro','pausa','escolha']
+   .indexOf(E.modo)>=0);
+}
+function salvarSnapshot(){
+ if(!podeSalvarSnapshot()) return;
+ try{
+  localStorage.setItem(CHAVE_EM_ANDAMENTO,JSON.stringify({
+   jogo:idSnapshot(),fase:E.fase,
+   estado:estadoSerializavel(),salvoEm:Date.now()}));
+  E.ultimoSnapshot=Date.now();
+ }catch(e){}
+}
+function salvarSnapshotSeVenceu(){
+ if(E&&Date.now()-(E.ultimoSnapshot||0)>=2000) salvarSnapshot();
+}
+function limparSnapshotSeDesteJogo(){
+ try{
+  var snap=JSON.parse(localStorage.getItem(CHAVE_EM_ANDAMENTO)||'null');
+  if(snap&&snap.jogo===idSnapshot())
+   localStorage.removeItem(CHAVE_EM_ANDAMENTO);
+ }catch(e){}
+}
+function marcarFaseCompletaSnapshot(){
+ // Nao repetir fase concluida: aponta para a proxima com estado:null;
+ // concluir o jogo inteiro limpa o snapshot.
+ var ultima=E.jogo.fases.length-1;
+ if(E.fase>=ultima){ limparSnapshotSeDesteJogo(); return; }
+ try{
+  localStorage.setItem(CHAVE_EM_ANDAMENTO,JSON.stringify({
+   jogo:idSnapshot(),fase:Math.min(E.fase+1,ultima),
+   estado:null,salvoEm:Date.now()}));
+  E.ultimoSnapshot=Date.now();
+ }catch(e){}
+}
+function aoTerminarDaOrigem(origem){
+ if(origem==='capa-cortada') return function(){
+  avancarProgressoEspecial(); montarFase(7);
+ };
+ if(origem==='lanca-pegada') return function(){
+  avancarProgressoEspecial(); montarFase(9);
+ };
+ if(origem==='mostrar-capa'||origem==='mostrar-lanca')
+  return function(){ responder(opcaoCertaDaFase()); };
+ return mostrarIntro; // 'fuga' e qualquer origem desconhecida
+}
+function retomarCutsceneRestaurada(c){
+ var origens=['fuga','capa-cortada','mostrar-capa','lanca-pegada',
+  'mostrar-lanca'];
+ var origem=origens.indexOf(c.origem)>=0?c.origem:'fuga';
+ var passos=null;
+ if(Array.isArray(c.passos)){
+  passos=c.passos.filter(function(p){
+   return p&&typeof p.texto==='string'&&p.texto;
+  }).map(function(p){
+   return {quem:typeof p.quem==='string'?p.quem:'NARRADOR',
+    texto:p.texto,ref:typeof p.ref==='string'?p.ref:''};
+  });
+ }
+ var acao=null;
+ if(c.acao&&typeof c.acao==='object'&&
+    typeof c.acao.rotulo==='string'&&
+    ['desviar','pular','correr','agachar','bracos']
+     .indexOf(c.acao.anim)>=0)
+  acao={rotulo:c.acao.rotulo,
+   emoji:typeof c.acao.emoji==='string'?c.acao.emoji:'⭐',
+   anim:c.acao.anim,
+   sucesso:typeof c.acao.sucesso==='string'?c.acao.sucesso:'Isso!'};
+ if(!passos||!passos.length){
+  // estado velho/parcial: usa a cutscene da fase, se houver
+  var daFase=(E.jogoId==='davi')?CUTSCENES_FUGA[E.fase]:null;
+  if(daFase){ passos=daFase.passos; acao=daFase.acao; origem='fuga'; }
+  else { definirModo('jogando'); return; }
+ }
+ iniciarCutscene({passos:passos,acao:acao},
+  aoTerminarDaOrigem(origem),origem);
+ E.cutscene.indice=intValido(c.indice,0,0,passos.length);
+ E.cutscene.repeticoes=intValido(c.repeticoes,0,0,999);
+ // mostrarPasso volta a fala salva; no QTE volta ao "Prepare-se"
+ // (janela justa de novo, sem punir quem foi interrompido no meio).
+ mostrarPassoCutscene();
+}
+function aplicarEstadoRestaurado(est){
+ // Estado parcial/velho nunca quebra: cada campo tem fallback.
+ est=(est&&typeof est==='object')?est:{};
+ E.x=numValido(est.x,0,-X_LIMITE,X_LIMITE);
+ E.z=numValido(est.z,2,1,56);
+ E.y=numValido(est.y,0,0,6);
+ E.vy=numValido(est.vy,0,-30,15);
+ E.noChao=est.noChao!==false&&E.y<=0;
+ if(E.noChao){ E.y=0; E.vy=0; }
+ E.direcao=numValido(est.direcao,0,-Math.PI*2,Math.PI*2);
+ E.passo=numValido(est.passo,0,0,1e6);
+ E.tempo=numValido(est.tempo,0,0,1e6);
+ E.yaw=numValido(est.yaw,0,-Math.PI*2,Math.PI*2);
+ E.pitch=numValido(est.pitch,0.42,0.18,1.0);
+ E.distCam=numValido(est.distCam,11,7,18);
+ E.teclas={}; E.joy.x=0; E.joy.y=0; E.joy.ativo=false;
+ E.correndo=false; E.desvio=null; E.desvioRecarga=0;
+ E.andando=false; E.camVelYaw=0; E.camVelPitch=0;
+ if(Array.isArray(est.cutscenesVistas))
+  est.cutscenesVistas.forEach(function(i){
+   i=intValido(i,-1,0,E.jogo.fases.length-1);
+   if(i>=0) E.cutscenesVistas[i]=true;
+  });
+ if(E.jogoId==='davi') E.cutscenesVistas[E.fase]=true;
+ if(E.objetosFase.lancaBotija&&
+    typeof est.lancaBotijaVisivel==='boolean')
+  E.objetosFase.lancaBotija.visible=est.lancaBotijaVisivel;
+ E.estadoRetomarPendente=null; E.retomarAposPausa=null;
+ var etapaDaFase=!(typeof est.fase==='number'&&est.fase!==E.fase);
+ if(etapaDaFase&&est.modo==='cutscene'&&
+    est.cutscene&&typeof est.cutscene==='object'){
+  E.estadoRetomarPendente=est;
+  var cutSalva=est.cutscene;
+  E.retomarAposPausa=function(){ retomarCutsceneRestaurada(cutSalva); };
+ }else if(etapaDaFase&&est.modo==='evento'&&
+    est.evento&&typeof est.evento==='object'){
+  // A cena do evento recomeca do inicio (curta), na mesma etapa.
+  var replay={ 'luta-saul':[6,function(){ escolherCapa(false); }],
+   'cortar-capa':[6,function(){ escolherCapa(true); }],
+   'impedir-abisai':[8,function(){ escolherLanca(false); }],
+   'pegar-lanca':[8,function(){ escolherLanca(true); }] }[est.evento.tipo];
+  if(replay&&replay[0]===E.fase){
+   E.estadoRetomarPendente=est;
+   E.retomarAposPausa=function(){
+    definirModo('jogando'); replay[1]();
+   };
+  }
+ }
+ atualizarCamera(0); // camera ja no lugar, sem viajar ate Davi
+ abrirPause(true); // pronto para continuar, sem apagar progresso
+}
+function continuarDoPause(){
+ if(!E) return;
+ var retomar=E.retomarAposPausa;
+ E.retomarAposPausa=null; E.estadoRetomarPendente=null;
+ if(retomar) retomar(); else definirModo('jogando');
+ salvarSnapshot();
+}
+
 // ===== Abertura =====
 function iniciarJogoDavi3D(idJogo,container,callbacks){
  var jogo=JOGOS_BIBLICOS_DAVI&&JOGOS_BIBLICOS_DAVI[idJogo];
@@ -433,8 +621,15 @@ function iniciarJogoDavi3D(idJogo,container,callbacks){
     raf:0,timerHud:0,ouvintes:[],
     correndo:false,desvio:null,desvioRecarga:0,
     cutscene:null,cutscenesVistas:{},cutAnim:null,eventoEspecial:null,
-    multidao:[],patrulhas:[],npcFase:null,objetosFase:{},pularIntro:false};
+    multidao:[],patrulhas:[],npcFase:null,objetosFase:{},pularIntro:false,
+    restaurarPendente:(callbacks.restaurarEstado&&
+     typeof callbacks.restaurarEstado==='object')?
+     callbacks.restaurarEstado:null,
+    retomarAposPausa:null,estadoRetomarPendente:null,ultimoSnapshot:0};
  if(typeof callbacks.faseInicial==='number') faseInicial=callbacks.faseInicial;
+ else if(E.restaurarPendente&&
+         typeof E.restaurarPendente.fase==='number')
+  faseInicial=E.restaurarPendente.fase;
  else{
   var p=obterProgresso();
   faseInicial=p.concluiu>0?0:Math.min(p.faseMaxima,jogo.fases.length-1);
@@ -619,8 +814,9 @@ function ligarControles(){
  joy.addEventListener('pointercancel',soltarJoy);
  ouvir(window,'resize',redimensionar);
  ouvir(document,'visibilitychange',function(){
-  if(document.hidden) pararVozCutscene();
+  if(document.hidden){ salvarSnapshot(); pararVozCutscene(); }
  });
+ ouvir(window,'pagehide',function(){ salvarSnapshot(); });
  ouvir(document,'keydown',teclaBaixo);
  ouvir(document,'keyup',teclaCima);
 }
@@ -669,7 +865,7 @@ function teclaBaixo(e){
  if(k==='q'&&E.modo==='jogando') desviarDavi();
  if(k==='escape'||k==='p'){
   if(E.modo==='jogando') abrirPause();
-  else if(E.modo==='pausa') definirModo('jogando');
+  else if(E.modo==='pausa') continuarDoPause();
  }
 }
 function teclaCima(e){ if(E) E.teclas[(e.key||'').toLowerCase()]=false; }
@@ -685,7 +881,7 @@ function desviarDavi(){
  if(!E||E.modo!=='jogando'||E.desvio||E.desvioRecarga>0) return;
  var sinal=(E.joy.x<-0.25||E.teclas['a']||E.teclas['arrowleft'])?-1:1;
  var sen=Math.sin(E.yaw), cos=Math.cos(E.yaw);
- E.desvio={tempo:0,dur:0.34,dirX:cos*sinal,dirZ:-sen*sinal,sinal:sinal};
+ E.desvio={tempo:0,dur:0.34,dirX:-cos*sinal,dirZ:sen*sinal,sinal:sinal};
  E.desvioRecarga=0.85;
 }
 function redimensionar(){
@@ -963,6 +1159,7 @@ function montarFase(indice){
  E.teclas={}; E.joy.x=0; E.joy.y=0;
  E.correndo=false; E.desvio=null; E.desvioRecarga=0;
  E.cutscene=null; E.cutAnim=null; E.eventoEspecial=null;
+ E.respondidoNestaFase=false; E.progressoEspecialNestaFase=false;
  E.multidao=[]; E.patrulhas=[]; E.npcFase=null; E.objetosFase={};
  E.rotuloMultidao=null;
  construirCena();
@@ -972,11 +1169,20 @@ function montarFase(indice){
   esq.children[0].textContent=fase.titulo;
   esq.children[1].textContent=fase.objetivo||'Ande até a bandeira dourada.';
  }
+ if(E.restaurarPendente){
+  var estadoRestaurar=E.restaurarPendente;
+  E.restaurarPendente=null;
+  aplicarEstadoRestaurado(estadoRestaurar);
+  return;
+ }
  // Fugindo de Saul: cutscene com botao de hora certa abre a fase
  // (uma vez por fase nesta sessao; repetir a fase vai direto ao intro).
  if(E.jogoId==='davi'&&CUTSCENES_FUGA[indice]&&!E.cutscenesVistas[indice]){
   E.cutscenesVistas[indice]=true;
-  iniciarCutscene(CUTSCENES_FUGA[indice],mostrarIntro);
+  // A cutscene ja contou a historia: direto pro jogo, sem repetir
+  // a mesma missao no painel de intro (era historia 3x por fase).
+  iniciarCutscene(CUTSCENES_FUGA[indice],
+   function(){ definirModo('jogando'); },'fuga');
  }else if(E.pularIntro){ E.pularIntro=false; definirModo('jogando'); }
  else mostrarIntro();
 }
@@ -1320,6 +1526,7 @@ function quadro(agora){
  if(E.modo==='jogando') atualizarMovimento(dt);
  if(E.modo==='cutscene') atualizarCutscene(dt);
  if(E.modo==='evento') atualizarEventoEspecial(dt);
+ salvarSnapshotSeVenceu();
  animarCena(dt);
  if(E.renderer&&E.scene) E.renderer.render(E.scene,E.camera);
 }
@@ -1336,7 +1543,7 @@ function atualizarMovimento(dt){
   if(mag>1){ frente/=mag; lado/=mag; mag=1; }
   // movimento relativo a camera; joystick nunca gira a camera
   var sen=Math.sin(E.yaw), cos=Math.cos(E.yaw);
-  var dx=(sen*frente+cos*lado), dz=(cos*frente-sen*lado);
+  var dx=(sen*frente-cos*lado), dz=(cos*frente+sen*lado); // direita da tela = direita do personagem
   var vel=8.5*mag*(estaCorrendo()?1.65:1);
   E.x=clamp(E.x+dx*vel*dt,-X_LIMITE,X_LIMITE);
   E.z=clamp(E.z+dz*vel*dt,1,56);
@@ -1497,11 +1704,37 @@ function atualizarCamera(dt){
 // - prefere voz pt-BR (a primeira voz pt da lista pode ser pt-PT);
 // - parar so cancela se quem esta falando e este jogo (nao corta
 //   uma leitura comecada fora dele).
+// Narrador dos jogos: interruptor no pause, lembrado no aparelho.
+// Desligado, a voz cala mas o texto continua no balao.
+function narradorLigado(){
+ try{ return localStorage.getItem('rc_narrador_jogos')!=='0'; }
+ catch(e){ return true; }
+}
+function botaoNarrador(){
+ var b=el('button','',''); b.type='button';
+ b.style.cssText='width:100%;border:0;border-radius:12px;padding:13px 16px;'+
+  'font-size:15.5px;font-weight:bold;cursor:pointer;color:#123a5c;'+
+  'background:#e8f2fb;margin-top:12px';
+ function rotulo(){
+  b.textContent=narradorLigado()
+   ?'🔊 Narrador: ligado (toque para desligar)'
+   :'🔇 Narrador: desligado (o texto continua no balão)';
+ }
+ rotulo();
+ b.onclick=function(){
+  try{ localStorage.setItem('rc_narrador_jogos',narradorLigado()?'0':'1'); }
+  catch(e){}
+  if(!narradorLigado()) pararVozCutscene();
+  rotulo();
+ };
+ return b;
+}
 var vozTokenCutscene=0, vozAtivaCutscene=false;
 function falarCutscene(texto){
  try{
   if(!('speechSynthesis' in window)||!texto) return;
   if(typeof alaridoLigado==='function'&&!alaridoLigado()) return;
+  if(!narradorLigado()) return; // texto continua no balao
   var limpo=String(texto)
    .replace(/\s*\([^)]*\)\s*$/,'')
    .replace(/\.\.\./g,'. ')
@@ -1512,10 +1745,10 @@ function falarCutscene(texto){
   var partes=[];
   frases.forEach(function(frase){
    frase=frase.trim();
-   while(frase.length>140){
-    var corte=frase.lastIndexOf(',',140);
-    if(corte<60) corte=frase.lastIndexOf(' ',140);
-    if(corte<60) corte=140;
+   while(frase.length>90){
+    var corte=frase.lastIndexOf(',',90);
+    if(corte<35) corte=frase.lastIndexOf(' ',90);
+    if(corte<35) corte=90;
     partes.push(frase.slice(0,corte+1).trim());
     frase=frase.slice(corte+1).trim();
    }
@@ -1529,14 +1762,19 @@ function falarCutscene(texto){
    try{
     if(window.speechSynthesis.paused) window.speechSynthesis.resume();
     var vozes=window.speechSynthesis.getVoices()||[];
-    var voz=null,i;
-    for(i=0;i<vozes.length&&!voz;i++)
-     if(/^pt[-_]BR$/i.test(vozes[i].lang||'')) voz=vozes[i];
-    for(i=0;i<vozes.length&&!voz;i++)
-     if(/^pt/i.test(vozes[i].lang||'')) voz=vozes[i];
+    // prefere voz natural pt-BR do aparelho (Google/Microsoft/nomes
+    // conhecidos); senao a primeira pt-BR, senao qualquer pt
+    var voz=null,i,pontos=-1;
+    for(i=0;i<vozes.length;i++){
+     if(!/^pt/i.test(vozes[i].lang||'')) continue;
+     var p=/^pt[-_]BR$/i.test(vozes[i].lang||'')?2:0;
+     if(/natural|google|microsoft|francisca|ant[oô]nio|luciana|daniel/i
+        .test(vozes[i].name||'')) p+=3;
+     if(p>pontos){ pontos=p; voz=vozes[i]; }
+    }
     partes.forEach(function(parte,indice){
      var u=new SpeechSynthesisUtterance(parte);
-     u.lang='pt-BR'; u.rate=0.95; u.pitch=0.95;
+     u.lang='pt-BR'; u.rate=0.88; u.pitch=1; u.volume=1;
      if(voz) u.voice=voz;
      if(indice===partes.length-1){
       u.onend=u.onerror=function(){
@@ -1557,9 +1795,9 @@ function pararVozCutscene(){
   if('speechSynthesis' in window) window.speechSynthesis.cancel();
  }catch(e){}
 }
-function iniciarCutscene(dados,aoTerminar){
+function iniciarCutscene(dados,aoTerminar,origem){
  E.cutscene={dados:dados,indice:0,tempo:0,estado:'fala',
-  aoTerminar:aoTerminar,repeticoes:0};
+  aoTerminar:aoTerminar,repeticoes:0,origem:origem||'fuga'};
  definirModo('cutscene');
  mostrarPassoCutscene();
 }
@@ -1747,10 +1985,13 @@ function atualizarBotoesEspeciais(){
 // Avanca o progresso igual ao responder() (1 tentativa + faseMaxima),
 // mas sem painel de resultado: a cena continua na proxima fase.
 function avancarProgressoEspecial(){
+ if(E.progressoEspecialNestaFase) return obterProgresso();
+ E.progressoEspecialNestaFase=true;
  var p=obterProgresso();
  p.tentativas=(p.tentativas||0)+1;
  p.faseMaxima=Math.max(p.faseMaxima||0,E.fase+1);
  salvarProgresso(p);
+ marcarFaseCompletaSnapshot();
  return p;
 }
 function opcaoCertaDaFase(){
@@ -1846,7 +2087,7 @@ function escolherCapa(certa){
     function(){
      avancarProgressoEspecial();
      montarFase(7); // teletransporte: Davi sai da caverna, rei la fora
-    });
+    },'capa-cortada');
   });
 }
 function mostrarCapaAoRei(){
@@ -1857,7 +2098,7 @@ function mostrarCapaAoRei(){
  iniciarCutscene({passos:[
   {quem:'DAVI',texto:'"Meu senhor, ó rei! Vê aqui a ponta da tua capa na minha mão, pois cortando eu a ponta da tua capa, não te matei. Reconhece que não há maldade nem transgressão na minha mão."',ref:'1 Samuel 24:8-11'},
   {quem:'SAUL',texto:'"És tu, meu filho Davi?" E Saul levantou a voz e chorou. "Mais justo és tu do que eu, pois me pagaste com bem, e eu te paguei com mal."',ref:'1 Samuel 24:16-17'}]},
-  function(){ responder(opcaoCertaDaFase()); });
+  function(){ responder(opcaoCertaDaFase()); },'mostrar-capa');
 }
 function escolherLanca(certa){
  if(E.modo!=='jogando') return;
@@ -1884,7 +2125,7 @@ function escolherLanca(certa){
     function(){
      avancarProgressoEspecial();
      montarFase(9); // teletransporte: alto do monte, mostrar de longe
-    });
+    },'lanca-pegada');
   });
 }
 function mostrarLancaDeLonge(){
@@ -1894,7 +2135,7 @@ function mostrarLancaDeLonge(){
  iniciarCutscene({passos:[
   {quem:'DAVI',texto:'"Eis aqui a lança do rei; venha um dos moços e leve-a. O Senhor pague a cada um a sua justiça e a sua lealdade."',ref:'1 Samuel 26:22-23'},
   {quem:'SAUL',texto:'"Pequei; volta, meu filho Davi, que não te farei mais mal, porquanto foi preciosa aos teus olhos a minha vida neste dia. Bendito sejas, meu filho Davi; pois farás grandes coisas e prevalecerás."',ref:'1 Samuel 26:21-25'}]},
-  function(){ responder(opcaoCertaDaFase()); });
+  function(){ responder(opcaoCertaDaFase()); },'mostrar-lanca');
 }
 
 // ===== Paineis (intro, escolha, resultado, final, pausa, aviso, erro) =====
@@ -1966,6 +2207,8 @@ function mostrarEscolha(){
  linhaBotoes(caixa,[botaoAviso(mostrarEscolha)]);
 }
 function responder(op){
+ if(E.respondidoNestaFase) return; // passar uma vez so
+ E.respondidoNestaFase=true;
  // Mesma regra de progresso da versao anterior (responderJogoBiblico):
  // toda escolha conta 1 tentativa; acertar avanca faseMaxima (ultima fase
  // soma concluiu e faseMaxima fica na ultima); errar so soma a tentativa.
@@ -1978,6 +2221,7 @@ function responder(op){
   else p.faseMaxima=Math.max(p.faseMaxima||0,E.fase+1);
  }
  salvarProgresso(p);
+ if(op.certa) marcarFaseCompletaSnapshot();
  definirModo('resultado');
  var caixa=caixaPainel();
  var msg=el('p','jd-resultado '+(op.certa?'certo':'errado'),
@@ -1991,10 +2235,12 @@ function responder(op){
  mostrarVersiculo(fase.ref,corpo);
  var botoes=[];
  if(op.certa){
+  var faseAtualResponder=E.fase;
   botoes.push({texto:ultima?'Ver o final':'Próxima fase',classe:'jd-azul',
    fn:function(){
+    if(E.fase!==faseAtualResponder) return; // clique duplo nao repete
     if(ultima) mostrarFinal(p);
-    else montarFase(E.fase+1);
+    else montarFase(faseAtualResponder+1);
    }});
  }else{
   botoes.push({texto:'Tentar de novo',classe:'jd-azul',
@@ -2022,8 +2268,12 @@ function responderDeNovo(op,p){
  mostrarVersiculo(fase.ref,corpo);
  var botoes=[];
  if(op.certa){
+  var faseAtualResponder=E.fase;
   botoes.push({texto:ultima?'Ver o final':'Próxima fase',classe:'jd-azul',
-   fn:function(){ if(ultima) mostrarFinal(p); else montarFase(E.fase+1); }});
+   fn:function(){
+    if(E.fase!==faseAtualResponder) return;
+    if(ultima) mostrarFinal(p); else montarFase(faseAtualResponder+1);
+   }});
  }else{
   botoes.push({texto:'Tentar de novo',classe:'jd-azul',
    fn:function(){ montarFase(E.fase); }});
@@ -2033,6 +2283,7 @@ function responderDeNovo(op,p){
 }
 function mostrarFinal(p){
  p=p||obterProgresso();
+ limparSnapshotSeDesteJogo(); // jogo completo: nada para continuar
  definirModo('final');
  var caixa=caixaPainel();
  caixa.appendChild(el('h3','',E.jogo.finalTitulo));
@@ -2052,17 +2303,22 @@ function mostrarFinal(p){
   {texto:'Voltar aos jogos',classe:'jd-preto',fn:function(){ fecharInterno(true); }}
  ]);
 }
-function abrirPause(){
+function abrirPause(voltou){
  var fase=E.jogo.fases[E.fase];
  definirModo('pausa');
  var caixa=caixaPainel();
- caixa.appendChild(el('h3','','Pausado'));
+ caixa.appendChild(el('h3','',voltou?'Você voltou! ⏸':'Pausado'));
  caixa.appendChild(el('p','jd-ref',fase.titulo+' · '+fase.ref));
+ if(voltou) caixa.appendChild(el('p','jd-historia',
+  'Continuando exatamente de onde você parou. '+
+  'Toque em Continuar quando estiver pronto.'));
+ caixa.appendChild(botaoNarrador());
  var salvo=el('p','jd-ref','');
  linhaBotoes(caixa,[
-  {texto:'Continuar',classe:'jd-azul',fn:function(){ definirModo('jogando'); }},
+  {texto:'Continuar',classe:'jd-azul',fn:continuarDoPause},
   {texto:'Salvar',classe:'jd-amarelo',fn:function(){
     salvarProgresso(obterProgresso());
+    salvarSnapshot();
     salvo.textContent='Progresso guardado ✓';
    }},
   botaoAviso(abrirPause),
@@ -2135,6 +2391,7 @@ function enviarAvisoCriador(msg,cb){
 // ===== Saida com dispose completo =====
 function fecharInterno(avisarSaida){
  if(!E) return;
+ if(avisarSaida) limparSnapshotSeDesteJogo(); // sair de proposito
  esconderBotoesEspeciais();
  var sessao=E;
  E=null;

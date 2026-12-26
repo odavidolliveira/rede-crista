@@ -10,7 +10,15 @@
 //   window.iniciarJogoMemoria(container, callbacks)
 //     callbacks: faseInicial, obterProgresso(id), salvarProgresso(id,p),
 //       mostrarVersiculo(ref, elemento), avisarCriador(info), aoSair(),
-//       aoConcluir(id, progresso), obterSupabase(), obterUsuario().
+//       aoConcluir(id, progresso), obterSupabase(), obterUsuario(),
+//       restaurarEstado: o snapshot guardado (ou so o estado dele) para
+//         continuar exatamente onde estava, abrindo pausado.
+//   Continuar de onde parou: snapshot em localStorage na chave
+//   'rc_jogo_em_andamento' = {jogo:'memoria', fase, estado, salvoEm},
+//   salvo a cada ~2s jogando e ao esconder/fechar a pagina. Sair pelo
+//   botao Sair limpa o snapshot; completar a fase guarda a proxima
+//   fase com estado:null; completar o jogo limpa. Intros/fim de fase
+//   sao faixa pequena no topo (cena limpa, Continuar pequeno).
 //   Retorna {fechar, estado} ou null. window.JOGO_MEMORIA_DADOS expõe
 //   os dados do card. Progresso id 'memoria': {faseMaxima, concluiu,
 //   tentativas, pontos}, o mesmo formato que o merge da conta guarda.
@@ -82,22 +90,22 @@ function formatarTempo(seg){
 var CSS_JM=[
 '.jm-tela{position:fixed;inset:0;z-index:999;overflow:hidden;display:flex;flex-direction:column;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif;background:linear-gradient(180deg,#bfe3f7 0%,#8ec9ec 34%,#2e7fc2 35%,#1a5f9e 100%)}',
 '.jm-tela button,.jm-tela textarea{font-family:inherit;font-weight:600}',
-'.jm-ceu{position:relative;flex:none;height:27%;min-height:132px;overflow:hidden}',
+'.jm-ceu{position:relative;flex:none;height:30%;min-height:158px;overflow:hidden}',
 '.jm-sol{position:absolute;top:12px;right:18px;font-size:34px;filter:drop-shadow(0 2px 6px rgba(246,211,101,.9))}',
 '.jm-nuvem{position:absolute;font-size:30px;opacity:.95;animation:jm-deriva 26s linear infinite alternate}',
 '@keyframes jm-deriva{from{transform:translateX(-8px)}to{transform:translateX(26px)}}',
 '.jm-arca-wrap{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);text-align:center;animation:jm-balanco 3.6s ease-in-out infinite;transform-origin:50% 88%}',
 '@keyframes jm-balanco{0%,100%{transform:translateX(-50%) rotate(-2.4deg) translateY(0)}50%{transform:translateX(-50%) rotate(2.4deg) translateY(-5px)}}',
-'.jm-arca{font-size:clamp(58px,15vw,92px);line-height:1;filter:drop-shadow(0 6px 10px rgba(20,60,100,.35))}',
-'.jm-dentro{position:absolute;left:50%;top:6%;transform:translateX(-50%);display:flex;gap:1px;font-size:clamp(13px,3.6vw,19px);white-space:nowrap;min-height:1.2em;text-shadow:0 1px 3px rgba(255,255,255,.8)}',
+'.jm-arca{width:clamp(200px,60vw,320px);line-height:0;filter:drop-shadow(0 6px 10px rgba(20,60,100,.35))}.jm-arca svg{width:100%;height:auto;display:block}',
+'.jm-dentro{position:absolute;left:50%;top:30%;transform:translateX(-50%);z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:1px;width:52%;font-size:clamp(13px,3.6vw,19px);min-height:1.2em;text-shadow:0 1px 3px rgba(255,255,255,.8)}',
 '.jm-ondas{position:absolute;left:0;right:0;bottom:-4px;height:26px;pointer-events:none;background:radial-gradient(circle at 14px -4px,transparent 15px,rgba(255,255,255,.55) 16px,transparent 17px);background-size:44px 26px;animation:jm-onda 2.8s linear infinite}',
 '@keyframes jm-onda{from{background-position-x:0}to{background-position-x:44px}}',
-'.jm-hud{position:absolute;top:0;left:0;right:0;z-index:4;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px 10px;box-sizing:border-box;padding:10px 12px;pointer-events:none;color:#123a5c}',
-'.jm-hud-esq{display:flex;flex-direction:column;gap:2px;max-width:62%;min-width:0;overflow-wrap:break-word;text-shadow:0 1px 3px rgba(255,255,255,.8)}',
+'.jm-hud{position:absolute;top:0;left:0;right:0;z-index:4;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:6px 8px;box-sizing:border-box;padding:10px 12px;pointer-events:none;color:#123a5c}',
+'.jm-hud-esq{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:break-word;text-shadow:0 1px 3px rgba(255,255,255,.8)}',
 '.jm-hud-esq b{font-size:16px}.jm-hud-esq span{font-size:13.5px;line-height:1.35;font-weight:600}',
-'.jm-hud-dir{display:flex;align-items:center;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}',
+'.jm-hud-dir{display:flex;align-items:center;gap:8px;justify-content:flex-end}.jm-hud-baloes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;min-width:0}',
 '#jm-embaralhar{pointer-events:auto;width:46px;height:46px;flex:none;border-radius:50%;border:2px solid rgba(46,138,79,.65);background:rgba(255,255,255,.92);color:#2e8a4f;font-size:21px;cursor:pointer;line-height:1}',
-'.jm-contador{background:rgba(255,255,255,.88);border:2px solid rgba(255,201,39,.95);border-radius:999px;padding:7px 13px;font-size:15px;font-weight:bold;color:#123a5c;box-sizing:border-box;text-align:center;line-height:1.3}',
+'.jm-contador{background:rgba(255,255,255,.88);border:2px solid rgba(255,201,39,.95);border-radius:999px;padding:6px 11px;font-size:14px;font-weight:bold;color:#123a5c;box-sizing:border-box;text-align:center;line-height:1.3;white-space:nowrap}',
 '#jm-pause{pointer-events:auto;width:46px;height:46px;flex:none;border-radius:50%;border:2px solid rgba(18,58,92,.5);background:rgba(255,255,255,.88);color:#123a5c;font-size:17px;cursor:pointer}',
 '.jm-mar{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px 12px 18px;box-sizing:border-box}',
 '.jm-grade{display:grid;gap:clamp(7px,2vw,12px);width:min(560px,100%);max-height:100%}',
@@ -137,6 +145,22 @@ var CSS_JM=[
 '.jm-linha-botoes button{flex:1;min-width:min(140px,100%);overflow-wrap:break-word;white-space:normal;border:0;border-radius:12px;padding:15px 16px;font-size:16.5px;font-weight:bold;cursor:pointer;color:#fff}',
 '.jm-azul{background:#1a73c9}.jm-vermelho{background:#c92b3a}.jm-amarelo{background:#e8b93d;color:#3a2c00!important}.jm-preto{background:#111}.jm-verde{background:#2e8a4f}',
 '.jm-caixa textarea{width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font-size:16px}',
+// Cutscene/intro limpa (pedido do David): faixa discreta no TOPO, texto
+// pequeno e rolavel, cena visivel embaixo, Continuar pequeno (padrao
+// do Ministerio de Jesus: pilula de 9px/18px, nao botaozao).
+'.jm-painel-cena{background:transparent;align-items:flex-start;padding:8px;pointer-events:none}',
+'.jm-caixa-cena{pointer-events:auto;display:flex;flex-direction:column;max-width:min(680px,96vw);max-height:min(38dvh,340px);padding:9px 13px;border-radius:14px;background:rgba(13,32,54,.92)}',
+'.jm-cena-texto{overflow:auto;min-height:0;flex:1;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}',
+'.jm-caixa-cena h3{margin:2px 0 4px;font-size:16px}',
+'.jm-caixa-cena .jm-tag{font-size:10.5px;letter-spacing:1.5px}',
+'.jm-caixa-cena .jm-ref2{font-size:12px;margin:2px 0}',
+'.jm-caixa-cena .jm-historia{font-size:13.5px;line-height:1.42;margin:5px 0}',
+'.jm-caixa-cena .jm-objetivo{font-size:12.5px;line-height:1.4;margin:5px 0}',
+'.jm-caixa-cena .jm-verso-box{padding:7px 10px;margin:7px 0;font-size:13px;line-height:1.45}',
+'.jm-caixa-cena .jm-verso-box .ref{font-size:11.5px;margin:0 0 3px}',
+'.jm-caixa-cena .jm-linha-botoes{margin-top:8px;justify-content:flex-end;flex:none}',
+'.jm-caixa-cena .jm-linha-botoes button{flex:none;min-width:0;padding:9px 18px;font-size:14.5px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
+'.jm-tela.jm-em-cena .jm-hud{opacity:0}',
 '@media (prefers-reduced-motion: reduce){.jm-arca-wrap,.jm-nuvem,.jm-ondas,.jm-carta,.jm-leaozao .jm-leao{animation:none}.jm-carta-inner{transition:none}}'
 ].join('\n');
 
@@ -187,6 +211,108 @@ function obterSupabase(){
   try{ return E.callbacks.obterSupabase(); }catch(e){ return null; }
  }
  return (typeof sb!=='undefined')?sb:null;
+}
+
+// ===== Continuar de onde parou (snapshot rc_jogo_em_andamento) =====
+var CHAVE_SNAPSHOT='rc_jogo_em_andamento';
+function numeroOk(v){ return typeof v==='number'&&isFinite(v); }
+function gravarSnapshot(fase,estado){
+ try{
+  localStorage.setItem(CHAVE_SNAPSHOT,JSON.stringify(
+   {jogo:JOGO_ID,fase:fase,estado:estado,salvoEm:Date.now()}));
+  if(E) E.ultimoSnapshot=Date.now();
+ }catch(e){}
+}
+function limparSnapshotSeMeu(){
+ try{
+  var atual=JSON.parse(localStorage.getItem(CHAVE_SNAPSHOT)||'null');
+  if(atual&&atual.jogo===JOGO_ID) localStorage.removeItem(CHAVE_SNAPSHOT);
+ }catch(e){}
+}
+// So salva jogando (ou pausado no meio da partida): painel de fase
+// completa/intro nunca sobrescreve o snapshot da proxima fase.
+function salvarSnapshot(){
+ if(!E||E.fechado) return;
+ if(E.modo!=='jogando'&&E.modo!=='pause') return;
+ if(!E.cartas.length||E.achados>=FASES[E.fase].casais) return;
+ var abertas=E.abertas;
+ gravarSnapshot(E.fase,{
+  v:1,fase:E.fase,
+  cartas:E.cartas.map(function(c){
+   return {animal:c.animal.id,sexo:c.sexo,achada:!!c.achada,
+    // virada so a carta aberta esperando o par (a espiada nao conta)
+    virada:!c.achada&&abertas.indexOf(c)>=0};
+  }),
+  achados:E.achados,tentativas:E.tentativas,
+  segundos:E.segundos,tempoTotal:E.tempoTotal});
+}
+function salvarSnapshotThrottle(){
+ if(E&&Date.now()-(E.ultimoSnapshot||0)>=2000) salvarSnapshot();
+}
+// Completou a fase: proxima fase com estado:null; completou o jogo: limpa.
+function snapshotFaseCompleta(){
+ if(E.fase>=FASES.length-1) limparSnapshotSeMeu();
+ else gravarSnapshot(Math.min(E.fase+1,FASES.length-1),null);
+}
+function ligarSnapshot(){
+ ouvir(document,'visibilitychange',function(){
+  if(document.visibilityState==='hidden') salvarSnapshot();
+ });
+ ouvir(window,'pagehide',function(){ salvarSnapshot(); });
+}
+// Aceita o snapshot inteiro {jogo,fase,estado} ou so o estado.
+// Snapshot de outro jogo e ignorado (e nunca apagado aqui).
+function lerRestaurar(callbacks){
+ var r=callbacks.restaurarEstado;
+ if(!r||typeof r!=='object') return null;
+ if(r.jogo&&r.jogo!==JOGO_ID) return null;
+ if('estado' in r||'fase' in r&&r.jogo===JOGO_ID)
+  return {fase:numeroOk(r.fase)?clamp(Math.floor(r.fase),0,FASES.length-1):null,
+   estado:(r.estado&&typeof r.estado==='object')?r.estado:null,
+   tinhaEstado:r.estado!==null&&r.estado!==undefined};
+ return {fase:numeroOk(r.fase)?clamp(Math.floor(r.fase),0,FASES.length-1):null,
+  estado:r,tinhaEstado:true};
+}
+// Valida/normaliza o estado guardado; parcial/velho -> null (fallback
+// para a intro normal, sem quebrar e sem apagar o progresso).
+function validarEstado(estado,fase){
+ if(!estado||!Array.isArray(estado.cartas)) return null;
+ var total=FASES[fase].casais*2;
+ if(estado.cartas.length!==total) return null;
+ var porAnimal={},cartas=[],i,c,animal;
+ for(i=0;i<total;i++){
+  c=estado.cartas[i];
+  if(!c||typeof c!=='object') return null;
+  animal=null;
+  for(var j=0;j<ANIMAIS.length;j++)
+   if(ANIMAIS[j].id===c.animal) animal=ANIMAIS[j];
+  if(!animal||(c.sexo!=='m'&&c.sexo!=='f')) return null;
+  porAnimal[animal.id]=porAnimal[animal.id]||{};
+  if(porAnimal[animal.id][c.sexo]) return null; // macho/femea repetidos
+  porAnimal[animal.id][c.sexo]=true;
+  cartas.push({animal:animal,sexo:c.sexo,achada:!!c.achada,
+   virada:!!c.virada&&!c.achada});
+ }
+ if(Object.keys(porAnimal).length!==FASES[fase].casais) return null;
+ // casal achado so vale com as duas cartas; virada solta: no maximo uma
+ var achadaPorAnimal={},viradas=0,achados=0;
+ cartas.forEach(function(carta){
+  if(carta.achada) achadaPorAnimal[carta.animal.id]=
+   (achadaPorAnimal[carta.animal.id]||0)+1;
+ });
+ cartas.forEach(function(carta){
+  if(carta.achada&&achadaPorAnimal[carta.animal.id]!==2){
+   carta.achada=false; carta.virada=false;
+  }
+  if(carta.achada) achados++;
+  if(carta.virada){ viradas++; if(viradas>1) carta.virada=false; }
+ });
+ achados=achados/2;
+ if(achados>=FASES[fase].casais) return null; // ja estava completa
+ return {cartas:cartas,achados:achados,
+  tentativas:numeroOk(estado.tentativas)?Math.max(0,Math.floor(estado.tentativas)):0,
+  segundos:numeroOk(estado.segundos)?Math.max(0,Math.floor(estado.segundos)):0,
+  tempoTotal:numeroOk(estado.tempoTotal)?Math.max(0,Math.floor(estado.tempoTotal)):0};
 }
 
 // ===== Som leve (respeita o alarido desligado) =====
@@ -281,7 +407,7 @@ function iniciarJogoMemoria(container,callbacks){
   callbacks:callbacks,container:alvo,modo:'painel',modoAntesPause:'jogando',
   fase:0,cartas:[],abertas:[],travado:false,achados:0,tentativas:0,
   segundos:0,tempoTotal:0,rodandoRelogio:false,intervalo:null,timers:[],audio:null,
-  fechado:false,progresso:null,ouvintes:[]
+  fechado:false,progresso:null,ouvintes:[],ultimoSnapshot:0
  };
  E.progresso=obterProgresso();
  var faseInicial=callbacks.faseInicial;
@@ -290,10 +416,25 @@ function iniciarJogoMemoria(container,callbacks){
    Math.min(E.progresso.faseMaxima,FASES.length-1);
  }
  E.fase=clamp(Math.floor(faseInicial),0,FASES.length-1);
+ // Continuar de onde parou: a fase do snapshot manda; estado valido
+ // abre pausado pronto para continuar, estado:null abre a intro da
+ // fase guardada, estado invalido cai na intro sem quebrar.
+ var restaurar=lerRestaurar(callbacks);
+ var estadoRestaurado=null;
+ if(restaurar){
+  if(restaurar.fase!==null) E.fase=restaurar.fase;
+  else if(restaurar.estado&&numeroOk(restaurar.estado.fase))
+   E.fase=clamp(Math.floor(restaurar.estado.fase),0,FASES.length-1);
+  if(restaurar.tinhaEstado){
+   estadoRestaurado=validarEstado(restaurar.estado,E.fase);
+   if(!estadoRestaurado) limparSnapshotSeMeu();
+  }
+ }
 
  montarOverlay();
  ligarTeclas();
- prepararFase(E.fase,true);
+ ligarSnapshot();
+ prepararFase(E.fase,!estadoRestaurado,estadoRestaurado);
  return {fechar:function(){ fecharInterno(true); },
          estado:function(){ return E; }};
 }
@@ -312,7 +453,18 @@ function montarOverlay(){
  var arcaWrap=el('div','jm-arca-wrap');
  var dentro=el('div','jm-dentro'); dentro.id='jm-dentro';
  dentro.setAttribute('aria-label','Casais já dentro da arca');
- var arca=el('div','jm-arca','🛶');
+ var arca=el('div','jm-arca');
+ arca.innerHTML='<svg viewBox="0 0 320 170" role="img" aria-label="Arca de Noé de madeira">'+
+ '<polygon points="78,62 160,22 242,62" fill="#6f421f" stroke="#4e2c12" stroke-width="4"/>'+
+ '<rect x="88" y="60" width="144" height="58" fill="#a06a35" stroke="#6f421f" stroke-width="4"/>'+
+ '<path d="M88 78h144M88 96h144" stroke="#7c5026" stroke-width="4"/>'+
+ '<rect x="146" y="82" width="28" height="36" rx="3" fill="#5d3a1a"/>'+
+ '<rect x="104" y="70" width="22" height="20" rx="3" fill="#ffe9a8" stroke="#6f421f" stroke-width="3"/>'+
+ '<rect x="194" y="70" width="22" height="20" rx="3" fill="#ffe9a8" stroke="#6f421f" stroke-width="3"/>'+
+ '<path d="M14 116h292l-30 42H44z" fill="#8a5a2b" stroke="#5d3a1a" stroke-width="4"/>'+
+ '<path d="M28 130h264M42 144h236" stroke="#6f421f" stroke-width="4"/>'+
+ '<path d="M80 116l8 42M140 116v42M200 116v42M248 116l-8 42" stroke="#6f421f" stroke-width="3"/>'+
+ '</svg>';
  arca.setAttribute('aria-hidden','true');
  arcaWrap.append(dentro,arca);
  ceu.appendChild(arcaWrap);
@@ -340,12 +492,14 @@ function montarOverlay(){
   }
  };
  var pause=el('button','','❚❚'); pause.id='jm-pause'; pause.type='button';
- pause.setAttribute('aria-label','Pausar');
+ pause.setAttribute('aria-label','Pausar'); pause.title='Pausar';
  pause.onclick=function(){
   if(E&&(E.modo==='jogando'||E.modo==='espiada')) abrirPause();
  };
- dir.append(contador,relogio,embaralharBtn,pause);
- hud.append(esq,dir);
+ dir.append(embaralharBtn,pause);
+ var baloes=el('div','jm-hud-baloes');
+ baloes.append(contador,relogio);
+ hud.append(esq,dir,baloes);
  tela.appendChild(hud);
 
  var mar=el('div','jm-mar');
@@ -388,6 +542,8 @@ function limparTimers(){
 }
 function fecharInterno(avisarSaida){
  if(!E) return;
+ if(avisarSaida) limparSnapshotSeMeu(); // Sair voluntario
+ else salvarSnapshot(); // fechou sem Sair: continua de onde estava
  limparTimers();
  pararRelogio();
  E.ouvintes.forEach(function(o){
@@ -409,6 +565,7 @@ function iniciarRelogio(){
   if(!E||!E.rodandoRelogio) return;
   E.segundos++;
   atualizarHud();
+  salvarSnapshotThrottle();
  },1000);
 }
 function pararRelogio(){
@@ -434,26 +591,49 @@ function mostrarFala(texto,ms){
 }
 
 // ===== Fase / cartas =====
-function prepararFase(indice,comIntro){
+function prepararFase(indice,comIntro,estadoRestaurado){
  limparTimers();
  pararRelogio();
  E.fase=clamp(indice,0,FASES.length-1);
  E.abertas=[]; E.travado=false; E.achados=0; E.tentativas=0; E.segundos=0;
  var fase=FASES[E.fase];
- var escolhidos=embaralhar(ANIMAIS).slice(0,fase.casais);
- var baralho=[];
- escolhidos.forEach(function(animal){
-  baralho.push({animal:animal,sexo:'m'});
-  baralho.push({animal:animal,sexo:'f'});
- });
- E.cartas=embaralhar(baralho).map(function(c,i){
-  return {animal:c.animal,sexo:c.sexo,indice:i,virada:false,achada:false,botao:null};
- });
+ if(estadoRestaurado){
+  // mesma ordem das cartas, achadas/virada, tentativas e relogio
+  E.cartas=estadoRestaurado.cartas.map(function(c,i){
+   return {animal:c.animal,sexo:c.sexo,indice:i,
+    virada:c.virada,achada:c.achada,botao:null};
+  });
+  E.achados=estadoRestaurado.achados;
+  E.tentativas=estadoRestaurado.tentativas;
+  E.segundos=estadoRestaurado.segundos;
+  E.tempoTotal=estadoRestaurado.tempoTotal;
+  E.cartas.forEach(function(c){ if(c.virada) E.abertas.push(c); });
+ }else{
+  var escolhidos=embaralhar(ANIMAIS).slice(0,fase.casais);
+  var baralho=[];
+  escolhidos.forEach(function(animal){
+   baralho.push({animal:animal,sexo:'m'});
+   baralho.push({animal:animal,sexo:'f'});
+  });
+  E.cartas=embaralhar(baralho).map(function(c,i){
+   return {animal:c.animal,sexo:c.sexo,indice:i,virada:false,achada:false,botao:null};
+  });
+ }
  var dentro=document.getElementById('jm-dentro');
- if(dentro) dentro.textContent='';
+ if(dentro){
+  dentro.textContent='';
+  E.cartas.forEach(function(c){
+   if(c.achada&&c.sexo==='m') dentro.textContent+=c.animal.emoji;
+  });
+ }
  montarGrade();
+ E.cartas.forEach(function(c){ pintarCarta(c); });
  atualizarHud();
- if(comIntro) mostrarIntro();
+ if(estadoRestaurado){
+  // abre PAUSADO, relogio parado, pronto para continuar
+  E.modoAntesPause='jogando';
+  abrirPause(true);
+ }else if(comIntro) mostrarIntro();
  else comecarPartida();
 }
 function montarGrade(){
@@ -541,6 +721,7 @@ function virarCarta(carta){
   if(E.achados>=fase.casais){
    E.travado=true;
    pararRelogio();
+   snapshotFaseCompleta();
    tocarNotas([523,659,784,1047]);
    mostrarFala('Todos os casais entraram! 🌈',1800);
    agendar(function(){ if(E) completarFase(); },1400);
@@ -559,17 +740,29 @@ function virarCarta(carta){
 }
 
 // ===== Painéis =====
-function caixaPainel(){
+// cena=true: faixa pequena no topo, cena limpa embaixo (intro/fim de
+// fase). O texto vai numa area rolavel e os botoes ficam sempre
+// acessiveis embaixo da faixa, pequenos.
+function caixaPainel(cena){
  var painel=document.getElementById('jm-painel');
  painel.innerHTML='';
+ painel.className='jm-painel'+(cena?' jm-painel-cena':'');
  painel.style.display='flex';
- var caixa=el('div','jm-caixa');
+ if(E.tela) E.tela.classList.toggle('jm-em-cena',!!cena);
+ var caixa=el('div','jm-caixa'+(cena?' jm-caixa-cena':''));
  painel.appendChild(caixa);
  return caixa;
 }
+function caixaCenaTexto(caixa){
+ var texto=el('div','jm-cena-texto');
+ caixa.appendChild(texto);
+ return texto;
+}
 function fecharPainel(){
  var painel=document.getElementById('jm-painel');
- if(painel){ painel.style.display='none'; painel.innerHTML=''; }
+ if(painel){ painel.style.display='none'; painel.innerHTML='';
+  painel.className='jm-painel'; }
+ if(E&&E.tela) E.tela.classList.remove('jm-em-cena');
 }
 function linhaBotoes(caixa,botoes){
  var linha=el('div','jm-linha-botoes');
@@ -612,14 +805,15 @@ function botaoAviso(voltarFn){
 function mostrarIntro(){
  E.modo='painel';
  var fase=FASES[E.fase];
- var caixa=caixaPainel();
- caixa.appendChild(el('p','jm-tag',
+ var caixa=caixaPainel(true);
+ var texto=caixaCenaTexto(caixa);
+ texto.appendChild(el('p','jm-tag',
   TITULO.toUpperCase()+' · FASE '+(E.fase+1)+' DE '+FASES.length));
- caixa.appendChild(el('h3','',fase.titulo));
- caixa.appendChild(el('p','jm-ref2','Está escrito em '+fase.ref));
- caixa.appendChild(el('p','jm-historia',fase.historia));
- caixa.appendChild(el('p','jm-objetivo',fase.objetivo));
- caixaVersiculo(caixa,fase.ref);
+ texto.appendChild(el('h3','',fase.titulo));
+ texto.appendChild(el('p','jm-ref2','Está escrito em '+fase.ref));
+ texto.appendChild(el('p','jm-historia',fase.historia));
+ texto.appendChild(el('p','jm-objetivo',fase.objetivo));
+ caixaVersiculo(texto,fase.ref);
  linhaBotoes(caixa,[
   {texto:'Continuar',classe:'jm-azul',fn:function(){ comecarPartida(); }},
   botaoAviso(function(){ mostrarIntro(); }),
@@ -628,9 +822,13 @@ function mostrarIntro(){
 }
 function continuarDoPause(){
  fecharPainel();
- E.modo=E.modoAntesPause==='espiada'?'espiada':'jogando';
- if(E.modo==='jogando'&&E.achados<FASES[E.fase].casais)
-  iniciarRelogio();
+ if(E.modoAntesPause==='espiada'){
+  // pausou na espiada: as cartas descem e o jogo comeca (sem travar)
+  E.cartas.forEach(function(c){ c.virada=false; pintarCarta(c); });
+  E.abertas=[]; E.travado=false;
+ }
+ E.modo='jogando';
+ if(E.achados<FASES[E.fase].casais) iniciarRelogio();
 }
 function abrirPause(preservar){
  if(!preservar){
@@ -653,6 +851,7 @@ function abrirPause(preservar){
     var p=obterProgresso();
     p.faseMaxima=Math.max(p.faseMaxima,E.fase);
     salvarProgresso(p);
+    salvarSnapshot();
     mostrarPainelSimples('Progresso salvo ✓',
      'Sua jornada está guardada na sua conta: você continua da '+
      fase.titulo.toLowerCase()+'.',
@@ -727,6 +926,7 @@ function enviarAvisoCriador(msg,cb){
 
 // ===== Conclusão de fase / final =====
 function completarFase(){
+ snapshotFaseCompleta();
  var ultima=E.fase>=FASES.length-1;
  E.tempoTotal+=E.segundos;
  var p=obterProgresso();
@@ -766,19 +966,20 @@ function mostrarPainelFaseCompleta(ultima){
  var fase=FASES[E.fase];
  var p=obterProgresso();
  E.modo='painel';
- var caixa=caixaPainel();
- caixa.appendChild(el('p','jm-tag',
+ var caixa=caixaPainel(true);
+ var texto=caixaCenaTexto(caixa);
+ texto.appendChild(el('p','jm-tag',
   TITULO.toUpperCase()+' · FASE '+(E.fase+1)+' DE '+FASES.length));
- caixa.appendChild(el('h3','',ultima?FINAL_TITULO:'Você passou de fase!'));
- caixa.appendChild(el('p','jm-historia',ultima?FINAL_TEXTO:fase.historia));
- caixa.appendChild(el('p','jm-objetivo',
+ texto.appendChild(el('h3','',ultima?FINAL_TITULO:'Você passou de fase!'));
+ texto.appendChild(el('p','jm-historia',ultima?FINAL_TEXTO:fase.historia));
+ texto.appendChild(el('p','jm-objetivo',
   'Casais: '+fase.casais+' de '+fase.casais+
   ' · Tentativas: '+E.tentativas+
   ' · Tempo: '+formatarTempo(E.segundos)+
   (ultima?' · Tempo total: '+formatarTempo(E.tempoTotal):'')));
- caixaVersiculo(caixa,ultima?FINAL_REF:fase.ref);
+ caixaVersiculo(texto,ultima?FINAL_REF:fase.ref);
  if(ultima){
-  caixa.appendChild(el('p','jm-objetivo',
+  texto.appendChild(el('p','jm-objetivo',
    'Progresso salvo no seu perfil: '+p.concluiu+' vitória(s) · '+
    p.tentativas+' fases concluídas.'));
   linhaBotoes(caixa,[

@@ -755,7 +755,10 @@ grant execute on function public.retirar_biblioteca(uuid) to authenticated;
 --    pela view perfis_publicos.
 create or replace view public.perfis_publicos
   with (security_barrier = true) as
-  select id, nome, usuario, bio, foto, criado_em from public.perfis;
+  select id, nome, usuario, bio, foto, criado_em,
+    coalesce(desafio_recorde->'segredosRede','[]'::jsonb) as segredos_rede,
+    coalesce(desafio_recorde->'arcaAnimais','[]'::jsonb) as arca_animais
+  from public.perfis;
 grant select on public.perfis_publicos to anon, authenticated;
 drop policy if exists "perfis visiveis" on public.perfis;
 drop policy if exists "ver meu perfil" on public.perfis;
@@ -1240,3 +1243,537 @@ end $$;
 drop trigger if exists moderar_por_denuncias on public.denuncias;
 create trigger moderar_por_denuncias after insert on public.denuncias
   for each row execute function public.moderar_por_denuncias();
+
+-- ===== Coleção de segredos pública no perfil =====
+-- Qualquer um vê a coleção de easter eggs clicando no perfil, mesmo
+-- fora do círculo. A view expõe SÓ segredos_rede e arca_animais
+-- (colecionáveis), nenhum dado privado. Só adiciona, não apaga nada,
+-- não toca em horas. Pode rodar de novo sem problema.
+create or replace view public.perfis_publicos
+  with (security_barrier = true) as
+  select id, nome, usuario, bio, foto, criado_em,
+    coalesce(desafio_recorde->'segredosRede','[]'::jsonb) as segredos_rede,
+    coalesce(desafio_recorde->'arcaAnimais','[]'::jsonb) as arca_animais
+  from public.perfis;
+grant select on public.perfis_publicos to anon, authenticated;
+
+-- ===== Mensagem do sistema no feed =====
+-- Post fixado no topo da Comunidade como sistema, sem perfil de
+-- pessoa. Todo mundo lê; só o criador troca o texto (painel no
+-- perfil dele, sem código). Sem linha na tabela, o app mostra a
+-- mensagem que já vem nele (v1.62). Só adiciona, não apaga nada,
+-- não toca em horas. Pode rodar de novo sem problema.
+create table if not exists public.mensagem_sistema (
+  id int primary key check (id = 1),
+  texto text not null default '' check (char_length(texto) <= 2000),
+  ativo boolean not null default true,
+  atualizado_em timestamptz not null default now());
+alter table public.mensagem_sistema enable row level security;
+drop policy if exists "ler mensagem do sistema" on public.mensagem_sistema;
+create policy "ler mensagem do sistema" on public.mensagem_sistema
+  for select using (true);
+drop policy if exists "criador escreve mensagem do sistema" on public.mensagem_sistema;
+create policy "criador escreve mensagem do sistema" on public.mensagem_sistema
+  for insert with check (public.eh_criador());
+drop policy if exists "criador troca mensagem do sistema" on public.mensagem_sistema;
+create policy "criador troca mensagem do sistema" on public.mensagem_sistema
+  for update using (public.eh_criador()) with check (public.eh_criador());
+grant select on public.mensagem_sistema to anon, authenticated;
+grant insert, update on public.mensagem_sistema to authenticated;
+
+-- ===== Álbum de conquistas público no perfil =====
+-- Qualquer um vê o álbum clicando no perfil, mesmo fora do círculo:
+-- a view expõe, além de segredos_rede e arca_animais, SÓ o progresso
+-- dos jogos (jogos_conquistas) e do Mestre da Palavra
+-- (quiz_conquistas) — colecionáveis, nenhum dado privado (horas,
+-- anotações, pasta e sincronização continuam só do dono). Só
+-- adiciona, não apaga nada, não toca em horas. Pode rodar de novo.
+create or replace view public.perfis_publicos
+  with (security_barrier = true) as
+  select id, nome, usuario, bio, foto, criado_em,
+    coalesce(desafio_recorde->'segredosRede','[]'::jsonb) as segredos_rede,
+    coalesce(desafio_recorde->'arcaAnimais','[]'::jsonb) as arca_animais,
+    coalesce(desafio_recorde->'jogos','{}'::jsonb) as jogos_conquistas,
+    jsonb_build_object(
+      'rodadas', coalesce((desafio_recorde->>'rodadas')::int,0),
+      'melhorAcertos', coalesce((desafio_recorde->>'melhorAcertos')::int,0),
+      'melhorPontos', coalesce((desafio_recorde->>'melhorPontos')::int,0),
+      'temas', coalesce(desafio_recorde->'temas','{}'::jsonb)
+    ) as quiz_conquistas
+  from public.perfis;
+grant select on public.perfis_publicos to anon, authenticated;
+
+-- ===== Página do perfil no álbum de conquistas =====
+-- Completar o perfil (foto, 5 primeiros amigos, primeira publicação)
+-- também é conquista, com página própria no álbum. A view expõe,
+-- além do que já expunha, SÓ esse avanço (perfil_conquistas) —
+-- colecionável, nenhum dado privado. Só adiciona, não apaga nada,
+-- não toca em horas. Pode rodar de novo sem problema.
+create or replace view public.perfis_publicos
+  with (security_barrier = true) as
+  select id, nome, usuario, bio, foto, criado_em,
+    coalesce(desafio_recorde->'segredosRede','[]'::jsonb) as segredos_rede,
+    coalesce(desafio_recorde->'arcaAnimais','[]'::jsonb) as arca_animais,
+    coalesce(desafio_recorde->'jogos','{}'::jsonb) as jogos_conquistas,
+    jsonb_build_object(
+      'rodadas', coalesce((desafio_recorde->>'rodadas')::int,0),
+      'melhorAcertos', coalesce((desafio_recorde->>'melhorAcertos')::int,0),
+      'melhorPontos', coalesce((desafio_recorde->>'melhorPontos')::int,0),
+      'temas', coalesce(desafio_recorde->'temas','{}'::jsonb)
+    ) as quiz_conquistas,
+    coalesce(desafio_recorde->'perfilCompleto','{}'::jsonb) as perfil_conquistas
+  from public.perfis;
+grant select on public.perfis_publicos to anon, authenticated;
+
+-- ===== Protocolo de conta inativa (6 meses) =====
+-- Conta 6 meses sem entrar PODE ser removida para liberar espaço,
+-- mas NUNCA automaticamente: o criador avisa antes (notificação
+-- dentro da Rede), espera pelo menos 30 dias do aviso e só apaga
+-- com a confirmação dele no painel do perfil. Entrar na Rede marca
+-- a última atividade e cancela o aviso. Ao rodar este SQL, as
+-- contas que já existem começam a contar de agora (ninguém fica
+-- devendo tempo passado). Só adiciona colunas/funções, não apaga
+-- nada ao rodar e não toca em horas. Pode rodar de novo.
+alter table public.perfis
+  add column if not exists ultima_atividade_em timestamptz not null default now();
+alter table public.perfis
+  add column if not exists aviso_inatividade_em timestamptz;
+
+-- Aviso dentro da Rede (ator = a própria pessoa, como moderação)
+alter table public.notificacoes drop constraint if exists notificacoes_tipo_check;
+alter table public.notificacoes add constraint notificacoes_tipo_check
+  check (tipo in ('comentario','amem','oracao','circulo_pedido','circulo_aceito','mensagem','moderacao','louvor_direitos','inatividade'));
+alter table public.notificacoes drop constraint if exists notificacoes_check;
+alter table public.notificacoes add constraint notificacoes_check
+  check (destinatario_id <> ator_id or tipo in ('moderacao','louvor_direitos','inatividade'));
+
+-- Ninguém mexe no próprio relógio de inatividade por fora das
+-- funções abaixo: aviso não some na mão e atividade não vai pro futuro.
+create or replace function public.proteger_inatividade()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(current_setting('rc.inatividade', true), '') = '1' then
+    return new;
+  end if;
+  if auth.uid() is not null and not public.eh_criador() then
+    new.aviso_inatividade_em := old.aviso_inatividade_em;
+    if new.ultima_atividade_em > now() then
+      new.ultima_atividade_em := now();
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists proteger_inatividade on public.perfis;
+create trigger proteger_inatividade before update on public.perfis
+  for each row execute function public.proteger_inatividade();
+
+-- Entrar na Rede: marca atividade e cancela o aviso.
+create or replace function public.registrar_atividade()
+returns timestamptz language plpgsql security definer set search_path = public as $$
+declare agora timestamptz := now();
+begin
+  if auth.uid() is null then raise exception 'Entre na sua conta.'; end if;
+  perform set_config('rc.inatividade', '1', true);
+  update public.perfis
+     set ultima_atividade_em = agora, aviso_inatividade_em = null
+   where id = auth.uid();
+  return agora;
+end $$;
+grant execute on function public.registrar_atividade() to authenticated;
+
+-- Painel do criador: contas com 5+ meses sem entrar (para avisar
+-- com antecedência). O criador nunca aparece na lista.
+create or replace function public.listar_contas_inativas()
+returns table (id uuid, nome text, usuario text, criado_em timestamptz,
+               ultima_atividade_em timestamptz, aviso_inatividade_em timestamptz)
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.eh_criador() then
+    raise exception 'So o criador ve as contas inativas.';
+  end if;
+  return query
+    select pf.id, pf.nome, pf.usuario, pf.criado_em,
+           pf.ultima_atividade_em, pf.aviso_inatividade_em
+      from public.perfis pf
+     where lower(pf.usuario) <> 'odavidolliveira'
+       and pf.ultima_atividade_em < now() - interval '5 months'
+     order by pf.ultima_atividade_em;
+end $$;
+grant execute on function public.listar_contas_inativas() to authenticated;
+
+-- Avisar antes: só com 5+ meses sem entrar. Se já foi avisada e
+-- continua sem entrar, mantém a data do primeiro aviso (o prazo de
+-- 30 dias não recomeça a cada clique).
+create or replace function public.avisar_conta_inativa(p_id uuid)
+returns timestamptz language plpgsql security definer set search_path = public as $$
+declare alvo record;
+begin
+  if not public.eh_criador() then
+    raise exception 'So o criador avisa conta inativa.';
+  end if;
+  select * into alvo from public.perfis where id = p_id;
+  if alvo is null then raise exception 'Conta nao encontrada.'; end if;
+  if lower(alvo.usuario) = 'odavidolliveira' then
+    raise exception 'A conta do criador nao entra no protocolo.';
+  end if;
+  if alvo.ultima_atividade_em >= now() - interval '5 months' then
+    raise exception 'Essa conta entrou faz pouco tempo.';
+  end if;
+  if alvo.aviso_inatividade_em is not null then
+    return alvo.aviso_inatividade_em;
+  end if;
+  perform set_config('rc.inatividade', '1', true);
+  update public.perfis set aviso_inatividade_em = now() where id = p_id;
+  insert into public.notificacoes
+    (destinatario_id, ator_id, tipo, chave)
+    values (p_id, p_id, 'inatividade', 'inatividade:' || p_id)
+    on conflict do nothing;
+  return now();
+end $$;
+grant execute on function public.avisar_conta_inativa(uuid) to authenticated;
+
+-- Apagar: SÓ o criador, SÓ com 6+ meses sem entrar E aviso com
+-- pelo menos 30 dias. Apaga o login; perfil e publicações caem
+-- junto pelas cascatas que já existem. Sem essas condições, recusa.
+create or replace function public.apagar_conta_inativa(p_id uuid)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare alvo record;
+begin
+  if not public.eh_criador() then
+    raise exception 'So o criador apaga conta inativa.';
+  end if;
+  if p_id = auth.uid() then
+    raise exception 'Voce nao pode apagar a propria conta por aqui.';
+  end if;
+  select * into alvo from public.perfis where id = p_id;
+  if alvo is null then raise exception 'Conta nao encontrada.'; end if;
+  if lower(alvo.usuario) = 'odavidolliveira' then
+    raise exception 'A conta do criador nao entra no protocolo.';
+  end if;
+  if alvo.ultima_atividade_em >= now() - interval '6 months' then
+    raise exception 'Ainda nao fez 6 meses sem entrar.';
+  end if;
+  if alvo.aviso_inatividade_em is null
+     or alvo.aviso_inatividade_em > now() - interval '30 days' then
+    raise exception 'Precisa avisar antes e esperar 30 dias do aviso.';
+  end if;
+  delete from auth.users where id = p_id;
+  if not found then
+    delete from public.perfis where id = p_id;
+  end if;
+  return true;
+end $$;
+grant execute on function public.apagar_conta_inativa(uuid) to authenticated;
+
+-- ===== Cidadão ou Infiltrado?: 👍/🚫, motivo e bloqueio 24h =====
+-- No fim da partida cada jogador pode dar 👍 jogou bem ou 🚫
+-- denunciar outro jogador (um voto por pessoa em cada partida,
+-- nunca em si mesmo; bot não entra porque não tem conta).
+-- Denunciar pede o motivo (xingou, ofendeu, gritando no jogo...)
+-- e vai para o painel de moderação/criador avaliar: moderador
+-- marca que avaliou, só o criador mantém ou diz que não vale
+-- (não vale sai da contagem e pode levantar o bloqueio).
+-- 10 denúncias de pessoas DIFERENTES = bloqueado por 24 horas
+-- nos jogos multiplayer (Cidadão ou Infiltrado? e De dois em dois
+-- junto); jogos de 1 jogador continuam liberados e o perfil
+-- mostra "bloqueado por 24 horas". 👍 recebidos contam no perfil.
+-- Só adiciona tabelas/funções, não apaga nada, não toca em horas.
+-- Pode rodar de novo sem problema.
+create table if not exists public.infiltrado_avaliacoes (
+  id uuid primary key default gen_random_uuid(),
+  avaliador_id uuid not null references public.perfis(id) on delete cascade,
+  alvo_id uuid not null references public.perfis(id) on delete cascade,
+  partida text not null check (char_length(partida) between 1 and 80),
+  tipo text not null check (tipo in ('like','denuncia')),
+  motivo text check (motivo is null or char_length(motivo) <= 300),
+  ciclo int not null default 1,
+  valida boolean not null default true,
+  status text not null default 'pendente'
+    check (status in ('pendente','avaliada_moderador','mantida','nao_vale')),
+  moderador_id uuid references public.perfis(id) on delete set null,
+  avaliado_em timestamptz,
+  decidido_em timestamptz,
+  criado_em timestamptz not null default now(),
+  check (avaliador_id <> alvo_id),
+  check ((tipo = 'denuncia' and motivo is not null
+          and char_length(trim(motivo)) >= 3)
+         or (tipo = 'like' and motivo is null)),
+  unique (avaliador_id, alvo_id, partida)
+);
+create table if not exists public.infiltrado_bloqueios (
+  usuario_id uuid primary key references public.perfis(id) on delete cascade,
+  bloqueado_desde timestamptz,
+  bloqueado_ate timestamptz,
+  ciclo int not null default 1,
+  atualizado_em timestamptz not null default now()
+);
+alter table public.infiltrado_avaliacoes enable row level security;
+alter table public.infiltrado_bloqueios enable row level security;
+-- Ninguém lê/escreve direto: só pelas funções abaixo.
+revoke all on public.infiltrado_avaliacoes from anon, authenticated;
+revoke all on public.infiltrado_bloqueios from anon, authenticated;
+
+-- Meu estado: bloqueado até quando, 👍 recebidos e denúncias do
+-- ciclo atual. Bloqueio vencido vira o ciclo (denúncias feitas
+-- durante o bloqueio contam para o próximo ciclo).
+create or replace function public.status_bloqueio_jogos()
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare estado record; total_likes int; total_denuncias int;
+begin
+  if auth.uid() is null then raise exception 'Entre na sua conta.'; end if;
+  insert into public.infiltrado_bloqueios (usuario_id)
+    values (auth.uid()) on conflict (usuario_id) do nothing;
+  select * into estado from public.infiltrado_bloqueios
+    where usuario_id = auth.uid() for update;
+  if estado.bloqueado_ate is not null and estado.bloqueado_ate <= now() then
+    update public.infiltrado_avaliacoes
+       set ciclo = estado.ciclo + 1
+     where alvo_id = auth.uid() and tipo = 'denuncia'
+       and ciclo = estado.ciclo
+       and criado_em > estado.bloqueado_desde;
+    update public.infiltrado_bloqueios
+       set bloqueado_desde = null, bloqueado_ate = null,
+           ciclo = estado.ciclo + 1, atualizado_em = now()
+     where usuario_id = auth.uid()
+     returning * into estado;
+  end if;
+  select count(distinct avaliador_id) into total_likes
+    from public.infiltrado_avaliacoes
+   where alvo_id = auth.uid() and tipo = 'like' and valida;
+  select count(distinct avaliador_id) into total_denuncias
+    from public.infiltrado_avaliacoes
+   where alvo_id = auth.uid() and tipo = 'denuncia' and valida
+     and ciclo = estado.ciclo;
+  return jsonb_build_object(
+    'bloqueado_ate', estado.bloqueado_ate,
+    'likes', total_likes,
+    'denuncias', total_denuncias);
+end $$;
+grant execute on function public.status_bloqueio_jogos() to authenticated;
+
+-- Selo público do perfil: só diz se está bloqueado e até quando.
+create or replace function public.bloqueio_jogos(p_id uuid)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'bloqueado', coalesce(bloqueado_ate > now(), false),
+    'bloqueado_ate', case when bloqueado_ate > now()
+                          then bloqueado_ate else null end)
+    from (select (select bloqueado_ate
+                    from public.infiltrado_bloqueios
+                   where usuario_id = p_id) as bloqueado_ate) s;
+$$;
+grant execute on function public.bloqueio_jogos(uuid) to anon, authenticated;
+
+-- Avaliar no fim da partida: um voto por pessoa/partida. A 10ª
+-- denúncia de pessoa diferente bloqueia o multiplayer por 24h.
+create or replace function public.avaliar_infiltrado(
+  p_alvo uuid, p_tipo text, p_partida text, p_motivo text default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare estado record; existente record; total int; motivo_limpo text;
+begin
+  if auth.uid() is null then raise exception 'Entre na sua conta.'; end if;
+  if p_tipo not in ('like','denuncia') then
+    raise exception 'Avaliacao invalida.';
+  end if;
+  if p_alvo is null or p_alvo = auth.uid() then
+    raise exception 'Voce nao pode se avaliar.';
+  end if;
+  if p_partida is null or char_length(trim(p_partida)) < 1
+     or char_length(p_partida) > 80 then
+    raise exception 'Partida invalida.';
+  end if;
+  motivo_limpo := nullif(trim(coalesce(p_motivo, '')), '');
+  if p_tipo = 'denuncia' and (motivo_limpo is null
+     or char_length(motivo_limpo) < 3) then
+    raise exception 'Escreva o motivo da denuncia.';
+  end if;
+  if p_tipo = 'like' then motivo_limpo := null; end if;
+  if not exists (select 1 from public.perfis where id = p_alvo) then
+    raise exception 'Jogador nao encontrado.';
+  end if;
+  insert into public.infiltrado_bloqueios (usuario_id)
+    values (p_alvo) on conflict (usuario_id) do nothing;
+  select * into estado from public.infiltrado_bloqueios
+    where usuario_id = p_alvo for update;
+  if estado.bloqueado_ate is not null and estado.bloqueado_ate <= now() then
+    update public.infiltrado_avaliacoes
+       set ciclo = estado.ciclo + 1
+     where alvo_id = p_alvo and tipo = 'denuncia'
+       and ciclo = estado.ciclo
+       and criado_em > estado.bloqueado_desde;
+    update public.infiltrado_bloqueios
+       set bloqueado_desde = null, bloqueado_ate = null,
+           ciclo = estado.ciclo + 1, atualizado_em = now()
+     where usuario_id = p_alvo
+     returning * into estado;
+  end if;
+  insert into public.infiltrado_avaliacoes
+    (avaliador_id, alvo_id, partida, tipo, motivo, ciclo)
+    values (auth.uid(), p_alvo, trim(p_partida), p_tipo,
+            motivo_limpo, estado.ciclo)
+    on conflict (avaliador_id, alvo_id, partida) do nothing
+    returning * into existente;
+  if existente.id is null then
+    select * into existente from public.infiltrado_avaliacoes
+     where avaliador_id = auth.uid() and alvo_id = p_alvo
+       and partida = trim(p_partida);
+    return jsonb_build_object('ok', true, 'ja_avaliou', true,
+                              'tipo', existente.tipo);
+  end if;
+  if p_tipo = 'denuncia'
+     and (estado.bloqueado_ate is null or estado.bloqueado_ate <= now()) then
+    select count(distinct avaliador_id) into total
+      from public.infiltrado_avaliacoes
+     where alvo_id = p_alvo and tipo = 'denuncia' and valida
+       and ciclo = estado.ciclo;
+    if total >= 10 then
+      update public.infiltrado_bloqueios
+         set bloqueado_desde = now(),
+             bloqueado_ate = now() + interval '24 hours',
+             atualizado_em = now()
+       where usuario_id = p_alvo;
+    end if;
+  end if;
+  return jsonb_build_object('ok', true, 'ja_avaliou', false,
+                            'tipo', p_tipo);
+end $$;
+grant execute on function public.avaliar_infiltrado(uuid, text, text, text)
+  to authenticated;
+
+-- Painel de moderação/criador: denúncias aguardando avaliação,
+-- com motivo, quem denunciou e quem foi denunciado. Só moderador
+-- e criador veem; público nunca vê motivo nem quem denunciou.
+create or replace function public.listar_denuncias_infiltrado()
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  if not (public.eh_criador() or public.eh_moderador()) then
+    raise exception 'So a moderacao e o criador veem as denuncias do jogo.';
+  end if;
+  return coalesce((
+    select jsonb_agg(item order by item->>'criado_em')
+    from (
+      select jsonb_build_object(
+        'id', a.id,
+        'motivo', a.motivo,
+        'status', a.status,
+        'criado_em', a.criado_em,
+        'alvo_id', a.alvo_id,
+        'alvo_nome', alvo.nome,
+        'alvo_usuario', alvo.usuario,
+        'denunciante_nome', denunciante.nome,
+        'denunciante_usuario', denunciante.usuario,
+        'moderador_usuario', moderador.usuario,
+        'denuncias_ciclo', (
+          select count(distinct x.avaliador_id)
+            from public.infiltrado_avaliacoes x
+           where x.alvo_id = a.alvo_id and x.tipo = 'denuncia'
+             and x.valida and x.ciclo = a.ciclo),
+        'bloqueado_ate', (
+          select case when b.bloqueado_ate > now()
+                      then b.bloqueado_ate else null end
+            from public.infiltrado_bloqueios b
+           where b.usuario_id = a.alvo_id)
+      ) as item
+      from public.infiltrado_avaliacoes a
+      join public.perfis alvo on alvo.id = a.alvo_id
+      join public.perfis denunciante on denunciante.id = a.avaliador_id
+      left join public.perfis moderador on moderador.id = a.moderador_id
+      where a.tipo = 'denuncia'
+        and a.status in ('pendente','avaliada_moderador')
+      order by a.criado_em
+      limit 200
+    ) lista
+  ), '[]'::jsonb);
+end $$;
+grant execute on function public.listar_denuncias_infiltrado()
+  to authenticated;
+
+-- Avaliar/decidir: moderador marca que avaliou; só o criador
+-- mantém a denúncia ou diz que não vale (sai da contagem e, se
+-- cair abaixo de 10, o bloqueio de 24h é levantado).
+create or replace function public.decidir_denuncia_infiltrado(
+  p_id uuid, p_decisao text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare denuncia record; estado record; total int;
+begin
+  if p_decisao = 'avaliar' then
+    if not (public.eh_criador() or public.eh_moderador()) then
+      raise exception 'So a moderacao e o criador avaliam.';
+    end if;
+    update public.infiltrado_avaliacoes
+       set status = 'avaliada_moderador',
+           moderador_id = auth.uid(), avaliado_em = now()
+     where id = p_id and tipo = 'denuncia'
+       and status in ('pendente','avaliada_moderador')
+     returning * into denuncia;
+    if denuncia.id is null then
+      raise exception 'Denuncia nao encontrada.';
+    end if;
+    return jsonb_build_object('ok', true, 'status', denuncia.status);
+  end if;
+  if p_decisao not in ('manter','nao_vale') then
+    raise exception 'Decisao invalida.';
+  end if;
+  if not public.eh_criador() then
+    raise exception 'So o criador decide a denuncia do jogo.';
+  end if;
+  select * into denuncia from public.infiltrado_avaliacoes
+   where id = p_id and tipo = 'denuncia'
+     and status in ('pendente','avaliada_moderador')
+   for update;
+  if denuncia.id is null then
+    raise exception 'Denuncia nao encontrada.';
+  end if;
+  update public.infiltrado_avaliacoes
+     set status = case when p_decisao = 'manter'
+                       then 'mantida' else 'nao_vale' end,
+         valida = (p_decisao = 'manter'),
+         decidido_em = now()
+   where id = p_id;
+  if p_decisao = 'nao_vale' then
+    select * into estado from public.infiltrado_bloqueios
+     where usuario_id = denuncia.alvo_id for update;
+    if estado.usuario_id is not null
+       and estado.bloqueado_ate is not null
+       and estado.bloqueado_ate > now()
+       and denuncia.ciclo = estado.ciclo then
+      select count(distinct avaliador_id) into total
+        from public.infiltrado_avaliacoes
+       where alvo_id = denuncia.alvo_id and tipo = 'denuncia'
+         and valida and ciclo = estado.ciclo;
+      if total < 10 then
+        update public.infiltrado_bloqueios
+           set bloqueado_desde = null, bloqueado_ate = null,
+               atualizado_em = now()
+         where usuario_id = denuncia.alvo_id;
+      end if;
+    end if;
+  end if;
+  return jsonb_build_object('ok', true,
+    'status', case when p_decisao = 'manter'
+                   then 'mantida' else 'nao_vale' end);
+end $$;
+grant execute on function public.decidir_denuncia_infiltrado(uuid, text)
+  to authenticated;
+
+-- Contagem pública da pasta do criador passa a incluir as
+-- denúncias do jogo aguardando avaliação (só o número).
+create or replace function public.contar_avaliacao_criador()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'post', count(*) filter (where tipo = 'post'),
+    'comentario', count(*) filter (where tipo = 'comentario'),
+    'curso', count(*) filter (where tipo = 'curso'),
+    'louvor', count(*) filter (where tipo = 'louvor'),
+    'infiltrado', (select count(*)
+                     from public.infiltrado_avaliacoes
+                    where tipo = 'denuncia'
+                      and status in ('pendente','avaliada_moderador')),
+    'total', count(*) + (select count(*)
+                           from public.infiltrado_avaliacoes
+                          where tipo = 'denuncia'
+                            and status in ('pendente','avaliada_moderador')))
+  from public.avaliacao_criador;
+$$;
+grant execute on function public.contar_avaliacao_criador()
+  to anon, authenticated;

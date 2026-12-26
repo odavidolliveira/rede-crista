@@ -1,7 +1,7 @@
 // Rede Cristã — service worker leve.
 // Estratégia: rede primeiro para a página e os arquivos do site, para nunca
 // prender ninguém numa versão velha; o cache só entra quando está offline.
-const CACHE = 'rede-crista-v63';
+const CACHE = 'rede-crista-v64';
 const ESSENCIAL = [
   './',
   './index.html',
@@ -14,7 +14,10 @@ const ESSENCIAL = [
   './jogo-golias.js',
   './jogo-arca.js',
   './jogo-viuva.js',
-  './jogo-memoria.js'
+  './jogo-memoria.js',
+  './jogo-infiltrado.js',
+  './jogo-ovelhadoku.js',
+  './jogo-desenho.js'
 ];
 
 self.addEventListener('install', (event) => {
