@@ -66,6 +66,14 @@ nav button{background:transparent;color:var(--texto-suave);padding:7px 4px;font-
 nav button.active{color:var(--primaria)}
 nav button svg{display:block;margin:0 auto 2px;width:22px;height:22px}
 nav{z-index:50}
+/* Dentro do jogo (Desenho/Infiltrado) some o menu de baixo e o resto
+   da Rede; ao sair do jogo, tudo volta sozinho (David, 2026-12-26). */
+body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela){overflow:hidden;overscroll-behavior:none}
+body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela) nav,
+body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela) header,
+body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela) #seletor-tema,
+body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela) #cronometro-app,
+body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela) #player-louvor{display:none!important}
 @media (min-width:768px){
 nav{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--borda);justify-content:center;gap:10px;padding:10px 14px;box-shadow:0 2px 8px rgba(23,105,170,.12)}
 nav button{font-size:16px;padding:12px 26px;border-radius:10px;cursor:pointer}
@@ -261,24 +269,30 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 .verso-desafio p{margin:6px 0}
 #jogos-conteudo .jogo-card,#jogo-jesus-conteudo .jogo-card{min-height:216px;display:flex;flex-direction:column;box-sizing:border-box}
 #jogos-conteudo.grade-jogos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.jogos-secao{grid-column:1/-1;margin:18px 2px 2px;font-size:21px;color:var(--titulo)}
+/* display:grid acima venceria o atributo hidden (a grade continuava
+   aparecendo embaixo da tela do jogo): hidden manda na aba Jogos. */
+#jogos [hidden]{display:none!important}
+#jogos{scroll-margin-top:56px}
+.jogos-secao{grid-column:1/-1;margin:16px 2px 2px;font-size:19px;color:var(--titulo)}
 .jogos-secao:first-of-type{margin-top:6px}
 #jogos-conteudo.grade-jogos .jogos-secao{margin-top:10px}
-.jogo-tile{position:relative;border-radius:20px;padding:14px 12px 12px;color:#fff;overflow:hidden;min-height:218px;display:flex;flex-direction:column;box-shadow:0 6px 16px rgba(0,0,0,.18);cursor:pointer}
-.jogo-tile.destaque{min-height:190px;margin-bottom:12px}
-.jogo-tile h3{color:#fff;margin:6px 0 2px;font-size:19px;line-height:1.15;text-shadow:0 1px 3px rgba(0,0,0,.35)}
-.jogo-tile.destaque h3{font-size:26px}
-.jogo-tile .desc{font-size:12.5px;line-height:1.35;opacity:.95;margin:0}
-.jogo-tile .prog{font-size:11.5px;opacity:.9;margin:6px 0 0}
-.jogo-cena{font-size:58px;line-height:1;text-align:right;filter:drop-shadow(0 6px 6px rgba(0,0,0,.3))}
-.jogo-tile.destaque .jogo-cena{font-size:84px}
+.jogo-tile{position:relative;border-radius:20px;padding:11px;color:#fff;overflow:hidden;aspect-ratio:1/1.05;display:flex;flex-direction:column;box-shadow:0 6px 16px rgba(0,0,0,.18);cursor:pointer}
+.jogo-tile.destaque{aspect-ratio:auto;min-height:148px;margin-bottom:12px}
+.jogo-tile h3{color:#fff;margin:4px 0 0;font-size:17px;line-height:1.15;text-shadow:0 1px 3px rgba(0,0,0,.35);overflow-wrap:break-word}
+.jogo-tile.destaque h3{font-size:22px}
+.jogo-tile .prog{font-size:11.5px;line-height:1.3;opacity:.95;margin:5px 0 0}
+.jogo-cena{font-size:46px;line-height:1;text-align:right;min-height:50px;margin-top:12px;text-shadow:0 5px 6px rgba(0,0,0,.3)}
+.jogo-tile.destaque .jogo-cena{font-size:60px;min-height:62px;margin-top:8px}
 .jogo-cena span{display:inline-block;animation:jogoFlutua 2.6s ease-in-out infinite}
+.jogo-tile.fora-tela .jogo-cena span{animation-play-state:paused}
 .jogo-cena span:nth-child(2){animation-delay:.5s;font-size:.62em}
 .jogo-cena span:nth-child(3){animation-delay:1s;font-size:.5em}
 @keyframes jogoFlutua{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
-.jogo-selo{position:absolute;top:0;left:0;background:#ff7a1a;color:#fff;font-size:11px;font-weight:800;padding:4px 12px 4px 10px;border-radius:0 0 14px 0;letter-spacing:.02em}
+.jogo-selo{position:absolute;top:0;left:0;background:#ff7a1a;color:#fff;font-size:11.5px;font-weight:800;padding:4px 12px 4px 10px;border-radius:0 0 14px 0;letter-spacing:.02em}
 .jogo-selo.popular{background:#ffb300;color:#5b3a00}
-.jogo-entrar{margin-top:auto;background:#fff;color:#173a5e;font-weight:800;border-radius:999px;padding:11px 10px;width:100%;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.play-tri{flex:none;width:0;height:0;border-top:.34em solid transparent;border-bottom:.34em solid transparent;border-left:.55em solid currentColor;border-radius:2px}
+.jogo-entrar,.jogo-tela-jogar,.jogo-start-botao{display:flex;align-items:center;justify-content:center;gap:.55em}
+.jogo-entrar{margin-top:auto;background:#fff;color:#173a5e;font-weight:800;border-radius:999px;padding:9px;width:100%;font-size:14.5px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .jogo-fase1{background:none;border:none;color:#fff;text-decoration:underline;font-size:12px;padding:7px 4px 0;align-self:center;opacity:.95}
 .jogo-tile .aviso-jogo{background:rgba(255,255,255,.94);color:#173a5e;border-radius:12px;padding:8px;margin-top:8px;font-size:13px}
 .jogo-tile .aviso-jogo:empty{display:none}
@@ -292,39 +306,41 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 .cor-infiltrado{background:linear-gradient(135deg,#f97316,#c2410c 55%,#7c2d12)}
 .cor-ovelhadoku{background:linear-gradient(135deg,#a78bfa,#7c5cd6 55%,#4c2f9e)}
 .cor-desenho{background:linear-gradient(135deg,#f59e0b,#ea580c 55%,#b91c1c)}
-@media (max-width:380px){.jogo-tile{min-height:205px;padding:12px 10px}.jogo-cena{font-size:48px}.jogo-tile h3{font-size:17px}}
+@media (max-width:380px){.jogo-tile{padding:10px}.jogo-cena{font-size:40px;min-height:44px;margin-top:10px}.jogo-tile h3{font-size:16px}.jogo-entrar{padding:8px}}
+@media (min-width:760px){#jogos-conteudo.grade-jogos{grid-template-columns:repeat(3,1fr)}}
 @media (prefers-reduced-motion:reduce){.jogo-cena span{animation:none}}
 .jogo-tela{max-width:760px;margin:0 auto}
-.jogo-tela-voltar{background:var(--fundo-claro);color:var(--primaria);font-weight:800;border-radius:999px;padding:10px 16px;margin:2px 0 12px}
-.jogo-tela-heroi{position:relative;border-radius:24px;padding:22px 18px 18px;color:#fff;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.2)}
-.jogo-tela-heroi h3{color:#fff;font-size:30px;line-height:1.1;margin:8px 0 6px;text-shadow:0 2px 4px rgba(0,0,0,.35)}
-.jogo-tela-heroi .desc{font-size:16px;line-height:1.45;margin:0;max-width:34em}
-.jogo-tela-cena{font-size:96px;line-height:1;text-align:right;filter:drop-shadow(0 8px 8px rgba(0,0,0,.3))}
+.jogo-tela-voltar{background:var(--fundo-claro);color:var(--primaria);font-weight:800;border-radius:999px;padding:9px 15px;margin:2px 0 10px;font-size:14.5px}
+.jogo-tela-heroi{position:relative;border-radius:24px;padding:16px;color:#fff;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.2)}
+.jogo-tela-heroi h3{color:#fff;font-size:24px;line-height:1.15;margin:6px 0 5px;text-shadow:0 2px 4px rgba(0,0,0,.35)}
+.jogo-tela-heroi .desc{font-size:14.5px;line-height:1.45;margin:0;max-width:34em}
+.jogo-tela-cena{font-size:70px;line-height:1;text-align:right;text-shadow:0 7px 8px rgba(0,0,0,.3)}
 .jogo-tela-cena span{display:inline-block;animation:jogoFlutua 2.6s ease-in-out infinite}
 .jogo-tela-cena span:nth-child(2){animation-delay:.5s;font-size:.62em}
 .jogo-tela-cena span:nth-child(3){animation-delay:1s;font-size:.5em}
-.jogo-tela-prog{display:inline-block;background:rgba(255,255,255,.94);color:#173a5e;font-weight:800;border-radius:999px;padding:7px 13px;margin:12px 0 0;font-size:13.5px}
-.jogo-tela-bloco{background:var(--cartao);border:1px solid var(--borda);border-radius:18px;padding:14px 16px;margin-top:12px}
-.jogo-tela-bloco h4{margin:0 0 8px;font-size:18px;color:var(--titulo)}
-.jogo-tela-bloco ol,.jogo-tela-bloco ul{margin:0;padding-left:22px;line-height:1.55}
+.jogo-tela-prog{display:inline-block;background:rgba(255,255,255,.94);color:#173a5e;font-weight:800;border-radius:999px;padding:6px 12px;margin:10px 0 0;font-size:12.5px}
+.jogo-tela-bloco{background:var(--cartao);border:1px solid var(--borda);border-radius:18px;padding:12px 14px;margin-top:10px;font-size:14.5px}
+.jogo-tela-bloco h4{margin:0 0 7px;font-size:16px;color:var(--titulo)}
+.jogo-tela-bloco ol,.jogo-tela-bloco ul{margin:0;padding-left:20px;line-height:1.5}
 .jogo-tela-bloco li{margin:4px 0}
-.jogo-tela-jogar{width:100%;background:#1d9e57;color:#fff;border:none;border-radius:999px;padding:17px 12px;font-size:20px;font-weight:900;margin-top:14px;box-shadow:0 4px 0 rgba(0,0,0,.25);cursor:pointer}
-.jogo-tela-convidar{width:100%;background:var(--primaria);color:var(--sobre-primaria);border:none;border-radius:999px;padding:14px 12px;font-size:16px;font-weight:900;margin-top:10px;cursor:pointer}
+.jogo-tela-jogar{width:100%;background:#1d9e57;color:#fff;border:none;border-radius:999px;padding:14px 12px;font-size:17px;font-weight:900;margin-top:12px;box-shadow:0 4px 0 rgba(0,0,0,.25);cursor:pointer}
+.jogo-tela-convidar{width:100%;background:var(--primaria);color:var(--sobre-primaria);border:none;border-radius:999px;padding:12px;font-size:15px;font-weight:900;margin-top:9px;cursor:pointer}
 .jogo-tela-fase1{display:block;margin:10px auto 0;background:none;border:none;color:var(--primaria);text-decoration:underline;font-size:14px;padding:8px;cursor:pointer}
 .jogo-tela-aviso:empty{display:none}
 .jogo-tela-aviso{background:var(--fundo-suave);border-radius:14px;padding:12px;margin-top:12px;line-height:1.5}
-@media (max-width:380px){.jogo-tela-cena{font-size:74px}.jogo-tela-heroi h3{font-size:25px}}
+@media (max-width:380px){.jogo-tela-cena{font-size:60px}.jogo-tela-heroi h3{font-size:22px}}
 @media (prefers-reduced-motion:reduce){.jogo-tela-cena span{animation:none}}
-.jogo-start-heroi{min-height:min(72dvh,620px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px 22px 30px}
-.jogo-start-heroi .jogo-tela-cena{text-align:center;font-size:128px;margin-bottom:10px}
-.jogo-start-heroi h3{font-size:38px;margin:6px 0 8px}
+.jogo-start-heroi{min-height:min(64dvh,560px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 20px 24px}
+.jogo-start-heroi .jogo-tela-cena{text-align:center;font-size:100px;margin-bottom:8px}
+.jogo-start-heroi h3{font-size:30px;margin:5px 0 7px}
 .jogo-start-heroi .desc{max-width:30em}
-.jogo-start-botao{margin-top:28px;background:#fff;color:#14532d;border:none;border-radius:999px;padding:20px 64px;font-size:30px;font-weight:900;letter-spacing:2px;cursor:pointer;box-shadow:0 7px 0 rgba(0,0,0,.32);animation:jogoStartPulsa 1.6s ease-in-out infinite}
+.jogo-start-botao{margin-top:22px;background:#fff;color:#14532d;border:none;border-radius:999px;padding:16px 52px;font-size:26px;font-weight:900;letter-spacing:2px;cursor:pointer;box-shadow:0 7px 0 rgba(0,0,0,.32);animation:jogoStartPulsa 1.6s ease-in-out infinite}
 .jogo-start-botao:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.32)}
 @keyframes jogoStartPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-@media (max-width:380px){.jogo-start-heroi .jogo-tela-cena{font-size:96px}.jogo-start-heroi h3{font-size:30px}.jogo-start-botao{font-size:25px;padding:17px 48px}}
+@media (max-width:380px){.jogo-start-heroi .jogo-tela-cena{font-size:82px}.jogo-start-heroi h3{font-size:26px}.jogo-start-botao{font-size:23px;padding:14px 42px}}
 @keyframes jogoStartFundo{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 .jogo-start-heroi{background-size:180% 180%;animation:jogoStartFundo 9s ease-in-out infinite}
+@media (pointer:coarse){.jogo-start-heroi{animation:none}}
 .jogo-start-notas{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .jogo-start-notas span{position:absolute;bottom:-34px;font-size:26px;opacity:0;animation:jogoNotaSobe 5.5s linear infinite}
 .jogo-start-notas span:nth-child(1){left:8%;animation-delay:0s}
@@ -334,7 +350,7 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 .jogo-start-notas span:nth-child(5){left:55%;animation-delay:3.1s;font-size:18px}
 @keyframes jogoNotaSobe{0%{transform:translateY(0) rotate(-8deg);opacity:0}12%{opacity:.85}100%{transform:translateY(-560px) rotate(10deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.jogo-start-botao,.jogo-start-heroi,.jogo-start-notas span{animation:none}.jogo-start-notas{display:none}}
-.jogo-convidar{margin-top:8px;background:rgba(255,255,255,.16);color:#fff;border:2px solid rgba(255,255,255,.75);font-weight:800;border-radius:999px;padding:9px 10px;width:100%;font-size:14px}
+.jogo-convidar{margin-top:8px;background:rgba(255,255,255,.16);color:#fff;border:2px solid rgba(255,255,255,.75);font-weight:800;border-radius:999px;padding:8px 10px;width:100%;font-size:13.5px}
 .convite-fundo{position:fixed;inset:0;z-index:10000;background:rgba(5,20,40,.62);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
 .convite-caixa{background:var(--cartao,#fff);color:var(--texto,#173a5e);border-radius:22px;max-width:460px;width:100%;max-height:88vh;max-height:88dvh;overflow:auto;padding:20px;box-sizing:border-box;box-shadow:0 24px 60px rgba(0,0,0,.4)}
 .convite-caixa h3{margin:0 0 6px;color:var(--titulo,#173a5e)}
@@ -779,6 +795,9 @@ button,input,textarea,select{font-family:var(--fonte-app)}
 .filme-creditos{margin:0 0 12px;font-size:13.5px}
 .filme-player{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
 .filme-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.filme-fachada{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:#000;cursor:pointer}
+.filme-fachada img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
+.filme-fachada .play-grande{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:48px;border-radius:14px;background:rgba(200,0,0,.92);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px}
 .filme-preto{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;color:#fff;text-decoration:none;font-size:64px}
 .filme-preto:hover{color:var(--destaque)}
 .filme-aviso-fora{font-size:13.5px;margin:10px 0 0}
@@ -1205,8 +1224,8 @@ function alternarCabecalho(){
 </section>
 
 <section id="jogos" class="page">
-<h2>🎮 Biblioteca de jogos</h2>
-<p class="muted">Todos os jogos da Rede Cristã num lugar só. Entre na sua conta para o progresso ficar salvo no seu perfil. <span id="online-jogos"></span></p>
+<h2 id="jogos-titulo">🎮 Biblioteca de jogos</h2>
+<p class="muted" id="jogos-apresentacao">Todos os jogos da Rede Cristã num lugar só. Entre na sua conta para o progresso ficar salvo no seu perfil. <span id="online-jogos"></span></p>
 <div id="jogo-tela-conteudo" hidden></div>
 <h3 class="jogos-secao" id="jogos-secao-3d">🎮 Jogos em 3D</h3>
 <div id="jogo-jesus-conteudo"></div>
@@ -1565,7 +1584,7 @@ const LS_MIDIA='rc_midia_estado_v1';
 const JANELA_RETOMAR_TOCANDO=2*60*60*1000; // depois disso, volta pausado no momento exato
 const entradas=new Map();
 const suspensoes=new Set();
-let chaveAtiva=null, pausandoSistema=false, chavePausandoSistema=null, ultimoSalvamento=0;
+let chaveAtiva=null, pausandoSistema=false, chavePausandoSistema=null, ultimoSalvamento=0, assinaturaSessaoMidia='';
 let salvo=null;
 try{ salvo=JSON.parse(localStorage.getItem(LS_MIDIA)||'null'); }catch(e){ salvo=null; }
 if(!salvo||!salvo.ativo||!salvo.ativo.chave) salvo=null;
@@ -1604,11 +1623,17 @@ function estadoSalvo(){
 function salvar(forcado){
  const entrada=entradaAtiva(); if(!entrada) return;
  const agora=Date.now();
- if(!forcado&&agora-ultimoSalvamento<2000) return;
+ if(!forcado&&agora-ultimoSalvamento<3000) return;
  ultimoSalvamento=agora;
  salvo={versao:1,salvoEm:agora,ativo:descritorSeguro(entrada.descritor)};
  try{ localStorage.setItem(LS_MIDIA,JSON.stringify(salvo)); }catch(e){}
- atualizarMediaSession(entrada);
+ // Fluidez: metadata/handlers da Media Session só mudam quando faixa ou
+ // estado mudam — recriar tudo a cada salvamento pesava no aparelho.
+ const assinatura=entrada.chave+'|'+(entrada.descritor.videoId||entrada.descritor.src||'')
+  +'|'+(entrada.descritor.titulo||'')+'|'+(entrada.descritor.tocando?'1':'0');
+ if(forcado||assinatura!==assinaturaSessaoMidia){
+  assinaturaSessaoMidia=assinatura; atualizarMediaSession(entrada);
+ }
 }
 function limpar(chave){
  const entrada=entradaAtiva();
@@ -1697,7 +1722,7 @@ function registrar(chave,descritor,controles,opcoes){
   const s=salvo.ativo;
   entrada.descritor.tempo=numero(s.tempo);
   entrada.descritor.duracao=numero(s.duracao);
-  entrada.descritor.tocando=!!s.tocando&&recente(salvo.salvoEm);
+  entrada.descritor.tocando=opcoes.forcarPlay?true:(!!s.tocando&&recente(salvo.salvoEm));
   if(s.dados) entrada.descritor.dados=Object.assign({},s.dados,entrada.descritor.dados||{});
   entrada.restauradoDoSalvo=true;
  }
@@ -2002,6 +2027,7 @@ function criarYoutube(container,opcoes){
      events:{
       onReady:function(ev){
        pronto=true; tentativas=0;
+       try{ if(opcoes.qualidade&&ev.target.setPlaybackQuality) ev.target.setPlaybackQuality(opcoes.qualidade); }catch(e){}
        try{
         const dadosVideo=ev.target.getVideoData?ev.target.getVideoData():null;
         if(dadosVideo&&dadosVideo.video_id) entrada.descritor.videoId=dadosVideo.video_id;
@@ -2029,6 +2055,7 @@ function criarYoutube(container,opcoes){
         }
        }catch(e){}
        if(estado===1||estado===3){
+        try{ if(opcoes.qualidade&&ev.target.setPlaybackQuality) ev.target.setPlaybackQuality(opcoes.qualidade); }catch(e){}
         ativar(entrada,true);
        }else if(estado===2){
         if(chaveAtiva===chave&&!ehPausaDoSistema(chave)&&!suspensoes.size
@@ -2104,6 +2131,33 @@ function criarYoutube(container,opcoes){
    player=null; frameFallback=null;
   }
  };
+ function trocar(novas){
+  // Troca de faixa sem destruir/recriar o iframe: loadVideoById no
+  // mesmo player. Recriar o player a cada louvor travava o aparelho.
+  if(destruido||!pronto) return false;
+  novas=novas||{};
+  ['aoTerminar','aoErro','aoAnterior','aoProxima','aoPronto','aoMudarEstado']
+   .forEach(k=>{ opcoes[k]=novas[k]||null; });
+  const d=entrada.descritor;
+  d.videoId=novas.videoId||''; d.titulo=novas.titulo||'Vídeo';
+  d.autor=novas.autor||''; d.tempo=numero(novas.inicio); d.duracao=0;
+  d.tocando=novas.autoplay!==false;
+  d.dados=Object.assign({},novas.dados||{});
+  tentativas=0;
+  if(player&&(player.loadVideoById||player.cueVideoById)){
+   try{
+    if(d.tocando) player.loadVideoById({videoId:d.videoId,startSeconds:d.tempo});
+    else player.cueVideoById({videoId:d.videoId,startSeconds:d.tempo});
+   }catch(e){ return false; }
+  }else if(frameFallback){
+   frameFallback.src='https://www.youtube-nocookie.com/embed/'
+    +encodeURIComponent(d.videoId)+'?rel=0&playsinline=1&enablejsapi=1&start='
+    +Math.floor(d.tempo)+(d.tocando?'&autoplay=1':'');
+   frameFallback.title=d.titulo;
+  }else return false;
+  ativar(entrada,d.tocando);
+  return true;
+ }
  entrada=registrar(chave,{
   tipo:'youtube',contexto:opcoes.contexto||'',titulo:opcoes.titulo||'Vídeo',
   autor:opcoes.autor||'',videoId:opcoes.videoId||'',
@@ -2115,7 +2169,9 @@ function criarYoutube(container,opcoes){
  montar();
  return {entrada:entrada,
   get player(){ return player; },
+  get pronto(){ return pronto; },
   play:controles.play,pause:controles.pause,seek:controles.seek,
+  trocar:trocar,
   destruir:controles.destruir,recriar:controles.recriar};
 }
 
@@ -2191,10 +2247,10 @@ function criarSpotify(container,opcoes){
       if(document.visibilityState!=='visible') return;
       if(dados.position!=null) entrada.descritor.tempo=numero(dados.position)/1000;
       if(dados.duration) entrada.descritor.duracao=numero(dados.duration)/1000;
-      if(dados.isPaused===false) ativar(entrada,true);
+      if(dados.isPaused===false&&!entrada.descritor.tocando) ativar(entrada,true);
       else if(dados.isPaused===true&&chaveAtiva===chave&&!ehPausaDoSistema(chave)
               &&!suspensoes.size&&document.visibilityState==='visible'){
-       entrada.descritor.tocando=false; salvar(true);
+       if(entrada.descritor.tocando){ entrada.descritor.tocando=false; salvar(true); }
       }else if(chaveAtiva===chave) salvar(false);
      });
     });
@@ -2338,7 +2394,7 @@ setInterval(()=>{
  if(document.visibilityState!=='visible'||suspensoes.size||pausandoSistema) return;
  if(entrada.controles.estaNaTela&&!entrada.controles.estaNaTela()) return;
  capturar(entrada,false); salvar(false);
-},500);
+},1000);
 
 // Prévias de áudio do compositor/perfil também voltam do mesmo segundo.
 ['previa-audio-el','previa-audio-perfil-el'].forEach(id=>{
@@ -2358,6 +2414,28 @@ window.RC_MIDIA={
  limpar:limpar,
  salvarAgora:function(){ const e=entradaAtiva(); if(e){ capturar(e,true); salvar(true); } },
  retomarAgora:aoVoltar,
+ alternarPausa:function(){
+  const e=entradaAtiva(); if(!e) return null;
+  if(e.descritor.tocando){
+   pausarEntrada(e,false); salvar(true); atualizarMediaSession(e);
+   return false;
+  }
+  e.descritor.tocando=true;
+  if(retomarExato(e)) agendarConferenciasRetomada(e);
+  atualizarMediaSession(e);
+  return true;
+ },
+ /* Fluidez: filme/curso fora da aba pausa de verdade (nada
+    decodificando escondido); o louvor segue em segundo plano. */
+ pausarForaDaAba:function(aba){
+  entradas.forEach(function(e){
+   const ctx=e.descritor.contexto||'';
+   if(!e.descritor.tocando) return;
+   if(ctx==='Filme'&&aba!=='filmes') pausarEntrada(e,false);
+   else if(ctx==='Curso'&&aba!=='cursos') pausarEntrada(e,false);
+  });
+  salvar(true);
+ },
  suspender:suspender,
  liberar:liberar,
  estaSuspenso:function(){ return suspensoes.size>0; },
@@ -2845,6 +2923,7 @@ document.getElementById(id).classList.add('active');
 // Radio/Spotify do Louvor nao tem player fixo: ao sair da aba, param
 // (sem controle visivel, nada fica tocando escondido).
 if(id!=='louvor'){ try{ if(typeof pararRadioLouvor==='function') pararRadioLouvor(); if(typeof limparEmbedSpotify==='function') limparEmbedSpotify(); }catch(e){} }
+try{ if(window.RC_MIDIA&&RC_MIDIA.pausarForaDaAba) RC_MIDIA.pausarForaDaAba(id); }catch(e){}
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
 if(botao) botao.classList.add('active');
 else if(id==='circulo'){ const bp=document.querySelector('nav button[data-aba="circulo"]'); if(bp) bp.classList.add('active'); }
@@ -3739,7 +3818,7 @@ function renderizarCertificado(caixa,curso){
 // Só conteúdo público entra no texto. Post só-círculo ou de perfil privado
 // nem ganha botão: nada privado vaza para fora da Rede Cristã.
 const ENDERECO_REDE='https://odavidolliveira.github.io/rede-crista/';
-const ENDERECO_CRIAR_CONTA=ENDERECO_REDE+'?criar-conta';
+const ENDERECO_CRIAR_CONTA=ENDERECO_REDE+'#criar-conta';
 const SVG_COMPARTILHAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg>';
 function trechoCompartilhar(texto,limite){
  const limpo=String(texto||'').replace(/\s+/g,' ').trim();
@@ -3755,7 +3834,7 @@ function textoCompartilharApp(){
   +'\n'+ENDERECO_CRIAR_CONTA;
 }
 function compartilharApp(){ return compartilharWhatsApp(textoCompartilharApp()); }
-let rotaCriarContaAplicada=false;
+let rotaCriarContaAplicada=false, rotaCriarContaPendente=false;
 function chegouParaCriarConta(){
  const busca=new URLSearchParams(location.search||'');
  const hashBruto=(location.hash||'').replace(/^#/,'');
@@ -3767,10 +3846,18 @@ function chegouParaCriarConta(){
   ||hash.has('access_token')) return false;
  return busca.has('criar-conta')||hashBruto==='criar-conta';
 }
-function abrirCriarContaPeloLink(){
- if(rotaCriarContaAplicada||!chegouParaCriarConta()) return false;
- rotaCriarContaAplicada=true;
+function abrirCriarContaPeloLink(aposSessao){
+ if(rotaCriarContaAplicada) return false;
+ // Pendente: abrir a aba Perfil troca o hash para #perfil, então a
+ // chegada pelo link fica lembrada até a sessão resolver.
+ if(!rotaCriarContaPendente&&!chegouParaCriarConta()) return false;
+ rotaCriarContaPendente=true;
  irParaAba('perfil');
+ // Na nuvem, a sessão carrega de forma assíncrona: espera ela resolver
+ // antes de decidir, senão quem já tem conta vê o formulário de
+ // cadastro piscar. iniciarNuvem chama de novo com aposSessao=true.
+ if(MODO_NUVEM&&!aposSessao&&typeof supabase!=='undefined') return true;
+ rotaCriarContaAplicada=true; rotaCriarContaPendente=false;
  if(!contaAtual()){
   alternarForm(true);
   const form=document.getElementById('form-criar');
@@ -6912,15 +6999,16 @@ async function excluirContaNuvem(){
  alert('Perfil e publicações excluídos. O login (e-mail) só o dono do projeto apaga no painel.');
 }
 async function iniciarNuvem(){
- if(!MODO_NUVEM) return;
+ if(!MODO_NUVEM){ abrirCriarContaPeloLink(true); return; }
  detectarRetornoRecuperacao();
- if(typeof supabase==='undefined'){ alert('Não consegui carregar o serviço de contas. Confira a internet.'); return; }
+ if(typeof supabase==='undefined'){ alert('Não consegui carregar o serviço de contas. Confira a internet.'); abrirCriarContaPeloLink(true); return; }
  sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
  const {data}=await sb.auth.getSession();
  await carregarPerfilNuvem(data.session?data.session.user:null);
  await carregarPostsNuvem();
  await carregarCursosNuvem();
  atualizarTela();
+ abrirCriarContaPeloLink(true);
  if(modoRecuperacaoSenha) mostrarFormularioNovaSenha();
  sb.auth.onAuthStateChange(async(evento,session)=>{
   if(evento==='PASSWORD_RECOVERY') modoRecuperacaoSenha=true;
@@ -7918,6 +8006,7 @@ async function enviarMensagem(texto){
 function iniciarPollingChat(){
  if(pollingChat) return;
  pollingChat=setInterval(async()=>{
+  if(document.visibilityState!=='visible') return;
   const ativa=document.getElementById('conversas').classList.contains('active');
   if(!ativa||!contaAtual()) return;
   const antes=minhasMensagens().length;
@@ -8604,6 +8693,7 @@ function iniciarPollingNotificacoes(){
   // mensagem nova chegar no aparelho (se o sino estiver
   // ligado). Sem servidor de push, com o app totalmente
   // fechado o aviso só aparece ao abrir de novo.
+  if(document.visibilityState!=='visible') return;
   if(!contaAtual()) return;
   await carregarNotificacoes();
   const pagina=document.getElementById('notificacoes');
@@ -9228,6 +9318,7 @@ function mesclarDadosDesafio(local,nuvem){
    jogosJunto[id].pontos=jn.pontosV2?(jn.pontos||0):(jl.pontos||0);
    jogosJunto[id].pontosV2=1;
   }
+  if(id==='golias'&&(jl.jornada6||jn.jornada6)) jogosJunto[id].jornada6=1;
   if(id==='infiltrado'){
    jogosJunto[id].vitoriasCidadao=Math.max(jl.vitoriasCidadao||0,jn.vitoriasCidadao||0);
    jogosJunto[id].vitoriasInfiltrado=Math.max(jl.vitoriasInfiltrado||0,jn.vitoriasInfiltrado||0);
@@ -9326,9 +9417,9 @@ function conquistasDeDados(d){
  else if(jj.faseMaxima>=24) lista.push('Ministério de Jesus — chegou ao Ano 3');
  else if(jj.faseMaxima>=12) lista.push('Ministério de Jesus — completou o Ano 1');
  else if(jj.faseMaxima>=1) lista.push('Começou a jornada do Ministério de Jesus');
- if((jogos.memoria||{}).trofeuElefante) lista.push('🐘 Memória de elefante — completou Casais da Arca em menos de 2 minutos');
- if((jogos.memoria||{}).trofeuLeao) lista.push('🦁 Rei da selva — completou Casais da Arca em menos de 3 minutos');
- if((jogos.memoria||{}).trofeuPreguica) lista.push('🦥 Preguiça — completou Casais da Arca em 10 minutos ou mais');
+ if((jogos.memoria||{}).trofeuElefante) lista.push('🐘 Memória de elefante — Casais da Arca com média de menos de 5s por casal');
+ if((jogos.memoria||{}).trofeuLeao) lista.push('🦁 Rei da selva — Casais da Arca com média de menos de 7,5s por casal');
+ if((jogos.memoria||{}).trofeuPreguica) lista.push('🦥 Preguiça — Casais da Arca com média de 25s ou mais por casal');
  const nomesJogos={escolhe:'Deus escolhe Davi',golias:'Davi contra o Gigante',davi:'Davi fugindo de Saul',arca:'De dois em dois',viuva:'A Viúva e o Azeite',memoria:'Casais da Arca',infiltrado:'Cidadão ou Infiltrado?',ovelhadoku:'OvelhaDoku',desenho:'Que Desenho É Esse?'};
  const inf=jogos.infiltrado||{};
  if((inf.vitoriasCidadao||0)>=1) lista.push('🏠 Cidadão ou Infiltrado? — venceu como cidadão');
@@ -9351,7 +9442,7 @@ function conquistasDeDados(d){
   if(id==='infiltrado'||id==='ovelhadoku'||id==='desenho') return;
   const j=jogos[id]||{};
   if(j.concluiu>=1) lista.push('Completou o jogo '+nomesJogos[id]);
-  else if(j.faseMaxima>=((id==='golias'||id==='arca'||id==='viuva'||id==='memoria')?2:5)) lista.push(nomesJogos[id]+': chegou à fase '+(j.faseMaxima+1));
+  else if(j.faseMaxima>=((id==='arca'||id==='viuva'||id==='memoria')?2:5)) lista.push(nomesJogos[id]+': chegou à fase '+(j.faseMaxima+1));
   else if(j.faseMaxima>=1) lista.push('Começou o jogo '+nomesJogos[id]);
  });
  return lista;
@@ -9442,7 +9533,7 @@ function paginasAlbum(dados,proprio,completo){
  paginas.push({emoji:'🐑',titulo:'Deus escolhe Davi',secoes:[{itens:itensFasesAlbum(jogos.escolhe,
   ['O pastorzinho','O leão ataca','O urso também','Samuel é enviado','O filho forte','Nenhum dos sete','Falta um filho','Davi chega','A unção','O Espírito vem sobre Davi'],'🐑')}]});
  paginas.push({emoji:'🪨',titulo:'Davi contra o Gigante',secoes:[{itens:itensFasesAlbum(jogos.golias,
-  ['As cinco pedras','O gigante se move','Em nome do Senhor'],'🪨')}]});
+  ['O recado do pai','O desafio do gigante','A armadura de Saul','As cinco pedras','O vale','A funda'],'🪨')}]});
  paginas.push({emoji:'🏃',titulo:'Davi fugindo de Saul',secoes:[{itens:itensFasesAlbum(jogos.davi,
   ['A lança no palácio','A janela de Mical','Refúgio com Samuel','As flechas de Jônatas','A caverna de Adulão','Onde se esconder?','A ponta da capa','Mostrar a capa','A lança e a botija','Mostrar de longe'],'🏃')}]});
  paginas.push({emoji:'🛶',titulo:'De dois em dois',secoes:[{itens:itensFasesAlbum(jogos.arca,
@@ -9451,11 +9542,11 @@ function paginasAlbum(dados,proprio,completo){
   ['O cobrador vem','Fechar a porta e derramar','Pagar a dívida'],'🏺')}]});
  const mem=jogos.memoria||{};
  paginas.push({emoji:'🃏',titulo:'Casais da Arca',secoes:[
-  {titulo:'Fases',itens:itensFasesAlbum(mem,['De dois em dois','Entraram na arca','O Senhor fechou a porta'],'🃏')},
+  {titulo:'Fases',itens:itensFasesAlbum(mem,Array.from({length:36},(_,i)=>'Fase '+(i+1)),'🃏')},
   {titulo:'Troféus de tempo',itens:[
-   {emoji:'🐘',nome:'Memória de elefante — menos de 2 minutos',tem:!!mem.trofeuElefante},
-   {emoji:'🦁',nome:'Rei da selva — menos de 3 minutos',tem:!!mem.trofeuLeao},
-   {emoji:'🦥',nome:'Preguiça — 10 minutos ou mais',tem:!!mem.trofeuPreguica}
+   {emoji:'🐘',nome:'Memória de elefante — média de menos de 5s por casal',tem:!!mem.trofeuElefante},
+   {emoji:'🦁',nome:'Rei da selva — média de menos de 7,5s por casal',tem:!!mem.trofeuLeao},
+   {emoji:'🦥',nome:'Preguiça — média de 25s ou mais por casal',tem:!!mem.trofeuPreguica}
   ]}
  ]});
  const infAlbum=jogos.infiltrado||{};
@@ -9965,27 +10056,46 @@ const JOGOS_BIBLICOS={
     {texto:'O Espírito do Senhor se apoderou de Davi',certa:true,consequencia:'Isso mesmo: desde aquele dia, o Espírito do Senhor se apoderou de Davi.'}]}
   ]},
  golias:{titulo:'Davi contra o Gigante',
-  descricao:'Cinco pedras, uma funda e um gigante. Derrube Golias em nome do Senhor!',
+  descricao:'Do recado de Jessé à pedra na testa do gigante: seis fases em 1 Samuel 17.',
   finalTitulo:'O gigante caiu!',
   finalTexto:'Com uma funda e uma pedra, Davi venceu o filisteu — sem espada na mão. Todo o Israel viu que o Senhor não salva com espada nem com lança: a batalha é do Senhor.',
   finalRef:'1 Samuel 17:50',
   fases:[
-  {titulo:'Fase 1 — As cinco pedras',cenario:'campo',ref:'1 Samuel 17:40',
-   historia:'No vale de Elá, Golias sai todos os dias para desafiar Israel — e ninguém tem coragem de descer. Davi recusa a armadura de Saul e vai ao ribeiro. Ande até a bandeira e escolha o que ele pegou.',
-   pergunta:'O que Davi pegou para enfrentar Golias?',
+  {titulo:'Fase 1 — O recado do pai',cenario:'campo',ref:'1 Samuel 17:17-20',
+   historia:'Jessé manda Davi ao acampamento com grão tostado e dez pães para os irmãos, e dez queijos para o capitão de mil. Davi se levanta de madrugada, deixa as ovelhas com um guarda e chega ao acampamento. Ande até a bandeira e escolha o que ele levou.',
+   pergunta:'O que Davi levou ao acampamento?',
+   opcoes:[
+    {texto:'Grão tostado e pães para os irmãos, e queijos para o capitão',certa:true,consequencia:'Isso mesmo: Davi levou a comida aos irmãos e os dez queijos ao capitão de mil.'},
+    {texto:'Uma espada nova para Eliabe',certa:false,consequencia:'Jessé mandou comida: grão e pães para os irmãos, queijos para o capitão.'}]},
+  {titulo:'Fase 2 — O desafio do gigante',cenario:'campo',ref:'1 Samuel 17:23-32',
+   historia:'Golias sai e desafia Israel; todos fogem apavorados. Davi pergunta aos soldados o que farão ao homem que ferir o filisteu. Eliabe se ira contra ele, mas as palavras de Davi chegam a Saul. Ande até a bandeira e escolha o que Davi disse ao rei.',
+   pergunta:'O que Davi disse a Saul?',
+   npc:['Saul','#6b2d5b',true],
+   opcoes:[
+    {texto:'"Não desfaleça o coração de ninguém; teu servo irá e pelejará contra este filisteu"',certa:true,consequencia:'Isso mesmo: Davi se ofereceu para enfrentar Golias confiando no Senhor.'},
+    {texto:'"Manda Eliabe, que ele é o mais velho"',certa:false,consequencia:'Davi não empurrou para o irmão: ele mesmo se ofereceu diante de Saul.'}]},
+  {titulo:'Fase 3 — A armadura de Saul',cenario:'campo',ref:'1 Samuel 17:38-40',
+   historia:'Saul veste Davi com a sua armadura: capacete de bronze, couraça e espada. Davi tenta andar... e não consegue, pois nunca tinha experimentado. Ande até a bandeira e escolha o que Davi fez.',
+   pergunta:'O que Davi fez com a armadura de Saul?',
+   npc:['Saul','#6b2d5b',true],
+   opcoes:[
+    {texto:'Tirou a armadura e tomou o cajado e a funda',certa:true,consequencia:'Isso mesmo: "Não posso andar com isto, pois nunca o experimentei". Davi tirou a armadura e foi como pastor.'},
+    {texto:'Ficou com a armadura e a espada do rei',certa:false,consequencia:'Davi não conseguiu andar com a armadura de Saul e a tirou.'}]},
+  {titulo:'Fase 4 — As cinco pedras',cenario:'campo',ref:'1 Samuel 17:40',
+   historia:'Sem a armadura do rei, Davi desce ao ribeiro que cruza o vale. Ele escolhe pedras lisas e põe no alforje de pastor. Ande até a bandeira e escolha o que ele pegou.',
+   pergunta:'Quantas pedras Davi escolheu no ribeiro?',
+   opcoes:[
+    {texto:'Cinco pedras lisas',certa:true,consequencia:'Isso mesmo: cinco pedras lisas do ribeiro, no alforje, e a funda na mão.'},
+    {texto:'Uma pedra só, bem grande',certa:false,consequencia:'Davi escolheu cinco pedras lisas do ribeiro.'}]},
+  {titulo:'Fase 5 — O vale',cenario:'campo',ref:'1 Samuel 17:41-45',
+   historia:'O filisteu vem vindo, e o escudeiro adiante dele. Golias despreza Davi: "Sou eu algum cão, para que venhas a mim com paus?" Ande até perto do gigante e escolha a resposta de Davi.',
+   pergunta:'Como Davi respondeu a Golias?',
    npc:['Golias','#5a4a3a',true],npcAlto:true,
    opcoes:[
-    {texto:'A espada e a armadura do rei Saul',certa:false,consequencia:'Davi tentou andar com a armadura de Saul, mas não conseguiu e a tirou: ele não estava acostumado com ela.'},
-    {texto:'O cajado, a funda e cinco pedras lisas do ribeiro',certa:true,consequencia:'Isso mesmo: Davi escolheu cinco pedras lisas do ribeiro, pôs no alforje e foi com o cajado e a funda na mão.'}]},
-  {titulo:'Fase 2 — O gigante se move',cenario:'campo',ref:'1 Samuel 17:43-44',
-   historia:'O filisteu vem vindo, e o escudeiro adiante dele. Golias olha para Davi e o despreza, porque era moço, ruivo e de boa aparência. Ande até perto do gigante e escolha o que ele disse.',
-   pergunta:'O que Golias disse ao ver Davi?',
-   npc:['Golias','#5a4a3a',true],npcAlto:true,
-   opcoes:[
-    {texto:'"Sou eu algum cão, para que venhas a mim com paus?"',certa:true,consequencia:'Isso mesmo: Golias desprezou Davi e amaldiçoou-o pelos seus deuses.'},
-    {texto:'"Volta para casa, menino, não quero te machucar"',certa:false,consequencia:'Golias não teve dó: ele zombou de Davi e disse que daria a carne dele às aves do céu.'}]},
-  {titulo:'Fase 3 — Em nome do Senhor',cenario:'campo',ref:'1 Samuel 17:45-49',
-   historia:'Davi responde: "Tu vens a mim com espada, e com lança, e com escudo; porém eu venho a ti em nome do Senhor dos Exércitos". O gigante avança, e Davi corre ao encontro dele, mete a mão no alforje e tira uma pedra. Ande até o gigante e escolha como terminou.',
+    {texto:'"Tu vens a mim com espada e lança; eu venho a ti em nome do Senhor dos Exércitos"',certa:true,consequencia:'Isso mesmo: Davi foi em nome do Senhor, não na própria força.'},
+    {texto:'"Espera eu pegar uma espada também"',certa:false,consequencia:'Davi respondeu que vinha em nome do Senhor dos Exércitos.'}]},
+  {titulo:'Fase 6 — A funda',cenario:'campo',ref:'1 Samuel 17:48-50',
+   historia:'O gigante avança, e Davi corre ao encontro dele, mete a mão no alforje, tira uma pedra e a atira com a funda. Ande até o gigante e escolha como terminou.',
    pergunta:'Como Davi derrubou Golias?',
    npc:['Golias','#5a4a3a',true],npcAlto:true,
    opcoes:[
@@ -10423,8 +10533,8 @@ const TELAS_JOGOS={
   como:['Ande com Davi pelo cenário usando o joystick.','Chegue até a bandeira dourada da fase.','Escolha a resposta certa da história para avançar.'],
   regras:['São 10 fases, da vida de pastorzinho até a unção por Samuel.','Resposta errada não apaga seu progresso: tente de novo.','Correr e pular ajudam a atravessar o cenário.']},
  golias:{secao:'🎮 Jogos em 3D',
-  como:['Pegue as cinco pedras lisas no riacho.','Aproxime-se do gigante desviando do escudeiro.','Segure o botão para girar a funda e solte na hora certa para atirar.'],
-  regras:['A pedra precisa acertar a testa de Golias.','Errar gasta uma pedra; acabaram, volte ao riacho e pegue mais cinco.','Se Davi levar 2 golpes, ele cai e você tenta a fase de novo.','Soco e chute afastam o escudeiro e fazem o gigante cambalear.']},
+  como:['Leve a comida aos irmãos e os queijos ao capitão, no acampamento.','Ouça o desafio de Golias, fale com Eliabe e vá até Saul.','Prove a armadura de Saul, tire-a e pegue cinco pedras lisas no ribeiro.','Desça ao vale desviando do escudeiro e gire a funda contra o gigante.'],
+  regras:['São 6 fases, na ordem de 1 Samuel 17: o recado do pai, o desafio, a armadura, as cinco pedras, o vale e a funda.','O botão de ação só aparece na hora certa: entregar, conversar, vestir, pegar pedra.','A pedra precisa acertar a testa de Golias. Errar gasta uma pedra; acabaram, volte ao ribeiro e pegue mais cinco.','No vale e na funda, se Davi levar 2 golpes, ele cai e você tenta a fase de novo.','Soco e chute afastam o escudeiro e fazem o gigante cambalear.']},
  davi:{secao:'🎮 Jogos em 3D',
   como:['Assista à cena de cada fase e ouça o texto da Bíblia.','Quando o botão aparecer, aperte na hora do AGORA.','Ande até Saul e escolha o caminho certo, sem se vingar.'],
   regras:['São 10 fases da fuga de Saul, cada cena num lugar diferente.','Apertar cedo ou tarde demais só repete o momento, sem punição.','Matar Saul é o caminho errado: poupe o rei, como Davi fez.']},
@@ -10436,7 +10546,7 @@ const TELAS_JOGOS={
   regras:['São 10 vasilhas, carregadas uma por vez.','Você pode pedir ajuda aos filhos: eles carregam devagarinho.','O azeite só para quando não há mais vasilha nenhuma.']},
  memoria:{secao:'✨ Jogos animados',
   como:['Vire duas cartinhas no mar.','Ache o casal: macho e fêmea do mesmo animal.','Junte todos os casais dentro da arca.'],
-  regras:['O cronômetro começa quando as cartas são lançadas.','Menos de 2 minutos: 🐘 Memória de elefante. Menos de 3: 🦁 Rei da selva.','O botão 🔄 embaralha de novo quando você quiser.']},
+  regras:['São 36 fases, com os casais subindo até 24.','O cronômetro começa quando as cartas são lançadas.','Troféus pela média por casal: menos de 5s 🐘 Memória de elefante · menos de 7,5s 🦁 Rei da selva · 25s ou mais 🦥 Preguiça.','O botão 🔄 embaralha de novo quando você quiser.']},
  infiltrado:{secao:'✨ Jogos animados',multiplayer:true,
   como:['Todo mundo recebe uma palavra da Bíblia — o infiltrado recebe uma parecida.','Na sua vez, descreva sua palavra em 20 segundos, sem falar a palavra.','Ouça todo mundo e vote em quem você acha que é o infiltrado.'],
   regras:['De 3 a 7 jogadores: 1 infiltrado. Com 8: 2 infiltrados. Sente num assento da sala para jogar.','Você pode pular sua vez quando quiser; senão, ela passa após 20 segundos.','Quem começa a falar, quem é o infiltrado e as palavras são sorteados a cada partida.','Depois que todos falam, a votação dura 10 segundos.','👼 Poder do Anjo: um cidadão secreto protege uma pessoa por votação — se ela for a mais votada, não morre. Só funciona com 4 ou mais vivos; com 3, não funciona mais.','🐑 Poder do Sacrifício: um cidadão secreto pode se sacrificar na votação (uso único): morre junto com o eliminado e a palavra do infiltrado aparece em vermelho para os cidadãos até o fim da partida.','Os poderes são sorteados entre os cidadãos — nunca caem no infiltrado.','No fim da partida, dê 👍 para quem jogou bem ou 🚫 denuncie quem desrespeitou, escrevendo o motivo: a denúncia vai para a moderação e o criador avaliarem no painel.',
@@ -10444,7 +10554,7 @@ const TELAS_JOGOS={
   'Na sala com amigos, o microfone fica dentro do pause.']},
  ovelhadoku:{secao:'✨ Jogos animados',
   como:['Encontre as ovelhas perdidas escondidas na grade de cores.','Toque 1 vez num quadrado para marcar X.','Toque de novo no X para tentar pôr a ovelha — só a carinha dela.'],
-  regras:['1 ovelha por cor.','1 ovelha por linha e por coluna.','Ovelhas não podem se tocar, nem na diagonal.','Achou uma ovelha? Aparece X em volta dela e na linha e coluna dela.','Você tem 3 vidas em cabecinhas de ovelha: errou, uma vai embora e fica X vermelho na casa. O leão ruge!','São níveis de 1 até 9999, com a grade crescendo de 5x5 até 10x10 e musiquinha que muda a cada 10 fases.','Poderes embaixo: 💡 lâmpada clareia o quadrado que você tocar pra ver o que tem embaixo, 🦁 leão risca 3 X onde não tem ovelha e 🐑 cabecinha desvenda uma ovelha perdida. Você começa com 3 de cada e a cada 10 níveis ganha mais 3 de cada.']},
+  regras:['1 ovelha por cor.','1 ovelha por linha e por coluna.','Ovelhas não podem se tocar, nem na diagonal.','Achou uma ovelha? Agora é com você: marque os X onde não pode ter outra — na mesma cor, na linha, na coluna e encostando nela.','Você tem 3 vidas em cabecinhas de ovelha: errou, uma vai embora e fica X vermelho na casa. O leão ruge!','São níveis de 1 até 9999, com a grade crescendo de 5x5 até 10x10 e musiquinha que muda a cada 10 fases.','Poderes embaixo: 💡 lâmpada clareia o quadrado que você tocar pra ver o que tem embaixo, 🦁 leão risca 3 X onde não tem ovelha e 🐑 cabecinha desvenda uma ovelha perdida. Você começa com 3 de cada e a cada 10 níveis ganha mais 3 de cada.']},
  desenho:{secao:'✨ Jogos animados',multiplayer:true,
   como:['Na sua vez, escolha 1 objeto bíblico entre 4 opções e desenhe em 1 minuto, sem escrever a palavra.','Quem assiste vê a lousa ao vivo e chuta no campo de comentários embaixo.','Quem acerta fica em cima com ✅. O desenhista não vê os comentários: na tela dele ficam as cores e as ferramentas.'],
   regras:['De 2 a 10 jogadores, todos desenham uma vez — quem começa é sorteado, qualquer um pode ser o primeiro ou o último. Sente num assento da sala para jogar.','Tema bíblico: só objetos da Bíblia.','Pontos: acertou em até 10s = 3 pontos, em até 20s = 2, acertou = 1, não acertou = 0. O desenhista ganha 1 ponto por pessoa que acertar.','O desenhista pode liberar dicas clicando: 💡 a formação da palavra (_ _ _ _ _ _, quantas letras, palavras e espaços, com letras aparecendo aos poucos) e 📖 parte do versículo onde o objeto aparece, com a palavra escondida.','Cores, pincel fino/médio/grosso, borracha, desfazer e limpar ficam na tela do desenhista, no lugar dos comentários.','No fim da partida, dê 👍 para quem jogou bem ou 🚫 denuncie quem desrespeitou (inclusive desenho impróprio), escrevendo o motivo: a denúncia vai para a moderação e o criador avaliarem no painel.',
@@ -10478,17 +10588,29 @@ function textoProgressoTelaJogo(id){
  if(p.faseMaxima>0) return '▶ Fase '+(p.faseMaxima+1)+' de '+jogo.fases.length;
  return '✨ Comece pela fase 1';
 }
+// Aba inicial da biblioteca mostra todos os jogos; ao clicar num
+// jogo, a tela dele fica limpa e só dele (David, 2026-12-26:
+// "Só ficam todos na aba inicial"). Título, apresentação, online e
+// grade somem juntos e voltam juntos no Voltar.
+let rolagemBibliotecaJogos=null;
+function mostrarBibliotecaJogos(mostrar){
+ ['jogos-titulo','jogos-apresentacao','jogos-secao-3d','jogo-jesus-conteudo','jogos-conteudo'].forEach(idEl=>{
+  const e=document.getElementById(idEl); if(e) e.hidden=!mostrar;
+ });
+}
 function fecharTelaJogo(voltarGrade){
  pararMusicaStartJogo(true);
  telaJogoAberta=null;
  const tela=document.getElementById('jogo-tela-conteudo');
  if(tela){ tela.hidden=true; tela.innerHTML=''; }
- ['jogos-secao-3d','jogo-jesus-conteudo','jogos-conteudo'].forEach(idEl=>{
-  const e=document.getElementById(idEl); if(e) e.hidden=false;
- });
+ mostrarBibliotecaJogos(true);
  if(voltarGrade){
   try{ if(typeof renderizarCardJesus==='function') renderizarCardJesus(); }catch(e){}
   renderizarJogoDavi();
+  if(rolagemBibliotecaJogos!==null){
+   const y=rolagemBibliotecaJogos; rolagemBibliotecaJogos=null;
+   try{ window.scrollTo(0,y); }catch(e){}
+  }
  }
 }
 async function jogarDaTelaJogo(id,reiniciar){
@@ -10663,9 +10785,7 @@ function abrirIntroStartJogo(id,reiniciar){
  if(id!=='jesus'&&!jogo) return;
  telaJogoAberta=id;
  const tela=document.getElementById('jogo-tela-conteudo'); if(!tela) return;
- ['jogos-secao-3d','jogo-jesus-conteudo','jogos-conteudo'].forEach(idEl=>{
-  const e=document.getElementById(idEl); if(e) e.hidden=true;
- });
+ mostrarBibliotecaJogos(false);
  tela.hidden=false; tela.innerHTML='';
  const caixa=document.createElement('div'); caixa.className='jogo-tela jogo-start';
  caixa.dataset.jogo=id;
@@ -10694,7 +10814,7 @@ function abrirIntroStartJogo(id,reiniciar){
  const desc=document.createElement('p'); desc.className='desc';
  desc.textContent=id==='jesus'?meta.descricao:jogo.descricao;
  const start=document.createElement('button'); start.type='button';
- start.className='jogo-start-botao'; start.textContent='▶ START';
+ start.className='jogo-start-botao'; start.innerHTML='<span class="play-tri" aria-hidden="true"></span>START';
  start.setAttribute('aria-label','Start: começar '+(id==='jesus'?meta.titulo:jogo.titulo));
  start.onclick=()=>{
   start.disabled=true;
@@ -10729,11 +10849,14 @@ function abrirTelaJogo(id){
  carregarBloqueioJogos(false);
  const jogo=id==='jesus'?null:JOGOS_BIBLICOS[id];
  if(id!=='jesus'&&!jogo) return;
+ // Vindo da grade, guarda a rolagem para o Voltar cair no mesmo
+ // lugar; vindo do Start (telaJogoAberta já é este jogo), mantém.
+ if(!telaJogoAberta){
+  try{ rolagemBibliotecaJogos=window.scrollY||0; }catch(e){}
+ }
  telaJogoAberta=id;
  const tela=document.getElementById('jogo-tela-conteudo'); if(!tela) return;
- ['jogos-secao-3d','jogo-jesus-conteudo','jogos-conteudo'].forEach(idEl=>{
-  const e=document.getElementById(idEl); if(e) e.hidden=true;
- });
+ mostrarBibliotecaJogos(false);
  tela.hidden=false; tela.innerHTML='';
  const caixa=document.createElement('div'); caixa.className='jogo-tela'; caixa.dataset.jogo=id;
  const voltar=document.createElement('button'); voltar.type='button';
@@ -10767,18 +10890,6 @@ function abrirTelaJogo(id){
   prog.textContent=progresso; heroi.appendChild(prog);
  }
  caixa.append(voltar,heroi);
- const blocoComo=document.createElement('div'); blocoComo.className='jogo-tela-bloco';
- const hComo=document.createElement('h4'); hComo.textContent='🎮 Como joga';
- const ol=document.createElement('ol');
- meta.como.forEach(t=>{ const li=document.createElement('li'); li.textContent=t; ol.appendChild(li); });
- blocoComo.append(hComo,ol); caixa.appendChild(blocoComo);
- if(meta.regras&&meta.regras.length){
-  const blocoRegras=document.createElement('div'); blocoRegras.className='jogo-tela-bloco jogo-tela-regras';
-  const hRegras=document.createElement('h4'); hRegras.textContent='📜 Regras';
-  const ul=document.createElement('ul');
-  meta.regras.forEach(t=>{ const li=document.createElement('li'); li.textContent=t; ul.appendChild(li); });
-  blocoRegras.append(hRegras,ul); caixa.appendChild(blocoRegras);
- }
  const aviso=document.createElement('div'); aviso.className='jogo-tela-aviso'; aviso.id='jogo-tela-aviso';
  const multiplayerBloqueado=!!meta.multiplayer&&bloqueadoMultiplayer();
  if(multiplayerBloqueado){
@@ -10796,7 +10907,7 @@ function abrirTelaJogo(id){
   jogar.textContent='🚫 Bloqueado por 24 horas';
   jogar.disabled=true;
  }else{
-  jogar.textContent=(p0&&p0.faseMaxima>0&&p0.concluiu===0)?'▶ Continuar':'▶ Jogar';
+  jogar.innerHTML='<span class="play-tri" aria-hidden="true"></span>'+((p0&&p0.faseMaxima>0&&p0.concluiu===0)?'Continuar':'Jogar');
  }
  jogar.onclick=()=>jogarDaTelaJogo(id,false);
  caixa.appendChild(jogar);
@@ -10819,6 +10930,20 @@ function abrirTelaJogo(id){
   reiniciar.onclick=()=>jogarDaTelaJogo(id,true);
   caixa.appendChild(reiniciar);
  }
+ // Botao de jogo ja na sequencia da capa (David, 2026-12-26):
+ // Como joga/Regras ficam embaixo, para quem quiser ler.
+ const blocoComo=document.createElement('div'); blocoComo.className='jogo-tela-bloco';
+ const hComo=document.createElement('h4'); hComo.textContent='🎮 Como joga';
+ const ol=document.createElement('ol');
+ meta.como.forEach(t=>{ const li=document.createElement('li'); li.textContent=t; ol.appendChild(li); });
+ blocoComo.append(hComo,ol); caixa.appendChild(blocoComo);
+ if(meta.regras&&meta.regras.length){
+  const blocoRegras=document.createElement('div'); blocoRegras.className='jogo-tela-bloco jogo-tela-regras';
+  const hRegras=document.createElement('h4'); hRegras.textContent='📜 Regras';
+  const ul=document.createElement('ul');
+  meta.regras.forEach(t=>{ const li=document.createElement('li'); li.textContent=t; ul.appendChild(li); });
+  blocoRegras.append(hRegras,ul); caixa.appendChild(blocoRegras);
+ }
  tela.appendChild(caixa);
  try{ document.getElementById('jogos').scrollIntoView(); }catch(e){}
 }
@@ -10830,6 +10955,12 @@ function renderizarJogoDavi(){
  try{ iniciarPresencaConvites(); atualizarOnlineJogos(); }catch(e){}
  carregarBloqueioJogos(false);
  caixa.innerHTML=''; caixa.classList.add('grade-jogos');
+ /* Fluidez: cena de card fora da tela nao anima (10 cards
+    flutuando juntos pesavam no celular fraco). */
+ if(window._obsCenasJogos) window._obsCenasJogos.disconnect();
+ window._obsCenasJogos=('IntersectionObserver' in window)?new IntersectionObserver(entradas=>{
+  entradas.forEach(en=>en.target.classList.toggle('fora-tela',!en.isIntersecting));
+ },{rootMargin:'80px'}):null;
  Object.keys(JOGOS_BIBLICOS).forEach(id=>{
   if(id==='viuva'){
    const secao=document.createElement('h3'); secao.className='jogos-secao';
@@ -10846,43 +10977,36 @@ function renderizarJogoDavi(){
   const arte=document.createElement('div'); arte.className='jogo-cena'; arte.setAttribute('aria-hidden','true');
   cena.emoji.forEach(e=>{ const sp=document.createElement('span'); sp.textContent=e; arte.appendChild(sp); });
   const titulo=document.createElement('h3'); titulo.textContent=jogo.titulo;
-  const texto=document.createElement('p'); texto.className='desc'; texto.textContent=jogo.descricao;
-  card.append(arte,titulo,texto);
+  // Card da grade: so desenho + titulo + botao (David, 2026-12-26).
+  // Descricao e progresso ficam na tela de cada jogo.
+  card.append(arte,titulo);
   const conta=contaAtual();
   const p0=conta?dadosJogoBiblico(id):null;
-  if(conta&&p0&&(p0.concluiu>0||p0.faseMaxima>0||((id==='infiltrado'||id==='desenho')&&p0.tentativas>0))){
-   const prog=document.createElement('p'); prog.className='prog';
-   prog.textContent=id==='infiltrado'
-    ?'🕵️ '+(p0.tentativas||0)+' partidas · 🏆 '+(p0.concluiu||0)+' vitórias'
-    :id==='desenho'
-    ?'🎨 '+(p0.tentativas||0)+' partidas · 🏆 '+(p0.concluiu||0)+' vitórias'
-    :id==='ovelhadoku'
-    ?(p0.concluiu>0?'🏆 Completou os 9999 níveis':'🐑 Nível '+(p0.faseMaxima+1)+' de 9999')
-    :p0.concluiu>0?'🏆 Completou '+p0.concluiu+(p0.concluiu===1?' vez':' vezes')
-    :'▶ Fase '+(p0.faseMaxima+1)+' de '+jogo.fases.length;
-   card.appendChild(prog);
-  }
   const aviso=document.createElement('div'); aviso.className='aviso-jogo'; aviso.id='jogo-'+id+'-aviso';
   const entrar=document.createElement('button'); entrar.type='button'; entrar.className='jogo-entrar';
   const ehMultiplayer=(id==='arca'||id==='infiltrado'||id==='desenho');
   if(ehMultiplayer&&bloqueadoMultiplayer()){
    const seloBloqueio=document.createElement('p'); seloBloqueio.className='prog';
    seloBloqueio.textContent=id==='arca'
-    ?'🚫 Multiplayer bloqueado por 24 horas · só 1 jogador · faltam '+
+    ?'🚫 Multiplayer bloqueado · só 1 jogador · faltam '+
       formatarRestanteBloqueio(bloqueioJogos.bloqueadoAte-Date.now())
-    :'🚫 Bloqueado por 24 horas · faltam '+
+    :'🚫 Bloqueado · faltam '+
       formatarRestanteBloqueio(bloqueioJogos.bloqueadoAte-Date.now());
    card.appendChild(seloBloqueio);
   }
-  entrar.textContent=((id==='infiltrado'||id==='desenho')&&bloqueadoMultiplayer())
-   ?'🚫 Bloqueado'
-   :(p0&&p0.faseMaxima>0&&p0.concluiu===0)?'▶ Continuar':'▶ Entrar';
+  if((id==='infiltrado'||id==='desenho')&&bloqueadoMultiplayer())
+   entrar.textContent='🚫 Bloqueado';
+  else entrar.innerHTML='<span class="play-tri" aria-hidden="true"></span>'+
+   ((p0&&p0.faseMaxima>0&&p0.concluiu===0)?'Continuar':'Entrar');
   const abrir=()=>abrirTelaJogo(id);
   entrar.onclick=abrir;
   card.onclick=e=>{ if(!e.target.closest('button')) abrir(); };
   card.append(aviso,entrar);
   caixa.appendChild(card);
+  if(window._obsCenasJogos) window._obsCenasJogos.observe(card);
  });
+ const destaque=document.querySelector('#jogo-jesus-conteudo .jogo-tile');
+ if(destaque&&window._obsCenasJogos) window._obsCenasJogos.observe(destaque);
 }
 function iniciarFaseJogo(jogoId,indice){
  const caixa=document.getElementById('jogos-conteudo'); if(!caixa) return; caixa.classList.remove('grade-jogos');
@@ -12346,6 +12470,7 @@ let filaLouvor=[], indiceLouvor=-1;
 // so os itens visiveis). Termina um, entra o proximo sozinho; no fim
 // da lista para, sem loop. Fora da pasta nao ha fila da pasta.
 let filaPastaLouvor=[], indicePastaLouvor=-1, geracaoPastaLouvor=0, playerYoutubePasta=null, rotuloFilaPasta='sua pasta';
+let pulosSeguidosLouvor=0, timerPuloLouvor=null;
 let handleYoutubeLouvor=null, handleSpotifyLouvor=null, entradaRadioLouvor=null;
 const audioLouvor=(typeof Audio!=='undefined')?new Audio():null;
 if(audioLouvor){
@@ -12625,6 +12750,12 @@ function linhaLouvor(l,lista){
 }
 function renderizarLouvor(){
  const caixa=document.getElementById('louvor-lista'); if(!caixa) return;
+ // Fluidez: com a pessoa no jogo/outra aba, não reconstruir a lista
+ // escondida a cada play/pause/troca. Ao abrir a aba, abrir() renderiza.
+ const secaoLouvor=document.getElementById('louvor');
+ const secaoPerfil=document.getElementById('perfil');
+ if(secaoLouvor&&!secaoLouvor.classList.contains('active')
+    &&!(secaoPerfil&&secaoPerfil.classList.contains('active'))) return;
  caixa.innerHTML='';
  const aviso=document.getElementById('louvor-aviso-publicar');
  if(aviso){
@@ -12693,16 +12824,25 @@ function atualizarPlayer(){
  const atual=filaLouvor[indiceLouvor];
  if(!atual||!audioLouvor){ player.classList.remove('visivel'); document.body.classList.remove('com-player'); return; }
  player.classList.add('visivel'); document.body.classList.add('com-player');
- document.getElementById('player-titulo').textContent=atual.titulo;
- document.getElementById('player-autor').textContent=atual.autor+(atual.usuario?' · @'+atual.usuario:'');
- document.getElementById('player-play').innerHTML=audioLouvor.paused?svgPlay():svgPause();
+ const elTitulo=document.getElementById('player-titulo');
+ if(elTitulo.textContent!==atual.titulo) elTitulo.textContent=atual.titulo;
+ const textoAutor=atual.autor+(atual.usuario?' · @'+atual.usuario:'');
+ const elAutor=document.getElementById('player-autor');
+ if(elAutor.textContent!==textoAutor) elAutor.textContent=textoAutor;
+ const btnPlay=document.getElementById('player-play');
+ const estadoPlay=audioLouvor.paused?'play':'pause';
+ if(btnPlay.dataset.estado!==estadoPlay){
+  btnPlay.dataset.estado=estadoPlay;
+  btnPlay.innerHTML=audioLouvor.paused?svgPlay():svgPause();
+ }
  document.getElementById('player-tempo').textContent=formatarTempoPlayer(audioLouvor.currentTime);
  document.getElementById('player-duracao').textContent=formatarTempoPlayer(audioLouvor.duration);
  const posicao=document.getElementById('player-posicao');
  const daPasta=indicePastaLouvor>=0&&filaPastaLouvor[indicePastaLouvor]
   &&filaPastaLouvor[indicePastaLouvor].id===atual.id;
- if(posicao) posicao.textContent=daPasta
+ const textoPosicao=daPasta
   ? 'Tocando '+(indicePastaLouvor+1)+' de '+filaPastaLouvor.length+' da '+rotuloFilaPasta : '';
+ if(posicao&&posicao.textContent!==textoPosicao) posicao.textContent=textoPosicao;
  const btnAnt=document.getElementById('player-anterior');
  const btnProx=document.getElementById('player-proxima');
  if(btnAnt) btnAnt.disabled=!!daPasta&&indicePastaLouvor<=0;
@@ -12731,6 +12871,7 @@ function limparFilaPastaLouvor(){
  if(playerYoutubePasta){ try{ playerYoutubePasta.destroy(); }catch(e){} playerYoutubePasta=null; }
 }
 function tocarPastaLouvor(itens,indice,rotulo){
+ pulosSeguidosLouvor=0;
  rotuloFilaPasta=rotulo||'sua pasta';
  filaPastaLouvor=(itens||[]).map(normalizarItemPasta);
  tocarItemPastaLouvor(indice);
@@ -12743,7 +12884,9 @@ function tocarItemPastaLouvor(indice,opcoes){
   tocarYoutubeAqui(item.videoId,item.titulo,item.autor,false,
    {pasta:true,inicio:opcoes?opcoes.inicio:0,
     autoplay:!opcoes||opcoes.autoplay!==false,
-    semRolar:!!(opcoes&&opcoes.semRolar)});
+    automatico:!!(opcoes&&opcoes.automatico),
+    semNavegar:true,
+    semRolar:!!(opcoes&&(opcoes.semRolar||opcoes.automatico))});
  }else{
   // Audio da pasta usa o player fixo, com a fila inteira da pasta.
   const caixa=document.getElementById('youtube-resultado');
@@ -12803,7 +12946,7 @@ function continuarMusicaPastaNoLouvor(estado){
  filaPastaLouvor=estado.fila.map(normalizarItemPasta);
  const indice=Math.max(0,Math.min(estado.indice||0,filaPastaLouvor.length-1));
  tocarItemPastaLouvor(indice,{inicio:estado.tempo||0,
-  autoplay:estado.tocando!==false});
+  autoplay:estado.tocando!==false,automatico:true,semRolar:true});
 }
 window.estadoMusicaPastaLouvor=estadoMusicaPastaLouvor;
 window.pausarMusicaPastaLouvor=pausarMusicaPastaLouvor;
@@ -12818,7 +12961,7 @@ window.retomarMusicaPastaLouvor=function(){
  atualizarPlayer();
 };
 window.continuarMusicaPastaNoLouvor=continuarMusicaPastaNoLouvor;
-function avancarPastaLouvor(passo){
+function avancarPastaLouvor(passo,automatico,foiErro){
  const alvo=indicePastaLouvor+passo;
  if(alvo<0) return;
  if(alvo>=filaPastaLouvor.length){
@@ -12828,7 +12971,24 @@ function avancarPastaLouvor(passo){
   atualizarPlayer();
   return;
  }
- tocarItemPastaLouvor(alvo);
+ if(foiErro){
+  // Pular com calma: limite de pulos seguidos e respiro entre eles,
+  // para uma fila de vídeos quebrados não virar loop queimando CPU.
+  pulosSeguidosLouvor++;
+  if(pulosSeguidosLouvor>5||pulosSeguidosLouvor>=filaPastaLouvor.length){
+   avisoYoutube('Vários louvores seguidos não tocaram; parei a sequência para não travar. Toque em um louvor para tentar de novo.');
+   atualizarPlayer();
+   return;
+  }
+  const geracao=geracaoPastaLouvor;
+  clearTimeout(timerPuloLouvor);
+  timerPuloLouvor=setTimeout(()=>{
+   if(geracao===geracaoPastaLouvor) tocarItemPastaLouvor(alvo,{automatico:true});
+  },700);
+  return;
+ }
+ if(!automatico) pulosSeguidosLouvor=0;
+ tocarItemPastaLouvor(alvo,{automatico:!!automatico});
 }
 function controlesPastaLouvor(){
  const div=document.createElement('div'); div.className='pasta-controles';
@@ -12864,10 +13024,65 @@ async function tocarYoutubeAqui(videoId,titulo,autorTexto,publicavel,opcoes){
  const caixa=document.getElementById('youtube-resultado'); if(!caixa||!videoId) return;
  // Louvor publicado pode ser tocado do perfil: traz a pessoa para a aba
  // Louvor, onde o player incorporado fica, sem sair do app.
+ // Troca de faixa (fim/erro/próxima/restaurar) NUNCA muda de aba nem
+ // rouba o foco: a próxima toca em segundo plano onde a pessoa estiver,
+ // inclusive dentro do jogo. Só navega no toque explícito num louvor
+ // fora da aba (ex.: no perfil).
+ const semNavegar=daPasta||!!(opcoes&&(opcoes.semNavegar||opcoes.automatico));
  const secao=document.getElementById('louvor');
- if(secao&&!secao.classList.contains('active')&&typeof irParaAba==='function') irParaAba('louvor');
+ if(!semNavegar&&secao&&!secao.classList.contains('active')&&typeof irParaAba==='function') irParaAba('louvor');
+ const louvorNaTela=!!(secao&&secao.classList.contains('active'));
  if(audioLouvor) audioLouvor.pause();
  pararRadioLouvor(); limparEmbedSpotify();
+ const autoplayPedido=!opcoes||opcoes.autoplay!==false;
+ const inicioPedido=opcoes?Number(opcoes.inicio)||0:0;
+ const callbacksYoutube={
+  aoAnterior:daPasta?function(){ avancarPastaLouvor(-1); }:null,
+  aoProxima:daPasta?function(){ avancarPastaLouvor(1); }:null,
+  aoMudarEstado:function(){
+   if(handleYoutubeLouvor) playerYoutubePasta=handleYoutubeLouvor.player;
+  },
+  aoTerminar:function(){
+   // Faixa tocou até o fim: zera o contador de pulos por erro.
+   pulosSeguidosLouvor=0;
+   if(daPasta&&geracao===geracaoPastaLouvor) avancarPastaLouvor(1,true);
+  },
+  aoErro:function(){
+   if(daPasta&&geracao===geracaoPastaLouvor){
+    avisoYoutube('Este vídeo não tocou; pulando para o próximo da pasta...');
+    avancarPastaLouvor(1,true,true);
+    return true;
+   }
+   return false;
+  }
+ };
+ // Fluidez: player já pronto toca a próxima faixa no mesmo iframe
+ // (loadVideoById), sem destruir/recriar nem buscar oEmbed de novo
+ // quando a fila já sabe título/autor.
+ const molduraExistente=caixa.querySelector('.youtube-player');
+ if(handleYoutubeLouvor&&handleYoutubeLouvor.trocar&&molduraExistente&&titulo){
+  const trocou=handleYoutubeLouvor.trocar(Object.assign({},callbacksYoutube,{
+   videoId:videoId,titulo:titulo,autor:autorTexto||'',
+   inicio:inicioPedido,autoplay:autoplayPedido,
+   dados:{daPasta:daPasta,
+    fila:daPasta?filaPastaLouvor.map(normalizarItemPasta):null,
+    indice:daPasta?indicePastaLouvor:-1,rotulo:rotuloFilaPasta,
+    publicavel:!!publicavel}}));
+  if(trocou){
+   playerYoutubePasta=handleYoutubeLouvor.player;
+   // Só o texto em volta muda; o iframe fica onde está.
+   Array.from(caixa.children).forEach(filho=>{
+    if(filho!==molduraExistente) filho.remove();
+   });
+   montarAbaixoYoutube(caixa,titulo,autorTexto,daPasta,publicavel,videoId);
+   avisoYoutube(daPasta
+    ? 'Tocando a '+rotuloFilaPasta+' em sequência: quando este terminar, o próximo entra sozinho.'
+    : 'Tocando aqui dentro, pelo player do YouTube, sem sair da Rede Cristã.');
+   if(louvorNaTela&&!(opcoes&&(opcoes.semRolar||opcoes.automatico)))
+    caixa.scrollIntoView({behavior:'smooth',block:'center'});
+   return;
+  }
+ }
  if(handleYoutubeLouvor){ try{ handleYoutubeLouvor.destruir(); }catch(e){} handleYoutubeLouvor=null; }
  if(playerYoutubePasta){ try{ playerYoutubePasta.destroy(); }catch(e){} playerYoutubePasta=null; }
  caixa.innerHTML='';
@@ -12876,23 +13091,25 @@ async function tocarYoutubeAqui(videoId,titulo,autorTexto,publicavel,opcoes){
  // permite tocar incorporado. Nesse caso avisamos aqui mesmo, sem
  // mandar a pessoa para fora do app.
  let dados=null, naoIncorpora=false;
- try{
-  const resp=await fetchComTempo('https://www.youtube.com/oembed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+videoId)+'&format=json',8000);
-  if(resp.ok) dados=await resp.json();
-  else if(resp.status===401||resp.status===403) naoIncorpora=true;
- }catch(e){}
+ if(!titulo){
+  try{
+   const resp=await fetchComTempo('https://www.youtube.com/oembed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+videoId)+'&format=json',8000);
+   if(resp.ok) dados=await resp.json();
+   else if(resp.status===401||resp.status===403) naoIncorpora=true;
+  }catch(e){}
+ }
  if(geracao!==geracaoPastaLouvor) return; // trocou de musica no caminho
  if(naoIncorpora){
   if(daPasta){
    avisoYoutube('Este vídeo não toca incorporado; pulando para o próximo da pasta...');
-   avancarPastaLouvor(1);
+   avancarPastaLouvor(1,true,true);
    return;
   }
   const p=document.createElement('p'); p.className='louvor-oculto';
   p.textContent='Este vídeo não permite tocar incorporado aqui dentro (o dono do vídeo desligou essa opção no YouTube). Escolha outro resultado da busca — você não precisa sair do app.';
   caixa.appendChild(p);
   avisoYoutube('Vídeo sem permissão de incorporação. Busque outro louvor aqui em cima.');
-  if(!(opcoes&&opcoes.semRolar)) caixa.scrollIntoView({behavior:'smooth',block:'center'});
+  if(louvorNaTela&&!(opcoes&&(opcoes.semRolar||opcoes.automatico))) caixa.scrollIntoView({behavior:'smooth',block:'center'});
   return;
  }
  titulo=titulo||(dados&&dados.title)||'';
@@ -12907,27 +13124,18 @@ async function tocarYoutubeAqui(videoId,titulo,autorTexto,publicavel,opcoes){
   // Na pasta, ENDED/onError avançam para o próximo sozinho.
   let handle=null;
   handle=window.RC_MIDIA.criarYoutube(moldura,{
-   chave:'louvor-youtube',contexto:'Louvor',titulo:titulo||'Louvor',
+   chave:'louvor-youtube',contexto:'Louvor',qualidade:'large',titulo:titulo||'Louvor',
    autor:autorTexto,videoId:videoId,autoplay:autoplay,inicio:inicio,
    dados:{daPasta:daPasta,
     fila:daPasta?filaPastaLouvor.map(normalizarItemPasta):null,
     indice:daPasta?indicePastaLouvor:-1,rotulo:rotuloFilaPasta,
     publicavel:!!publicavel},
-   aoAnterior:daPasta?function(){ avancarPastaLouvor(-1); }:null,
-   aoProxima:daPasta?function(){ avancarPastaLouvor(1); }:null,
+   aoAnterior:callbacksYoutube.aoAnterior,
+   aoProxima:callbacksYoutube.aoProxima,
    aoPronto:function(){ if(handle) playerYoutubePasta=handle.player; },
-   aoMudarEstado:function(){ if(handle) playerYoutubePasta=handle.player; },
-   aoTerminar:function(){
-    if(daPasta&&geracao===geracaoPastaLouvor) avancarPastaLouvor(1);
-   },
-   aoErro:function(){
-    if(daPasta&&geracao===geracaoPastaLouvor){
-     avisoYoutube('Este vídeo não tocou; pulando para o próximo da pasta...');
-     avancarPastaLouvor(1);
-     return true;
-    }
-    return false;
-   }
+   aoMudarEstado:callbacksYoutube.aoMudarEstado,
+   aoTerminar:callbacksYoutube.aoTerminar,
+   aoErro:callbacksYoutube.aoErro
   });
   handleYoutubeLouvor=handle;
   if(!autoplay) window.RC_MIDIA.ativar('louvor-youtube',false);
@@ -12941,6 +13149,13 @@ async function tocarYoutubeAqui(videoId,titulo,autorTexto,publicavel,opcoes){
   frame.referrerPolicy='strict-origin-when-cross-origin';
   moldura.appendChild(frame);
  }
+ montarAbaixoYoutube(caixa,titulo,autorTexto,daPasta,publicavel,videoId);
+ avisoYoutube(daPasta
+  ? 'Tocando a '+rotuloFilaPasta+' em sequência: quando este terminar, o próximo entra sozinho.'
+  : 'Tocando aqui dentro, pelo player do YouTube, sem sair da Rede Cristã.'+(publicavel?' Se este vídeo é do seu canal, você pode publicar ele como seu louvor aqui embaixo, aceitando a política de autoria.':''));
+ if(louvorNaTela&&!(opcoes&&(opcoes.semRolar||opcoes.automatico))) caixa.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function montarAbaixoYoutube(caixa,titulo,autorTexto,daPasta,publicavel,videoId){
  if(titulo){
   const t=document.createElement('p');
   const b=document.createElement('b'); b.textContent=titulo; t.appendChild(b);
@@ -12948,9 +13163,6 @@ async function tocarYoutubeAqui(videoId,titulo,autorTexto,publicavel,opcoes){
   caixa.appendChild(t);
  }
  if(daPasta) caixa.appendChild(controlesPastaLouvor());
- avisoYoutube(daPasta
-  ? 'Tocando a '+rotuloFilaPasta+' em sequência: quando este terminar, o próximo entra sozinho.'
-  : 'Tocando aqui dentro, pelo player do YouTube, sem sair da Rede Cristã.'+(publicavel?' Se este vídeo é do seu canal, você pode publicar ele como seu louvor aqui embaixo, aceitando a política de autoria.':''));
  {
   const acoesPasta=document.createElement('div'); acoesPasta.className='acoes';
   acoesPasta.appendChild(botaoPastaLouvor({titulo:titulo||'Louvor',autor:autorTexto||'',videoId:videoId}));
@@ -12972,7 +13184,6 @@ async function tocarYoutubeAqui(videoId,titulo,autorTexto,publicavel,opcoes){
   };
   acoes.appendChild(pub); caixa.appendChild(acoes);
  }
- if(!(opcoes&&opcoes.semRolar)) caixa.scrollIntoView({behavior:'smooth',block:'center'});
 }
 function mostrarYoutubeVideo(videoId,titulo,autorTexto){
  return tocarYoutubeAqui(videoId,titulo,autorTexto,false);
@@ -13083,11 +13294,13 @@ function tocarAudioLouvor(l,lista){
  const aviso=document.getElementById('player-aviso'); if(aviso) aviso.textContent='';
  registrarEstadoAudioLouvor(l,true);
  audioLouvor.src=l.audio;
- audioLouvor.play().catch(()=>{
+ const geracaoAudio=geracaoPastaLouvor;
+ audioLouvor.play().then(()=>{ pulosSeguidosLouvor=0; }).catch(()=>{
+  if(geracaoAudio!==geracaoPastaLouvor) return; // erro já tratado/avanço já feito
   if(indicePastaLouvor>=0&&filaPastaLouvor[indicePastaLouvor]
      &&filaPastaLouvor[indicePastaLouvor].id===l.id){
    if(aviso) aviso.textContent='Este áudio não tocou; pulando para o próximo da pasta...';
-   avancarPastaLouvor(1);
+   avancarPastaLouvor(1,true,true);
    return;
   }
   if(aviso) aviso.textContent='Não consegui tocar este áudio. Confira sua internet ou tente outra faixa.';
@@ -13147,19 +13360,28 @@ function fecharPlayerLouvor(){
  atualizarPlayer(); renderizarLouvor();
 }
 if(audioLouvor){
- audioLouvor.addEventListener('timeupdate',atualizarPlayer);
+ let ultimoTempoPlayer=0;
+ audioLouvor.addEventListener('timeupdate',()=>{
+  // Fluidez: o relógio do player atualiza 1x por segundo, não a cada
+  // timeupdate (várias vezes por segundo competindo com o jogo).
+  const agora=Date.now();
+  if(agora-ultimoTempoPlayer<1000) return;
+  ultimoTempoPlayer=agora; atualizarPlayer();
+ });
  audioLouvor.addEventListener('loadedmetadata',atualizarPlayer);
  audioLouvor.addEventListener('play',()=>{ atualizarPlayer(); renderizarLouvor(); });
  audioLouvor.addEventListener('pause',()=>{ atualizarPlayer(); renderizarLouvor(); });
  audioLouvor.addEventListener('ended',()=>{
-  if(indicePastaLouvor>=0) avancarPastaLouvor(1);
-  else louvorProxima();
+  // Fim de faixa: próxima em segundo plano, sem mudar de aba.
+  if(indicePastaLouvor>=0) avancarPastaLouvor(1,true);
+  else if(indiceLouvor>=0&&indiceLouvor<filaLouvor.length-1) louvorProxima();
+  else atualizarPlayer(); // fim da lista: para, sem loop
  });
  audioLouvor.addEventListener('error',()=>{
   const aviso=document.getElementById('player-aviso');
   if(indicePastaLouvor>=0&&indiceLouvor>=0){
    if(aviso) aviso.textContent='Este áudio não carregou; pulando para o próximo da pasta...';
-   avancarPastaLouvor(1);
+   avancarPastaLouvor(1,true,true);
    return;
   }
   if(aviso&&indiceLouvor>=0) aviso.textContent='Este áudio não carregou. Pode ser o link ou a internet.';
@@ -13845,7 +14067,10 @@ function tocarEmbedSpotify(tipo,id,titulo,opcoes){
   caixa.appendChild(frame);
  }
  mostrarAvisoSpotify('Tocando pelo player do Spotify aqui dentro. Sem Premium, o Spotify toca prévia de 30 segundos; com Premium na sua conta, toca a música inteira.');
- if(!(opcoes&&opcoes.semRolar)) caixa.scrollIntoView({behavior:'smooth',block:'nearest'});
+ const secaoSpotify=document.getElementById('louvor');
+ if(secaoSpotify&&secaoSpotify.classList.contains('active')
+    &&!(opcoes&&(opcoes.semRolar||opcoes.automatico)))
+  caixa.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function idSpotifyDe(texto){
  const m=String(texto||'').trim().match(
@@ -14148,17 +14373,17 @@ function restaurarMusicaLouvorSalva(){
     rotuloFilaPasta=dados.rotulo||'sua pasta';
     filaPastaLouvor=dados.fila.map(normalizarItemPasta);
     tocarItemPastaLouvor(Math.max(0,Math.min(dados.indice||0,filaPastaLouvor.length-1)),
-     {inicio:d.tempo||0,autoplay:tocando,semRolar:true});
+     {inicio:d.tempo||0,autoplay:tocando,semRolar:true,semNavegar:true,automatico:true});
    }else{
     tocarYoutubeAqui(d.videoId,d.titulo||'',d.autor||'',!!dados.publicavel,
-     {inicio:d.tempo||0,autoplay:tocando,semRolar:true});
+     {inicio:d.tempo||0,autoplay:tocando,semRolar:true,semNavegar:true,automatico:true});
    }
   }else if(d.chave==='louvor-audio'&&Array.isArray(dados.fila)&&dados.fila.length){
    if(dados.daPasta){
     rotuloFilaPasta=dados.rotulo||'sua pasta';
     filaPastaLouvor=dados.fila.map(normalizarItemPasta);
     tocarItemPastaLouvor(Math.max(0,Math.min(dados.indice||0,filaPastaLouvor.length-1)),
-     {inicio:d.tempo||0,autoplay:tocando,semRolar:true});
+     {inicio:d.tempo||0,autoplay:tocando,semRolar:true,semNavegar:true,automatico:true});
    }else if(audioLouvor){
     filaLouvor=dados.fila.map(normalizarItemPasta);
     indiceLouvor=Math.max(0,Math.min(dados.indice||0,filaLouvor.length-1));
@@ -14180,7 +14405,7 @@ function restaurarMusicaLouvorSalva(){
   }else if(d.chave==='louvor-spotify'&&dados.tipo&&dados.id){
    abrirPainelLouvorExtra('spotify',true);
    tocarEmbedSpotify(dados.tipo,dados.id,d.titulo||'Spotify',
-    {inicio:d.tempo||0,autoplay:tocando,semRolar:true});
+    {inicio:d.tempo||0,autoplay:tocando,semRolar:true,semNavegar:true,automatico:true});
   }
  }catch(e){}
 }
@@ -14850,10 +15075,25 @@ let filmesRenderizado=false;
 function playerYoutubeFilme(videoId,titulo){
  const wrap=document.createElement('div'); wrap.className='filme-player';
  if(window.RC_MIDIA){
-  // Filme/episódio volta do momento exato ao sair para outro app e
-  // voltar; fechar e reabrir também continua de onde parou.
-  window.RC_MIDIA.criarYoutube(wrap,{chave:'filme-'+videoId,contexto:'Filme',
-   titulo:titulo,videoId:videoId,autoplay:false});
+  // Fluidez: abrir o item mostra so a capa com play; o player do
+  // YouTube (pesado) so nasce no toque. Varios filmes abertos nao
+  // viram varios iframes vivos derrubando o celular fraco. Ao tocar,
+  // volta do momento exato salvo, como antes.
+  const fachada=document.createElement('button'); fachada.type='button';
+  fachada.className='filme-fachada';
+  fachada.setAttribute('aria-label','Assistir: '+titulo);
+  const capa=document.createElement('img');
+  capa.src='https://i.ytimg.com/vi/'+videoId+'/hqdefault.jpg';
+  capa.alt=''; capa.loading='lazy';
+  const play=document.createElement('span'); play.className='play-grande';
+  play.innerHTML='<span class="play-tri" aria-hidden="true"></span>';
+  fachada.append(capa,play);
+  fachada.onclick=()=>{
+   fachada.remove();
+   window.RC_MIDIA.criarYoutube(wrap,{chave:'filme-'+videoId,contexto:'Filme',
+    titulo:titulo,videoId:videoId,autoplay:true,forcarPlay:true});
+  };
+  wrap.appendChild(fachada);
   return wrap;
  }
  const fr=document.createElement('iframe');
@@ -15993,7 +16233,7 @@ try{
   // novo: ignorar evita acordar o observador à toa o tempo todo.
   var relevante=mutacoes.some(function(m){
    var alvo=m.target&&m.target.nodeType===1?m.target:(m.target&&m.target.parentElement);
-   return !(alvo&&alvo.closest&&alvo.closest('#cronometro-app,#card-tempos,#segredos-colecao,#conquistas-detalhe'));
+   return !(alvo&&alvo.closest&&alvo.closest('#cronometro-app,#card-tempos,#segredos-colecao,#conquistas-detalhe,#player-louvor,#youtube-resultado,.jj-tela,.jv-tela,.jd-tela,.ji-tela,.jdes-tela,[class*="-tela"]'));
   });
   if(!relevante) return;
   clearTimeout(timerAnimal);
@@ -16210,6 +16450,55 @@ document.addEventListener('visibilitychange',function(){
    }catch(e){}
   },350);
  },300);
+})();
+</script>
+<script>
+// Sugestao de login/senha salvo do Android so nos campos de
+// entrar/criar conta. Em todo o resto (chute, pista, busca, chat,
+// comentario, denuncia...) desliga o preenchimento automatico,
+// inclusive em campos criados depois (jogos, listas dinamicas).
+(function(){
+ var AUTH={'login-id':1,'login-senha':1,'recuperar-email':1,
+  'cad-nome':1,'cad-usuario':1,'cad-email':1,'cad-senha':1,
+  'nova-senha':1,'nova-senha-confirma':1};
+ var TIPOS={text:1,search:1,tel:1,url:1,email:1,'':1};
+ function aplicar(campo){
+  if(!campo||campo.dataset.rcSemAutofill) return;
+  if(AUTH[campo.id]) return;
+  if(campo.tagName==='INPUT'&&!TIPOS[(campo.type||'').toLowerCase()])
+   return;
+  campo.dataset.rcSemAutofill='1';
+  campo.setAttribute('autocomplete','off');
+  campo.setAttribute('data-lpignore','true');
+  campo.setAttribute('data-1p-ignore','true');
+  if(!campo.name) campo.name='rc-campo-texto';
+ }
+ function varrer(raiz){
+  if(!raiz||raiz.nodeType!==1) return;
+  if(raiz.matches&&raiz.matches('input,textarea')) aplicar(raiz);
+  if(raiz.querySelectorAll)
+   raiz.querySelectorAll('input,textarea').forEach(aplicar);
+ }
+ varrer(document.body);
+ if(window.MutationObserver){
+  var pendentes=[], timerVarredura=null;
+  new MutationObserver(function(muts){
+   muts.forEach(function(m){
+    m.addedNodes.forEach(function(no){
+     if(no&&no.nodeType===1) pendentes.push(no);
+    });
+   });
+   if(timerVarredura||!pendentes.length) return;
+   timerVarredura=setTimeout(function(){
+    timerVarredura=null;
+    var lista=pendentes; pendentes=[];
+    lista.forEach(varrer);
+   },200);
+  }).observe(document.body,{childList:true,subtree:true});
+ }
+ document.addEventListener('focusin',function(ev){
+  aplicar(ev.target);
+ },true);
 })();
 </script>
 </body>

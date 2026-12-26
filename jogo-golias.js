@@ -1,10 +1,11 @@
 // ===== Davi contra o Gigante (3D, Three.js) =====
-// 3o jogo do Davi: o vale de Ela, Golias provocando Israel, as cinco
-// pedras lisas do ribeiro, a funda girando e a pedra na testa do gigante
-// (1 Samuel 17). Cutscenes educativas antes/durante/depois apresentam a
-// Palavra; Samuel observa do monte com a fogueira, multidoes dos dois
-// lados do vale torcem e reagem, Golias cai PRA FRENTE com o rosto em
-// terra (17:49). Davi da soco/chute, mas 2 golpes o derrubam.
+// 3o jogo do Davi: jornada em 6 fases distintas por 1 Samuel 17 —
+// o recado de Jese, o desafio no acampamento, a armadura de Saul, as
+// cinco pedras do ribeiro, a aproximacao no vale e a funda. Cutscenes
+// educativas antes/durante/depois apresentam a Palavra; multidoes dos
+// dois lados do vale torcem e reagem, Golias cai PRA FRENTE com o
+// rosto em terra (17:49). Na luta Davi da soco/chute, mas 2 golpes
+// o derrubam.
 // Mesmo padrao visual/estrutural de jogo-davi.js e
 // jogo-jesus.js: Three.js r128 da cdnjs, low-poly, joystick no celular,
 // camera 360 arrastando na metade direita, correr/pular, WASD/setas +
@@ -14,7 +15,7 @@
 //   window.iniciarJogoGolias(container, callbacks)
 //     container: elemento (ou id dele) onde a tela do jogo entra
 //     callbacks (todos opcionais; sem eles usa os globais do index.html):
-//       faseInicial: numero da fase (0..2). Sem ele: continua do progresso
+//       faseInicial: numero da fase (0..5). Sem ele: continua do progresso
 //         (concluiu>0 comeca da fase 1; senao faseMaxima), igual ao Davi.
 //       obterProgresso(id) -> {faseMaxima, concluiu, tentativas, pontos}
 //       salvarProgresso(id, progresso)  // id 'golias'; o merge por maximo
@@ -39,40 +40,82 @@
 //   Retorna {fechar:function(){}, estado:function(){}} ou null se o
 //   container nao existir. window.fecharJogoGolias() fecha sem aoSair.
 //   window.JOGO_GOLIAS_DADOS expoe id/titulo/descricao/fases para o card.
-// Progresso (id 'golias', so os 4 campos que o merge guarda): faseMaxima
-// e o indice da PROXIMA fase; derrubar o gigante da ultima fase soma
-// concluiu e faseMaxima fica no ultimo indice; tentativas soma 1 a cada
-// pedra atirada. Se o Three.js nao baixar ou o WebGL falhar, mostra
+// Progresso (id 'golias'): faseMaxima e o indice da PROXIMA fase;
+// derrubar o gigante da ultima fase soma concluiu e faseMaxima fica no
+// ultimo indice; tentativas soma 1 a cada pedra atirada. O campo
+// jornada6 marca o formato novo de 6 fases: progresso antigo (3 fases,
+// mesma luta) e mapeado uma vez — faseMaxima 1 (luta em movimento)
+// vira a fase 5 (o vale) e 2 (luta final) vira a fase 6 (a funda). Se o Three.js nao baixar ou o WebGL falhar, mostra
 // mensagem com Voltar (nunca quebra a pagina nem apaga progresso).
 (function(){
 'use strict';
 
 var JOGO_ID='golias';
 var TITULO='Davi contra o Gigante';
-var DESCRICAO='Golias, o gigante dos filisteus, desafia Israel no vale de Elá — e quem desce para enfrentá-lo é Davi, o pastorzinho, só com o cajado, a funda e cinco pedras lisas do ribeiro. Pegue as pedras, aproxime-se desviando do escudeiro, gire a funda e acerte a testa do gigante.';
+var DESCRICAO='Do recado de Jessé à pedra na testa do gigante: leve comida aos irmãos no acampamento, ouça o desafio de Golias, prove a armadura de Saul, escolha cinco pedras lisas no ribeiro e desça ao vale só com o cajado e a funda.';
 var FINAL_TITULO='O gigante caiu!';
 var FINAL_TEXTO='Com uma funda e uma pedra, Davi venceu o filisteu — sem espada na mão. Todo o Israel viu que o Senhor não salva com espada nem com lança: a batalha é do Senhor.';
 var FINAL_REF='1 Samuel 17:50';
 
-// 3 fases: a mesma historia de 1 Samuel 17, com desafio crescente.
+// 6 fases distintas, na ordem de 1 Samuel 17 — cada uma com lugar,
+// objetivo e mecanica proprios (nada de repetir a mesma luta).
 // velEscudeiro/velGolias em unidades/s; miraVel = velocidade da mira
 // oscilante; alvoRaio = raio do alvo na testa, em pixels da tela.
 var FASES=[
- {titulo:'Fase 1 — As cinco pedras',ref:'1 Samuel 17:40',
-  historia:'No vale de Elá, Golias, o gigante de Gate, sai todos os dias para desafiar Israel — e ninguém tem coragem de descer. Davi, o pastorzinho, diz a Saul: "O Senhor me livrou das garras do leão e do urso; ele me livrará da mão deste filisteu". Davi recusa a armadura do rei, pega o cajado, escolhe cinco pedras lisas no ribeiro e põe no alforje. Faça como ele: pegue as 5 pedras no ribeiro, aproxime-se do gigante e gire a funda.',
-  falaGolias:'"Para que saístes a ordenar a batalha? Não sou eu filisteu, e vós servos de Saul? Escolhei dentre vós um homem que desça contra mim."',
-  falaRef:'1 Samuel 17:8',
-  velEscudeiro:3.2,velGolias:0,miraVel:1.5,alvoRaio:46,vento:0,escudoNaMira:false},
- {titulo:'Fase 2 — O gigante se move',ref:'1 Samuel 17:41-44',
-  historia:'O filisteu vem vindo, e o escudeiro adiante dele. Quando Golias olha e vê Davi, despreza-o, porque era moço, ruivo e de boa aparência: "Sou eu algum cão, para que venhas a mim com paus?" Nesta fase o gigante não fica parado: ele anda de um lado para o outro e o escudeiro protege a testa dele com o escudo. Espere o escudo sair da frente e solte a pedra na hora certa.',
-  falaGolias:'"Sou eu algum cão, para que venhas a mim com paus? Vem a mim, e darei a tua carne às aves do céu e às bestas do campo."',
-  falaRef:'1 Samuel 17:43-44',
-  velEscudeiro:4.6,velGolias:1.6,miraVel:2.1,alvoRaio:38,vento:0,escudoNaMira:true},
- {titulo:'Fase 3 — Em nome do Senhor',ref:'1 Samuel 17:45-48',
-  historia:'Davi responde: "Tu vens a mim com espada, e com lança, e com escudo; porém eu venho a ti em nome do Senhor dos Exércitos, o Deus dos exércitos de Israel, a quem tens afrontado". E quando o filisteu se levanta e vem ao seu encontro, Davi não espera: ele corre para a linha de batalha, mete a mão no alforje, tira uma pedra e a atira com a funda. Agora Golias avança na sua direção e o vento do vale empurra a mira. Corra, gire a funda e confie.',
-  falaGolias:'"Hoje desafio as tropas de Israel! Dai-me um homem, para que ambos pelejemos."',
-  falaRef:'1 Samuel 17:10',
-  velEscudeiro:5.8,velGolias:2.3,miraVel:2.7,alvoRaio:31,vento:26,escudoNaMira:true}
+ {tipo:'recado',titulo:'Fase 1 — O recado do pai',ref:'1 Samuel 17:17-20',
+  historia:'Jessé manda Davi ao acampamento: "Toma um efa deste grão tostado e estes dez pães, e corre a levá-los a teus irmãos; e estes dez queijos, ao capitão de mil. E vê como estão teus irmãos". Davi se levanta de madrugada, deixa as ovelhas com um guarda e chega ao acampamento. Leve a comida aos irmãos e os queijos ao capitão.',
+  fala:'"Toma um efa deste grão tostado e estes dez pães, e corre a levá-los a teus irmãos; e estes dez queijos, ao capitão de mil."',
+  falaRef:'1 Samuel 17:17-18',rotuloFala:'Jessé manda',
+  como:'Ande pelo acampamento com o joystick (no PC, W/A/S/D ou setas) e arraste a tela para girar a câmera. Chegue perto dos irmãos e do capitão e toque no botão de ação (E no PC) para entregar. Correr (Shift) e Pular (espaço) também funcionam.',
+  vitoriaTitulo:'Comida entregue!',
+  vitoriaTexto:'Davi chegou ao acampamento e entregou o que Jessé mandou. Mas, bem naquela hora, o gigante Golias saiu das fileiras dos filisteus e lançou o seu desafio — e Davi ouviu.',
+  vitoriaRef:'1 Samuel 17:20-23',
+  inicio:{x:0,z:-24},velEscudeiro:0,velGolias:0,miraVel:1.5,alvoRaio:46,vento:0,escudoNaMira:false},
+ {tipo:'desafio',titulo:'Fase 2 — O desafio do gigante',ref:'1 Samuel 17:23-32',
+  historia:'Golias desafia Israel, e todos os homens de Israel fogem dele, apavorados. Davi pergunta aos soldados: "Que farão ao homem que ferir este filisteu?" Eliabe, seu irmão mais velho, se ira contra ele. Mas as palavras de Davi chegam a Saul, e o rei o manda chamar. Ouça os soldados, fale com Eliabe e vá até Saul.',
+  fala:'"Escolhei dentre vós um homem que desça contra mim. Se ele puder pelejar comigo e me ferir, seremos vossos servos; porém, se eu prevalecer contra ele e o ferir, sereis nossos servos."',
+  falaRef:'1 Samuel 17:8-9',rotuloFala:'Golias desafia',
+  como:'Ande pelo acampamento e fale com as pessoas na ordem: os soldados, Eliabe e, por fim, Saul. Chegue perto e toque no botão de ação (E no PC) para conversar.',
+  vitoriaTitulo:'Diante do rei!',
+  vitoriaTexto:'Davi chegou diante de Saul e disse: "Não desfaleça o coração de ninguém por causa dele; teu servo irá e pelejará contra este filisteu".',
+  vitoriaRef:'1 Samuel 17:32',
+  inicio:{x:-6,z:-24},velEscudeiro:0,velGolias:0,miraVel:1.5,alvoRaio:46,vento:0,escudoNaMira:false},
+ {tipo:'armadura',titulo:'Fase 3 — A armadura de Saul',ref:'1 Samuel 17:33-40',
+  historia:'Saul diz: "Tu não poderás ir contra este filisteu, pois és ainda moço". Davi conta como o Senhor o livrou do leão e do urso guardando as ovelhas. Saul então o veste com a sua armadura: capacete de bronze, couraça e espada. Davi tenta andar... e não consegue. Prove a armadura, tente andar com ela e tire-a, como Davi fez.',
+  fala:'"O Senhor, que me livrou das garras do leão e das garras do urso, ele me livrará da mão deste filisteu."',
+  falaRef:'1 Samuel 17:37',rotuloFala:'Davi responde a Saul',
+  como:'Fale com Saul, vista a armadura no suporte e tente andar até a marca dourada — ela é pesada demais. Depois tire a armadura e pegue o cajado e a funda.',
+  vitoriaTitulo:'Sem a armadura do rei!',
+  vitoriaTexto:'Davi tirou a armadura: "Não posso andar com isto, pois nunca o experimentei". Ele tomou o cajado na mão e foi ao ribeiro — do jeito de pastor, confiando no Senhor.',
+  vitoriaRef:'1 Samuel 17:39-40',
+  inicio:{x:5,z:-22},velEscudeiro:0,velGolias:0,miraVel:1.5,alvoRaio:46,vento:0,escudoNaMira:false},
+ {tipo:'pedras',titulo:'Fase 4 — As cinco pedras',ref:'1 Samuel 17:40',
+  historia:'Davi escolheu para si cinco pedras lisas do ribeiro, e pôs no alforje de pastor que trazia, e tomou na mão a sua funda; e chegou-se ao filisteu. Desça ao ribeiro e pegue as cinco pedras lisas, uma por uma — elas aparecem no alforje.',
+  fala:'"E escolheu para si cinco pedras lisas do ribeiro, e pôs no alforje de pastor que trazia."',
+  falaRef:'1 Samuel 17:40',rotuloFala:'A Palavra',
+  como:'Ande até cada pedra brilhando no ribeiro e toque no botão de ação (E no PC) para pegar. São cinco pedras lisas, uma por uma.',
+  vitoriaTitulo:'Alforje cheio!',
+  vitoriaTexto:'Cinco pedras lisas no alforje, cajado e funda na mão. Davi está pronto para descer ao vale ao encontro do gigante.',
+  vitoriaRef:'1 Samuel 17:40',
+  inicio:{x:0,z:-13},velEscudeiro:0,velGolias:0,miraVel:1.5,alvoRaio:46,vento:0,escudoNaMira:false},
+ {tipo:'vale',titulo:'Fase 5 — O vale',ref:'1 Samuel 17:41-45',
+  historia:'O filisteu vem vindo, e o escudeiro adiante dele. Golias olha para Davi, despreza-o e diz: "Sou eu algum cão, para que venhas a mim com paus?" Aproxime-se do gigante desviando do escudeiro — cuidado: 2 golpes derrubam Davi. Chegando perto, Davi responde em nome do Senhor.',
+  fala:'"Sou eu algum cão, para que venhas a mim com paus? Vem a mim, e darei a tua carne às aves do céu e às bestas do campo."',
+  falaRef:'1 Samuel 17:43-44',rotuloFala:'Golias despreza Davi',
+  como:'Aproxime-se do gigante até a marca dourada, desviando do escudeiro que guarda a passagem. Corra (Shift), pule (espaço) e use 👊 soco (F) e 🦶 chute (G) para afastá-lo — mas desvie dos golpes: 2 derrubam Davi (❤️❤️).',
+  vitoriaTitulo:'"Eu venho a ti em nome do Senhor!"',
+  vitoriaTexto:'Davi respondeu ao gigante: "Tu vens a mim com espada, e com lança, e com escudo; porém eu venho a ti em nome do Senhor dos Exércitos". Agora, a funda!',
+  vitoriaRef:'1 Samuel 17:45',
+  inicio:{x:0,z:4},velEscudeiro:4.4,velGolias:1.4,miraVel:2.0,alvoRaio:40,vento:0,escudoNaMira:true},
+ {tipo:'funda',titulo:'Fase 6 — A funda',ref:'1 Samuel 17:48-50',
+  historia:'Quando o filisteu se levanta e vem ao encontro de Davi, Davi se apressa e corre para a linha de batalha. Ele mete a mão no alforje, tira uma pedra e a atira com a funda. Golias avança, o escudeiro cruza com o escudo e o vento do vale empurra a mira. Gire a funda e acerte a testa do gigante!',
+  fala:'"Hoje mesmo o Senhor te entregará na minha mão... e toda a terra saberá que há Deus em Israel."',
+  falaRef:'1 Samuel 17:46',rotuloFala:'Davi declara',
+  como:'Segure o botão de ação (E no PC) para girar a funda e solte quando a mira estiver bem no meio da testa dele. Errar gasta uma pedra; acabaram, volte ao ribeiro e pegue mais cinco. Desvie da lança e da escudada: 2 golpes derrubam Davi (❤️❤️).',
+  vitoriaTitulo:'O gigante caiu!',
+  vitoriaTexto:'Com uma funda e uma pedra, Davi venceu o filisteu — sem espada na mão.',
+  vitoriaRef:'1 Samuel 17:50',
+  inicio:{x:0,z:8},velEscudeiro:5.4,velGolias:2.2,miraVel:2.6,alvoRaio:33,vento:24,escudoNaMira:true}
 ];
 // Provocacoes de Golias durante o jogo (1 Samuel 17:8-10, 43-44).
 var FALAS_GOLIAS=[
@@ -111,13 +154,13 @@ function distancia(x1,z1,x2,z2){ return Math.hypot(x2-x1,z2-z1); }
 
 // ===== CSS proprio (prefixo jg-, valores espelhados do .jd-/.jj-) =====
 var CSS_JG=[
-'.jg-tela{position:fixed;inset:0;z-index:999;background:#79b5dd;overflow:hidden;touch-action:none;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif}',
+'.jg-tela{position:fixed;inset:0;z-index:999;overscroll-behavior:none;background:#79b5dd;overflow:hidden;touch-action:none;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif}',
 '.jg-tela button,.jg-tela textarea{font-family:inherit;font-weight:600}',
 '.jg-3d{position:absolute;inset:0}.jg-3d canvas{display:block}',
 '.jg-hud{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px 10px;box-sizing:border-box;padding:10px 12px;pointer-events:none;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.65)}',
 '.jg-hud-esq{display:flex;flex-direction:column;gap:2px;max-width:70%;min-width:0;overflow-wrap:break-word;opacity:1;transition:opacity .8s ease}',
 '.jg-hud-esq.jg-oculta{opacity:0}',
-'.jg-hud-esq b{font-size:16px}.jg-hud-esq span{font-size:13.5px}',
+'.jg-hud-esq b{font-size:15px}.jg-hud-esq span{font-size:12.5px}',
 '.jg-hud-dir{display:flex;align-items:center;gap:10px;flex:none}',
 '#jg-pedras,#jg-vidas{background:rgba(10,30,50,.65);border:2px solid rgba(255,255,255,.8);border-radius:999px;padding:9px 16px;font-size:17px;font-weight:bold}',
 '.jg-golpes{display:flex;gap:12px}',
@@ -126,18 +169,18 @@ var CSS_JG=[
 '.jg-cutscene .barra{position:absolute;left:0;right:0;height:0;background:transparent}',
 '.jg-cutscene .barra-cima{top:0}.jg-cutscene .barra-baixo{bottom:0}',
 '.jg-cut-balao{position:absolute;top:10px;left:12px;width:min(560px,72vw);max-height:27vh;max-height:27dvh;display:flex;flex-direction:column;pointer-events:auto;background:rgba(8,22,38,.82);color:#fff;border-radius:12px;padding:8px 12px;box-sizing:border-box;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
-'.jg-cut-balao .quem{color:#ffd94d;font-weight:bold;font-size:11px;letter-spacing:1px;margin:0;flex:none;overflow-wrap:break-word}',
+'.jg-cut-balao .quem{color:#ffd94d;font-weight:bold;font-size:11.5px;letter-spacing:1px;margin:0;flex:none;overflow-wrap:break-word}',
 '.jg-cut-balao .texto{font-family:Lora,Georgia,serif;font-size:clamp(13px,3.4vw,14.5px);line-height:1.4;margin:2px 0 0;overflow:auto;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word}',
 '.jg-cut-balao .ref{color:#b9c9da;font-size:11.5px;margin:3px 0 0;flex:none;overflow-wrap:break-word}',
 '.jg-cut-botoes{position:absolute;top:10px;right:12px;display:flex;gap:8px;pointer-events:auto}',
 '.jg-cut-botoes button{border:0;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:bold;color:#fff;background:#1a73c9;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35)}',
 '.jg-cut-botoes .pular{background:rgba(10,30,50,.6);padding:7px 11px;font-size:12.5px}',
 '#jg-pause{pointer-events:auto;width:46px;height:46px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(10,30,50,.65);color:#fff;font-size:17px;cursor:pointer}',
-'.jg-fala{position:absolute;top:74px;left:50%;transform:translateX(-50%);z-index:3;width:max-content;max-width:min(620px,92vw);box-sizing:border-box;max-height:36vh;max-height:36dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;overflow-wrap:break-word;line-height:1.4;background:rgba(255,255,255,.95);color:#5a1f1f;border-radius:22px;padding:9px 18px;font-weight:bold;font-size:15.5px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}',
+'.jg-fala{position:absolute;top:74px;left:50%;transform:translateX(-50%);z-index:3;width:max-content;max-width:min(620px,92vw);box-sizing:border-box;max-height:36vh;max-height:36dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;overflow-wrap:break-word;line-height:1.4;background:rgba(255,255,255,.95);color:#5a1f1f;border-radius:22px;padding:9px 18px;font-weight:bold;font-size:14.5px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}',
 '.jg-joy{position:absolute;left:26px;bottom:26px;z-index:3;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);touch-action:none}',
 '.jg-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.78);border:2px solid rgba(20,50,80,.5);transform:translate(-50%,-50%);pointer-events:none}',
 '.jg-botoes{position:absolute;right:24px;bottom:30px;z-index:3;display:flex;flex-direction:column;gap:14px;align-items:flex-end}',
-'.jg-botoes button{border:2px solid rgba(255,255,255,.75);border-radius:999px;padding:16px 24px;font-size:17px;font-weight:bold;color:#fff;background:rgba(10,30,50,.6);cursor:pointer;touch-action:none;max-width:62vw;overflow-wrap:break-word;white-space:normal}',
+'.jg-botoes button{border:2px solid rgba(255,255,255,.75);border-radius:999px;padding:16px 24px;font-size:15.5px;font-weight:bold;color:#fff;background:rgba(10,30,50,.6);cursor:pointer;touch-action:none;max-width:62vw;overflow-wrap:break-word;white-space:normal}',
 '#jg-acao{background:#1a73c9}',
 '#jg-correr.ativo{background:#e8a33d}',
 '.jg-mira{position:absolute;inset:0;z-index:4;pointer-events:none;display:none}',
@@ -146,18 +189,18 @@ var CSS_JG=[
 '.jg-virar{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;text-align:center;background:#10283f;color:#fff;padding:24px;box-sizing:border-box;overflow:auto;touch-action:pan-y;overflow-wrap:break-word}',
 '.jg-painel{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(5,15,28,.55);padding:16px;box-sizing:border-box}',
 '.jg-caixa{background:rgba(13,32,54,.96);color:#eef4fb;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:20px 22px;max-width:620px;width:100%;max-height:92%;max-height:92dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 18px 50px rgba(0,0,0,.5);box-sizing:border-box}',
-'.jg-caixa h3{margin:4px 0 8px;font-size:23px;color:#fff}',
-'.jg-tag{letter-spacing:2px;font-size:12px;font-weight:bold;color:#ffd94d;margin:0}',
-'.jg-ref{color:#b9c9da;font-size:13.5px}',
-'.jg-historia{font-size:16.5px;line-height:1.55}',
-'.jg-objetivo{font-size:13.5px;color:#ffd94d;font-weight:bold;line-height:1.5}',
-'.jg-fala-painel{font-family:Lora,Georgia,serif;font-style:italic;font-size:17px;line-height:1.55;color:#ffe9b0;background:rgba(255,255,255,.07);border-left:4px solid #c92b3a;border-radius:8px;padding:12px 14px;margin:12px 0}',
+'.jg-caixa h3{margin:4px 0 8px;font-size:20px;color:#fff}',
+'.jg-tag{letter-spacing:2px;font-size:11.5px;font-weight:bold;color:#ffd94d;margin:0}',
+'.jg-ref{color:#b9c9da;font-size:12.5px}',
+'.jg-historia{font-size:15px;line-height:1.55}',
+'.jg-objetivo{font-size:13px;color:#ffd94d;font-weight:bold;line-height:1.5}',
+'.jg-fala-painel{font-family:Lora,Georgia,serif;font-style:italic;font-size:15.5px;line-height:1.55;color:#ffe9b0;background:rgba(255,255,255,.07);border-left:4px solid #c92b3a;border-radius:8px;padding:12px 14px;margin:12px 0}',
 '.jg-fala-painel .ref{color:#ffd94d;font-weight:bold;font-style:normal;font-size:13px;margin:0 0 6px}',
 '.jg-verso{font-family:Lora,Georgia,serif;background:rgba(255,255,255,.07);border-left:4px solid #ffd94d;border-radius:8px;padding:12px 14px;margin:12px 0;line-height:1.65}',
 '.jg-verso .ref{color:#ffd94d;font-weight:bold;font-size:13px;margin:0 0 6px}',
 '.jg-verso p{margin:6px 0}',
 '.jg-linha-botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}',
-'.jg-linha-botoes button{flex:1;min-width:min(140px,100%);overflow-wrap:break-word;white-space:normal;border:0;border-radius:12px;padding:15px 16px;font-size:16.5px;font-weight:bold;cursor:pointer;color:#fff}',
+'.jg-linha-botoes button{flex:1;min-width:min(140px,100%);overflow-wrap:break-word;white-space:normal;border:0;border-radius:12px;padding:15px 16px;font-size:15px;font-weight:bold;cursor:pointer;color:#fff}',
 '.jg-azul{background:#1a73c9}.jg-vermelho{background:#c92b3a}.jg-amarelo{background:#e8b93d;color:#3a2c00!important}.jg-preto{background:#111}',
 '.jg-caixa textarea{width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font-size:16px}'
 ].join('\n');
@@ -194,11 +237,29 @@ function obterProgresso(){
  }catch(e){}
  p=p||{};
  return {faseMaxima:p.faseMaxima||0,concluiu:p.concluiu||0,
-  tentativas:p.tentativas||0,pontos:p.pontos||0};
+  tentativas:p.tentativas||0,pontos:p.pontos||0,
+  jornada6:p.jornada6?1:0};
+}
+// Progresso antigo era de 3 fases com a mesma luta repetida. Mapeia uma
+// unica vez para a jornada de 6: quem estava na 2a luta entra no vale
+// (fase 5) e quem estava na 3a entra direto na funda (fase 6), sem
+// perder o lugar. O marcador jornada6 impede mapear de novo.
+function mapearFaseAntiga(faseAntiga){
+ if(faseAntiga>=2) return 5;
+ if(faseAntiga===1) return 4;
+ return 0;
+}
+function migrarProgressoAntigo(){
+ var p=obterProgresso();
+ if(p.jornada6) return p;
+ p.jornada6=1;
+ if(!(p.concluiu>0)) p.faseMaxima=mapearFaseAntiga(p.faseMaxima||0);
+ salvarProgresso(p);
+ return p;
 }
 function salvarProgresso(p){
  var limpo={faseMaxima:p.faseMaxima||0,concluiu:p.concluiu||0,
-  tentativas:p.tentativas||0,pontos:p.pontos||0};
+  tentativas:p.tentativas||0,pontos:p.pontos||0,jornada6:1};
  try{
   if(E.callbacks.salvarProgresso){ E.callbacks.salvarProgresso(JOGO_ID,limpo); return limpo; }
   if(typeof salvarJogoBiblico==='function'){ salvarJogoBiblico(JOGO_ID,limpo); return limpo; }
@@ -251,7 +312,8 @@ function estadoSerializavel(){
    cambaleando:E.golias.cambaleando},
   escudeiro:{x:E.escudeiro.x,z:E.escudeiro.z,
    atordoado:E.escudeiro.atordoado},
-  cutsceneMeioFeita:!!E.cutsceneMeioFeita,
+  cutsceneMeioFeita:!!E.cutsceneMeioFeita,jornada6:1,
+  objetivoIndice:E.objetivoIndice||0,comArmadura:!!E.comArmadura,
   samuel:{x:E.samuel.x,z:E.samuel.z,chegou:E.samuel.chegou},
   falaIndice:E.falaIndice,
   projetil:E.projetil?{t:E.projetil.t,de:E.projetil.de,
@@ -348,8 +410,11 @@ function aplicarEstadoRestaurado(est){
  E.correr=false; E.empurrao=0; E.andando=false;
  E.camVelYaw=0; E.camVelPitch=0;
  E.girando=false; E.soco=0; E.chute=0; E.cooldownGolpe=0;
- if(['pedras','aproximar','mirar'].indexOf(est.etapa)>=0)
+ if(['objetivo','pedras','aproximar','mirar'].indexOf(est.etapa)>=0)
   E.etapa=est.etapa;
+ E.objetivoIndice=intValido(est.objetivoIndice,0,0,9);
+ E.comArmadura=est.comArmadura===true;
+ atualizarObjetivoVisual();
  E.pedras=intValido(est.pedras,0,0,TOTAL_PEDRAS);
  E.vidas=intValido(est.vidas,2,0,2);
  E.invulneravel=numValido(est.invulneravel,0,0,2);
@@ -396,7 +461,8 @@ function aplicarEstadoRestaurado(est){
  atualizarPedrasVisiveis();
  atualizarHud();
  E.estadoRetomarPendente=null; E.retomarAposPausa=null;
- var etapaDaFase=!(typeof est.fase==='number'&&est.fase!==E.fase);
+ var etapaDaFase=!(typeof est.fase==='number'&&est.fase!==E.fase&&
+  mapearFaseAntiga(est.fase)!==E.fase);
  if(etapaDaFase&&est.modo==='cutscene'&&
     est.cutscene&&typeof est.cutscene==='object'){
   E.estadoRetomarPendente=est;
@@ -430,7 +496,8 @@ function iniciarJogoGolias(container,callbacks){
  injetarCss();
  callbacks=callbacks||{};
  E={callbacks:callbacks,container:caixa,
-    fase:0,modo:'carregando',rodando:true,etapa:'pedras',
+    fase:0,modo:'carregando',rodando:true,etapa:'objetivo',
+    objetivoIndice:0,objetivos:[],npcs:[],comArmadura:false,
     x:0,z:Z_DAVI,y:0,vy:0,noChao:true,passo:0,direcao:0,andando:false,
     correr:false,empurrao:0,
     yaw:0,pitch:0.4,distCam:11.5,camVelYaw:0,camVelPitch:0,
@@ -452,14 +519,25 @@ function iniciarJogoGolias(container,callbacks){
      callbacks.restaurarEstado:null,
     retomarAposPausa:null,estadoRetomarPendente:null,ultimoSnapshot:0};
  aquecerVozes();
+ var progresso=migrarProgressoAntigo();
  var faseInicial;
- if(typeof callbacks.faseInicial==='number') faseInicial=callbacks.faseInicial;
- else if(E.restaurarPendente&&
-         typeof E.restaurarPendente.fase==='number')
+ if(typeof callbacks.faseInicial==='number'){
+  faseInicial=callbacks.faseInicial;
+  // o index passa a fase guardada: se ela ainda era do formato antigo
+  // (sem marcador antes da migracao), o valor ja veio mapeado acima
+  // quando bate com o progresso; reiniciar (0) continua sendo 0.
+  if(faseInicial>0&&faseInicial<FASES.length&&
+     mapearFaseAntiga(faseInicial)===progresso.faseMaxima&&
+     faseInicial!==progresso.faseMaxima)
+   faseInicial=progresso.faseMaxima;
+ }else if(E.restaurarPendente&&
+         typeof E.restaurarPendente.fase==='number'){
   faseInicial=E.restaurarPendente.fase;
- else{
-  var p=obterProgresso();
-  faseInicial=p.concluiu>0?0:Math.min(p.faseMaxima,FASES.length-1);
+  if(!E.restaurarPendente.jornada6)
+   faseInicial=mapearFaseAntiga(faseInicial);
+ }else{
+  faseInicial=progresso.concluiu>0?0:
+   Math.min(progresso.faseMaxima,FASES.length-1);
  }
  E.fase=clamp(Math.floor(faseInicial)||0,0,FASES.length-1);
  montarOverlay();
@@ -595,6 +673,9 @@ function atualizarVisibilidade(){
  }
  if(E.painel) E.painel.style.display=
   (jogando||E.modo==='cutscene')?'none':'flex';
+ var golpes=document.querySelector('.jg-golpes');
+ if(golpes) golpes.style.display=
+  ['vale','funda'].indexOf(FASES[E.fase].tipo)>=0?'flex':'none';
  var cut=document.getElementById('jg-cutscene');
  if(cut) cut.style.display=E.modo==='cutscene'?'block':'none';
 }
@@ -622,16 +703,115 @@ function atualizarHud(){
   esq.children[1].textContent=textoObjetivo();
  }
  var pedras=document.getElementById('jg-pedras');
- if(pedras) pedras.textContent='🪨 '+E.pedras+'/'+TOTAL_PEDRAS;
+ if(pedras){
+  pedras.textContent='🪨 '+E.pedras+'/'+TOTAL_PEDRAS;
+  pedras.style.display=
+   ['pedras','vale','funda'].indexOf(fase.tipo)>=0?'':'none';
+ }
  var vidas=document.getElementById('jg-vidas');
- if(vidas) vidas.textContent=E.vidas>=2?'❤️❤️':(E.vidas===1?'❤️🖤':'🖤🖤');
+ if(vidas){
+  vidas.textContent=E.vidas>=2?'❤️❤️':(E.vidas===1?'❤️🖤':'🖤🖤');
+  vidas.style.display=
+   ['vale','funda'].indexOf(fase.tipo)>=0?'':'none';
+ }
 }
 function textoObjetivo(){
- if(E.etapa==='pedras')
+ var fase=FASES[E.fase];
+ if(fase.tipo==='pedras'||E.etapa==='pedras')
   return 'Pegue as pedras lisas no ribeiro ('+E.pedras+' de '+TOTAL_PEDRAS+').';
- if(E.etapa==='aproximar')
+ if(fase.tipo==='vale')
   return 'Aproxime-se do gigante, desviando do escudeiro!';
- return 'Segure o botão para girar a funda e solte com a mira na testa dele!';
+ if(fase.tipo==='funda'&&E.etapa==='aproximar')
+  return 'Chegue perto do gigante para girar a funda!';
+ if(fase.tipo==='funda')
+  return 'Segure o botão para girar a funda e solte com a mira na testa dele!';
+ var obj=E.objetivos[E.objetivoIndice];
+ return obj?obj.objetivo:'';
+}
+// Objetivos encadeados das fases de acampamento: chegar perto da
+// pessoa/marca e tocar no botao de acao (contextual, so na hora).
+function montarObjetivos(){
+ var tipo=FASES[E.fase].tipo;
+ E.objetivoIndice=0;
+ if(tipo==='recado') E.objetivos=[
+  {x:-8,z:-27,acao:'Entregar aos irmãos',
+   objetivo:'Leve o grão e os pães aos seus irmãos no acampamento.',
+   fala:'Eliabe, Abinadabe e Samá recebem o grão tostado e os dez pães. Davi vê como os irmãos estão, como Jessé mandou.',
+   ref:'1 Samuel 17:17-20'},
+  {x:9,z:-27,acao:'Entregar os queijos',
+   objetivo:'Agora leve os dez queijos ao capitão de mil.',
+   fala:'Os dez queijos são entregues ao capitão de mil. Naquela hora, Golias sai das fileiras dos filisteus e lança o desafio...',
+   ref:'1 Samuel 17:18,23'}];
+ else if(tipo==='desafio') E.objetivos=[
+  {x:0,z:-20,acao:'Ouvir os soldados',
+   objetivo:'Ouça o que os soldados dizem sobre o gigante.',
+   fala:'Os soldados contam: o rei dará grandes riquezas a quem ferir Golias, e a casa do seu pai ficará livre em Israel. Davi pergunta: "Quem é este filisteu incircunciso, para afrontar os exércitos do Deus vivo?"',
+   ref:'1 Samuel 17:25-27'},
+  {x:-9,z:-18,acao:'Falar com Eliabe',
+   objetivo:'Eliabe, seu irmão mais velho, está chamando. Fale com ele.',
+   fala:'Eliabe se ira: "Por que desceste aqui? E com quem deixaste aquelas poucas ovelhas no deserto? Eu conheço a tua presunção!" Davi responde: "Que fiz eu agora? Porventura não há razão para isso?"',
+   ref:'1 Samuel 17:28-30'},
+  {x:10,z:-18,acao:'Ir até Saul',
+   objetivo:'As palavras de Davi chegaram a Saul. Vá até o rei.',
+   fala:'Davi diante de Saul: "Não desfaleça o coração de ninguém por causa dele; teu servo irá e pelejará contra este filisteu."',
+   ref:'1 Samuel 17:31-32'}];
+ else if(tipo==='armadura') E.objetivos=[
+  {x:10,z:-18,acao:'Falar com Saul',
+   objetivo:'Saul quer ouvir por que Davi acha que pode enfrentar o gigante.',
+   fala:'Davi conta: "Teu servo apascentava as ovelhas de seu pai; e veio um leão e um urso... O Senhor, que me livrou das garras do leão e do urso, ele me livrará da mão deste filisteu." Saul diz: "Vai, e o Senhor seja contigo."',
+   ref:'1 Samuel 17:34-37'},
+  {x:12.5,z:-15.5,acao:'Vestir a armadura',
+   objetivo:'Saul oferece a armadura dele. Vista-a no suporte.',
+   fala:'Saul veste Davi com a sua armadura: capacete de bronze na cabeça e uma couraça. Davi cinge a espada por cima.',
+   ref:'1 Samuel 17:38',efeito:'vestir'},
+  {x:2,z:-13,acao:'Não consigo andar assim',
+   objetivo:'Tente andar até a marca dourada com a armadura do rei.',
+   fala:'Davi tenta andar, mas não consegue: "Não posso andar com isto, pois nunca o experimentei." A armadura de Saul não serve para o pastor.',
+   ref:'1 Samuel 17:39'},
+  {x:12.5,z:-15.5,acao:'Tirar a armadura',
+   objetivo:'Volte ao suporte e tire a armadura de Saul.',
+   fala:'Davi tira a armadura de Saul. Ele vai como pastor, confiando no Senhor — não na armadura do rei.',
+   ref:'1 Samuel 17:39',efeito:'tirar'},
+  {x:8,z:-12,acao:'Pegar cajado e funda',
+   objetivo:'Pegue o cajado e a funda para descer ao ribeiro.',
+   fala:'Davi toma o cajado na mão e a funda. Agora, ao ribeiro escolher as pedras.',
+   ref:'1 Samuel 17:40'}];
+ else E.objetivos=[];
+}
+function objetivoPerto(){
+ var obj=E.objetivos[E.objetivoIndice];
+ if(!obj) return null;
+ return distancia(E.x,E.z,obj.x,obj.z)<3?obj:null;
+}
+function atualizarObjetivoVisual(){
+ // marca dourada no objetivo atual; armadura/comida visiveis em Davi
+ if(E.marcaObjetivo){
+  var obj=E.objetivos[E.objetivoIndice];
+  var mostrar=!!obj&&['recado','desafio','armadura'].indexOf(FASES[E.fase].tipo)>=0;
+  E.marcaObjetivo.visible=mostrar;
+  if(mostrar) E.marcaObjetivo.position.set(obj.x,0.09,obj.z);
+ }
+ if(E.armaduraDavi) E.armaduraDavi.visible=!!E.comArmadura;
+ if(E.suporteArmadura) E.suporteArmadura.visible=!E.comArmadura;
+ if(E.sacoComida) E.sacoComida.visible=
+  FASES[E.fase].tipo==='recado'&&E.objetivoIndice<2;
+}
+function avancarObjetivo(obj){
+ if(obj.efeito==='vestir') E.comArmadura=true;
+ if(obj.efeito==='tirar') E.comArmadura=false;
+ mostrarFala(obj.fala+' ('+obj.ref+')',6);
+ E.objetivoIndice++;
+ atualizarObjetivoVisual();
+ atualizarHud();
+ mostrarObjetivoHud();
+ atualizarBotaoAcao();
+ if(E.objetivoIndice>=E.objetivos.length){
+  var sessao=E;
+  var timer=setTimeout(function(){
+   if(E===sessao&&E.rodando&&E.modo==='jogando') completarFase();
+  },2600);
+  E.timers.push(timer);
+ }
 }
 function mostrarFala(texto,segundos){
  var fala=document.getElementById('jg-fala');
@@ -738,10 +918,13 @@ function teclaCima(e){
  if(k==='e') acaoCima();
 }
 function pularDavi(){
- if(E&&E.modo==='jogando'&&E.noChao&&!E.girando){ E.vy=10; E.noChao=false; }
+ if(E&&E.modo==='jogando'&&E.noChao&&!E.girando&&!E.comArmadura){
+  E.vy=10; E.noChao=false;
+ }
 }
 function redimensionar(){
  if(!E) return;
+ E._modoRenderizado=null;
  var virar=document.getElementById('jg-virar');
  if(virar) virar.style.display=
   (window.innerHeight>window.innerWidth&&window.innerWidth<900)?'flex':'none';
@@ -1021,10 +1204,17 @@ function criarSamuel(g){
 }
 function montarFase(indice){
  E.fase=indice;
- E.x=0; E.z=Z_DAVI; E.y=0; E.vy=0; E.noChao=true; E.passo=0;
+ var faseNova=FASES[indice];
+ E.x=faseNova.inicio.x; E.z=faseNova.inicio.z;
+ E.y=0; E.vy=0; E.noChao=true; E.passo=0;
  E.yaw=0; E.pitch=0.4; E.direcao=0; E.correr=false; E.empurrao=0;
  E.teclas={}; E.joy.x=0; E.joy.y=0;
- E.pedras=0; E.etapa='pedras';
+ E.comArmadura=false; E.completando=false;
+ montarObjetivos();
+ if(faseNova.tipo==='pedras'){ E.pedras=0; E.etapa='pedras'; }
+ else if(faseNova.tipo==='vale'||faseNova.tipo==='funda'){
+  E.pedras=TOTAL_PEDRAS; E.etapa='aproximar';
+ }else{ E.pedras=0; E.etapa='objetivo'; }
  E.vidas=2; E.invulneravel=0; E.soco=0; E.chute=0; E.cooldownGolpe=0;
  E.reacao='normal'; E.tempoReacao=0; E.cutscene=null;
  E.cutsceneMeioFeita=false;
@@ -1033,6 +1223,7 @@ function montarFase(indice){
  E.escudeiro={x:0,z:Z_GOLIAS-6.5,passo:0,atordoado:0,ataque:0,cooldownAtaque:1.2};
  E.falaIndice=0; E.tempoFala=7;
  construirCena();
+ atualizarObjetivoVisual();
  atualizarHud();
  atualizarPedrasVisiveis();
  atualizarBotaoAcao();
@@ -1045,12 +1236,33 @@ function montarFase(indice){
  // cutscene educativa abrindo a fase; depois o painel da historia
  iniciarCutscene(passosCutsceneIntro(),mostrarIntro,'intro');
 }
+function criarNpc(g,nome,x,z,op){
+ op=op||{};
+ var npc=criarPessoa({tunica:op.tunica||'#7a5a33',
+  cabelo:op.cabelo!==undefined?op.cabelo:0x3a2a1a,
+  barba:op.barba,lanca:op.lanca,cajado:op.cajado,
+  escala:op.escala||1});
+ npc.grupo.position.set(x,0,z);
+ npc.grupo.rotation.y=op.giro!==undefined?op.giro:Math.PI;
+ g.add(npc.grupo);
+ var rotulo=textoSprite(nome);
+ rotulo.position.set(0,2.5,0);
+ npc.grupo.add(rotulo);
+ E.animados.push({tipo:'pessoa',obj:npc});
+ E.npcs.push(npc);
+ return npc;
+}
 function construirCena(){
+ var aparelhoFraco=(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(window.innerWidth,window.innerHeight)<600);
  if(!E.renderer){
   E.renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-  E.renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  /* Fluidez no celular (A12): renderizar em 2x com sombra suave
+     derrubava o aparelho junto com o louvor. No toque, 1.25x e
+     sombra simples mantem bonito e leve; PC segue como era. */
+  aparelhoFraco=(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(window.innerWidth,window.innerHeight)<600);
+  E.renderer.setPixelRatio(Math.min(aparelhoFraco?1.25:2,window.devicePixelRatio||1));
   E.renderer.shadowMap.enabled=true;
-  E.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  E.renderer.shadowMap.type=aparelhoFraco?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
   E.renderer.outputEncoding=THREE.sRGBEncoding;
   E.camada.appendChild(E.renderer.domElement);
   E.scene=new THREE.Scene();
@@ -1073,7 +1285,7 @@ function construirCena(){
  var sol=new THREE.DirectionalLight(0xfff2d8,1.25);
  sol.position.set(18,30,0);
  sol.castShadow=true;
- sol.shadow.mapSize.set(1024,1024);
+ sol.shadow.mapSize.set(aparelhoFraco?512:1024,aparelhoFraco?512:1024);
  sol.shadow.camera.left=-30; sol.shadow.camera.right=30;
  sol.shadow.camera.top=40; sol.shadow.camera.bottom=-40;
  sol.shadow.camera.far=100;
@@ -1226,6 +1438,77 @@ function construirCena(){
  rotuloDavi.position.set(0,2.45,0);
  davi.grupo.add(rotuloDavi);
  E.davi=davi;
+ // ===== Variacao de cena por fase (lugar proprio de cada uma) =====
+ var tipo=FASES[E.fase].tipo;
+ E.npcs=[];
+ E.marcaObjetivo=null; E.armaduraDavi=null;
+ E.suporteArmadura=null; E.sacoComida=null;
+ // Samuel nao aparece no vale em 1 Samuel 17: fora da jornada
+ if(E.samuelObj) E.samuelObj.grupo.visible=false;
+ if(E.fogueira) E.fogueira.grupo.visible=false;
+ // gigante/escudeiro so onde a historia os poe em cena
+ var giganteEmCena=['desafio','pedras','vale','funda'].indexOf(tipo)>=0;
+ if(E.pivoGolias) E.pivoGolias.visible=giganteEmCena;
+ if(E.escudeiroObj) E.escudeiroObj.grupo.visible=giganteEmCena;
+ // pedras do ribeiro so na fase das pedras e para repor na funda
+ E.pedrasChao.forEach(function(pedra){
+  pedra.grupo.visible=(tipo==='pedras'||tipo==='funda')&&!pedra.pega;
+ });
+ if(E.anelMira) E.anelMira.visible=
+  tipo==='vale'||tipo==='funda';
+ if(['recado','desafio','armadura'].indexOf(tipo)>=0){
+  var marca=peca(g,new THREE.RingGeometry(1.5,1.9,32),
+   new THREE.MeshBasicMaterial({color:0xffd94d,transparent:true,
+    opacity:0.9,side:THREE.DoubleSide,depthWrite:false}),0,0.09,-24);
+  marca.rotation.x=-Math.PI/2; marca.castShadow=false;
+  E.marcaObjetivo=marca;
+ }
+ if(tipo==='recado'){
+  criarNpc(g,'Eliabe',-9.2,-27.5,{tunica:'#5b7a3a',giro:2.6});
+  criarNpc(g,'Abinadabe',-8,-28.3,{tunica:'#7a5a33',giro:3.1});
+  criarNpc(g,'Samá',-6.8,-27.5,{tunica:'#2e6b8a',giro:-2.6});
+  criarNpc(g,'Capitão de mil',9,-28,{tunica:'#12568f',lanca:true,giro:Math.PI});
+  // saco de comida visivel nas costas de Davi ate entregar tudo
+  var saco=new THREE.Group(); saco.position.set(0,1.05,-0.42);
+  davi.grupo.add(saco);
+  peca(saco,new THREE.SphereGeometry(0.34,10,8),material(0xcbb27a),0,0,0)
+   .scale.set(1,1.15,0.8);
+  peca(saco,new THREE.CylinderGeometry(0.12,0.18,0.22,8),
+   material(0x8a5a33),0,0.42,0);
+  E.sacoComida=saco;
+ }
+ if(tipo==='desafio'){
+  criarNpc(g,'Soldados',-1.4,-20.5,{tunica:'#5b7a3a',lanca:true,giro:2.4});
+  criarNpc(g,'Soldado',1.4,-20.5,{tunica:'#7a5a33',lanca:true,giro:-2.4});
+  criarNpc(g,'Eliabe',-9,-18.8,{tunica:'#5b7a3a',giro:Math.PI});
+  criarNpc(g,'Saul',10,-19,{tunica:'#6b2d5b',barba:true,escala:1.08,giro:Math.PI});
+ }
+ if(tipo==='armadura'){
+  criarNpc(g,'Saul',10,-19,{tunica:'#6b2d5b',barba:true,escala:1.08,giro:Math.PI});
+  // suporte com a armadura de Saul: capacete e couraca de bronze
+  var suporte=new THREE.Group();
+  suporte.position.set(12.5,0,-15.5); g.add(suporte);
+  peca(suporte,new THREE.CylinderGeometry(0.07,0.09,1.7,7),
+   material(0x6b4a2e),0,0.85,0);
+  peca(suporte,new THREE.CylinderGeometry(0.34,0.44,0.8,12),
+   material(0xa87b2f,{metalness:0.55,roughness:0.4}),0,1.15,0);
+  var capaceteSup=peca(suporte,new THREE.SphereGeometry(0.26,12,9),
+   material(0xa87b2f,{metalness:0.55,roughness:0.4}),0,1.85,0);
+  capaceteSup.scale.set(1,0.9,1);
+  var rotuloArm=textoSprite('Armadura de Saul');
+  rotuloArm.position.set(0,2.6,0);
+  suporte.add(rotuloArm);
+  E.suporteArmadura=suporte;
+  // a mesma armadura vestida em Davi (aparece ao vestir)
+  var armDavi=new THREE.Group(); davi.grupo.add(armDavi);
+  peca(armDavi,new THREE.CylinderGeometry(0.36,0.46,0.85,12),
+   material(0xa87b2f,{metalness:0.55,roughness:0.4}),0,1.18,0);
+  var capaceteDavi=peca(armDavi,new THREE.SphereGeometry(0.27,12,9),
+   material(0xa87b2f,{metalness:0.55,roughness:0.4}),0,1.82,-0.02);
+  capaceteDavi.scale.set(1,0.9,1);
+  armDavi.visible=false;
+  E.armaduraDavi=armDavi;
+ }
  atualizarCamera(0);
 }
 function gerarPedrasChao(g){
@@ -1294,8 +1577,14 @@ function quadro(agora){
  }
  salvarSnapshotSeVenceu();
  if(E.tempoReacao>0){ E.tempoReacao-=dt; if(E.tempoReacao<=0) E.reacao='normal'; }
- animarCena(dt);
- if(E.renderer&&E.scene) E.renderer.render(E.scene,E.camera);
+ /* Fluidez: atras de pause/painel nao renderiza a cena a cada
+    quadro (so um quadro ao trocar de modo, pro fundo certo). */
+ var cenaViva=E.modo==='jogando'||E.modo==='cutscene'||E.modo==='evento';
+ if(cenaViva||E._modoRenderizado!==E.modo){
+  animarCena(dt);
+  if(E.renderer&&E.scene) E.renderer.render(E.scene,E.camera);
+  E._modoRenderizado=E.modo;
+ }
 }
 function atualizarMovimento(dt){
  var frente=0,lado=0;
@@ -1311,7 +1600,8 @@ function atualizarMovimento(dt){
   // movimento relativo a camera; joystick nunca gira a camera
   var sen=Math.sin(E.yaw), cos=Math.cos(E.yaw);
   var dx=(sen*frente-cos*lado), dz=(cos*frente+sen*lado); // direita da tela = direita do personagem
-  var vel=(E.correr?13.5:7.6)*mag;
+  var vel=(E.correr&&!E.comArmadura?13.5:7.6)*mag;
+  if(E.comArmadura) vel*=0.34; // armadura de Saul: Davi mal anda
   if(Math.abs(E.z-Z_RIBEIRO)<2.2&&E.y<0.4) vel*=0.72; // agua do ribeiro
   E.x=clamp(E.x+dx*vel*dt,-LIMITE_X,LIMITE_X);
   E.z=clamp(E.z+dz*vel*dt,LIMITE_Z_MIN,LIMITE_Z_MAX);
@@ -1344,11 +1634,33 @@ function atualizarMovimento(dt){
  }
 }
 function atualizarEtapa(){
+ var tipo=FASES[E.fase].tipo;
+ if(['recado','desafio','armadura'].indexOf(tipo)>=0){
+  E.etapa='objetivo';
+  // voltou do snapshot bem depois do ultimo objetivo: fecha a fase
+  if(E.objetivos.length&&E.objetivoIndice>=E.objetivos.length)
+   completarFase();
+  atualizarBotaoAcao();
+  return;
+ }
+ if(tipo==='pedras'){
+  E.etapa='pedras';
+  if(E.pedras>=TOTAL_PEDRAS) completarFase();
+  atualizarBotaoAcao();
+  return;
+ }
+ if(tipo==='vale'&&E.golias.caindo===0&&
+    distancia(E.x,E.z,E.golias.x,E.golias.z)<=DIST_ATIRAR){
+  E.etapa='mirar';
+  if(!E.cutsceneMeioFeita){
+   E.cutsceneMeioFeita=true;
+   iniciarCutscene(passosCutsceneMeio(),completarFase,'meio');
+  }else completarFase();
+  return;
+ }
  var nova;
  if(E.golias.caindo>0) nova='mirar';
- // primeiro as cinco pedras no alforje (17:40); se acabarem atirando,
- // volta ao ribeiro pegar mais cinco
- else if(E.etapa==='pedras'&&E.pedras<TOTAL_PEDRAS) nova='pedras';
+ // na funda, se as pedras acabarem atirando, volta ao ribeiro pegar mais
  else if(E.pedras===0) nova='pedras';
  else if(distancia(E.x,E.z,E.golias.x,E.golias.z)>DIST_ATIRAR) nova='aproximar';
  else nova='mirar';
@@ -1356,11 +1668,7 @@ function atualizarEtapa(){
   E.etapa=nova;
   atualizarHud();
   mostrarObjetivoHud();
-  if(nova==='mirar'&&!E.cutsceneMeioFeita&&E.golias.caindo===0){
-   // cutscene do meio: a troca de falas antes da funda (17:44-45)
-   E.cutsceneMeioFeita=true;
-   iniciarCutscene(passosCutsceneMeio(),function(){ definirModo('jogando'); },'meio');
-  }else if(nova==='mirar')
+  if(nova==='mirar')
    mostrarFala('Davi: "Eu venho a ti em nome do Senhor dos Exércitos!"',4);
  }
  atualizarBotaoAcao();
@@ -1378,7 +1686,9 @@ function atualizarBotaoAcao(){
  var btn=document.getElementById('jg-acao');
  if(!btn||E.modo!=='jogando') return;
  var texto=null;
+ var obj=objetivoPerto();
  if(E.girando) texto='Soltar para atirar!';
+ else if(obj) texto=obj.acao;
  else if(E.etapa==='pedras'&&pedraPerto()&&E.pedras<TOTAL_PEDRAS)
   texto='Pegar pedra';
  else if(E.etapa==='mirar'&&E.pedras>0&&!E.projetil&&E.golias.caindo===0)
@@ -1390,6 +1700,8 @@ function atualizarBotaoAcao(){
 // soltar atira.
 function acaoBaixo(){
  if(!E||E.modo!=='jogando') return;
+ var obj=objetivoPerto();
+ if(obj){ avancarObjetivo(obj); return; }
  if(E.etapa==='pedras'){
   var pedra=pedraPerto();
   if(pedra&&E.pedras<TOTAL_PEDRAS){
@@ -1398,6 +1710,16 @@ function acaoBaixo(){
    E.pedras++;
    atualizarPedrasVisiveis();
    if(E.pedras>=TOTAL_PEDRAS){
+    if(FASES[E.fase].tipo==='pedras'){
+     mostrarFala('Cinco pedras lisas no alforje. Agora, ao encontro do gigante!',4);
+     atualizarHud(); atualizarBotaoAcao();
+     var sessaoPedras=E;
+     var timerPedras=setTimeout(function(){
+      if(E===sessaoPedras&&E.rodando&&E.modo==='jogando') completarFase();
+     },2200);
+     E.timers.push(timerPedras);
+     return;
+    }
     E.etapa='aproximar';
     mostrarFala('Cinco pedras lisas no alforje. Agora, ao encontro do gigante!',4);
    }else{
@@ -1409,7 +1731,8 @@ function acaoBaixo(){
   }
   return;
  }
- if(E.etapa==='mirar'&&E.pedras>0&&!E.projetil&&E.golias.caindo===0){
+ if(FASES[E.fase].tipo==='funda'&&E.etapa==='mirar'&&E.pedras>0&&
+    !E.projetil&&E.golias.caindo===0){
   E.girando=true;
   E.tempoGiro=0;
   // Davi encara o gigante enquanto gira a funda
@@ -1449,12 +1772,12 @@ function atualizarGolias(dt){
   if(E.pivoGolias) E.pivoGolias.rotation.z=Math.sin(E.tempo*16)*0.05;
  }else if(E.pivoGolias) E.pivoGolias.rotation.z=0;
  if(fase.velGolias>0&&E.modo==='jogando'){
-  // anda de um lado para o outro provocando; na fase 3 tambem avanca
-  // ao encontro de Davi (17:41,48), parando a distancia de funda
+  // anda de um lado para o outro provocando; na fase da funda tambem
+  // avanca ao encontro de Davi (17:41,48), parando a distancia de funda
   var alvoX=Math.sin(E.tempo*0.32*fase.velGolias)*6.5;
   var dx=alvoX-g.x;
   g.x+=clamp(dx,-fase.velGolias*dt,fase.velGolias*dt);
-  if(E.fase===2&&(E.etapa==='aproximar'||E.etapa==='mirar')){
+  if(fase.tipo==='funda'&&(E.etapa==='aproximar'||E.etapa==='mirar')){
    var d=distancia(E.x,E.z,g.x,g.z);
    if(d>10.5) g.z-=dt*0.85;
   }
@@ -1475,6 +1798,7 @@ function atualizarGolias(dt){
 }
 function atualizarEscudeiro(dt){
  var fase=FASES[E.fase], esc=E.escudeiro;
+ if(['vale','funda'].indexOf(fase.tipo)<0) return; // parado ao lado do gigante
  var alvoX,alvoZ=E.golias.z-6.5;
  if(E.etapa==='aproximar'){
   // guarda a passagem: espelha Davi de um lado para o outro
@@ -1560,6 +1884,7 @@ function levarGolpe(quem){
  }
 }
 function atualizarCombate(dt){
+ if(['vale','funda'].indexOf(FASES[E.fase].tipo)<0) return;
  if(E.invulneravel>0) E.invulneravel-=dt;
  if(E.cooldownGolpe>0) E.cooldownGolpe-=dt;
  if(E.soco>0) E.soco-=dt;
@@ -1608,6 +1933,7 @@ function mostrarDerrota(){
 }
 function atualizarFalas(dt){
  if(E.golias.caindo>0||E.girando) return;
+ if(['desafio','vale','funda'].indexOf(FASES[E.fase].tipo)<0) return;
  E.tempoFala-=dt;
  if(E.tempoFala<=0){
   E.tempoFala=11;
@@ -1639,7 +1965,7 @@ function atualizarMira(){
  var raio=fase.alvoRaio;
  alvo.style.width=(raio*2)+'px'; alvo.style.height=(raio*2)+'px';
  alvo.style.left=centro.x+'px'; alvo.style.top=centro.y+'px';
- // a mira oscila em volta da testa; na fase 3 o vento empurra de lado
+ // a mira oscila em volta da testa; na funda o vento empurra de lado
  var t=E.tempoGiro*fase.miraVel;
  var ampX=raio*2.1, ampY=raio*1.55;
  E.miraDX=Math.sin(t)*ampX+(fase.vento?Math.sin(E.tempo*0.7)*fase.vento:0);
@@ -1714,7 +2040,7 @@ function atualizarProjetil(dt){
    mostrarFala('A pedra bateu no escudo do escudeiro! Espere ele sair da frente.',4);
   else
    mostrarFala(FALAS_ERRO[Math.floor(Math.random()*FALAS_ERRO.length)],3.5);
-  if(E.pedras<=0){
+  if(E.pedras<=0&&FASES[E.fase].tipo==='funda'){
    E.etapa='pedras';
    gerarPedrasChao();
    atualizarHud();
@@ -1862,32 +2188,60 @@ function atualizarCamera(dt){
 // no primeiro passo da fase 1.
 function passosCutsceneIntro(){
  var fase=FASES[E.fase];
- var passos=[];
- if(E.fase===0){
-  passos.push({acao:'samuel-chega',
-   cam:{x:SAMUEL_X-6.5,y:5.2,z:SAMUEL_Z-8},
-   olhar:{x:SAMUEL_X,y:SAMUEL_Y+1.2,z:SAMUEL_Z},
+ if(fase.tipo==='recado') return [
+  {cam:{x:-7,y:3.4,z:-15},olhar:{x:-4,y:1.4,z:-26},
+   quem:'JESSÉ MANDA',
+   texto:'"Toma um efa deste grão tostado e estes dez pães, e corre a levá-los a teus irmãos; e estes dez queijos, ao capitão de mil. E vê como estão teus irmãos."',
+   ref:'1 Samuel 17:17-18'},
+  {cam:{x:8,y:4.5,z:-14},olhar:{x:0,y:1.4,z:-26},
    quem:'NARRADOR',
-   texto:'Samuel, o profeta que tinha ungido Davi como rei, sobe ao monte, acende a fogueira e ora pelo pastorzinho. No vale de Elá, dois exércitos se encaram: Israel de um lado, os filisteus do outro.',
-   ref:'1 Samuel 16:13 · 17:1-3'});
- }
- passos.push({
-  cam:{x:7.5,y:3.4,z:Z_GOLIAS-11},
-  olhar:{x:E.golias.x,y:3.2,z:E.golias.z},
-  quem:'GOLIAS PROVOCA',
-  texto:fase.falaGolias,
-  ref:fase.falaRef});
- passos.push({
-  cam:{x:-6.5,y:3.2,z:-13},
-  olhar:{x:0,y:1.6,z:Z_RIBEIRO},
-  quem:'A PALAVRA',
-  texto:E.fase===0?
-   'Davi recusa a armadura de Saul: "Não posso andar com isto, pois nunca o experimentei". Ele pega o cajado, escolhe cinco pedras lisas no ribeiro e põe no alforje de pastor.':
-   (E.fase===1?
-    'O filisteu vem vindo, e o escudeiro adiante dele. Golias despreza Davi, porque era moço, ruivo e de boa aparência. Mas Davi não vai sozinho: vai em nome do Senhor.':
-    'Davi corre ao encontro do gigante, mete a mão no alforje, tira uma pedra e a atira com a funda. A batalha é do Senhor!'),
-  ref:E.fase===0?'1 Samuel 17:38-40':(E.fase===1?'1 Samuel 17:41-42':'1 Samuel 17:48-49')});
- return passos;
+   texto:'Davi se levanta de madrugada, deixa as ovelhas com um guarda e chega ao acampamento de Israel, no vale de Elá. Leve a comida aos irmãos e os queijos ao capitão.',
+   ref:'1 Samuel 17:20'}];
+ if(fase.tipo==='desafio') return [
+  {cam:{x:7.5,y:3.4,z:Z_GOLIAS-11},olhar:{x:E.golias.x,y:3.2,z:E.golias.z},
+   quem:'GOLIAS DESAFIA',
+   texto:'"Escolhei dentre vós um homem que desça contra mim. Hoje desafio as tropas de Israel! Dai-me um homem, para que ambos pelejemos."',
+   ref:'1 Samuel 17:8,10'},
+  {cam:{x:-6,y:3.4,z:-12},olhar:{x:0,y:1.4,z:-21},
+   quem:'NARRADOR',
+   texto:'Ouvindo as palavras do filisteu, Saul e todo o Israel se espantam e temem muito. Mas Davi ouve o desafio e pergunta aos soldados o que farão ao homem que ferir este filisteu.',
+   ref:'1 Samuel 17:11,26'}];
+ if(fase.tipo==='armadura') return [
+  {cam:{x:5,y:3,z:-11},olhar:{x:10,y:1.5,z:-18},
+   quem:'SAUL',
+   texto:'"Tu não poderás ir contra este filisteu para pelejar com ele, pois és ainda moço, e ele homem de guerra desde a sua mocidade."',
+   ref:'1 Samuel 17:33'},
+  {cam:{x:13,y:3,z:-9},olhar:{x:10,y:1.5,z:-17},
+   quem:'DAVI CONTA',
+   texto:'"Teu servo apascentava as ovelhas de seu pai; e veio um leão e um urso, e tomou um cordeiro do rebanho. E eu saí após ele, e o feri, e livrei o cordeiro da sua boca."',
+   ref:'1 Samuel 17:34-35'}];
+ if(fase.tipo==='pedras') return [
+  {cam:{x:-6.5,y:3.2,z:-9},olhar:{x:0,y:1,z:Z_RIBEIRO},
+   quem:'A PALAVRA',
+   texto:'Davi tirou a armadura de Saul, tomou o cajado na mão e escolheu para si cinco pedras lisas do ribeiro, e pôs no alforje de pastor que trazia.',
+   ref:'1 Samuel 17:39-40'},
+  {cam:{x:7,y:3.4,z:-8},olhar:{x:0,y:0.8,z:Z_RIBEIRO},
+   quem:'NARRADOR',
+   texto:'Pegue as cinco pedras lisas no ribeiro, uma por uma. Elas vão aparecendo no alforje de Davi.',
+   ref:'1 Samuel 17:40'}];
+ if(fase.tipo==='vale') return [
+  {cam:{x:7.5,y:3.4,z:Z_GOLIAS-11},olhar:{x:E.golias.x,y:3.2,z:E.golias.z},
+   quem:'O FILISTEU VEM VINDO',
+   texto:'O filisteu vem vindo, e o escudeiro adiante dele. Quando Golias olha e vê Davi, despreza-o, porque era moço, ruivo e de boa aparência.',
+   ref:'1 Samuel 17:41-42'},
+  {cam:{x:-5,y:3,z:-2},olhar:{x:0,y:1.5,z:10},
+   quem:'NARRADOR',
+   texto:'Aproxime-se do gigante desviando do escudeiro que guarda a passagem. Davi não vai com espada: vai em nome do Senhor.',
+   ref:'1 Samuel 17:45'}];
+ return [
+  {cam:{x:6,y:3,z:E.golias.z-9},olhar:{x:E.golias.x,y:3.2,z:E.golias.z},
+   quem:'DAVI DECLARA',
+   texto:'"Hoje mesmo o Senhor te entregará na minha mão... e toda a terra saberá que há Deus em Israel. Porque do Senhor é a batalha."',
+   ref:'1 Samuel 17:46-47'},
+  {cam:{x:-5,y:2.8,z:1},olhar:{x:0,y:1.5,z:10},
+   quem:'NARRADOR',
+   texto:'O filisteu se levanta e vem ao encontro de Davi, e Davi se apressa e corre para a linha de batalha. Segure para girar a funda e solte na hora certa!',
+   ref:'1 Samuel 17:48'}];
 }
 function passosCutsceneMeio(){
  return [
@@ -2151,23 +2505,25 @@ function mostrarIntro(){
  caixa.appendChild(el('h3','',fase.titulo));
  caixa.appendChild(el('p','jg-historia',fase.historia));
  var falaBox=el('div','jg-fala-painel');
- falaBox.appendChild(el('p','ref','Golias provoca — '+fase.falaRef));
- falaBox.appendChild(el('p','',fase.falaGolias));
+ falaBox.appendChild(el('p','ref',fase.rotuloFala+' — '+fase.falaRef));
+ falaBox.appendChild(el('p','',fase.fala));
  caixa.appendChild(falaBox);
- caixa.appendChild(el('p','jg-objetivo',
-  'Como jogar: ande com o joystick (no PC, W/A/S/D ou setas) e arraste a tela para girar a câmera. '+
-  'Pegue as 5 pedras no ribeiro com o botão de ação (E no PC), aproxime-se do gigante desviando do escudeiro, '+
-  'segure o botão para girar a funda e solte quando a mira estiver bem no meio da testa dele. '+
-  'Botão Correr (Shift) corre e Pular (espaço) pula. 👊 soco (F) e 🦶 chute (G) afastam o escudeiro — '+
-  'mas desvie da lança de Golias e da escudada: 2 golpes derrubam Davi (❤️❤️).'));
+ caixa.appendChild(el('p','jg-objetivo','Como jogar: '+fase.como));
  linhaBotoes(caixa,[
   {texto:'Começar',classe:'jg-azul',fn:function(){ definirModo('jogando'); }},
   botaoAviso(mostrarIntro),
   {texto:'Sair do jogo',classe:'jg-preto',fn:function(){ fecharInterno(true); }}
  ]);
 }
+function completarFase(){
+ // Fecha a fase atual (objetivos, pedras, vale ou gigante caido) e
+ // mostra a vitoria dela, salvando o progresso. Uma vez so por fase.
+ if(!E||E.completando) return;
+ E.completando=true;
+ mostrarVitoria();
+}
 function mostrarVitoria(){
- // Mesma regra de progresso dos outros jogos do Davi: derrubar o gigante
+ // Mesma regra de progresso dos outros jogos do Davi: completar a fase
  // avanca faseMaxima (ultima fase soma concluiu e faseMaxima fica no
  // ultimo indice). As tentativas ja somaram a cada pedra atirada.
  var fase=FASES[E.fase];
@@ -2186,16 +2542,12 @@ function mostrarVitoria(){
  }
  definirModo('vitoria');
  var caixa=caixaPainel();
- caixa.appendChild(el('h3','','O gigante caiu!'));
- caixa.appendChild(el('p','jg-historia',
-  'A pedra cravou na testa de Golias e ele caiu com o rosto em terra. '+
-  'Os filisteus fugiram e Israel gritou de alegria. Você venceu a '+
-  fase.titulo.toLowerCase()+' — mas o desafio continua, e o gigante '+
-  'vai se mexer mais na próxima fase.'));
- caixaVersiculo(caixa,'1 Samuel 17:49');
+ caixa.appendChild(el('h3','',fase.vitoriaTitulo));
+ caixa.appendChild(el('p','jg-historia',fase.vitoriaTexto));
+ caixaVersiculo(caixa,fase.vitoriaRef);
  caixa.appendChild(el('p','jg-ref',
-  'Progresso salvo no seu perfil: fase '+(E.fase+2)+' liberada · '+
-  (p.tentativas||0)+' pedras atiradas até aqui.'));
+  'Progresso salvo no seu perfil: fase '+(E.fase+2)+' de '+
+  FASES.length+' liberada.'));
  linhaBotoes(caixa,[
   {texto:'Próxima fase',classe:'jg-azul',
    fn:function(){ montarFase(E.fase+1); }},
@@ -2206,13 +2558,12 @@ function mostrarVitoria(){
 }
 // Voltar do "Avise o criador" para a vitoria SEM salvar/concluir de novo.
 function mostrarVitoriaDeNovo(p){
+ var fase=FASES[E.fase];
  definirModo('vitoria');
  var caixa=caixaPainel();
- caixa.appendChild(el('h3','','O gigante caiu!'));
- caixa.appendChild(el('p','jg-historia',
-  'A pedra cravou na testa de Golias e ele caiu com o rosto em terra. '+
-  'Os filisteus fugiram e Israel gritou de alegria.'));
- caixaVersiculo(caixa,'1 Samuel 17:49');
+ caixa.appendChild(el('h3','',fase.vitoriaTitulo));
+ caixa.appendChild(el('p','jg-historia',fase.vitoriaTexto));
+ caixaVersiculo(caixa,fase.vitoriaRef);
  linhaBotoes(caixa,[
   {texto:'Próxima fase',classe:'jg-azul',
    fn:function(){ montarFase(E.fase+1); }},

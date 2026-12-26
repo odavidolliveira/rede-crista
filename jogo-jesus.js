@@ -615,6 +615,7 @@ function carregandoVisual(){
  return !!(m&&m.itens&&J.coletados>0&&!J.itemEntregue);
 }
 var J=null; // estado da partida
+var sessaoJesus=0; // trava: um loop de render por vez, sem vazar entre partidas
 // Migracao da missao nova dos impostos (inserida no indice 29, entre
 // Mesas e Viuva): quem ja tinha passado desse ponto (faseMaxima>=29 na
 // escala de 32 missoes) soma +1 e continua exatamente onde estava — a
@@ -869,17 +870,11 @@ function renderizarCardJesus(){
  ['✝️','🐑','☀️'].forEach(function(e){ var sp=el('span','',e); arte.appendChild(sp); });
  card.appendChild(arte);
  card.appendChild(el('h3','','Ministério de Jesus'));
- card.appendChild(el('p','desc','Ande com Jesus pelos 3 anos do ministério dele, do batismo no Jordão à Santa Ceia.'));
- var conta=(typeof contaAtual==='function')?contaAtual():null;
+ // Card da grade: so desenho + titulo + botao (David, 2026-12-26).
+ // Descricao e progresso ficam na tela do jogo.
  var p=progressoJesus();
- if(conta&&(p.concluiu>0||p.faseMaxima>0)){
-  var prog=el('p','prog');
-  prog.textContent=p.concluiu>0
-   ?'🏆 Completou '+p.concluiu+(p.concluiu===1?' vez':' vezes')+' · ⭐ '+pontosNormalizados(p)+' pontos · '+nivelDePontos(pontosNormalizados(p)).titulo+' · 🥚 '+(p.easterEggs||[]).length+' de '+EASTER_EGGS.length
-   :'▶ Missão '+(p.faseMaxima+1)+' de '+MISSOES.length+' · ⭐ '+pontosNormalizados(p)+' pontos · '+nivelDePontos(pontosNormalizados(p)).titulo;
-  card.appendChild(prog);
- }
- var entrar=el('button','jogo-entrar',p.faseMaxima>0&&!p.concluiu?'▶ Continuar a jornada':'▶ Entrar');
+ var entrar=el('button','jogo-entrar');
+ entrar.innerHTML='<span class="play-tri" aria-hidden="true"></span>'+(p.faseMaxima>0&&!p.concluiu?'Continuar a jornada':'Entrar');
  entrar.type='button';
  var abrir=function(){
   // Card abre a tela do jogo; quem entra e o botao Jogar dela.
@@ -1125,6 +1120,8 @@ function aplicarEstadoRestaurado(estado){
  return true;
 }
 function abrirJogoJesus(missaoInicial,estadoRestaurar){
+ if(J) fecharJogoJesus(false,{manterSnapshot:true}); // uma sessao por vez
+ var minhaSessao=++sessaoJesus;
  missaoInicial=Math.round(numeroSnapshot(missaoInicial,0,0,MISSOES.length-1));
  montarOverlay();
  carregarVozes(); // baixa os vozes-N.js enquanto o jogador anda
@@ -1191,7 +1188,7 @@ function abrirJogoJesus(missaoInicial,estadoRestaurar){
   try{ if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }catch(e){}
  },350);
  redimensionar();
- requestAnimationFrame(quadro);
+ requestAnimationFrame(function(t){ quadro(t,minhaSessao); });
 }
 // Chamadores: Sair do pause e Voltar ao app no fim da jornada (sair de
 // verdade do jogador: limpa o snapshot) e Voltar dos erros de 3D
@@ -1202,6 +1199,7 @@ function fecharJogoJesus(salvar,opcoes){
  if(!J) return;
  if(salvar) salvarJogo();
  J.rodando=false;
+ sessaoJesus++; // mata o loop desta partida na hora
  desligarOuvintesSnapshot();
  if(!(opcoes&&opcoes.manterSnapshot)) limparSnapshotJesus();
  esconderNomeMissao(); ultimoObjetivoHud=null;
@@ -1324,8 +1322,9 @@ function objetivoAtual(){
 }
 
 function redimensionar(){
+ if(J) J._renderPausado=false;
  var canvas=document.getElementById('jj-canvas'); if(!canvas) return;
- var dpr=Math.min(2,window.devicePixelRatio||1);
+ var dpr=Math.min(((window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(window.innerWidth,window.innerHeight)<600))?1.25:2,window.devicePixelRatio||1);
  canvas.width=Math.round(window.innerWidth*dpr);
  canvas.height=Math.round(window.innerHeight*dpr);
  canvas.style.width=window.innerWidth+'px';
@@ -2083,16 +2082,21 @@ function orar(){
    fecharPainelVoltar();
   },0,{oracao:true,audioBase:'o'+(indiceOracao+1)});
 }
-function quadro(agora){
- if(!J||!J.rodando) return;
+function quadro(agora,sessao){
+ if(!J||!J.rodando||sessao!==sessaoJesus) return;
  salvarSnapshotJesus(false); // throttle interno de ~2s
  var dt=Math.min(0.05,(agora-(J.ultimoQuadro||agora))/1000||0.016);
  J.ultimoQuadro=agora;
  if(J.pronto3d&&!J.pausado&&!J.cutscene) atualizar(dt);
- if(J.pronto3d&&!J.cena) atualizarCena3D(dt);
- desenharOverlay2D();
+ /* Fluidez: pausado, a cena nao renderiza a cada quadro atras
+    do painel (um quadro so ao pausar, pro fundo certo). */
+ if(!J.pausado||J.cutscene||!J._renderPausado){
+  if(J.pronto3d&&!J.cena) atualizarCena3D(dt);
+  desenharOverlay2D();
+  J._renderPausado=!!J.pausado&&!J.cutscene;
+ }
  atualizarAcao();
- requestAnimationFrame(quadro);
+ requestAnimationFrame(function(t){ quadro(t,sessao); });
 }
 // ===== Ovelhas perdidas livres pelo mapa =====
 // De vez em quando uma ovelhinha aparece perto do caminho (as vezes duas,
@@ -2437,6 +2441,7 @@ function tocarYoutube(videoId){
    events:{
     onReady:function(ev){
      MUS.ytPronto=true;
+     try{ if(ev.target.setPlaybackQuality) ev.target.setPlaybackQuality('small'); }catch(e){}
      aplicarVolumes();
      var alvo=MUS.ytPendente||videoId; MUS.ytPendente=null;
      try{
@@ -3940,10 +3945,13 @@ function criarBarco3D(){
 function construirMundo3D(){
  var tela=document.getElementById('jj-3d');
  var renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+ /* Fluidez no celular (A12): 1.25x e sombra simples no toque;
+   2x com sombra suave derrubava o aparelho com o louvor junto. */
+ var aparelhoFraco=(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(window.innerWidth,window.innerHeight)<600);
+ renderer.setPixelRatio(Math.min(aparelhoFraco?1.25:2,window.devicePixelRatio||1));
  renderer.setSize(window.innerWidth,window.innerHeight);
  renderer.shadowMap.enabled=true;
- renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.shadowMap.type=aparelhoFraco?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
  renderer.outputEncoding=THREE.sRGBEncoding;
  tela.appendChild(renderer.domElement);
  var scene=new THREE.Scene();
@@ -3970,7 +3978,8 @@ function construirMundo3D(){
  scene.add(T3.ambiente);
  T3.sol=new THREE.DirectionalLight(0xfff2d8,1.25);
  T3.sol.castShadow=true;
- T3.sol.shadow.mapSize.set(1024,1024);
+ var sombraFraca=(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(window.innerWidth,window.innerHeight)<600);
+ T3.sol.shadow.mapSize.set(sombraFraca?512:1024,sombraFraca?512:1024);
  T3.sol.shadow.camera.left=-42; T3.sol.shadow.camera.right=42;
  T3.sol.shadow.camera.top=42; T3.sol.shadow.camera.bottom=-42;
  T3.sol.shadow.camera.near=5; T3.sol.shadow.camera.far=190;
@@ -5414,6 +5423,7 @@ function destruirCena3D(){
   }
  });
  T3.renderer.dispose();
+ try{ if(T3.renderer.forceContextLoss) T3.renderer.forceContextLoss(); }catch(e){}
  if(T3.renderer.domElement&&T3.renderer.domElement.parentNode)
   T3.renderer.domElement.parentNode.removeChild(T3.renderer.domElement);
  T3=null;
@@ -5836,7 +5846,7 @@ function renderizarAvisosCriador(){
  }
 }
 var CSS_JJ=[
-'.jj-tela{position:fixed;inset:0;z-index:999;background:#79b5dd;overflow:hidden;touch-action:none;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif}',
+'.jj-tela{position:fixed;inset:0;z-index:999;overscroll-behavior:none;background:#79b5dd;overflow:hidden;touch-action:none;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif}',
 '.jj-tela button,.jj-tela input,.jj-tela textarea,.jj-tela select{font-family:inherit;font-weight:600}',
 '.jj-3d{position:absolute;inset:0}.jj-3d canvas{display:block}',
 '#jj-canvas{position:absolute;inset:0;display:block;pointer-events:none;z-index:2}',
@@ -5845,34 +5855,34 @@ var CSS_JJ=[
 '.jj-hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 12px;pointer-events:none;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.65)}',
 '.jj-hud-esq{display:flex;flex-direction:column;gap:2px;max-width:62%;opacity:1;transition:opacity .8s ease}',
 '.jj-hud-esq.jj-missao-oculta{opacity:0}',
-'.jj-hud-esq b{font-size:16px;overflow-wrap:anywhere}.jj-hud-esq span{font-size:13.5px;overflow-wrap:anywhere}',
+'.jj-hud-esq b{font-size:15px;overflow-wrap:anywhere}.jj-hud-esq span{font-size:12.5px;overflow-wrap:anywhere}',
 '.jj-hud-dir{display:flex;align-items:center;gap:10px;font-weight:bold}',
 '#jj-pause{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(10,30,50,.65);color:#fff;font-size:17px;cursor:pointer}',
 '.jj-bee{position:absolute;top:17%;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:999px;padding:4px 16px;font-weight:bold;color:#5a4310;pointer-events:none;max-width:92vw;text-align:center}',
 '.jj-joy{position:absolute;left:26px;bottom:26px;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);touch-action:none}',
 '.jj-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.78);border:2px solid rgba(20,50,80,.5);transform:translate(-50%,-50%);pointer-events:none}',
 '.jj-botoes{position:absolute;right:24px;bottom:30px;display:flex;flex-direction:column;gap:14px;align-items:flex-end}',
-'.jj-botoes button{border:2px solid rgba(255,255,255,.75);border-radius:999px;padding:16px 24px;font-size:17px;font-weight:bold;color:#fff;background:rgba(10,30,50,.6);cursor:pointer;touch-action:none}',
+'.jj-botoes button{border:2px solid rgba(255,255,255,.75);border-radius:999px;padding:16px 24px;font-size:15.5px;font-weight:bold;color:#fff;background:rgba(10,30,50,.6);cursor:pointer;touch-action:none}',
 '#jj-acao{background:#1a73c9}',
 '#jj-correr.ativo{background:#e8a33d}',
 '.jj-virar{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;text-align:center;background:#10283f;color:#fff;padding:24px}',
 '.jj-painel{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(5,15,28,.55);padding:16px;box-sizing:border-box}',
 '.jj-caixa{background:rgba(13,32,54,.96);color:#eef4fb;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:20px 22px;max-width:620px;width:100%;max-height:92%;overflow:auto;overflow-wrap:anywhere;box-shadow:0 18px 50px rgba(0,0,0,.5)}',
-'.jj-caixa h3{margin:4px 0 8px;font-size:23px;color:#fff}',
+'.jj-caixa h3{margin:4px 0 8px;font-size:20px;color:#fff}',
 '.jj-ano{letter-spacing:2px;font-size:12px;font-weight:bold;color:#ffd94d;margin:0}',
-'.jj-ref{color:#b9c9da;font-size:13.5px}',
-'.jj-fala{font-size:19px;line-height:1.5}',
-'.jj-versiculo{font-family:Lora,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Georgia,serif;font-style:italic;font-size:19px;line-height:1.5;color:#ffe9b0}',
+'.jj-ref{color:#b9c9da;font-size:12.5px}',
+'.jj-fala{font-size:16.5px;line-height:1.5}',
+'.jj-versiculo{font-family:Lora,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Georgia,serif;font-style:italic;font-size:16.5px;line-height:1.5;color:#ffe9b0}',
 '.jj-linha-botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}',
-'.jj-linha-botoes button{flex:1;min-width:min(140px,100%);border:0;border-radius:12px;padding:15px 16px;font-size:16.5px;font-weight:bold;cursor:pointer;color:#fff;overflow-wrap:anywhere;white-space:normal}',
+'.jj-linha-botoes button{flex:1;min-width:min(140px,100%);border:0;border-radius:12px;padding:15px 16px;font-size:15px;font-weight:bold;cursor:pointer;color:#fff;overflow-wrap:anywhere;white-space:normal}',
 '.jj-azul{background:#1a73c9}.jj-vermelho{background:#c92b3a}.jj-amarelo{background:#e8b93d;color:#3a2c00!important}.jj-preto{background:#111}',
 '#jj-orar{background:rgba(122,82,0,.78)}',
 '.jj-painel-cena{background:transparent;align-items:flex-start;justify-content:center;pointer-events:none;padding:8px 10px 0}',
 '.jj-legenda{pointer-events:none;display:flex;align-items:center;gap:6px 10px;background:rgba(10,22,38,.72);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:6px 8px 6px 12px;width:100%;max-width:min(96vw,880px);color:#eef4fb;text-align:left;box-sizing:border-box;box-shadow:0 6px 18px rgba(0,0,0,.3)}',
 '.jj-legenda-info{pointer-events:none;flex:0 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;max-width:34%}',
 '.jj-legenda-titulo{font-size:11px;font-weight:bold;letter-spacing:.4px;color:#ffd94d;line-height:1.3;overflow-wrap:anywhere}',
-'.jj-legenda-conta{font-size:10.5px;color:#b9c9da;line-height:1.3;white-space:nowrap}',
-'.jj-legenda-fala{pointer-events:auto;flex:1 1 auto;min-width:0;max-height:24vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;font-size:13.5px;line-height:1.38;overflow-wrap:anywhere;padding-right:2px}',
+'.jj-legenda-conta{font-size:11px;color:#b9c9da;line-height:1.3;white-space:nowrap}',
+'.jj-legenda-fala{pointer-events:auto;flex:1 1 auto;min-width:0;max-height:24vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;font-size:13px;line-height:1.38;overflow-wrap:anywhere;padding-right:2px}',
 '.jj-legenda-quem{color:#ffe9b0}',
 '.jj-legenda .jj-linha-botoes{margin:0;flex:none}',
 '.jj-legenda .jj-btn-cena{pointer-events:auto;flex:none;min-width:0;min-height:40px;padding:8px 14px;font-size:13.5px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
@@ -5881,14 +5891,14 @@ var CSS_JJ=[
 '#jj-musica-btn{pointer-events:auto;flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:56px;padding:0;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 35% 30%,#4db2ff,#0b6fd6 65%,#084e9e);color:#fff;font-size:28px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,40,90,.55),0 0 0 2px rgba(11,111,214,.45)}',
 '.jj-musica-painel{position:absolute;top:64px;left:12px;z-index:4;width:min(340px,86vw);max-height:76vh;overflow:auto;background:rgba(13,32,54,.96);color:#eef4fb;border:1px solid rgba(255,255,255,.28);border-radius:16px;padding:14px;box-sizing:border-box;box-shadow:0 16px 44px rgba(0,0,0,.5)}',
 '.jj-musica-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}',
-'.jj-musica-topo b{font-size:15.5px}',
+'.jj-musica-topo b{font-size:14.5px}',
 '#jj-musica-fechar{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-size:15px;cursor:pointer}',
 '#jj-yt-wrap{margin-top:10px;border-radius:10px;overflow:hidden}#jj-yt-wrap iframe{display:block;width:100%}',
 '.jj-musica-agora{display:flex;align-items:center;gap:10px;margin-top:10px;background:rgba(255,255,255,.08);border-radius:10px;padding:8px 10px}',
 '#jj-musica-titulo{flex:1;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
 '#jj-musica-playpause{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#1a73c9;color:#fff;font-size:16px;cursor:pointer}',
 '#jj-musica-lista{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:34vh;overflow:auto}',
-'.jj-musica-item{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#eef4fb;border-radius:10px;padding:9px 11px;cursor:pointer;font-size:14px}',
+'.jj-musica-item{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#eef4fb;border-radius:10px;padding:9px 11px;cursor:pointer;font-size:13.5px}',
 '.jj-musica-item.tocando{border-color:#ffd94d;background:rgba(255,217,77,.16)}',
 '.jj-musica-autor{font-size:12px;color:#b9c9da}',
 '.jj-musica-vazia{font-size:13.5px;color:#b9c9da;line-height:1.5;margin:4px 0}',

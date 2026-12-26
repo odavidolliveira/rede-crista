@@ -3,8 +3,10 @@
 // 1 ovelha por cor, 1 por linha e coluna, ovelhas não podem se
 // tocar (nem na diagonal). Slogan: "Encontre as ovelhas perdidas".
 // Clicar 1x no quadrado marca X; clicar de novo tenta pôr a ovelha
-// (só a carinha 🐑, sem corpinho). Achou: X automático em volta e
-// na linha/coluna (e na mesma cor) dela, com "Beeeee". 3 vidas em
+// (só a carinha 🐑, sem corpinho). Achou: só a ovelha aparece,
+// com "Beeeee" — quem marca os X é o jogador (decisão do David,
+// 2026-12-26: nada de X automático completando a resposta).
+// 3 vidas em
 // cabecinhas de ovelha, que vão saindo quando erra. Níveis de 1
 // até 9999, grade crescendo de 5x5 até 10x10, sempre com solução
 // única. Musiquinha durante o jogo, mudando a cada 10 fases.
@@ -251,30 +253,30 @@ function gerarPuzzle(n){
 
 // ===== CSS =====
 var CSS_JO=[
-'.jo-tela{position:fixed;inset:0;z-index:999;overflow:hidden;display:flex;flex-direction:column;align-items:center;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif;background:linear-gradient(180deg,#fdf6ec,#f7ead9 55%,#eef3df);color:#5b4632;padding:10px 12px 14px;box-sizing:border-box}',
-'.jo-tela button,.jo-tela textarea{font-family:inherit;font-weight:600}',
-'.jo-slogan{margin:2px 0 0;font-size:clamp(19px,5.4vw,27px);font-weight:800;color:#7a5a36;text-align:center;line-height:1.15}',
+'.jo-tela{position:fixed;inset:0;z-index:999;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif;background:linear-gradient(180deg,#fdf6ec,#f7ead9 55%,#eef3df);color:#5b4632;padding:10px 12px 14px;box-sizing:border-box}',
+'.jo-tela button,.jo-tela textarea{font-family:inherit;font-weight:600;touch-action:manipulation}',
+'.jo-slogan{margin:2px 0 0;font-size:clamp(17px,5vw,23px);font-weight:800;color:#7a5a36;text-align:center;line-height:1.15}',
 '.jo-slogan .jo-pastor{display:block;font-size:13px;font-weight:600;color:#9a7c55;margin-top:2px}',
-'.jo-hud{width:min(560px,100%);display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}',
-'.jo-hud .jo-num{text-align:center;min-width:74px}',
-'.jo-hud .jo-num small{display:block;font-size:12px;color:#9a7c55;font-weight:700}',
-'.jo-hud .jo-num b{font-size:21px;color:#6b4a2a;line-height:1.1}',
-'.jo-vidas{display:flex;gap:2px;font-size:27px;line-height:1;min-width:96px;justify-content:center}',
+'.jo-hud{width:min(560px,100%);display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}',
+'.jo-hud .jo-num{display:flex;align-items:baseline;gap:5px;background:rgba(255,251,243,.85);border:1px solid #ecdcc2;border-radius:999px;padding:5px 12px}',
+'.jo-hud .jo-num small{font-size:11.5px;color:#9a7c55;font-weight:700}',
+'.jo-hud .jo-num b{font-size:16px;color:#6b4a2a;line-height:1.1}',
+'.jo-vidas{display:flex;gap:2px;font-size:21px;line-height:1;justify-content:center}',
 '.jo-vida{display:inline-block}',
 '.jo-vida.saindo{animation:jo-vida-sai .9s ease-in forwards}',
 '@keyframes jo-vida-sai{0%{transform:translateY(0) rotate(0);opacity:1}35%{transform:translateY(-14px) rotate(-14deg);opacity:1}100%{transform:translate(46px,-34px) rotate(24deg) scale(.6);opacity:0}}',
-'.jo-pause{width:46px;height:46px;flex:none;border-radius:50%;border:2px solid rgba(122,90,54,.45);background:rgba(255,255,255,.9);color:#7a5a36;font-size:17px;cursor:pointer}',
+'.jo-pause{width:42px;height:42px;flex:none;border-radius:50%;border:2px solid rgba(122,90,54,.45);background:rgba(255,255,255,.9);color:#7a5a36;font-size:17px;cursor:pointer}',
 '.jo-regras{width:min(560px,100%);display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:9px}',
 '.jo-regra{background:rgba(255,251,243,.94);border:1px solid #ecdcc2;border-radius:13px;padding:7px 8px;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;line-height:1.25;color:#7a5a36;box-sizing:border-box}',
 '.jo-regra .jo-mini{flex:none;display:grid;grid-template-columns:repeat(3,11px);gap:1.5px}',
-'.jo-regra .jo-mini i{width:11px;height:11px;border-radius:2.5px;background:#e3d3b8;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:9px;color:#8a6a44}',
+'.jo-regra .jo-mini i{width:11px;height:11px;border-radius:2.5px;background:#e3d3b8;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;color:#8a6a44}',
 '.jo-regra .jo-mini i.x{background:#f3e2c2}',
 '.jo-palco{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:10px 0 4px;box-sizing:border-box}',
-'.jo-grade{background:#fffdf7;border-radius:20px;padding:8px;box-shadow:0 10px 26px rgba(122,90,54,.22);display:grid;gap:3px;width:min(94vw,520px,calc(100dvh - 348px));min-width:250px;aspect-ratio:1;box-sizing:border-box}',
+'.jo-grade{background:#fffdf7;border-radius:20px;padding:8px;box-shadow:0 10px 26px rgba(122,90,54,.22);display:grid;gap:3px;width:min(94vw,520px,calc(100dvh - 212px));min-width:250px;aspect-ratio:1;box-sizing:border-box}',
 '.jo-casa{border:0;border-radius:16%;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden}',
 '.jo-casa:focus-visible{outline:3px solid #7a5a36;outline-offset:1px}',
 '.jo-casa .jo-x{font-weight:900;color:rgba(90,60,35,.72);font-size:clamp(13px,4.4vw,24px)}',
-'.jo-casa .jo-x-auto{color:rgba(90,60,35,.38);font-size:clamp(10px,3.4vw,18px)}',
+'.jo-casa .jo-x-leao{color:rgba(90,60,35,.38);font-size:clamp(10px,3.4vw,18px)}',
 '.jo-casa .jo-x-erro{color:#d92b2b;text-shadow:0 1px 0 rgba(255,255,255,.65)}',
 '.jo-casa .jo-carinha{font-size:clamp(20px,7.2vw,40px);display:inline-block;filter:drop-shadow(0 2px 2px rgba(90,60,35,.35))}',
 '.jo-casa.achada .jo-carinha{animation:jo-pulinho .55s ease}',
@@ -284,41 +286,41 @@ var CSS_JO=[
 '.jo-casa .jo-espiada{font-size:clamp(20px,7.2vw,40px);display:inline-block;opacity:.92;filter:drop-shadow(0 0 8px rgba(255,217,77,1))}',
 '.jo-poder.armado{outline:4px solid #ffd94d;background:#fff3c9}',
 '@keyframes jo-treme{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}55%{transform:translateX(4px)}80%{transform:translateX(-2px)}}',
-'.jo-acoes{width:min(560px,100%);display:flex;gap:9px;justify-content:center;margin-top:8px}',
-'.jo-acoes button{border:0;border-radius:999px;padding:12px 20px;font-size:15.5px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 rgba(122,90,54,.3)}',
+'.jo-acoes{width:min(560px,100%);display:flex;gap:10px;justify-content:center;align-items:center;margin-top:6px}',
+'.jo-acoes button{border:0;border-radius:999px;padding:12px 20px;font-size:14.5px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 rgba(122,90,54,.3)}',
 '.jo-poder{position:relative;width:62px;height:62px;border-radius:50%!important;background:#fffdf7;color:#7a5a36;font-size:29px!important;padding:0!important;display:flex;align-items:center;justify-content:center}',
 '.jo-poder:disabled{opacity:.42;cursor:default}',
 '.jo-poder .jo-badge{position:absolute;top:-5px;right:-5px;background:#e23b3b;color:#fff;border-radius:999px;min-width:23px;height:23px;padding:0 5px;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;box-sizing:border-box}',
-'.jo-poder small{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:800;color:#9a7c55;white-space:nowrap}',
+'.jo-poder small{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;color:#9a7c55;white-space:nowrap}',
 '.jo-acoes{padding-bottom:16px}',
-'.jo-limpar{background:#fff;color:#7a5a36}',
-'.jo-fala{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:6;width:max-content;max-width:min(620px,92vw);box-sizing:border-box;overflow-wrap:break-word;line-height:1.4;background:rgba(255,248,230,.97);color:#4a3319;border-radius:22px;padding:9px 18px;font-weight:bold;font-size:15.5px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.28);pointer-events:none}',
+'.jo-limpar{background:#fff;color:#7a5a36;height:60px;padding:0 20px!important;display:flex;align-items:center}',
+'.jo-fala{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:6;width:max-content;max-width:min(620px,92vw);box-sizing:border-box;overflow-wrap:break-word;line-height:1.4;background:rgba(255,248,230,.97);color:#4a3319;border-radius:22px;padding:9px 18px;font-weight:bold;font-size:14.5px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.28);pointer-events:none}',
 '.jo-painel{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(60,42,22,.5);padding:16px;box-sizing:border-box}',
 '.jo-caixa{background:rgba(43,32,20,.97);color:#f7ead9;border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:20px 22px;max-width:660px;width:100%;max-height:94%;max-height:94dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 18px 50px rgba(0,0,0,.5);box-sizing:border-box}',
-'.jo-caixa h3{margin:4px 0 8px;font-size:23px;color:#fff}',
-'.jo-tag{letter-spacing:2px;font-size:12px;font-weight:bold;color:#ffd94d;margin:0}',
-'.jo-ref2{color:#d8c3a5;font-size:13.5px}',
-'.jo-historia{font-size:16.5px;line-height:1.55}',
-'.jo-objetivo{font-size:14px;color:#ffd94d;font-weight:bold;line-height:1.5}',
+'.jo-caixa h3{margin:4px 0 8px;font-size:20px;color:#fff}',
+'.jo-tag{letter-spacing:2px;font-size:11.5px;font-weight:bold;color:#ffd94d;margin:0}',
+'.jo-ref2{color:#d8c3a5;font-size:12.5px}',
+'.jo-historia{font-size:15px;line-height:1.55}',
+'.jo-objetivo{font-size:13px;color:#ffd94d;font-weight:bold;line-height:1.5}',
 '.jo-verso-box{font-family:Lora,Georgia,serif;background:rgba(255,255,255,.07);border-left:4px solid #ffd94d;border-radius:8px;padding:12px 14px;margin:12px 0;line-height:1.65}',
 '.jo-verso-box .ref{color:#ffd94d;font-weight:bold;font-size:13px;margin:0 0 6px}',
 '.jo-linha-botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;flex:none}',
-'.jo-linha-botoes button{flex:1;min-width:min(140px,100%);overflow-wrap:break-word;white-space:normal;border:0;border-radius:12px;padding:15px 16px;font-size:16.5px;font-weight:bold;cursor:pointer;color:#fff}',
+'.jo-linha-botoes button{flex:1;min-width:min(140px,100%);overflow-wrap:break-word;white-space:normal;border:0;border-radius:12px;padding:15px 16px;font-size:15px;font-weight:bold;cursor:pointer;color:#fff}',
 '.jo-azul{background:#1a73c9}.jo-vermelho{background:#c92b3a}.jo-amarelo{background:#e8b93d;color:#3a2c00!important}.jo-preto{background:#111}.jo-verde{background:#2e8a4f}',
 '.jo-caixa textarea{width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font-size:16px}',
 '.jo-painel-cena{background:transparent;align-items:flex-start;padding:8px;pointer-events:none}',
 '.jo-caixa-cena{pointer-events:auto;display:flex;flex-direction:column;max-width:min(680px,96vw);max-height:min(42dvh,360px);padding:9px 13px;border-radius:14px;background:rgba(43,32,20,.93)}',
 '.jo-cena-texto{overflow:auto;min-height:0;flex:1;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}',
-'.jo-caixa-cena h3{margin:2px 0 4px;font-size:16px}',
-'.jo-caixa-cena .jo-tag{font-size:10.5px;letter-spacing:1.5px}',
-'.jo-caixa-cena .jo-ref2{font-size:12px;margin:2px 0}',
-'.jo-caixa-cena .jo-historia{font-size:13.5px;line-height:1.42;margin:5px 0}',
-'.jo-caixa-cena .jo-objetivo{font-size:12.5px;line-height:1.4;margin:5px 0}',
+'.jo-caixa-cena h3{margin:2px 0 4px;font-size:15px}',
+'.jo-caixa-cena .jo-tag{font-size:11.5px;letter-spacing:1.5px}',
+'.jo-caixa-cena .jo-ref2{font-size:12.5px;margin:2px 0}',
+'.jo-caixa-cena .jo-historia{font-size:15px;line-height:1.42;margin:5px 0}',
+'.jo-caixa-cena .jo-objetivo{font-size:13px;line-height:1.4;margin:5px 0}',
 '.jo-caixa-cena .jo-verso-box{padding:7px 10px;margin:7px 0;font-size:13px;line-height:1.45}',
 '.jo-caixa-cena .jo-verso-box .ref{font-size:11.5px;margin:0 0 3px}',
 '.jo-caixa-cena .jo-linha-botoes{margin-top:8px;justify-content:flex-end;flex:none}',
-'.jo-caixa-cena .jo-linha-botoes button{flex:none;min-width:0;padding:9px 18px;font-size:14.5px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
-'@media (max-width:420px){.jo-regra{font-size:10.5px;padding:6px}.jo-regra .jo-mini{display:none}.jo-vidas{font-size:23px;min-width:82px}.jo-hud .jo-num{min-width:62px}}',
+'.jo-caixa-cena .jo-linha-botoes button{flex:none;min-width:0;padding:9px 18px;font-size:15px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
+'@media (max-width:420px){.jo-regra{font-size:10.5px;padding:6px}.jo-regra .jo-mini{display:none}.jo-vidas{font-size:24px;min-width:82px}.jo-hud .jo-num{min-width:62px}}',
 '@media (prefers-reduced-motion: reduce){.jo-casa.achada .jo-carinha,.jo-casa.treme,.jo-vida.saindo{animation:none}}'
 ].join('\n');
 
@@ -697,11 +699,6 @@ function miniGrade(tipo){
 function montarOverlay(){
  var tela=el('div','jo-tela'); tela.id='jogo-ovelhadoku-tela';
 
- var slogan=el('h3','jo-slogan','🐑 '+SLOGAN);
- slogan.appendChild(el('span','jo-pastor',
-  'O bom Pastor procura cada uma — Lucas 15'));
- tela.appendChild(slogan);
-
  var hud=el('div','jo-hud');
  var numNivel=el('div','jo-num');
  numNivel.appendChild(el('small','','Nível'));
@@ -709,10 +706,6 @@ function montarOverlay(){
  numNivel.appendChild(nivelValor);
  var vidas=el('div','jo-vidas'); vidas.id='jo-vidas';
  vidas.setAttribute('aria-label','Vidas');
- var numPontos=el('div','jo-num');
- numPontos.appendChild(el('small','','Pontuação'));
- var pontosValor=el('b','','0'); pontosValor.id='jo-pontos';
- numPontos.appendChild(pontosValor);
  var numTempo=el('div','jo-num');
  numTempo.appendChild(el('small','','Tempo'));
  var tempoValor=el('b','','0:00'); tempoValor.id='jo-tempo';
@@ -723,21 +716,11 @@ function montarOverlay(){
  pause.onclick=function(){
   if(E&&E.modo==='jogando') abrirPause();
  };
- hud.append(numNivel,vidas,numPontos,numTempo,pause);
+ hud.append(numNivel,vidas,numTempo,pause);
  tela.appendChild(hud);
 
- // Caixinhas de regra no topo, igual ao exemplo da foto.
- var regras=el('div','jo-regras');
- [['cor','1 ovelha por cor'],
-  ['linha','1 por linha e coluna'],
-  ['tocar','Ovelhas não podem se tocar']].forEach(function(par){
-  var caixa=el('div','jo-regra');
-  caixa.appendChild(miniGrade(par[0]));
-  caixa.appendChild(el('span','',par[1]));
-  regras.appendChild(caixa);
- });
- tela.appendChild(regras);
-
+ // Sem slogan nem cartoes de regra na partida (David): so o
+ // necessario pra jogar; as regras moram no pause.
  var palco=el('div','jo-palco');
  var grade=el('div','jo-grade'); grade.id='jo-grade';
  grade.setAttribute('aria-label',
@@ -972,9 +955,9 @@ function pintarCasa(r,c){
   casa.setAttribute('aria-label',
    'Linha '+(r+1)+', coluna '+(c+1)+': ovelha encontrada');
  }else if(marca===3){
-  casa.appendChild(el('span','jo-x jo-x-auto','✕'));
+  casa.appendChild(el('span','jo-x jo-x-leao','✕'));
   casa.setAttribute('aria-label',
-   'Linha '+(r+1)+', coluna '+(c+1)+': aqui não pode, está na linha, coluna, cor ou encostando numa ovelha');
+   'Linha '+(r+1)+', coluna '+(c+1)+': já riscado com X, aqui não tem ovelha');
  }else if(marca===4){
   casa.appendChild(el('span','jo-x jo-x-erro','✕'));
   casa.setAttribute('aria-label',
@@ -988,25 +971,12 @@ function pintarGrade(){
  for(var r=0;r<E.n;r++)
   for(var c=0;c<E.n;c++) pintarCasa(r,c);
 }
-function marcarAutomatico(r,c){
- // Achou a ovelha: X em volta, na linha horizontal/vertical
- // dela e na mesma cor.
- var regiao=E.regioes[r][c];
- for(var i=0;i<E.n;i++){
-  for(var j=0;j<E.n;j++){
-   if(i===r&&j===c) continue;
-   if(E.marcas[i][j]===2) continue;
-   var perto=Math.abs(i-r)<=1&&Math.abs(j-c)<=1;
-   if(i===r||j===c||perto||E.regioes[i][j]===regiao){
-    if(E.marcas[i][j]!==4) E.marcas[i][j]=3;
-   }
-  }
- }
-}
 function colocarOvelha(r,c,porDica){
+ // Só a ovelha aparece (pulinho + "Beeeee" no balir): nenhum X
+ // automático em volta/linha/coluna/cor — quem risca é o
+ // jogador. Vale igual pro poder da cabecinha 🐑.
  E.marcas[r][c]=2;
  E.achadas++;
- marcarAutomatico(r,c);
  E.pontos+=porDica?40:100;
  pintarGrade();
  pintarHud();
@@ -1057,7 +1027,7 @@ function tocarCasa(r,c){
  if(marca===3||marca===4){
   mostrarFala(marca===4
    ?'Aqui já errou: X vermelho. 🦁'
-   :'Aqui não pode: está na linha, coluna, cor ou encostando numa ovelha. 🐑',2400);
+   :'Aqui já está riscado: não tem ovelha. 🐑',2400);
   return;
  }
  if(marca===0){
