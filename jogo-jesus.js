@@ -825,7 +825,11 @@ function estadoInicialDiscipulos(){
    atraso:2.7+semear(i*31+7)*1.6,          // distancia atras de Jesus
    ladoBase:(i%2===0?-1:1)*(1.2+semear(i*37+11)*1.7),
    fileira:Math.floor(i/2), fase:semear(i*41+13)*6.28,
-   ritmo:0.92+semear(i*43+17)*0.22};
+   ritmo:0.84+semear(i*43+17)*0.36,        // cada um no seu ritmo
+   // bem solto (David): distancia propria no rastro de Jesus e
+   // desvio lateral que muda devagar — ninguem em fila/formacao
+   distRastro:3.2+i*1.25+semear(i*47+19)*3.2,
+   desvioBase:(semear(i*53+23)-0.5)*4.6};
  });
 }
 // Estado de sessao dos NPCs ambientes e dos soldados romanos (patrulha).
@@ -875,8 +879,20 @@ function el(tag,classe,texto){
 }
 function renderizarCardJesus(){
  var caixa=document.getElementById('jogo-jesus-conteudo'); if(!caixa) return;
+ // Nao refazer o card a toa (o intervalo de 8s chamava isto e
+ // trocava o card por baixo do dedo, perdendo o primeiro toque —
+ // David, 2026-12-26). So o rotulo do botao muda no card; se nao
+ // mudou e o card esta la, fica como esta.
+ var p0=progressoJesus();
+ var rotulo=(p0.faseMaxima>0&&!p0.concluiu?'Continuar a jornada':'Entrar');
+ // vitrine PS4: o card mora na fileira da grade, nao mais aqui;
+ // se ele ja existe em qualquer lugar da aba, nao duplica
+ var existente=document.querySelector('#jogos .jogo-tile[data-jogo="jesus"]');
+ if(caixa.dataset.rotulo===rotulo&&existente) return;
+ caixa.dataset.rotulo=rotulo;
  caixa.innerHTML='';
  var card=el('article','jogo-tile destaque cor-jesus');
+ card.dataset.jogo='jesus';
  card.dataset.secao='3d';
  card.setAttribute('aria-label','Ministério de Jesus');
  var selo=el('span','jogo-selo popular','🔥 Popular'); card.appendChild(selo);
@@ -886,21 +902,61 @@ function renderizarCardJesus(){
  card.appendChild(el('h3','','Ministério de Jesus'));
  // Card da grade: so desenho + titulo + botao (David, 2026-12-26).
  // Descricao e progresso ficam na tela do jogo.
- var p=progressoJesus();
  var entrar=el('button','jogo-entrar');
- entrar.innerHTML='<span class="play-tri" aria-hidden="true"></span>'+(p.faseMaxima>0&&!p.concluiu?'Continuar a jornada':'Entrar');
+ entrar.innerHTML='<span class="play-tri" aria-hidden="true"></span>'+rotulo;
  entrar.type='button';
- var abrir=function(){
-  // Card abre a tela do jogo; quem entra e o botao Jogar dela.
-  if(typeof window.abrirTelaJogo==='function'){ window.abrirTelaJogo('jesus'); return; }
-  if(!(typeof contaAtual==='function'&&contaAtual())){ if(typeof irParaPerfil==='function') irParaPerfil(); return; }
-  abrirJogoJesus(p.concluiu>0?0:Math.min(p.faseMaxima,MISSOES.length-1));
- };
- entrar.onclick=abrir;
- card.onclick=function(e){ if(!e.target.closest('button')) abrir(); };
+ // Sem onclick: quem abre a tela do jogo e o ouvinte unico da
+ // Biblioteca no index.html (delegacao por data-jogo + toque),
+ // que sobrevive ao card ser refeito. Quem entra no jogo e o
+ // botao Jogar da tela dele.
  card.appendChild(entrar);
- caixa.appendChild(card);
+ if(existente&&existente.parentNode){
+  // troca no mesmo lugar da fileira, mantendo a selecao PS4
+  if(existente.classList.contains('selecionado')) card.classList.add('selecionado');
+  existente.parentNode.replaceChild(card,existente);
+ }else caixa.appendChild(card);
 }
+
+// Topo estilo pilula branca (print do David): circulo de pause de um
+// lado e pilula com microfone + play do louvor do outro, icone de
+// linha preto, borda fina e sombra suave.
+var ICONE_MIC_LINHA='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
+var ICONE_PLAY_LINHA='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
+var ICONE_PAUSA_LINHA='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>';
+function pilulaTopo(micFn,micRotulo,playFn){
+ var pil=el('div','jj-pilula');
+ var mic=el('button','jj-pilula-btn'); mic.type='button'; mic.id='jj-mic-topo';
+ mic.setAttribute('aria-label',micRotulo); mic.title=micRotulo;
+ mic.innerHTML=ICONE_MIC_LINHA; mic.onclick=function(){ micFn(mic); };
+ var play=el('button','jj-pilula-btn'); play.type='button'; play.id='jj-play-topo';
+ play.setAttribute('aria-label','Pausar ou retomar o louvor');
+ play.title='Louvor: pausar ou retomar';
+ function pintar(){
+  var est=null;
+  try{ est=window.RC_MIDIA?window.RC_MIDIA.estadoAtual():null; }catch(e){}
+  play.innerHTML=est&&est.tocando?ICONE_PAUSA_LINHA:ICONE_PLAY_LINHA;
+ }
+ pintar();
+ play.onclick=function(){
+  if(playFn){ playFn(); return; }
+  try{ if(window.RC_MIDIA) window.RC_MIDIA.alternarPausa(); }catch(e){}
+  setTimeout(pintar,350);
+ };
+ pil.append(mic,play);
+ return pil;
+}
+function alternarNarradorTopo(btn){
+ try{ localStorage.setItem('rc_narrador_jogos',narradorLigado()?'0':'1'); }
+ catch(e){}
+ if(!narradorLigado()) pararVoz();
+ pintarMicNarrador(btn);
+}
+function pintarMicNarrador(btn){
+ if(!btn) return;
+ btn.classList.toggle('desligado',!narradorLigado());
+ btn.setAttribute('aria-pressed',narradorLigado()?'true':'false');
+}
+
 function montarOverlay(){
  var antigo=document.getElementById('jogo-jesus-tela');
  if(antigo) antigo.remove();
@@ -910,10 +966,17 @@ function montarOverlay(){
  var canvas=document.createElement('canvas'); canvas.id='jj-canvas';
  tela.appendChild(canvas);
  var hud=el('div','jj-hud');
- hud.innerHTML='<button type="button" id="jj-musica-btn" aria-label="Ouvir louvores da minha pasta" title="Minha pasta de louvores">🎶</button>'
+ hud.innerHTML='<button type="button" id="jj-pause" aria-label="Pausar" title="Pausar">≡</button>'
   +'<div class="jj-hud-esq"><b id="jj-missao"></b><span id="jj-objetivo"></span></div>'
-  +'<div class="jj-hud-dir"><span id="jj-relogio" title="Hora do dia no jogo"></span><span id="jj-vidas"></span><span id="jj-pontos"></span>'
-  +'<button type="button" id="jj-pause" aria-label="Pausar">❚❚</button></div>';
+  +'<div class="jj-hud-dir"><span id="jj-relogio" title="Hora do dia no jogo"></span><span id="jj-vidas"></span><span id="jj-pontos"></span></div>';
+ var pilula=pilulaTopo(alternarNarradorTopo,'Narrador: ligar ou desligar a voz',
+  function(){ var b=document.getElementById('jj-musica-btn'); if(b) b.click(); });
+ pintarMicNarrador(pilula.firstChild);
+ var playPilula=pilula.lastChild;
+ playPilula.id='jj-musica-btn';
+ playPilula.setAttribute('aria-label','Ouvir louvores da minha pasta');
+ playPilula.title='Minha pasta de louvores';
+ hud.querySelector('.jj-hud-dir').appendChild(pilula);
  tela.appendChild(hud);
  var bee=el('div','jj-bee'); bee.id='jj-bee'; bee.style.display='none'; tela.appendChild(bee);
  var flutuantes=el('div','jj-flutuantes'); flutuantes.id='jj-flutuantes'; tela.appendChild(flutuantes);
@@ -923,7 +986,8 @@ function montarOverlay(){
  var botoes=el('div','jj-botoes');
  botoes.innerHTML='<button type="button" id="jj-acao" style="display:none"></button>'
   +'<button type="button" id="jj-orar">🙏 Orar</button>'
-  +'<button type="button" id="jj-correr">Correr</button>';
+  +'<button type="button" id="jj-correr">Correr</button>'
+  +'<button type="button" id="jj-pular">Pular</button>';
  tela.appendChild(botoes);
  var virar=el('div','jj-virar'); virar.id='jj-virar';
  virar.innerHTML='<div><p style="font-size:44px;margin:0">📱↻</p><b>Vire o celular de lado</b><p>O jogo é em tela cheia, deitado, estilo Minecraft.</p></div>';
@@ -1003,7 +1067,7 @@ function salvarSnapshotJesus(forcar){
  if(!J||!J.rodando||J.cutscene||J.morto) return false;
  if(J.ultimaMissaoConcluida>=J.missao) return false;
  var agora=Date.now();
- if(!forcar&&agora-ultimoSnapshotEm<2000) return false;
+ if(!forcar&&agora-ultimoSnapshotEm<(qualidadeFraca()?5000:2000)) return false;
  try{
   localStorage.setItem(CHAVE_EM_ANDAMENTO,JSON.stringify({
    jogo:'jesus',fase:J.missao,estado:coletarEstadoSnapshot(),salvoEm:agora}));
@@ -1138,7 +1202,7 @@ function abrirJogoJesus(missaoInicial,estadoRestaurar){
  var minhaSessao=++sessaoJesus;
  missaoInicial=Math.round(numeroSnapshot(missaoInicial,0,0,MISSOES.length-1));
  montarOverlay();
- carregarVozes(); // baixa os vozes-N.js enquanto o jogador anda
+ // vozes NAO baixam na abertura: so o arquivo da fala, na hora dela
  J={missao:missaoInicial,x:0,y:0,yaw:0,pitch:0.5,distCam:13,camVelYaw:0,camVelPitch:0,vento:0,pedroAgua:null,direcao:0,passo:0,vidas:6,pontos:pontosNormalizados(progressoJesus()),
     rodando:true,pausado:false,cutscene:false,coletados:0,carregando:false,itemEntregue:false,ovelhaSegue:false,
     lobos:[],itens:[],teclas:{},joy:{x:0,y:0,ativo:false,id:null},cam:{id:null,ultimoX:0,ultimoY:0},
@@ -1173,8 +1237,8 @@ function abrirJogoJesus(missaoInicial,estadoRestaurar){
  else mostrarPainel('<h3>Carregando o mundo 3D...</h3><p>Preparando a Galileia: lago, monte, vilas e o rio Jordão. 🙏</p>',[]);
  carregarThree(function(){
   if(!J||!J.rodando) return;
-  try{
-   construirMundo3D();
+  construirMundo3D().then(function(){
+   if(!J||!J.rodando) return;
    J.pronto3d=true;
    ligarCamera3D();
    redimensionar();
@@ -1186,11 +1250,11 @@ function abrirJogoJesus(missaoInicial,estadoRestaurar){
     esconderPainel();
     mostrarNomeMissao(5000);
    }
-  }catch(e){
+  }).catch(function(e){
    if(window.console) console.error('Ministério de Jesus 3D:',e);
    mostrarPainel('<h3>Não consegui abrir o 3D</h3><p>Seu aparelho não conseguiu montar o mundo 3D agora. Feche e tente de novo.</p>',
     [{texto:'Voltar',classe:'jj-azul',fn:function(){ fecharJogoJesus(false,{manterSnapshot:true}); }}]);
-  }
+  });
  },function(){
   if(!J||!J.rodando) return;
   mostrarPainel('<h3>Sem internet para baixar o 3D</h3><p>O jogo em 3D precisa de internet na primeira abertura para baixar o motor do jogo. Conecte-se e tente de novo — depois ele fica guardado no aparelho.</p>',
@@ -1221,6 +1285,7 @@ function fecharJogoJesus(salvar,opcoes){
  if(!(opcoes&&opcoes.manterSnapshot)) limparSnapshotJesus();
  esconderNomeMissao(); ultimoObjetivoHud=null;
  pararVoz();
+ liberarVozesDe(-1); window.VOZES_JOGO={};
  entregarMusicaParaLouvor();
  pararMusica(true);
  window.removeEventListener('resize',redimensionar);
@@ -1257,7 +1322,7 @@ function prepararMissao(indice,posicionar){
   J.altura=0; J.alturaAlvo=0; J.noTelhado=null;
  }
  // camera e Jesus virados para o novo destino, para a caminhada comecar
- // ja olhando para o feixe dourado
+ // ja olhando para o objetivo
  J.yaw=Math.atan2(m.alvo[0]-J.x,-(m.alvo[1]-J.y));
  J.direcao=Math.atan2(m.alvo[0]-J.x,m.alvo[1]-J.y);
  J.coletados=0; J.carregando=false; J.itemEntregue=false; J.ovelhaSegue=false; J.tempoMissao=0;
@@ -1335,14 +1400,72 @@ function objetivoAtual(){
    return m.objetivo+' ('+info.contagem+': '+J.coletados+' de '+m.itens+')';
   return info.levar+(m.npc||'o destino')+'. ('+info.contagem+': '+J.coletados+' de '+m.itens+')';
  }
- if(J.ovelhaSegue) return 'Carregue a ovelha de volta ao aprisco (marcador dourado).';
+ if(J.ovelhaSegue) return 'Carregue a ovelha de volta ao aprisco.';
  return m.objetivo;
 }
 
+// ===== Fluidez no celular fraco (A12 reiniciou jogando) =====
+// Qualidade adaptativa: comeca leve no toque e, se o fps ficar baixo
+// de verdade, desce degraus (resolucao -> sombra/decoracao -> mais
+// resolucao). No PC comeca igual a antes e so desce se travar muito.
+function aparelhoFracoJesus(){
+ try{
+  var toque=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
+  var mem=navigator.deviceMemory||0;
+  return !!(toque&&(Math.min(window.innerWidth,window.innerHeight)<600||(mem&&mem<=3)));
+ }catch(e){ return false; }
+}
+var QUALIDADE_JESUS={fraco:null,nivel:0,quadros:0,tempoMs:0,ultimoAjuste:0,comecouEm:0};
+function qualidadeFraca(){
+ if(QUALIDADE_JESUS.fraco===null) QUALIDADE_JESUS.fraco=aparelhoFracoJesus();
+ return QUALIDADE_JESUS.fraco;
+}
+function pixelRatioJesus(){
+ var base=qualidadeFraca()?1:2;
+ if(QUALIDADE_JESUS.nivel>=3) base*=0.7;
+ else if(QUALIDADE_JESUS.nivel>=1) base*=0.85;
+ return Math.min(base,window.devicePixelRatio||1);
+}
+function aplicarQualidadeJesus(){
+ if(!T3||!T3.renderer) return;
+ T3.renderer.setPixelRatio(pixelRatioJesus());
+ T3.renderer.setSize(window.innerWidth,window.innerHeight);
+ if(QUALIDADE_JESUS.nivel>=2){
+  if(T3.renderer.shadowMap.enabled){
+   T3.renderer.shadowMap.enabled=false;
+   T3.scene.traverse(function(obj){
+    if(obj.material)(Array.isArray(obj.material)?obj.material:[obj.material])
+     .forEach(function(mat){ mat.needsUpdate=true; });
+   });
+  }
+  (T3.decorLeve||[]).forEach(function(im){ if(im) im.visible=false; });
+ }
+ if(J) J._renderPausado=false;
+}
+function vigiarFpsJesus(agora,dtMs){
+ if(!J||!J.pronto3d||J.pausado||document.hidden||!(dtMs>0)||dtMs>250){
+  QUALIDADE_JESUS.quadros=0; QUALIDADE_JESUS.tempoMs=0; return;
+ }
+ if(!QUALIDADE_JESUS.comecouEm) QUALIDADE_JESUS.comecouEm=agora;
+ if(agora-QUALIDADE_JESUS.comecouEm<2500) return; // aquecimento da montagem
+ QUALIDADE_JESUS.quadros++; QUALIDADE_JESUS.tempoMs+=dtMs;
+ if(QUALIDADE_JESUS.quadros<90) return;
+ var media=QUALIDADE_JESUS.tempoMs/QUALIDADE_JESUS.quadros;
+ QUALIDADE_JESUS.quadros=0; QUALIDADE_JESUS.tempoMs=0;
+ var limite=qualidadeFraca()?28:36;
+ if(media>limite&&QUALIDADE_JESUS.nivel<3&&agora-QUALIDADE_JESUS.ultimoAjuste>4000){
+  QUALIDADE_JESUS.nivel++; QUALIDADE_JESUS.ultimoAjuste=agora;
+  aplicarQualidadeJesus();
+ }
+}
+function raioAmbienteJesus(padrao){
+ if(QUALIDADE_JESUS.nivel>=2) return Math.round(padrao*0.58);
+ return qualidadeFraca()?Math.round(padrao*0.72):padrao;
+}
 function redimensionar(){
  if(J) J._renderPausado=false;
  var canvas=document.getElementById('jj-canvas'); if(!canvas) return;
- var dpr=Math.min(((window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(window.innerWidth,window.innerHeight)<600))?1.25:2,window.devicePixelRatio||1);
+ var dpr=Math.min(pixelRatioJesus(),1); // overlay 2D nao precisa de mais
  canvas.width=Math.round(window.innerWidth*dpr);
  canvas.height=Math.round(window.innerHeight*dpr);
  canvas.style.width=window.innerWidth+'px';
@@ -1387,6 +1510,8 @@ function ligarControles(){
   correr.addEventListener(ev,function(){ J.correr=false; correr.classList.remove('ativo'); });
  });
  document.getElementById('jj-pause').onclick=function(){ abrirPause(); };
+ document.getElementById('jj-pular').addEventListener('pointerdown',
+  function(e){ e.preventDefault(); pularJesus(); });
  document.getElementById('jj-acao').onclick=function(){ acaoContextual(); };
  document.getElementById('jj-orar').onclick=function(){ orar(); };
  window.addEventListener('resize',redimensionar);
@@ -1426,6 +1551,13 @@ function teclaBaixo(e){
  if((k==='e'||k==='enter')&&!J.cutscene&&!J.pausado) acaoContextual();
  if(k==='o'&&!J.cutscene&&!J.pausado) orar();
  if(k==='shift') J.correr=true;
+ if(k===' '&&!J.cutscene&&!J.pausado) pularJesus();
+}
+function pularJesus(){
+ // pulinho padrao dos jogos de andar: so visual, nao muda missao,
+ // agua, telhado nem posicao — Jesus pousa onde estava.
+ if(!J||J.pausado||J.cutscene||J.noTelhado) return;
+ if(!(J.puloT>0)) J.puloT=0.45;
 }
 function teclaCima(e){
  if(!J) return;
@@ -1817,8 +1949,58 @@ function atualizarReligiosos(dt){
 }
 function ehMissaoTempestade(m){ return m&&m.titulo==='A tempestade acalmada'; }
 function ehMissaoAguas(m){ return m&&m.titulo==='Andando sobre as águas'; }
+
+// Rastro de Jesus: os discipulos seguem o caminho que ele fez, cada
+// um a sua distancia e com seu desvio — andando separados, soltos,
+// sem fila. O rastro e caminho valido (Jesus passou), entao ninguem
+// atravessa casa/agua; o desvio lateral e recolhido se cair em agua.
+function registrarRastroJesus(){
+ if(!J) return;
+ if(!J.rastroJesus) J.rastroJesus=[];
+ var r=J.rastroJesus, ultimo=r[r.length-1];
+ if(!ultimo||distancia(J.x,J.y,ultimo.x,ultimo.y)>0.8){
+  r.push({x:J.x,y:J.y});
+  if(r.length>240) r.splice(0,r.length-240);
+ }
+}
+function alvoSoltoDiscipulo(discipulo,tempoAgora){
+ var r=J.rastroJesus||[];
+ var falta=discipulo.distRastro||6;
+ var px=J.x, py=J.y, dirX=Math.sin(J.direcao), dirY=Math.cos(J.direcao);
+ for(var i=r.length-1;i>0;i--){
+  var a=r[i], b=r[i-1];
+  var seg=distancia(a.x,a.y,b.x,b.y);
+  if(seg>=falta){
+   var t=seg>0?falta/seg:0;
+   px=a.x+(b.x-a.x)*t; py=a.y+(b.y-a.y)*t;
+   if(seg>0){ dirX=(a.x-b.x)/seg; dirY=(a.y-b.y)/seg; }
+   falta=0; break;
+  }
+  falta-=seg; px=b.x; py=b.y;
+ }
+ if(falta>0){ // rastro curto (comeco): atras de Jesus, espalhado
+  px=J.x-Math.sin(J.direcao)*falta;
+  py=J.y-Math.cos(J.direcao)*falta;
+ }
+ // desvio lateral proprio, mudando bem devagar (cada um seu caminho)
+ var desvio=(discipulo.desvioBase||0)+
+  Math.sin(tempoAgora*0.14+discipulo.fase*2.3)*1.7;
+ var alvo={x:px+dirY*desvio,y:py-dirX*desvio};
+ if(naAguaOuMargem(alvo.x,alvo.y,0.6)){ alvo.x=px; alvo.y=py; }
+ return alvo;
+}
 function atualizarDiscipulos(dt){
  if(!J||!J.discipulos) return;
+ registrarRastroJesus();
+ // fluidez: no aparelho fraco (ou qualidade adaptativa alta) os
+ // discipulos atualizam em quadros alternados, com o dt acumulado —
+ // metade do custo, mesmo andar solto.
+ if(qualidadeFraca()||QUALIDADE_JESUS.nivel>=1){
+  J._dtDiscipulos=(J._dtDiscipulos||0)+dt;
+  J._quadroDiscipulos=!J._quadroDiscipulos;
+  if(J._quadroDiscipulos&&dt<0.1) return;
+  dt=J._dtDiscipulos; J._dtDiscipulos=0;
+ }
  var ativos=discipulosAtivos();
  var frenteX=Math.sin(J.direcao),frenteY=Math.cos(J.direcao);
  var ladoX=Math.cos(J.direcao),ladoY=-Math.sin(J.direcao);
@@ -1872,14 +2054,11 @@ function atualizarDiscipulos(dt){
          y:J.noTelhado.y+ladoY*lado*2.2-frenteY*(1+discipulo.fileira*0.8)};
    resolverColisaoCasas(alvo,0.6);
   }else{
-   // SOLTOS como antes (David: colados ficou ruim): grupo frouxo atras
-   // de Jesus, cada um no seu lugar, balancando de leve ao andar.
+   // BEM SOLTOS (David: "cada um andando separado melhor"): cada um
+   // segue o rastro de Jesus a sua distancia, com desvio proprio —
+   // sem fila, sem formacao, sem lugar fixo grudado.
    var tempoAgora=performance.now()/1000;
-   var balanco=Math.sin(tempoAgora*0.45+discipulo.fase)*0.85;
-   var balanco2=Math.cos(tempoAgora*0.32+discipulo.fase*1.7)*0.7;
-   var atras=discipulo.atraso+discipulo.fileira*2.1+balanco2;
-   alvo={x:baseFormacao.x-frenteX*atras+ladoX*(lado+balanco),
-         y:baseFormacao.y-frenteY*atras+ladoY*(lado+balanco)};
+   alvo=alvoSoltoDiscipulo(discipulo,tempoAgora);
    if(baseFormacao!==J){
     // Jesus no lago: esperam espalhados na margem, sem entrar na agua
     var tentativasMargem=0;
@@ -1934,8 +2113,8 @@ function atualizarDiscipulos(dt){
    var db=J.discipulos[b];
    if(!db.ativo||db.noBarco) continue;
    var dx=db.x-da.x, dy=db.y-da.y, dd=Math.hypot(dx,dy);
-   if(dd>0.01&&dd<1.25){
-    var empurra=(1.25-dd)*0.5;
+   if(dd>0.01&&dd<1.7){
+    var empurra=(1.7-dd)*0.5;
     da.x-=dx/dd*empurra; da.y-=dy/dd*empurra;
     db.x+=dx/dd*empurra; db.y+=dy/dd*empurra;
    }
@@ -2094,9 +2273,11 @@ function orar(){
 }
 function quadro(agora,sessao){
  if(!J||!J.rodando||sessao!==sessaoJesus) return;
- salvarSnapshotJesus(false); // throttle interno de ~2s
- var dt=Math.min(0.05,(agora-(J.ultimoQuadro||agora))/1000||0.016);
+ salvarSnapshotJesus(false); // throttle interno (5s no fraco, 2s no resto)
+ var dtMs=J.ultimoQuadro?agora-J.ultimoQuadro:16;
+ var dt=Math.min(0.05,(dtMs/1000)||0.016);
  J.ultimoQuadro=agora;
+ vigiarFpsJesus(agora,dtMs);
  if(J.pronto3d&&!J.pausado&&!J.cutscene) atualizar(dt);
  /* Fluidez: pausado, a cena nao renderiza a cada quadro atras
     do painel (um quadro so ao pausar, pro fundo certo). */
@@ -2105,7 +2286,8 @@ function quadro(agora,sessao){
   desenharOverlay2D();
   J._renderPausado=!!J.pausado&&!J.cutscene;
  }
- atualizarAcao();
+ // botao de acao nao precisa de varredura + DOM a cada quadro
+ if(agora-(J._acaoEm||0)>160){ J._acaoEm=agora; atualizarAcao(); }
  requestAnimationFrame(function(t){ quadro(t,sessao); });
 }
 // ===== Ovelhas perdidas livres pelo mapa =====
@@ -2845,26 +3027,49 @@ function nomeArquivoVoz(base,indice){
 }
 // As vozes gravadas viajam em vozes-N.js (base64), carregadas so ao
 // abrir o jogo, porque a publicacao no GitHub aceita apenas texto.
-var vozesCarregando=null, urlsVoz={}, arquivosVozOk={};
-function carregarVozes(){
- if(Object.keys(arquivosVozOk).length>=7) return Promise.resolve(true);
- if(vozesCarregando) return vozesCarregando;
- var faltam=[1,2,3,4,5,6,7].filter(function(n){ return !arquivosVozOk[n]; });
- vozesCarregando=Promise.all(faltam.map(function(n){
-  return new Promise(function(resolve){
-   var sc=document.createElement('script');
-   sc.src='vozes-'+n+'.js';
-   sc.onload=function(){ arquivosVozOk[n]=true; resolve(true); };
-   sc.onerror=function(){ resolve(false); };
-   document.head.appendChild(sc);
-  });
- })).then(function(){
-  // libera a proxima fala para tentar de novo o que faltou, em vez
-  // de ficar no TTS a sessao inteira por uma falha passageira
-  vozesCarregando=null;
-  return !!window.VOZES_JOGO;
+var vozesCarregando={}, urlsVoz={}, arquivosVozOk={};
+// Cada vozes-N.js tem ~850 KB de base64: baixar/interpretar os 7 de
+// uma vez (~6 MB) junto da montagem do mundo derrubava o A12. Agora
+// so entra o arquivo da fala atual, e o anterior sai da memoria.
+function arquivoDaVoz(chave){
+ var m=/^m(\d+)-/.exec(chave||'');
+ if(m){ var n=Number(m[1]);
+  if(n<=7) return 1; if(n<=12) return 2; if(n<=18) return 3;
+  if(n<=23) return 4; if(n<=28) return 5; return 6; }
+ if(/^o[1-4]-/.test(chave||'')) return 6;
+ return 7; // o5, oracoes e sermoes s1-s5
+}
+function liberarVozesDe(outroArquivo){
+ if(!window.VOZES_JOGO) return;
+ Object.keys(window.VOZES_JOGO).forEach(function(k){
+  if(arquivoDaVoz(k)!==outroArquivo) delete window.VOZES_JOGO[k];
  });
- return vozesCarregando;
+ Object.keys(urlsVoz).forEach(function(k){
+  if(arquivoDaVoz(k)!==outroArquivo){
+   try{ URL.revokeObjectURL(urlsVoz[k]); }catch(e){}
+   delete urlsVoz[k];
+  }
+ });
+ Object.keys(arquivosVozOk).forEach(function(n){
+  if(Number(n)!==outroArquivo) delete arquivosVozOk[n];
+ });
+}
+function carregarVozes(chave){
+ var arquivo=arquivoDaVoz(chave);
+ if(arquivosVozOk[arquivo]) return Promise.resolve(true);
+ if(vozesCarregando[arquivo]) return vozesCarregando[arquivo];
+ liberarVozesDe(arquivo);
+ vozesCarregando[arquivo]=new Promise(function(resolve){
+  var sc=document.createElement('script');
+  sc.src='vozes-'+arquivo+'.js';
+  sc.onload=function(){ arquivosVozOk[arquivo]=true; resolve(true); };
+  sc.onerror=function(){ resolve(false); };
+  document.head.appendChild(sc);
+ }).then(function(ok){
+  delete vozesCarregando[arquivo];
+  return ok&&!!window.VOZES_JOGO;
+ });
+ return vozesCarregando[arquivo];
 }
 function urlVoz(chave){
  if(urlsVoz[chave]) return urlsVoz[chave];
@@ -2943,7 +3148,7 @@ function tocarFala(base,indice,texto,quem,total){
  audio.addEventListener('error',reserva);
  audioFalaAtual=audio;
  definirDucking(true);
- carregarVozes().then(function(ok){
+ carregarVozes(chave).then(function(ok){
   if(geracao!==geracaoVoz||audioFalaAtual!==audio||audio._descartado) return;
   var url=ok?urlVoz(chave):null;
   if(!url){ reserva(); return; }
@@ -2988,9 +3193,8 @@ function mostrarAberturaMissao(){
  var m=MISSOES[J.missao];
  J.cutscene=true;
  J.mostrarNomeAoFechar=true;
- mostrarPainel('<p class="jj-ano">ANO '+m.ano+' · MISSÃO '+(J.missao+1)+' DE '+MISSOES.length+'</p>'
-  +'<h3>'+m.titulo+'</h3><p class="jj-ref">'+m.ref+'</p><p>'+m.objetivo+'</p>',
-  [{texto:'Começar',classe:'jj-azul',fn:function(){ fecharPainelVoltar(); }}]);
+ mostrarPainel('<h3>'+m.titulo+'</h3><p>'+m.objetivo+'</p><p class="jj-ref">Está escrito em '+m.ref+'</p>',
+  [{texto:'Continuar',classe:'jj-azul',fn:function(){ fecharPainelVoltar(); }}]);
 }
 // Cutscene limpa de cinema (pedido do David): durante a cena some TODO
 // o HUD — coracoes, pontos, nome/objetivo da missao, relogio, botao da
@@ -3030,18 +3234,15 @@ function mostrarCutscene(titulo,ref,falas,aoTerminar,pontosBonus,opcoes){
   painel.className='jj-painel jj-painel-cena';
   // Faixa discreta no TOPO (pedido do David): texto pequeno em cima,
   // tela limpa para ver a cena/Jesus; fala longa rola dentro da faixa.
+  // Cutscene limpa (David): so texto biblico + referencia + Continuar.
   var caixa=el('div','jj-legenda');
-  var info=el('div','jj-legenda-info');
-  info.appendChild(el('span','jj-legenda-titulo','🎬 '+titulo+' · '+ref));
-  info.appendChild(el('span','jj-legenda-conta',
-   'Fala '+(indice+1)+' de '+falas.length));
-  caixa.appendChild(info);
   var textoFala=el('div','jj-legenda-fala');
   textoFala.appendChild(el('b','jj-legenda-quem',fala[0]+': '));
-  textoFala.appendChild(document.createTextNode(fala[1]));
+  textoFala.appendChild(document.createTextNode(fala[1]+' '));
+  textoFala.appendChild(el('span','jj-legenda-conta','— '+ref));
   caixa.appendChild(textoFala);
   var linha=el('div','jj-linha-botoes');
-  var btn=el('button','jj-azul jj-btn-cena',indice<falas.length-1?'Continuar ▶':'Amém');
+  var btn=el('button','jj-azul jj-btn-cena','Continuar');
   btn.type='button';
   btn.onclick=function(){
    if(avancando||btn.disabled) return; // toque duplo nao pula/repete
@@ -3958,13 +4159,16 @@ function criarBarco3D(){
  return g;
 }
 // --- construcao do mundo ---
-function construirMundo3D(){
+function respiroMontagem(){
+ return new Promise(function(resolve){ setTimeout(resolve,0); });
+}
+async function construirMundo3D(){
  var tela=document.getElementById('jj-3d');
- var renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
- /* Fluidez no celular (A12): 1.25x e sombra simples no toque;
-   2x com sombra suave derrubava o aparelho com o louvor junto. */
- var aparelhoFraco=(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(window.innerWidth,window.innerHeight)<600);
- renderer.setPixelRatio(Math.min(aparelhoFraco?1.25:2,window.devicePixelRatio||1));
+ var aparelhoFraco=qualidadeFraca();
+ /* Fluidez no celular (A12 reiniciou): sem antialias, resolucao 1x e
+   sombra simples no fraco; qualidade adaptativa desce mais se travar. */
+ var renderer=new THREE.WebGLRenderer({antialias:!aparelhoFraco});
+ renderer.setPixelRatio(pixelRatioJesus());
  renderer.setSize(window.innerWidth,window.innerHeight);
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=aparelhoFraco?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
@@ -3973,8 +4177,8 @@ function construirMundo3D(){
  var scene=new THREE.Scene();
  // nevoa suave so BEM longe: horizonte nitido, montanhas definidas,
  // e o chao distante derrete no ceu como se o mapa nao tivesse fim
- scene.fog=new THREE.Fog(0xcfe4f2,150,680);
- var camera=new THREE.PerspectiveCamera(58,window.innerWidth/window.innerHeight,0.25,1700);
+ scene.fog=new THREE.Fog(0xcfe4f2,aparelhoFraco?90:150,aparelhoFraco?430:680);
+ var camera=new THREE.PerspectiveCamera(58,window.innerWidth/window.innerHeight,0.25,aparelhoFraco?760:1700);
  T3={renderer:renderer,scene:scene,camera:camera,tempo:0};
  // ceu em gradiente (domo com shader simples)
  var ceuMat=new THREE.ShaderMaterial({
@@ -3986,7 +4190,7 @@ function construirMundo3D(){
  });
  // domo grande que acompanha a camera (ver loop): ceu limpo em qualquer
  // canto do mapa, sem borda nem corte no horizonte
- T3.ceu=new THREE.Mesh(new THREE.SphereGeometry(950,24,14),ceuMat);
+ T3.ceu=new THREE.Mesh(new THREE.SphereGeometry(aparelhoFraco?620:950,aparelhoFraco?16:24,aparelhoFraco?10:14),ceuMat);
  scene.add(T3.ceu);
  T3.ceuMat=ceuMat;
  // luzes
@@ -3994,10 +4198,10 @@ function construirMundo3D(){
  scene.add(T3.ambiente);
  T3.sol=new THREE.DirectionalLight(0xfff2d8,1.25);
  T3.sol.castShadow=true;
- var sombraFraca=(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(window.innerWidth,window.innerHeight)<600);
- T3.sol.shadow.mapSize.set(sombraFraca?512:1024,sombraFraca?512:1024);
- T3.sol.shadow.camera.left=-42; T3.sol.shadow.camera.right=42;
- T3.sol.shadow.camera.top=42; T3.sol.shadow.camera.bottom=-42;
+ T3.sol.shadow.mapSize.set(aparelhoFraco?512:1024,aparelhoFraco?512:1024);
+ var alcanceSombra=aparelhoFraco?34:42;
+ T3.sol.shadow.camera.left=-alcanceSombra; T3.sol.shadow.camera.right=alcanceSombra;
+ T3.sol.shadow.camera.top=alcanceSombra; T3.sol.shadow.camera.bottom=-alcanceSombra;
  T3.sol.shadow.camera.near=5; T3.sol.shadow.camera.far=190;
  T3.sol.shadow.bias=-0.0006;
  scene.add(T3.sol); scene.add(T3.sol.target);
@@ -4010,17 +4214,18 @@ function construirMundo3D(){
  T3.luaDisco.visible=false; scene.add(T3.luaDisco);
  T3.solDir={x:0.4,y:0.5,z:-0.39}; T3.luaDir={x:-0.4,y:0.5,z:-0.39};
  var posEstrelas=[];
- for(var e=0;e<500;e++){
+ for(var e=0;e<(aparelhoFraco?220:500);e++){
   var ang=semear(e+3)*Math.PI*2, alt=0.25+semear(e+13)*1.2;
-  posEstrelas.push(Math.cos(ang)*880*Math.cos(alt),Math.sin(alt)*880,Math.sin(ang)*880*Math.cos(alt));
+  posEstrelas.push((aparelhoFraco?560:880)*Math.cos(ang)*Math.cos(alt),Math.sin(alt)*(aparelhoFraco?560:880),(aparelhoFraco?560:880)*Math.sin(ang)*Math.cos(alt));
  }
  var geoEstrelas=new THREE.BufferGeometry();
  geoEstrelas.setAttribute('position',new THREE.Float32BufferAttribute(posEstrelas,3));
  T3.estrelas=new THREE.Points(geoEstrelas,new THREE.PointsMaterial(
   {color:0xffffff,size:1.6,sizeAttenuation:false,fog:false,transparent:true,opacity:0.9}));
  T3.estrelas.visible=false; scene.add(T3.estrelas);
+ await respiroMontagem();
  // terreno com relevo e cor por vertice
- var segX=190, segZ=132;
+ var segX=aparelhoFraco?118:190, segZ=aparelhoFraco?82:132;
  var geoTerreno=new THREE.PlaneGeometry(MUNDO.largura,MUNDO.altura,segX,segZ);
  geoTerreno.rotateX(-Math.PI/2);
  var pos=geoTerreno.attributes.position;
@@ -4043,7 +4248,7 @@ function construirMundo3D(){
  // suaves ate derreter na nevoa do horizonte (nada de borda visivel).
  // Dentro do mapa fica bem abaixo do terreno; o canal do Jordao continua
  // cavado para o rio nao bater numa parede ao sair do mapa.
- var geoHorizonte=new THREE.PlaneGeometry(1700,1700,120,120);
+ var geoHorizonte=new THREE.PlaneGeometry(1700,1700,aparelhoFraco?56:120,aparelhoFraco?56:120);
  geoHorizonte.rotateX(-Math.PI/2);
  var posH=geoHorizonte.attributes.position;
  var coresH=new Float32Array(posH.count*3);
@@ -4206,8 +4411,11 @@ function construirMundo3D(){
   anelAgua.userData.fase=fase;
   scene.add(anelAgua); T3.respingos.push(anelAgua);
  });
+ await respiroMontagem();
  construirDecoracao3D();
+ await respiroMontagem();
  construirCasas3D();
+ await respiroMontagem();
  construirMultidoes3D();
  construirLugares3D();
  // barcos e figueiras grandes
@@ -4223,6 +4431,7 @@ function construirMundo3D(){
   fig.position.set(f[0]+1.6,alturaTerreno(f[0]+1.6,f[1]-1.1),f[1]-1.1);
   scene.add(fig);
  });
+ await respiroMontagem();
  // templo de Jerusalem (plataforma + colunas) e poco de Sicar
  construirTemplo3D();
  var poco=new THREE.Group();
@@ -4316,6 +4525,7 @@ function construirMundo3D(){
   {color:0xffffff,size:0.32,transparent:true,opacity:0}));
  T3.ventoPontos.visible=false;
  scene.add(T3.ventoPontos);
+ await respiroMontagem();
  T3.frutiferas=FRUTIFERAS.map(function(arvore,indiceFrutifera){
   var mesh=criarFrutifera3D(arvore.esc,indiceFrutifera);
   mesh.position.set(arvore.x,alturaChao(arvore.x,arvore.y),arvore.y);
@@ -4363,12 +4573,10 @@ function construirMundo3D(){
  T3.carga.visible=false;
  T3.carga.userData={tipo:'carga-item',quantidade:0,modelo:null};
  scene.add(T3.carga);
- // feixe de luz dourado do objetivo
+ // Sem luz/feixe na missao (David pediu tirar): so o diamante
+ // pequeno e o anel no chao marcam o objetivo, junto do nome da
+ // missao que some e da seta discreta de borda. Nada de luz.
  T3.marcador=new THREE.Group();
- var feixe=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.85,16,14,1,true),
-  new THREE.MeshBasicMaterial({color:0xffd94d,transparent:true,opacity:0.32,
-   blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
- feixe.position.y=8; T3.marcador.add(feixe);
  T3.marcadorDiamante=new THREE.Mesh(new THREE.OctahedronGeometry(0.55),
   new THREE.MeshStandardMaterial({color:0xffd94d,emissive:0xa87800,roughness:0.3}));
  T3.marcadorDiamante.position.y=3.4; T3.marcador.add(T3.marcadorDiamante);
@@ -4436,7 +4644,7 @@ function construirDecoracao3D(){
   }
  });
  // tufos de grama e flores espalhados (fora da agua e do deserto)
- for(var gi=0;gi<1400;gi++){
+ for(var gi=0;gi<(qualidadeFraca()?650:1400);gi++){
   var gx=4+semear(gi+1001)*(MUNDO.largura-8), gz=4+semear(gi+1101)*(MUNDO.altura-8);
   if(naAguaOuMargem(gx,gz,0.9)||ehDeserto(gx,gz)) continue;
   if(distCaminho(gx,gz)<2.4) continue;
@@ -4450,22 +4658,24 @@ function construirDecoracao3D(){
  }
  instanciar(geoArvore('tronco',function(){ return new THREE.CylinderGeometry(0.16,0.34,2.3,8); }),
   matArvore(0x6b4a2e),troncos);
- instanciar(geoArvore('galho',function(){ return new THREE.CylinderGeometry(0.045,0.11,1.5,6); }),
-  matArvore(0x5d4028),galhos);
+ var imGalhos=instanciar(geoArvore('galho',function(){ return new THREE.CylinderGeometry(0.045,0.11,1.5,6); }),
+  matArvore(0x5d4028),galhos,undefined,!qualidadeFraca());
  instanciar(geoArvore('copa',function(){ return new THREE.IcosahedronGeometry(1,0); }),
   new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),copas,coresCopa);
  instanciar(geoArvore('segmentoPalmeira',function(){ return new THREE.CylinderGeometry(0.13,0.2,1.05,7); }),
   matArvore(0x8a6d45),palmeiraSegmentos);
- instanciar(geoArvore('folhaPalmeira',function(){ return new THREE.ConeGeometry(0.5,1,6); }),
-  new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),palmeiraFolhas,coresFolha);
+ var imFolhas=instanciar(geoArvore('folhaPalmeira',function(){ return new THREE.ConeGeometry(0.5,1,6); }),
+  new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),palmeiraFolhas,coresFolha,!qualidadeFraca());
  instanciar(geoArvore('tamara',function(){ return new THREE.SphereGeometry(0.5,8,7); }),
-  matArvore(0xc97a2b),tamaras);
+  matArvore(0xc97a2b),tamaras,undefined,!qualidadeFraca());
  instanciar(new THREE.DodecahedronGeometry(0.8,0),
   material(0x8d9299,{flatShading:true}),pedras);
- instanciar(new THREE.IcosahedronGeometry(1,0),
-  new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),arbustos,coresArb);
- instanciar(new THREE.ConeGeometry(0.5,1,5),material(0x5d9e4a,{flatShading:true}),gramas,false);
- instanciar(new THREE.SphereGeometry(1,7,6),material(0xffffff),flores,coresFlor,false);
+ var imArbustos=instanciar(new THREE.IcosahedronGeometry(1,0),
+  new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),arbustos,coresArb,!qualidadeFraca());
+ var imGramas=instanciar(new THREE.ConeGeometry(0.5,1,5),material(0x5d9e4a,{flatShading:true}),gramas,false);
+ var imFlores=instanciar(new THREE.SphereGeometry(1,7,6),material(0xffffff),flores,coresFlor,false);
+ // decoracao miuda: primeira a sair se o fps apertar (qualidade adaptativa)
+ T3.decorLeve=[imGalhos,imFolhas,imArbustos,imGramas,imFlores].filter(Boolean);
  stats.troncos=troncos.length; stats.galhos=galhos.length; stats.copas=copas.length;
  stats.segmentosPalmeira=palmeiraSegmentos.length;
  stats.folhasPalmeira=palmeiraFolhas.length; stats.tamaras=tamaras.length;
@@ -4505,9 +4715,9 @@ function construirCasas3D(){
  T3.janelasMat=new THREE.MeshBasicMaterial({color:0xffe2a8});
  instanciar(new THREE.BoxGeometry(0.66,0.66,0.1),
   T3.janelasMat,partes.janela,undefined,false);
- instanciar(new THREE.CylinderGeometry(0.09,0.09,0.7,6),material(0x6b4a2e),partes.viga);
- instanciar(new THREE.BoxGeometry(0.95,0.24,0.68),material(0xbfae8d),partes.degrau);
- instanciar(new THREE.CylinderGeometry(0.2,0.34,0.84,9),material(0xa85f3a),partes.jarro);
+ instanciar(new THREE.CylinderGeometry(0.09,0.09,0.7,6),material(0x6b4a2e),partes.viga,undefined,!qualidadeFraca());
+ instanciar(new THREE.BoxGeometry(0.95,0.24,0.68),material(0xbfae8d),partes.degrau,undefined,!qualidadeFraca());
+ instanciar(new THREE.CylinderGeometry(0.2,0.34,0.84,9),material(0xa85f3a),partes.jarro,undefined,!qualidadeFraca());
 }
 function matrizesMultidao(membro){
  var giro=membro.giro;
@@ -4546,13 +4756,17 @@ function construirMultidoes3D(){
  });
  T3.multidoes={membros:membros,
   tunicas:instanciar(new THREE.CylinderGeometry(0.3,0.52,1.15,9),
-   new THREE.MeshStandardMaterial({roughness:1}),tunicas,coresTunica),
-  cabecas:instanciar(new THREE.SphereGeometry(0.2,10,8),material(0xc98d5f),cabecas),
-  cabelos:instanciar(new THREE.SphereGeometry(0.215,10,8),material(0x3a2a1a),cabelos)};
+   new THREE.MeshStandardMaterial({roughness:1}),tunicas,coresTunica,!qualidadeFraca()),
+  cabecas:instanciar(new THREE.SphereGeometry(0.2,10,8),material(0xc98d5f),cabecas,undefined,!qualidadeFraca()),
+  cabelos:instanciar(new THREE.SphereGeometry(0.215,10,8),material(0x3a2a1a),cabelos,undefined,!qualidadeFraca())};
 }
 // A multidao se vira para Jesus quando ele chega perto do sermao.
 function atualizarMultidoes3D(dt){
  if(!T3||!T3.multidoes||!J) return;
+ var algumaPerto=false;
+ for(var mi=0;mi<MULTIDOES.length;mi++)
+  if(distancia(J.x,J.y,MULTIDOES[mi][0],MULTIDOES[mi][1])<42){ algumaPerto=true; break; }
+ if(!algumaPerto) return; // longe: nem mexe nas matrizes
  var mudou=false;
  T3.multidoes.membros.forEach(function(membro,i){
   var mult=MULTIDOES[membro.multidao];
@@ -4594,7 +4808,7 @@ function construirTemplo3D(){
  var dourado=material(0xf2c134,{emissive:0x775a00,metalness:0.45,roughness:0.4});
  function peca(geo,mat,x,y,z){
   var mesh=new THREE.Mesh(geo,mat);
-  mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true;
+  mesh.position.set(x,y,z); mesh.castShadow=!qualidadeFraca(); mesh.receiveShadow=true;
   g.add(mesh); return mesh;
  }
  // patio amplo em dois niveis
@@ -4701,7 +4915,7 @@ function aplicarHoraDoDia(hora){
  T3.luaDisco.visible=noite||Math.sin(angLua)>0.25;
  T3.luaDir={x:Math.cos(angLua)*0.92,y:Math.max(-0.03,Math.sin(angLua)*0.53),z:-0.39};
  T3.estrelas.visible=noite;
- T3.nuvens.visible=!noite;
+ T3.nuvens.visible=!noite&&QUALIDADE_JESUS.nivel<2;
  if(T3.janelasMat)
   T3.janelasMat.color.set(noite?0xffc94d:0xd8e4ea); // janelas acesas a noite
  T3.horaVisual=hora;
@@ -4906,7 +5120,7 @@ function sincronizarNpcs3D(dt){
  T3.npcsAmbiente.forEach(function(mesh,i){
   var npc=J.npcsAmbiente[i];
   var distJesus=distancia(J.x,J.y,npc.x,npc.y);
-  mesh.grupo.visible=distJesus<95;
+  mesh.grupo.visible=distJesus<raioAmbienteJesus(95);
   if(!mesh.grupo.visible) return;
   var baseY=alturaChao(npc.x,npc.y)+(npc.barco?0.55:0);
   mesh.grupo.position.set(npc.x,baseY,npc.y);
@@ -4939,7 +5153,7 @@ function sincronizarSoldados3D(dt){
  if(!T3||!T3.soldados||!J) return;
  T3.soldados.forEach(function(mesh,i){
   var soldado=J.soldados[i];
-  mesh.grupo.visible=distancia(J.x,J.y,soldado.x,soldado.y)<95;
+  mesh.grupo.visible=distancia(J.x,J.y,soldado.x,soldado.y)<raioAmbienteJesus(95);
   if(!mesh.grupo.visible) return;
   var baseY=alturaChao(soldado.x,soldado.y);
   mesh.grupo.position.set(soldado.x,baseY,soldado.y);
@@ -4958,7 +5172,7 @@ function sincronizarReligiosos3D(dt){
  T3.religiosos.forEach(function(mesh,i){
   var rel=J.religiosos[i];
   var distJesus=distancia(J.x,J.y,rel.x,rel.y);
-  mesh.grupo.visible=distJesus<125;
+  mesh.grupo.visible=distJesus<raioAmbienteJesus(125);
   if(!mesh.grupo.visible) return;
   var baseY=alturaChao(rel.x,rel.y)+(rel.alturaExtra||0);
   mesh.grupo.position.set(rel.x,baseY,rel.y);
@@ -5045,7 +5259,7 @@ function atualizarEasterEggs3D(dt){
  var t=T3.tempo;
  T3.easterEggs.forEach(function(item){
   var distJesus=distancia(J.x,J.y,item.egg.x,item.egg.y);
-  item.grupo.visible=distJesus<70; // longe nem desenha: nao denuncia
+  item.grupo.visible=distJesus<raioAmbienteJesus(70); // longe nem desenha: nao denuncia
   if(!item.grupo.visible) return;
   if(item.nomeMesh) item.nomeMesh.visible=distJesus<6; // nome so de perto
   if(item.pessoa&&item.egg.id!=='sogra-pedro'){
@@ -5132,11 +5346,6 @@ function sincronizarMissao3D(){
   var anel=new THREE.Mesh(geoItem('anel',function(){ return new THREE.RingGeometry(0.78,1.02,28); }),
    new THREE.MeshBasicMaterial({color:0xffd94d,transparent:true,opacity:0.85,depthWrite:false}));
   anel.rotation.x=-Math.PI/2; anel.position.y=0.07; grupo.add(anel);
-  var feixeItem=new THREE.Mesh(
-   geoItem('feixeItem',function(){ return new THREE.CylinderGeometry(0.3,0.48,5.2,12,1,true); }),
-   new THREE.MeshBasicMaterial({color:0xffd94d,transparent:true,opacity:0.1,
-    blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
-  feixeItem.position.y=2.6; grupo.add(feixeItem);
   var larguraNome=Math.max(3.1,Math.min(5.4,info.nome.length*0.36));
   var nome=textoSprite(info.nome,'rgba(58,38,20,0.92)','#ffe9b0',larguraNome,larguraNome/4);
   nome.position.y=2.25;
@@ -5176,7 +5385,11 @@ function atualizarCena3D(dt){
   T3.jesus.grupo.rotation.y=atual+anguloCurto(atual,J.direcao)*Math.min(1,dt*10);
  }
  animarPessoa(T3.jesus,J.passo,J.andando,t,carregandoVisual());
- T3.jesus.grupo.position.y=jesusY+(J.andando?Math.abs(Math.cos(J.passo))*0.07:0);
+ var puloY=0;
+ if(J.puloT>0){ J.puloT=Math.max(0,J.puloT-dt);
+  puloY=Math.sin((0.45-J.puloT)/0.45*Math.PI)*0.85; }
+ T3.jesus.grupo.position.y=jesusY+puloY+
+  (J.andando?Math.abs(Math.cos(J.passo))*0.07:0);
  aplicarHoraDoDia(horaVisualAtual());
  sincronizarNpcs3D(dt);
  sincronizarSoldados3D(dt);
@@ -5399,23 +5612,28 @@ function atualizarCena3D(dt){
  if(T3.ceu) T3.ceu.position.copy(T3.camera.position);
  if(T3.estrelas) T3.estrelas.position.set(cs.x,0,cs.z);
  if(T3.solDisco&&T3.solDir) T3.solDisco.position.set(
-  cs.x+T3.solDir.x*850,T3.solDir.y*850,cs.z+T3.solDir.z*850);
+  cs.x+T3.solDir.x*(qualidadeFraca()?540:850),T3.solDir.y*(qualidadeFraca()?540:850),cs.z+T3.solDir.z*(qualidadeFraca()?540:850));
  if(T3.luaDisco&&T3.luaDir) T3.luaDisco.position.set(
-  cs.x+T3.luaDir.x*850,T3.luaDir.y*850,cs.z+T3.luaDir.z*850);
+  cs.x+T3.luaDir.x*(qualidadeFraca()?540:850),T3.luaDir.y*(qualidadeFraca()?540:850),cs.z+T3.luaDir.z*(qualidadeFraca()?540:850));
  T3.renderer.render(T3.scene,T3.camera);
 }
 function desenharOverlay2D(){
  var canvas=document.getElementById('jj-canvas'); if(!canvas||!J) return;
  var ctx=canvas.getContext('2d');
  var W=canvas.width,H=canvas.height;
- ctx.clearRect(0,0,W,H);
- if(J.cena){ desenharCena(ctx,W,H); return; }
+ if(J.cena){ ctx.clearRect(0,0,W,H); J._setaOverlay=null; desenharCena(ctx,W,H); return; }
  var destino=destinoAtual();
  // seta na borda quando o objetivo esta atras/fora da tela
+ var chaveSeta=null;
  if(destino){
   var ang=Math.atan2(destino[0]-J.x,-(destino[1]-J.y))-J.yaw;
   var normalizado=Math.atan2(Math.sin(ang),Math.cos(ang));
-  if(Math.abs(normalizado)>0.85){
+  if(Math.abs(normalizado)>0.85) chaveSeta=Math.round(normalizado*24)+':'+W+'x'+H;
+ }
+ if(chaveSeta===J._setaOverlay) return; // nada mudou: nao limpa nem redesenha
+ J._setaOverlay=chaveSeta;
+ ctx.clearRect(0,0,W,H);
+ if(chaveSeta){
    ctx.save();
    ctx.translate(W/2,H*0.15); ctx.rotate(normalizado);
    ctx.fillStyle='#ffd94d';
@@ -5423,9 +5641,8 @@ function desenharOverlay2D(){
    ctx.beginPath(); ctx.moveTo(0,-H*0.038); ctx.lineTo(H*0.022,H*0.022); ctx.lineTo(-H*0.022,H*0.022);
    ctx.closePath(); ctx.fill(); ctx.stroke();
    ctx.restore();
-  }
  }
- // sem minimapa (David pediu remover): guia e a seta de borda + feixe dourado
+ // sem minimapa e sem luz na missao (David): guia e a seta de borda
 }
 function destruirCena3D(){
  if(!T3) return;
@@ -5873,7 +6090,15 @@ var CSS_JJ=[
 '.jj-hud-esq.jj-missao-oculta{opacity:0}',
 '.jj-hud-esq b{font-size:15px;overflow-wrap:anywhere}.jj-hud-esq span{font-size:12.5px;overflow-wrap:anywhere}',
 '.jj-hud-dir{display:flex;align-items:center;gap:10px;font-weight:bold}',
-'#jj-pause{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(10,30,50,.65);color:#fff;font-size:17px;cursor:pointer}',
+'#jj-pause{pointer-events:auto;width:48px;height:48px;flex:none;border-radius:50%;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22)}',
+'.jj-pilula{pointer-events:none;display:flex;align-items:center;gap:10px;flex:none}',
+'.jj-pilula-btn{pointer-events:auto;width:48px;height:48px;flex:none;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22)}',
+'.jj-pilula-btn.desligado{opacity:.35}',
+'.jj-pilula-btn:active{background:#eef2f6}',
+'.jj-hud-esq{display:none!important}',
+'.jj-hud-dir span{display:none!important}',
+
+
 '.jj-bee{position:absolute;top:17%;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:999px;padding:4px 16px;font-weight:bold;color:#5a4310;pointer-events:none;max-width:92vw;text-align:center}',
 '.jj-joy{position:absolute;left:26px;bottom:26px;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);touch-action:none}',
 '.jj-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.78);border:2px solid rgba(20,50,80,.5);transform:translate(-50%,-50%);pointer-events:none}',
@@ -5883,12 +6108,12 @@ var CSS_JJ=[
 '#jj-correr.ativo{background:#e8a33d}',
 '.jj-virar{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;text-align:center;background:#10283f;color:#fff;padding:24px}',
 '.jj-painel{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(5,15,28,.55);padding:16px;box-sizing:border-box}',
-'.jj-caixa{background:rgba(13,32,54,.96);color:#eef4fb;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:20px 22px;max-width:620px;width:100%;max-height:92%;overflow:auto;overflow-wrap:anywhere;box-shadow:0 18px 50px rgba(0,0,0,.5)}',
-'.jj-caixa h3{margin:4px 0 8px;font-size:20px;color:#fff}',
-'.jj-ano{letter-spacing:2px;font-size:12px;font-weight:bold;color:#ffd94d;margin:0}',
-'.jj-ref{color:#b9c9da;font-size:12.5px}',
+'.jj-caixa{background:#fff;color:#1c2733;border:1px solid rgba(20,30,45,.12);border-radius:22px;padding:20px 22px;max-width:620px;width:100%;max-height:92%;overflow:auto;overflow-wrap:anywhere;box-shadow:0 14px 40px rgba(0,0,0,.28)}',
+'.jj-caixa h3{margin:4px 0 8px;font-size:20px;color:#14181f}',
+'.jj-ano{letter-spacing:2px;font-size:12px;font-weight:bold;color:#a87b00;margin:0}',
+'.jj-ref{color:#5b6b7a;font-size:12.5px}',
 '.jj-fala{font-size:16.5px;line-height:1.5}',
-'.jj-versiculo{font-family:Lora,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Georgia,serif;font-style:italic;font-size:16.5px;line-height:1.5;color:#ffe9b0}',
+'.jj-versiculo{font-family:Lora,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Georgia,serif;font-style:italic;font-size:16.5px;line-height:1.5;color:#6b4e00}',
 '.jj-linha-botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}',
 '.jj-linha-botoes button{flex:1;min-width:min(140px,100%);border:0;border-radius:12px;padding:15px 16px;font-size:15px;font-weight:bold;cursor:pointer;color:#fff;overflow-wrap:anywhere;white-space:normal}',
 '.jj-azul{background:#1a73c9}.jj-vermelho{background:#c92b3a}.jj-amarelo{background:#e8b93d;color:#3a2c00!important}.jj-preto{background:#111}',
@@ -5905,19 +6130,19 @@ var CSS_JJ=[
 '@media (max-width:640px){.jj-legenda-info{max-width:26%}.jj-legenda-titulo{font-size:10px}.jj-legenda-fala{font-size:13px;max-height:28vh}}',
 '.jj-hud-esq{flex:1}',
 '#jj-musica-btn{pointer-events:auto;flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:56px;padding:0;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 35% 30%,#4db2ff,#0b6fd6 65%,#084e9e);color:#fff;font-size:28px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,40,90,.55),0 0 0 2px rgba(11,111,214,.45)}',
-'.jj-musica-painel{position:absolute;top:64px;left:12px;z-index:4;width:min(340px,86vw);max-height:76vh;overflow:auto;background:rgba(13,32,54,.96);color:#eef4fb;border:1px solid rgba(255,255,255,.28);border-radius:16px;padding:14px;box-sizing:border-box;box-shadow:0 16px 44px rgba(0,0,0,.5)}',
+'.jj-musica-painel{position:absolute;top:64px;right:12px;z-index:4;width:min(340px,86vw);max-height:76vh;overflow:auto;background:#fff;color:#1c2733;border:1px solid rgba(20,30,45,.12);border-radius:20px;padding:14px;box-sizing:border-box;box-shadow:0 14px 40px rgba(0,0,0,.28)}',
 '.jj-musica-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}',
 '.jj-musica-topo b{font-size:14.5px}',
-'#jj-musica-fechar{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-size:15px;cursor:pointer}',
+'#jj-musica-fechar{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(20,30,45,.2);background:#fff;color:#14181f;font-size:15px;cursor:pointer}',
 '#jj-yt-wrap{margin-top:10px;border-radius:10px;overflow:hidden}#jj-yt-wrap iframe{display:block;width:100%}',
-'.jj-musica-agora{display:flex;align-items:center;gap:10px;margin-top:10px;background:rgba(255,255,255,.08);border-radius:10px;padding:8px 10px}',
+'.jj-musica-agora{display:flex;align-items:center;gap:10px;margin-top:10px;background:#f2f5f8;border-radius:10px;padding:8px 10px}',
 '#jj-musica-titulo{flex:1;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
 '#jj-musica-playpause{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#1a73c9;color:#fff;font-size:16px;cursor:pointer}',
 '#jj-musica-lista{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:34vh;overflow:auto}',
-'.jj-musica-item{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#eef4fb;border-radius:10px;padding:9px 11px;cursor:pointer;font-size:13.5px}',
+'.jj-musica-item{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:1px solid rgba(20,30,45,.14);background:#fff;color:#1c2733;border-radius:10px;padding:9px 11px;cursor:pointer;font-size:13.5px}',
 '.jj-musica-item.tocando{border-color:#ffd94d;background:rgba(255,217,77,.16)}',
-'.jj-musica-autor{font-size:12px;color:#b9c9da}',
-'.jj-musica-vazia{font-size:13.5px;color:#b9c9da;line-height:1.5;margin:4px 0}',
+'.jj-musica-autor{font-size:12px;color:#5b6b7a}',
+'.jj-musica-vazia{font-size:13.5px;color:#5b6b7a;line-height:1.5;margin:4px 0}',
 '.jj-volume{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;font-weight:bold}',
 '.jj-musica-posicao{font-size:12px;opacity:.85;margin-top:4px}',
 '.jj-musica-agora button:disabled{opacity:.35}',
@@ -5972,6 +6197,8 @@ window.JOGO_JESUS_DADOS.esconderNomeMissao=esconderNomeMissao;
 window.JOGO_JESUS_DADOS.mostrarCutscene=mostrarCutscene;
 window.JOGO_JESUS_DADOS.fecharPainelVoltar=fecharPainelVoltar;
 window.JOGO_JESUS_DADOS.tocarFala=tocarFala;
+window.JOGO_JESUS_DADOS.qualidade={estado:QUALIDADE_JESUS,vigiarFps:vigiarFpsJesus,pixelRatio:pixelRatioJesus,raioAmbiente:raioAmbienteJesus};
+window.JOGO_JESUS_DADOS.vozes={arquivoDaVoz:arquivoDaVoz,carregarVozes:carregarVozes};
 window.JOGO_JESUS_DADOS.layoutBalao=layoutBalao;
 window.JOGO_JESUS_DADOS.pedacosFala=pedacosFala;
 window.JOGO_JESUS_DADOS.desenharCena=desenharCena;

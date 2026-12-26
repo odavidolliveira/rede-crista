@@ -220,7 +220,62 @@ var JOGOS_BIBLICOS_DAVI={
 var THREE_CDN='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 // Mesmas pedras/obstaculos e mesma chegada da versao anterior:
 var PEDRAS_JOGO=[[-1,20],[1.2,38]];
-var Z_BANDEIRA=55, Z_ESCOLHA=54, X_LIMITE=3.2;
+var Z_BANDEIRA=55, Z_ESCOLHA=54, X_LIMITE=30;
+// Mapa grande pra andar de verdade (David: "mapa que de pra andar",
+// "mapa grande"): ao ar livre sao ~60 de largura x 57 de comprimento
+// livres, nao um corredor. Palacio e dentro da caverna sao saloes
+// largos (~28 x 57) com parede, tambem exploraveis a pe.
+function cenarioAtual(){
+ return (E&&E.jogo&&E.jogo.fases[E.fase])?E.jogo.fases[E.fase].cenario:'campo';
+}
+function limiteXAtual(){
+ var c=cenarioAtual();
+ return (c==='caverna-dentro'||c==='palacio')?14:X_LIMITE;
+}
+// ===== Easter eggs escondidos no mapa (David: "precisa ter que achar
+// eggs no mapa", "pessoa tem que ser motivada a encontrar") =====
+// Um por fase, longe do caminho e do objetivo, sem marca de longe:
+// o nome/botao so aparece de perto (padrao do Ministerio de Jesus).
+// Cada um vale +3 pontos uma unica vez, vai para o album (faltantes
+// cinza com o nome, pra motivar) e sincroniza na conta sem dobrar.
+// Deus escolhe Davi: 10 eggs. Davi fugindo de Saul: 12 (a caverna
+// tem 3, pra valer bisbilhotar e explorar la dentro).
+var EGGS_DAVI={
+ escolhe:[
+  {id:'ovelha-rosa',nome:'Ovelhinha rosa',emoji:'🐑',fase:0,x:-24,z:44,tipo:'ovelha-rosa',ref:'1 Samuel 16:11',texto:'Uma ovelhinha rosa escondida no pasto! Davi cuidava das ovelhas do pai no campo.'},
+  {id:'leao-dormindo',nome:'Leão dormindo',emoji:'🦁',fase:1,x:25,z:12,tipo:'leao',ref:'1 Samuel 17:34-35',texto:'Um leão dormindo longe do rebanho. Davi livrou a ovelha da boca do leão.'},
+  {id:'urso-escondido',nome:'Urso escondido',emoji:'🐻',fase:2,x:-25,z:14,tipo:'urso',ref:'1 Samuel 17:36',texto:'Um urso escondido entre as árvores. Davi também venceu o urso.'},
+  {id:'novilha-sacrificio',nome:'Novilha do sacrifício',emoji:'🐄',fase:3,x:25,z:40,tipo:'novilha',ref:'1 Samuel 16:2',texto:'A novilha que Deus mandou Samuel levar para o sacrifício em Belém.'},
+  {id:'harpa-davi',nome:'Harpa de Davi',emoji:'🎵',fase:4,x:-25,z:38,tipo:'harpa',ref:'1 Samuel 16:23',texto:'A harpa de Davi: quando ele tocava, Saul se acalmava.'},
+  {id:'paes-queijos',nome:'Pães e queijos de Jessé',emoji:'🧀',fase:5,x:26,z:16,tipo:'paes',ref:'1 Samuel 17:17-18',texto:'Os pães e os dez queijos que Jessé mandou Davi levar aos irmãos.'},
+  {id:'cajado-pastor',nome:'Cajado de pastor',emoji:'🦯',fase:6,x:-26,z:18,tipo:'cajado',ref:'1 Samuel 17:40',texto:'O cajado de pastor de Davi, que ele levava na mão.'},
+  {id:'cinco-pedras',nome:'Cinco pedras lisas',emoji:'🪨',fase:7,x:25,z:44,tipo:'pedras',ref:'1 Samuel 17:40',texto:'As cinco pedras lisas do ribeiro que Davi pôs no alforje.'},
+  {id:'chifre-azeite',nome:'Chifre do azeite',emoji:'🏺',fase:8,x:-24,z:46,tipo:'chifre',ref:'1 Samuel 16:13',texto:'O chifre do azeite com que Samuel ungiu Davi.'},
+  {id:'noe-arca',nome:'Noé construindo a arca',emoji:'🛶',fase:9,x:24,z:28,tipo:'noe',ref:'Gênesis 6:14',texto:'Noé martelando a madeira da arca! Um segredo de outro tempo, escondido no pasto.'}
+ ],
+ davi:[
+  {id:'harpa-palacio',nome:'Harpa no palácio',emoji:'🎵',fase:0,x:-11,z:44,tipo:'harpa',ref:'1 Samuel 18:10',texto:'A harpa que Davi tocava para acalmar Saul no palácio.'},
+  {id:'corda-janela',nome:'Corda da janela de Mical',emoji:'🪢',fase:1,x:25,z:40,tipo:'corda',ref:'1 Samuel 19:12',texto:'A corda da janela por onde Mical desceu Davi para ele fugir.'},
+  {id:'flecha-jonatas',nome:'Flecha de Jônatas',emoji:'🏹',fase:2,x:-25,z:16,tipo:'flecha',ref:'1 Samuel 20:35-36',texto:'Uma flecha de Jônatas no campo, do sinal combinado com Davi.'},
+  {id:'manto-jonatas',nome:'Manto de Jônatas',emoji:'🧥',fase:3,x:25,z:18,tipo:'manto',ref:'1 Samuel 18:4',texto:'O manto que Jônatas tirou e deu a Davi, seu grande amigo.'},
+  {id:'fogueira-adulao',nome:'Fogueira de Adulão',emoji:'🔥',fase:4,x:-24,z:42,tipo:'fogueira',ref:'1 Samuel 22:1-2',texto:'A fogueira dos 400 homens que se ajuntaram a Davi em Adulão.'},
+  {id:'tocha-engedi',nome:'Tocha de En-Gedi',emoji:'🔦',fase:5,x:24,z:14,tipo:'tocha',ref:'1 Samuel 24:3',texto:'Uma tocha perto da caverna de En-Gedi, onde Davi se escondeu.'},
+  {id:'morcego-caverna',nome:'Morcego da caverna',emoji:'🦇',fase:6,x:-11,z:16,tipo:'morcego',ref:'1 Samuel 24:3',texto:'Um morceguinho pendurado no fundo da caverna de En-Gedi.'},
+  {id:'tocha-caverna',nome:'Tocha antiga da caverna',emoji:'🕯️',fase:6,x:11.5,z:34,tipo:'tocha',ref:'1 Samuel 24:3',texto:'Uma tocha antiga esquecida num canto da caverna.'},
+  {id:'pedra-brilhante',nome:'Pedra brilhante da caverna',emoji:'💎',fase:6,x:-11.5,z:46,tipo:'brilhante',ref:'1 Samuel 24:3',texto:'Uma pedrinha brilhante escondida no fundo da caverna.'},
+  {id:'escudo-guerreiro',nome:'Escudo de guerreiro',emoji:'🛡️',fase:7,x:-25,z:20,tipo:'escudo',ref:'1 Samuel 24:2',texto:'Um escudo dos guerreiros de Saul que procuravam Davi.'},
+  {id:'botija-reserva',nome:'Botija reserva',emoji:'🏺',fase:8,x:25,z:14,tipo:'botija',ref:'1 Samuel 26:12',texto:'Uma botija de água do acampamento de Saul.'},
+  {id:'lanca-reserva',nome:'Lança reserva',emoji:'🔱',fase:9,x:-25,z:44,tipo:'lanca',ref:'1 Samuel 26:22',texto:'Uma lança reserva no monte, longe do acampamento.'}
+ ]};
+function eggsDoJogo(){ return EGGS_DAVI[E.jogoId]||[]; }
+function eggsAchados(){
+ var p=obterProgresso();
+ return Array.isArray(p.easterEggs)?p.easterEggs:[];
+}
+function eggsFaltam(){
+ var achados=eggsAchados();
+ return eggsDoJogo().filter(function(e){ return achados.indexOf(e.id)<0; }).length;
+}
 // Mesmos temas de cor por cenario do desenharCenaJogo antigo:
 // [ceu, chao1, chao2, caminho]
 var TEMAS={
@@ -235,49 +290,65 @@ var TEMAS={
  'acampamento':['#2e3a5c','#4a5a48','#3e4f3c','#6b7a5b']
 };
 
-// Cutscenes de "Davi fugindo de Saul": 2 falas do texto biblico por fase
-// + a acao do botao de hora certa (rotulo, animacao de Davi e sucesso).
+// Cutscenes de "Davi fugindo de Saul": 3 falas curtas por fase, sempre
+// nesta ordem para fazer sentido: (1) ponte — onde Davi esta e por que,
+// ligando com a fase anterior (inclusive os trechos que o jogo pula);
+// (2) a cena acontecendo, com quem fala visivel ao lado de Davi;
+// (3) a tensao — e ai entra o botao de hora certa, que e o ato em si
+// (nunca contar o desfecho antes do botao, nem repetir na fase o que o
+// botao ja fez: nas fases 7-10 o botao e a preparacao, e o ato grande
+// acontece jogando, chegando perto do rei).
 var CUTSCENES_FUGA=[
  {passos:[
-  {quem:'NARRADOR',texto:'Saul está atormentado, e Davi toca harpa para acalmá-lo. De repente, Saul pega a lança para encravar Davi na parede!',ref:'1 Samuel 18:10-11'},
-  {quem:'A PALAVRA',texto:'"E Saul atirou a lança, dizendo: Encravarei a Davi na parede. Porém Davi se desviou dele por duas vezes."',ref:'1 Samuel 18:11'}],
-  acao:{rotulo:'DESVIAR!',emoji:'💨',anim:'desviar',sucesso:'Isso! Davi se desviou e a lança fincou na parede!'}},
+  {quem:'NARRADOR',texto:'Davi venceu Golias e o povo canta o nome dele. Saul fica com ciúmes e passa a olhar Davi como inimigo.',ref:'1 Samuel 18:7-9'},
+  {quem:'NARRADOR',texto:'No palácio, Davi toca harpa para acalmar Saul. Mas Saul está com uma lança na mão, mirando Davi.',ref:'1 Samuel 18:10'},
+  {quem:'SAUL',texto:'“Encravarei Davi na parede!”',ref:'1 Samuel 18:11'}],
+  acao:{rotulo:'DESVIAR!',emoji:'💨',anim:'desviar',sucesso:'Isso! Davi se desviou — duas vezes! Agora corre para a porta e foge!'}},
  {passos:[
-  {quem:'NARRADOR',texto:'Saul manda mensageiros vigiarem a casa de Davi para matá-lo pela manhã. Mical, esposa de Davi, avisa do perigo.',ref:'1 Samuel 19:11'},
-  {quem:'MICAL',texto:'"Se não escapares esta noite, amanhã te matarão." Então Mical desceu Davi pela janela.',ref:'1 Samuel 19:11-12'}],
-  acao:{rotulo:'PULAR A JANELA!',emoji:'🪟',anim:'pular',sucesso:'Isso! Davi desceu pela janela, escapou e fugiu!'}},
+  {quem:'NARRADOR',texto:'Saul não desistiu: mandou mensageiros vigiarem a casa de Davi para matá-lo logo pela manhã.',ref:'1 Samuel 19:11'},
+  {quem:'MICAL',texto:'“Se você não escapar esta noite, amanhã vão te matar.”',ref:'1 Samuel 19:11'},
+  {quem:'NARRADOR',texto:'A porta está vigiada. A única saída é a janela — Mical vai descer Davi por ela.',ref:'1 Samuel 19:12'}],
+  acao:{rotulo:'PULAR A JANELA!',emoji:'🪟',anim:'pular',sucesso:'Isso! Davi desceu pela janela, escapou e fugiu na noite!'}},
  {passos:[
-  {quem:'NARRADOR',texto:'Davi escapou, mas Saul continua procurando por ele. Davi foge para Samuel, em Ramá, e lhe conta tudo o que Saul tinha feito.',ref:'1 Samuel 19:18'},
-  {quem:'A PALAVRA',texto:'"Assim fugiu Davi, e escapou, e veio a Samuel, a Ramá, e lhe contou tudo quanto Saul lhe fizera."',ref:'1 Samuel 19:18'}],
-  acao:{rotulo:'CORRER!',emoji:'🏃',anim:'correr',sucesso:'Isso! Davi chegou a Samuel, em Ramá, e contou tudo.'}},
+  {quem:'NARRADOR',texto:'Davi escapou da casa, mas Saul continua atrás dele. Davi precisa de um lugar seguro e da direção de Deus.',ref:'1 Samuel 19:18'},
+  {quem:'NARRADOR',texto:'Ele decide fugir para o profeta Samuel, em Ramá, e contar tudo o que Saul tinha feito.',ref:'1 Samuel 19:18'},
+  {quem:'NARRADOR',texto:'Corre, Davi! Samuel está logo ali, no fim do caminho.',ref:'1 Samuel 19:18'}],
+  acao:{rotulo:'CORRER!',emoji:'🏃',anim:'correr',sucesso:'Isso! Davi chegou a Samuel e contou tudo. Ali ele ficou a salvo.'}},
  {passos:[
-  {quem:'NARRADOR',texto:'Jônatas combina um sinal com flechas no campo: se a flecha passar além do moço, é porque Saul quer matar Davi e ele deve fugir. A flecha passa além!',ref:'1 Samuel 20:35-38'},
-  {quem:'JÔNATAS',texto:'"Vai-te em paz; pois ambos nós juramos em nome do Senhor." E Davi se levantou e partiu.',ref:'1 Samuel 20:42'}],
-  acao:{rotulo:'CORRER!',emoji:'🏃',anim:'correr',sucesso:'Isso! Davi fugiu, guardando a aliança com Jônatas.'}},
+  {quem:'NARRADOR',texto:'Saul quebrou a promessa e tentou matar Davi outra vez. Jônatas, filho de Saul e amigo de Davi, combina um sinal secreto no campo.',ref:'1 Samuel 20:35-38'},
+  {quem:'JÔNATAS',texto:'“Se a flecha passar além do moço, fuja: é sinal de que meu pai quer te matar.”',ref:'1 Samuel 20:37-38'},
+  {quem:'NARRADOR',texto:'Jônatas atira… e a flecha passa além do moço. É o sinal de perigo! Os dois se despedem chorando.',ref:'1 Samuel 20:38-42'}],
+  acao:{rotulo:'FUGIR!',emoji:'🏃',anim:'correr',sucesso:'Isso! Davi fugiu, guardando a aliança com Jônatas.'}},
  {passos:[
-  {quem:'NARRADOR',texto:'Davi se esconde na caverna de Adulão. A família dele desce para ficar com ele — e também homens aflitos, endividados e amargurados de espírito.',ref:'1 Samuel 22:1-2'},
-  {quem:'A PALAVRA',texto:'"E ajuntaram-se a ele todos os homens que se achavam em aperto, e todo homem endividado, e todos os amargurados de espírito, e ele se fez chefe deles; e eram com ele uns quatrocentos homens."',ref:'1 Samuel 22:2'}],
-  acao:{rotulo:'CORRER!',emoji:'🏃',anim:'correr',sucesso:'Isso! Na caverna, Davi ganhou uma família de 400 homens.'}},
+  {quem:'NARRADOR',texto:'Davi passou por Nobe e por Gate, sempre fugindo de Saul. Agora ele se esconde na caverna de Adulão.',ref:'1 Samuel 21-22:1'},
+  {quem:'NARRADOR',texto:'A família de Davi desce para ficar com ele. E vem mais gente: homens aflitos, endividados e amargurados de espírito.',ref:'1 Samuel 22:1-2'},
+  {quem:'NARRADOR',texto:'São uns quatrocentos homens! Davi se torna o chefe deles. Recebe todo mundo, Davi!',ref:'1 Samuel 22:2'}],
+  acao:{rotulo:'RECEBER OS 400!',emoji:'🙌',anim:'bracos',sucesso:'Isso! Leva os 400 para a caverna de Adulão.'}},
  {passos:[
-  {quem:'NARRADOR',texto:'Saul vem com três mil homens escolhidos procurar Davi no deserto de En-Gedi. Davi e seus homens estão escondidos bem perto.',ref:'1 Samuel 24:2-3'},
-  {quem:'A PALAVRA',texto:'Saul entrou na caverna "sem saber que Davi e os seus homens estavam no fundo dela".',ref:'1 Samuel 24:3'}],
-  acao:{rotulo:'ESCONDER!',emoji:'🙈',anim:'agachar',sucesso:'Isso! Davi ficou quietinho no fundo da caverna.'}},
+  {quem:'NARRADOR',texto:'O tempo passou e Saul continua perseguindo Davi. Agora vem com três mil homens escolhidos procurá-lo no deserto de En-Gedi.',ref:'1 Samuel 24:2'},
+  {quem:'NARRADOR',texto:'Davi e seus homens estão escondidos no fundo de uma caverna. De repente, Saul entra nela — sem saber que Davi está ali!',ref:'1 Samuel 24:3'},
+  {quem:'NARRADOR',texto:'Silêncio total, Davi! Fica escondido e quietinho.',ref:'1 Samuel 24:3'}],
+  acao:{rotulo:'ESCONDER!',emoji:'🙈',anim:'agachar',sucesso:'Isso! Saul entrou na caverna sem ver Davi. Chega perto dele com cuidado.'}},
  {passos:[
-  {quem:'NARRADOR',texto:'Dentro da caverna, Saul está descansando, indefeso. Os homens de Davi dizem: "Hoje Deus entregou o seu inimigo nas suas mãos!"',ref:'1 Samuel 24:4'},
-  {quem:'DAVI',texto:'"O Senhor me guarde de que eu faça tal coisa ao meu senhor, ao ungido do Senhor." E Davi cortou só a ponta da capa de Saul.',ref:'1 Samuel 24:6-7'}],
-  acao:{rotulo:'CORTAR A CAPA!',emoji:'✂️',anim:'agachar',sucesso:'Isso! Só a ponta da capa — sem ferir o ungido do Senhor.'}},
+  {quem:'NARRADOR',texto:'Dentro da caverna, Saul está descansando, indefeso. Os homens de Davi sussurram: “Hoje Deus entregou o seu inimigo nas suas mãos!”',ref:'1 Samuel 24:4'},
+  {quem:'DAVI',texto:'“O Senhor me guarde de fazer isso ao meu senhor, o ungido do Senhor.”',ref:'1 Samuel 24:6'},
+  {quem:'NARRADOR',texto:'Davi não vai matar o rei. Ele se levanta devagarinho e chega perto de Saul dormindo…',ref:'1 Samuel 24:4-7'}],
+  acao:{rotulo:'ANDAR DEVAGARINHO!',emoji:'🤫',anim:'agachar',sucesso:'Isso! Chegou perto sem acordar Saul. Agora escolhe o que fazer.'}},
  {passos:[
-  {quem:'NARRADOR',texto:'Saul sai da caverna sem saber de nada. Davi tem na mão a ponta da capa: a prova de que pôde matar Saul e não matou.',ref:'1 Samuel 24:8'},
-  {quem:'DAVI',texto:'"Meu senhor, ó rei! Vê aqui a ponta da tua capa na minha mão, pois cortando eu a ponta da tua capa, não te matei."',ref:'1 Samuel 24:8-11'}],
-  acao:{rotulo:'CHAMAR SAUL!',emoji:'📣',anim:'bracos',sucesso:'Isso! Saul reconheceu: "Mais justo és tu do que eu."' }},
+  {quem:'NARRADOR',texto:'Saul sai da caverna sem saber de nada. Davi ficou com a ponta da capa do rei na mão: a prova de que pôde matar Saul e não matou.',ref:'1 Samuel 24:8'},
+  {quem:'NARRADOR',texto:'Lá fora estão Saul, os cavalos e os guerreiros. Davi sai atrás do rei, sem atacar — só para mostrar a capa.',ref:'1 Samuel 24:8'},
+  {quem:'NARRADOR',texto:'Sai da caverna, Davi, e vai até o rei mostrar a prova.',ref:'1 Samuel 24:8-11'}],
+  acao:{rotulo:'SAIR DA CAVERNA!',emoji:'🏃',anim:'correr',sucesso:'Isso! Agora anda até o rei e mostra a ponta da capa.'}},
  {passos:[
-  {quem:'NARRADOR',texto:'De noite, Davi desce ao acampamento e encontra Saul dormindo, com a lança fincada na terra junto à cabeça. Abisai quer matá-lo com a própria lança.',ref:'1 Samuel 26:7-8'},
-  {quem:'DAVI',texto:'"Não o mates; porque quem estendeu a mão contra o ungido do Senhor e ficou inocente?" Davi pegou só a lança e a botija de água.',ref:'1 Samuel 26:9-12'}],
-  acao:{rotulo:'PEGAR A LANÇA!',emoji:'🤲',anim:'agachar',sucesso:'Isso! Davi levou a lança e a botija, e ninguém acordou.'}},
+  {quem:'NARRADOR',texto:'Saul voltou a perseguir Davi. De noite, Davi desce ao acampamento com Abisai e encontra Saul dormindo, com a lança fincada na terra junto à cabeça.',ref:'1 Samuel 26:1-7'},
+  {quem:'ABISAI',texto:'“Deus entregou o seu inimigo nas suas mãos! Deixa eu matá-lo com a própria lança!”',ref:'1 Samuel 26:8'},
+  {quem:'DAVI',texto:'“Não o mates! Quem estendeu a mão contra o ungido do Senhor e ficou inocente?”',ref:'1 Samuel 26:9'}],
+  acao:{rotulo:'ANDAR EM SILÊNCIO!',emoji:'🤫',anim:'agachar',sucesso:'Isso! Chega perto de Saul dormindo, sem acordar ninguém.'}},
  {passos:[
-  {quem:'NARRADOR',texto:'Davi sobe ao monte, longe do acampamento, com a lança de Saul na mão. É a segunda prova de que pôde matar o rei e não matou.',ref:'1 Samuel 26:13-22'},
-  {quem:'DAVI',texto:'"Eis aqui a lança do rei; venha um dos moços e leve-a. O Senhor pague a cada um a sua justiça e a sua lealdade."',ref:'1 Samuel 26:22-23'}],
-  acao:{rotulo:'MOSTRAR A LANÇA!',emoji:'📣',anim:'bracos',sucesso:'Isso! Davi poupou Saul outra vez e devolveu a lança.'}}
+  {quem:'NARRADOR',texto:'Davi pegou só a lança e a botija de água de Saul e saiu do acampamento. Ninguém viu, ninguém acordou.',ref:'1 Samuel 26:12'},
+  {quem:'NARRADOR',texto:'Agora Davi atravessa para o outro lado e sobe ao monte, bem longe, com a lança do rei na mão.',ref:'1 Samuel 26:13'},
+  {quem:'NARRADOR',texto:'É a segunda prova de que Davi pôde matar o rei e não matou. Sobe ao alto do monte, Davi!',ref:'1 Samuel 26:13-22'}],
+  acao:{rotulo:'SUBIR AO MONTE!',emoji:'🏃',anim:'correr',sucesso:'Isso! Do alto, mostra a lança de longe para Saul.'}}
 ];
 // Tempos do botao de hora certa (janela generosa, para crianca tambem):
 var QTE_PREPARO=1.0, QTE_JANELA=2.6, QTE_SUCESSO=1.2, QTE_FALHA=1.1;
@@ -306,31 +377,39 @@ var CSS_JD=[
 '.jd-hud-esq{display:flex;flex-direction:column;gap:2px;max-width:78%;min-width:0;overflow-wrap:break-word;opacity:1;transition:opacity .8s ease}',
 '.jd-hud-esq.jd-oculta{opacity:0}',
 '.jd-hud-esq b{font-size:15px}.jd-hud-esq span{font-size:12.5px}',
-'#jd-pause{pointer-events:auto;width:46px;height:46px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(10,30,50,.65);color:#fff;font-size:17px;cursor:pointer}',
+'.jd-hud-dir{display:flex;align-items:center;gap:10px;flex:none}',
+'#jd-pause{pointer-events:auto;width:48px;height:48px;flex:none;border-radius:50%;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22)}',
+'.jd-pilula{pointer-events:none;display:flex;align-items:center;gap:10px;flex:none}',
+'.jd-pilula-btn{pointer-events:auto;width:48px;height:48px;flex:none;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22)}',
+'.jd-pilula-btn.desligado{opacity:.35}',
+'.jd-pilula-btn:active{background:#eef2f6}',
+'.jd-hud-esq{display:none!important}',
+
+
 '.jd-joy{position:absolute;left:26px;bottom:26px;z-index:3;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);touch-action:none}',
 '.jd-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.78);border:2px solid rgba(20,50,80,.5);transform:translate(-50%,-50%);pointer-events:none}',
 '.jd-botoes{position:absolute;right:24px;bottom:30px;z-index:3;display:flex;flex-direction:column;gap:14px;align-items:flex-end}',
 '.jd-botoes button{border:2px solid rgba(255,255,255,.75);border-radius:999px;padding:16px 24px;font-size:15.5px;font-weight:bold;color:#fff;background:rgba(10,30,50,.6);cursor:pointer;touch-action:none;max-width:62vw;overflow-wrap:break-word;white-space:normal}',
 '.jd-painel{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(5,15,28,.55);padding:16px;box-sizing:border-box}',
-'.jd-caixa{background:rgba(13,32,54,.96);color:#eef4fb;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:20px 22px;max-width:620px;width:100%;max-height:92%;max-height:92dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 18px 50px rgba(0,0,0,.5);box-sizing:border-box}',
-'.jd-caixa h3{margin:4px 0 8px;font-size:20px;color:#fff}',
-'.jd-tag{letter-spacing:2px;font-size:11.5px;font-weight:bold;color:#ffd94d;margin:0}',
-'.jd-ref{color:#b9c9da;font-size:12.5px}',
+'.jd-caixa{background:#fff;color:#1c2733;border:1px solid rgba(20,30,45,.12);border-radius:22px;padding:20px 22px;max-width:620px;width:100%;max-height:92%;max-height:92dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 14px 40px rgba(0,0,0,.28);box-sizing:border-box}',
+'.jd-caixa h3{margin:4px 0 8px;font-size:20px;color:#14181f}',
+'.jd-tag{letter-spacing:2px;font-size:11.5px;font-weight:bold;color:#a87b00;margin:0}',
+'.jd-ref{color:#5b6b7a;font-size:12.5px}',
 '.jd-historia{font-size:15px;line-height:1.55}',
-'.jd-objetivo{font-size:13px;color:#ffd94d;font-weight:bold}',
+'.jd-objetivo{font-size:13px;color:#8a6500;font-weight:bold}',
 '.jd-pergunta{font-weight:bold;font-size:16.5px;line-height:1.45}',
 '.jd-opcoes{display:grid;gap:10px;margin:14px 0 4px}',
-'.jd-opcoes button{border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:15px 16px;font-size:15px;font-weight:bold;cursor:pointer;color:#fff;background:rgba(255,255,255,.08);text-align:left;overflow-wrap:break-word;white-space:normal}',
+'.jd-opcoes button{border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:15px 16px;font-size:15px;font-weight:bold;cursor:pointer;color:#1c2733;background:#f2f5f8;text-align:left;overflow-wrap:break-word;white-space:normal}',
 '.jd-resultado{font-weight:bold;line-height:1.55;border-radius:9px;padding:12px}',
 '.jd-resultado.certo{background:#e6f4ea;color:#14532d}',
 '.jd-resultado.errado{background:#fdecec;color:#7a1f1a}',
-'.jd-verso{font-family:Lora,Georgia,serif;background:rgba(255,255,255,.07);border-left:4px solid #ffd94d;border-radius:8px;padding:12px 14px;margin:12px 0;line-height:1.65}',
-'.jd-verso .ref{color:#ffd94d;font-weight:bold;font-size:13px;margin:0 0 6px}',
+'.jd-verso{font-family:Lora,Georgia,serif;background:#fdf6e0;border-left:4px solid #e8b93d;border-radius:8px;padding:12px 14px;margin:12px 0;line-height:1.65}',
+'.jd-verso .ref{color:#8a6500;font-weight:bold;font-size:13px;margin:0 0 6px}',
 '.jd-verso p{margin:6px 0}',
 '.jd-linha-botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}',
 '.jd-linha-botoes button{flex:1;min-width:min(140px,100%);overflow-wrap:break-word;white-space:normal;border:0;border-radius:12px;padding:15px 16px;font-size:15px;font-weight:bold;cursor:pointer;color:#fff}',
 '.jd-azul{background:#1a73c9}.jd-vermelho{background:#c92b3a}.jd-amarelo{background:#e8b93d;color:#3a2c00!important}.jd-preto{background:#111}',
-'.jd-caixa textarea{width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font-size:16px}',
+'.jd-caixa textarea{width:100%;box-sizing:border-box;border:1px solid rgba(20,30,45,.25);border-radius:12px;padding:10px;font-size:16px;color:#1c2733;background:#fff}',
 '.jd-botoes button.ativo{background:#e8a33d}',
 '#jd-desviar{background:rgba(26,115,201,.75)}',
 '.jd-cutscene{position:absolute;inset:0;z-index:7;pointer-events:none;display:none}',
@@ -405,6 +484,7 @@ function obterProgresso(){
   (copia.concluiu>0?totalFases:
   Math.min(totalFases,Math.max(0,copia.faseMaxima)));
  copia.pontosV3=1;
+ copia.easterEggs=Array.isArray(p.easterEggs)?p.easterEggs.slice():[];
  return copia;
 }
 function salvarProgresso(p){
@@ -511,13 +591,25 @@ function aoTerminarDaOrigem(origem){
  };
  if(origem==='mostrar-capa'||origem==='mostrar-lanca')
   return function(){ responder(opcaoCertaDaFase()); };
- return mostrarIntro; // 'fuga' e qualquer origem desconhecida
+ if(origem==='fuga') return function(){ definirModo('jogando'); };
+ return mostrarIntro; // origem desconhecida
 }
 function retomarCutsceneRestaurada(c){
  var origens=['fuga','capa-cortada','mostrar-capa','lanca-pegada',
   'mostrar-lanca'];
  var origem=origens.indexOf(c.origem)>=0?c.origem:'fuga';
  var passos=null;
+ // abertura da fase sempre com o texto atual (snapshot velho nao
+ // ressuscita fala antiga); o indice salvo continua valendo
+ if(origem==='fuga'&&E.jogoId==='davi'&&CUTSCENES_FUGA[E.fase]){
+  iniciarCutscene(CUTSCENES_FUGA[E.fase],
+   aoTerminarDaOrigem(origem),origem);
+  E.cutscene.indice=intValido(c.indice,0,0,
+   CUTSCENES_FUGA[E.fase].passos.length);
+  E.cutscene.repeticoes=intValido(c.repeticoes,0,0,999);
+  mostrarPassoCutscene();
+  return;
+ }
  if(Array.isArray(c.passos)){
   passos=c.passos.filter(function(p){
    return p&&typeof p.texto==='string'&&p.texto;
@@ -552,7 +644,7 @@ function retomarCutsceneRestaurada(c){
 function aplicarEstadoRestaurado(est){
  // Estado parcial/velho nunca quebra: cada campo tem fallback.
  est=(est&&typeof est==='object')?est:{};
- E.x=numValido(est.x,0,-X_LIMITE,X_LIMITE);
+ E.x=numValido(est.x,0,-limiteXAtual(),limiteXAtual());
  E.z=numValido(est.z,2,1,56);
  E.y=numValido(est.y,0,0,6);
  E.vy=numValido(est.vy,0,-30,15);
@@ -629,6 +721,7 @@ function iniciarJogoDavi3D(idJogo,container,callbacks){
     correndo:false,desvio:null,desvioRecarga:0,
     cutscene:null,cutscenesVistas:{},cutAnim:null,eventoEspecial:null,
     multidao:[],patrulhas:[],npcFase:null,objetosFase:{},pularIntro:false,
+    obstaculos:[],cenarioLonge:[],eggCena:null,ultimoCulling:0,
     restaurarPendente:(callbacks.restaurarEstado&&
      typeof callbacks.restaurarEstado==='object')?
      callbacks.restaurarEstado:null,
@@ -674,6 +767,47 @@ function iniciarJogoDavi3D(idJogo,container,callbacks){
          estado:function(){ return E; }};
 }
 
+
+// Topo estilo pilula branca (print do David): circulo de pause de um
+// lado e pilula com microfone + play do louvor do outro, icone de
+// linha preto, borda fina e sombra suave.
+var ICONE_MIC_LINHA='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
+var ICONE_PLAY_LINHA='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
+var ICONE_PAUSA_LINHA='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>';
+function pilulaTopo(micFn,micRotulo,playFn){
+ var pil=el('div','jd-pilula');
+ var mic=el('button','jd-pilula-btn'); mic.type='button'; mic.id='jd-mic-topo';
+ mic.setAttribute('aria-label',micRotulo); mic.title=micRotulo;
+ mic.innerHTML=ICONE_MIC_LINHA; mic.onclick=function(){ micFn(mic); };
+ var play=el('button','jd-pilula-btn'); play.type='button'; play.id='jd-play-topo';
+ play.setAttribute('aria-label','Pausar ou retomar o louvor');
+ play.title='Louvor: pausar ou retomar';
+ function pintar(){
+  var est=null;
+  try{ est=window.RC_MIDIA?window.RC_MIDIA.estadoAtual():null; }catch(e){}
+  play.innerHTML=est&&est.tocando?ICONE_PAUSA_LINHA:ICONE_PLAY_LINHA;
+ }
+ pintar();
+ play.onclick=function(){
+  if(playFn){ playFn(); return; }
+  try{ if(window.RC_MIDIA) window.RC_MIDIA.alternarPausa(); }catch(e){}
+  setTimeout(pintar,350);
+ };
+ pil.append(mic,play);
+ return pil;
+}
+function alternarNarradorTopo(btn){
+ try{ localStorage.setItem('rc_narrador_jogos',narradorLigado()?'0':'1'); }
+ catch(e){}
+ if(!narradorLigado()) pararVozCutscene();
+ pintarMicNarrador(btn);
+}
+function pintarMicNarrador(btn){
+ if(!btn) return;
+ btn.classList.toggle('desligado',!narradorLigado());
+ btn.setAttribute('aria-pressed',narradorLigado()?'true':'false');
+}
+
 function montarOverlay(){
  var antigo=document.getElementById('jogo-davi-tela');
  if(antigo) antigo.remove();
@@ -683,10 +817,13 @@ function montarOverlay(){
  var hud=el('div','jd-hud'); hud.id='jd-hud';
  var esq=el('div','jd-hud-esq'); esq.id='jd-hud-esq';
  esq.appendChild(el('b','')); esq.appendChild(el('span',''));
- var pause=el('button','','❚❚'); pause.id='jd-pause'; pause.type='button';
- pause.setAttribute('aria-label','Pausar');
+ var pause=el('button','','≡'); pause.id='jd-pause'; pause.type='button';
+ pause.setAttribute('aria-label','Pausar'); pause.title='Pausar';
  pause.onclick=function(){ if(E&&E.modo==='jogando') abrirPause(); };
- hud.append(esq,pause);
+ var pilula=pilulaTopo(alternarNarradorTopo,'Narrador: ligar ou desligar a voz');
+ pintarMicNarrador(pilula.firstChild);
+ var dirTopo=el('div','jd-hud-dir'); dirTopo.append(pilula,pause);
+ hud.append(esq,dirTopo);
  tela.appendChild(hud);
  var joy=el('div','jd-joy'); joy.id='jd-joy';
  var knob=el('div','jd-knob'); knob.id='jd-knob'; joy.appendChild(knob);
@@ -695,18 +832,20 @@ function montarOverlay(){
  var pular=el('button','','Pular'); pular.id='jd-pular'; pular.type='button';
  pular.addEventListener('pointerdown',function(e){ e.preventDefault(); pularDavi(); });
  botoes.appendChild(pular);
+ // Correr (segurar) nos DOIS jogos de andar: Deus escolhe Davi e
+ // Fugindo de Saul. Desviar continua so do Fugindo.
+ var correr=el('button','','🏃 Correr'); correr.id='jd-correr'; correr.type='button';
+ function ligarCorrer(e){ e.preventDefault(); if(E){ E.correndo=true; correr.classList.add('ativo'); } }
+ function desligarCorrer(){ if(E) E.correndo=false; correr.classList.remove('ativo'); }
+ correr.addEventListener('pointerdown',ligarCorrer);
+ correr.addEventListener('pointerup',desligarCorrer);
+ correr.addEventListener('pointercancel',desligarCorrer);
+ correr.addEventListener('pointerleave',desligarCorrer);
+ botoes.appendChild(correr);
  if(E.jogoId==='davi'){
-  // Fugindo de Saul: Desviar (toque) e Correr (segurar)
   var desviar=el('button','','💨 Desviar'); desviar.id='jd-desviar'; desviar.type='button';
   desviar.addEventListener('pointerdown',function(e){ e.preventDefault(); desviarDavi(); });
-  var correr=el('button','','🏃 Correr'); correr.id='jd-correr'; correr.type='button';
-  function ligarCorrer(e){ e.preventDefault(); if(E){ E.correndo=true; correr.classList.add('ativo'); } }
-  function desligarCorrer(){ if(E) E.correndo=false; correr.classList.remove('ativo'); }
-  correr.addEventListener('pointerdown',ligarCorrer);
-  correr.addEventListener('pointerup',desligarCorrer);
-  correr.addEventListener('pointercancel',desligarCorrer);
-  correr.addEventListener('pointerleave',desligarCorrer);
-  botoes.append(desviar,correr);
+  botoes.appendChild(desviar);
  }
  tela.appendChild(botoes);
  // cutscene: faixas de cinema + balao do texto + botao de hora certa
@@ -729,12 +868,10 @@ function montarOverlay(){
  qteAnel.appendChild(qte);
  qteArea.append(qteFeedback,qteAnel);
  var cutBotoes=el('div','jd-cut-botoes');
- var pularCut=el('button','pular','Pular'); pularCut.type='button';
- pularCut.onclick=function(){ terminarCutscene(true); };
- var continuarCut=el('button','','Continuar ▸'); continuarCut.type='button';
+ var continuarCut=el('button','','Continuar'); continuarCut.type='button';
  continuarCut.id='jd-cut-continuar';
  continuarCut.onclick=function(){ avancarCutscene(); };
- cutBotoes.append(pularCut,continuarCut);
+ cutBotoes.append(continuarCut);
  cut.append(barraCima,barraBaixo,balao,qteArea,cutBotoes);
  tela.appendChild(cut);
  var especial=el('div','jd-especial'); especial.id='jd-especial';
@@ -1063,18 +1200,19 @@ function animarPessoa(p,passo,andando,tempo){
   p.bracoE.rotation.x=resp; p.bracoD.rotation.x=-resp;
  }
 }
-function criarAnimal(tipo){
+function criarAnimal(tipo,semRotulo){
  var g=new THREE.Group();
- var cores={ovelha:[0xf4f1e8,0x3a3a3a],leao:[0xc98a3a,0x8a5a1a],urso:[0x5b4030,0x3a2a1e]}[tipo];
+ var cores={ovelha:[0xf4f1e8,0x3a3a3a],'ovelha-rosa':[0xf7a8c4,0xc25e86],novilha:[0xa86a3a,0x6b4a2e],leao:[0xc98a3a,0x8a5a1a],urso:[0x5b4030,0x3a2a1e]}[tipo]||[0xf4f1e8,0x3a3a3a];
  var pelo=material(cores[0]), escuro=material(cores[1]);
- var alt=tipo==='urso'?0.95:0.72, larg=tipo==='ovelha'?0.95:1.25;
+ var ehOvelha=tipo==='ovelha'||tipo==='ovelha-rosa'||tipo==='novilha';
+ var alt=tipo==='urso'?0.95:0.72, larg=ehOvelha?0.95:1.25;
  [[-0.32,-0.22],[0.32,-0.22],[-0.32,0.22],[0.32,0.22]].forEach(function(p){
   peca(g,new THREE.CylinderGeometry(0.06,0.05,alt*0.75,6),escuro,
    p[0]*larg,alt*0.36,p[1]);
  });
  var corpo=peca(g,new THREE.SphereGeometry(0.55,10,8),pelo,0,alt,0);
  corpo.scale.set(larg,alt*0.85,0.85);
- if(tipo==='ovelha'){
+ if(ehOvelha){
   for(var i=0;i<5;i++){
    var tufo=peca(g,new THREE.IcosahedronGeometry(0.3,0),pelo,
     -0.4+i*0.2,alt+0.28,(i%2?0.18:-0.18));
@@ -1085,14 +1223,16 @@ function criarAnimal(tipo){
   peca(g,new THREE.SphereGeometry(0.4,10,8),escuro,larg*0.62,alt+0.18,0);
  }
  var cabeca=peca(g,new THREE.SphereGeometry(0.24,10,8),
-  tipo==='ovelha'?escuro:pelo,larg*0.68,alt+0.16,0);
- if(tipo!=='ovelha'){
+  ehOvelha?escuro:pelo,larg*0.68,alt+0.16,0);
+ if(!ehOvelha){
   peca(g,new THREE.ConeGeometry(0.09,0.2,6),escuro,larg*0.6,alt+0.45,-0.14);
   peca(g,new THREE.ConeGeometry(0.09,0.2,6),escuro,larg*0.6,alt+0.45,0.14);
  }
- var rotulo=textoSprite(tipo==='ovelha'?'Ovelha':(tipo==='leao'?'Leão':'Urso'));
- rotulo.position.set(0,alt+1.05,0);
- g.add(rotulo);
+ if(!semRotulo){
+  var rotulo=textoSprite(tipo==='ovelha'?'Ovelha':(tipo==='leao'?'Leão':'Urso'));
+  rotulo.position.set(0,alt+1.05,0);
+  g.add(rotulo);
+ }
  g.userData.cabeca=cabeca;
  return g;
 }
@@ -1137,6 +1277,10 @@ function criarHomemMultidao(corTunica){
  bracoD.rotation.z=-0.35;
  return g;
 }
+function registrarCenario(grupo,x,z,raio){
+ if(E){ E.cenarioLonge.push({obj:grupo,x:x,z:z});
+  if(raio) E.obstaculos.push({x:x,z:z,r:raio}); }
+}
 function criarArvore(g,x,z,escala){
  var arvore=new THREE.Group(); arvore.position.set(x,0,z);
  peca(arvore,new THREE.CylinderGeometry(0.16,0.3,1.6,7),material(0x7a4a21),0,0.8,0);
@@ -1145,6 +1289,7 @@ function criarArvore(g,x,z,escala){
  });
  arvore.scale.set(escala,escala,escala);
  g.add(arvore);
+ registrarCenario(arvore,x,z,0.75);
 }
 function criarCasa(g,x,z,giro){
  var casa=new THREE.Group(); casa.position.set(x,0,z); casa.rotation.y=giro;
@@ -1154,11 +1299,166 @@ function criarCasa(g,x,z,giro){
  peca(casa,new THREE.BoxGeometry(0.7,1.3,0.1),material(0x5b3a1e),0,0.65,1.32);
  peca(casa,new THREE.BoxGeometry(0.55,0.55,0.1),material(0x3a4a5c),-0.9,1.35,1.32);
  g.add(casa);
+ registrarCenario(casa,x,z,2.3);
 }
 function criarColina(g,x,z,raio,altura,cor){
  var colina=peca(g,new THREE.SphereGeometry(raio,14,10),material(cor),x,0,z);
  colina.scale.set(1,altura/raio,1);
  colina.castShadow=false;
+}
+// ===== Eggs na cena: objeto de verdade escondido, nome so de perto =====
+function construirEggsCena(g){
+ E.eggCena=[];
+ var achados=eggsAchados();
+ eggsDoJogo().filter(function(e){ return e.fase===E.fase; })
+ .forEach(function(egg){
+  var grupo=new THREE.Group();
+  grupo.position.set(egg.x,0,egg.z);
+  var madeira=material(0x7a4a21), ouro=material(0xc9a227,{metalness:0.45,roughness:0.35});
+  var anim=null;
+  if(egg.tipo==='ovelha-rosa'||egg.tipo==='leao'||egg.tipo==='urso'||egg.tipo==='novilha'){
+   var animal=criarAnimal(egg.tipo,true);
+   animal.rotation.y=egg.x>0?2.4:-2.4;
+   grupo.add(animal);
+   anim={tipo:'animal',obj:animal};
+  }else if(egg.tipo==='noe'){
+   // Noe martelando a madeira da arca em construcao (egg divertido,
+   // fora da epoca de Davi): casco de tabuas + Noe com martelo
+   var casco=new THREE.Group(); casco.position.set(1.6,0,0); grupo.add(casco);
+   for(var ti=0;ti<4;ti++)
+    peca(casco,new THREE.BoxGeometry(3.4,0.34,0.16),material(ti%2?0x8a5a33:0x7a4a21),0,0.35+ti*0.36,-0.7+ti*0.12);
+   peca(casco,new THREE.BoxGeometry(3.4,0.3,1.5),material(0x6b4a2e),0,0.16,0);
+   [-1.5,1.5].forEach(function(px){
+    peca(casco,new THREE.BoxGeometry(0.18,1.9,0.18),madeira,px,0.95,-0.55);
+   });
+   var noe=criarPessoa({tunica:'#8a5a33',cabelo:0xd9d9d9});
+   noe.grupo.position.set(-0.6,0,0.4);
+   noe.grupo.rotation.y=1.2;
+   grupo.add(noe.grupo);
+   var martelo=new THREE.Group();
+   martelo.position.set(0.13,-0.62,0.05); noe.bracoD.add(martelo);
+   peca(martelo,new THREE.CylinderGeometry(0.035,0.035,0.62,6),madeira,0,0.2,0);
+   peca(martelo,new THREE.BoxGeometry(0.3,0.16,0.16),material(0x5b5b5b),0,0.52,0);
+   anim={tipo:'noe',obj:noe};
+   E.obstaculos.push({x:egg.x+1.6,z:egg.z,r:2.1});
+  }else if(egg.tipo==='harpa'){
+   var arco=peca(grupo,new THREE.TorusGeometry(0.55,0.07,7,14,Math.PI),ouro,0,0.75,0);
+   arco.rotation.z=-0.5;
+   peca(grupo,new THREE.BoxGeometry(0.14,1.15,0.14),ouro,-0.5,0.58,0);
+   [-0.25,0,0.25].forEach(function(cx){
+    peca(grupo,new THREE.CylinderGeometry(0.015,0.015,0.95,4),
+     material(0xf2ead8),cx,0.62,0);
+   });
+  }else if(egg.tipo==='paes'){
+   peca(grupo,new THREE.CylinderGeometry(0.55,0.42,0.5,10),material(0xa86a3a),0,0.25,0);
+   [[-0.25,0.55,0],[0.22,0.6,0.15],[0,0.72,-0.18]].forEach(function(b){
+    var pao=peca(grupo,new THREE.SphereGeometry(0.24,9,7),material(0xe0b36a),b[0],b[1],b[2]);
+    pao.scale.set(1.25,0.7,0.9);
+   });
+   peca(grupo,new THREE.BoxGeometry(0.42,0.2,0.42),material(0xf2d16b),0.55,0.12,0.4);
+  }else if(egg.tipo==='cajado'){
+   var caj=peca(grupo,new THREE.CylinderGeometry(0.04,0.045,1.9,7),madeira,0,0.95,0);
+   caj.rotation.z=0.22;
+   var curva=peca(grupo,new THREE.TorusGeometry(0.19,0.04,7,12,Math.PI*1.25),madeira,0.36,1.92,0);
+   curva.rotation.z=-0.4;
+  }else if(egg.tipo==='pedras'){
+   [[-0.4,0],[ -0.2,0.25],[0,0],[0.22,0.25],[0.42,0]].forEach(function(pp){
+    var pedra=peca(grupo,new THREE.SphereGeometry(0.17,9,7),material(0x9a9a9a),pp[0],0.13,pp[1]);
+    pedra.scale.set(1,0.65,1);
+   });
+  }else if(egg.tipo==='chifre'){
+   var ch=peca(grupo,new THREE.ConeGeometry(0.2,0.85,9),material(0xd9c49a),0,0.5,0);
+   ch.rotation.z=0.5;
+   peca(grupo,new THREE.CylinderGeometry(0.3,0.36,0.22,9),ouro,0,0.11,0);
+  }else if(egg.tipo==='flecha'){
+   var fl=peca(grupo,new THREE.CylinderGeometry(0.03,0.03,1.5,6),madeira,0,0.55,0);
+   fl.rotation.z=0.9;
+   var ponta=peca(grupo,new THREE.ConeGeometry(0.09,0.3,6),material(0xb8c0c8,{metalness:0.6,roughness:0.35}),0.72,0.98,0);
+   ponta.rotation.z=-0.67;
+   peca(grupo,new THREE.BoxGeometry(0.3,0.2,0.03),material(0xc92b3a),-0.68,0.16,0);
+  }else if(egg.tipo==='manto'){
+   var manto=peca(grupo,new THREE.BoxGeometry(0.95,1.25,0.1),material(0x3a6b4f),0,0.75,0);
+   manto.rotation.x=0.18;
+   peca(grupo,new THREE.BoxGeometry(1.15,0.12,0.12),madeira,0,1.42,0);
+  }else if(egg.tipo==='fogueira'||egg.tipo==='tocha'){
+   if(egg.tipo==='fogueira'){
+    [-0.3,0.3].forEach(function(lx){
+     var lenha=peca(grupo,new THREE.CylinderGeometry(0.09,0.09,0.95,6),madeira,lx,0.14,0);
+     lenha.rotation.z=Math.PI/2; lenha.rotation.y=lx;
+    });
+   }else{
+    peca(grupo,new THREE.CylinderGeometry(0.05,0.07,1.5,6),madeira,0,0.75,0);
+   }
+   var chamaEgg=peca(grupo,new THREE.ConeGeometry(0.26,0.75,8),
+    new THREE.MeshBasicMaterial({color:0xff9a3d}),0,egg.tipo==='fogueira'?0.55:1.8,0);
+   chamaEgg.castShadow=false;
+   anim={tipo:'chama',obj:chamaEgg};
+  }else if(egg.tipo==='corda'){
+   var rolo=peca(grupo,new THREE.TorusGeometry(0.42,0.13,8,16),material(0xc9b48f),0,0.45,0);
+   rolo.rotation.x=Math.PI/2.4;
+   peca(grupo,new THREE.CylinderGeometry(0.05,0.05,1.1,6),material(0xc9b48f),0.5,0.3,0.3)
+    .rotation.z=0.7;
+  }else if(egg.tipo==='morcego'){
+   var corpoM=peca(grupo,new THREE.SphereGeometry(0.24,9,7),material(0x3a2a4a),0,2.6,0);
+   corpoM.scale.set(1,1.25,1);
+   var asaE=peca(grupo,new THREE.BoxGeometry(0.85,0.05,0.42),material(0x4a3a5c),-0.55,2.72,0);
+   var asaD=peca(grupo,new THREE.BoxGeometry(0.85,0.05,0.42),material(0x4a3a5c),0.55,2.72,0);
+   anim={tipo:'morcego',asaE:asaE,asaD:asaD,obj:grupo};
+  }else if(egg.tipo==='brilhante'){
+   var cristal=peca(grupo,new THREE.OctahedronGeometry(0.42,0),
+    material(0x7fd4f2,{metalness:0.3,roughness:0.2,emissive:0x1a5a73}),0,0.55,0);
+   anim={tipo:'brilhante',obj:cristal};
+  }else if(egg.tipo==='escudo'){
+   var esc=peca(grupo,new THREE.CylinderGeometry(0.55,0.55,0.09,14),
+    material(0x8a6a3a,{metalness:0.3,roughness:0.5}),0,0.65,0);
+   esc.rotation.x=Math.PI/2.25;
+   peca(grupo,new THREE.SphereGeometry(0.15,8,7),ouro,0,0.72,0.1);
+  }else if(egg.tipo==='botija'){
+   var bot=peca(grupo,new THREE.SphereGeometry(0.36,10,8),material(0xa86a3a),0,0.36,0);
+   bot.scale.set(1,1.2,1);
+   peca(grupo,new THREE.CylinderGeometry(0.12,0.16,0.3,8),material(0xa86a3a),0,0.85,0);
+  }else if(egg.tipo==='lanca'){
+   var lan=peca(grupo,new THREE.CylinderGeometry(0.04,0.04,2.6,6),madeira,0,1.3,0);
+   lan.rotation.z=0.16;
+   peca(grupo,new THREE.ConeGeometry(0.1,0.45,7),
+    material(0xb8c0c8,{metalness:0.6,roughness:0.35}),0.42,2.72,0);
+  }
+  var jaTem=achados.indexOf(egg.id)>=0;
+  var rotulo=textoSprite((jaTem?'✓ ':'')+egg.emoji+' '+egg.nome);
+  rotulo.position.set(0,egg.tipo==='morcego'?3.5:2.15,0);
+  rotulo.visible=false; // nome so de perto: nada de marca de longe
+  grupo.add(rotulo);
+  g.add(grupo);
+  E.eggCena.push({egg:egg,grupo:grupo,rotulo:rotulo,anim:anim,achado:jaTem});
+ });
+}
+function eggPerto(){
+ if(!E||!E.eggCena) return null;
+ for(var i=0;i<E.eggCena.length;i++){
+  var item=E.eggCena[i];
+  if(!item.achado&&Math.hypot(E.x-item.egg.x,E.z-item.egg.z)<=3.4)
+   return item;
+ }
+ return null;
+}
+function pegarEgg(item){
+ if(!item||item.achado||E.modo!=='jogando') return;
+ var p=obterProgresso();
+ p.easterEggs=Array.isArray(p.easterEggs)?p.easterEggs:[];
+ if(p.easterEggs.indexOf(item.egg.id)>=0){ item.achado=true; return; }
+ p.easterEggs.push(item.egg.id);
+ p.pontos=(p.pontos||0)+3; // cada easter egg = +3, uma vez so
+ salvarProgresso(p);
+ item.achado=true;
+ esconderBotoesEspeciais();
+ var faltam=eggsDoJogo().filter(function(e){
+  return p.easterEggs.indexOf(e.id)<0; }).length;
+ iniciarEventoEspecial('egg',
+  '🥚 Easter egg encontrado: '+item.egg.emoji+' '+item.egg.nome+' (+3 pontos!) '+
+  item.egg.texto+' ('+item.egg.ref+') '+
+  (faltam?('Ainda faltam '+faltam+' neste jogo — estão no seu álbum. 🙏')
+         :'Você achou TODOS os eggs deste jogo! 🎉'),
+  3.2,function(){ definirModo('jogando'); });
 }
 function montarFase(indice){
  E.fase=indice;
@@ -1169,6 +1469,7 @@ function montarFase(indice){
  E.cutscene=null; E.cutAnim=null; E.eventoEspecial=null;
  E.respondidoNestaFase=false; E.progressoEspecialNestaFase=false;
  E.multidao=[]; E.patrulhas=[]; E.npcFase=null; E.objetosFase={};
+ E.obstaculos=[]; E.cenarioLonge=[]; E.eggCena=null;
  E.rotuloMultidao=null;
  construirCena();
  var fase=E.jogo.fases[indice];
@@ -1201,12 +1502,11 @@ function construirCena(){
  var noite=cenario==='acampamento'||cenario==='caverna-dentro';
  var aparelhoFraco=(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(window.innerWidth,window.innerHeight)<600);
  if(!E.renderer){
-  E.renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-  /* Fluidez no celular (A12): renderizar em 2x com sombra suave
-     derrubava o aparelho junto com o louvor. No toque, 1.25x e
-     sombra simples mantem bonito e leve; PC segue como era. */
   aparelhoFraco=(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(window.innerWidth,window.innerHeight)<600);
-  E.renderer.setPixelRatio(Math.min(aparelhoFraco?1.25:2,window.devicePixelRatio||1));
+  /* Fluidez no celular fraco (A12): sem antialias e pixelRatio 1 no
+     toque; PC segue bonito como era. */
+  E.renderer=new THREE.WebGLRenderer({antialias:!aparelhoFraco});
+  E.renderer.setPixelRatio(Math.min(aparelhoFraco?1:2,window.devicePixelRatio||1));
   E.renderer.shadowMap.enabled=true;
   E.renderer.shadowMap.type=aparelhoFraco?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
   E.renderer.outputEncoding=THREE.sRGBEncoding;
@@ -1226,14 +1526,14 @@ function construirCena(){
  E.grupoCena=g;
  E.scene.add(g);
  E.scene.background=new THREE.Color(tema[0]);
- E.scene.fog=new THREE.Fog(new THREE.Color(tema[0]).getHex(),55,150);
+ E.scene.fog=new THREE.Fog(new THREE.Color(tema[0]).getHex(),48,125);
  // luzes
  var ambiente=new THREE.HemisphereLight(noite?0x8aa0c8:0xcfe8ff,
   noite?0x3a4038:0x8a9a6a,noite?0.55:0.85);
  g.add(ambiente);
  var sol=new THREE.DirectionalLight(noite?0xbdd0f0:0xfff2d8,noite?0.55:1.25);
  sol.position.set(18,30,E.z+10);
- sol.castShadow=true;
+ sol.castShadow=QUALIDADE.nivel<2;
  sol.shadow.mapSize.set(aparelhoFraco?512:1024,aparelhoFraco?512:1024);
  sol.shadow.camera.left=-25; sol.shadow.camera.right=25;
  sol.shadow.camera.top=35; sol.shadow.camera.bottom=-15;
@@ -1241,12 +1541,16 @@ function construirCena(){
  g.add(sol); g.add(sol.target);
  E.sol=sol;
  if(cenario==='caverna-dentro'){
-  [-3.4,3.4].forEach(function(x){
-   var tocha=new THREE.PointLight(0xff9a3d,1.1,16);
-   tocha.position.set(x,2.4,30); g.add(tocha);
-   peca(g,new THREE.CylinderGeometry(0.05,0.07,2.2,6),material(0x5b3a1e),x,1.1,30);
-   peca(g,new THREE.SphereGeometry(0.17,8,7),
-    new THREE.MeshBasicMaterial({color:0xffb84d}),x,2.35,30);
+  // caverna exploravel: tochas espalhadas pelo salao largo, pra
+  // enxergar os cantos onde os eggs se escondem (3 luzes, leve)
+  [[-6,14],[6,30],[-6,46]].forEach(function(t){
+   var tocha=new THREE.PointLight(0xff9a3d,1.05,20);
+   tocha.position.set(t[0],2.6,t[1]); g.add(tocha);
+   peca(g,new THREE.CylinderGeometry(0.05,0.07,2.2,6),material(0x5b3a1e),t[0],1.1,t[1]);
+   var chama=peca(g,new THREE.SphereGeometry(0.17,8,7),
+    new THREE.MeshBasicMaterial({color:0xffb84d}),t[0],2.35,t[1]);
+   chama.castShadow=false;
+   E.obstaculos.push({x:t[0],z:t[1],r:0.45});
   });
  }
  // ceu: sol/lua, nuvens, estrelas
@@ -1275,60 +1579,114 @@ function construirCena(){
   }
  }
  // chao em faixas (profundidade) + caminho, como na versao anterior
- for(var z=-8;z<76;z+=4){
-  var faixa=peca(g,new THREE.BoxGeometry(90,0.1,4),
-   material(new THREE.Color(((z/4)%2===0)?tema[1]:tema[2]).getHex()),0,-0.05,z+2);
-  faixa.castShadow=false;
+ for(var z=-12;z<84;z+=6){
+  var faixa=peca(g,new THREE.BoxGeometry(150,0.1,6),
+   material(new THREE.Color(((z/6)%2===0)?tema[1]:tema[2]).getHex()),0,-0.05,z+3);
+  faixa.castShadow=false; faixa.receiveShadow=true;
  }
+ // caminho central e transversal so como referencia de rumo: o mapa
+ // e aberto, Davi anda pra onde quiser (nao e corredor)
  var caminho=peca(g,new THREE.BoxGeometry(3.4,0.14,84),
   material(new THREE.Color(tema[3]).getHex()),0,0.02,32);
  caminho.castShadow=false;
+ if(cenario!=='caverna-dentro'&&cenario!=='palacio'){
+  var transversal=peca(g,new THREE.BoxGeometry(62,0.12,3),
+   material(new THREE.Color(tema[3]).getHex()),0,0.015,28);
+  transversal.castShadow=false;
+ }
  // colinas dos lados e ao fundo (campo/colinas do pedido)
  if(cenario!=='palacio'&&cenario!=='caverna-dentro'){
-  criarColina(g,-26,28,17,5.5,0x6b9a4c);
-  criarColina(g,28,44,19,6.5,0x5d9a45);
-  criarColina(g,-20,72,16,5,0x7fae5a);
-  criarColina(g,22,78,18,7,0x6b9a4c);
-  criarColina(g,0,96,30,9,0x8a9a5b);
+  criarColina(g,-44,28,20,6.5,0x6b9a4c);
+  criarColina(g,46,44,22,7.5,0x5d9a45);
+  criarColina(g,-34,76,18,5.5,0x7fae5a);
+  criarColina(g,36,80,20,7.5,0x6b9a4c);
+  criarColina(g,0,100,34,10,0x8a9a5b);
+  criarColina(g,-48,-6,18,5,0x7fae5a);
+  criarColina(g,48,-4,18,5.5,0x6b9a4c);
  }
- // objetos laterais do cenario (mesma distribuicao da versao anterior)
- for(var oz=6;oz<=62;oz+=7){
-  var lado=((oz/7)%2===0)?-1:1;
+ // Cenario espalhado pelo mapa aberto: varias fileiras dos DOIS
+ // lados (x ~9/17/25), sem tapar comeco, objetivo nem o egg da fase.
+ // Objetos longe somem (culling em animarCena) pra caber no A12.
+ var eggsFase=eggsDoJogo().filter(function(e){ return e.fase===E.fase; });
+ function longeDoEgg(x,z){
+  return eggsFase.every(function(e){ return Math.hypot(x-e.x,z-e.z)>5; });
+ }
+ var posicoesCenario=[];
+ if(cenario==='palacio'){
+  [-12,-6,6,12].forEach(function(cx){
+   [10,20,30,40,48].forEach(function(cz){ posicoesCenario.push([cx,cz]); });
+  });
+ }else if(cenario==='caverna-dentro'){
+  [[-9,10],[9,20],[-12,26],[12,42],[-9,38],[9,50],[-12,50],[12,12]]
+   .forEach(function(r){ posicoesCenario.push(r); });
+ }else{
+  var fileiras=[-25,-17,-9,9,17,25];
+  fileiras.forEach(function(fx,fi){
+   for(var fz=8+((fi*7)%9);fz<=50;fz+=11){
+    if(Math.abs(fx)<12&&fz>44) continue; // nao tapar o objetivo
+    if(!longeDoEgg(fx,fz)) continue;
+    posicoesCenario.push([fx,fz]);
+   }
+  });
+ }
+ posicoesCenario.forEach(function(pos,indiceCenario){
+  var ox=pos[0], oz=pos[1], lado=ox<0?-1:1;
   if(cenario==='pasto'||cenario==='campo'||cenario==='monte')
-   criarArvore(g,lado*5.6,oz,0.95+((oz*13)%10)/22);
+   criarArvore(g,ox,oz,0.9+((oz*13+indiceCenario*7)%10)/26);
   else if(cenario==='belem'||cenario==='casa')
-   criarCasa(g,lado*6.2,oz,lado>0?-0.5:0.5);
+   criarCasa(g,ox,oz,lado>0?-0.5:0.5);
   else if(cenario==='palacio'){
-   peca(g,new THREE.CylinderGeometry(0.42,0.5,5.2,10),material(0xd9c49a),lado*4.6,2.6,oz);
-   peca(g,new THREE.BoxGeometry(1.15,0.4,1.15),material(0xc9b48f),lado*4.6,5.4,oz);
-   peca(g,new THREE.BoxGeometry(1.15,0.4,1.15),material(0xc9b48f),lado*4.6,0.2,oz);
+   var coluna=new THREE.Group(); coluna.position.set(ox,0,oz); g.add(coluna);
+   peca(coluna,new THREE.CylinderGeometry(0.42,0.5,5.2,10),material(0xd9c49a),0,2.6,0);
+   peca(coluna,new THREE.BoxGeometry(1.15,0.4,1.15),material(0xc9b48f),0,5.4,0);
+   peca(coluna,new THREE.BoxGeometry(1.15,0.4,1.15),material(0xc9b48f),0,0.2,0);
+   registrarCenario(coluna,ox,oz,0.85);
   }else if(cenario==='acampamento'){
-   var tenda=peca(g,new THREE.ConeGeometry(1.9,2.1,4),material(0x8a7a5b),lado*5.6,1.05,oz);
+   var tendaG=new THREE.Group(); tendaG.position.set(ox,0,oz); g.add(tendaG);
+   var tenda=peca(tendaG,new THREE.ConeGeometry(1.9,2.1,4),material(0x8a7a5b),0,1.05,0);
    tenda.rotation.y=Math.PI/4;
-   peca(g,new THREE.BoxGeometry(0.7,1.1,0.1),material(0x4a3a28),lado*5.6,0.55,oz-1.25);
+   peca(tendaG,new THREE.BoxGeometry(0.7,1.1,0.1),material(0x4a3a28),0,0.55,-1.25);
+   registrarCenario(tendaG,ox,oz,1.7);
   }else{
-   var rocha=peca(g,new THREE.IcosahedronGeometry(1.25,0),material(0x8d7a5f),lado*5.2,0.8,oz);
+   var rocha=peca(g,new THREE.IcosahedronGeometry(1.25,0),material(0x8d7a5f),ox,0.8,oz);
    rocha.scale.set(1,0.85,1); rocha.rotation.y=oz;
+   registrarCenario(rocha,ox,oz,1.35);
   }
+ });
+ // pedrinhas claras marcando as bordas do caminho: o rumo fica
+ // legivel de longe, sem pesar (pecas simples, sem sombra)
+ for(var mz=4;mz<=52;mz+=8){
+  [-1.95,1.95].forEach(function(mx){
+   var marca=peca(g,new THREE.IcosahedronGeometry(0.22,0),material(0xe8dcc0),mx,0.14,mz);
+   marca.scale.set(1,0.6,1); marca.castShadow=false;
+  });
  }
  if(cenario==='palacio'){
-  // parede do fundo do palacio, atras da bandeira
-  peca(g,new THREE.BoxGeometry(20,8,1),material(0xe0cfa8),0,4,64);
+  // salao largo do palacio: fundo e laterais fechando o mapa
+  peca(g,new THREE.BoxGeometry(34,8,1),material(0xe0cfa8),0,4,64);
   peca(g,new THREE.BoxGeometry(3,4.6,0.4),material(0x5b3a1e),0,2.3,63.4);
+  [-15.5,15.5].forEach(function(x){
+   peca(g,new THREE.BoxGeometry(2,8,84),material(0xdcc7a0),x,4,32);
+  });
  }
  if(cenario==='caverna-fora'||cenario==='caverna-dentro'){
-  var parede=peca(g,new THREE.BoxGeometry(22,9,3),material(0x9a7b55),0,4.5,66);
+  var parede=peca(g,new THREE.BoxGeometry(38,9,3),material(0x9a7b55),0,4.5,66);
   parede.rotation.y=0.02;
   var boca=peca(g,new THREE.SphereGeometry(2.6,14,10),material(0x171008),0,2.1,64.2);
   boca.scale.set(1,0.95,0.45); boca.castShadow=false;
   criarColina(g,-11,64,8,4.5,0x87755a);
   criarColina(g,11,64,8,4.5,0x87755a);
   if(cenario==='caverna-dentro'){
-   // teto/paredes da caverna fechando o caminho
-   [-7.5,7.5].forEach(function(x){
-    peca(g,new THREE.BoxGeometry(3,8,84),material(0x4a3a28),x,4,32);
+   // salao largo da caverna: da pra andar livre e bisbilhotar os
+   // cantos (eggs escondidos), com teto e estalactites
+   [-16,16].forEach(function(x){
+    peca(g,new THREE.BoxGeometry(3,9,84),material(0x4a3a28),x,4.5,32);
    });
-   peca(g,new THREE.BoxGeometry(18,2,84),material(0x3d2f20),0,8.4,32);
+   peca(g,new THREE.BoxGeometry(36,2,84),material(0x3d2f20),0,9.4,32);
+   [[-8,12],[5,22],[-4,36],[9,44],[-10,50],[2,52]].forEach(function(t){
+    var est=peca(g,new THREE.ConeGeometry(0.55,2.4,7),material(0x5b4a33),t[0],7.4,t[1]);
+    est.rotation.x=Math.PI; est.castShadow=false;
+   });
   }
  }
  // pedras-obstaculo (pular por cima, como antes)
@@ -1354,7 +1712,7 @@ function construirCena(){
  });
  // ovelhas ambiente no pasto/campo (visiveis, pastando)
  if(cenario==='pasto'||cenario==='campo'||cenario==='monte'){
-  [[-4.6,14],[4.8,26],[-5,38],[4.6,46]].forEach(function(p,i){
+  [[-12,14],[13,26],[-16,38],[15,44],[-20,24],[21,36]].forEach(function(p,i){
    var ov=criarAnimal('ovelha');
    ov.position.set(p[0],0,p[1]);
    ov.rotation.y=i*1.3;
@@ -1428,7 +1786,7 @@ function construirCena(){
   for(var hi=0;hi<12;hi++){
    var ladoH=hi%2?1:-1;
    var homemH=criarHomemMultidao(hi%3?'#5b7a3a':'#8a5a33');
-   homemH.position.set(ladoH*(3.9+(hi%3)*0.8),0,34+Math.floor(hi/2)*3.4);
+   homemH.position.set(ladoH*(6.5+(hi%3)*1.6),0,34+Math.floor(hi/2)*3.4);
    homemH.rotation.y=ladoH>0?-0.7:0.7;
    g.add(homemH);
   }
@@ -1449,13 +1807,13 @@ function construirCena(){
    var ladoG=gi%2?1:-1;
    var guerreiro=criarPessoa({tunica:coresGuerra[gi%coresGuerra.length],
     lanca:true,escudo:true,escala:1.02});
-   var baseG={x:ladoG*(4.6+(gi%3)*1.1),z:38+Math.floor(gi/2)*5.2};
+   var baseG={x:ladoG*(8+(gi%3)*2.4),z:38+Math.floor(gi/2)*5.2};
    guerreiro.grupo.position.set(baseG.x,0,baseG.z);
    g.add(guerreiro.grupo);
    E.patrulhas.push({obj:guerreiro,baseX:baseG.x,baseZ:baseG.z,
     amp:1.7,vel:0.55+(gi%3)*0.14,fase:gi*1.31});
   }
-  [[-6.4,46,0x7a4a2e],[6.6,50,0x4a3220],[-6.8,54,0x9a8a7a],[6.2,42,0x5b4030]]
+  [[-14,46,0x7a4a2e],[15,50,0x4a3220],[-16,54,0x9a8a7a],[13,42,0x5b4030]]
    .forEach(function(cav,i){
     var cavalo=criarCavalo(cav[2]);
     cavalo.position.set(cav[0],0,cav[1]);
@@ -1495,14 +1853,15 @@ function construirCena(){
   new THREE.MeshBasicMaterial({color:0xffd94d,transparent:true,opacity:0.85,
    side:THREE.DoubleSide,depthWrite:false}),0,0.06,0);
  anel.rotation.x=-Math.PI/2; anel.castShadow=false;
- var feixe=peca(bandeira,new THREE.CylinderGeometry(0.55,0.9,9,14,1,true),
-  new THREE.MeshBasicMaterial({color:0xffd94d,transparent:true,opacity:0.16,
-   side:THREE.DoubleSide,depthWrite:false}),0,4.5,0);
+ var feixe=peca(bandeira,new THREE.CylinderGeometry(0.7,1.15,20,14,1,true),
+  new THREE.MeshBasicMaterial({color:0xffd94d,transparent:true,opacity:0.2,
+   side:THREE.DoubleSide,depthWrite:false,fog:false}),0,10,0);
  feixe.castShadow=false;
  g.add(bandeira);
  if(E.jogoId==='davi'&&(E.fase===6||E.fase===7||E.fase===8))
   bandeira.visible=false;
- E.bandeira={grupo:bandeira,pano:pano,anel:anel};
+ E.bandeira={grupo:bandeira,pano:pano,anel:anel,feixe:feixe};
+ construirEggsCena(g);
  // Davi: tunica azul da versao anterior, cabelo ruivo (1 Samuel 16:12),
  // cajado e funda visiveis nas maos, um pouco menor (o menor da casa)
  var davi=criarPessoa({tunica:'#12568f',cabelo:0x8a3b1a,barba:false,
@@ -1530,6 +1889,53 @@ function disporObjeto(raiz){
 }
 
 // ===== Loop =====
+
+// ===== Qualidade adaptativa: UMA versao so (estrategia do David) =====
+// Niveis bem separados, prontos pra virar Lite/Top um dia se o A12
+// nao aguentar: 0 = bonito (PC/forte, como era); no aparelho fraco
+// comeca leve (sem antialias, pixelRatio 1, sombra simples 512) e,
+// se o fps ficar baixo, desce sozinho: 1 = resolucao 0.85x;
+// 2 = sem sombra + nevoa mais perto (objeto longe some);
+// 3 = resolucao 0.7x. PC nao desce: visual intacto.
+var QUALIDADE={fraco:null,nivel:0,quadros:0,tempoMs:0,ultimo:0,comecou:0};
+function aparelhoFracoQ(){
+ if(QUALIDADE.fraco===null){
+  try{ QUALIDADE.fraco=!!(window.matchMedia&&
+   window.matchMedia('(pointer:coarse)').matches&&
+   Math.min(window.innerWidth,window.innerHeight)<600);
+  }catch(e){ QUALIDADE.fraco=false; }
+ }
+ return QUALIDADE.fraco;
+}
+function aplicarNivelQualidade(){
+ if(!E||!E.renderer) return;
+ var base=aparelhoFracoQ()?1:2;
+ if(QUALIDADE.nivel>=3) base*=0.7;
+ else if(QUALIDADE.nivel>=1) base*=0.85;
+ E.renderer.setPixelRatio(Math.min(base,window.devicePixelRatio||1));
+ E.renderer.setSize(window.innerWidth,window.innerHeight);
+ if(QUALIDADE.nivel>=2){
+  if(E.sol) E.sol.castShadow=false; // sombra so no essencial
+  if(E.scene&&E.scene.fog){ E.scene.fog.near=34; E.scene.fog.far=88; }
+ }
+ E._modoRenderizado=null; // redesenha um quadro ja no nivel novo
+}
+function vigiarFps(agora,dtMs,cenaViva){
+ if(!cenaViva||!aparelhoFracoQ()||document.hidden||
+    !(dtMs>0)||dtMs>250){
+  QUALIDADE.quadros=0; QUALIDADE.tempoMs=0; return;
+ }
+ if(!QUALIDADE.comecou) QUALIDADE.comecou=agora;
+ if(agora-QUALIDADE.comecou<2500) return; // aquecimento
+ QUALIDADE.quadros++; QUALIDADE.tempoMs+=dtMs;
+ if(QUALIDADE.quadros<90) return;
+ var media=QUALIDADE.tempoMs/QUALIDADE.quadros;
+ QUALIDADE.quadros=0; QUALIDADE.tempoMs=0;
+ if(media>30&&QUALIDADE.nivel<3&&agora-QUALIDADE.ultimo>4000){
+  QUALIDADE.nivel++; QUALIDADE.ultimo=agora;
+  aplicarNivelQualidade();
+ }
+}
 function quadro(agora){
  if(!E||!E.rodando) return;
  E.raf=requestAnimationFrame(quadro);
@@ -1543,6 +1949,7 @@ function quadro(agora){
  /* Fluidez: atras de pause/painel nao renderiza a cena a cada
     quadro (so um quadro ao trocar de modo, pro fundo certo). */
  var cenaViva=E.modo==='jogando'||E.modo==='cutscene'||E.modo==='evento';
+ vigiarFps(agora,dt*1000,cenaViva);
  if(cenaViva||E._modoRenderizado!==E.modo){
   animarCena(dt);
   if(E.renderer&&E.scene) E.renderer.render(E.scene,E.camera);
@@ -1564,8 +1971,8 @@ function atualizarMovimento(dt){
   var sen=Math.sin(E.yaw), cos=Math.cos(E.yaw);
   var dx=(sen*frente-cos*lado), dz=(cos*frente+sen*lado); // direita da tela = direita do personagem
   var vel=8.5*mag*(estaCorrendo()?1.65:1);
-  E.x=clamp(E.x+dx*vel*dt,-X_LIMITE,X_LIMITE);
-  E.z=clamp(E.z+dz*vel*dt,1,56);
+  E.x=clamp(E.x+dx*vel*dt,-limiteXAtual(),limiteXAtual());
+  E.z=clamp(E.z+dz*vel*dt,0,57);
   E.passo+=dt*11*mag*(estaCorrendo()?1.5:1);
   var alvo=Math.atan2(dx,dz);
   var dif=((alvo-E.direcao+Math.PI*3)%(Math.PI*2))-Math.PI;
@@ -1579,8 +1986,8 @@ function atualizarMovimento(dt){
  if(E.desvio){
   E.desvio.tempo+=dt;
   var forcaDesvio=15*(1-E.desvio.tempo/E.desvio.dur);
-  E.x=clamp(E.x+E.desvio.dirX*forcaDesvio*dt,-X_LIMITE,X_LIMITE);
-  E.z=clamp(E.z+E.desvio.dirZ*forcaDesvio*dt,1,56);
+  E.x=clamp(E.x+E.desvio.dirX*forcaDesvio*dt,-limiteXAtual(),limiteXAtual());
+  E.z=clamp(E.z+E.desvio.dirZ*forcaDesvio*dt,0,57);
   if(E.desvio.tempo>=E.desvio.dur) E.desvio=null;
  }
  // pedras: empurra de volta, a menos que esteja pulando por cima
@@ -1589,8 +1996,24 @@ function atualizarMovimento(dt){
    E.z=(E.z<p[1])?p[1]-0.85:p[1]+0.85;
   }
  });
- if(faseEspecialSaul()) atualizarBotoesEspeciais();
- else if(E.z>=Z_ESCOLHA) mostrarEscolha();
+ // colisao simples com arvores/casas/colunas/rochas do mapa aberto:
+ // empurra Davi pra fora do circulo, sem travar o andar
+ (E.obstaculos||[]).forEach(function(o){
+  var odx=E.x-o.x, odz=E.z-o.z, od=Math.hypot(odx,odz);
+  if(od<o.r+0.45&&od>0.001){
+   E.x=o.x+odx/od*(o.r+0.45);
+   E.z=o.z+odz/od*(o.r+0.45);
+  }
+ });
+ E.x=clamp(E.x,-limiteXAtual(),limiteXAtual());
+ E.z=clamp(E.z,0,57);
+ atualizarBotoesEspeciais();
+ // chegada ao objetivo e por PERTO da bandeira (mapa aberto: ir ate
+ // o fundo longe dela nao dispara a escolha)
+ if(!faseEspecialSaul()&&
+    (Math.hypot(E.x-0,E.z-Z_BANDEIRA)<=3.4||
+     (E.z>=Z_ESCOLHA&&Math.abs(E.x)<=4)))
+  mostrarEscolha();
 }
 function animarCena(dt){
  if(!E.davi) return;
@@ -1643,7 +2066,7 @@ function animarCena(dt){
  }
  // multidao de Adulao seguindo Davi em formacao, com balanco de marcha
  E.multidao.forEach(function(m){
-  var alvoX=clamp(E.x+m.desloc.x,-7.5,7.5);
+  var alvoX=clamp(E.x+m.desloc.x,-limiteXAtual()+1,limiteXAtual()-1);
   var alvoZ=Math.max(-6,E.z-m.desloc.z);
   m.obj.position.x+=(alvoX-m.obj.position.x)*Math.min(1,dt*3.2);
   m.obj.position.z+=(alvoZ-m.obj.position.z)*Math.min(1,dt*3.2);
@@ -1673,6 +2096,34 @@ function animarCena(dt){
     (a.obj.userData.cabeca.position.y*0.9)+
     ((0.88+Math.sin(E.tempo*1.4+a.fase)*0.1)*0.1);
  });
+ // cenario longe some (nevoa cobre): mapa grande sem pesar no A12
+ if(E.tempo-(E.ultimoCulling||0)>0.3){
+  E.ultimoCulling=E.tempo;
+  (E.cenarioLonge||[]).forEach(function(c){
+   c.obj.visible=Math.hypot(E.x-c.x,E.z-c.z)<52;
+  });
+ }
+ // eggs: nome so de perto; animacao simples e leve (Noe martelando,
+ // morcego batendo asa, chama tremendo, cristal girando)
+ (E.eggCena||[]).forEach(function(item){
+  var distEgg=Math.hypot(E.x-item.egg.x,E.z-item.egg.z);
+  item.grupo.visible=distEgg<46;
+  if(item.rotulo) item.rotulo.visible=distEgg<9.5;
+  if(!item.grupo.visible||!item.anim) return;
+  var a=item.anim;
+  if(a.tipo==='noe')
+   a.obj.bracoD.rotation.x=-0.9+Math.sin(E.tempo*5.2)*0.75;
+  else if(a.tipo==='morcego'){
+   var bater=Math.sin(E.tempo*7)*0.5;
+   a.asaE.rotation.z=bater; a.asaD.rotation.z=-bater;
+  }else if(a.tipo==='chama')
+   a.obj.scale.set(1,1+Math.sin(E.tempo*9)*0.16,1);
+  else if(a.tipo==='brilhante'){
+   a.obj.rotation.y=E.tempo*1.6;
+   a.obj.position.y=0.55+Math.sin(E.tempo*2.2)*0.1;
+  }else if(a.tipo==='animal'&&a.obj.userData.cabeca)
+   a.obj.userData.cabeca.position.y=0.88+Math.sin(E.tempo*1.3)*0.06;
+ });
  if(E.sol){
   E.sol.position.set(E.x+18,30,E.z+10);
   E.sol.target.position.set(E.x,0,E.z);
@@ -1681,22 +2132,44 @@ function animarCena(dt){
 }
 function atualizarCamera(dt){
  if(!E.camera) return;
+ if(E.modo==='evento'&&E.eventoEspecial&&E.eventoEspecial.tipo==='bisbilhotar'){
+  // camera espia Saul dormindo de perto, por cima do ombro de Davi,
+  // sem sair da caverna nem acordar o rei
+  var bx=clamp(2.3-3.4,-13,13), by=2.2, bz=53-4.6;
+  if(dt>0&&E.camera.position.lengthSq()>0){
+   var tb=Math.min(1,dt*3.4);
+   E.camera.position.x+=(bx-E.camera.position.x)*tb;
+   E.camera.position.y+=(by-E.camera.position.y)*tb;
+   E.camera.position.z+=(bz-E.camera.position.z)*tb;
+  }else E.camera.position.set(bx,by,bz);
+  E.camera.lookAt(2.3,0.7,53);
+  return;
+ }
  if(E.modo==='cutscene'){
   // camera de cinema de lado, olhando Davi (sem girar com o jogador)
-  var alvoX=E.x+6.8, alvoY=3.1, alvoZ=E.z-5.5;
+  var alvoX=E.x+7.6, alvoY=3.4, alvoZ=E.z-6.2;
   if(dt>0&&E.camera.position.lengthSq()>0){
    var tc=Math.min(1,dt*3.2);
    E.camera.position.x+=(alvoX-E.camera.position.x)*tc;
    E.camera.position.y+=(alvoY-E.camera.position.y)*tc;
    E.camera.position.z+=(alvoZ-E.camera.position.z)*tc;
   }else E.camera.position.set(alvoX,alvoY,alvoZ);
-  E.camera.lookAt(E.x,1.35,E.z+1.2);
+  E.camera.lookAt(E.x+1.1,1.3,E.z+1.6);
   return;
  }
  var sen=Math.sin(E.yaw), cos=Math.cos(E.yaw);
- var distH=E.distCam*Math.cos(E.pitch);
+ var naCaverna=E.jogo&&E.jogo.fases[E.fase]&&
+  E.jogo.fases[E.fase].cenario==='caverna-dentro';
+ // dentro da caverna a camera fica mais perto e sempre DENTRO dela:
+ // girando 360 ela saia pela parede/teto e a imagem escondia a cena
+ var distEfetiva=naCaverna?Math.min(E.distCam,8.5):E.distCam;
+ var pitchEfetivo=naCaverna?clamp(E.pitch,0.18,0.72):E.pitch;
+ var distH=distEfetiva*Math.cos(pitchEfetivo);
  var cx=E.x-sen*distH, cz=E.z-cos*distH;
- var cy=1.6+E.distCam*Math.sin(E.pitch);
+ var cy=1.6+distEfetiva*Math.sin(pitchEfetivo);
+ if(naCaverna){
+  cx=clamp(cx,-13.5,13.5); cy=clamp(cy,1.1,7.6); cz=clamp(cz,-4,62);
+ }else cy=Math.max(cy,1.2);
  if(dt>0&&E.camera.position.lengthSq()>0){
   var t=Math.min(1,dt*7);
   E.camera.position.x+=(cx-E.camera.position.x)*t;
@@ -1748,31 +2221,163 @@ function botaoNarrador(){
  };
  return b;
 }
-var vozTokenCutscene=0, vozAtivaCutscene=false;
-function falarCutscene(texto){
+var vozTokenCutscene=0, vozAtivaCutscene=false, vozesPreparadas=false;
+function prepararVozes(){
+ // pede a lista de vozes cedo: no Android ela chega atrasada, e sem
+ // isso a primeira fala sai com a voz padrao (a mais robotica)
+ try{
+  if(!('speechSynthesis' in window)||vozesPreparadas) return;
+  vozesPreparadas=true;
+  window.speechSynthesis.getVoices();
+  if(window.speechSynthesis.addEventListener)
+   window.speechSynthesis.addEventListener('voiceschanged',function(){
+    try{ window.speechSynthesis.getVoices(); }catch(e){}
+   });
+ }catch(e){}
+}
+function melhorVozPtBr(){
+ var vozes=[];
+ try{ vozes=window.speechSynthesis.getVoices()||[]; }catch(e){}
+ var voz=null,pontos=-99;
+ for(var i=0;i<vozes.length;i++){
+  var v=vozes[i], lang=v.lang||'', nome=v.name||'';
+  if(!/^pt/i.test(lang)) continue;
+  var p=/^pt[-_]BR$/i.test(lang)?4:-3; // pt-PT so se nao houver pt-BR
+  if(/natural|neural|premium|enhanced/i.test(nome)) p+=4;
+  if(/google|microsoft|francisca|ant[oô]nio|luciana|daniel|maria/i.test(nome)) p+=3;
+  if(v.localService) p+=1;
+  if(/compact|espeak|robot/i.test(nome)) p-=6;
+  if(p>pontos){ pontos=p; voz=v; }
+ }
+ return voz;
+}
+
+// ===== Voz de homem gravada nas cutscenes (pedido do David) =====
+// Narrador = amostra 3 (grave ressonante); Davi/personagens =
+// amostra 1 (grave e calma), tom ajustado na reproducao. LEVE:
+// mp3 mono 24 kbps (~25 KB/fala) em arquivos por grupo de fases
+// (vozes-*.js, base64 porque a publicacao aceita so texto); so o
+// arquivo da fala atual entra na memoria e o anterior e liberado.
+// Nada baixa ao abrir o jogo. Se o audio falhar, cai para a voz
+// do aparelho (falarCutsceneAparelho). Narrador/alarido desligado
+// = silencio, texto continua no balao.
+var VOZES_GRAVADAS={"Davi é o filho mais novo de Jessé. Enquanto os irmãos mais velhos ficam em casa, Davi passa os dias no campo, cuidando das ovelhas do pai. Ande pelo pasto até a bandeira.":["vozes-escolhe-1","escolhe-1",1],"Um leão aparece no pasto e pega uma ovelha do rebanho! Davi está sozinho, só com o cajado e a funda. Ande até perto do leão e escolha o que ele fez.":["vozes-escolhe-1","escolhe-2",1],"Não foi só o leão: um urso também veio contra o rebanho. Davi já tinha vencido o leão com a ajuda de Deus. Ande até o urso e escolha.":["vozes-escolhe-1","escolhe-3",1],"Deus rejeitou Saul como rei e manda o profeta Samuel a Belém, à casa de Jessé, porque escolheu um rei entre os filhos dele. Samuel tem medo de Saul. Ande até Samuel e escolha.":["vozes-escolhe-1","escolhe-4",1],"Jessé apresenta os filhos. O primeiro, Eliabe, é alto e forte, cara de rei! Samuel pensa: Certamente é este o ungido do Senhor. Ande até Eliabe e escolha.":["vozes-escolhe-1","escolhe-5",1],"Jessé faz passar sete filhos diante de Samuel, um por um. Todos fortes, todos apresentados, e Deus não escolhe nenhum deles. Ande até os irmãos e escolha.":["vozes-escolhe-2","escolhe-6",1],"Samuel pergunta a Jessé: Acabaram-se os jovens? Jessé responde que ainda falta o menor, e ele está no campo, com as ovelhas. Ande e escolha o que Samuel mandou.":["vozes-escolhe-2","escolhe-7",1],"Davi chega do campo: ruivo, de belos olhos e formoso de semblante. Não é o mais forte nem o mais velho, é o menor da casa. Ande até Samuel e escolha o que Deus disse.":["vozes-escolhe-2","escolhe-8",1],"Samuel pega o chifre do azeite diante de todos os irmãos de Davi. É o momento de ungir o futuro rei de Israel. Ande até Samuel e escolha.":["vozes-escolhe-2","escolhe-9",1],"Davi foi ungido rei, mas Saul ainda está no trono. Davi volta para as ovelhas e espera o tempo de Deus, sem tomar o reino na força. Ande pelo pasto e escolha o que aconteceu.":["vozes-escolhe-2","escolhe-10",1],"Davi venceu Golias e o povo canta o nome dele. Saul fica com ciúmes e passa a olhar Davi como inimigo.":["vozes-fuga-1","fuga-1",1],"No palácio, Davi toca harpa para acalmar Saul. Mas Saul está com uma lança na mão, mirando Davi.":["vozes-fuga-1","fuga-2",1],"Encravarei Davi na parede!":["vozes-fuga-1","fuga-3",0.92],"Saul não desistiu: mandou mensageiros vigiarem a casa de Davi para matá-lo logo pela manhã.":["vozes-fuga-1","fuga-4",1],"Se você não escapar esta noite, amanhã vão te matar.":["vozes-fuga-1","fuga-5",1.07],"A porta está vigiada. A única saída é a janela, Mical vai descer Davi por ela.":["vozes-fuga-1","fuga-6",1],"Davi escapou da casa, mas Saul continua atrás dele. Davi precisa de um lugar seguro e da direção de Deus.":["vozes-fuga-1","fuga-7",1],"Ele decide fugir para o profeta Samuel, em Ramá, e contar tudo o que Saul tinha feito.":["vozes-fuga-1","fuga-8",1],"Corre, Davi! Samuel está logo ali, no fim do caminho.":["vozes-fuga-1","fuga-9",1],"Saul quebrou a promessa e tentou matar Davi outra vez. Jônatas, filho de Saul e amigo de Davi, combina um sinal secreto no campo.":["vozes-fuga-2","fuga-10",1],"Se a flecha passar além do moço, fuja: é sinal de que meu pai quer te matar.":["vozes-fuga-2","fuga-11",1],"Jônatas atira. e a flecha passa além do moço. É o sinal de perigo! Os dois se despedem chorando.":["vozes-fuga-2","fuga-12",1],"Davi passou por Nobe e por Gate, sempre fugindo de Saul. Agora ele se esconde na caverna de Adulão.":["vozes-fuga-2","fuga-13",1],"A família de Davi desce para ficar com ele. E vem mais gente: homens aflitos, endividados e amargurados de espírito.":["vozes-fuga-2","fuga-14",1],"São uns quatrocentos homens! Davi se torna o chefe deles. Recebe todo mundo, Davi!":["vozes-fuga-2","fuga-15",1],"O tempo passou e Saul continua perseguindo Davi. Agora vem com três mil homens escolhidos procurá-lo no deserto de En-Gedi.":["vozes-fuga-2","fuga-16",1],"Davi e seus homens estão escondidos no fundo de uma caverna. De repente, Saul entra nela, sem saber que Davi está ali!":["vozes-fuga-2","fuga-17",1],"Silêncio total, Davi! Fica escondido e quietinho.":["vozes-fuga-2","fuga-18",1],"Dentro da caverna, Saul está descansando, indefeso. Os homens de Davi sussurram: Hoje Deus entregou o seu inimigo nas suas mãos!":["vozes-fuga-3","fuga-19",1],"O Senhor me guarde de fazer isso ao meu senhor, o ungido do Senhor.":["vozes-fuga-3","fuga-20",1],"Davi não vai matar o rei. Ele se levanta devagarinho e chega perto de Saul dormindo.":["vozes-fuga-3","fuga-21",1],"Saul sai da caverna sem saber de nada. Davi ficou com a ponta da capa do rei na mão: a prova de que pôde matar Saul e não matou.":["vozes-fuga-3","fuga-22",1],"Lá fora estão Saul, os cavalos e os guerreiros. Davi sai atrás do rei, sem atacar, só para mostrar a capa.":["vozes-fuga-3","fuga-23",1],"Sai da caverna, Davi, e vai até o rei mostrar a prova.":["vozes-fuga-3","fuga-24",1],"Saul voltou a perseguir Davi. De noite, Davi desce ao acampamento com Abisai e encontra Saul dormindo, com a lança fincada na terra junto à cabeça.":["vozes-fuga-4","fuga-25",1],"Deus entregou o seu inimigo nas suas mãos! Deixa eu matá-lo com a própria lança!":["vozes-fuga-4","fuga-26",1],"Não o mates! Quem estendeu a mão contra o ungido do Senhor e ficou inocente?":["vozes-fuga-4","fuga-27",1],"Davi pegou só a lança e a botija de água de Saul e saiu do acampamento. Ninguém viu, ninguém acordou.":["vozes-fuga-4","fuga-28",1],"Agora Davi atravessa para o outro lado e sobe ao monte, bem longe, com a lança do rei na mão.":["vozes-fuga-4","fuga-29",1],"É a segunda prova de que Davi pôde matar o rei e não matou. Sobe ao alto do monte, Davi!":["vozes-fuga-4","fuga-30",1],"Davi cortou só a ponta da capa. Mesmo assim, o coração dele pesou: ele tinha tocado no manto do rei.":["vozes-fuga-3","fuga-31",1],"O Senhor me guarde de levantar a mão contra o meu senhor, o ungido do Senhor.":["vozes-fuga-3","fuga-32",1],"Davi conteve os seus homens e não deixou ninguém ferir Saul. Então Saul se levantou e saiu da caverna.":["vozes-fuga-3","fuga-33",1],"Meu senhor, ó rei! Olha a ponta da tua capa na minha mão: eu cortei a capa, mas não te matei.":["vozes-fuga-3","fuga-34",1],"Saul reconheceu a voz de Davi, levantou a voz e chorou.":["vozes-fuga-3","fuga-35",1],"É você, meu filho Davi? Você é mais justo do que eu: me pagou com bem, e eu te paguei com mal.":["vozes-fuga-3","fuga-36",0.92],"Vive o Senhor: Ele mesmo ferirá Saul, ou chegará o dia da morte dele. O Senhor me guarde de levantar a mão contra o ungido do Senhor.":["vozes-fuga-4","fuga-37",1],"Davi tomou a lança e a botija e eles se foram. Ninguém viu, ninguém soube, ninguém acordou: um sono profundo do Senhor tinha caído sobre todos.":["vozes-fuga-4","fuga-38",1],"Eis aqui a lança do rei! Venha um dos moços buscá-la. O Senhor pague a cada um a sua justiça e a sua lealdade.":["vozes-fuga-4","fuga-39",1],"Saul reconheceu a voz de Davi e entendeu: Davi tinha poupado a vida dele outra vez.":["vozes-fuga-4","fuga-40",1],"Pequei! Volta, meu filho Davi, não te farei mais mal. Bendito sejas: farás grandes coisas e prevalecerás.":["vozes-fuga-4","fuga-41",0.92],"Davi espia da sombra da caverna. Saul está dormindo, sem saber que Davi está ali no fundo. Os homens de Davi sussurram: Hoje Deus entregou o seu inimigo nas suas mãos!":["vozes-fuga-3","evento-bisbilhotar",1],"Saul acorda! Ele puxa a espada, luta com Davi e o mata. Não foi assim que aconteceu na Palavra: Davi não levantou a mão contra o ungido do Senhor.":["vozes-fuga-3","evento-luta-saul",1],"Davi se levanta devagarinho e corta só a ponta da capa de Saul.":["vozes-fuga-3","evento-cortar-capa",1],"Davi segura Abisai: Não o mates. porque quem estendeu a mão contra o ungido do Senhor e ficou inocente?":["vozes-fuga-4","evento-impedir-abisai",1],"Davi pega a lança fincada na terra e a botija de água que estavam junto à cabeça de Saul. e ninguém acorda.":["vozes-fuga-4","evento-pegar-lanca",1]};
+var audioGravado=null, arquivoVozAtual=null, carregandoVoz=null;
+function limparTextoVoz(texto){
+ return String(texto||'')
+  .replace(/\s*\([^)]*\)\s*$/,'')
+  .replace(/["\u201c\u201d\u00ab\u00bb]/g,'')
+  .replace(/\ud83d\udc40\s*/g,'')
+  .replace(/\.\.\./g,'. ').replace(/\u2026/g,'. ')
+  .replace(/\s*[\u2014\u2013]\s*/g,', ')
+  .replace(/;/g,'.')
+  .replace(/\s+/g,' ').trim();
+}
+function liberarVozesGravadas(manterArquivo){
+ if(!window.VOZES_CUTSCENE) return;
+ Object.keys(window.VOZES_CUTSCENE).forEach(function(k){
+  var entrada=null;
+  for(var t in VOZES_GRAVADAS)
+   if(VOZES_GRAVADAS[t][1]===k) entrada=VOZES_GRAVADAS[t];
+  if(!entrada||entrada[0]!==manterArquivo)
+   delete window.VOZES_CUTSCENE[k];
+ });
+ if(arquivoVozAtual!==manterArquivo) arquivoVozAtual=null;
+}
+function pararAudioGravado(){
+ if(audioGravado){
+  try{ audioGravado.pause(); audioGravado.removeAttribute('src');
+   audioGravado.load(); }catch(e){}
+  audioGravado=null;
+ }
+}
+function carregarArquivoVoz(arquivo){
+ if(arquivoVozAtual===arquivo&&window.VOZES_CUTSCENE)
+  return Promise.resolve(true);
+ if(carregandoVoz&&carregandoVoz.arquivo===arquivo)
+  return carregandoVoz.promessa;
+ liberarVozesGravadas(arquivo); // grupo anterior sai da memoria
+ var promessa=new Promise(function(resolve){
+  var sc=document.createElement('script');
+  sc.src=arquivo+'.js';
+  sc.onload=function(){ arquivoVozAtual=arquivo; resolve(true); };
+  sc.onerror=function(){ resolve(false); };
+  document.head.appendChild(sc);
+ }).then(function(ok){
+  if(carregandoVoz&&carregandoVoz.arquivo===arquivo) carregandoVoz=null;
+  return ok;
+ });
+ carregandoVoz={arquivo:arquivo,promessa:promessa};
+ return promessa;
+}
+function falarCutscene(texto,quem){
+ try{
+  if(!texto) return;
+  if(typeof alaridoLigado==='function'&&!alaridoLigado()) return;
+  if(!narradorLigado()) return;
+  var limpo=limparTextoVoz(texto);
+  var entrada=VOZES_GRAVADAS[limpo];
+  if(!entrada||typeof Audio==='undefined'){
+   falarCutsceneAparelho(texto,quem); return;
+  }
+  pararVozCutscene(); // para fala anterior (audio e aparelho)
+  var meuToken=++vozTokenCutscene;
+  vozAtivaCutscene=true;
+  var comecou=false, caiu=false;
+  var espera=setTimeout(function(){ reserva(); },8000);
+  function reserva(){
+   if(caiu||comecou||meuToken!==vozTokenCutscene) return;
+   caiu=true; clearTimeout(espera); pararAudioGravado();
+   vozAtivaCutscene=false;
+   falarCutsceneAparelho(texto,quem);
+  }
+  carregarArquivoVoz(entrada[0]).then(function(ok){
+   if(meuToken!==vozTokenCutscene){ clearTimeout(espera); return; }
+   var b64=ok&&window.VOZES_CUTSCENE&&window.VOZES_CUTSCENE[entrada[1]];
+   if(!b64){ reserva(); return; }
+   try{
+    var bin=atob(b64), bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    var url=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
+    var audio=new Audio(url);
+    audioGravado=audio;
+    audio.playbackRate=entrada[2]||1;
+    try{ audio.preservesPitch=false; }catch(e){}
+    audio.addEventListener('playing',function(){
+     comecou=true; clearTimeout(espera); });
+    audio.addEventListener('ended',function(){
+     clearTimeout(espera);
+     try{ URL.revokeObjectURL(url); }catch(e){}
+     if(audioGravado===audio) audioGravado=null;
+     if(meuToken===vozTokenCutscene) vozAtivaCutscene=false;
+    });
+    audio.addEventListener('error',function(){
+     try{ URL.revokeObjectURL(url); }catch(e){}
+     reserva();
+    });
+    var p=audio.play();
+    if(p&&p.catch) p.catch(function(){ if(!comecou) reserva(); });
+   }catch(e){ reserva(); }
+  });
+ }catch(e){ try{ falarCutsceneAparelho(texto,quem); }catch(e2){} }
+}
+function falarCutsceneAparelho(texto,quem){
  try{
   if(!('speechSynthesis' in window)||!texto) return;
   if(typeof alaridoLigado==='function'&&!alaridoLigado()) return;
   if(!narradorLigado()) return; // texto continua no balao
+  prepararVozes();
+  // texto limpo para a voz: sem aspas/emoji/referencia, travessao vira
+  // pausa curta. A fala vai INTEIRA numa utterance so (quebrar em
+  // pedacinhos fazia a voz parar e recomecar, bem robotica).
   var limpo=String(texto)
    .replace(/\s*\([^)]*\)\s*$/,'')
+   .replace(/["“”«»]/g,'')
    .replace(/\.\.\./g,'. ')
    .replace(/\s*[\u2014\u2013]\s*/g,', ')
+   .replace(/;/g,'.')
    .replace(/\s+/g,' ').trim();
   if(!limpo) return;
-  var frases=limpo.match(/[^.!?;]+[.!?;]*/g)||[limpo];
-  var partes=[];
-  frases.forEach(function(frase){
-   frase=frase.trim();
-   while(frase.length>90){
-    var corte=frase.lastIndexOf(',',90);
-    if(corte<35) corte=frase.lastIndexOf(' ',90);
-    if(corte<35) corte=90;
-    partes.push(frase.slice(0,corte+1).trim());
-    frase=frase.slice(corte+1).trim();
-   }
-   if(frase) partes.push(frase);
-  });
   var meuToken=++vozTokenCutscene;
   vozAtivaCutscene=true;
   window.speechSynthesis.cancel();
@@ -1780,44 +2385,75 @@ function falarCutscene(texto){
    if(meuToken!==vozTokenCutscene) return; // avancou/pulou: nao fala
    try{
     if(window.speechSynthesis.paused) window.speechSynthesis.resume();
-    var vozes=window.speechSynthesis.getVoices()||[];
-    // prefere voz natural pt-BR do aparelho (Google/Microsoft/nomes
-    // conhecidos); senao a primeira pt-BR, senao qualquer pt
-    var voz=null,i,pontos=-1;
-    for(i=0;i<vozes.length;i++){
-     if(!/^pt/i.test(vozes[i].lang||'')) continue;
-     var p=/^pt[-_]BR$/i.test(vozes[i].lang||'')?2:0;
-     if(/natural|google|microsoft|francisca|ant[oô]nio|luciana|daniel/i
-        .test(vozes[i].name||'')) p+=3;
-     if(p>pontos){ pontos=p; voz=vozes[i]; }
-    }
-    partes.forEach(function(parte,indice){
-     var u=new SpeechSynthesisUtterance(parte);
-     u.lang='pt-BR'; u.rate=0.88; u.pitch=1; u.volume=1;
-     if(voz) u.voice=voz;
-     if(indice===partes.length-1){
-      u.onend=u.onerror=function(){
-       if(meuToken===vozTokenCutscene) vozAtivaCutscene=false;
-      };
-     }
-     window.speechSynthesis.speak(u);
-    });
+    var u=new SpeechSynthesisUtterance(limpo);
+    u.lang='pt-BR'; u.volume=1;
+    // ritmo de conversa (0.88 era lento e arrastado); tom muda so um
+    // pouquinho por personagem, sem virar desenho animado
+    u.rate=0.97; u.pitch=1;
+    if(quem==='SAUL'){ u.rate=0.93; u.pitch=0.88; }
+    else if(quem==='DAVI'){ u.pitch=0.96; }
+    else if(quem==='MICAL'||quem==='JÔNATAS'){ u.pitch=1.06; }
+    var voz=melhorVozPtBr();
+    if(voz) u.voice=voz;
+    u.onend=u.onerror=function(){
+     if(meuToken===vozTokenCutscene) vozAtivaCutscene=false;
+    };
+    window.speechSynthesis.speak(u);
    }catch(e){ if(meuToken===vozTokenCutscene) vozAtivaCutscene=false; }
-  },70);
+  },60);
  }catch(e){}
 }
 function pararVozCutscene(){
  vozTokenCutscene++;
+ pararAudioGravado();
  if(!vozAtivaCutscene) return;
  vozAtivaCutscene=false;
  try{
   if('speechSynthesis' in window) window.speechSynthesis.cancel();
  }catch(e){}
 }
+function removerAtorCutscene(){
+ if(E&&E.atorCutscene){
+  if(E.grupoCena) E.grupoCena.remove(E.atorCutscene);
+  disporObjeto(E.atorCutscene);
+  E.atorCutscene=null;
+ }
+}
+// Quem fala aparece na cena, ao lado de Davi e inteiro no quadro —
+// antes a cutscene falava de Saul/Mical/Jonatas com Davi sozinho no
+// comeco do caminho e o personagem a 50 metros, fora da camera
+// (e as vezes atras de arvore). O ator e so da cutscene: some ao
+// terminar, e o personagem de verdade continua no objetivo da fase.
+function montarAtorCutscene(){
+ removerAtorCutscene();
+ if(!E||E.jogoId!=='davi'||!E.grupoCena) return;
+ var fase=E.jogo.fases[E.fase];
+ var nome=null,tunica='#6b2d5b',coroa=false,dormindo=false;
+ if(fase.npc){ nome=fase.npc[0]; tunica=fase.npc[1]; coroa=!!fase.npc[2]; dormindo=!!fase.dormindo; }
+ else if(E.fase===5){ nome='Saul'; coroa=true; } // Saul entra na caverna
+ else return; // Adulao: os 400 ja estao atras de Davi
+ var ator=criarPessoa({tunica:tunica,coroa:coroa,
+  lanca:nome==='Saul'&&!dormindo,
+  espada:nome==='Saul',espadaVisivel:nome==='Saul'&&!dormindo});
+ var grupo=new THREE.Group();
+ grupo.add(ator.grupo);
+ var rotulo=textoSprite(nome);
+ rotulo.position.set(0,dormindo?1.7:2.75,0);
+ grupo.add(rotulo);
+ // a direita de Davi, um pouco a frente, de frente para a camera
+ grupo.position.set(E.x+2.7,0,E.z+2.3);
+ if(dormindo){
+  ator.grupo.rotation.set(-Math.PI/2,0,0.5);
+  ator.grupo.position.y=0.42;
+ }else ator.grupo.rotation.y=2.55;
+ E.grupoCena.add(grupo);
+ E.atorCutscene=grupo;
+}
 function iniciarCutscene(dados,aoTerminar,origem){
  E.cutscene={dados:dados,indice:0,tempo:0,estado:'fala',
   aoTerminar:aoTerminar,repeticoes:0,origem:origem||'fuga'};
  definirModo('cutscene');
+ if(E.cutscene.origem==='fuga') montarAtorCutscene();
  mostrarPassoCutscene();
 }
 function mostrarPassoCutscene(){
@@ -1837,7 +2473,7 @@ function mostrarPassoCutscene(){
   if(ref) ref.textContent='Está escrito em '+passo.ref;
   if(area) area.style.display='none';
   if(continuar) continuar.style.display='';
-  falarCutscene(passo.texto);
+  falarCutscene(passo.texto,passo.quem);
  }else if(!c.dados.acao){
   terminarCutscene(false);
  }else{
@@ -1933,6 +2569,7 @@ function terminarCutscene(pulou){
  var c=E&&E.cutscene;
  if(!c) return;
  E.cutscene=null; E.cutAnim=null;
+ removerAtorCutscene();
  pararVozCutscene();
  var balao=document.querySelector('.jd-cut-balao');
  if(balao) balao.style.display='';
@@ -1956,25 +2593,50 @@ function distanciaAteSaul(){
 }
 function pertoDoObjetivoEspecial(){
  if(!faseEspecialSaul()) return false;
- if(E.fase===9) return E.z>=48.5; // alto do monte, Saul la embaixo
+ if(E.fase===9) return Math.hypot(E.x,E.z-52)<=6; // alto do monte, perto da bandeira
  return distanciaAteSaul()<=3.1;
 }
 function esconderBotoesEspeciais(){
  var esp=document.getElementById('jd-especial');
  if(esp){ esp.style.display='none'; esp.innerHTML=''; esp.dataset.chave=''; }
 }
+function podeBisbilhotar(){
+ // Na caverna (fase 7 do Fugindo), de longe o bastante pra Saul nao
+ // acordar e perto o bastante pra espiar: botao so na hora certa.
+ return !!(E&&E.jogoId==='davi'&&E.fase===6&&E.modo==='jogando'&&
+  distanciaAteSaul()>3.6&&distanciaAteSaul()<=15);
+}
+function bisbilhotar(){
+ if(!podeBisbilhotar()) return;
+ esconderBotoesEspeciais();
+ iniciarEventoEspecial('bisbilhotar',
+  '👀 Davi espia da sombra da caverna... Saul está dormindo, sem '+
+  'saber que Davi está ali no fundo. Os homens de Davi sussurram: '+
+  '“Hoje Deus entregou o seu inimigo nas suas mãos!” (1 Samuel 24:3-4)',
+  3.6,function(){ definirModo('jogando'); });
+}
 function atualizarBotoesEspeciais(){
  var esp=document.getElementById('jd-especial');
  if(!esp) return;
- if(E.modo!=='jogando'||!pertoDoObjetivoEspecial()){
+ var botoes=[], chave='';
+ if(E.modo==='jogando'&&pertoDoObjetivoEspecial()){
+  chave='fase'+E.fase;
+ }else if(E.modo==='jogando'&&eggPerto()){
+  var item=eggPerto();
+  chave='egg-'+item.egg.id;
+  botoes=[{texto:'🥚 Pegar: '+item.egg.emoji+' '+item.egg.nome,classe:'acao',
+   fn:function(){ pegarEgg(item); }}];
+ }else if(podeBisbilhotar()){
+  chave='bisbilhotar';
+  botoes=[{texto:'👀 Bisbilhotar',classe:'acao',fn:bisbilhotar}];
+ }else{
   if(esp.style.display!=='none') esconderBotoesEspeciais();
   return;
  }
- var chave='fase'+E.fase;
  if(esp.dataset.chave===chave&&esp.style.display==='flex') return;
  esp.dataset.chave=chave;
  esp.innerHTML='';
- var botoes=[];
+ if(!botoes.length){
  if(E.fase===6) botoes=[
   {texto:'✂️ Arrancar um pedaço da capa',classe:'certo',
    fn:function(){ escolherCapa(true); }},
@@ -1991,6 +2653,7 @@ function atualizarBotoesEspeciais(){
  else botoes=[
   {texto:'📣 Mostrar a lança de longe',classe:'acao',
    fn:mostrarLancaDeLonge}];
+ }
  botoes.forEach(function(b){
   var btn=el('button',b.classe,b.texto);
   btn.type='button';
@@ -2030,7 +2693,7 @@ function iniciarEventoEspecial(tipo,legenda,dur,aoTerminar){
  var caixa=document.getElementById('jd-legenda-evento');
  if(caixa){ caixa.textContent=legenda; caixa.scrollTop=0; }
  definirModo('evento');
- falarCutscene(legenda);
+ falarCutscene(legenda,'NARRADOR');
 }
 function atualizarEventoEspecial(dt){
  var ev=E.eventoEspecial;
@@ -2103,8 +2766,9 @@ function escolherCapa(certa){
   'Davi se levanta devagarinho e corta só a ponta da capa de Saul...',
   1.7,function(){
    iniciarCutscene({passos:[
-    {quem:'DAVI',texto:'"O Senhor me guarde de que eu faça tal coisa ao meu senhor, ao ungido do Senhor, estendendo a mão contra ele; pois é o ungido do Senhor."',ref:'1 Samuel 24:6'},
-    {quem:'NARRADOR',texto:'Assim Davi conteve os seus homens com palavras e não os deixou levantar-se contra Saul. E Saul se levantou e saiu da caverna.',ref:'1 Samuel 24:7-8'}]},
+    {quem:'NARRADOR',texto:'Davi cortou só a ponta da capa. Mesmo assim, o coração dele pesou: ele tinha tocado no manto do rei.',ref:'1 Samuel 24:5'},
+    {quem:'DAVI',texto:'“O Senhor me guarde de levantar a mão contra o meu senhor, o ungido do Senhor.”',ref:'1 Samuel 24:6'},
+    {quem:'NARRADOR',texto:'Davi conteve os seus homens e não deixou ninguém ferir Saul. Então Saul se levantou e saiu da caverna.',ref:'1 Samuel 24:7-8'}]},
     function(){
      avancarProgressoEspecial();
      montarFase(7); // teletransporte: Davi sai da caverna, rei la fora
@@ -2117,8 +2781,9 @@ function mostrarCapaAoRei(){
  E.andando=false;
  E.davi.bracoD.rotation.z=-2.6;
  iniciarCutscene({passos:[
-  {quem:'DAVI',texto:'"Meu senhor, ó rei! Vê aqui a ponta da tua capa na minha mão, pois cortando eu a ponta da tua capa, não te matei. Reconhece que não há maldade nem transgressão na minha mão."',ref:'1 Samuel 24:8-11'},
-  {quem:'SAUL',texto:'"És tu, meu filho Davi?" E Saul levantou a voz e chorou. "Mais justo és tu do que eu, pois me pagaste com bem, e eu te paguei com mal."',ref:'1 Samuel 24:16-17'}]},
+  {quem:'DAVI',texto:'“Meu senhor, ó rei! Olha a ponta da tua capa na minha mão: eu cortei a capa, mas não te matei.”',ref:'1 Samuel 24:8-11'},
+  {quem:'NARRADOR',texto:'Saul reconheceu a voz de Davi, levantou a voz e chorou.',ref:'1 Samuel 24:16'},
+  {quem:'SAUL',texto:'“É você, meu filho Davi? Você é mais justo do que eu: me pagou com bem, e eu te paguei com mal.”',ref:'1 Samuel 24:16-17'}]},
   function(){ responder(opcaoCertaDaFase()); },'mostrar-capa');
 }
 function escolherLanca(certa){
@@ -2135,27 +2800,33 @@ function escolherLanca(certa){
    });
   return;
  }
- if(E.objetosFase.lancaBotija) E.objetosFase.lancaBotija.visible=false;
- iniciarEventoEspecial('pegar-lanca',
-  'Davi pega a lança fincada na terra e a botija de água que '+
-  'estavam junto à cabeça de Saul... e ninguém acorda.',
-  1.7,function(){
-   iniciarCutscene({passos:[
-    {quem:'DAVI',texto:'"Vive o Senhor, que o Senhor o ferirá; ou o seu dia chegará, em que morra, ou descerá à batalha e perecerá. O Senhor me guarde de estender a mão contra o ungido do Senhor."',ref:'1 Samuel 26:10-11'},
-    {quem:'NARRADOR',texto:'Davi tomou a lança e a botija de água e se foram; e ninguém viu, nem soube, nem acordou, porque todos dormiam: um sono profundo do Senhor tinha caído sobre eles.',ref:'1 Samuel 26:12'}]},
-    function(){
-     avancarProgressoEspecial();
-     montarFase(9); // teletransporte: alto do monte, mostrar de longe
-    },'lanca-pegada');
-  });
+ // ordem da Palavra: Davi impede Abisai falando, e so depois pega
+ // a lanca e a botija e sai sem acordar ninguem
+ iniciarCutscene({passos:[
+  {quem:'DAVI',texto:'“Vive o Senhor: Ele mesmo ferirá Saul, ou chegará o dia da morte dele. O Senhor me guarde de levantar a mão contra o ungido do Senhor.”',ref:'1 Samuel 26:10-11'}]},
+  function(){
+   if(E.objetosFase.lancaBotija) E.objetosFase.lancaBotija.visible=false;
+   iniciarEventoEspecial('pegar-lanca',
+    'Davi pega a lança fincada na terra e a botija de água que '+
+    'estavam junto à cabeça de Saul... e ninguém acorda.',
+    1.7,function(){
+     iniciarCutscene({passos:[
+      {quem:'NARRADOR',texto:'Davi tomou a lança e a botija e eles se foram. Ninguém viu, ninguém soube, ninguém acordou: um sono profundo do Senhor tinha caído sobre todos.',ref:'1 Samuel 26:12'}]},
+      function(){
+       avancarProgressoEspecial();
+       montarFase(9); // teletransporte: alto do monte, mostrar de longe
+      },'lanca-pegada');
+    });
+  },'impedir-abisai');
 }
 function mostrarLancaDeLonge(){
  if(E.modo!=='jogando') return;
  esconderBotoesEspeciais();
  E.andando=false;
  iniciarCutscene({passos:[
-  {quem:'DAVI',texto:'"Eis aqui a lança do rei; venha um dos moços e leve-a. O Senhor pague a cada um a sua justiça e a sua lealdade."',ref:'1 Samuel 26:22-23'},
-  {quem:'SAUL',texto:'"Pequei; volta, meu filho Davi, que não te farei mais mal, porquanto foi preciosa aos teus olhos a minha vida neste dia. Bendito sejas, meu filho Davi; pois farás grandes coisas e prevalecerás."',ref:'1 Samuel 26:21-25'}]},
+  {quem:'DAVI',texto:'“Eis aqui a lança do rei! Venha um dos moços buscá-la. O Senhor pague a cada um a sua justiça e a sua lealdade.”',ref:'1 Samuel 26:22-23'},
+  {quem:'NARRADOR',texto:'Saul reconheceu a voz de Davi e entendeu: Davi tinha poupado a vida dele outra vez.',ref:'1 Samuel 26:17-21'},
+  {quem:'SAUL',texto:'“Pequei! Volta, meu filho Davi, não te farei mais mal. Bendito sejas: farás grandes coisas e prevalecerás.”',ref:'1 Samuel 26:21-25'}]},
   function(){ responder(opcaoCertaDaFase()); },'mostrar-lanca');
 }
 
@@ -2196,19 +2867,14 @@ function mostrarIntro(){
  var fase=E.jogo.fases[E.fase];
  definirModo('intro');
  var caixa=caixaPainel();
- caixa.appendChild(el('p','jd-tag',
-  E.jogo.titulo.toUpperCase()+' · FASE '+(E.fase+1)+' DE '+E.jogo.fases.length));
+ // Fase apresenta 1x na frente (David): nome + texto biblico + Continuar.
  caixa.appendChild(el('h3','',fase.titulo));
  caixa.appendChild(el('p','jd-historia',fase.historia));
- caixa.appendChild(el('p','jd-objetivo',
-  (fase.objetivo?fase.objetivo+' ':'Ande até a bandeira dourada. ')+
-  (E.jogoId==='davi'?
-   'Joystick para andar, arraste para girar a câmera, 💨 Desviar, 🏃 segure Correr e Pular. No PC: W/A/S/D, Q desvia, Shift corre, espaço pula.':
-   'Setas ou W/A/S/D para andar, espaço para pular — no celular, use o joystick e arraste a tela para girar a câmera.')));
+ caixa.appendChild(el('p','jd-ref','Está escrito em '+fase.ref));
+ if(E.jogoId==='escolhe') falarCutscene(fase.historia,'NARRADOR');
  linhaBotoes(caixa,[
-  {texto:'Começar',classe:'jd-azul',fn:function(){ definirModo('jogando'); }},
-  botaoAviso(mostrarIntro),
-  {texto:'Sair do jogo',classe:'jd-preto',fn:function(){ fecharInterno(true); }}
+  {texto:'Continuar',classe:'jd-azul',fn:function(){
+    pararVozCutscene(); definirModo('jogando'); }}
  ]);
 }
 function mostrarEscolha(){
@@ -2328,6 +2994,18 @@ function mostrarFinal(p){
   {texto:'Voltar aos jogos',classe:'jd-preto',fn:function(){ fecharInterno(true); }}
  ]);
 }
+
+// Botao de louvor padrao (mesmo dos outros jogos): pausa/retoma o
+// louvor do YouTube/pasta sem sair do jogo e sem puxar de aba.
+function botaoLouvorPause(classe,reabrir){
+ var estado=null;
+ try{ estado=window.RC_MIDIA?window.RC_MIDIA.estadoAtual():null; }catch(e){}
+ return {texto:estado&&estado.tocando?'⏸️ Pausar o louvor':'🎵 Retomar o louvor',
+  classe:classe,fn:function(){
+   try{ if(window.RC_MIDIA) window.RC_MIDIA.alternarPausa(); }catch(e){}
+   if(reabrir) reabrir();
+  }};
+}
 function abrirPause(voltou){
  var fase=E.jogo.fases[E.fase];
  definirModo('pausa');
@@ -2349,6 +3027,7 @@ function abrirPause(voltou){
   botaoAviso(abrirPause),
   {texto:'Sair do jogo',classe:'jd-preto',fn:function(){ fecharInterno(true); }}
  ]);
+ linhaBotoes(caixa,[botaoLouvorPause('jd-azul',function(){ abrirPause(voltou); })]);
  caixa.appendChild(salvo);
 }
 // Mesmo padrao do abrirAvisoCriador/enviarAvisoCriador do jogo-jesus.js.
@@ -2421,7 +3100,7 @@ function fecharInterno(avisarSaida){
  var sessao=E;
  E=null;
  sessao.rodando=false;
- pararVozCutscene();
+ pararVozCutscene(); liberarVozesGravadas(null);
  cancelAnimationFrame(sessao.raf);
  clearTimeout(sessao.timerHud);
  sessao.ouvintes.forEach(function(o){
@@ -2454,7 +3133,7 @@ window.JOGO_DAVI_DADOS={jogos:JOGOS_BIBLICOS_DAVI,
  iniciar:iniciarJogoDavi3D,
  fechar:function(){ fecharInterno(false); },
  estado:function(){ return E; },
- pedras:PEDRAS_JOGO,
+ pedras:PEDRAS_JOGO, eggs:EGGS_DAVI, limiteX:limiteXAtual,
  acoesEspeciais:{atualizarBotoes:atualizarBotoesEspeciais,
   escolherCapa:escolherCapa,escolherLanca:escolherLanca,
   mostrarCapa:mostrarCapaAoRei,mostrarLanca:mostrarLancaDeLonge,

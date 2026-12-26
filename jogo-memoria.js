@@ -161,7 +161,7 @@ var CSS_JM=[
 '.jm-hud-dir{display:flex;align-items:center;gap:8px;justify-content:flex-end}.jm-hud-baloes{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}.jm-fase-chip{font-size:11.5px;font-weight:700;color:#2c5a7c;background:rgba(255,255,255,.55);border-radius:999px;padding:2px 9px}',
 '#jm-embaralhar{pointer-events:auto;width:42px;height:42px;flex:none;border-radius:50%;border:2px solid rgba(46,138,79,.65);background:rgba(255,255,255,.92);color:#2e8a4f;font-size:21px;cursor:pointer;line-height:1}',
 '.jm-contador{background:rgba(255,255,255,.82);border:1.5px solid rgba(255,201,39,.8);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:bold;color:#123a5c;box-sizing:border-box;text-align:center;line-height:1.3;white-space:nowrap}',
-'#jm-pause{pointer-events:auto;width:42px;height:42px;flex:none;border-radius:50%;border:2px solid rgba(18,58,92,.5);background:rgba(255,255,255,.88);color:#123a5c;font-size:17px;cursor:pointer}',
+'#jm-pause{pointer-events:auto;width:48px;height:48px;flex:none;border-radius:50%;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22)}',
 '.jm-mar{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px 12px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box}',
 '.jm-grade{display:grid;gap:clamp(7px,2vw,12px);width:min(560px,100%);max-height:100%}.jm-grade-grande{gap:clamp(4px,1.4vw,8px)}.jm-grade-grande .jm-frente .jm-emoji{font-size:clamp(19px,5.6vw,34px)}.jm-grade-grande .jm-frente .jm-nome{font-size:clamp(8.5px,2.4vw,11px)}.jm-grade-grande .jm-verso{font-size:clamp(15px,4.4vw,22px)}.jm-grade-grande .jm-verso small{display:none}.jm-grade-grande .jm-sexo{font-size:12px}.jm-grade-grande .jm-laco{font-size:11px;right:16px}',
 '.jm-carta{position:relative;aspect-ratio:3/4;border:0;padding:0;background:transparent;cursor:pointer;perspective:600px;-webkit-tap-highlight-color:transparent}',
@@ -910,6 +910,18 @@ function continuarDoPause(){
  E.modo='jogando';
  if(E.achados<FASES[E.fase].casais) iniciarRelogio();
 }
+
+// Botao de louvor padrao (mesmo dos outros jogos): pausa/retoma o
+// louvor do YouTube/pasta sem sair do jogo e sem puxar de aba.
+function botaoLouvorPause(classe,reabrir){
+ var estado=null;
+ try{ estado=window.RC_MIDIA?window.RC_MIDIA.estadoAtual():null; }catch(e){}
+ return {texto:estado&&estado.tocando?'⏸️ Pausar o louvor':'🎵 Retomar o louvor',
+  classe:classe,fn:function(){
+   try{ if(window.RC_MIDIA) window.RC_MIDIA.alternarPausa(); }catch(e){}
+   if(reabrir) reabrir();
+  }};
+}
 function abrirPause(preservar){
  if(!preservar){
   E.modoAntesPause=E.modo;
@@ -938,6 +950,7 @@ function abrirPause(preservar){
      [{texto:'Continuar',classe:'jm-azul',fn:function(){
         continuarDoPause();
       }}]);
+ linhaBotoes(caixa,[botaoLouvorPause('jm-azul',function(){ abrirPause(true); })]);
    }},
   botaoAviso(function(){ abrirPause(true); }),
   {texto:'Sair',classe:'jm-preto',fn:function(){ fecharInterno(true); }}

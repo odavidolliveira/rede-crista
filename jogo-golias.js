@@ -175,7 +175,15 @@ var CSS_JG=[
 '.jg-cut-botoes{position:absolute;top:10px;right:12px;display:flex;gap:8px;pointer-events:auto}',
 '.jg-cut-botoes button{border:0;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:bold;color:#fff;background:#1a73c9;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35)}',
 '.jg-cut-botoes .pular{background:rgba(10,30,50,.6);padding:7px 11px;font-size:12.5px}',
-'#jg-pause{pointer-events:auto;width:46px;height:46px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(10,30,50,.65);color:#fff;font-size:17px;cursor:pointer}',
+'#jg-pause{pointer-events:auto;width:48px;height:48px;flex:none;border-radius:50%;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22)}',
+'.jg-pilula{pointer-events:none;display:flex;align-items:center;gap:10px;flex:none}',
+'.jg-pilula-btn{pointer-events:auto;width:48px;height:48px;flex:none;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22)}',
+'.jg-pilula-btn.desligado{opacity:.35}',
+'.jg-pilula-btn:active{background:#eef2f6}',
+'.jg-hud-esq{display:none!important}',
+'.jg-hud-dir>span{display:none!important}',
+
+
 '.jg-fala{position:absolute;top:74px;left:50%;transform:translateX(-50%);z-index:3;width:max-content;max-width:min(620px,92vw);box-sizing:border-box;max-height:36vh;max-height:36dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;overflow-wrap:break-word;line-height:1.4;background:rgba(255,255,255,.95);color:#5a1f1f;border-radius:22px;padding:9px 18px;font-weight:bold;font-size:14.5px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}',
 '.jg-joy{position:absolute;left:26px;bottom:26px;z-index:3;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);touch-action:none}',
 '.jg-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.78);border:2px solid rgba(20,50,80,.5);transform:translate(-50%,-50%);pointer-events:none}',
@@ -188,21 +196,21 @@ var CSS_JG=[
 '.jg-marcador{position:absolute;width:18px;height:18px;border-radius:50%;background:#ff4040;border:3px solid #fff;transform:translate(-50%,-50%);box-shadow:0 2px 8px rgba(0,0,0,.5)}',
 '.jg-virar{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;text-align:center;background:#10283f;color:#fff;padding:24px;box-sizing:border-box;overflow:auto;touch-action:pan-y;overflow-wrap:break-word}',
 '.jg-painel{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(5,15,28,.55);padding:16px;box-sizing:border-box}',
-'.jg-caixa{background:rgba(13,32,54,.96);color:#eef4fb;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:20px 22px;max-width:620px;width:100%;max-height:92%;max-height:92dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 18px 50px rgba(0,0,0,.5);box-sizing:border-box}',
-'.jg-caixa h3{margin:4px 0 8px;font-size:20px;color:#fff}',
-'.jg-tag{letter-spacing:2px;font-size:11.5px;font-weight:bold;color:#ffd94d;margin:0}',
-'.jg-ref{color:#b9c9da;font-size:12.5px}',
+'.jg-caixa{background:#fff;color:#1c2733;border:1px solid rgba(20,30,45,.12);border-radius:22px;padding:20px 22px;max-width:620px;width:100%;max-height:92%;max-height:92dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 14px 40px rgba(0,0,0,.28);box-sizing:border-box}',
+'.jg-caixa h3{margin:4px 0 8px;font-size:20px;color:#14181f}',
+'.jg-tag{letter-spacing:2px;font-size:11.5px;font-weight:bold;color:#a87b00;margin:0}',
+'.jg-ref{color:#5b6b7a;font-size:12.5px}',
 '.jg-historia{font-size:15px;line-height:1.55}',
-'.jg-objetivo{font-size:13px;color:#ffd94d;font-weight:bold;line-height:1.5}',
-'.jg-fala-painel{font-family:Lora,Georgia,serif;font-style:italic;font-size:15.5px;line-height:1.55;color:#ffe9b0;background:rgba(255,255,255,.07);border-left:4px solid #c92b3a;border-radius:8px;padding:12px 14px;margin:12px 0}',
+'.jg-objetivo{font-size:13px;color:#8a6500;font-weight:bold;line-height:1.5}',
+'.jg-fala-painel{font-family:Lora,Georgia,serif;font-style:italic;font-size:15.5px;line-height:1.55;color:#4a3a10;background:#fdf6e0;border-left:4px solid #c92b3a;border-radius:8px;padding:12px 14px;margin:12px 0}',
 '.jg-fala-painel .ref{color:#ffd94d;font-weight:bold;font-style:normal;font-size:13px;margin:0 0 6px}',
-'.jg-verso{font-family:Lora,Georgia,serif;background:rgba(255,255,255,.07);border-left:4px solid #ffd94d;border-radius:8px;padding:12px 14px;margin:12px 0;line-height:1.65}',
-'.jg-verso .ref{color:#ffd94d;font-weight:bold;font-size:13px;margin:0 0 6px}',
+'.jg-verso{font-family:Lora,Georgia,serif;background:#fdf6e0;border-left:4px solid #e8b93d;border-radius:8px;padding:12px 14px;margin:12px 0;line-height:1.65}',
+'.jg-verso .ref{color:#8a6500;font-weight:bold;font-size:13px;margin:0 0 6px}',
 '.jg-verso p{margin:6px 0}',
 '.jg-linha-botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}',
 '.jg-linha-botoes button{flex:1;min-width:min(140px,100%);overflow-wrap:break-word;white-space:normal;border:0;border-radius:12px;padding:15px 16px;font-size:15px;font-weight:bold;cursor:pointer;color:#fff}',
 '.jg-azul{background:#1a73c9}.jg-vermelho{background:#c92b3a}.jg-amarelo{background:#e8b93d;color:#3a2c00!important}.jg-preto{background:#111}',
-'.jg-caixa textarea{width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font-size:16px}'
+'.jg-caixa textarea{width:100%;box-sizing:border-box;border:1px solid rgba(20,30,45,.25);border-radius:12px;padding:10px;font-size:16px;color:#1c2733;background:#fff}'
 ].join('\n');
 function injetarCss(){
  if(document.getElementById('jogo-golias-3d-css')) return;
@@ -578,6 +586,47 @@ function iniciarJogoGolias(container,callbacks){
          estado:function(){ return E; }};
 }
 
+
+// Topo estilo pilula branca (print do David): circulo de pause de um
+// lado e pilula com microfone + play do louvor do outro, icone de
+// linha preto, borda fina e sombra suave.
+var ICONE_MIC_LINHA='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
+var ICONE_PLAY_LINHA='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
+var ICONE_PAUSA_LINHA='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>';
+function pilulaTopo(micFn,micRotulo,playFn){
+ var pil=el('div','jg-pilula');
+ var mic=el('button','jg-pilula-btn'); mic.type='button'; mic.id='jg-mic-topo';
+ mic.setAttribute('aria-label',micRotulo); mic.title=micRotulo;
+ mic.innerHTML=ICONE_MIC_LINHA; mic.onclick=function(){ micFn(mic); };
+ var play=el('button','jg-pilula-btn'); play.type='button'; play.id='jg-play-topo';
+ play.setAttribute('aria-label','Pausar ou retomar o louvor');
+ play.title='Louvor: pausar ou retomar';
+ function pintar(){
+  var est=null;
+  try{ est=window.RC_MIDIA?window.RC_MIDIA.estadoAtual():null; }catch(e){}
+  play.innerHTML=est&&est.tocando?ICONE_PAUSA_LINHA:ICONE_PLAY_LINHA;
+ }
+ pintar();
+ play.onclick=function(){
+  if(playFn){ playFn(); return; }
+  try{ if(window.RC_MIDIA) window.RC_MIDIA.alternarPausa(); }catch(e){}
+  setTimeout(pintar,350);
+ };
+ pil.append(mic,play);
+ return pil;
+}
+function alternarNarradorTopo(btn){
+ try{ localStorage.setItem('rc_narrador_jogos',narradorLigado()?'0':'1'); }
+ catch(e){}
+ if(!narradorLigado()) pararVozCutscene();
+ pintarMicNarrador(btn);
+}
+function pintarMicNarrador(btn){
+ if(!btn) return;
+ btn.classList.toggle('desligado',!narradorLigado());
+ btn.setAttribute('aria-pressed',narradorLigado()?'true':'false');
+}
+
 function montarOverlay(){
  var antigo=document.getElementById('jogo-golias-tela');
  if(antigo) antigo.remove();
@@ -590,10 +639,12 @@ function montarOverlay(){
  var dir=el('div','jg-hud-dir');
  var vidas=el('span','','❤️❤️'); vidas.id='jg-vidas';
  var pedras=el('span','','🪨 0/5'); pedras.id='jg-pedras';
- var pause=el('button','','❚❚'); pause.id='jg-pause'; pause.type='button';
- pause.setAttribute('aria-label','Pausar');
+ var pause=el('button','','≡'); pause.id='jg-pause'; pause.type='button';
+ pause.setAttribute('aria-label','Pausar'); pause.title='Pausar';
  pause.onclick=function(){ if(E&&E.modo==='jogando') abrirPause(); };
- dir.append(vidas,pedras,pause);
+ var pilula=pilulaTopo(alternarNarradorTopo,'Narrador: ligar ou desligar a voz');
+ pintarMicNarrador(pilula.firstChild);
+ dir.append(vidas,pedras,pilula,pause);
  hud.append(esq,dir);
  tela.appendChild(hud);
  var fala=el('div','jg-fala'); fala.id='jg-fala'; fala.style.display='none';
@@ -646,12 +697,10 @@ function montarOverlay(){
  var refCut=el('p','ref'); refCut.id='jg-cut-ref';
  balao.append(quem,textoCut,refCut);
  var cutBotoes=el('div','jg-cut-botoes');
- var pularCut=el('button','pular','Pular'); pularCut.type='button';
- pularCut.onclick=function(){ terminarCutscene(true); };
- var continuarCut=el('button','','Continuar ▸'); continuarCut.type='button';
+ var continuarCut=el('button','','Continuar'); continuarCut.type='button';
  continuarCut.id='jg-cut-continuar';
  continuarCut.onclick=function(){ avancarCutscene(); };
- cutBotoes.append(pularCut,continuarCut);
+ cutBotoes.append(continuarCut);
  cut.append(barraCima,barraBaixo,balao,cutBotoes);
  tela.appendChild(cut);
  var virar=el('div','jg-virar'); virar.id='jg-virar';
@@ -1260,12 +1309,12 @@ function criarNpc(g,nome,x,z,op){
 function construirCena(){
  var aparelhoFraco=(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(window.innerWidth,window.innerHeight)<600);
  if(!E.renderer){
-  E.renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+  E.renderer=new THREE.WebGLRenderer({antialias:!aparelhoFracoQ(),powerPreference:'high-performance'});
   /* Fluidez no celular (A12): renderizar em 2x com sombra suave
      derrubava o aparelho junto com o louvor. No toque, 1.25x e
      sombra simples mantem bonito e leve; PC segue como era. */
   aparelhoFraco=(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(window.innerWidth,window.innerHeight)<600);
-  E.renderer.setPixelRatio(Math.min(aparelhoFraco?1.25:2,window.devicePixelRatio||1));
+  E.renderer.setPixelRatio(Math.min(aparelhoFraco?1:2,window.devicePixelRatio||1));
   E.renderer.shadowMap.enabled=true;
   E.renderer.shadowMap.type=aparelhoFraco?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
   E.renderer.outputEncoding=THREE.sRGBEncoding;
@@ -1289,7 +1338,7 @@ function construirCena(){
  g.add(ambiente);
  var sol=new THREE.DirectionalLight(0xfff2d8,1.25);
  sol.position.set(18,30,0);
- sol.castShadow=true;
+ sol.castShadow=QUALIDADE.nivel<2;
  sol.shadow.mapSize.set(aparelhoFraco?512:1024,aparelhoFraco?512:1024);
  sol.shadow.camera.left=-30; sol.shadow.camera.right=30;
  sol.shadow.camera.top=40; sol.shadow.camera.bottom=-40;
@@ -1561,6 +1610,53 @@ function atualizarPedrasVisiveis(){
 }
 
 // ===== Loop =====
+
+// ===== Qualidade adaptativa: UMA versao so (estrategia do David) =====
+// Niveis bem separados, prontos pra virar Lite/Top um dia se o A12
+// nao aguentar: 0 = bonito (PC/forte, como era); no aparelho fraco
+// comeca leve (sem antialias, pixelRatio 1, sombra simples 512) e,
+// se o fps ficar baixo, desce sozinho: 1 = resolucao 0.85x;
+// 2 = sem sombra + nevoa mais perto (objeto longe some);
+// 3 = resolucao 0.7x. PC nao desce: visual intacto.
+var QUALIDADE={fraco:null,nivel:0,quadros:0,tempoMs:0,ultimo:0,comecou:0};
+function aparelhoFracoQ(){
+ if(QUALIDADE.fraco===null){
+  try{ QUALIDADE.fraco=!!(window.matchMedia&&
+   window.matchMedia('(pointer:coarse)').matches&&
+   Math.min(window.innerWidth,window.innerHeight)<600);
+  }catch(e){ QUALIDADE.fraco=false; }
+ }
+ return QUALIDADE.fraco;
+}
+function aplicarNivelQualidade(){
+ if(!E||!E.renderer) return;
+ var base=aparelhoFracoQ()?1:2;
+ if(QUALIDADE.nivel>=3) base*=0.7;
+ else if(QUALIDADE.nivel>=1) base*=0.85;
+ E.renderer.setPixelRatio(Math.min(base,window.devicePixelRatio||1));
+ E.renderer.setSize(window.innerWidth,window.innerHeight);
+ if(QUALIDADE.nivel>=2){
+  if(E.sol) E.sol.castShadow=false; // sombra so no essencial
+  if(E.scene&&E.scene.fog){ E.scene.fog.near=34; E.scene.fog.far=88; }
+ }
+ E._modoRenderizado=null; // redesenha um quadro ja no nivel novo
+}
+function vigiarFps(agora,dtMs,cenaViva){
+ if(!cenaViva||!aparelhoFracoQ()||document.hidden||
+    !(dtMs>0)||dtMs>250){
+  QUALIDADE.quadros=0; QUALIDADE.tempoMs=0; return;
+ }
+ if(!QUALIDADE.comecou) QUALIDADE.comecou=agora;
+ if(agora-QUALIDADE.comecou<2500) return; // aquecimento
+ QUALIDADE.quadros++; QUALIDADE.tempoMs+=dtMs;
+ if(QUALIDADE.quadros<90) return;
+ var media=QUALIDADE.tempoMs/QUALIDADE.quadros;
+ QUALIDADE.quadros=0; QUALIDADE.tempoMs=0;
+ if(media>30&&QUALIDADE.nivel<3&&agora-QUALIDADE.ultimo>4000){
+  QUALIDADE.nivel++; QUALIDADE.ultimo=agora;
+  aplicarNivelQualidade();
+ }
+}
 function quadro(agora){
  if(!E||!E.rodando) return;
  E.raf=requestAnimationFrame(quadro);
@@ -1585,6 +1681,7 @@ function quadro(agora){
  /* Fluidez: atras de pause/painel nao renderiza a cena a cada
     quadro (so um quadro ao trocar de modo, pro fundo certo). */
  var cenaViva=E.modo==='jogando'||E.modo==='cutscene'||E.modo==='evento';
+ vigiarFps(agora,dt*1000,cenaViva);
  if(cenaViva||E._modoRenderizado!==E.modo){
   animarCena(dt);
   if(E.renderer&&E.scene) E.renderer.render(E.scene,E.camera);
@@ -2328,7 +2425,117 @@ function melhorVozPt(){
  }
  return voz;
 }
-function falarCutscene(texto){
+
+// ===== Voz de homem gravada nas cutscenes (pedido do David) =====
+// Narrador = amostra 3 (grave ressonante); Davi/personagens =
+// amostra 1 (grave e calma), tom ajustado na reproducao. LEVE:
+// mp3 mono 24 kbps (~25 KB/fala) em arquivos por grupo de fases
+// (vozes-*.js, base64 porque a publicacao aceita so texto); so o
+// arquivo da fala atual entra na memoria e o anterior e liberado.
+// Nada baixa ao abrir o jogo. Se o audio falhar, cai para a voz
+// do aparelho (falarCutsceneAparelho). Narrador/alarido desligado
+// = silencio, texto continua no balao.
+var VOZES_GRAVADAS={"E Davi meteu a mão no alforje, e tomou dali uma pedra, e com a funda lha atirou, e feriu o filisteu na testa. e a pedra se lhe cravou na testa, e caiu com o rosto em terra.":["vozes-golias-2","golias-1",1],"Vendo os filisteus que o seu valente estava morto, fugiram. E os homens de Israel gritaram e os perseguiram. Samuel, do monte, ergue as mãos: a batalha era do Senhor.":["vozes-golias-2","golias-2",1],"Toma um efa deste grão tostado e estes dez pães, e corre a levá-los a teus irmãos. e estes dez queijos, ao capitão de mil. E vê como estão teus irmãos.":["vozes-golias-1","golias-3",1],"Davi se levanta de madrugada, deixa as ovelhas com um guarda e chega ao acampamento de Israel, no vale de Elá. Leve a comida aos irmãos e os queijos ao capitão.":["vozes-golias-1","golias-4",1],"Escolhei dentre vós um homem que desça contra mim. Hoje desafio as tropas de Israel! Dai-me um homem, para que ambos pelejemos.":["vozes-golias-1","golias-5",0.92],"Ouvindo as palavras do filisteu, Saul e todo o Israel se espantam e temem muito. Mas Davi ouve o desafio e pergunta aos soldados o que farão ao homem que ferir este filisteu.":["vozes-golias-1","golias-6",1],"Tu não poderás ir contra este filisteu para pelejar com ele, pois és ainda moço, e ele homem de guerra desde a sua mocidade.":["vozes-golias-1","golias-7",0.92],"Teu servo apascentava as ovelhas de seu pai. e veio um leão e um urso, e tomou um cordeiro do rebanho. E eu saí após ele, e o feri, e livrei o cordeiro da sua boca.":["vozes-golias-1","golias-8",1],"Davi tirou a armadura de Saul, tomou o cajado na mão e escolheu para si cinco pedras lisas do ribeiro, e pôs no alforje de pastor que trazia.":["vozes-golias-2","golias-9",1],"Pegue as cinco pedras lisas no ribeiro, uma por uma. Elas vão aparecendo no alforje de Davi.":["vozes-golias-2","golias-10",1],"O filisteu vem vindo, e o escudeiro adiante dele. Quando Golias olha e vê Davi, despreza-o, porque era moço, ruivo e de boa aparência.":["vozes-golias-2","golias-11",1],"Aproxime-se do gigante desviando do escudeiro que guarda a passagem. Davi não vai com espada: vai em nome do Senhor.":["vozes-golias-2","golias-12",1],"Hoje mesmo o Senhor te entregará na minha mão. e toda a terra saberá que há Deus em Israel. Porque do Senhor é a batalha.":["vozes-golias-2","golias-13",1],"O filisteu se levanta e vem ao encontro de Davi, e Davi se apressa e corre para a linha de batalha. Segure para girar a funda e solte na hora certa!":["vozes-golias-2","golias-14",1],"Vem a mim, e darei a tua carne às aves do céu e às bestas do campo.":["vozes-golias-2","golias-15",0.92],"Tu vens a mim com espada, e com lança, e com escudo. porém eu venho a ti em nome do Senhor dos Exércitos, o Deus dos exércitos de Israel, a quem tens afrontado.":["vozes-golias-2","golias-16",1]};
+var audioGravado=null, arquivoVozAtual=null, carregandoVoz=null;
+function limparTextoVoz(texto){
+ return String(texto||'')
+  .replace(/\s*\([^)]*\)\s*$/,'')
+  .replace(/["\u201c\u201d\u00ab\u00bb]/g,'')
+  .replace(/\ud83d\udc40\s*/g,'')
+  .replace(/\.\.\./g,'. ').replace(/\u2026/g,'. ')
+  .replace(/\s*[\u2014\u2013]\s*/g,', ')
+  .replace(/;/g,'.')
+  .replace(/\s+/g,' ').trim();
+}
+function liberarVozesGravadas(manterArquivo){
+ if(!window.VOZES_CUTSCENE) return;
+ Object.keys(window.VOZES_CUTSCENE).forEach(function(k){
+  var entrada=null;
+  for(var t in VOZES_GRAVADAS)
+   if(VOZES_GRAVADAS[t][1]===k) entrada=VOZES_GRAVADAS[t];
+  if(!entrada||entrada[0]!==manterArquivo)
+   delete window.VOZES_CUTSCENE[k];
+ });
+ if(arquivoVozAtual!==manterArquivo) arquivoVozAtual=null;
+}
+function pararAudioGravado(){
+ if(audioGravado){
+  try{ audioGravado.pause(); audioGravado.removeAttribute('src');
+   audioGravado.load(); }catch(e){}
+  audioGravado=null;
+ }
+}
+function carregarArquivoVoz(arquivo){
+ if(arquivoVozAtual===arquivo&&window.VOZES_CUTSCENE)
+  return Promise.resolve(true);
+ if(carregandoVoz&&carregandoVoz.arquivo===arquivo)
+  return carregandoVoz.promessa;
+ liberarVozesGravadas(arquivo); // grupo anterior sai da memoria
+ var promessa=new Promise(function(resolve){
+  var sc=document.createElement('script');
+  sc.src=arquivo+'.js';
+  sc.onload=function(){ arquivoVozAtual=arquivo; resolve(true); };
+  sc.onerror=function(){ resolve(false); };
+  document.head.appendChild(sc);
+ }).then(function(ok){
+  if(carregandoVoz&&carregandoVoz.arquivo===arquivo) carregandoVoz=null;
+  return ok;
+ });
+ carregandoVoz={arquivo:arquivo,promessa:promessa};
+ return promessa;
+}
+function falarCutscene(texto,quem){
+ try{
+  if(!texto) return;
+  if(typeof alaridoLigado==='function'&&!alaridoLigado()) return;
+  if(!narradorLigado()) return;
+  var limpo=limparTextoVoz(texto);
+  var entrada=VOZES_GRAVADAS[limpo];
+  if(!entrada||typeof Audio==='undefined'){
+   falarCutsceneAparelho(texto,quem); return;
+  }
+  pararVozCutscene(); // para fala anterior (audio e aparelho)
+  var meuToken=++vozTokenCutscene;
+  vozAtivaCutscene=true;
+  var comecou=false, caiu=false;
+  var espera=setTimeout(function(){ reserva(); },8000);
+  function reserva(){
+   if(caiu||comecou||meuToken!==vozTokenCutscene) return;
+   caiu=true; clearTimeout(espera); pararAudioGravado();
+   vozAtivaCutscene=false;
+   falarCutsceneAparelho(texto,quem);
+  }
+  carregarArquivoVoz(entrada[0]).then(function(ok){
+   if(meuToken!==vozTokenCutscene){ clearTimeout(espera); return; }
+   var b64=ok&&window.VOZES_CUTSCENE&&window.VOZES_CUTSCENE[entrada[1]];
+   if(!b64){ reserva(); return; }
+   try{
+    var bin=atob(b64), bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    var url=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
+    var audio=new Audio(url);
+    audioGravado=audio;
+    audio.playbackRate=entrada[2]||1;
+    try{ audio.preservesPitch=false; }catch(e){}
+    audio.addEventListener('playing',function(){
+     comecou=true; clearTimeout(espera); });
+    audio.addEventListener('ended',function(){
+     clearTimeout(espera);
+     try{ URL.revokeObjectURL(url); }catch(e){}
+     if(audioGravado===audio) audioGravado=null;
+     if(meuToken===vozTokenCutscene) vozAtivaCutscene=false;
+    });
+    audio.addEventListener('error',function(){
+     try{ URL.revokeObjectURL(url); }catch(e){}
+     reserva();
+    });
+    var p=audio.play();
+    if(p&&p.catch) p.catch(function(){ if(!comecou) reserva(); });
+   }catch(e){ reserva(); }
+  });
+ }catch(e){ try{ falarCutsceneAparelho(texto,quem); }catch(e2){} }
+}
+function falarCutsceneAparelho(texto,quem){
  try{
   if(!('speechSynthesis' in window)||!texto) return;
   if(typeof alaridoLigado==='function'&&!alaridoLigado()) return;
@@ -2388,6 +2595,7 @@ function falarCutscene(texto){
 }
 function pararVozCutscene(){
  vozTokenCutscene++;
+ pararAudioGravado();
  if(!vozAtivaCutscene) return;
  vozAtivaCutscene=false;
  try{
@@ -2416,7 +2624,7 @@ function mostrarPassoCutscene(){
  if(ref) ref.textContent='Está escrito em '+passo.ref;
  if(continuar) continuar.textContent=
   c.indice>=c.passos.length-1?'Continuar ▸':'Continuar ▸';
- falarCutscene(passo.texto);
+ falarCutscene(passo.texto,passo.quem);
 }
 function avancarCutscene(){
  var c=E.cutscene;
@@ -2505,19 +2713,15 @@ function mostrarIntro(){
  var fase=FASES[E.fase];
  definirModo('intro');
  var caixa=caixaPainel();
- caixa.appendChild(el('p','jg-tag',
-  TITULO.toUpperCase()+' · FASE '+(E.fase+1)+' DE '+FASES.length));
+ // Fase apresenta 1x na frente (David): nome + texto biblico + Continuar.
  caixa.appendChild(el('h3','',fase.titulo));
  caixa.appendChild(el('p','jg-historia',fase.historia));
  var falaBox=el('div','jg-fala-painel');
- falaBox.appendChild(el('p','ref',fase.rotuloFala+' — '+fase.falaRef));
  falaBox.appendChild(el('p','',fase.fala));
+ falaBox.appendChild(el('p','ref','Está escrito em '+fase.falaRef));
  caixa.appendChild(falaBox);
- caixa.appendChild(el('p','jg-objetivo','Como jogar: '+fase.como));
  linhaBotoes(caixa,[
-  {texto:'Começar',classe:'jg-azul',fn:function(){ definirModo('jogando'); }},
-  botaoAviso(mostrarIntro),
-  {texto:'Sair do jogo',classe:'jg-preto',fn:function(){ fecharInterno(true); }}
+  {texto:'Continuar',classe:'jg-azul',fn:function(){ definirModo('jogando'); }}
  ]);
 }
 function completarFase(){
@@ -2597,6 +2801,18 @@ function mostrarFinal(p){
   {texto:'Voltar aos jogos',classe:'jg-preto',fn:function(){ fecharInterno(true); }}
  ]);
 }
+
+// Botao de louvor padrao (mesmo dos outros jogos): pausa/retoma o
+// louvor do YouTube/pasta sem sair do jogo e sem puxar de aba.
+function botaoLouvorPause(classe,reabrir){
+ var estado=null;
+ try{ estado=window.RC_MIDIA?window.RC_MIDIA.estadoAtual():null; }catch(e){}
+ return {texto:estado&&estado.tocando?'⏸️ Pausar o louvor':'🎵 Retomar o louvor',
+  classe:classe,fn:function(){
+   try{ if(window.RC_MIDIA) window.RC_MIDIA.alternarPausa(); }catch(e){}
+   if(reabrir) reabrir();
+  }};
+}
 function abrirPause(voltou){
  var fase=FASES[E.fase];
  E.girando=false; // pausar no meio do giro cancela o arremesso
@@ -2622,6 +2838,7 @@ function abrirPause(voltou){
      fase.titulo.toLowerCase()+'.',
      [{texto:'Continuar',classe:'jg-azul',
        fn:function(){ definirModo('jogando'); }}]);
+ linhaBotoes(caixa,[botaoLouvorPause('jg-azul',function(){ abrirPause(voltou); })]);
    }},
   botaoAviso(abrirPause),
   {texto:'Sair',classe:'jg-preto',fn:function(){ fecharInterno(true); }}
@@ -2696,7 +2913,7 @@ function fecharInterno(avisarSaida){
  var sessao=E;
  E=null;
  sessao.rodando=false;
- pararVozCutscene();
+ pararVozCutscene(); liberarVozesGravadas(null);
  cancelAnimationFrame(sessao.raf);
  clearTimeout(sessao.timerHud);
  clearTimeout(sessao.timerFala);

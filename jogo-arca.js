@@ -191,12 +191,19 @@ var CSS_JA=[
 '.ja-hud-dir{display:flex;align-items:center;gap:10px;flex:none}',
 '.ja-contador{background:rgba(10,30,50,.65);border:2px solid rgba(255,255,255,.8);border-radius:999px;padding:9px 16px;font-size:15.5px;font-weight:bold;max-width:46vw;box-sizing:border-box;text-align:center;overflow-wrap:break-word;line-height:1.3}',
 '.ja-contador.ja-urgente{background:rgba(160,30,30,.8)}',
-'#ja-microfone{pointer-events:auto;width:46px;height:46px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(10,30,50,.65);color:#fff;font-size:19px;cursor:pointer}',
-'#ja-microfone.ja-mic-ligado{background:#1e7a3c}',
+'#ja-microfone.ja-mic-ligado{background:#dff3e4;color:#14532d}',
 '#ja-microfone.ja-falando{box-shadow:0 0 0 4px rgba(74,222,128,.85)}',
 '.ja-voz-quem{position:absolute;top:74px;right:12px;z-index:4;background:rgba(10,30,50,.75);color:#fff;border:2px solid rgba(74,222,128,.9);border-radius:999px;padding:6px 14px;font-weight:bold;font-size:13px;max-width:70vw;overflow-wrap:break-word}',
 '.ja-voz-aviso{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:8;width:max-content;max-width:min(560px,92vw);box-sizing:border-box;background:rgba(255,255,255,.96);color:#4a3319;border-radius:18px;padding:10px 18px;font-weight:bold;font-size:14px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.35)}',
-'#ja-pause{pointer-events:auto;width:46px;height:46px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(10,30,50,.65);color:#fff;font-size:17px;cursor:pointer}',
+'#ja-pause{pointer-events:auto;width:48px;height:48px;flex:none;border-radius:50%;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22)}',
+'.ja-pilula{pointer-events:none;display:flex;align-items:center;gap:10px;flex:none}',
+'.ja-pilula-btn{pointer-events:auto;width:48px;height:48px;flex:none;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22)}',
+'.ja-pilula-btn.desligado{opacity:.35}',
+'.ja-pilula-btn:active{background:#eef2f6}',
+'.ja-hud-esq{display:none!important}',
+'.ja-contador{display:none!important}',
+
+
 '.ja-fala{position:absolute;top:74px;left:50%;transform:translateX(-50%);z-index:3;width:max-content;max-width:min(620px,92vw);box-sizing:border-box;max-height:36vh;max-height:36dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;overflow-wrap:break-word;line-height:1.4;background:rgba(255,255,255,.95);color:#4a3319;border-radius:22px;padding:9px 18px;font-weight:bold;font-size:14.5px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}',
 '.ja-joy{position:absolute;left:26px;bottom:26px;z-index:3;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);touch-action:none}',
 '.ja-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.78);border:2px solid rgba(20,50,80,.5);transform:translate(-50%,-50%);pointer-events:none}',
@@ -206,20 +213,20 @@ var CSS_JA=[
 '#ja-correr.ativo{background:#e8a33d}',
 '.ja-virar{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;text-align:center;background:#10283f;color:#fff;padding:24px;box-sizing:border-box;overflow:auto;touch-action:pan-y;overflow-wrap:break-word}',
 '.ja-painel{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(5,15,28,.55);padding:16px;box-sizing:border-box}',
-'.ja-caixa{background:rgba(13,32,54,.96);color:#eef4fb;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:20px 22px;max-width:660px;width:100%;max-height:94%;max-height:94dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 18px 50px rgba(0,0,0,.5);box-sizing:border-box}',
-'.ja-caixa h3{margin:4px 0 8px;font-size:20px;color:#fff}',
-'.ja-tag{letter-spacing:2px;font-size:11.5px;font-weight:bold;color:#ffd94d;margin:0}',
-'.ja-ref{color:#b9c9da;font-size:12.5px}',
+'.ja-caixa{background:#fff;color:#1c2733;border:1px solid rgba(20,30,45,.12);border-radius:22px;padding:20px 22px;max-width:660px;width:100%;max-height:94%;max-height:94dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 14px 40px rgba(0,0,0,.28);box-sizing:border-box}',
+'.ja-caixa h3{margin:4px 0 8px;font-size:20px;color:#14181f}',
+'.ja-tag{letter-spacing:2px;font-size:11.5px;font-weight:bold;color:#a87b00;margin:0}',
+'.ja-ref{color:#5b6b7a;font-size:12.5px}',
 '.ja-historia{font-size:15px;line-height:1.55}',
-'.ja-objetivo{font-size:13px;color:#ffd94d;font-weight:bold;line-height:1.5}',
-'.ja-verso{font-family:Lora,Georgia,serif;background:rgba(255,255,255,.07);border-left:4px solid #ffd94d;border-radius:8px;padding:12px 14px;margin:12px 0;line-height:1.65}',
-'.ja-verso .ref{color:#ffd94d;font-weight:bold;font-size:13px;margin:0 0 6px}',
+'.ja-objetivo{font-size:13px;color:#8a6500;font-weight:bold;line-height:1.5}',
+'.ja-verso{font-family:Lora,Georgia,serif;background:#fdf6e0;border-left:4px solid #e8b93d;border-radius:8px;padding:12px 14px;margin:12px 0;line-height:1.65}',
+'.ja-verso .ref{color:#8a6500;font-weight:bold;font-size:13px;margin:0 0 6px}',
 '.ja-verso p{margin:6px 0}',
 '.ja-linha-botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}',
 '.ja-linha-botoes button{flex:1;min-width:min(140px,100%);overflow-wrap:break-word;white-space:normal;border:0;border-radius:12px;padding:15px 16px;font-size:15px;font-weight:bold;cursor:pointer;color:#fff}',
 '.ja-linha-botoes button:disabled{opacity:.45;cursor:default}',
 '.ja-azul{background:#1a73c9}.ja-vermelho{background:#c92b3a}.ja-amarelo{background:#e8b93d;color:#3a2c00!important}.ja-preto{background:#111}.ja-verde{background:#2e8a4f}',
-'.ja-caixa textarea{width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font-size:16px}',
+'.ja-caixa textarea{width:100%;box-sizing:border-box;border:1px solid rgba(20,30,45,.25);border-radius:12px;padding:10px;font-size:16px;color:#1c2733;background:#fff}',
 '.ja-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}',
 '@media (max-width:560px){.ja-grade{grid-template-columns:repeat(2,1fr)}}',
 '.ja-carta{border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);color:#eef4fb;border-radius:14px;padding:12px 6px;font-size:13.5px;cursor:pointer;text-align:center;line-height:1.35;overflow-wrap:break-word;white-space:normal;min-width:0}',
@@ -227,7 +234,7 @@ var CSS_JA=[
 '.ja-carta .ja-cor{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.8);vertical-align:-2px;margin-right:5px}',
 '.ja-carta.ja-escolhido{border-color:#ffd94d;background:rgba(255,217,77,.18)}',
 '.ja-opcoes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}',
-'.ja-opcoes button{flex:1;min-width:min(96px,100%);overflow-wrap:break-word;white-space:normal;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);color:#eef4fb;border-radius:12px;padding:13px 8px;font-size:14.5px;cursor:pointer}',
+'.ja-opcoes button{flex:1;min-width:min(96px,100%);overflow-wrap:break-word;white-space:normal;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);color:#1c2733;border-radius:12px;padding:13px 8px;font-size:14.5px;cursor:pointer}',
 '.ja-opcoes button.ja-escolhido{border-color:#ffd94d;background:rgba(255,217,77,.18)}',
 '.ja-codigo{font-size:40px;font-weight:bold;letter-spacing:8px;text-align:center;color:#ffd94d;background:rgba(255,255,255,.08);border:2px dashed rgba(255,217,77,.6);border-radius:14px;padding:12px 6px;margin:12px 0}',
 '.ja-entrada-codigo{width:100%;box-sizing:border-box;border-radius:12px;padding:14px;font-size:24px;font-weight:bold;letter-spacing:6px;text-align:center;text-transform:uppercase}',
@@ -667,6 +674,47 @@ function iniciarJogoArca(container,callbacks){
          estado:function(){ return E; }};
 }
 
+
+// Topo estilo pilula branca (print do David): circulo de pause de um
+// lado e pilula com microfone + play do louvor do outro, icone de
+// linha preto, borda fina e sombra suave.
+var ICONE_MIC_LINHA='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
+var ICONE_PLAY_LINHA='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
+var ICONE_PAUSA_LINHA='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>';
+function pilulaTopo(micFn,micRotulo,playFn){
+ var pil=el('div','ja-pilula');
+ var mic=el('button','ja-pilula-btn'); mic.type='button'; mic.id='ja-mic-topo';
+ mic.setAttribute('aria-label',micRotulo); mic.title=micRotulo;
+ mic.innerHTML=ICONE_MIC_LINHA; mic.onclick=function(){ micFn(mic); };
+ var play=el('button','ja-pilula-btn'); play.type='button'; play.id='ja-play-topo';
+ play.setAttribute('aria-label','Pausar ou retomar o louvor');
+ play.title='Louvor: pausar ou retomar';
+ function pintar(){
+  var est=null;
+  try{ est=window.RC_MIDIA?window.RC_MIDIA.estadoAtual():null; }catch(e){}
+  play.innerHTML=est&&est.tocando?ICONE_PAUSA_LINHA:ICONE_PLAY_LINHA;
+ }
+ pintar();
+ play.onclick=function(){
+  if(playFn){ playFn(); return; }
+  try{ if(window.RC_MIDIA) window.RC_MIDIA.alternarPausa(); }catch(e){}
+  setTimeout(pintar,350);
+ };
+ pil.append(mic,play);
+ return pil;
+}
+function alternarNarradorTopo(btn){
+ try{ localStorage.setItem('rc_narrador_jogos',narradorLigado()?'0':'1'); }
+ catch(e){}
+ if(!narradorLigado()) void 0;
+ pintarMicNarrador(btn);
+}
+function pintarMicNarrador(btn){
+ if(!btn) return;
+ btn.classList.toggle('desligado',!narradorLigado());
+ btn.setAttribute('aria-pressed',narradorLigado()?'true':'false');
+}
+
 function montarOverlay(){
  var antigo=document.getElementById('jogo-arca-tela');
  if(antigo) antigo.remove();
@@ -679,16 +727,15 @@ function montarOverlay(){
  var dir=el('div','ja-hud-dir');
  var contador=el('span','ja-contador','🐾 0/7'); contador.id='ja-contador';
  var relogio=el('span','ja-contador','⏳ 0:00'); relogio.id='ja-relogio';
- var pause=el('button','','❚❚'); pause.id='ja-pause'; pause.type='button';
- pause.setAttribute('aria-label','Pausar');
+ var pause=el('button','','≡'); pause.id='ja-pause'; pause.type='button';
+ pause.setAttribute('aria-label','Pausar'); pause.title='Pausar';
  pause.onclick=function(){ if(E&&E.modo==='jogando') abrirPause(); };
- var mic=el('button','','🎙️'); mic.id='ja-microfone'; mic.type='button';
+ var pilula=pilulaTopo(function(){ alternarMicrofone(); },
+  'Microfone: conversar com a sala');
+ var mic=pilula.firstChild; mic.id='ja-microfone';
  mic.style.display='none';
- mic.setAttribute('aria-label','Ativar microfone para conversar na sala');
  mic.setAttribute('aria-pressed','false');
- mic.title='Microfone: conversar com a sala';
- mic.onclick=function(){ alternarMicrofone(); };
- dir.append(contador,relogio,mic,pause);
+ dir.append(contador,relogio,pilula,pause);
  hud.append(esq,dir);
  tela.appendChild(hud);
  var fala=el('div','ja-fala'); fala.id='ja-fala'; fala.style.display='none';
@@ -1300,12 +1347,12 @@ function construirCena(){
  var aparelhoFraco=(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(window.innerWidth,window.innerHeight)<600);
  if(!E.renderer){
   // WebGL pode falhar em aparelho antigo: quem chama mostra o erro.
-  E.renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+  E.renderer=new THREE.WebGLRenderer({antialias:!aparelhoFracoQ(),powerPreference:'high-performance'});
   /* Fluidez no celular (A12): renderizar em 2x com sombra suave
      derrubava o aparelho junto com o louvor. No toque, 1.25x e
      sombra simples mantem bonito e leve; PC segue como era. */
   aparelhoFraco=(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(window.innerWidth,window.innerHeight)<600);
-  E.renderer.setPixelRatio(Math.min(aparelhoFraco?1.25:2,window.devicePixelRatio||1));
+  E.renderer.setPixelRatio(Math.min(aparelhoFraco?1:2,window.devicePixelRatio||1));
   E.renderer.shadowMap.enabled=true;
   E.renderer.shadowMap.type=aparelhoFraco?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
   E.renderer.outputEncoding=THREE.sRGBEncoding;
@@ -1330,7 +1377,7 @@ function construirCena(){
  E.ambiente=ambiente;
  var sol=new THREE.DirectionalLight(0xfff2d8,1.25);
  sol.position.set(20,32,0);
- sol.castShadow=true;
+ sol.castShadow=QUALIDADE.nivel<2;
  sol.shadow.mapSize.set(aparelhoFraco?512:1024,aparelhoFraco?512:1024);
  sol.shadow.camera.left=-34; sol.shadow.camera.right=34;
  sol.shadow.camera.top=44; sol.shadow.camera.bottom=-44;
@@ -1577,6 +1624,53 @@ function pertoDaRampa(x,z){
 }
 
 // ===== Loop =====
+
+// ===== Qualidade adaptativa: UMA versao so (estrategia do David) =====
+// Niveis bem separados, prontos pra virar Lite/Top um dia se o A12
+// nao aguentar: 0 = bonito (PC/forte, como era); no aparelho fraco
+// comeca leve (sem antialias, pixelRatio 1, sombra simples 512) e,
+// se o fps ficar baixo, desce sozinho: 1 = resolucao 0.85x;
+// 2 = sem sombra + nevoa mais perto (objeto longe some);
+// 3 = resolucao 0.7x. PC nao desce: visual intacto.
+var QUALIDADE={fraco:null,nivel:0,quadros:0,tempoMs:0,ultimo:0,comecou:0};
+function aparelhoFracoQ(){
+ if(QUALIDADE.fraco===null){
+  try{ QUALIDADE.fraco=!!(window.matchMedia&&
+   window.matchMedia('(pointer:coarse)').matches&&
+   Math.min(window.innerWidth,window.innerHeight)<600);
+  }catch(e){ QUALIDADE.fraco=false; }
+ }
+ return QUALIDADE.fraco;
+}
+function aplicarNivelQualidade(){
+ if(!E||!E.renderer) return;
+ var base=aparelhoFracoQ()?1:2;
+ if(QUALIDADE.nivel>=3) base*=0.7;
+ else if(QUALIDADE.nivel>=1) base*=0.85;
+ E.renderer.setPixelRatio(Math.min(base,window.devicePixelRatio||1));
+ E.renderer.setSize(window.innerWidth,window.innerHeight);
+ if(QUALIDADE.nivel>=2){
+  if(E.sol) E.sol.castShadow=false; // sombra so no essencial
+  if(E.scene&&E.scene.fog){ E.scene.fog.near=34; E.scene.fog.far=88; }
+ }
+ E._modoRenderizado=null; // redesenha um quadro ja no nivel novo
+}
+function vigiarFps(agora,dtMs,cenaViva){
+ if(!cenaViva||!aparelhoFracoQ()||document.hidden||
+    !(dtMs>0)||dtMs>250){
+  QUALIDADE.quadros=0; QUALIDADE.tempoMs=0; return;
+ }
+ if(!QUALIDADE.comecou) QUALIDADE.comecou=agora;
+ if(agora-QUALIDADE.comecou<2500) return; // aquecimento
+ QUALIDADE.quadros++; QUALIDADE.tempoMs+=dtMs;
+ if(QUALIDADE.quadros<90) return;
+ var media=QUALIDADE.tempoMs/QUALIDADE.quadros;
+ QUALIDADE.quadros=0; QUALIDADE.tempoMs=0;
+ if(media>30&&QUALIDADE.nivel<3&&agora-QUALIDADE.ultimo>4000){
+  QUALIDADE.nivel++; QUALIDADE.ultimo=agora;
+  aplicarNivelQualidade();
+ }
+}
 function quadro(agora){
  if(!E||!E.rodando) return;
  E.raf=requestAnimationFrame(quadro);
@@ -1594,6 +1688,7 @@ function quadro(agora){
  if(E.modo==='jogando'||(E.modo==='pausa'&&E.multi.ativo))
   salvarSnapshotThrottle();
  var cenaViva=E.modo==='jogando'||(E.modo==='pausa'&&E.multi.ativo);
+ vigiarFps(agora,dt*1000,cenaViva);
  if(cenaViva||E._modoRenderizado!==E.modo){
   animarCena(dt);
   if(E.renderer&&E.scene&&E.camera) E.renderer.render(E.scene,E.camera);
@@ -2225,22 +2320,12 @@ function mostrarIntro(){
  definirModo('intro');
  var caixa=caixaPainel(true);
  var texto=caixaCenaTexto(caixa);
- texto.appendChild(el('p','ja-tag',
-  TITULO.toUpperCase()+' · FASE '+(E.fase+1)+' DE '+FASES.length+' · '+fase.ref));
+ // Fase apresenta 1x na frente (David): nome + texto biblico + Continuar.
  texto.appendChild(el('h3','',fase.titulo));
  texto.appendChild(el('p','ja-historia',fase.historia));
  caixaVersiculo(texto,fase.ref);
- texto.appendChild(el('p','ja-objetivo',
-  'Objetivo: levar '+E.totalAnimais+' animais para dentro da arca em '+
-  formatarTempo(fase.tempo)+', antes de a chuva chegar. '+
-  'Ande com o joystick (no PC, W/A/S/D ou setas) e arraste a tela para girar a câmera. '+
-  'Perto de um animal, aperte o botão de ação (E no PC) para pegar: os pequenos vão no colo '+
-  'e os grandes você puxa pela corda, um de cada vez. Leve até o anel dourado no pé da rampa '+
-  'e aperte o botão para entregar. Correr (Shift) ajuda, mas animal assustado foge de quem corre perto.'));
  linhaBotoes(caixa,[
-  {texto:'Começar',classe:'ja-azul',fn:function(){ comecarJogando(); }},
-  botaoAviso(mostrarIntro),
-  {texto:'Sair do jogo',classe:'ja-preto',fn:function(){ fecharInterno(true); }}
+  {texto:'Continuar',classe:'ja-azul',fn:function(){ comecarJogando(); }}
  ]);
 }
 function mostrarVitoria(){
@@ -2352,6 +2437,18 @@ function mostrarFinal(p){
   fn:function(){ fecharInterno(true); }});
  linhaBotoes(caixa,botoes);
 }
+
+// Botao de louvor padrao (mesmo dos outros jogos): pausa/retoma o
+// louvor do YouTube/pasta sem sair do jogo e sem puxar de aba.
+function botaoLouvorPause(classe,reabrir){
+ var estado=null;
+ try{ estado=window.RC_MIDIA?window.RC_MIDIA.estadoAtual():null; }catch(e){}
+ return {texto:estado&&estado.tocando?'⏸️ Pausar o louvor':'🎵 Retomar o louvor',
+  classe:classe,fn:function(){
+   try{ if(window.RC_MIDIA) window.RC_MIDIA.alternarPausa(); }catch(e){}
+   if(reabrir) reabrir();
+  }};
+}
 function abrirPause(){
  var fase=FASES[E.fase];
  definirModo('pausa');
@@ -2377,6 +2474,7 @@ function abrirPause(){
      fase.titulo.toLowerCase()+'.',
      [{texto:'Continuar',classe:'ja-azul',
        fn:function(){ definirModo('jogando'); }}]);
+ linhaBotoes(caixa,[botaoLouvorPause('ja-azul',abrirPause)]);
    }},
   botaoAviso(abrirPause),
   {texto:'Sair',classe:'ja-preto',fn:function(){ fecharInterno(true); }}

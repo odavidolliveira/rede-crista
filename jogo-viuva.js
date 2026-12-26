@@ -79,7 +79,15 @@ var CSS_JV=[
 '.jv-hud-esq b{font-size:15px}.jv-hud-esq span{font-size:12.5px;line-height:1.35}',
 '.jv-hud-dir{display:flex;align-items:center;gap:10px;flex:none}',
 '.jv-contador{background:rgba(43,29,18,.72);border:2px solid rgba(255,217,77,.85);border-radius:999px;padding:9px 16px;font-size:15.5px;font-weight:bold;max-width:42vw;box-sizing:border-box;text-align:center;overflow-wrap:break-word;line-height:1.3}',
-'#jv-pause{pointer-events:auto;width:46px;height:46px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(43,29,18,.72);color:#fff;font-size:17px;cursor:pointer}',
+'#jv-pause{pointer-events:auto;width:48px;height:48px;flex:none;border-radius:50%;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22)}',
+'.jv-pilula{pointer-events:none;display:flex;align-items:center;gap:10px;flex:none}',
+'.jv-pilula-btn{pointer-events:auto;width:48px;height:48px;flex:none;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22)}',
+'.jv-pilula-btn.desligado{opacity:.35}',
+'.jv-pilula-btn:active{background:#eef2f6}',
+'.jv-hud-esq{display:none!important}',
+'.jv-contador{display:none!important}',
+
+
 '.jv-fala{position:absolute;top:78px;left:50%;transform:translateX(-50%);z-index:3;width:max-content;max-width:min(620px,92vw);box-sizing:border-box;max-height:36vh;max-height:36dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;overflow-wrap:break-word;line-height:1.4;background:rgba(255,248,230,.96);color:#4a3319;border-radius:22px;padding:9px 18px;font-weight:bold;font-size:14.5px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}',
 '.jv-joy{position:absolute;left:26px;bottom:26px;z-index:3;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);touch-action:none}',
 '.jv-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.8);border:2px solid rgba(74,51,25,.55);transform:translate(-50%,-50%);pointer-events:none}',
@@ -90,23 +98,23 @@ var CSS_JV=[
 '.jv-dialogo{position:absolute;left:50%;top:74px;transform:translateX(-50%);z-index:6;width:min(560px,94vw);max-height:36vh;max-height:36dvh;flex-direction:column;background:rgba(20,32,54,.88);color:#eef4fb;border:1px solid rgba(255,217,77,.55);border-radius:14px;padding:10px 14px;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.4)}',
 '.jv-dialogo .jv-falante{color:#ffd94d;font-weight:bold;font-size:12px;letter-spacing:1px;margin:0 0 3px;text-transform:uppercase;flex:none;overflow-wrap:break-word}',
 '.jv-dialogo .jv-texto{font-size:clamp(13.5px,3.8vw,15px);line-height:1.45;margin:0;overflow:auto;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word}',
-'.jv-dialogo .jv-ref{color:#b9c9da;font-size:12px;margin:4px 0 0;flex:none;overflow-wrap:break-word}',
+'.jv-dialogo .jv-ref{color:#5b6b7a;font-size:12px;margin:4px 0 0;flex:none;overflow-wrap:break-word}',
 '.jv-dialogo .jv-linha-botoes{margin-top:8px}',
 '.jv-dialogo .jv-linha-botoes{justify-content:flex-end}',
 '.jv-dialogo .jv-linha-botoes button{flex:0 0 auto;min-width:0;padding:7px 14px;font-size:15px;border-radius:999px}',
 '.jv-painel{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(5,15,28,.55);padding:16px;box-sizing:border-box}',
-'.jv-caixa{background:rgba(13,32,54,.97);color:#eef4fb;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:20px 22px;max-width:660px;width:100%;max-height:94%;max-height:94dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 18px 50px rgba(0,0,0,.5);box-sizing:border-box}',
-'.jv-caixa h3{margin:4px 0 8px;font-size:20px;color:#fff}',
-'.jv-tag{letter-spacing:2px;font-size:11.5px;font-weight:bold;color:#ffd94d;margin:0}',
+'.jv-caixa{background:#fff;color:#1c2733;border:1px solid rgba(20,30,45,.12);border-radius:22px;padding:20px 22px;max-width:660px;width:100%;max-height:94%;max-height:94dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 14px 40px rgba(0,0,0,.28);box-sizing:border-box}',
+'.jv-caixa h3{margin:4px 0 8px;font-size:20px;color:#14181f}',
+'.jv-tag{letter-spacing:2px;font-size:11.5px;font-weight:bold;color:#a87b00;margin:0}',
 '.jv-ref2{color:#b9c9da;font-size:12.5px}',
 '.jv-historia{font-size:15px;line-height:1.55}',
-'.jv-objetivo{font-size:13px;color:#ffd94d;font-weight:bold;line-height:1.5}',
-'.jv-verso{font-family:Lora,Georgia,serif;background:rgba(255,255,255,.07);border-left:4px solid #ffd94d;border-radius:8px;padding:12px 14px;margin:12px 0;line-height:1.65}',
-'.jv-verso .ref{color:#ffd94d;font-weight:bold;font-size:13px;margin:0 0 6px}',
+'.jv-objetivo{font-size:13px;color:#8a6500;font-weight:bold;line-height:1.5}',
+'.jv-verso{font-family:Lora,Georgia,serif;background:#fdf6e0;border-left:4px solid #e8b93d;border-radius:8px;padding:12px 14px;margin:12px 0;line-height:1.65}',
+'.jv-verso .ref{color:#8a6500;font-weight:bold;font-size:13px;margin:0 0 6px}',
 '.jv-linha-botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;flex:none}',
 '.jv-linha-botoes button{flex:1;min-width:min(140px,100%);overflow-wrap:break-word;white-space:normal;border:0;border-radius:12px;padding:15px 16px;font-size:15px;font-weight:bold;cursor:pointer;color:#fff}',
 '.jv-azul{background:#1a73c9}.jv-vermelho{background:#c92b3a}.jv-amarelo{background:#e8b93d;color:#3a2c00!important}.jv-preto{background:#111}.jv-verde{background:#2e8a4f}',
-'.jv-caixa textarea{width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font-size:16px}'
+'.jv-caixa textarea{width:100%;box-sizing:border-box;border:1px solid rgba(20,30,45,.25);border-radius:12px;padding:10px;font-size:16px;color:#1c2733;background:#fff}'
 ].join('\n');
 
 function injetarCss(){
@@ -218,6 +226,47 @@ function iniciarJogoViuva(container,callbacks){
          estado:function(){ return E; }};
 }
 
+
+// Topo estilo pilula branca (print do David): circulo de pause de um
+// lado e pilula com microfone + play do louvor do outro, icone de
+// linha preto, borda fina e sombra suave.
+var ICONE_MIC_LINHA='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
+var ICONE_PLAY_LINHA='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
+var ICONE_PAUSA_LINHA='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>';
+function pilulaTopo(micFn,micRotulo,playFn){
+ var pil=el('div','jv-pilula');
+ var mic=el('button','jv-pilula-btn'); mic.type='button'; mic.id='jv-mic-topo';
+ mic.setAttribute('aria-label',micRotulo); mic.title=micRotulo;
+ mic.innerHTML=ICONE_MIC_LINHA; mic.onclick=function(){ micFn(mic); };
+ var play=el('button','jv-pilula-btn'); play.type='button'; play.id='jv-play-topo';
+ play.setAttribute('aria-label','Pausar ou retomar o louvor');
+ play.title='Louvor: pausar ou retomar';
+ function pintar(){
+  var est=null;
+  try{ est=window.RC_MIDIA?window.RC_MIDIA.estadoAtual():null; }catch(e){}
+  play.innerHTML=est&&est.tocando?ICONE_PAUSA_LINHA:ICONE_PLAY_LINHA;
+ }
+ pintar();
+ play.onclick=function(){
+  if(playFn){ playFn(); return; }
+  try{ if(window.RC_MIDIA) window.RC_MIDIA.alternarPausa(); }catch(e){}
+  setTimeout(pintar,350);
+ };
+ pil.append(mic,play);
+ return pil;
+}
+function alternarNarradorTopo(btn){
+ try{ localStorage.setItem('rc_narrador_jogos',narradorLigado()?'0':'1'); }
+ catch(e){}
+ if(!narradorLigado()) pararVozCutscene();
+ pintarMicNarrador(btn);
+}
+function pintarMicNarrador(btn){
+ if(!btn) return;
+ btn.classList.toggle('desligado',!narradorLigado());
+ btn.setAttribute('aria-pressed',narradorLigado()?'true':'false');
+}
+
 function montarOverlay(){
  var tela=el('div','jv-tela'); tela.id='jogo-viuva-tela';
  var canvas=document.createElement('canvas');
@@ -225,7 +274,7 @@ function montarOverlay(){
  canvas.setAttribute('aria-label','Casa da viúva: ande com o joystick e use o botão de ação');
  tela.appendChild(canvas);
 
- var hud=el('div','jv-hud');
+ var hud=el('div','jv-hud'); hud.id='jv-hud';
  var esq=el('div','jv-hud-esq');
  var tituloHud=el('b','',TITULO); tituloHud.id='jv-hud-titulo';
  var objetivoHud=el('span',''); objetivoHud.id='jv-hud-objetivo';
@@ -233,12 +282,14 @@ function montarOverlay(){
  var dir=el('div','jv-hud-dir');
  var contador=el('span','jv-contador','🏺 0/'+TOTAL_VASILHAS);
  contador.id='jv-contador';
- var pause=el('button','','❚❚'); pause.id='jv-pause'; pause.type='button';
- pause.setAttribute('aria-label','Pausar');
+ var pause=el('button','','≡'); pause.id='jv-pause'; pause.type='button';
+ pause.setAttribute('aria-label','Pausar'); pause.title='Pausar';
  pause.onclick=function(){
   if(E&&(E.modo==='jogando'||E.modo==='cutscene')) abrirPause();
  };
- dir.append(contador,pause);
+ var pilula=pilulaTopo(alternarNarradorTopo,'Narrador: ligar ou desligar a voz');
+ pintarMicNarrador(pilula.firstChild);
+ dir.append(contador,pilula,pause);
  hud.append(esq,dir);
  tela.appendChild(hud);
 
@@ -257,7 +308,17 @@ function montarOverlay(){
  ajuda.type='button'; ajuda.style.display='none';
  ajuda.setAttribute('aria-label','Pedir ajuda aos filhos para buscar uma vasilha');
  ajuda.onclick=function(){ pedirAjudaFilhos(); };
- botoes.append(ajuda,acao);
+ var correr=el('button','','🏃 Correr'); correr.id='jv-correr'; correr.type='button';
+ function ligarCorrerViuva(e){ e.preventDefault(); if(E){ E.correndo=true; correr.classList.add('ativo'); } }
+ function desligarCorrerViuva(){ if(E) E.correndo=false; correr.classList.remove('ativo'); }
+ correr.addEventListener('pointerdown',ligarCorrerViuva);
+ correr.addEventListener('pointerup',desligarCorrerViuva);
+ correr.addEventListener('pointercancel',desligarCorrerViuva);
+ correr.addEventListener('pointerleave',desligarCorrerViuva);
+ var pular=el('button','','Pular'); pular.id='jv-pular'; pular.type='button';
+ pular.addEventListener('pointerdown',function(e){
+  e.preventDefault(); pularViuva(); });
+ botoes.append(ajuda,correr,pular,acao);
  tela.appendChild(botoes);
 
  var dialogo=el('div','jv-dialogo'); dialogo.id='jv-dialogo';
@@ -353,7 +414,7 @@ function ligarEntradas(){
 function redimensionar(){
  if(!E||!E.canvas) return;
  E._modoDesenhado=null;
- var dpr=Math.min(((window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(window.innerWidth,window.innerHeight)<600))?1.25:1.5,window.devicePixelRatio||1);
+ var dpr=Math.min(((window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(window.innerWidth,window.innerHeight)<600))?1:1.5,window.devicePixelRatio||1);
  E.largura=window.innerWidth; E.altura=window.innerHeight;
  E.canvas.width=Math.round(E.largura*dpr);
  E.canvas.height=Math.round(E.altura*dpr);
@@ -404,7 +465,7 @@ function prepararFase(indice,comCutscene){
 }
 
 function cutsceneDaFase(indice){
- if(indice===0) return [
+ if(indice===0) return [{apresenta:true,falante:FASES[indice].titulo,ref:FASES[indice].ref,texto:FASES[indice].historia},
   {id:'casa',falante:'Na casa da viúva',ref:'2 Reis 4:1',
    texto:'O marido morreu e a dívida ficou. Na casa, só a viúva, os dois filhos — e uma botija de azeite.'},
   {id:'cobrador-entra',falante:'Toc, toc...',ref:'2 Reis 4:1',
@@ -418,11 +479,11 @@ function cutsceneDaFase(indice){
   {id:'ir-orar',falante:'A viúva',ref:'Salmos 62:8',
    texto:'"Derramai perante ele o vosso coração; Deus é o nosso refúgio." Ande pela casa até o quarto e ore.'}
  ];
- if(indice===1) return [
+ if(indice===1) return [{apresenta:true,falante:FASES[indice].titulo,ref:FASES[indice].ref,texto:FASES[indice].historia},
   {id:'vasilhas-prontas',falante:'Dentro de casa',ref:'2 Reis 4:5',
    texto:'As vasilhas emprestadas estão guardadas na sala e os filhos ajudam a mãe. Agora feche a porta, como Eliseu ordenou, e derrame.'}
  ];
- return [
+ return [{apresenta:true,falante:FASES[indice].titulo,ref:FASES[indice].ref,texto:FASES[indice].historia},
   {id:'vender',falante:'A palavra de Eliseu',ref:'2 Reis 4:7',
    texto:'"Vai, vende o azeite, e paga a tua dívida; e tu e teus filhos vivei do resto." O comprador e o credor esperam junto à porta.'}
  ];
@@ -466,7 +527,117 @@ function botaoNarrador(){
  return b;
 }
 var vozTokenCutscene=0, vozAtivaCutscene=false;
-function falarCutscene(texto){
+
+// ===== Voz de homem gravada nas cutscenes (pedido do David) =====
+// Narrador = amostra 3 (grave ressonante); Davi/personagens =
+// amostra 1 (grave e calma), tom ajustado na reproducao. LEVE:
+// mp3 mono 24 kbps (~25 KB/fala) em arquivos por grupo de fases
+// (vozes-*.js, base64 porque a publicacao aceita so texto); so o
+// arquivo da fala atual entra na memoria e o anterior e liberado.
+// Nada baixa ao abrir o jogo. Se o audio falhar, cai para a voz
+// do aparelho (falarCutsceneAparelho). Narrador/alarido desligado
+// = silencio, texto continua no balao.
+var VOZES_GRAVADAS={"O marido morreu e a dívida ficou. Na casa, só a viúva, os dois filhos, e uma botija de azeite.":["vozes-viuva-1","viuva-1",1],"Alguém bate à porta. É o credor, vindo cobrar o que o marido devia.":["vozes-viuva-1","viuva-2",1],"A dívida venceu. Se não pagar, levarei os seus dois filhos para serem servos.":["vozes-viuva-1","viuva-3",1],"Meu marido temia ao Senhor, e o credor veio para levar os meus dois filhos para serem servos. E eu não tenho nada em casa, senão uma botija de azeite.":["vozes-viuva-1","viuva-4",1.07],"O credor vai embora, mas a ameaça fica. Antes de sair para clamar a Eliseu, a viúva vai orar no quarto.":["vozes-viuva-1","viuva-5",1],"Derramai perante ele o vosso coração. Deus é o nosso refúgio. Ande pela casa até o quarto e ore.":["vozes-viuva-1","viuva-6",1.07],"As vasilhas emprestadas estão guardadas na sala e os filhos ajudam a mãe. Agora feche a porta, como Eliseu ordenou, e derrame.":["vozes-viuva-2","viuva-7",1],"Vai, vende o azeite, e paga a tua dívida. e tu e teus filhos vivei do resto. O comprador e o credor esperam junto à porta.":["vozes-viuva-2","viuva-8",1],"A viúva se ajoelha no quarto e derrama o coração diante de Deus: a dívida, os filhos e a botija quase vazia.":["vozes-viuva-1","viuva-9",1],"Ela se levanta em paz. Agora vai sair de casa e clamar ao profeta Eliseu.":["vozes-viuva-1","viuva-10",1.07],"A viúva sai de casa e encontra o profeta Eliseu. Ela clama a ele, contando tudo.":["vozes-viuva-1","viuva-11",1],"Que te hei de fazer? Dize-me que é o que tens em casa.":["vozes-viuva-1","viuva-12",1],"A tua serva não tem nada em casa, senão uma botija de azeite.":["vozes-viuva-1","viuva-13",1.07],"Vai, pede emprestadas vasilhas a todos os teus vizinhos, vasilhas vazias, não poucas. Depois entra, fecha a porta sobre ti e sobre teus filhos, e derrama o azeite em todas aquelas vasilhas.":["vozes-viuva-1","viuva-14",1],"Ela volta com a palavra do profeta e vai de vizinho em vizinho: são 10 vasilhas vazias para pegar e levar para casa.":["vozes-viuva-1","viuva-15",1],"Ela fecha a porta sobre si e sobre os filhos. O filho traz uma vasilha, e ela começa a derramar da botija, e o azeite não acaba.":["vozes-viuva-2","viuva-16",1],"Traz-me ainda uma vasilha. Uma enche, outra vem, outra enche, o azeite continua correndo da botija pequena.":["vozes-viuva-2","viuva-17",1],"Traz-me ainda uma vasilha., Não há mais vasilha nenhuma. Então o azeite parou. As 10 vasilhas estão cheias!":["vozes-viuva-2","viuva-18",1],"A viúva entrega o valor ao credor, junto à porta. Os filhos estão livres, ninguém vai levá-los.":["vozes-viuva-2","viuva-19",1],"Paga a tua dívida. e tu e teus filhos vivei do resto. Sobrou azeite para viver.":["vozes-viuva-2","viuva-20",1]};
+var audioGravado=null, arquivoVozAtual=null, carregandoVoz=null;
+function limparTextoVoz(texto){
+ return String(texto||'')
+  .replace(/\s*\([^)]*\)\s*$/,'')
+  .replace(/["\u201c\u201d\u00ab\u00bb]/g,'')
+  .replace(/\ud83d\udc40\s*/g,'')
+  .replace(/\.\.\./g,'. ').replace(/\u2026/g,'. ')
+  .replace(/\s*[\u2014\u2013]\s*/g,', ')
+  .replace(/;/g,'.')
+  .replace(/\s+/g,' ').trim();
+}
+function liberarVozesGravadas(manterArquivo){
+ if(!window.VOZES_CUTSCENE) return;
+ Object.keys(window.VOZES_CUTSCENE).forEach(function(k){
+  var entrada=null;
+  for(var t in VOZES_GRAVADAS)
+   if(VOZES_GRAVADAS[t][1]===k) entrada=VOZES_GRAVADAS[t];
+  if(!entrada||entrada[0]!==manterArquivo)
+   delete window.VOZES_CUTSCENE[k];
+ });
+ if(arquivoVozAtual!==manterArquivo) arquivoVozAtual=null;
+}
+function pararAudioGravado(){
+ if(audioGravado){
+  try{ audioGravado.pause(); audioGravado.removeAttribute('src');
+   audioGravado.load(); }catch(e){}
+  audioGravado=null;
+ }
+}
+function carregarArquivoVoz(arquivo){
+ if(arquivoVozAtual===arquivo&&window.VOZES_CUTSCENE)
+  return Promise.resolve(true);
+ if(carregandoVoz&&carregandoVoz.arquivo===arquivo)
+  return carregandoVoz.promessa;
+ liberarVozesGravadas(arquivo); // grupo anterior sai da memoria
+ var promessa=new Promise(function(resolve){
+  var sc=document.createElement('script');
+  sc.src=arquivo+'.js';
+  sc.onload=function(){ arquivoVozAtual=arquivo; resolve(true); };
+  sc.onerror=function(){ resolve(false); };
+  document.head.appendChild(sc);
+ }).then(function(ok){
+  if(carregandoVoz&&carregandoVoz.arquivo===arquivo) carregandoVoz=null;
+  return ok;
+ });
+ carregandoVoz={arquivo:arquivo,promessa:promessa};
+ return promessa;
+}
+function falarCutscene(texto,quem){
+ try{
+  if(!texto) return;
+  if(typeof alaridoLigado==='function'&&!alaridoLigado()) return;
+  if(!narradorLigado()) return;
+  var limpo=limparTextoVoz(texto);
+  var entrada=VOZES_GRAVADAS[limpo];
+  if(!entrada||typeof Audio==='undefined'){
+   falarCutsceneAparelho(texto,quem); return;
+  }
+  pararVozCutscene(); // para fala anterior (audio e aparelho)
+  var meuToken=++vozTokenCutscene;
+  vozAtivaCutscene=true;
+  var comecou=false, caiu=false;
+  var espera=setTimeout(function(){ reserva(); },8000);
+  function reserva(){
+   if(caiu||comecou||meuToken!==vozTokenCutscene) return;
+   caiu=true; clearTimeout(espera); pararAudioGravado();
+   vozAtivaCutscene=false;
+   falarCutsceneAparelho(texto,quem);
+  }
+  carregarArquivoVoz(entrada[0]).then(function(ok){
+   if(meuToken!==vozTokenCutscene){ clearTimeout(espera); return; }
+   var b64=ok&&window.VOZES_CUTSCENE&&window.VOZES_CUTSCENE[entrada[1]];
+   if(!b64){ reserva(); return; }
+   try{
+    var bin=atob(b64), bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    var url=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
+    var audio=new Audio(url);
+    audioGravado=audio;
+    audio.playbackRate=entrada[2]||1;
+    try{ audio.preservesPitch=false; }catch(e){}
+    audio.addEventListener('playing',function(){
+     comecou=true; clearTimeout(espera); });
+    audio.addEventListener('ended',function(){
+     clearTimeout(espera);
+     try{ URL.revokeObjectURL(url); }catch(e){}
+     if(audioGravado===audio) audioGravado=null;
+     if(meuToken===vozTokenCutscene) vozAtivaCutscene=false;
+    });
+    audio.addEventListener('error',function(){
+     try{ URL.revokeObjectURL(url); }catch(e){}
+     reserva();
+    });
+    var p=audio.play();
+    if(p&&p.catch) p.catch(function(){ if(!comecou) reserva(); });
+   }catch(e){ reserva(); }
+  });
+ }catch(e){ try{ falarCutsceneAparelho(texto,quem); }catch(e2){} }
+}
+function falarCutsceneAparelho(texto,quem){
  try{
   if(!('speechSynthesis' in window)||!texto) return;
   if(typeof alaridoLigado==='function'&&!alaridoLigado()) return;
@@ -525,6 +696,7 @@ function falarCutscene(texto){
 }
 function pararVozCutscene(){
  vozTokenCutscene++;
+ pararAudioGravado();
  if(!vozAtivaCutscene) return;
  vozAtivaCutscene=false;
  try{
@@ -546,8 +718,7 @@ function mostrarPassoCutscene(){
  dialogo.appendChild(el('p','jv-texto',passo.texto));
  if(passo.ref) dialogo.appendChild(el('p','jv-ref','Está escrito em '+passo.ref));
  var linha=el('div','jv-linha-botoes');
- var continuar=el('button','jv-azul',
-  E.cutscene.indice>=E.cutscene.passos.length-1?'Começar':'Continuar');
+ var continuar=el('button','jv-azul','Continuar');
  continuar.type='button';
  continuar.onclick=avancarCutscene;
  linha.appendChild(continuar);
@@ -556,7 +727,7 @@ function mostrarPassoCutscene(){
  var textoDialogo=dialogo.querySelector('.jv-texto');
  if(textoDialogo) textoDialogo.scrollTop=0;
  atualizarControlesVisiveis();
- falarCutscene(passo.texto);
+ falarCutscene(passo.texto,passo.falante);
 }
 function avancarCutscene(){
  if(!E.cutscene) return;
@@ -629,7 +800,7 @@ function definirModo(modo){
 }
 function atualizarControlesVisiveis(){
  var jogando=E&&E.modo==='jogando';
- ['jv-joy','jv-acao'].forEach(function(id){
+ ['jv-hud','jv-joy','jv-acao'].forEach(function(id){
   var e=document.getElementById(id);
   if(e) e.style.display=jogando?'':'none';
  });
@@ -703,6 +874,18 @@ function botaoAviso(voltarFn){
  return {texto:'Avise o criador',classe:'jv-vermelho',
   fn:function(){ abrirAvisoCriador(voltarFn); }};
 }
+
+// Botao de louvor padrao (mesmo dos outros jogos): pausa/retoma o
+// louvor do YouTube/pasta sem sair do jogo e sem puxar de aba.
+function botaoLouvorPause(classe,reabrir){
+ var estado=null;
+ try{ estado=window.RC_MIDIA?window.RC_MIDIA.estadoAtual():null; }catch(e){}
+ return {texto:estado&&estado.tocando?'⏸️ Pausar o louvor':'🎵 Retomar o louvor',
+  classe:classe,fn:function(){
+   try{ if(window.RC_MIDIA) window.RC_MIDIA.alternarPausa(); }catch(e){}
+   if(reabrir) reabrir();
+  }};
+}
 function abrirPause(preservar){
  pararVozCutscene(); // pausou: a voz para; ao voltar, a fala e relida
  if(!preservar) E.modoAntesPause=E.modo;
@@ -733,6 +916,7 @@ function abrirPause(preservar){
         definirModo(E.modoAntesPause==='cutscene'?'cutscene':'jogando');
         if(E.modo==='cutscene') mostrarPassoCutscene();
       }}]);
+ linhaBotoes(caixa,[botaoLouvorPause('jv-azul',function(){ abrirPause(true); })]);
    }},
   botaoAviso(function(){ abrirPause(true); }),
   {texto:'Sair',classe:'jv-preto',fn:function(){ fecharInterno(true); }}
@@ -1236,6 +1420,7 @@ function colidirCasa(p){
 }
 function atualizar(dt){
  E.tempo+=dt;
+ if(E.puloT>0) E.puloT=Math.max(0,E.puloT-dt);
  var fala=document.getElementById('jv-fala');
  if(fala&&E.tempo>E.falaAte) fala.style.display='none';
  if(E.modo==='cutscene'&&E.cutscene){
@@ -1254,11 +1439,11 @@ function atualizar(dt){
  var d=Math.hypot(dx,dy);
  E.jogador.andando=d>0.18;
  if(E.jogador.andando){
-  var velocidade=238;
+  var velocidade=(E.correndo||E.teclas['shift'])?385:238; // correr segurando o botao/Shift
   E.jogador.x+=dx/d*Math.min(1,d)*velocidade*dt;
   E.jogador.y+=dy/d*Math.min(1,d)*velocidade*dt;
   if(Math.abs(dx)>0.12) E.jogador.dir=dx>0?1:-1;
-  E.jogador.passo+=dt*9;
+  E.jogador.passo+=dt*((E.correndo||E.teclas['shift'])?13:9);
   colidirCasa(E.jogador);
  }
 
@@ -1284,7 +1469,7 @@ function fecharInterno(chamarAoSair){
  if(!E) return;
  if(chamarAoSair) limparSnapshotViuva(); // saiu porque quis
  var callbacks=E.callbacks;
- pararVozCutscene();
+ pararVozCutscene(); liberarVozesGravadas(null);
  E.fechado=true;
  if(E.raf) cancelAnimationFrame(E.raf);
  E.ouvintes.forEach(function(o){
@@ -1408,9 +1593,13 @@ function posicaoJogadora(){
  if(E.modo==='cutscene'&&E.posicaoCena) return E.posicaoCena;
  return E.jogador;
 }
+function pularViuva(){
+ if(!E||E.modo!=='jogando') return;
+ if(!(E.puloT>0)) E.puloT=0.45;
+}
 function desenharJogadora(ctx){
  var p=posicaoJogadora();
- desenharPessoa(ctx,p.x,p.y,{
+ desenharPessoa(ctx,p.x,p.y-(E.puloT>0?Math.sin((0.45-E.puloT)/0.45*Math.PI)*34:0),{
   roupa:'#7a4a7a',faixa:'#5b355e',veu:'#e8dcc8',vestido:true,
   dir:p.dir,passo:E.jogador.passo,andando:E.jogador.andando,
   ajoelhada:!!p.ajoelhada||!!E.jogador.ajoelhada,
