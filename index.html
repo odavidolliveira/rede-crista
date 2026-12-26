@@ -547,6 +547,33 @@ button,input,textarea,select{font-family:var(--fonte-app)}
 .acoes-chat-icones{display:flex;gap:10px;align-items:center;margin-top:12px}
 .acoes-chat-icones button{width:52px;height:52px;padding:0;border-radius:14px;font-size:23px;display:inline-flex;align-items:center;justify-content:center}
 .acoes-chat-icones .btn-lixeira svg{width:24px;height:24px}
+
+/* ===== Filmes + barrinha do menu no PC ===== */
+@media (min-width:768px){
+ nav{scrollbar-width:thin;scrollbar-color:var(--primaria) var(--fundo-claro);padding-bottom:6px}
+ nav::-webkit-scrollbar{display:block;height:10px}
+ nav::-webkit-scrollbar-track{background:var(--fundo-claro);border-radius:8px}
+ nav::-webkit-scrollbar-thumb{background:var(--primaria);border-radius:8px}
+}
+.filmes-secao{margin:26px 0 6px;color:var(--titulo);font-size:21px}
+.filme-item{border-bottom:1px solid var(--borda-suave)}
+.filme-titulo{display:block;width:100%;text-align:left;background:transparent;color:var(--texto);font-size:17px;font-weight:600;padding:14px 4px;cursor:pointer}
+.filme-titulo:hover{color:var(--primaria)}
+.filme-corpo{padding:2px 4px 18px}
+.filme-sinopse{margin:0 0 4px}
+.filme-creditos{margin:0 0 12px;font-size:13.5px}
+.filme-player{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+.filme-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.filme-preto{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;color:#fff;text-decoration:none;font-size:64px}
+.filme-preto:hover{color:var(--destaque)}
+.filme-aviso-fora{font-size:13.5px;margin:10px 0 0}
+.temporadas-grade{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 4px}
+.temporada-quadrado{min-width:118px;padding:16px 12px;border-radius:12px;background:var(--fundo-claro);color:var(--primaria);font-weight:700;font-size:15px;cursor:pointer}
+.temporada-quadrado.ativa{background:var(--primaria);color:var(--sobre-primaria)}
+.temporada-seis{min-width:118px;padding:16px 12px;border-radius:12px;background:var(--fundo-suave);color:var(--texto-suave);font-weight:600;font-size:14px;text-align:center;border:1px dashed var(--borda)}
+.episodio-titulo{display:block;width:100%;text-align:left;background:transparent;color:var(--texto);font-size:15.5px;padding:11px 4px;cursor:pointer;border-bottom:1px solid var(--borda-suave)}
+.episodio-titulo:hover{color:var(--primaria)}
+.curso-externo-aviso{font-weight:600}
 </style>
 </head>
 <body>
@@ -620,6 +647,7 @@ document.addEventListener('click',function(e){
 <button class="active" data-aba="inicio" onclick="abrir('inicio',this)"><span class="emoji-nav">🏠️</span>Início</button>
 <button data-aba="biblia" onclick="abrir('biblia',this)"><span class="emoji-nav">📖️</span>Bíblia</button>
 <button data-aba="livros" onclick="abrir('livros',this)"><span class="emoji-nav">📚️</span>Livros</button>
+<button data-aba="filmes" onclick="abrir('filmes',this)"><span class="emoji-nav">🎬️</span>Filmes</button>
 <button data-aba="louvor" onclick="abrir('louvor',this)"><span class="emoji-nav">🎵️</span>Louvor</button>
 <button data-aba="cursos" onclick="abrir('cursos',this)"><span class="emoji-nav">🎓️</span>Cursos</button>
 <button data-aba="desafio" onclick="abrir('desafio',this)"><span class="emoji-nav">🏆️</span>Desafios</button>
@@ -723,10 +751,11 @@ document.addEventListener('click',function(e){
 
 <section id="cursos" class="page">
 <h2>🎓️ Escola Bíblica</h2>
-<p class="muted">Cursos curtos e gratuitos. Seu progresso fica salvo neste aparelho e, com conta na nuvem, também no seu perfil.</p>
+<p class="muted">Cursos da comunidade e, no fim da aba, cursos gratuitos de fora com certificado. O quiz bíblico elaborado fica na aba Desafios.</p>
 <div id="cursos-conteudo"></div>
 <div id="devocional-conteudo"></div>
 <div id="devocional-notificacao"></div>
+<div id="cursos-externos"></div>
 </section>
 
 <section id="desafio" class="page">
@@ -802,6 +831,7 @@ document.addEventListener('click',function(e){
 <div id="livros-lista"><div class="card">
 <div class="livro-linha"><div class="livro-info"><b>O Peregrino</b><span class="muted">John Bunyan</span><p class="muted">A viagem do Cristão à Cidade Celestial: o clássico evangélico que atravessou os séculos.</p></div><button type="button" onclick="abrirLivroBiblioteca('peregrino')">Ler agora</button></div>
 <div class="livro-linha"><div class="livro-info"><b>Sermão de Santo António aos Peixes</b><span class="muted">Padre Antônio Vieira</span><p class="muted">“Vós sois o sal da terra”: Vieira prega aos peixes o que os homens não quiseram ouvir.</p></div><button type="button" onclick="abrirLivroBiblioteca('peixes')">Ler agora</button></div>
+<div class="livro-linha"><div class="livro-info"><b>Tudo de Graça</b><span class="muted">C. H. Spurgeon</span><p class="muted">Onde abundou o pecado, superabundou a graça.</p></div><button type="button" onclick="abrirLivroBiblioteca('tudo-de-graca')">Ler agora</button></div>
 <div class="livro-linha"><div class="livro-info"><b>Sermão da Sexagésima</b><span class="muted">Padre Antônio Vieira</span><p class="muted">“Saiu o semeador a semear”: a grande lição de Vieira sobre pregar e ouvir a Palavra.</p></div><button type="button" onclick="abrirLivroBiblioteca('sexagesima')">Ler agora</button></div>
 </div></div>
 <div id="livro-leitor"></div>
@@ -812,6 +842,12 @@ document.addEventListener('click',function(e){
 <p class="muted" id="em-breve-livros-aviso" style="display:none">Estamos preparando esse espaço com carinho. Por enquanto, aproveite os clássicos gratuitos da biblioteca — e vá escrevendo o seu.</p>
 </div>
 <p class="muted">Textos em domínio público, com crédito da fonte em cada livro. A leitura por áudio usa a voz do seu aparelho.</p>
+</section>
+
+
+<section id="filmes" class="page">
+<h2>🎬️ Filmes</h2>
+<div id="filmes-conteudo"></div>
 </section>
 
 <section id="circulo" class="page">
@@ -1085,6 +1121,7 @@ if(id==='notificacoes'){ renderizarPainelAlarido(); renderizarNotificacoes(); ca
 if(id==='biblia'){ try{ renderizarDiaria(); }catch(e){} carregarMarcacoesDiario().then(()=>{ if(BIBLIA&&document.querySelector('#biblia-conteudo .verso')) reabrirCapituloAtual(); }); }
 if(id==='louvor'){ try{ renderizarLouvor(); renderizarPastaLouvores(); carregarPastaNuvem().then(()=>renderizarPastaLouvores()); carregarLouvores().then(()=>renderizarLouvor()); }catch(e){} }
 if(id==='livros'){ try{ renderizarLivros(); }catch(e){} }
+if(id==='filmes'){ try{ renderizarFilmes(); }catch(e){} }
 if(id==='jogos'){ try{ if(typeof renderizarCardJesus==='function') renderizarCardJesus(); if(typeof renderizarJogoDavi==='function') renderizarJogoDavi(); }catch(e){} }
 try{ if(typeof sincronizarAoAbrirAba==='function') sincronizarAoAbrirAba(id); }catch(e){}
 if(id==='conversas'){ carregarBloqueios(); carregarConversasApagadas().then(()=>renderizarConversas()); carregarMensagens().then(()=>renderizarConversas()); renderizarConversas(); }
@@ -1764,10 +1801,20 @@ function renderizarCursos(){
  const caixa=document.getElementById('cursos-conteudo'); if(!caixa) return;
  renderizarDevocional();
  caixa.innerHTML='';
+ const ext=document.getElementById('cursos-externos');
+ if(ext){ ext.innerHTML=''; if(editandoCurso===null&&cursoAberto===null) renderizarCursosExternos(ext); }
  const prog=progressoCursos();
  if(editandoCurso!==null) return renderizarEditorCurso(caixa);
  if(aulaAberta!==null&&cursoAberto!==null) return renderizarAula(caixa,prog);
  if(cursoAberto!==null) return renderizarCurso(caixa,prog);
+ const quizCard=document.createElement('div'); quizCard.className='card';
+ const quizTag=document.createElement('span'); quizTag.className='tag'; quizTag.textContent='APRENDA JOGANDO';
+ const quizH=document.createElement('h3'); quizH.textContent='🏆 Quiz bíblico elaborado';
+ const quizP=document.createElement('p'); quizP.className='muted';
+ quizP.textContent='Introdução à Bíblia, Vida de Jesus e Salmos e Oração viraram um quiz completo na aba Desafios: temas, níveis, placar, recorde e explicação de cada resposta, com a referência na Bíblia.';
+ const quizBtn=document.createElement('button'); quizBtn.textContent='Ir para o quiz';
+ quizBtn.onclick=()=>irParaAba('desafio');
+ quizCard.append(quizTag,quizH,quizP,quizBtn); caixa.appendChild(quizCard);
  const criar=document.createElement('div'); criar.className='card';
  const criarTag=document.createElement('span'); criarTag.className='tag'; criarTag.textContent='ENSINE TAMBÉM';
  const criarH=document.createElement('h3'); criarH.textContent='Publique um curso';
@@ -1778,7 +1825,7 @@ function renderizarCursos(){
  const criarBtn=document.createElement('button'); criarBtn.textContent='Criar meu curso';
  criarBtn.onclick=()=>abrirEditorCurso(null);
  criar.append(criarTag,criarH,criarP,criarBtn); caixa.appendChild(criar);
- todosCursos().forEach((curso,i)=>{
+ todosCursos().map((curso,i)=>({curso,i})).filter(x=>!x.curso.oficial).forEach(({curso,i})=>{
   const feitas=(prog[curso.id]||[]).length, total=curso.aulas.length;
   const card=document.createElement('div'); card.className='card';
   const tag=document.createElement('span'); tag.className='tag';
@@ -5899,9 +5946,61 @@ const PERGUNTAS=[
 ["igreja","medio","Em qual cidade um terremoto abriu a prisão de Paulo e Silas?",["Filipos","Tessalônica","Berea","Atenas"],"Atos 16:16-40"],
 ["igreja","dificil","Qual igreja foi repreendida por ter deixado o primeiro amor?",["Éfeso","Esmirna","Sardes","Filadélfia"],"Apocalipse 2:1-7"],
 ["igreja","dificil","Quem Paulo disse que lhe causou muitos males, o latoeiro?",["Alexandre","Demas","Himeneu","Fileto"],"2 Timóteo 4:14"],
-["igreja","dificil","Quem escreveu a carta aos Romanos ditada por Paulo?",["Tércio","Tíquico","Onésimo","Lucas"],"Romanos 16:22"]
+["igreja","dificil","Quem escreveu a carta aos Romanos ditada por Paulo?",["Tércio","Tíquico","Onésimo","Lucas"],"Romanos 16:22"],
+// Perguntas dos cursos (Introdução à Bíblia, Vida de Jesus, Salmos e Oração)
+["biblia", "facil", "Quantos livros tem a Bíblia?", ["66", "39", "27", "73"], "2 Timóteo 3:16-17", "São 66 livros: 39 no Antigo Testamento e 27 no Novo."],
+["biblia", "facil", "Segundo o Salmo 119, a Palavra de Deus é lâmpada para quê?", ["Para os pés e luz para o caminho", "Para o templo", "Para os reis", "Para os profetas apenas"], "Salmos 119:105", "Ela mostra o próximo passo e a direção da vida."],
+["biblia", "medio", "Segundo Paulo, toda a Escritura é inspirada por Deus e útil para quê?", ["Ensinar, corrigir e instruir na justiça", "Entreter", "Prever o futuro apenas", "Substituir a oração"], "2 Timóteo 3:16-17", "A Bíblia ensina, corrige e forma o caráter."],
+["biblia", "facil", "Como começa o Antigo Testamento?", ["“No princípio criou Deus os céus e a terra”", "“No princípio era o Verbo”", "“Bem-aventurados os pobres”", "“O Senhor é o meu pastor”"], "Gênesis 1:1", "A Bíblia abre com a criação."],
+["biblia", "facil", "A quem Deus prometeu abençoar, por meio dele, todas as famílias da terra?", ["Abraão", "Moisés", "Davi", "Noé"], "Gênesis 12:1-3", "A promessa a Abraão aponta para Cristo."],
+["biblia", "medio", "Onde Deus entregou os Dez Mandamentos ao povo liberto do Egito?", ["No monte Sinai", "No monte Carmelo", "Em Betel", "No rio Jordão"], "Êxodo 20:1-17", "Os mandamentos mostram como viver em aliança com Deus e com o próximo."],
+["biblia", "facil", "O que o anjo anunciou sobre o nome de Jesus?", ["Ele salvará o seu povo dos pecados", "Ele será um grande rei de Roma", "Ele construirá um templo", "Ele escreverá um livro"], "Mateus 1:21", "Jesus significa Salvador."],
+["biblia", "medio", "Segundo João 1:14, o Verbo se fez o quê?", ["Carne e habitou entre nós", "Anjo", "Rei de Israel", "Profeta apenas"], "João 1:14", "Deus se fez homem em Jesus."],
+["biblia", "facil", "O que Jesus prometeu aos discípulos antes de subir ao céu?", ["O poder do Espírito Santo para serem testemunhas", "Riquezas", "Um exército", "Longa vida sem sofrimento"], "Atos 1:8", "Com o Espírito Santo nasce a Igreja."],
+["biblia", "facil", "Por onde é bom começar a ler a Bíblia para conhecer Jesus?", ["Pelos Evangelhos", "Pelo Apocalipse", "Por Levítico", "Por Crônicas"], "Mateus, Marcos, Lucas e João", "Os Evangelhos contam a vida de Jesus."],
+["biblia", "medio", "Por que os bereanos foram elogiados?", ["Examinavam as Escrituras todos os dias", "Eram ricos", "Jejuavam sempre", "Moravam em Jerusalém"], "Atos 17:11", "Eles conferiam na Bíblia o que ouviam."],
+["biblia", "medio", "Segundo Tiago 1:22, devemos ser praticantes de quê?", ["Da Palavra, e não só ouvintes", "Da Lei de Moisés apenas", "Das tradições", "Dos sonhos"], "Tiago 1:22", "Leitura sem prática vira só informação."],
+["biblia", "facil", "No caminho de Emaús, Jesus explicou o que as Escrituras diziam a respeito de quem?", ["Dele mesmo", "De Moisés apenas", "Dos anjos", "Do templo"], "Lucas 24:27", "A Bíblia inteira tem um centro: Cristo."],
+["biblia", "facil", "Segundo João 3:16, Deus deu o seu Filho para que quem nele crê tenha o quê?", ["Vida eterna", "Riqueza", "Saúde sempre", "Fama"], "João 3:16", "É o resumo do evangelho."],
+["biblia", "medio", "Segundo Romanos 10:9, a salvação envolve confessar com a boca e crer no coração em quê?", ["Que Deus ressuscitou Jesus dentre os mortos", "Que Jesus foi um bom mestre", "Que a igreja salva", "Que as obras salvam"], "Romanos 10:9", "Fé e confissão andam juntas."],
+["jesus", "facil", "Quem anunciou aos pastores o nascimento do Salvador?", ["Anjos", "Os magos", "Herodes", "João Batista"], "Lucas 2:8-20", "“Nasceu o Salvador, que é Cristo, o Senhor.”"],
+["jesus", "medio", "Quais presentes os magos ofereceram a Jesus?", ["Ouro, incenso e mirra", "Prata, linho e azeite", "Pães, peixes e vinho", "Cordeiros e pombas"], "Mateus 2:11", "Presentes de Rei, de Deus e de Salvador."],
+["jesus", "medio", "Aos 12 anos, onde Jesus foi encontrado entre os mestres?", ["No templo", "No deserto", "Em Nazaré, na carpintaria", "No rio Jordão"], "Lucas 2:46-49", "Ele cuidava dos negócios do Pai."],
+["jesus", "facil", "O que a voz do Pai declarou no batismo de Jesus?", ["“Este é o meu Filho amado”", "“Este é o profeta”", "“Este é o rei de Roma”", "Nada foi dito"], "Mateus 3:17", "O céu se abriu e o Espírito desceu como pomba."],
+["jesus", "medio", "Como Jesus respondeu a cada tentação no deserto?", ["“Está escrito”", "Com milagres", "Fugindo", "Em silêncio total"], "Mateus 4:1-11", "Ele venceu com a Escritura."],
+["jesus", "medio", "Segundo Hebreus 4:15, Jesus foi tentado em tudo, mas como?", ["Sem pecado", "Com pecado", "Só uma vez", "Sem sentir nada"], "Hebreus 4:15", "Por isso há socorro para quem é tentado."],
+["jesus", "facil", "No Sermão do Monte, Jesus ensinou a oração chamada de quê?", ["Pai Nosso", "Ave Maria", "Salmo 23", "Credo"], "Mateus 6:9-13", "O modelo de oração de Jesus."],
+["jesus", "medio", "Como Jesus curou o leproso de Marcos 1?", ["Tocando nele", "De longe, sem olhar", "Com remédios", "Mandando ao templo apenas"], "Marcos 1:40-42", "Compaixão e autoridade juntas."],
+["jesus", "facil", "Jesus resumiu a Lei em quantos mandamentos?", ["Dois: amar a Deus e ao próximo", "Dez", "Um só: não matar", "Sete"], "Mateus 22:37-40", "Amor a Deus e amor ao próximo."],
+["jesus", "medio", "Segundo Isaías 53:5, pelas pisaduras de Jesus nós fomos o quê?", ["Sarados", "Ricos", "Famosos", "Livres de trabalhar"], "Isaías 53:5", "“Ele foi ferido pelas nossas transgressões.”"],
+["jesus", "facil", "O que Jesus orou na cruz por quem o crucificava?", ["“Pai, perdoa-lhes”", "“Pai, vinga-me”", "Nada", "“Desce fogo do céu”"], "Lucas 23:34", "Perdão até na cruz."],
+["jesus", "medio", "Qual foi a última declaração de Jesus ao morrer, em João 19:30?", ["“Está consumado”", "“Tenho sede” apenas", "“Por que me desamparaste?” apenas", "“Voltarei amanhã”"], "João 19:30", "A obra da salvação estava completa."],
+["jesus", "facil", "O que o anjo anunciou às mulheres no túmulo vazio?", ["“Ele não está aqui, porque já ressuscitou”", "“Ele foi levado”", "“Voltem amanhã”", "Nada"], "Mateus 28:6", "A ressurreição é o coração da fé."],
+["jesus", "medio", "A quantos irmãos, de uma vez, Jesus ressuscitado apareceu, segundo Paulo?", ["Mais de quinhentos", "Doze apenas", "Setenta", "Três"], "1 Coríntios 15:6", "Testemunhas vivas da ressurreição."],
+["jesus", "facil", "Qual foi a ordem de Jesus antes de subir ao céu?", ["Fazer discípulos de todas as nações", "Ficar em Jerusalém para sempre", "Construir um templo", "Escrever um livro"], "Mateus 28:19-20", "“Eis que eu estou convosco todos os dias.”"],
+["salmos", "facil", "Quantos salmos tem o livro de Salmos?", ["150", "66", "100", "120"], "Salmos 150", "É o hinário e livro de orações da Bíblia."],
+["salmos", "medio", "No Salmo 1, o justo é comparado a quê?", ["Árvore plantada junto às águas", "Palha levada pelo vento", "Pedra no deserto", "Estrela cadente"], "Salmos 1:3", "Quem medita na Palavra dia e noite frutifica."],
+["salmos", "facil", "Como o Salmo 150 termina o livro?", ["Tudo o que tem fôlego louve ao Senhor", "Com choro", "Com silêncio", "Com um pedido"], "Salmos 150:6", "Louvor total fecha os Salmos."],
+["salmos", "facil", "Segundo o Salmo 100, devemos entrar pelas portas de Deus com quê?", ["Gratidão e louvor", "Medo", "Pressa", "Ofertas apenas"], "Salmos 100:4", "Gratidão não depende das circunstâncias."],
+["salmos", "medio", "No Salmo 103, Davi ordena à própria alma não esquecer de quê?", ["De nenhum dos benefícios de Deus", "Dos inimigos", "Das riquezas", "Do passado apenas"], "Salmos 103:2", "Ele perdoa, sara, resgata e coroa de bondade."],
+["salmos", "facil", "No Salmo 23, Deus é apresentado como quê?", ["Pastor", "Juiz apenas", "Rei distante", "Guerreiro"], "Salmos 23:1", "“O Senhor é o meu pastor; nada me faltará.”"],
+["salmos", "medio", "Segundo o Salmo 46, Deus é o nosso refúgio e fortaleza, socorro em quê?", ["Na angústia, bem presente", "Só nos dias bons", "Só para os reis", "No futuro distante"], "Salmos 46:1", "Mesmo que a terra se mude, não tememos."],
+["salmos", "facil", "Qual salmo Davi orou pedindo um coração puro depois de pecar?", ["Salmo 51", "Salmo 23", "Salmo 91", "Salmo 1"], "Salmos 51:10", "“Cria em mim, ó Deus, um coração puro.”"],
+["salmos", "medio", "Segundo o Salmo 32, bem-aventurado é aquele cuja transgressão é o quê?", ["Perdoada", "Escondida", "Esquecida pelos homens", "Paga com dinheiro"], "Salmos 32:1", "Confessar traz alívio e perdão."],
+["salmos", "medio", "Segundo o Salmo 51:17, Deus não despreza um coração como?", ["Quebrantado e contrito", "Orgulhoso", "Rico", "Forte"], "Salmos 51:17", "Arrependimento aproxima de Deus."],
+["salmos", "facil", "No Pai Nosso, como chamamos Deus logo no começo?", ["Pai", "Juiz", "Rei dos reis apenas", "Senhor dos exércitos apenas"], "Mateus 6:9", "Oramos como filhos."],
+["salmos", "medio", "No Pai Nosso, pedimos o pão de quê?", ["Cada dia", "Um ano", "Uma vida inteira de uma vez", "Só dos domingos"], "Mateus 6:11", "Dependência diária de Deus."],
+["salmos", "medio", "Segundo Filipenses 4:6-7, o que guarda coração e mente?", ["A paz de Deus", "A riqueza", "O sono", "Os amigos"], "Filipenses 4:7", "Oração com gratidão traz a paz de Deus."],
+["salmos", "dificil", "No Pai Nosso, pedimos perdão das dívidas com qual compromisso?", ["Perdoando os nossos devedores", "Pagando tudo", "Jejuando", "Ofertando"], "Mateus 6:12", "Reconciliação anda com perdão."],
+["salmos", "dificil", "Qual salmo mostra dois caminhos: o do justo e o do ímpio como palha?", ["Salmo 1", "Salmo 51", "Salmo 100", "Salmo 46"], "Salmos 1", "O livro abre com os dois caminhos."],
+["biblia", "dificil", "Quantos livros tem o Antigo Testamento?", ["39", "27", "66", "12"], "Gênesis a Malaquias", "39 no Antigo e 27 no Novo: 66 ao todo."],
+["biblia", "dificil", "Qual profeta anunciou “pelas suas pisaduras fomos sarados”?", ["Isaías", "Jeremias", "Ezequiel", "Daniel"], "Isaías 53:5", "Profecia da cruz, séculos antes."],
+["biblia", "dificil", "Quem ordenou meditar na Palavra dia e noite, em Josué 1:8?", ["Deus a Josué", "Moisés a Arão", "Davi a Salomão", "Paulo a Timóteo"], "Josué 1:8", "Meditar dia e noite para praticar tudo o que está escrito."],
+["salmos", "dificil", "Quem escreveu a maioria dos Salmos?", ["Davi", "Salomão", "Asafe apenas", "Moisés"], "Salmos (títulos)", "Muitos salmos são de Davi, o doce salmista."],
+["salmos", "dificil", "No Salmo 51, Davi pede que Deus não retire dele o quê?", ["O Espírito Santo", "A coroa", "As riquezas", "Os exércitos"], "Salmos 51:11", "“Não retires de mim o teu Espírito Santo.”"],
+["salmos", "dificil", "Segundo o Salmo 46, mesmo que os montes se abalem, o povo de Deus faz o quê?", ["Não teme", "Foge", "Se esconde", "Desiste"], "Salmos 46:2-3", "A confiança está no refúgio, não nas circunstâncias."]
 ];
-const TEMAS_DESAFIO={todos:"Todos os temas",at:"Antigo Testamento",jesus:"Vida de Jesus",igreja:"Igreja e Cartas"};
+const TEMAS_DESAFIO={todos:"Todos os temas",at:"Antigo Testamento",jesus:"Vida de Jesus",igreja:"Igreja e Cartas",biblia:"Introdução à Bíblia",salmos:"Salmos e Oração"};
 const NIVEIS_DESAFIO={todos:"Todos os níveis",facil:"Fácil",medio:"Médio",dificil:"Difícil"};
 const PONTOS_NIVEL={facil:100,medio:150,dificil:200};
 let rodada=null, timerDesafio=null;
@@ -6060,7 +6159,7 @@ function renderizarDesafio(temaPre,nivelPre){
  const card=document.createElement('div'); card.className='card';
  const titulo=document.createElement('h3'); titulo.textContent='Quiz bíblico — 10 perguntas por rodada';
  const texto=document.createElement('p'); texto.className='muted';
- texto.textContent='Escolha o tema e o nível, responda as 4 alternativas e some pontos. Acertar rápido vale bônus quando o tempo está ligado.';
+ texto.textContent='Quiz elaborado com tudo o que os cursos ensinavam — Introdução à Bíblia, Vida de Jesus e Salmos e Oração — junto das perguntas de sempre. Escolha o tema e o nível, responda as 4 alternativas e some pontos. Acertar rápido vale bônus quando o tempo está ligado.';
  card.append(titulo,texto);
  const rotTema=document.createElement('label'); rotTema.textContent='Tema';
  const selTema=document.createElement('select'); selTema.id='desafio-tema';
@@ -6194,6 +6293,7 @@ function responderDesafio(opcao,botao,lista){
   if(rodada.indice<rodada.perguntas.length) mostrarPergunta(); else finalizarRodada();
  };
  acoes.appendChild(proxima);
+ if(p[5]){ const exp=document.createElement('p'); exp.textContent=p[5]; feedback.appendChild(exp); }
  feedback.append(msg,versoBox,acoes);
 }
 function analisarReferencia(ref){
@@ -8871,7 +8971,12 @@ const LIVROS_BIBLIOTECA=[
   descricao:'“Saiu o semeador a semear”: a grande lição de Vieira sobre pregar e ouvir a Palavra.',
   credito:'Padre Antônio Vieira (1608–1697), pregado na Capela Real em 1655. Fonte: Internet Archive. Domínio público.',
   url:'livros/sexagesima.txt',
-  inicio:'Semen est verbum Dei',capitulos:false}
+  inicio:'Semen est verbum Dei',capitulos:false},
+ {id:'tudo-de-graca',titulo:'Tudo de Graça',autor:'C. H. Spurgeon',
+  descricao:'“Onde abundou o pecado, superabundou a graça”: o caminho da salvação pela graça, mediante a fé, para quem acha que não tem mais jeito.',
+  credito:'C. H. Spurgeon, título original All of Grace (1894). Tradução de Wadislau Martins Gomes (© 2010), revisão de Márcia Maria Lelis de Freitas Gomes, Ministérios Refúgio. Reprodução integral livre, conforme declarado na própria obra, sem mudança, supressão ou comercialização.',
+  url:'livros/tudo-de-graca.txt',
+  inicio:'Tudo de Graça',capitulos:false}
 ];
 const LS_LIVROS_PROG='rc_livros_progresso', LS_LIVROS_MARCAS='rc_livros_marcas';
 let livroAberto=null, livroPaginas=[], livroPaginaAtual=0, trechoSelecionado=null;
@@ -8942,7 +9047,7 @@ function limparTextoLivro(texto,livro){
  const fechar=()=>{ if(atual.trim().length>1) paragrafos.push(atual.trim().replace(/\s+/g,' ')); atual=''; };
  linhas.forEach(linha=>{
   if(!linha){ fechar(); return; }
-  if(/^(O PEREGRINO|PADRE ANTONIO VIEIRA|www\.bocc)/i.test(linha)) return;
+  if(/^(O PEREGRINO|PADRE ANTONIO VIEIRA|www\.bocc|Tudo de graça – C\. H\. Spurgeon\s+\d+$)/i.test(linha)) return;
   if(/^\d{1,3}$/.test(linha)) return;
   if(atual.endsWith('-')) atual=atual.slice(0,-1)+linha;
   else atual+=(atual?' ':'')+linha;
@@ -9125,6 +9230,192 @@ try{ renderizarLivros(); }catch(e){}
 function avisarEmBreveLivros(){
  const aviso=document.getElementById('em-breve-livros-aviso');
  if(aviso) aviso.style.display='';
+}
+</script>
+
+<script>
+// ===== 🎬 Filmes =====
+// Lista limpa: título abre pra baixo com sinopse curta, ano, créditos e
+// o player. YouTube toca dentro; The Chosen e Madalena abrem fora, direto
+// no player deles, em nova aba (a Rede fica aberta atrás).
+const FILMES_SECOES=[
+ {titulo:'🎬 Filmes',itens:[
+  {titulo:'JESUS',ano:'1979',creditos:'Direção de John Krish e Peter Sykes · Jesus Film Project, em português e 4K',
+   sinopse:'A vida de Jesus do nascimento em Belém à ressurreição, seguindo o Evangelho de Lucas, palavra por palavra.',
+   youtube:'6zNYUxSBd4A'},
+  {titulo:'Os 3 Reis / The Chosen',ano:'2026',creditos:'Especial de Natal do The Chosen, grátis no site oficial',
+   sinopse:'Os magos seguem a estrela até Belém para adorar o menino Jesus, o Rei que nasceu.',
+   fora:'https://watch.thechosen.tv/video/cmxhsdlbk0eb3na4li5qkhkhd'},
+  {titulo:'Madalena',ano:'',creditos:'Jesus Film Project, versão em português do Brasil',
+   sinopse:'A história de Jesus pelos olhos de Maria Madalena, a mulher liberta por Ele que O seguiu até o fim.',
+   fora:'https://www.jesusfilm.org/watch/magdalena.html/portuguese-brazil.html'},
+  {titulo:'Abraão',ano:'1993',creditos:'Direção de Joseph Sargent, com Richard Harris · dublado',
+   sinopse:'Abraão deixa sua terra pela fé e recebe de Deus a promessa de abençoar todas as famílias da terra.',
+   youtube:'Xff5dcD-qkk'},
+  {titulo:'Moisés',ano:'1995',creditos:'Direção de Roger Young, com Ben Kingsley · dublado',
+   sinopse:'Do cesto no Nilo à libertação do Egito: Moisés, a sarça ardente, as pragas e a travessia do mar Vermelho.',
+   youtube:'csNjDdJj-9Q'},
+  {titulo:'José, o Pai de Jesus',ano:'1999',creditos:'Direção de Raffaele Mertes · dublado',
+   sinopse:'José, o carpinteiro justo que ouviu a Deus em sonho e protegeu Maria e o menino Jesus.',
+   youtube:'BqCFJz-etxY'}
+ ]},
+ {titulo:'📺 Séries',itens:[
+  {titulo:'The Chosen — Grátis',ano:'2019',creditos:'Criação de Dallas Jenkins · temporadas 1 a 5 grátis no site oficial, em português',
+   sinopse:'A vida de Jesus e dos discípulos como você nunca viu: escolha a temporada e o episódio, e o play leva direto ao episódio.',
+   chosen:true}
+ ]},
+ {titulo:'🧒 Kids',itens:[
+  {titulo:'Superbook',ano:'2011',creditos:'CBN · desenho bíblico em português, episódios completos',
+   sinopse:'Chris, Joy e o robô Gizmo viajam no tempo e vivem as histórias da Bíblia por dentro. Escolha a temporada e o episódio.',
+   superbook:true}
+ ]},
+ {titulo:'🏛️ Clássicos',itens:[
+  {titulo:'O Rei dos Reis (1927)',ano:'1927',creditos:'Direção de Cecil B. DeMille · filme mudo, legendado em português',
+   sinopse:'A obra-prima do cinema mudo sobre Jesus: dos milagres à cruz e à ressurreição, com milhares de figurantes.',
+   youtube:'jN4pfPS_AAU'}
+ ]},
+ {titulo:'🔥 Evangélicos',itens:[
+  {titulo:'À Prova de Fogo',ano:'2008',creditos:'Direção de Alex Kendrick, com Kirk Cameron · dublado',
+   sinopse:'Um bombeiro herói no trabalho e em crise no casamento aprende, em 40 dias, o que é amar de verdade.',
+   youtube:'Js8h8yfwd6k'},
+  {titulo:'Quarto de Guerra',ano:'2015',creditos:'Direção de Alex Kendrick · dublado',
+   sinopse:'Um casal em crise descobre a arma mais poderosa de uma família: um quarto, uma Bíblia e oração.',
+   youtube:'HATl9n2-Jc0'},
+  {titulo:'Desafiando Gigantes',ano:'2006',creditos:'Direção de Alex Kendrick · dublado',
+   sinopse:'Um técnico de futebol americano sem vitórias entrega o time a Deus — e aprende a não desistir.',
+   youtube:'tvvSrYmb_es'},
+  {titulo:'Eu Só Posso Imaginar',ano:'2018',creditos:'Direção de Andrew e Jon Erwin · dublado',
+   sinopse:'A história real por trás da música cristã mais famosa do mundo: perdão entre pai e filho.',
+   youtube:'Ks64RH_AgMw'}
+ ]}
+];
+const CHOSEN_TEMPORADAS=[
+ {n:1,eps:[['Eu Chamei Você Pelo Nome','184683594334'],['Shabat','184683594335'],['Jesus Ama as Criancinhas','184683594336'],['A Rocha Sobre a Qual Está Construído','184683594337'],['O Presente de Casamento','184683594338'],['Compaixão Indescritível','184683594339'],['Convites','184683594340'],['Eu Sou Ele','184683594341']]},
+ {n:2,eps:[['Trovão','184683594353'],['Eu Vi Você','184683594354'],['Mateus 4:24','184683594355'],['A Oportunidade Perfeita','184683594356'],['Espírito','184683594357'],['Ilegal','184683594358'],['Acerto de Contas','184683594359'],['Além das Montanhas','184683594360']]},
+ {n:3,eps:[['Volta para Casa','184683594324'],['Dois a Dois','184683594325'],['Médico, Cura-te a Ti Mesmo','184683594326'],['Limpo, Parte 1','184683594327'],['Limpo, Parte 2','184683594328'],['Intensidade na Cidade de Barracas','184683594331'],['Ouvidos para Ouvir','184683594333'],['Sustento','184683594332']]},
+ {n:4,eps:[['Promessas','184683596182'],['Confissões','184683596183'],['Lua para Sangue','184683596185'],['Calmaria Antes','184683596186'],['Sentado, Servindo, Conspirando','184683596187'],['Dedicação','184683596188'],['O Último Sinal','184683596184'],['Humilde','184683596189']]},
+ {n:5,eps:[['Chegada','184683621777'],['Castelo de Cartas','184683621748'],['Lamentos','184683621750'],['A Mesma Moeda','184683621752'],['Por Minha Causa','184683621754'],['Reencontros','184683621761'],['O Cenáculo – Parte I','184683621763'],['O Cenáculo – Parte II','184683621765']]}
+];
+const SUPERBOOK_TEMPORADAS=[
+ {n:1,eps:[['Episódio 1 — O Começo','x2xQWaqRO7M'],['Episódio 3 — Jacó e Esaú','nAcNL9KTLK8'],['Episódio 4 — Deixe Meu Povo Ir','fMWEvkXXnfc'],['Episódio 5 — Os Dez Mandamentos','66NRqZBXtNo'],['Episódio 6 — Uma Aventura Gigantes','ftb2tS8E344'],['Episódio 7 — Rugido!','2ajdL6rxQUg'],['Episódio 8 — O Primeiro Natal','aRE7U-5O13U'],['Episódio 9 — Os Milagres de Jesus','2MMbBrvoR1o'],['Episódio 10 — A Última Ceia','OFkjBF7IETE'],['Episódio 11 — Ele Está Vivo','NeK8dYqdBno'],['Episódio 12 — O Caminho para Damasco','RJZRWyGRj0w'],['Episódio 13 — Apocalipse!','-kI517dxNeE']]},
+ {n:2,eps:[['Episódio 1 — Jonas','FrAzkYb_vTg'],['Episódio 2 — José','Lc4VKPvWdhk'],['Episódio 3 — À Prova de Fogo','BKiVxWPpzRw'],['Episódio 4 — Raabe','08LMi4iXwrM'],['Episódio 5 — Ester','PRZOldUYDEk'],['Episódio 6 — João Batista','iqNeprsZ9zY'],['Episódio 8 — Jó','QQy81d-bjmE'],['Episódio 9 — Noé','bF3LuF5STEE'],['Episódio 10 — Gideão','W5hE-zZKL_M'],['Episódio 11 — O Perdão Sem Reservas','73-FR-S0WQE'],['Episódio 12 — O Filho Pródigo','8wH5e_WRPXY'],['Episódio 13 — Elias','lwnIoFNpIR0']]}
+];
+let filmesRenderizado=false;
+function playerYoutubeFilme(videoId,titulo){
+ const wrap=document.createElement('div'); wrap.className='filme-player';
+ const fr=document.createElement('iframe');
+ fr.src='https://www.youtube-nocookie.com/embed/'+videoId+'?rel=0';
+ fr.title=titulo; fr.loading='lazy';
+ fr.setAttribute('allowfullscreen','');
+ fr.setAttribute('allow','accelerometer; autoplay; encrypted-media; picture-in-picture');
+ wrap.appendChild(fr);
+ return wrap;
+}
+function quadradoPretoFilme(url,rotulo){
+ const a=document.createElement('a');
+ a.className='filme-preto'; a.href=url; a.target='_blank'; a.rel='noopener';
+ a.setAttribute('aria-label',rotulo); a.textContent='▶';
+ return a;
+}
+function alternarCorpoFilme(btn,corpo,montar){
+ const abrirCorpo=corpo.style.display==='none';
+ if(abrirCorpo){ if(!corpo.dataset.montado){ montar(corpo); corpo.dataset.montado='1'; } corpo.style.display=''; }
+ else{ corpo.style.display='none'; corpo.innerHTML=''; delete corpo.dataset.montado; }
+ btn.setAttribute('aria-expanded',abrirCorpo?'true':'false');
+}
+function itemFilme(filme){
+ const item=document.createElement('div'); item.className='filme-item';
+ const btn=document.createElement('button'); btn.type='button'; btn.className='filme-titulo';
+ btn.textContent=filme.titulo; btn.setAttribute('aria-expanded','false');
+ const corpo=document.createElement('div'); corpo.className='filme-corpo'; corpo.style.display='none';
+ btn.onclick=()=>alternarCorpoFilme(btn,corpo,c=>{
+  const sin=document.createElement('p'); sin.className='filme-sinopse'; sin.textContent=filme.sinopse;
+  const cred=document.createElement('p'); cred.className='muted filme-creditos';
+  cred.textContent=(filme.ano?filme.ano+' · ':'')+filme.creditos;
+  c.append(sin,cred);
+  if(filme.youtube) c.appendChild(playerYoutubeFilme(filme.youtube,filme.titulo));
+  else if(filme.fora){
+   c.appendChild(quadradoPretoFilme(filme.fora,'Assistir '+filme.titulo));
+   const aviso=document.createElement('p'); aviso.className='muted filme-aviso-fora';
+   aviso.textContent='Toque no play: o filme abre direto no player oficial, em nova aba. A Rede Cristã continua aberta aqui atrás.';
+   c.appendChild(aviso);
+  }
+  else if(filme.chosen) c.appendChild(gradeTemporadas(CHOSEN_TEMPORADAS,true));
+  else if(filme.superbook) c.appendChild(gradeTemporadas(SUPERBOOK_TEMPORADAS,false));
+ });
+ item.append(btn,corpo);
+ return item;
+}
+function gradeTemporadas(temporadas,fora){
+ const caixa=document.createElement('div');
+ const grade=document.createElement('div'); grade.className='temporadas-grade';
+ const lista=document.createElement('div');
+ temporadas.forEach(temp=>{
+  const b=document.createElement('button'); b.type='button'; b.className='temporada-quadrado';
+  b.textContent='Temporada '+temp.n;
+  b.onclick=()=>{
+   grade.querySelectorAll('.temporada-quadrado').forEach(x=>x.classList.remove('ativa'));
+   b.classList.add('ativa');
+   lista.innerHTML='';
+   temp.eps.forEach(([titulo,id],i)=>{
+    const eb=document.createElement('button'); eb.type='button'; eb.className='episodio-titulo';
+    eb.textContent=(fora?('Episódio '+(i+1)+' — '+titulo):titulo);
+    eb.setAttribute('aria-expanded','false');
+    const corpo=document.createElement('div'); corpo.className='filme-corpo'; corpo.style.display='none';
+    eb.onclick=()=>alternarCorpoFilme(eb,corpo,c=>{
+     if(fora){
+      c.appendChild(quadradoPretoFilme('https://watch.thechosen.tv/video/'+id,'Assistir '+titulo));
+      const aviso=document.createElement('p'); aviso.className='muted filme-aviso-fora';
+      aviso.textContent='Toque no play: o episódio abre direto no player oficial do The Chosen, em nova aba. A Rede Cristã continua aberta aqui atrás.';
+      c.appendChild(aviso);
+     }else c.appendChild(playerYoutubeFilme(id,titulo));
+    });
+    lista.append(eb,corpo);
+   });
+   lista.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  grade.appendChild(b);
+ });
+ if(fora){
+  const seis=document.createElement('div'); seis.className='temporada-seis';
+  seis.textContent='Temporada 6 — Grátis a partir de 6 de março de 2027';
+  grade.appendChild(seis);
+ }
+ caixa.append(grade,lista);
+ return caixa;
+}
+function renderizarFilmes(){
+ const caixa=document.getElementById('filmes-conteudo'); if(!caixa||filmesRenderizado) return;
+ filmesRenderizado=true;
+ FILMES_SECOES.forEach(secao=>{
+  const h=document.createElement('h3'); h.className='filmes-secao'; h.textContent=secao.titulo;
+  caixa.appendChild(h);
+  secao.itens.forEach(filme=>caixa.appendChild(itemFilme(filme)));
+ });
+}
+
+// ===== Cursos gratuitos de fora (por último na aba Cursos) =====
+const CURSOS_EXTERNOS=[
+ {titulo:'Escola Bíblica UNASP',url:'https://escolabiblicaunasp.com/',
+  descricao:'Curso bíblico gratuito, ao vivo e online, uma vez por semana, com professor e grupo de estudo. Você estuda os principais temas da Bíblia — a criação, o batismo, a volta de Jesus e muito mais — pode fazer perguntas ao vivo e, participando com regularidade, ganha certificado. É para quem quer conhecer a Palavra com acompanhamento, cristão ou não. A inscrição e os avisos das aulas acontecem pelo grupo de WhatsApp deles.'},
+ {titulo:'Certificado Gratuito em Pregação — Lucent University',url:'https://www.lucent.university/pt/free-certificate-preaching.html',
+  descricao:'Capacitação ministerial gratuita e 100% online, no seu ritmo (cerca de 6 meses), em português: hermenêutica bíblica, teologia do Novo Testamento e pregação expositiva, para pastores, pregadores leigos, professores de Escola Bíblica e obreiros aprenderem a manejar e pregar a Palavra com fidelidade. Ao concluir, você recebe certificado de extensão livre — é capacitação para o ministério, sem créditos acadêmicos de graduação ou pós.'}
+];
+function renderizarCursosExternos(caixa){
+ const h=document.createElement('h3'); h.className='filmes-secao'; h.textContent='🎓 Cursos gratuitos de fora';
+ caixa.appendChild(h);
+ CURSOS_EXTERNOS.forEach(curso=>{
+  const card=document.createElement('div'); card.className='card';
+  const tag=document.createElement('span'); tag.className='tag'; tag.textContent='GRÁTIS · COM CERTIFICADO';
+  const t=document.createElement('h3'); t.textContent=curso.titulo;
+  const d=document.createElement('p'); d.textContent=curso.descricao;
+  const aviso=document.createElement('p'); aviso.className='muted curso-externo-aviso';
+  aviso.textContent='⚠️ Este curso é de outro site: ao tocar no botão, ele abre fora da Rede Cristã, em nova aba. A Rede continua aberta aqui atrás.';
+  const btn=document.createElement('button'); btn.textContent='Abrir o curso (site de fora)';
+  btn.onclick=()=>window.open(curso.url,'_blank','noopener');
+  card.append(tag,t,d,aviso,btn);
+  caixa.appendChild(card);
+ });
 }
 </script>
 <script src="jogo-jesus.js"></script>
