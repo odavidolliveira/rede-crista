@@ -4,7 +4,7 @@
 // anjinho e rosa ovelha (sem verde); carta branca da Pomba
 // joga em cima de qualquer cor e escolhe a proxima; carta
 // preta troca a cor e manda o proximo comprar +4; com 1 carta
-// grita "JESUS!" (esqueceu antes do proximo jogar = compra 2).
+// grita "JESUS!" (janela de 8s pra gritar; nao gritou = compra 2).
 // Especiais do David, sem repeticao nas cores: cada cor tem
 // 2 cartas especiais com poderes DIFERENTES (ocupam o lugar
 // do 9 e do 10, sem numero): rosa troca de maos / da 1 do
@@ -34,6 +34,8 @@ var DESCRICAO='Cartas coloridas da Bíblia: azul peixe, vermelha coração, amar
 var FINAL_REF='Filipenses 4:13';
 var SLOGAN='Jogue a mesma cor ou o mesmo número. Ficou com 1 carta? Grita JESUS! ✝️';
 var MIN_JOGADORES=2, MAX_JOGADORES=4, CARTAS_INICIAIS=6;
+// Janela generosa pro grito (David: o tempo era curto demais).
+var JANELA_GRITO_MS=8000;
 
 var CORES=[
  {id:'azul',nome:'Azul',emoji:'🐠'},
@@ -68,53 +70,65 @@ var VERSICULOS_UNO=[
  {texto:'As misericórdias do Senhor renovam-se cada manhã. Grande é a tua fidelidade.',ref:'Lamentações 3:23'}
 ];
 var ESPECIAIS={
- pomba:{nome:'Pomba',cor:'branca',emoji:'🕊️',rotulo:'🕊️',
+ pomba:{nome:'Pomba',curto:'Pomba',cor:'branca',emoji:'🕊️',rotulo:'🕊️',
   quantidade:2,efeito:'troca-cor',coringa:true,escolheCor:true,
   descricao:'Carta branca da Pomba: joga em cima de qualquer cor e escolhe a próxima cor.'},
- preta:{nome:'Corvo +4',cor:'preta',emoji:'🐦‍⬛',rotulo:'+4',
+ preta:{nome:'Corvo +4',curto:'Corvo +4',cor:'preta',emoji:'🐦‍⬛',rotulo:'+4',
   quantidade:2,efeito:'troca-cor-compra4',coringa:true,escolheCor:true,
   descricao:'Carta preta do corvo: além de trocar a cor, manda o próximo comprar +4 e perder a vez.'},
- rosa:{nome:'Troca de mãos',cor:'rosa',emoji:'🐑',rotulo:'🔄',
+ rosa:{nome:'Troca de mãos',curto:'Troca mãos',cor:'rosa',emoji:'🐑',rotulo:'🔄',
   quantidade:1,efeito:'troca-maos',precisaAlvo:true,
   descricao:'Carta rosa da ovelha 🔄: escolha um jogador e troque a mão inteira com ele.'},
- 'rosa-monte':{nome:'Presente do monte',cor:'rosa',emoji:'🎁',rotulo:'🎁',
+ 'rosa-monte':{nome:'Presente do monte',curto:'Presente',cor:'rosa',emoji:'🎁',rotulo:'🎁',
   quantidade:1,efeito:'dar-do-monte',precisaAlvo:true,
   descricao:'Carta rosa do presente 🎁: escolha um jogador e dê 1 carta do monte pra ele.'},
- vermelha:{nome:'Vida',cor:'vermelha',emoji:'♥',rotulo:'Vida',
+ vermelha:{nome:'Vida',curto:'Vida',cor:'vermelha',emoji:'♥',rotulo:'Vida',
   quantidade:1,efeito:'vida',precisaAlvo:true,
   descricao:'Carta vermelha Vida: escolha um jogador e remova 1 carta dele, sem ver. Você decide ficar com ela ou devolver no monte.'},
- 'vermelha-dar':{nome:'Dar uma carta',cor:'vermelha',emoji:'💝',rotulo:'Dar',
+ 'vermelha-dar':{nome:'Dar uma carta',curto:'Dar carta',cor:'vermelha',emoji:'💝',rotulo:'Dar',
   quantidade:1,efeito:'dar-carta',precisaAlvo:true,precisaCartaDada:true,
   descricao:'Carta vermelha de dar 💝: escolha um jogador e dê 1 carta da sua mão pra ele. Se só restar 1 carta na sua mão, ela não pode ser dada: você compra 1 do monte.'},
- amarela:{nome:'Cobra +2',cor:'amarela',emoji:'🐍',rotulo:'+2',
+ amarela:{nome:'Cobra +2',curto:'Cobra +2',cor:'amarela',emoji:'🐍',rotulo:'+2',
   quantidade:1,efeito:'cobra',
   descricao:'Carta amarela da Cobra: o próximo compra +2 e perde a vez.'},
- 'amarela-espia':{nome:'Espia a mão',cor:'amarela',emoji:'👀',rotulo:'Espia',
+ 'amarela-espia':{nome:'Espia a mão',curto:'Espia',cor:'amarela',emoji:'👀',rotulo:'Espia',
   quantidade:1,efeito:'espia',precisaAlvo:true,
   descricao:'Carta amarela de espiar 👀: escolha um jogador e veja a mão dele, só você.'},
- azul:{nome:'Peixe na Rede',cor:'azul',emoji:'🐠',rotulo:'🕸️',
+ azul:{nome:'Peixe na Rede',curto:'Rede',cor:'azul',emoji:'🐠',rotulo:'🕸️',
   quantidade:1,efeito:'rede',
   descricao:'Carta azul do Peixe na Rede: bloqueia o próximo jogador, que perde a vez.'},
- 'azul-volta':{nome:'Volta o sentido',cor:'azul',emoji:'↩️',rotulo:'↩️',
+ 'azul-volta':{nome:'Volta o sentido',curto:'Volta',cor:'azul',emoji:'↩️',rotulo:'↩️',
   quantidade:1,efeito:'volta-sentido',
   descricao:'Carta azul de voltar ↩️: o sentido da mesa inverte. Com 2 jogadores, o próximo perde a vez e você joga de novo.'},
- versiculo:{nome:'Versículo',cor:'neutra',emoji:'📖',rotulo:'📖',
+ versiculo:{nome:'Versículo',curto:'Versículo',cor:'neutra',emoji:'📖',rotulo:'📖',
   quantidade:2,efeito:'versiculo',coringa:true,
   descricao:'Carta neutra do Versículo: aparece um versículo para você ler, e a vez passa sem efeito. A cor da mesa continua a mesma.'},
- satanas:{nome:'Satanás +1',cor:'roxa',emoji:'😈',rotulo:'+1',
+ satanas:{nome:'Satanás +1',curto:'Satanás +1',cor:'roxa',emoji:'😈',rotulo:'+1',
   quantidade:2,efeito:'satanas',coringa:true,
   descricao:'Carta roxa do Satanás: todos os outros jogadores compram +1 carta. A cor da mesa continua a mesma.'}
 };
+// Grito pendente guarda o prazo: [{id,ate}]. Formato antigo
+// (lista de ids, snapshot da v1.67) ganha janela nova inteira.
+function listaPendenteGrito(partida){
+ var bruto=partida.pendenteGrito;
+ var lista=Array.isArray(bruto)?bruto:(bruto?[bruto]:[]);
+ return lista.map(function(item){
+  if(item&&typeof item==='object')
+   return {id:String(item.id),ate:item.ate||0};
+  return {id:String(item),ate:Date.now()+JANELA_GRITO_MS};
+ }).filter(function(item){ return item.id; });
+}
 // Quem ficou com 1 carta por efeito alheio tambem pode (e
-// deve) gritar JESUS!; bot grita quase sempre.
+// deve) gritar JESUS!; bot grita quase sempre. A penalidade
+// so cai depois da janela de 8s, mesmo se o proximo jogar
+// rapido (David pediu mais segundos pra gritar).
 function marcarUmCarta(partida,jogador){
  if(!jogador||jogador.mao.length!==1||jogador.gritou) return;
  if(jogador.bot&&Math.random()<0.85){ jogador.gritou=true; return; }
  jogador.gritou=false;
- var pendentes=Array.isArray(partida.pendenteGrito)?
-  partida.pendenteGrito:
-  (partida.pendenteGrito?[partida.pendenteGrito]:[]);
- if(pendentes.indexOf(jogador.id)<0) pendentes.push(jogador.id);
+ var pendentes=listaPendenteGrito(partida);
+ if(!pendentes.some(function(item){ return item.id===jogador.id; }))
+  pendentes.push({id:jogador.id,ate:Date.now()+JANELA_GRITO_MS});
  partida.pendenteGrito=pendentes;
 }
 // Ninguem vence por efeito dos outros: zerou a mao sem jogar
@@ -131,11 +145,8 @@ function naoZeraPorEfeito(partida,jogador,ctx){
 function saiuDoUm(partida,jogador){
  if(!jogador||jogador.mao.length<=1) return;
  jogador.gritou=false;
- if(Array.isArray(partida.pendenteGrito))
-  partida.pendenteGrito=partida.pendenteGrito.filter(function(id){
-   return id!==jogador.id; });
- else if(partida.pendenteGrito===jogador.id)
-  partida.pendenteGrito=null;
+ partida.pendenteGrito=listaPendenteGrito(partida).filter(
+  function(item){ return item.id!==jogador.id; });
 }
 // Efeitos: ctx {partida,jogador,corEscolhida,alvoId,cartaDadaId}
 // e devolvem {avanco:n} e/ou
@@ -326,7 +337,11 @@ function comprarCartas(partida,jogador,quantidade){
   jogador.mao.push(carta);
   compradas.push(carta);
  }
- if(jogador.mao.length>1) jogador.gritou=false;
+ if(jogador.mao.length>1){
+  jogador.gritou=false;
+  partida.pendenteGrito=listaPendenteGrito(partida).filter(
+   function(item){ return item.id!==jogador.id; });
+ }
  return compradas;
 }
 
@@ -416,7 +431,7 @@ var CSS_UNO=[
 '.juno-linha-topo{display:flex;align-items:center;gap:6px;padding:8px 0;flex:none;font-size:12.5px;font-weight:800}',
 '.juno-pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:5px 10px;white-space:nowrap}',
 '.juno-letra-selo{background:#f6c453;color:#5c3405;border-radius:50%;width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900}',
-'.juno-menu-btn{margin-left:auto;width:38px;height:38px;flex:none;border-radius:50%;border:0;background:#fff;color:#123a6d;font-size:19px;font-weight:900;cursor:pointer;line-height:1}',
+'.juno-menu-btn{margin-left:auto;width:44px;height:44px;flex:none;border-radius:50%;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;font-size:19px;font-weight:900;cursor:pointer;line-height:1;box-shadow:0 4px 16px rgba(0,0,0,.22)}',
 '.juno-roleta-caixa{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 2px}',
 '.juno-roleta{position:relative;width:92px;height:92px;border-radius:50%;background:conic-gradient(#f6c453 0 45deg,#e4572e 45deg 90deg,#2ea36b 90deg 135deg,#7b5ea7 135deg 180deg,#f6c453 180deg 225deg,#e4572e 225deg 270deg,#2ea36b 270deg 315deg,#7b5ea7 315deg 360deg);box-shadow:0 8px 18px rgba(4,25,50,.4),inset 0 0 0 5px #fff;transform:perspective(320px) rotateX(16deg);transition:transform 2s cubic-bezier(.15,.8,.25,1)}',
 '.juno-roleta-letra{position:absolute;inset:21px;background:#fff;color:#123a6d;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;box-shadow:inset 0 0 0 3px #f6c453}',
@@ -498,10 +513,18 @@ var CSS_UNO=[
 '.juno-oponente .juno-nome{color:#fff}',
 '.juno-cartas-count{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:800;margin-top:2px}',
 '.juno-centro{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:22px}',
-'.juno-carta{position:relative;width:72px;height:104px;flex:none;border-radius:12px;border:4px solid #fff;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;box-shadow:0 6px 14px rgba(0,0,0,.35);padding:0;cursor:default}',
+'.juno-carta{position:relative;width:72px;height:104px;flex:none;border-radius:12px;border:4px solid #fff;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;box-shadow:0 6px 14px rgba(0,0,0,.35);padding:4px;cursor:default;overflow:hidden;opacity:1;background-color:#1565c0}',
+'.juno-carta:disabled{opacity:1}',
 '.juno-carta .juno-carta-valor{font-size:34px;line-height:1;text-shadow:0 2px 3px rgba(0,0,0,.35)}',
 '.juno-carta .juno-carta-simbolo{font-size:19px;line-height:1.25}',
-'.juno-carta .juno-carta-canto{position:absolute;top:3px;left:6px;font-size:12px;font-weight:900}',
+'.juno-carta .juno-carta-canto{position:absolute;top:3px;left:6px;font-size:12px;font-weight:900;z-index:3}',
+'.juno-especial{border-color:#f6c453;box-shadow:0 6px 14px rgba(0,0,0,.4),0 0 0 2px #8a6a1f,inset 0 0 0 2px rgba(246,196,83,.9)}',
+'.juno-especial-camada{position:absolute;inset:3px;border:2px solid rgba(246,196,83,.95);border-radius:8px;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.5),rgba(255,255,255,0) 58%),linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,0) 45%);pointer-events:none;z-index:1}',
+'.juno-especial-icone{font-size:30px;line-height:1.15;z-index:2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}',
+'.juno-especial-nome{z-index:2;margin-top:3px;max-width:96%;background:#0b2f52;color:#ffd54f;border:1.5px solid #f6c453;border-radius:999px;padding:2px 6px;font-size:11px;font-weight:900;line-height:1.15;text-align:center;white-space:nowrap}',
+'.juno-mao .juno-especial-icone{font-size:25px}',
+'.juno-mao .juno-especial-nome{font-size:10px;padding:2px 5px}',
+'.juno-carta .juno-carta-canto.juno-canto-especial{top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#0b2f52;border:1.5px solid #f6c453;display:flex;align-items:center;justify-content:center;font-size:12px}',
 '.juno-cor-azul{background:linear-gradient(160deg,#2196f3,#1565c0)}',
 '.juno-cor-vermelha{background:linear-gradient(160deg,#ef5350,#c62828)}',
 '.juno-cor-amarela{background:linear-gradient(160deg,#ffca28,#f9a825);color:#5d4037}',
@@ -513,20 +536,21 @@ var CSS_UNO=[
 '.juno-versiculo{font-size:19px;line-height:1.55;font-style:italic;color:#123a6d;background:#fff8e1;border:2px solid #e8cf8f;border-radius:16px;padding:16px;margin:10px 0}',
 '.juno-alvo-btn{display:block;width:100%;border:2px solid #bcd3ee;background:#eef4fb;color:#123a6d;border-radius:14px;padding:14px;margin-top:9px;font-size:15.5px;font-weight:800;cursor:pointer;text-align:left}',
 '.juno-monte{cursor:pointer;text-align:center}',
-'.juno-verso{background:radial-gradient(circle at 50% 38%,#2e7fc2 0,#1565c0 55%,#0d3f7d 100%);border-color:#f6c453}',
-'.juno-verso-moldura{position:absolute;inset:5px;border:2px solid rgba(246,196,83,.85);border-radius:9px;pointer-events:none}',
-'.juno-verso-peixes{font-size:17px;line-height:1.1;letter-spacing:2px}',
-'.juno-verso-jesus{font-size:19px;font-weight:900;letter-spacing:2px;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.45);line-height:1.15}',
-'.juno-verso-cruz{font-size:13px;color:#f6c453;line-height:1.1}',
-'.juno-monte:disabled{opacity:.55;cursor:default}',
+'.juno-verso{background:linear-gradient(180deg,#092d54,#1763a6);border-color:#c9a227;padding:5px 3px}',
+'.juno-verso-moldura{position:absolute;inset:4px;border:1.5px solid rgba(201,162,39,.8);border-radius:8px;pointer-events:none}',
+'.juno-verso-icone{width:42px;height:42px;flex:none;z-index:1}',
+'.juno-verso-rede{font-size:10.5px;font-weight:800;color:#f2f8ff;line-height:1.15;text-align:center;z-index:1;white-space:nowrap}',
+'.juno-monte-count{display:inline-block;background:#0b2f52;color:#ffd54f;border:1.5px solid #c9a227;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:900;line-height:1.35;margin-top:3px;white-space:nowrap;z-index:1}',
+'.juno-monte:disabled{opacity:1;filter:brightness(.82) saturate(.85);cursor:default}',
 '.juno-cor-atual{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:800}',
 '.juno-cor-selo{width:40px;height:40px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 10px rgba(0,0,0,.3)}',
-'.juno-mao{flex:none;display:flex;justify-content:flex-start;align-items:flex-end;overflow-x:auto;overflow-y:hidden;padding:18px 8px 8px;-webkit-overflow-scrolling:touch;min-height:118px;box-sizing:border-box}',
-'.juno-mao .juno-carta{width:58px;height:86px;margin-left:-16px;transition:transform .15s ease}',
-'.juno-mao .juno-carta:first-child{margin-left:0}',
+'.juno-mao{flex:none;display:flex;justify-content:flex-start;align-items:flex-end;overflow-x:auto;overflow-y:hidden;padding:20px 10px 10px;-webkit-overflow-scrolling:touch;min-height:120px;box-sizing:border-box}',
+'.juno-mao .juno-carta{width:58px;height:86px;margin-left:-13px;transition:transform .15s ease;transform:rotate(var(--juno-giro,0deg));transform-origin:50% 100%}',
+'.juno-mao .juno-carta:first-child{margin-left:auto}',
+'.juno-mao .juno-carta:last-child{margin-right:auto}',
 '.juno-mao .juno-carta .juno-carta-valor{font-size:26px}',
-'.juno-mao .juno-carta.jogavel{transform:translateY(-14px);cursor:pointer;box-shadow:0 10px 18px rgba(0,0,0,.45),0 0 0 3px #f6c453}',
-'.juno-mao .juno-carta:not(.jogavel){opacity:.72}',
+'.juno-mao .juno-carta.jogavel{transform:translateY(-14px) rotate(var(--juno-giro,0deg));cursor:pointer;box-shadow:0 10px 18px rgba(0,0,0,.45),0 0 0 3px #f6c453;z-index:30!important}',
+'.juno-mao .juno-carta:not(.jogavel){opacity:1;filter:brightness(.8) saturate(.82)}',
 '.juno-acoes{flex:none;display:flex;gap:10px;padding:4px 2px calc(12px + env(safe-area-inset-bottom))}',
 '.juno-jesus-btn{flex:1;border:0;border-radius:999px;padding:14px;background:#ffd54f;color:#4e342e;font-size:17px;font-weight:900;cursor:pointer}',
 '.juno-jesus-btn:disabled{opacity:.45;cursor:default}',
@@ -828,14 +852,103 @@ function abrirOpcoesJogador(jogador){
 
 // ===== Snapshot da partida solo (continuar onde estava) =====
 var CHAVE_SNAPSHOT='rc_jogo_em_andamento';
+function dadosSalaSnapshot(){
+ if(!E||!E.multi.ativo||!E.multi.codigo) return null;
+ return {codigo:E.multi.codigo,host:!!E.multi.host,
+  padrao:!!E.multi.padrao,nomeSala:E.multi.nomeSala||'',
+  sentado:!!E.multi.sentado,assento:E.multi.assento||0,
+  tamanhoSala:E.tamanhoSala,completarBots:E.completarBots};
+}
 function salvarSnapshot(){
- if(!E||E.multi.ativo||!E.partida||E.partida.fase==='fim') return;
+ // Solo E multiplayer (David, 2026-12-26: bloquear a tela ou
+ // trocar de app nao pode tirar a pessoa do jogo). Na sala, guarda
+ // a sala/assento e a partida (anfitriao) ou o estado publico +
+ // segredo (convidado), para reabrir ja dentro, onde estava.
+ if(!E||(!E.partida&&!E.publica)) return;
+ if(E.partida&&E.partida.fase==='fim') return;
+ if(E.publica&&E.publica.fase==='fim'&&!E.partida) return;
  try{
   localStorage.setItem(CHAVE_SNAPSHOT,JSON.stringify({
    jogo:JOGO_ID,fase:0,salvoEm:Date.now(),
-   estado:{partida:E.partida,chat:E.chat,totalSolo:E.totalSolo}
+   estado:{partida:E.partida,publica:E.publica,chat:E.chat,
+    totalSolo:E.totalSolo,sala:dadosSalaSnapshot()}
   }));
  }catch(e){}
+}
+function deslocarPrazos(delta){
+ // O relogio da partida nao corre enquanto a pessoa esta fora
+ // (tela bloqueada/outro app): prazos andam junto com a volta.
+ if(!E||!E.partida||!(delta>0)) return;
+ var p=E.partida;
+ if(p.prazoFim) p.prazoFim+=delta;
+ if(p.inicioDesenho) p.inicioDesenho+=delta;
+ if(p.chatBotEm) p.chatBotEm+=delta;
+ (p.pendenteGrito||[]).forEach(function(g){ if(g.ate) g.ate+=delta; });
+ if(p.pendenteVida&&p.pendenteVida.botEm) p.pendenteVida.botEm+=delta;
+ (p.jogadores||[]).forEach(function(j){
+  Object.keys(j).forEach(function(k){
+   if(/Em$/.test(k)&&typeof j[k]==='number'&&j[k]>0) j[k]+=delta;
+  });
+ });
+}
+function voltarOndeEstava(){
+ if(!E) return;
+ var delta=E.escondidoEm?Date.now()-E.escondidoEm:0;
+ E.escondidoEm=0;
+ if(delta>0&&(!E.multi.ativo||E.multi.host)) deslocarPrazos(delta);
+ salvarSnapshot();
+ if(E.multi.ativo&&E.multi.canal){
+  // reconecta na sala: anuncia presenca de novo; anfitriao
+  // republica a partida, convidado pede o estado atual
+  anunciarPresenca();
+  if(E.multi.host&&E.partida) publicarEstado();
+  else if(!E.multi.host)
+   enviarMulti('acao',{tipo:'pedir-estado',de:E.multi.meuId});
+ }
+ if(typeof agendarBot==='function'&&E.partida&&
+    (!E.multi.ativo||E.multi.host)&&!E.pausado) agendarBot();
+ desenhar();
+}
+function ligarVoltarOndeEstava(){
+ if(!E||E.ouvintesVoltar) return;
+ var aoEsconder=function(){
+  if(document.visibilityState==='hidden'&&E){
+   E.escondidoEm=Date.now(); salvarSnapshot();
+  }
+ };
+ var aoMostrar=function(){
+  if(document.visibilityState==='visible') voltarOndeEstava();
+ };
+ var aoFechar=function(){ if(E){ E.escondidoEm=Date.now(); salvarSnapshot(); } };
+ document.addEventListener('visibilitychange',aoEsconder);
+ document.addEventListener('visibilitychange',aoMostrar);
+ window.addEventListener('pagehide',aoFechar);
+ window.addEventListener('pageshow',aoMostrar);
+ E.ouvintesVoltar=[[document,'visibilitychange',aoEsconder],
+  [document,'visibilitychange',aoMostrar],
+  [window,'pagehide',aoFechar],[window,'pageshow',aoMostrar]];
+}
+function desligarVoltarOndeEstava(){
+ if(E&&E.ouvintesVoltar){
+  E.ouvintesVoltar.forEach(function(o){
+   o[0].removeEventListener(o[1],o[2]); });
+  E.ouvintesVoltar=null;
+ }
+}
+function restaurarSalaSnapshot(snap){
+ var estado=(snap&&snap.estado)||{};
+ var sala=estado.sala;
+ if(!sala||!sala.codigo) return false;
+ if(!estado.partida&&!estado.publica) return false;
+ E.modo='lobby'; desenhar();
+ garantirPodeJogar(function(pode){
+  if(!E) return;
+  if(!pode){ desenhar(); return; }
+  entrarNaSala(String(sala.codigo).toUpperCase(),!!sala.host,
+   {nomeSala:sala.nomeSala||'',restaurar:estado,
+    salvoEm:snap.salvoEm||Date.now()});
+ });
+ return true;
 }
 function limparSnapshotSeMeu(){
  try{
@@ -936,23 +1049,36 @@ function registrarProgressoFim(){
  limparSnapshotSeMeu();
 }
 // Penalidade do grito: quem ficou com 1 carta e nao gritou
-// JESUS! antes de o proximo jogar compra 2.
+// JESUS! dentro da janela de 8s compra 2. Antes do prazo
+// nada acontece, mesmo se o proximo ja tiver jogado.
 function aplicarPenalidadeGrito(){
  // Devolve o texto da penalidade para quem chamou juntar ao aviso
  // da jogada: sozinho em p.aviso ele era sobrescrito e sumia.
  var p=E.partida;
  if(!p||!p.pendenteGrito) return '';
- var ids=Array.isArray(p.pendenteGrito)?p.pendenteGrito:[p.pendenteGrito];
- p.pendenteGrito=null;
+ var agora=Date.now();
+ var pendentes=listaPendenteGrito(p);
  var textos=[];
- ids.forEach(function(id){
-  var jogador=jogadorPartida(id);
-  if(!jogador||jogador.gritou||jogador.mao.length!==1) return;
-  comprarCartas(p,jogador,2);
-  textos.push(jogador.nome+
-   ' esqueceu de gritar JESUS! e comprou 2 cartas. 😅');
+ p.pendenteGrito=pendentes.filter(function(item){
+  if(item.ate>agora) return true; // ainda tem tempo pra gritar
+  var jogador=jogadorPartida(item.id);
+  if(jogador&&!jogador.gritou&&jogador.mao.length===1){
+   comprarCartas(p,jogador,2);
+   textos.push(jogador.nome+
+    ' esqueceu de gritar JESUS! e comprou 2 cartas. 😅');
+  }
+  return false;
  });
  return textos.join(' ');
+}
+// Maior prazo de grito ainda aberto (bots esperam a janela).
+function gritoAbertoAte(){
+ var p=E.partida;
+ if(!p||!p.pendenteGrito) return 0;
+ var maior=0;
+ listaPendenteGrito(p).forEach(function(item){
+  if(item.ate>maior) maior=item.ate; });
+ return maior;
 }
 function avancarVez(passos){
  var p=E.partida, n=p.jogadores.length;
@@ -964,8 +1090,14 @@ function agendarBot(){
  var p=E.partida;
  if(!p||p.fase!=='jogando') return;
  var atual=p.jogadores[p.vez];
- if(atual&&atual.bot)
-  atual.botAgirEm=Date.now()+900+Math.random()*1100;
+ if(atual&&atual.bot){
+  var agirEm=Date.now()+900+Math.random()*1100;
+  // Bot espera a janela do grito fechar antes de jogar, pra
+  // dar tempo de a pessoa apertar JESUS! com calma.
+  var gritoAte=gritoAbertoAte();
+  if(gritoAte>agirEm) agirEm=gritoAte+350;
+  atual.botAgirEm=agirEm;
+ }
 }
 function terminarPartida(vencedor){
  var p=E.partida;
@@ -1140,7 +1272,9 @@ function passarVez(jogadorId){
  if(!p||p.fase!=='jogando'||!p.comprouNaVez) return false;
  var jogador=p.jogadores[p.vez];
  if(!jogador||jogador.id!==String(jogadorId)) return false;
- p.aviso=jogador.nome+' passou a vez.';
+ var avisoPenalidade=aplicarPenalidadeGrito();
+ p.aviso=(avisoPenalidade?avisoPenalidade+' ':'')+
+  jogador.nome+' passou a vez.';
  avancarVez(1);
  publicarEstado();
  desenhar();
@@ -1153,9 +1287,8 @@ function gritarJesus(jogadorId){
  var jogador=jogadorPartida(jogadorId);
  if(!jogador||jogador.mao.length!==1||jogador.gritou) return false;
  jogador.gritou=true;
- if(Array.isArray(p.pendenteGrito))
-  p.pendenteGrito=p.pendenteGrito.filter(function(id){ return id!==jogador.id; });
- else if(p.pendenteGrito===jogador.id) p.pendenteGrito=null;
+ p.pendenteGrito=listaPendenteGrito(p).filter(
+  function(item){ return item.id!==jogador.id; });
  p.aviso=jogador.nome+' gritou JESUS! ✝️';
  if(jogador.id===E.multi.meuId){
   var prog=obterProgresso();
@@ -1243,6 +1376,13 @@ function tick(){
  if(E.multi.ativo&&!E.multi.host) return;
  var p=E.partida;
  if(p.fase!=='jogando') return;
+ var textoPenalidade=aplicarPenalidadeGrito();
+ if(textoPenalidade){
+  p.aviso=textoPenalidade;
+  publicarEstado();
+  desenhar();
+  salvarSnapshot();
+ }
  if(p.pendenteVida){
   var decider=jogadorPartida(p.pendenteVida.de);
   if(decider&&decider.bot&&Date.now()>=(p.pendenteVida.botEm||0)){
@@ -1492,20 +1632,47 @@ function entrarNaSalaInterno(codigo,host,opcoes){
  sairDaSala();
  var padrao=salaPadraoPorCodigo(codigo);
  E.multi.ativo=true;
- E.multi.host=padrao?false:!!host;
+ E.multi.host=(padrao&&!(opcoes&&opcoes.restaurar))?false:!!host;
  E.multi.codigo=codigo;
  E.multi.padrao=!!padrao;
  E.multi.nomeSala=padrao?padrao.nome:
   ((opcoes&&opcoes.nomeSala)||'');
  E.multi.entrouEm=Date.now();
- E.multi.sentado=false; E.multi.assento=0; E.multi.sentadoEm=0;
+ var salaRestaurar=(opcoes&&opcoes.restaurar&&
+   opcoes.restaurar.sala)||null;
+ E.multi.sentado=!!(salaRestaurar&&salaRestaurar.sentado);
+ E.multi.assento=salaRestaurar?(salaRestaurar.assento||0):0;
+ E.multi.sentadoEm=E.multi.sentado?Date.now():0;
  E.multi.estadoPedidoPara=null;
  E.multi.meuId=String(usuario.id);
  E.multi.meuNome=usuario.nome||usuario.usuario||'Você';
  E.multi.presenca=[]; E.multi.conectado=false;
  garantirDiretorioSalas();
- E.partida=null; E.publica=null;
- E.modo='lobby'; E.avisoSala='Falando com o servidor da Rede... 🙏';
+ var restaurar=(opcoes&&opcoes.restaurar)||null;
+ if(restaurar){
+  // Voltou pra mesma sala/partida onde estava (tela bloqueada,
+  // outro app, pagina recarregada): anfitriao retoma a partida
+  // com o prazo deslocado; convidado ve o estado salvo e pede
+  // o atual ao anfitriao ao conectar.
+  E.partida=restaurar.partida||null;
+  E.publica=restaurar.publica||null;
+  E.chat=restaurar.chat||[];
+  E.totalSolo=restaurar.totalSolo||E.totalSolo;
+  if(restaurar.sala){
+   if(restaurar.sala.tamanhoSala)
+    E.tamanhoSala=restaurar.sala.tamanhoSala;
+   if(typeof restaurar.sala.completarBots==='boolean')
+    E.completarBots=restaurar.sala.completarBots;
+  }
+  if(E.partida)
+   deslocarPrazos(Date.now()-((opcoes&&opcoes.salvoEm)||Date.now()));
+  E.publicaRecebidaEm=Date.now();
+  E.modo=(E.partida||E.publica)?'partida':'lobby';
+ }else{
+  E.partida=null; E.publica=null;
+  E.modo='lobby';
+ }
+ E.avisoSala='Falando com o servidor da Rede... 🙏';
  desenhar();
  var canal;
  try{
@@ -1571,6 +1738,23 @@ function entrarNaSalaInterno(codigo,host,opcoes){
     desenhar();
     if(E.multi.host){ enviarLobby(); anunciarSalaAberta(); }
     else enviarMulti('acao',{tipo:'pedir-estado',de:E.multi.meuId});
+    if(opcoes&&opcoes.restaurar){
+     if(E.multi.host&&E.partida) publicarEstado();
+     if(!E.multi.host&&E.modo==='partida'){
+      // anfitriao nao voltou: nao fica preso numa partida morta;
+      // volta pro lobby da mesma sala e pode comecar outra
+      var timerSemHost=setTimeout(function(){
+       if(E!==sessao||E.multi.host||E.modo!=='partida') return;
+       if(E.multi.presenca.some(function(p){ return p.host; })) return;
+       E.partida=null; E.publica=null;
+       E.modo='lobby';
+       E.avisoSala='O anfitrião saiu enquanto você estava fora e a partida acabou. Quem ficou pode começar outra aqui. 🙏';
+       limparSnapshotSeMeu();
+       atualizarPresenca(); desenhar();
+      },5000);
+      E.timers.push(timerSemHost);
+     }
+    }
    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
     if(respondeu) return;
     respondeu=true; clearTimeout(timerFalha);
@@ -2354,7 +2538,7 @@ var REGRAS_UNO=[
  '📖 Neutra do Versículo: joga em qualquer cor, aparece um versículo para você ler e a vez passa sem efeito. A cor da mesa continua a mesma.',
  '😈 Roxa do Satanás: joga em qualquer cor e todos os outros compram +1 carta. A cor da mesa continua a mesma.',
  'Sem carta para jogar? Compre 1 do monte: se servir, pode jogar a comprada; senão, passa a vez.',
- 'Ficou com 1 carta? Aperte o botão JESUS! ✝️ antes de o próximo jogar — esqueceu, compra 2 cartas.',
+ 'Ficou com 1 carta? Você tem 8 segundos para apertar o botão JESUS! ✝️ — o robô espera esse tempo. Não gritou nos 8 segundos, compra 2 cartas.',
  'Quem zerar a mão jogando a última carta vence a partida e ganha +1 ponto no perfil.',
  'Nos três pontinhos ⋮: 🎤 microfone da sala, 🎵 áudio do louvor, 📖 regras e 🚪 sair.',
  'No fim da partida, dê 👍 para quem jogou bem ou 🚫 denuncie quem desrespeitou. Clicar no nome no chat também abre a denúncia.'
@@ -2583,7 +2767,7 @@ function desenharLobby(corpo){
      if(E) desenhar(); }); }},
   {texto:'Sair da sala',classe:'juno-preto',fn:function(){
     fecharChatJanela();
-    sairDaSala(); E.modo='inicio'; E.avisoSala=''; desenhar(); }}
+    limparSnapshotSeMeu(); sairDaSala(); E.modo='inicio'; E.avisoSala=''; desenhar(); }}
  ]);
  corpo.appendChild(cartao);
  desenharAssentosLobby(corpo);
@@ -2594,27 +2778,47 @@ function elementoCarta(carta,extraClasse){
  var valor=esp?esp.rotulo:String(carta.valor);
  var simbolo=esp?esp.emoji:(corInfo?corInfo.emoji:'');
  var elm=el('button','juno-carta juno-cor-'+carta.cor+
+  (esp?' juno-especial':'')+
   (extraClasse?' '+extraClasse:''));
  elm.type='button';
- elm.appendChild(el('span','juno-carta-canto',valor));
- var valorElm=el('span','juno-carta-valor',valor);
- if(String(valor).length>2) valorElm.style.fontSize='17px';
- elm.appendChild(valorElm);
- elm.appendChild(el('span','juno-carta-simbolo',simbolo));
+ if(esp){
+  // Camada visual do poder: moldura dourada + brilho, icone
+  // grande e nome do efeito em faixa, legivel na mao.
+  elm.appendChild(el('span','juno-especial-camada'));
+  elm.appendChild(el('span',
+   'juno-carta-canto juno-canto-especial',esp.emoji));
+  elm.appendChild(el('span','juno-especial-icone',esp.emoji));
+  elm.appendChild(el('span','juno-especial-nome',
+   esp.curto||esp.nome));
+ }else{
+  elm.appendChild(el('span','juno-carta-canto',valor));
+  elm.appendChild(el('span','juno-carta-valor',valor));
+  elm.appendChild(el('span','juno-carta-simbolo',simbolo));
+ }
  elm.setAttribute('aria-label',
   (esp?esp.nome+' — '+esp.descricao:
    'Carta '+corInfo.nome.toLowerCase()+' '+simbolo+' '+carta.valor));
  return elm;
 }
-// Verso unico de todas as cartas (David): arte JESUS com os
-// peixes, leve em CSS/texto, sem imagem pesada.
+// Verso unico de todas as cartas (David): o mesmo icone do
+// app / placa de entrada da Rede Cristã (cruz dourada no
+// circulo, fundo azul #092d54->#1763a6 do icone.svg),
+// recriado em SVG inline leve, inteiro com margem e opaco.
 function preencherVerso(elm){
  elm.classList.add('juno-verso');
  elm.appendChild(el('span','juno-verso-moldura'));
- elm.appendChild(el('span','juno-verso-peixes','🐠🐠'));
- elm.appendChild(el('span','juno-verso-jesus','JESUS'));
- elm.appendChild(el('span','juno-verso-peixes','🐠🐠'));
- elm.appendChild(el('span','juno-verso-cruz','✝️'));
+ var icone=document.createElementNS(
+  'http://www.w3.org/2000/svg','svg');
+ icone.setAttribute('viewBox','0 0 512 512');
+ icone.setAttribute('class','juno-verso-icone');
+ icone.setAttribute('aria-hidden','true');
+ icone.innerHTML=
+  '<circle cx="256" cy="256" r="196" fill="none" '+
+  'stroke="#c9a227" stroke-width="22"/>'+
+  '<rect x="236" y="130" width="40" height="252" fill="#d4af37"/>'+
+  '<rect x="176" y="184" width="160" height="40" fill="#d4af37"/>';
+ elm.appendChild(icone);
+ elm.appendChild(el('span','juno-verso-rede','Rede Cristã'));
  return elm;
 }
 function abrirEscolhaCor(carta){
@@ -2816,7 +3020,7 @@ function desenharPartida(corpo){
  var monte=el('button','juno-carta juno-monte');
  monte.type='button'; monte.id='juno-monte';
  preencherVerso(monte);
- monte.appendChild(el('span','juno-cartas-count',
+ monte.appendChild(el('span','juno-monte-count',
   publica.monteCount+' cartas'));
  monte.disabled=!(minhaVez&&!publica.comprouNaVez&&!aguardando);
  monte.setAttribute('aria-label','Comprar uma carta do monte');
@@ -2852,11 +3056,15 @@ function desenharPartida(corpo){
  var mao=el('div','juno-mao');
  mao.id='juno-minha-mao';
  var partidaFake={descarte:[publica.topo],corAtual:publica.corAtual};
- minhaMao.forEach(function(carta){
+ minhaMao.forEach(function(carta,indiceMao){
   var jogavel=minhaVez&&!aguardando&&podeJogar(carta,partidaFake)&&
    (!publica.comprouNaVez||publica.comprouNaVez===carta.id);
   var elm=elementoCarta(carta,jogavel?'jogavel':'');
   elm.dataset.cartaId=carta.id;
+  var meio=(minhaMao.length-1)/2;
+  elm.style.setProperty('--juno-giro',
+   ((indiceMao-meio)*3.5)+'deg');
+  elm.style.zIndex=String(indiceMao+1);
   elm.disabled=!jogavel;
   elm.onclick=function(){
    var esp=carta.especial?ESPECIAIS[carta.especial]:null;
@@ -2988,11 +3196,16 @@ function fecharPainel(){
 function abrirMenu(){
  // Tres pontinhos do David: microfone, louvor, regras, sair.
  var caixa=caixaPainel();
- caixa.appendChild(el('h3','','⋮ Menu'));
+ caixa.appendChild(el('h3','','⏸️ Pausado'));
  function item(texto,classe,fn){
   var b=el('button','juno-menu-item '+classe,texto);
   b.type='button'; b.onclick=fn; caixa.appendChild(b);
  }
+ item('▶ Continuar','juno-azul',function(){ fecharPainel(); });
+ item('💾 Salvar','juno-amarelo',function(){
+  salvarProgresso(obterProgresso()); salvarSnapshot();
+  fecharPainel();
+ });
  item(textoBotaoMicrofone(),'juno-azul',function(){
   alternarMicrofone().then(function(){ if(E) abrirMenu(); });
  });
@@ -3084,6 +3297,7 @@ function enviarAvisoCriador(texto,cb){
 // ===== Entrada e saída =====
 function fecharInterno(){
  if(!E) return;
+ desligarVoltarOndeEstava();
  if(E.timer) clearInterval(E.timer);
  (E.timers||[]).forEach(function(t){
   clearTimeout(t); clearInterval(t); });
@@ -3194,6 +3408,7 @@ function iniciarJogoUno(container,callbacks){
  tela.append(topo,corpo,avisoVoz);
  container.appendChild(tela);
  E.timer=setInterval(tick,250);
+ ligarVoltarOndeEstava();
  verificarStatusAvaliacao();
  atualizarBotaoMusicaUno();
  var snap=null;
@@ -3211,6 +3426,9 @@ function iniciarJogoUno(container,callbacks){
   });
   return;
  }
+ if(snap&&snap.jogo===JOGO_ID&&snap.estado&&snap.estado.sala&&
+    Date.now()-(snap.salvoEm||0)<7*24*3600*1000&&
+    restaurarSalaSnapshot(snap)) return;
  if(snap&&snap.jogo===JOGO_ID&&snap.estado&&
     Date.now()-(snap.salvoEm||0)<7*24*3600*1000){
   garantirPodeJogar(function(pode){
@@ -3225,7 +3443,7 @@ function iniciarJogoUno(container,callbacks){
  desenhar();
 }
 function fecharJogoUno(){
- if(E&&E.partida&&!E.multi.ativo) salvarSnapshot();
+ if(E) salvarSnapshot();
  fecharInterno();
 }
 window.iniciarJogoUno=iniciarJogoUno;

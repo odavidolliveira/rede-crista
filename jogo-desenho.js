@@ -371,7 +371,7 @@ var CSS_JD=[
  '.jdes-bots-rotulo{font-size:13.5px;font-weight:700;color:#5c3405;margin:12px 0 0}',
  '.jdes-inicio .jdes-chips{margin:6px 0 0;gap:6px}',
  '.jdes-inicio .jdes-chip{flex:1 1 0;min-width:0;min-height:42px;padding:8px 4px;font-size:13px;text-align:center}',
- '.jdes-menu-btn{width:48px;height:48px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.92);color:#5c3405;font-size:22px;font-weight:800;cursor:pointer;line-height:1}',
+ '.jdes-menu-btn{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;font-size:22px;font-weight:800;cursor:pointer;line-height:1;box-shadow:0 4px 16px rgba(0,0,0,.22)}',
  '.jdes-menu-item{display:block;width:100%;text-align:left;border:0;border-radius:12px;padding:14px 16px;margin-top:9px;font-size:15px;font-weight:700;color:#fff;cursor:pointer;box-sizing:border-box}',
  '.jdes-regras-texto{font-size:14.5px;line-height:1.55;margin:8px 0}',
  // Alinhamento dos botoes da partida: fileiras certas, mesma altura
@@ -717,14 +717,103 @@ function desenharAvaliacaoFinal(corpo,publica){
 
 // ===== Snapshot da partida solo (continuar onde estava) =====
 var CHAVE_SNAPSHOT='rc_jogo_em_andamento';
+function dadosSalaSnapshot(){
+ if(!E||!E.multi.ativo||!E.multi.codigo) return null;
+ return {codigo:E.multi.codigo,host:!!E.multi.host,
+  padrao:!!E.multi.padrao,nomeSala:E.multi.nomeSala||'',
+  sentado:!!E.multi.sentado,assento:E.multi.assento||0,
+  tamanhoSala:E.tamanhoSala,completarBots:E.completarBots};
+}
 function salvarSnapshot(){
- if(!E||E.multi.ativo||!E.partida||E.partida.fase==='fim') return;
+ // Solo E multiplayer (David, 2026-12-26: bloquear a tela ou
+ // trocar de app nao pode tirar a pessoa do jogo). Na sala, guarda
+ // a sala/assento e a partida (anfitriao) ou o estado publico +
+ // segredo (convidado), para reabrir ja dentro, onde estava.
+ if(!E||(!E.partida&&!E.publica)) return;
+ if(E.partida&&E.partida.fase==='fim') return;
+ if(E.publica&&E.publica.fase==='fim'&&!E.partida) return;
  try{
   localStorage.setItem(CHAVE_SNAPSHOT,JSON.stringify({
    jogo:JOGO_ID,fase:0,salvoEm:Date.now(),
-   estado:{partida:E.partida,segredo:E.segredo,totalSolo:E.totalSolo}
+   estado:{partida:E.partida,publica:E.publica,segredo:E.segredo,
+    totalSolo:E.totalSolo,sala:dadosSalaSnapshot()}
   }));
  }catch(e){}
+}
+function deslocarPrazos(delta){
+ // O relogio da partida nao corre enquanto a pessoa esta fora
+ // (tela bloqueada/outro app): prazos andam junto com a volta.
+ if(!E||!E.partida||!(delta>0)) return;
+ var p=E.partida;
+ if(p.prazoFim) p.prazoFim+=delta;
+ if(p.inicioDesenho) p.inicioDesenho+=delta;
+ if(p.chatBotEm) p.chatBotEm+=delta;
+ (p.pendenteGrito||[]).forEach(function(g){ if(g.ate) g.ate+=delta; });
+ if(p.pendenteVida&&p.pendenteVida.botEm) p.pendenteVida.botEm+=delta;
+ (p.jogadores||[]).forEach(function(j){
+  Object.keys(j).forEach(function(k){
+   if(/Em$/.test(k)&&typeof j[k]==='number'&&j[k]>0) j[k]+=delta;
+  });
+ });
+}
+function voltarOndeEstava(){
+ if(!E) return;
+ var delta=E.escondidoEm?Date.now()-E.escondidoEm:0;
+ E.escondidoEm=0;
+ if(delta>0&&(!E.multi.ativo||E.multi.host)) deslocarPrazos(delta);
+ salvarSnapshot();
+ if(E.multi.ativo&&E.multi.canal){
+  // reconecta na sala: anuncia presenca de novo; anfitriao
+  // republica a partida, convidado pede o estado atual
+  anunciarPresenca();
+  if(E.multi.host&&E.partida) publicarEstado(true);
+  else if(!E.multi.host)
+   enviarMulti('acao',{tipo:'pedir-estado',de:E.multi.meuId});
+ }
+ if(typeof agendarBot==='function'&&E.partida&&
+    (!E.multi.ativo||E.multi.host)&&!E.pausado) agendarBot();
+ desenhar();
+}
+function ligarVoltarOndeEstava(){
+ if(!E||E.ouvintesVoltar) return;
+ var aoEsconder=function(){
+  if(document.visibilityState==='hidden'&&E){
+   E.escondidoEm=Date.now(); salvarSnapshot();
+  }
+ };
+ var aoMostrar=function(){
+  if(document.visibilityState==='visible') voltarOndeEstava();
+ };
+ var aoFechar=function(){ if(E){ E.escondidoEm=Date.now(); salvarSnapshot(); } };
+ document.addEventListener('visibilitychange',aoEsconder);
+ document.addEventListener('visibilitychange',aoMostrar);
+ window.addEventListener('pagehide',aoFechar);
+ window.addEventListener('pageshow',aoMostrar);
+ E.ouvintesVoltar=[[document,'visibilitychange',aoEsconder],
+  [document,'visibilitychange',aoMostrar],
+  [window,'pagehide',aoFechar],[window,'pageshow',aoMostrar]];
+}
+function desligarVoltarOndeEstava(){
+ if(E&&E.ouvintesVoltar){
+  E.ouvintesVoltar.forEach(function(o){
+   o[0].removeEventListener(o[1],o[2]); });
+  E.ouvintesVoltar=null;
+ }
+}
+function restaurarSalaSnapshot(snap){
+ var estado=(snap&&snap.estado)||{};
+ var sala=estado.sala;
+ if(!sala||!sala.codigo) return false;
+ if(!estado.partida&&!estado.publica) return false;
+ E.modo='lobby'; desenhar();
+ garantirPodeJogar(function(pode){
+  if(!E) return;
+  if(!pode){ desenhar(); return; }
+  entrarNaSala(String(sala.codigo).toUpperCase(),!!sala.host,
+   {nomeSala:sala.nomeSala||'',restaurar:estado,
+    salvoEm:snap.salvoEm||Date.now()});
+ });
+ return true;
 }
 function limparSnapshotSeMeu(){
  try{
@@ -1777,20 +1866,47 @@ function entrarNaSalaInterno(codigo,host,opcoes){
  var padrao=salaPadraoPorCodigo(codigo);
  E.multi.ativo=true;
  // Sala padrão: ninguém é dono; a primeira pessoa vira anfitriã.
- E.multi.host=padrao?false:!!host;
+ E.multi.host=(padrao&&!(opcoes&&opcoes.restaurar))?false:!!host;
  E.multi.codigo=codigo;
  E.multi.padrao=!!padrao;
  E.multi.nomeSala=padrao?padrao.nome:
   ((opcoes&&opcoes.nomeSala)||'');
  E.multi.entrouEm=Date.now();
- E.multi.sentado=false; E.multi.assento=0; E.multi.sentadoEm=0;
+ var salaRestaurar=(opcoes&&opcoes.restaurar&&
+   opcoes.restaurar.sala)||null;
+ E.multi.sentado=!!(salaRestaurar&&salaRestaurar.sentado);
+ E.multi.assento=salaRestaurar?(salaRestaurar.assento||0):0;
+ E.multi.sentadoEm=E.multi.sentado?Date.now():0;
  E.multi.estadoPedidoPara=null;
  E.multi.meuId=String(usuario.id);
  E.multi.meuNome=usuario.nome||usuario.usuario||'Você';
  E.multi.presenca=[]; E.multi.conectado=false;
  garantirDiretorioSalas();
- E.partida=null; E.publica=null; E.segredo=null;
- E.modo='lobby'; E.avisoSala='Falando com o servidor da Rede... 🙏';
+ var restaurar=(opcoes&&opcoes.restaurar)||null;
+ if(restaurar){
+  // Voltou pra mesma sala/partida onde estava (tela bloqueada,
+  // outro app, pagina recarregada): anfitriao retoma a partida
+  // com o prazo deslocado; convidado ve o estado salvo e pede
+  // o atual ao anfitriao ao conectar.
+  E.partida=restaurar.partida||null;
+  E.publica=restaurar.publica||null;
+  E.segredo=restaurar.segredo||null;
+  E.totalSolo=restaurar.totalSolo||E.totalSolo;
+  if(restaurar.sala){
+   if(restaurar.sala.tamanhoSala)
+    E.tamanhoSala=restaurar.sala.tamanhoSala;
+   if(typeof restaurar.sala.completarBots==='boolean')
+    E.completarBots=restaurar.sala.completarBots;
+  }
+  if(E.partida)
+   deslocarPrazos(Date.now()-((opcoes&&opcoes.salvoEm)||Date.now()));
+  E.publicaRecebidaEm=Date.now();
+  E.modo=(E.partida||E.publica)?'partida':'lobby';
+ }else{
+  E.partida=null; E.publica=null; E.segredo=null;
+  E.modo='lobby';
+ }
+ E.avisoSala='Falando com o servidor da Rede... 🙏';
  desenhar();
  var canal;
  try{
@@ -1896,6 +2012,23 @@ function entrarNaSalaInterno(codigo,host,opcoes){
     desenhar();
     if(E.multi.host){ enviarLobby(); anunciarSalaAberta(); }
     else enviarMulti('acao',{tipo:'pedir-estado',de:E.multi.meuId});
+    if(opcoes&&opcoes.restaurar){
+     if(E.multi.host&&E.partida) publicarEstado(true);
+     if(!E.multi.host&&E.modo==='partida'){
+      // anfitriao nao voltou: nao fica preso numa partida morta;
+      // volta pro lobby da mesma sala e pode comecar outra
+      var timerSemHost=setTimeout(function(){
+       if(E!==sessao||E.multi.host||E.modo!=='partida') return;
+       if(E.multi.presenca.some(function(p){ return p.host; })) return;
+       E.partida=null; E.publica=null; E.segredo=null;
+       E.modo='lobby';
+       E.avisoSala='O anfitrião saiu enquanto você estava fora e a partida acabou. Quem ficou pode começar outra aqui. 🙏';
+       limparSnapshotSeMeu();
+       atualizarPresenca(); desenhar();
+      },5000);
+      E.timers.push(timerSemHost);
+     }
+    }
    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
     if(respondeu) return;
     respondeu=true; clearTimeout(timerFalha);
@@ -2735,7 +2868,7 @@ function desenharLobby(corpo){
   {texto:textoBotaoMicrofone(),classe:'jdes-azul',
    fn:function(){ alternarMicrofone(); }},
   {texto:'Sair da sala',classe:'jdes-preto',fn:function(){
-    sairDaSala(); E.modo='inicio'; E.avisoSala=''; desenhar(); }}
+    limparSnapshotSeMeu(); sairDaSala(); E.modo='inicio'; E.avisoSala=''; desenhar(); }}
  ]);
  corpo.appendChild(cartao);
  desenharAssentosLobby(corpo);
@@ -3408,6 +3541,7 @@ function enviarAvisoCriador(texto,cb){
 // ===== Entrada e saída =====
 function fecharInterno(){
  if(!E) return;
+ desligarVoltarOndeEstava();
  if(E.timer) clearInterval(E.timer);
  (E.timers||[]).forEach(function(t){ clearTimeout(t); });
  pararObservadoresSalas();
@@ -3511,6 +3645,7 @@ function iniciarJogoDesenho(container,callbacks){
  tela.append(topo,corpo,avisoVoz);
  container.appendChild(tela);
  E.timer=setInterval(tick,250);
+ ligarVoltarOndeEstava();
  verificarStatusAvaliacao();
  var snap=null;
  try{ snap=JSON.parse(localStorage.getItem(
@@ -3527,6 +3662,9 @@ function iniciarJogoDesenho(container,callbacks){
   });
   return;
  }
+ if(snap&&snap.jogo===JOGO_ID&&snap.estado&&snap.estado.sala&&
+    Date.now()-(snap.salvoEm||0)<7*24*3600*1000&&
+    restaurarSalaSnapshot(snap)) return;
  if(snap&&snap.jogo===JOGO_ID&&snap.estado&&
     Date.now()-(snap.salvoEm||0)<7*24*3600*1000){
   garantirPodeJogar(function(pode){
@@ -3543,7 +3681,7 @@ function iniciarJogoDesenho(container,callbacks){
 function fecharJogoDesenho(){
  // fechar por fora (trocar de aba etc.) mantém o snapshot para
  // voltar exatamente onde estava
- if(E&&E.partida&&!E.multi.ativo) salvarSnapshot();
+ if(E) salvarSnapshot();
  fecharInterno();
 }
 window.iniciarJogoDesenho=iniciarJogoDesenho;

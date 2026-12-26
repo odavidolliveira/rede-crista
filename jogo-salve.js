@@ -306,7 +306,7 @@ var CSS_SALVE=[
 '.jsalve-linha-topo{display:flex;align-items:center;gap:6px;padding:8px 0;flex:none;font-size:12.5px;font-weight:800}',
 '.jsalve-pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:5px 10px;white-space:nowrap}',
 '.jsalve-letra-selo{background:#f6c453;color:#5c3405;border-radius:50%;width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900}',
-'.jsalve-menu-btn{margin-left:auto;width:38px;height:38px;flex:none;border-radius:50%;border:0;background:#fff;color:#123a6d;font-size:19px;font-weight:900;cursor:pointer;line-height:1}',
+'.jsalve-menu-btn{margin-left:auto;width:44px;height:44px;flex:none;border-radius:50%;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;font-size:19px;font-weight:900;cursor:pointer;line-height:1;box-shadow:0 4px 16px rgba(0,0,0,.22)}',
 '.jsalve-roleta-caixa{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 2px}',
 '.jsalve-roleta{position:relative;width:92px;height:92px;border-radius:50%;background:conic-gradient(#f6c453 0 45deg,#e4572e 45deg 90deg,#2ea36b 90deg 135deg,#7b5ea7 135deg 180deg,#f6c453 180deg 225deg,#e4572e 225deg 270deg,#2ea36b 270deg 315deg,#7b5ea7 315deg 360deg);box-shadow:0 8px 18px rgba(4,25,50,.4),inset 0 0 0 5px #fff;transform:perspective(320px) rotateX(16deg);transition:transform 2s cubic-bezier(.15,.8,.25,1)}',
 '.jsalve-roleta-letra{position:absolute;inset:21px;background:#fff;color:#123a6d;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;box-shadow:inset 0 0 0 3px #f6c453}',
@@ -749,14 +749,103 @@ function abrirOpcoesJogador(jogador){
 
 // ===== Snapshot da partida solo (continuar onde estava) =====
 var CHAVE_SNAPSHOT='rc_jogo_em_andamento';
+function dadosSalaSnapshot(){
+ if(!E||!E.multi.ativo||!E.multi.codigo) return null;
+ return {codigo:E.multi.codigo,host:!!E.multi.host,
+  padrao:!!E.multi.padrao,nomeSala:E.multi.nomeSala||'',
+  sentado:!!E.multi.sentado,assento:E.multi.assento||0,
+  tamanhoSala:E.tamanhoSala,completarBots:E.completarBots};
+}
 function salvarSnapshot(){
- if(!E||E.multi.ativo||!E.partida||E.partida.fase==='fim') return;
+ // Solo E multiplayer (David, 2026-12-26: bloquear a tela ou
+ // trocar de app nao pode tirar a pessoa do jogo). Na sala, guarda
+ // a sala/assento e a partida (anfitriao) ou o estado publico +
+ // segredo (convidado), para reabrir ja dentro, onde estava.
+ if(!E||(!E.partida&&!E.publica)) return;
+ if(E.partida&&E.partida.fase==='fim') return;
+ if(E.publica&&E.publica.fase==='fim'&&!E.partida) return;
  try{
   localStorage.setItem(CHAVE_SNAPSHOT,JSON.stringify({
    jogo:JOGO_ID,fase:0,salvoEm:Date.now(),
-   estado:{partida:E.partida,chat:E.chat,totalSolo:E.totalSolo}
+   estado:{partida:E.partida,publica:E.publica,chat:E.chat,
+    totalSolo:E.totalSolo,sala:dadosSalaSnapshot()}
   }));
  }catch(e){}
+}
+function deslocarPrazos(delta){
+ // O relogio da partida nao corre enquanto a pessoa esta fora
+ // (tela bloqueada/outro app): prazos andam junto com a volta.
+ if(!E||!E.partida||!(delta>0)) return;
+ var p=E.partida;
+ if(p.prazoFim) p.prazoFim+=delta;
+ if(p.inicioDesenho) p.inicioDesenho+=delta;
+ if(p.chatBotEm) p.chatBotEm+=delta;
+ (p.pendenteGrito||[]).forEach(function(g){ if(g.ate) g.ate+=delta; });
+ if(p.pendenteVida&&p.pendenteVida.botEm) p.pendenteVida.botEm+=delta;
+ (p.jogadores||[]).forEach(function(j){
+  Object.keys(j).forEach(function(k){
+   if(/Em$/.test(k)&&typeof j[k]==='number'&&j[k]>0) j[k]+=delta;
+  });
+ });
+}
+function voltarOndeEstava(){
+ if(!E) return;
+ var delta=E.escondidoEm?Date.now()-E.escondidoEm:0;
+ E.escondidoEm=0;
+ if(delta>0&&(!E.multi.ativo||E.multi.host)) deslocarPrazos(delta);
+ salvarSnapshot();
+ if(E.multi.ativo&&E.multi.canal){
+  // reconecta na sala: anuncia presenca de novo; anfitriao
+  // republica a partida, convidado pede o estado atual
+  anunciarPresenca();
+  if(E.multi.host&&E.partida) publicarEstado();
+  else if(!E.multi.host)
+   enviarMulti('acao',{tipo:'pedir-estado',de:E.multi.meuId});
+ }
+ if(typeof agendarBot==='function'&&E.partida&&
+    (!E.multi.ativo||E.multi.host)&&!E.pausado) agendarBot();
+ desenhar();
+}
+function ligarVoltarOndeEstava(){
+ if(!E||E.ouvintesVoltar) return;
+ var aoEsconder=function(){
+  if(document.visibilityState==='hidden'&&E){
+   E.escondidoEm=Date.now(); salvarSnapshot();
+  }
+ };
+ var aoMostrar=function(){
+  if(document.visibilityState==='visible') voltarOndeEstava();
+ };
+ var aoFechar=function(){ if(E){ E.escondidoEm=Date.now(); salvarSnapshot(); } };
+ document.addEventListener('visibilitychange',aoEsconder);
+ document.addEventListener('visibilitychange',aoMostrar);
+ window.addEventListener('pagehide',aoFechar);
+ window.addEventListener('pageshow',aoMostrar);
+ E.ouvintesVoltar=[[document,'visibilitychange',aoEsconder],
+  [document,'visibilitychange',aoMostrar],
+  [window,'pagehide',aoFechar],[window,'pageshow',aoMostrar]];
+}
+function desligarVoltarOndeEstava(){
+ if(E&&E.ouvintesVoltar){
+  E.ouvintesVoltar.forEach(function(o){
+   o[0].removeEventListener(o[1],o[2]); });
+  E.ouvintesVoltar=null;
+ }
+}
+function restaurarSalaSnapshot(snap){
+ var estado=(snap&&snap.estado)||{};
+ var sala=estado.sala;
+ if(!sala||!sala.codigo) return false;
+ if(!estado.partida&&!estado.publica) return false;
+ E.modo='lobby'; desenhar();
+ garantirPodeJogar(function(pode){
+  if(!E) return;
+  if(!pode){ desenhar(); return; }
+  entrarNaSala(String(sala.codigo).toUpperCase(),!!sala.host,
+   {nomeSala:sala.nomeSala||'',restaurar:estado,
+    salvoEm:snap.salvoEm||Date.now()});
+ });
+ return true;
 }
 function limparSnapshotSeMeu(){
  try{
@@ -1302,20 +1391,47 @@ function entrarNaSalaInterno(codigo,host,opcoes){
  sairDaSala();
  var padrao=salaPadraoPorCodigo(codigo);
  E.multi.ativo=true;
- E.multi.host=padrao?false:!!host;
+ E.multi.host=(padrao&&!(opcoes&&opcoes.restaurar))?false:!!host;
  E.multi.codigo=codigo;
  E.multi.padrao=!!padrao;
  E.multi.nomeSala=padrao?padrao.nome:
   ((opcoes&&opcoes.nomeSala)||'');
  E.multi.entrouEm=Date.now();
- E.multi.sentado=false; E.multi.assento=0; E.multi.sentadoEm=0;
+ var salaRestaurar=(opcoes&&opcoes.restaurar&&
+   opcoes.restaurar.sala)||null;
+ E.multi.sentado=!!(salaRestaurar&&salaRestaurar.sentado);
+ E.multi.assento=salaRestaurar?(salaRestaurar.assento||0):0;
+ E.multi.sentadoEm=E.multi.sentado?Date.now():0;
  E.multi.estadoPedidoPara=null;
  E.multi.meuId=String(usuario.id);
  E.multi.meuNome=usuario.nome||usuario.usuario||'Você';
  E.multi.presenca=[]; E.multi.conectado=false;
  garantirDiretorioSalas();
- E.partida=null; E.publica=null;
- E.modo='lobby'; E.avisoSala='Falando com o servidor da Rede... 🙏';
+ var restaurar=(opcoes&&opcoes.restaurar)||null;
+ if(restaurar){
+  // Voltou pra mesma sala/partida onde estava (tela bloqueada,
+  // outro app, pagina recarregada): anfitriao retoma a partida
+  // com o prazo deslocado; convidado ve o estado salvo e pede
+  // o atual ao anfitriao ao conectar.
+  E.partida=restaurar.partida||null;
+  E.publica=restaurar.publica||null;
+  E.chat=restaurar.chat||[];
+  E.totalSolo=restaurar.totalSolo||E.totalSolo;
+  if(restaurar.sala){
+   if(restaurar.sala.tamanhoSala)
+    E.tamanhoSala=restaurar.sala.tamanhoSala;
+   if(typeof restaurar.sala.completarBots==='boolean')
+    E.completarBots=restaurar.sala.completarBots;
+  }
+  if(E.partida)
+   deslocarPrazos(Date.now()-((opcoes&&opcoes.salvoEm)||Date.now()));
+  E.publicaRecebidaEm=Date.now();
+  E.modo=(E.partida||E.publica)?'partida':'lobby';
+ }else{
+  E.partida=null; E.publica=null;
+  E.modo='lobby';
+ }
+ E.avisoSala='Falando com o servidor da Rede... 🙏';
  desenhar();
  var canal;
  try{
@@ -1381,6 +1497,23 @@ function entrarNaSalaInterno(codigo,host,opcoes){
     desenhar();
     if(E.multi.host){ enviarLobby(); anunciarSalaAberta(); }
     else enviarMulti('acao',{tipo:'pedir-estado',de:E.multi.meuId});
+    if(opcoes&&opcoes.restaurar){
+     if(E.multi.host&&E.partida) publicarEstado();
+     if(!E.multi.host&&E.modo==='partida'){
+      // anfitriao nao voltou: nao fica preso numa partida morta;
+      // volta pro lobby da mesma sala e pode comecar outra
+      var timerSemHost=setTimeout(function(){
+       if(E!==sessao||E.multi.host||E.modo!=='partida') return;
+       if(E.multi.presenca.some(function(p){ return p.host; })) return;
+       E.partida=null; E.publica=null;
+       E.modo='lobby';
+       E.avisoSala='O anfitrião saiu enquanto você estava fora e a partida acabou. Quem ficou pode começar outra aqui. 🙏';
+       limparSnapshotSeMeu();
+       atualizarPresenca(); desenhar();
+      },5000);
+      E.timers.push(timerSemHost);
+     }
+    }
    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
     if(respondeu) return;
     respondeu=true; clearTimeout(timerFalha);
@@ -2368,7 +2501,7 @@ function desenharLobby(corpo){
      if(E) desenhar(); }); }},
   {texto:'Sair da sala',classe:'jsalve-preto',fn:function(){
     fecharChatJanela();
-    sairDaSala(); E.modo='inicio'; E.avisoSala=''; desenhar(); }}
+    limparSnapshotSeMeu(); sairDaSala(); E.modo='inicio'; E.avisoSala=''; desenhar(); }}
  ]);
  corpo.appendChild(cartao);
  desenharAssentosLobby(corpo);
@@ -2604,11 +2737,16 @@ function fecharPainel(){
 function abrirMenu(){
  // Tres pontinhos do David: microfone, louvor, regras, sair.
  var caixa=caixaPainel();
- caixa.appendChild(el('h3','','⋮ Menu'));
+ caixa.appendChild(el('h3','','⏸️ Pausado'));
  function item(texto,classe,fn){
   var b=el('button','jsalve-menu-item '+classe,texto);
   b.type='button'; b.onclick=fn; caixa.appendChild(b);
  }
+ item('▶ Continuar','jsalve-azul',function(){ fecharPainel(); });
+ item('💾 Salvar','jsalve-amarelo',function(){
+  salvarProgresso(obterProgresso()); salvarSnapshot();
+  fecharPainel();
+ });
  item(textoBotaoMicrofone(),'jsalve-azul',function(){
   alternarMicrofone().then(function(){ if(E) abrirMenu(); });
  });
@@ -2700,6 +2838,7 @@ function enviarAvisoCriador(texto,cb){
 // ===== Entrada e saída =====
 function fecharInterno(){
  if(!E) return;
+ desligarVoltarOndeEstava();
  if(E.timer) clearInterval(E.timer);
  (E.timers||[]).forEach(function(t){
   clearTimeout(t); clearInterval(t); });
@@ -2810,6 +2949,7 @@ function iniciarJogoSalve(container,callbacks){
  tela.append(topo,corpo,avisoVoz);
  container.appendChild(tela);
  E.timer=setInterval(tick,250);
+ ligarVoltarOndeEstava();
  verificarStatusAvaliacao();
  atualizarBotaoMusicaSalve();
  var snap=null;
@@ -2827,6 +2967,9 @@ function iniciarJogoSalve(container,callbacks){
   });
   return;
  }
+ if(snap&&snap.jogo===JOGO_ID&&snap.estado&&snap.estado.sala&&
+    Date.now()-(snap.salvoEm||0)<7*24*3600*1000&&
+    restaurarSalaSnapshot(snap)) return;
  if(snap&&snap.jogo===JOGO_ID&&snap.estado&&
     Date.now()-(snap.salvoEm||0)<7*24*3600*1000){
   garantirPodeJogar(function(pode){
@@ -2841,7 +2984,7 @@ function iniciarJogoSalve(container,callbacks){
  desenhar();
 }
 function fecharJogoSalve(){
- if(E&&E.partida&&!E.multi.ativo) salvarSnapshot();
+ if(E) salvarSnapshot();
  fecharInterno();
 }
 window.iniciarJogoSalve=iniciarJogoSalve;

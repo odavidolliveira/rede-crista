@@ -284,7 +284,7 @@ var CSS_JO=[
 '.jo-vida{display:inline-block}',
 '.jo-vida.saindo{animation:jo-vida-sai .9s ease-in forwards}',
 '@keyframes jo-vida-sai{0%{transform:translateY(0) rotate(0);opacity:1}35%{transform:translateY(-14px) rotate(-14deg);opacity:1}100%{transform:translate(46px,-34px) rotate(24deg) scale(.6);opacity:0}}',
-'.jo-pause{width:42px;height:42px;flex:none;border-radius:50%;border:2px solid rgba(122,90,54,.45);background:rgba(255,255,255,.9);color:#7a5a36;font-size:17px;cursor:pointer}',
+'.jo-pause{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22)}',
 '.jo-regras{width:min(560px,100%);display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:9px}',
 '.jo-regra{background:rgba(255,251,243,.94);border:1px solid #ecdcc2;border-radius:13px;padding:7px 8px;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;line-height:1.25;color:#7a5a36;box-sizing:border-box}',
 '.jo-regra .jo-mini{flex:none;display:grid;grid-template-columns:repeat(3,11px);gap:1.5px}',
@@ -1397,6 +1397,18 @@ function continuarDoPause(){
  iniciarRelogio();
  tocarMusica();
 }
+
+// Botao de louvor padrao (mesmo dos outros jogos): pausa/retoma o
+// louvor do YouTube/pasta sem sair do jogo e sem puxar de aba.
+function botaoLouvorPause(classe,reabrir){
+ var estado=null;
+ try{ estado=window.RC_MIDIA?window.RC_MIDIA.estadoAtual():null; }catch(e){}
+ return {texto:estado&&estado.tocando?'⏸️ Pausar o louvor':'🎵 Retomar o louvor',
+  classe:classe,fn:function(){
+   try{ if(window.RC_MIDIA) window.RC_MIDIA.alternarPausa(); }catch(e){}
+   if(reabrir) reabrir();
+  }};
+}
 function abrirPause(preservar){
  resolverToquePendente();
  E.ultimoToqueCasa=null;
@@ -1432,6 +1444,7 @@ function abrirPause(preservar){
      [{texto:'Continuar',classe:'jo-azul',fn:function(){
         continuarDoPause();
       }}]);
+ linhaBotoes(caixa,[botaoLouvorPause('jo-azul',function(){ abrirPause(true); })]);
    }},
   botaoAviso(function(){ abrirPause(true); }),
   {texto:'Sair',classe:'jo-preto',fn:function(){ fecharInterno(true); }}
