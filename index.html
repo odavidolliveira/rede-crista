@@ -560,7 +560,7 @@ body.com-player main{padding-bottom:210px}
 .youtube-player iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
 .youtube-thumb{width:96px;height:54px;object-fit:cover;border-radius:8px;flex:none;background:var(--primaria-escura)}
 @media(max-width:520px){.youtube-thumb{width:76px;height:43px}}
-/* Paineis extras do Louvor: Spotify, radio gospel e conta do YouTube.
+/* Paineis extras do Louvor: Spotify, radio gospel e letra.
    Quadradinhos leves dentro do card, mobile primeiro. */
 .louvor-apps{display:flex;flex-wrap:nowrap;gap:10px;margin-top:10px}
 .btn-louvor-extra{flex:1 1 0;min-width:0;height:56px;padding:0;border-radius:16px;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -573,8 +573,6 @@ body.com-player main{padding-bottom:210px}
 .painel-cabecalho{display:flex;align-items:center;gap:10px}
 .painel-cabecalho h3{flex:1;margin:0}
 .painel-cabecalho button{min-height:40px;padding:8px 12px;border-radius:999px}
-.painel-aviso{background:#fdf6dd;border:1px solid var(--destaque);color:#6b5410;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}
-body[data-tema="dark"] .painel-aviso{background:#3a2f10;color:#f3e5bd}
 .spotify-embed{width:100%;border:0;border-radius:12px;margin:10px 0;display:block}
 .radio-credito{font-size:12px;color:var(--texto-suave)}
 .louvor-linha.tocando-agora{background:var(--fundo-claro);border-radius:12px;padding-left:8px;padding-right:8px}
@@ -957,39 +955,18 @@ nav button .emoji-nav.egg-globo-gira{display:inline-block;animation:egg-globo-gi
 </head>
 <body>
 <script>
-// ===== Spotify e YouTube na aba Louvor: Client IDs do criador =====
-// David, cole aqui os dois Client IDs quando criá-los (são códigos
-// PÚBLICOS do aplicativo, não são senha; a senha de cada pessoa fica
-// só no Spotify/Google e a Rede nunca vê). Enquanto estiverem vazios,
-// o login mostra na tela que ainda está sendo ligado pelo criador, e o
-// que é público (playlists do Spotify, colar link, rádios, busca do
-// YouTube) funciona normalmente.
-//   Spotify: app em https://developer.spotify.com/dashboard
-//     Redirect URI exato: https://odavidolliveira.github.io/rede-crista/
-//   YouTube/Google: cliente OAuth "Aplicativo da Web" no Google Cloud
-//     Origem JavaScript autorizada: https://odavidolliveira.github.io
-//     URI de redirecionamento autorizado:
-//       https://odavidolliveira.github.io/rede-crista/
-window.RC_LOUVOR_CONFIG={
- spotifyClientId:'27582794a5d344c1a45b352c9dc106b4', // app do Spotify do criador (código público)
- youtubeClientId:'437543460056-9ecgp3blgjr47r56sf76k9vj58memjpu.apps.googleusercontent.com' // cliente OAuth do criador (código público)
-};
-// Retorno do login do Spotify (OAuth PKCE): ele volta para cá com
-// ?code=...&state=... na barra de endereço. Capturamos e limpamos o
-// endereço ANTES de qualquer outro script, para o retorno da conta da
-// Rede (Supabase/recuperação de senha) nunca confundir um com o outro.
-// Só aceitamos se o state for exatamente o que nós mesmos geramos.
+// Sem login de YouTube/Spotify na Rede (decisão do criador em
+// 2026-12-26: o público não podia usar). Limpa só os tokens que
+// versões anteriores possam ter guardado neste aparelho; pastas,
+// horas e progresso ficam intactos.
 (function(){
  try{
-  var busca=new URLSearchParams(location.search||'');
-  var state=busca.get('state');
-  if(!state||(!busca.get('code')&&!busca.get('error'))) return;
-  var salvo=JSON.parse(sessionStorage.getItem('rc_spotify_oauth')||'null');
-  if(!salvo||salvo.state!==state) return;
-  sessionStorage.setItem('rc_spotify_retorno',JSON.stringify({
-   code:busca.get('code')||'',error:busca.get('error')||'',state:state}));
-  try{ localStorage.setItem('rc_aba_atual','louvor'); }catch(e){}
-  history.replaceState(null,'',location.pathname+'#louvor');
+  localStorage.removeItem('rc_spotify_sessao');
+  localStorage.removeItem('rc_youtube_sessao');
+ }catch(e){}
+ try{
+  sessionStorage.removeItem('rc_spotify_oauth');
+  sessionStorage.removeItem('rc_spotify_retorno');
  }catch(e){}
 })();
 </script>
@@ -1248,8 +1225,7 @@ function alternarCabecalho(){
 <p class="muted">Escreva o nome do louvor ou cole o link do vídeo. Os resultados aparecem aqui e o vídeo toca aqui no app, pelo player do próprio YouTube, sem baixar nada e sem sair da Rede Cristã. Quem cuida dos direitos do vídeo é o YouTube.</p>
 <div class="busca-louvor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="busca-youtube" placeholder="Escreva o nome do louvor ou cole o link" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarYoutubeLouvor();}"></div>
 <div class="acoes"><button id="btn-buscar-youtube" onclick="buscarYoutubeLouvor()">Buscar aqui dentro</button></div>
-<div class="louvor-apps" role="group" aria-label="YouTube, Spotify, rádio gospel e letra do louvor"><button type="button" class="secundario btn-louvor-extra" id="btn-youtube-conta" onclick="alternarPainelLouvorExtra('youtube')" aria-expanded="false" aria-controls="painel-youtube-conta" aria-label="Entrar no YouTube" title="Entrar no YouTube"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="10" width="42" height="28" rx="8" fill="#ff0033"/><path d="M20 17.5v13l11-6.5z" fill="#fff"/></svg></button><button type="button" class="secundario btn-louvor-extra" id="btn-spotify-louvor" onclick="alternarPainelLouvorExtra('spotify')" aria-expanded="false" aria-controls="painel-spotify" aria-label="Spotify" title="Spotify"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#1db954"/><path d="M14 19.5c6.8-2 13.9-1.5 20 1.4M15.5 25c5.7-1.6 11.6-1.1 16.7 1.3M17 30.2c4.6-1.3 9.3-.9 13.4 1" fill="none" stroke="#10231a" stroke-width="3.2" stroke-linecap="round"/></svg></button><button type="button" class="secundario btn-louvor-extra" id="btn-radio-louvor" onclick="alternarPainelLouvorExtra('radio')" aria-expanded="false" aria-controls="painel-radio" aria-label="Rádio gospel" title="Rádio gospel"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 18L36 6" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/><circle cx="37" cy="5.5" r="2.6" fill="#8a5a2b"/><rect x="5" y="18" width="38" height="24" rx="5" fill="#f2a541"/><rect x="9" y="22" width="17" height="6" rx="3" fill="#fff3dd"/><circle cx="34" cy="25" r="3.4" fill="#7a4416"/><circle cx="15" cy="35" r="4.6" fill="#7a4416"/><circle cx="15" cy="35" r="1.8" fill="#fff3dd"/><path d="M25 33h13M25 37.5h13" stroke="#7a4416" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" class="secundario btn-louvor-extra" id="btn-letra-louvor" onclick="alternarPainelLouvorExtra('letra')" aria-expanded="false" aria-controls="painel-letra" aria-label="Letra do louvor" title="Letra do louvor"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 5h17l7 7v31H13z" fill="#fff7e0" stroke="#d9a441" stroke-width="2.4" stroke-linejoin="round"/><path d="M30 5v7h7" fill="#f2d492"/><path d="M18 19h14M18 25h14M18 31h9" stroke="#8a6a2f" stroke-width="2.6" stroke-linecap="round"/><path d="M33 36V26l7-1.6v9.4" fill="none" stroke="#c0392b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30.6" cy="36.4" r="2.7" fill="#c0392b"/><circle cx="37.6" cy="34.2" r="2.7" fill="#c0392b"/></svg></button></div>
-<div id="painel-youtube-conta" class="painel-louvor-extra" hidden></div>
+<div class="louvor-apps" role="group" aria-label="Spotify, rádio gospel e letra do louvor"><button type="button" class="secundario btn-louvor-extra" id="btn-spotify-louvor" onclick="alternarPainelLouvorExtra('spotify')" aria-expanded="false" aria-controls="painel-spotify" aria-label="Spotify" title="Spotify"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#1db954"/><path d="M14 19.5c6.8-2 13.9-1.5 20 1.4M15.5 25c5.7-1.6 11.6-1.1 16.7 1.3M17 30.2c4.6-1.3 9.3-.9 13.4 1" fill="none" stroke="#10231a" stroke-width="3.2" stroke-linecap="round"/></svg></button><button type="button" class="secundario btn-louvor-extra" id="btn-radio-louvor" onclick="alternarPainelLouvorExtra('radio')" aria-expanded="false" aria-controls="painel-radio" aria-label="Rádio gospel" title="Rádio gospel"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 18L36 6" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/><circle cx="37" cy="5.5" r="2.6" fill="#8a5a2b"/><rect x="5" y="18" width="38" height="24" rx="5" fill="#f2a541"/><rect x="9" y="22" width="17" height="6" rx="3" fill="#fff3dd"/><circle cx="34" cy="25" r="3.4" fill="#7a4416"/><circle cx="15" cy="35" r="4.6" fill="#7a4416"/><circle cx="15" cy="35" r="1.8" fill="#fff3dd"/><path d="M25 33h13M25 37.5h13" stroke="#7a4416" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" class="secundario btn-louvor-extra" id="btn-letra-louvor" onclick="alternarPainelLouvorExtra('letra')" aria-expanded="false" aria-controls="painel-letra" aria-label="Letra do louvor" title="Letra do louvor"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 5h17l7 7v31H13z" fill="#fff7e0" stroke="#d9a441" stroke-width="2.4" stroke-linejoin="round"/><path d="M30 5v7h7" fill="#f2d492"/><path d="M18 19h14M18 25h14M18 31h9" stroke="#8a6a2f" stroke-width="2.6" stroke-linecap="round"/><path d="M33 36V26l7-1.6v9.4" fill="none" stroke="#c0392b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30.6" cy="36.4" r="2.7" fill="#c0392b"/><circle cx="37.6" cy="34.2" r="2.7" fill="#c0392b"/></svg></button></div>
 <div id="painel-spotify" class="painel-louvor-extra" hidden></div>
 <div id="painel-radio" class="painel-louvor-extra" hidden></div>
 <div id="painel-letra" class="painel-louvor-extra" hidden></div>
@@ -13570,23 +13546,15 @@ function renderizarPastaRede(){
 carregarLouvores().then(()=>{ try{ renderizarLouvor(); }catch(e){} });
 carregarBiblioteca().then(()=>{ try{ renderizarPastaRede(); }catch(e){} });
 
-// ===== Louvor extra: Spotify, rádio gospel e conta do YouTube =====
-// Três quadradinhos dentro do card do YouTube, sem sair da Rede:
+// ===== Louvor extra: Spotify, rádio gospel e letra =====
+// Quadradinhos dentro do card do YouTube, sem sair da Rede e sem
+// login de conta nenhuma (decisão do criador em 2026-12-26):
+//  - Spotify: playlists públicas e link colado, pelo player
+//    incorporado oficial do Spotify.
 //  - Rádio gospel 24h: streams ao vivo das próprias emissoras.
-//  - Spotify: login OAuth PKCE (sem chave secreta no cliente). Sem o
-//    Client ID do criador, playlists públicas e colar link já tocam
-//    pelo player incorporado oficial do Spotify.
-//  - YouTube: login com a conta Google/YouTube pela biblioteca oficial
-//    do Google (GIS, janela do próprio Google, sem chave secreta).
-//    Sem o Client ID do criador, a busca e o player acima já funcionam
-//    sem login, e o painel avisa que o login está sendo ligado.
+//  - Letra do louvor: base aberta LRCLIB.
+// A busca e o play do YouTube ficam no card acima, como sempre.
 // Regra de ouro: um player por vez. Começou um, os outros param.
-const CONFIG_LOUVOR_EXTRA=(window.RC_LOUVOR_CONFIG||{});
-function spotifyClientId(){ return String(CONFIG_LOUVOR_EXTRA.spotifyClientId||'').trim(); }
-function youtubeClientId(){ return String(CONFIG_LOUVOR_EXTRA.youtubeClientId||'').trim(); }
-function uriRetornoLouvor(){
- return (location.origin+location.pathname).replace(/\/index\.html$/,'/');
-}
 function elLouvor(tag,classe,texto){
  const e=document.createElement(tag);
  if(classe) e.className=classe;
@@ -13623,8 +13591,8 @@ function pausarOutrosPlayersLouvor(exceto){
 }
 
 // ----- Painéis (abrir um fecha os outros) -----
-const PAINEIS_LOUVOR_EXTRA={youtube:'painel-youtube-conta',spotify:'painel-spotify',radio:'painel-radio',letra:'painel-letra'};
-const BOTOES_LOUVOR_EXTRA={youtube:'btn-youtube-conta',spotify:'btn-spotify-louvor',radio:'btn-radio-louvor',letra:'btn-letra-louvor'};
+const PAINEIS_LOUVOR_EXTRA={spotify:'painel-spotify',radio:'painel-radio',letra:'painel-letra'};
+const BOTOES_LOUVOR_EXTRA={spotify:'btn-spotify-louvor',radio:'btn-radio-louvor',letra:'btn-letra-louvor'};
 let painelLouvorExtraAberto=null;
 function abrirPainelLouvorExtra(qual,semRolar){
  Object.keys(PAINEIS_LOUVOR_EXTRA).forEach(outro=>{
@@ -13638,14 +13606,7 @@ function abrirPainelLouvorExtra(qual,semRolar){
  if(btn) btn.setAttribute('aria-expanded','true');
  if(qual==='radio') renderizarPainelRadio();
  if(qual==='letra') renderizarPainelLetra();
- if(qual==='spotify'){
-  renderizarPainelSpotify();
-  if(sessaoSpotify()&&!spotifyPerfil) carregarSpotify();
- }
- if(qual==='youtube'){
-  renderizarPainelYoutubeConta();
-  if(sessaoYoutubeValida()&&!youtubeCanal) carregarYoutubeConta();
- }
+ if(qual==='spotify') renderizarPainelSpotify();
  if(!semRolar) caixa.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function fecharPainelLouvorExtra(qual){
@@ -13841,170 +13802,11 @@ const PLAYLISTS_SPOTIFY_PUBLICAS=[
  {id:'37i9dQZF1DXaLcyqp5JErz',nome:'Gospel Clássicos'},
  {id:'37i9dQZF1DX7kiwPSdr2Bd',nome:'Mulheres do Gospel'}
 ];
-const LS_SPOTIFY_SESSAO='rc_spotify_sessao';
-let spotifyPerfil=null, spotifyPlaylists=null, spotifyAviso='';
-function sessaoSpotify(){ return lerLS(LS_SPOTIFY_SESSAO,null); }
+let spotifyAviso='';
 function mostrarAvisoSpotify(texto){
  spotifyAviso=texto;
  const aviso=document.getElementById('spotify-aviso');
  if(aviso) aviso.textContent=texto;
-}
-function gerarAleatorioLouvor(tamanho){
- const letras='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
- let saida='';
- if(window.crypto&&crypto.getRandomValues){
-  const bytes=new Uint8Array(tamanho);
-  crypto.getRandomValues(bytes);
-  bytes.forEach(b=>{ saida+=letras[b%letras.length]; });
- }else{
-  for(let i=0;i<tamanho;i++) saida+=letras[Math.floor(Math.random()*letras.length)];
- }
- return saida;
-}
-async function desafioPkceSpotify(verificador){
- if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
-  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verificador));
-  const base64=btoa(String.fromCharCode.apply(null,[].slice.call(new Uint8Array(buf))));
-  return {desafio:base64.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),metodo:'S256'};
- }
- // Spotify só aceita S256: sem SHA-256 (contexto não seguro) não há login.
- throw new Error('sem-sha256');
-}
-function montarUrlAutorizacaoSpotify(clientId,redirectUri,state,desafio,metodo){
- const params=new URLSearchParams({
-  client_id:clientId,
-  response_type:'code',
-  redirect_uri:redirectUri,
-  scope:'user-read-private playlist-read-private playlist-read-collaborative',
-  state:state,
-  code_challenge_method:metodo,
-  code_challenge:desafio
- });
- return 'https://accounts.spotify.com/authorize?'+params.toString();
-}
-async function entrarSpotify(){
- if(!spotifyClientId()){
-  mostrarAvisoSpotify('O login com a sua conta do Spotify ainda está sendo ligado pelo criador da Rede. As playlists públicas e o link colado aqui embaixo já tocam.');
-  return;
- }
- const verificador=gerarAleatorioLouvor(64);
- const state=gerarAleatorioLouvor(32);
- let pkce;
- try{ pkce=await desafioPkceSpotify(verificador); }
- catch(e){
-  mostrarAvisoSpotify('Este navegador não liberou a segurança que o login do Spotify exige. Abra a Rede pelo endereço oficial (https) e tente de novo.');
-  return;
- }
- try{
-  sessionStorage.setItem('rc_spotify_oauth',JSON.stringify({
-   verificador:verificador,state:state,redirectUri:uriRetornoLouvor()}));
- }catch(e){}
- mostrarAvisoSpotify('Indo para o Spotify entrar na sua conta... você volta para cá já conectado.');
- location.href=montarUrlAutorizacaoSpotify(
-  spotifyClientId(),uriRetornoLouvor(),state,pkce.desafio,pkce.metodo);
-}
-async function pedirTokenSpotify(corpo){
- const resp=await fetch('https://accounts.spotify.com/api/token',{
-  method:'POST',
-  headers:{'Content-Type':'application/x-www-form-urlencoded'},
-  body:new URLSearchParams(corpo).toString()
- });
- if(!resp.ok) throw new Error('spotify-token-'+resp.status);
- return resp.json();
-}
-function guardarSessaoSpotify(dados,anterior){
- gravarLS(LS_SPOTIFY_SESSAO,{
-  accessToken:dados.access_token,
-  refreshToken:dados.refresh_token||(anterior&&anterior.refreshToken)||'',
-  expiraEm:Date.now()+Number(dados.expires_in||3600)*1000
- });
-}
-async function tokenSpotifyValido(){
- const sessao=sessaoSpotify();
- if(!sessao||!sessao.accessToken) return null;
- if(sessao.expiraEm>Date.now()+30000) return sessao.accessToken;
- if(!sessao.refreshToken||!spotifyClientId()) return null;
- try{
-  const dados=await pedirTokenSpotify({
-   grant_type:'refresh_token',refresh_token:sessao.refreshToken,
-   client_id:spotifyClientId()});
-  guardarSessaoSpotify(dados,sessao);
-  return dados.access_token;
- }catch(e){
-  try{ localStorage.removeItem(LS_SPOTIFY_SESSAO); }catch(err){}
-  spotifyPerfil=null; spotifyPlaylists=null;
-  return null;
- }
-}
-async function spotifyApi(caminho,jaTentou){
- const token=await tokenSpotifyValido();
- if(!token) throw new Error('spotify-sem-login');
- const resp=await fetch('https://api.spotify.com/v1'+caminho,{
-  headers:{Authorization:'Bearer '+token}});
- if(resp.status===401&&!jaTentou){
-  const sessao=sessaoSpotify();
-  if(sessao){ sessao.expiraEm=0; gravarLS(LS_SPOTIFY_SESSAO,sessao); }
-  return spotifyApi(caminho,true);
- }
- if(!resp.ok) throw new Error('spotify-'+resp.status);
- return resp.json();
-}
-async function processarRetornoSpotify(){
- let retorno=null, oauth=null;
- try{
-  retorno=JSON.parse(sessionStorage.getItem('rc_spotify_retorno')||'null');
-  oauth=JSON.parse(sessionStorage.getItem('rc_spotify_oauth')||'null');
- }catch(e){}
- if(!retorno) return false;
- try{
-  sessionStorage.removeItem('rc_spotify_retorno');
-  sessionStorage.removeItem('rc_spotify_oauth');
- }catch(e){}
- const secao=document.getElementById('louvor');
- if(secao&&!secao.classList.contains('active')&&typeof irParaAba==='function') irParaAba('louvor');
- abrirPainelLouvorExtra('spotify');
- if(!oauth||retorno.state!==oauth.state){
-  mostrarAvisoSpotify('Esse retorno do Spotify não conferiu com o login que começou aqui. Toque em entrar de novo.');
-  return false;
- }
- if(retorno.error||!retorno.code){
-  mostrarAvisoSpotify('Login do Spotify não concluído. Pode ter sido cancelado, ou a sua conta ainda não está entre as poucas pessoas cadastradas pelo criador nesta primeira fase. Sem problema: as playlists públicas aqui embaixo tocam sem login.');
-  return false;
- }
- mostrarAvisoSpotify('Voltou do Spotify! Conectando sua conta aqui dentro...');
- try{
-  const dados=await pedirTokenSpotify({
-   grant_type:'authorization_code',code:retorno.code,
-   redirect_uri:oauth.redirectUri||uriRetornoLouvor(),
-   client_id:spotifyClientId(),code_verifier:oauth.verificador});
-  guardarSessaoSpotify(dados,null);
-  mostrarAvisoSpotify('Conta do Spotify conectada. Suas playlists estão aqui embaixo. 🎧');
-  renderizarPainelSpotify();
-  await carregarSpotify();
-  return true;
- }catch(e){
-  mostrarAvisoSpotify('Não consegui concluir o login do Spotify agora. Se a sua conta ainda não estiver cadastrada pelo criador nesta primeira fase, o Spotify barra a entrada; as playlists públicas aqui embaixo tocam sem login.');
-  return false;
- }
-}
-async function carregarSpotify(){
- try{
-  const resultados=await Promise.all([
-   spotifyApi('/me'),spotifyApi('/me/playlists?limit=30')]);
-  spotifyPerfil=resultados[0];
-  spotifyPlaylists=(resultados[1]&&resultados[1].items)||[];
- }catch(e){
-  if(!sessaoSpotify()) spotifyPerfil=null;
-  else mostrarAvisoSpotify('Sua conta do Spotify está conectada, mas não consegui carregar suas playlists agora. Feche e abra o painel para tentar de novo.');
- }
- if(painelLouvorExtraAberto==='spotify') renderizarPainelSpotify();
-}
-function sairSpotify(){
- try{ localStorage.removeItem(LS_SPOTIFY_SESSAO); }catch(e){}
- spotifyPerfil=null; spotifyPlaylists=null;
- limparEmbedSpotify();
- spotifyAviso='Você saiu do Spotify aqui na Rede. As playlists públicas continuam tocando.';
- renderizarPainelSpotify();
 }
 function limparEmbedSpotify(){
  if(handleSpotifyLouvor){ try{ handleSpotifyLouvor.destruir(); }catch(e){} handleSpotifyLouvor=null; }
@@ -14072,61 +13874,23 @@ function linhaSpotify(tipo,id,titulo,detalhe,capa){
  linha.append(info,play);
  return linha;
 }
-async function buscarSpotifyLouvor(){
+function buscarSpotifyLouvor(){
  const campo=document.getElementById('busca-spotify');
  const valor=campo?campo.value.trim():'';
- if(!valor){ mostrarAvisoSpotify('Escreva o nome do louvor ou cole o link do Spotify.'); return; }
+ if(!valor){ mostrarAvisoSpotify('Cole o link de uma música ou playlist do Spotify.'); return; }
  const doLink=idSpotifyDe(valor);
  if(doLink){ tocarEmbedSpotify(doLink.tipo,doLink.id,'link colado'); return; }
- if(!sessaoSpotify()){
-  mostrarAvisoSpotify(spotifyClientId()
-   ? 'Para buscar pelo nome, entre com a sua conta do Spotify aqui em cima. Colando o link de uma música ou playlist, toca sem login.'
-   : 'Buscar pelo nome precisa do login do Spotify, que ainda está sendo ligado pelo criador. Colando o link de uma música ou playlist, toca agora sem login.');
-  return;
- }
- mostrarAvisoSpotify('Buscando no Spotify...');
- try{
-  const dados=await spotifyApi('/search?type=track,playlist&limit=10&market=BR&q='
-   +encodeURIComponent(valor));
-  const caixa=document.getElementById('spotify-resultados');
-  if(!caixa) return;
-  caixa.innerHTML='';
-  const faixas=((dados.tracks&&dados.tracks.items)||[]).filter(Boolean);
-  const listas=((dados.playlists&&dados.playlists.items)||[]).filter(Boolean);
-  if(!faixas.length&&!listas.length){
-   mostrarAvisoSpotify('Não achei esse louvor no Spotify. Tente escrever de outro jeito.');
-   return;
-  }
-  caixa.appendChild(elLouvor('h3',null,'Resultados no Spotify'));
-  faixas.forEach(f=>{
-   const artistas=(f.artists||[]).map(a=>a.name).join(', ');
-   const capas=(f.album&&f.album.images)||[];
-   caixa.appendChild(linhaSpotify('track',f.id,f.name,artistas+' · música',
-    capas.length?capas[capas.length-1].url:''));
-  });
-  listas.forEach(pl=>{
-   const capas=pl.images||[];
-   caixa.appendChild(linhaSpotify('playlist',pl.id,pl.name,
-    'Playlist de '+((pl.owner&&pl.owner.display_name)||'Spotify'),
-    capas.length?capas[capas.length-1].url:''));
-  });
-  mostrarAvisoSpotify('Toque num resultado para ouvir aqui dentro.');
- }catch(e){
-  mostrarAvisoSpotify('A busca do Spotify não respondeu agora. Tente de novo daqui a pouco, ou cole o link da música.');
- }
+ mostrarAvisoSpotify('Isso não parece um link do Spotify. Cole o link da música ou playlist, ou ouça as playlists públicas aqui embaixo. Para procurar pelo nome, use a busca do YouTube aqui em cima, que toca pra todo mundo.');
 }
 function renderizarPainelSpotify(){
  const caixa=document.getElementById('painel-spotify');
  if(!caixa) return;
- const assinatura=(sessaoSpotify()?'logado':'visitante')+'|'
-  +(spotifyPerfil?spotifyPerfil.display_name+'|'+spotifyPerfil.product:'')+'|'
-  +((spotifyPlaylists&&spotifyPlaylists.length)||0);
- if(caixa.dataset.assinatura===assinatura&&caixa.querySelector('#spotify-player iframe')){
+ if(caixa.dataset.assinatura==='publico'&&caixa.querySelector('#spotify-player iframe')){
   const avisoAtual=document.getElementById('spotify-aviso');
   if(avisoAtual) avisoAtual.textContent=spotifyAviso;
   return;
  }
- caixa.dataset.assinatura=assinatura;
+ caixa.dataset.assinatura='publico';
  // Não derruba o que está tocando nem o texto já digitado ao redesenhar.
  const playerAntigo=caixa.querySelector('#spotify-player');
  const campoAntigo=caixa.querySelector('#busca-spotify');
@@ -14134,296 +13898,31 @@ function renderizarPainelSpotify(){
  caixa.innerHTML='';
  caixa.appendChild(cabecalhoPainel('🎧 Spotify na Rede','spotify'));
  caixa.appendChild(elLouvor('p','muted',
-  'Ouça suas playlists e louvores do Spotify aqui dentro, pelo player do próprio Spotify. Sendo honesto: sem Premium, o Spotify toca só uma prévia de 30 segundos de cada música; com Premium na sua conta, toca a música inteira. Quem cuida dos direitos é o Spotify.'));
+  'Playlists públicas de louvor tocando aqui dentro, pelo player do próprio Spotify, sem precisar de conta. Sendo honesto: sem Premium, o Spotify toca só uma prévia de 30 segundos de cada música. Quem cuida dos direitos é o Spotify.'));
  const aviso=elLouvor('p','muted',spotifyAviso);
  aviso.id='spotify-aviso'; aviso.setAttribute('aria-live','polite');
  caixa.appendChild(aviso);
- if(!spotifyClientId()){
-  caixa.appendChild(elLouvor('p','painel-aviso',
-   'O login com a sua conta do Spotify ainda está sendo ligado pelo criador da Rede. Enquanto isso, você já pode ouvir aqui dentro as playlists públicas abaixo ou colar o link de uma música ou playlist do Spotify.'));
- }else if(sessaoSpotify()){
-  const quem=spotifyPerfil
-   ? 'Conectado como '+(spotifyPerfil.display_name||'sua conta')
-     +' · '+(spotifyPerfil.product==='premium'?'Premium (música inteira)':'grátis (prévia de 30s)')
-   : 'Conta do Spotify conectada neste aparelho.';
-  caixa.appendChild(elLouvor('p',null,quem));
-  const acoes=elLouvor('div','acoes');
-  const sair=elLouvor('button','secundario','Sair do Spotify aqui');
-  sair.type='button'; sair.onclick=sairSpotify;
-  acoes.appendChild(sair); caixa.appendChild(acoes);
- }else{
-  const acoes=elLouvor('div','acoes');
-  const entrar=elLouvor('button',null,'Entrar com minha conta do Spotify');
-  entrar.type='button'; entrar.onclick=()=>{ entrarSpotify(); };
-  acoes.appendChild(entrar); caixa.appendChild(acoes);
-  caixa.appendChild(elLouvor('p','muted',
-   'Você vai para o site do Spotify, entra na sua própria conta lá e volta para cá já conectado. A Rede nunca vê a sua senha. No começo, o Spotify libera o login só para poucas pessoas cadastradas pelo criador da Rede; se a sua conta ainda não estiver liberada, as playlists públicas aqui embaixo tocam sem login.'));
- }
  const busca=elLouvor('div','busca-louvor');
  const campo=document.createElement('input');
  campo.id='busca-spotify';
- campo.placeholder=sessaoSpotify()
-  ? 'Buscar louvor no Spotify ou colar link'
-  : 'Cole o link de uma música ou playlist do Spotify';
+ campo.placeholder='Cole o link de uma música ou playlist do Spotify';
  campo.value=textoDigitado;
  campo.onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); buscarSpotifyLouvor(); } };
  busca.appendChild(campo);
  caixa.appendChild(busca);
  const acoesBusca=elLouvor('div','acoes');
- const btnBuscar=elLouvor('button',null,sessaoSpotify()?'Buscar no Spotify':'Ouvir link aqui dentro');
+ const btnBuscar=elLouvor('button',null,'Ouvir link aqui dentro');
  btnBuscar.type='button'; btnBuscar.onclick=buscarSpotifyLouvor;
  acoesBusca.appendChild(btnBuscar); caixa.appendChild(acoesBusca);
  const player=playerAntigo||elLouvor('div');
  player.id='spotify-player';
  caixa.appendChild(player);
- const resultados=elLouvor('div');
- resultados.id='spotify-resultados';
- caixa.appendChild(resultados);
- if(sessaoSpotify()&&spotifyPlaylists&&spotifyPlaylists.length){
-  caixa.appendChild(elLouvor('h3',null,'Suas playlists'));
-  spotifyPlaylists.filter(Boolean).forEach(pl=>{
-   const capas=pl.images||[];
-   const total=pl.tracks&&typeof pl.tracks.total==='number'
-    ? ' · '+pl.tracks.total+' músicas' : '';
-   resultados.appendChild(linhaSpotify('playlist',pl.id,pl.name,
-    'Sua playlist'+total,capas.length?capas[capas.length-1].url:''));
-  });
- }
- caixa.appendChild(elLouvor('h3',null,'Playlists públicas de louvor (sem login)'));
+ caixa.appendChild(elLouvor('h3',null,'Playlists públicas de louvor'));
  PLAYLISTS_SPOTIFY_PUBLICAS.forEach(pl=>{
   caixa.appendChild(linhaSpotify('playlist',pl.id,pl.nome,
    'Playlist pública do Spotify',''));
  });
 }
-
-// ===== Conta do YouTube (login com Google) =====
-const LS_YOUTUBE_SESSAO='rc_youtube_sessao';
-let youtubeCanal=null, youtubePlaylists=null, youtubeAviso='';
-function sessaoYoutube(){ return lerLS(LS_YOUTUBE_SESSAO,null); }
-function sessaoYoutubeValida(){
- const s=sessaoYoutube();
- return !!(s&&s.token&&s.expiraEm>Date.now()+30000);
-}
-function mostrarAvisoYoutubeConta(texto){
- youtubeAviso=texto;
- const aviso=document.getElementById('youtube-conta-aviso');
- if(aviso) aviso.textContent=texto;
-}
-function carregarBibliotecaGoogle(cb){
- if(window.google&&google.accounts&&google.accounts.oauth2){ cb(); return; }
- const existente=document.getElementById('rc-google-gis');
- if(existente){ existente.addEventListener('load',cb); return; }
- const sc=document.createElement('script');
- sc.id='rc-google-gis';
- sc.src='https://accounts.google.com/gsi/client';
- sc.async=true;
- sc.onload=cb;
- sc.onerror=()=>mostrarAvisoYoutubeConta(
-  'Não consegui carregar o login do Google agora. Confira a internet e tente de novo.');
- document.head.appendChild(sc);
-}
-function entrarYoutube(){
- if(!youtubeClientId()){
-  mostrarAvisoYoutubeConta('O login com a sua conta do YouTube ainda está sendo ligado pelo criador da Rede. A busca e o player aqui em cima já funcionam sem login.');
-  return;
- }
- mostrarAvisoYoutubeConta('Abrindo a janela do Google para você entrar na sua conta...');
- carregarBibliotecaGoogle(()=>{
-  try{
-   const cliente=google.accounts.oauth2.initTokenClient({
-    client_id:youtubeClientId(),
-    scope:'https://www.googleapis.com/auth/youtube.readonly',
-    callback:resp=>{
-     if(!resp||resp.error||!resp.access_token){
-      mostrarAvisoYoutubeConta(resp&&resp.error==='access_denied'
-       ? 'O Google ainda não liberou a sua conta nesta primeira fase de teste (só poucas pessoas cadastradas pelo criador entram por enquanto). A busca aqui em cima continua funcionando sem login.'
-       : 'Login do YouTube cancelado ou não autorizado. A busca aqui em cima continua funcionando sem login.');
-      return;
-     }
-     gravarLS(LS_YOUTUBE_SESSAO,{
-      token:resp.access_token,
-      expiraEm:Date.now()+Number(resp.expires_in||3600)*1000});
-     youtubeCanal=null; youtubePlaylists=null;
-     mostrarAvisoYoutubeConta('Conta do YouTube conectada. Carregando seu canal e suas playlists...');
-     renderizarPainelYoutubeConta();
-     carregarYoutubeConta();
-    },
-    error_callback:erro=>{
-     mostrarAvisoYoutubeConta(erro&&erro.type==='popup_closed'
-      ? 'A janela do Google foi fechada antes de entrar. Toque em entrar de novo quando quiser.'
-      : 'O Google não abriu a janela de login agora (pode ser bloqueio de janela do navegador). Tente de novo.');
-    }
-   });
-   cliente.requestAccessToken({prompt:''});
-  }catch(e){
-   mostrarAvisoYoutubeConta('Não consegui abrir o login do Google agora. Tente de novo daqui a pouco.');
-  }
- });
-}
-async function youtubeApi(caminho){
- const sessao=sessaoYoutube();
- if(!sessao||!sessao.token) throw new Error('youtube-sem-login');
- const resp=await fetch('https://www.googleapis.com/youtube/v3/'+caminho,{
-  headers:{Authorization:'Bearer '+sessao.token}});
- if(resp.status===401){
-  try{ localStorage.removeItem(LS_YOUTUBE_SESSAO); }catch(e){}
-  youtubeCanal=null; youtubePlaylists=null;
-  throw new Error('youtube-401');
- }
- if(!resp.ok) throw new Error('youtube-'+resp.status);
- return resp.json();
-}
-async function carregarYoutubeConta(){
- if(!sessaoYoutubeValida()){ renderizarPainelYoutubeConta(); return; }
- try{
-  const resultados=await Promise.all([
-   youtubeApi('channels?part=snippet,contentDetails&mine=true'),
-   youtubeApi('playlists?part=snippet,contentDetails&mine=true&maxResults=25')]);
-  youtubeCanal=(resultados[0].items||[])[0]||null;
-  youtubePlaylists=resultados[1].items||[];
-  mostrarAvisoYoutubeConta(youtubeCanal
-   ? 'Conectado ao canal '+(youtubeCanal.snippet.title||'')+'. Toque numa playlist para ver e ouvir os vídeos aqui dentro.'
-   : 'Conta conectada, mas ela não tem canal do YouTube. Suas playlists, se houver, estão abaixo.');
- }catch(e){
-  mostrarAvisoYoutubeConta(e&&e.message==='youtube-401'
-   ? 'Sua sessão do YouTube venceu (o Google libera por cerca de 1 hora). Entre de novo para ver suas playlists.'
-   : 'Não consegui carregar seu canal e suas playlists agora. Tente de novo daqui a pouco.');
- }
- if(painelLouvorExtraAberto==='youtube') renderizarPainelYoutubeConta();
-}
-function sairYoutube(){
- const sessao=sessaoYoutube();
- if(sessao&&sessao.token&&window.google&&google.accounts&&google.accounts.oauth2
-    &&google.accounts.oauth2.revoke){
-  try{ google.accounts.oauth2.revoke(sessao.token,()=>{}); }catch(e){}
- }
- try{ localStorage.removeItem(LS_YOUTUBE_SESSAO); }catch(e){}
- youtubeCanal=null; youtubePlaylists=null;
- youtubeAviso='Você saiu da conta do YouTube aqui na Rede. A busca aqui em cima continua funcionando.';
- renderizarPainelYoutubeConta();
-}
-async function abrirPlaylistYoutubeConta(playlistId,titulo){
- const caixa=document.getElementById('youtube-conta-resultados');
- if(!caixa) return;
- mostrarAvisoYoutubeConta('Carregando os vídeos de "'+titulo+'"...');
- try{
-  const dados=await youtubeApi('playlistItems?part=snippet&maxResults=25&playlistId='
-   +encodeURIComponent(playlistId));
-  caixa.innerHTML='';
-  caixa.appendChild(elLouvor('h3',null,titulo));
-  const itens=(dados.items||[]).filter(item=>{
-   const sn=item.snippet||{};
-   return sn.resourceId&&sn.resourceId.videoId
-    &&sn.title!=='Private video'&&sn.title!=='Deleted video';
-  });
-  if(!itens.length){
-   caixa.appendChild(elLouvor('p','muted','Esta playlist não tem vídeo que dê para tocar aqui.'));
-   return;
-  }
-  itens.forEach(item=>{
-   const sn=item.snippet;
-   const linha=elLouvor('div','louvor-linha');
-   const mini=(sn.thumbnails&&(sn.thumbnails.default||sn.thumbnails.medium))||null;
-   if(mini&&mini.url){
-    const img=document.createElement('img');
-    img.className='youtube-thumb'; img.src=mini.url; img.alt=''; img.loading='lazy';
-    linha.appendChild(img);
-   }
-   const info=elLouvor('div','louvor-info');
-   info.appendChild(elLouvor('b',null,sn.title||'Vídeo'));
-   info.appendChild(elLouvor('span','muted',sn.videoOwnerChannelTitle||''));
-   const play=elLouvor('button','btn-play-louvor');
-   play.type='button'; play.innerHTML=svgPlay();
-   play.title='Tocar aqui dentro';
-   play.setAttribute('aria-label','Tocar aqui dentro: '+(sn.title||'vídeo'));
-   const tocar=()=>{
-    fecharPainelLouvorExtra('youtube');
-    tocarYoutubeAqui(sn.resourceId.videoId,sn.title||'',sn.videoOwnerChannelTitle||'',false);
-   };
-   play.onclick=tocar; info.style.cursor='pointer'; info.onclick=tocar;
-   linha.append(info,play);
-   caixa.appendChild(linha);
-  });
-  mostrarAvisoYoutubeConta('Toque num vídeo para ouvir aqui dentro, sem sair da Rede.');
- }catch(e){
-  mostrarAvisoYoutubeConta('Não consegui abrir esta playlist agora. Tente de novo daqui a pouco.');
- }
-}
-function linhaPlaylistYoutubeConta(id,titulo,detalhe,capa){
- const linha=elLouvor('div','louvor-linha');
- if(capa){
-  const img=document.createElement('img');
-  img.className='youtube-thumb'; img.src=capa; img.alt=''; img.loading='lazy';
-  linha.appendChild(img);
- }
- const info=elLouvor('div','louvor-info');
- info.appendChild(elLouvor('b',null,titulo));
- info.appendChild(elLouvor('span','muted',detalhe));
- const abrir=elLouvor('button','btn-play-louvor');
- abrir.type='button'; abrir.innerHTML=svgPlay();
- abrir.title='Abrir playlist';
- abrir.setAttribute('aria-label','Abrir playlist: '+titulo);
- const acao=()=>abrirPlaylistYoutubeConta(id,titulo);
- abrir.onclick=acao; info.style.cursor='pointer'; info.onclick=acao;
- linha.append(info,abrir);
- return linha;
-}
-function renderizarPainelYoutubeConta(){
- const caixa=document.getElementById('painel-youtube-conta');
- if(!caixa) return;
- caixa.innerHTML='';
- caixa.appendChild(cabecalhoPainel('▶ Sua conta do YouTube','youtube'));
- caixa.appendChild(elLouvor('p','muted',
-  'Entre com a sua conta do Google/YouTube para ver seu canal e suas playlists aqui dentro e tocar os vídeos sem sair da Rede. A senha é digitada só na janela do próprio Google; a Rede nunca vê a sua senha.'));
- const aviso=elLouvor('p','muted',youtubeAviso);
- aviso.id='youtube-conta-aviso'; aviso.setAttribute('aria-live','polite');
- caixa.appendChild(aviso);
- if(!youtubeClientId()){
-  caixa.appendChild(elLouvor('p','painel-aviso',
-   'O login com a sua conta do YouTube ainda está sendo ligado pelo criador da Rede. Enquanto isso, a busca aqui em cima já acha e toca os louvores sem login nenhum.'));
-  return;
- }
- if(!sessaoYoutubeValida()){
-  caixa.appendChild(elLouvor('p','painel-aviso',
-   'Nesta primeira fase, o Google libera a entrada só para poucas pessoas de teste cadastradas pelo criador da Rede. Se a sua conta ainda não estiver liberada, a busca aqui em cima continua achando e tocando os louvores sem login nenhum.'));
-  const acoes=elLouvor('div','acoes');
-  const entrar=elLouvor('button',null,'Entrar com minha conta do Google/YouTube');
-  entrar.type='button'; entrar.onclick=entrarYoutube;
-  acoes.appendChild(entrar); caixa.appendChild(acoes);
-  return;
- }
- if(youtubeCanal&&youtubeCanal.snippet){
-  caixa.appendChild(elLouvor('p',null,'Canal: '+(youtubeCanal.snippet.title||'')));
- }
- const acoes=elLouvor('div','acoes');
- const sair=elLouvor('button','secundario','Sair do YouTube aqui');
- sair.type='button'; sair.onclick=sairYoutube;
- acoes.appendChild(sair); caixa.appendChild(acoes);
- const resultados=elLouvor('div');
- resultados.id='youtube-conta-resultados';
- caixa.appendChild(resultados);
- const curtidos=youtubeCanal&&youtubeCanal.contentDetails
-  &&youtubeCanal.contentDetails.relatedPlaylists
-  &&youtubeCanal.contentDetails.relatedPlaylists.likes;
- if(curtidos){
-  resultados.appendChild(linhaPlaylistYoutubeConta(curtidos,'Vídeos que você curtiu','Do seu canal',''));
- }
- if(youtubePlaylists&&youtubePlaylists.length){
-  resultados.appendChild(elLouvor('h3',null,'Suas playlists'));
-  youtubePlaylists.forEach(pl=>{
-   const sn=pl.snippet||{};
-   const mini=(sn.thumbnails&&(sn.thumbnails.default||sn.thumbnails.medium))||null;
-   const total=pl.contentDetails&&typeof pl.contentDetails.itemCount==='number'
-    ? pl.contentDetails.itemCount+' vídeos' : 'Playlist sua';
-   resultados.appendChild(linhaPlaylistYoutubeConta(
-    pl.id,sn.title||'Playlist',total,mini?mini.url:''));
-  });
- }else if(youtubePlaylists){
-  resultados.appendChild(elLouvor('p','muted',
-   'Sua conta não tem playlist criada no YouTube ainda. Crie uma lá e ela aparece aqui.'));
- }
-}
-
 
 // ===== Letra do louvor =====
 // Fonte: LRCLIB (lrclib.net), base aberta de letras com API pública,
@@ -14687,20 +14186,13 @@ function restaurarMusicaLouvorSalva(){
 }
 restaurarMusicaLouvorSalva();
 
-// Volta do Spotify (se houve login) e exposição para testes.
-processarRetornoSpotify();
+// Exposição para testes.
 window.RC_LOUVOR_EXTRA={
  alternarPainelLouvorExtra:alternarPainelLouvorExtra,
  abrirPainelLouvorExtra:abrirPainelLouvorExtra,
  fecharPainelLouvorExtra:fecharPainelLouvorExtra,
  alternarRadioLouvor:alternarRadioLouvor,
  pararRadioLouvor:pararRadioLouvor,
- entrarSpotify:entrarSpotify,
- montarUrlAutorizacaoSpotify:montarUrlAutorizacaoSpotify,
- desafioPkceSpotify:desafioPkceSpotify,
- processarRetornoSpotify:processarRetornoSpotify,
- entrarYoutube:entrarYoutube,
- uriRetornoLouvor:uriRetornoLouvor,
  RADIOS_GOSPEL:RADIOS_GOSPEL,
  PLAYLISTS_SPOTIFY_PUBLICAS:PLAYLISTS_SPOTIFY_PUBLICAS,
  buscarLetraLouvor:buscarLetraLouvor,
