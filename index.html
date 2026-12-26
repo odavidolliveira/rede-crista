@@ -304,6 +304,9 @@ header{position:relative;padding-left:78px;padding-right:78px}
 .termos-cadastro details{margin:0 0 4px 32px;font-size:14px;line-height:1.55;color:var(--texto-suave)}
 .termos-cadastro summary{cursor:pointer;color:var(--primaria);text-decoration:underline;padding:4px 0}
 .aviso-termos-cadastro{color:#c0392b;font-weight:600;margin:8px 0 0}
+.termos-perfil{margin:18px 0 6px;text-align:center}
+.termos-perfil details{font-size:14px;line-height:1.55;color:var(--texto-suave);text-align:left}
+.termos-perfil summary{cursor:pointer;color:var(--primaria);text-decoration:underline;padding:10px 4px;text-align:center}
 #btn-criar-conta:disabled{opacity:.45;cursor:not-allowed}
 .btn-sininho.ativo{background:#f2f8ff;color:var(--primaria)}
 .selo-sininho{position:absolute;top:-5px;right:-5px;background:#b3261e;color:#fff;border-radius:20px;min-width:22px;padding:2px 6px;font-size:11px;font-weight:bold;line-height:1.2}
@@ -927,7 +930,7 @@ document.addEventListener('click',function(e){
 <input id="cad-senha" type="password" autocomplete="new-password" placeholder="Crie uma senha">
 <div class="termos-cadastro">
 <label class="caixa-selo" for="cad-termos"><input type="checkbox" id="cad-termos" onchange="atualizarBotaoCriarConta()"><span><b>Concordo com os termos e permissões, incluindo as novas atualizações</b><span>Sem concordar, não dá para criar a conta.</span></span></label>
-<details><summary>Ler os termos</summary><p>Termos simples: (1) respeito — nada de ofensas, spam ou conteúdo impróprio; quem desrespeitar pode ser bloqueado ou removido. (2) Notificações — devocional, versículo, comunicados e chat chegam neste aparelho enquanto o sino estiver ligado; desligar no sino para tudo. (3) Atualizações — ao concordar, você aceita também as novas atualizações do app e as melhorias que vierem nelas, sem precisar concordar de novo a cada atualização; se um dia os termos mudarem de verdade, avisamos aqui dentro. (4) Sua conta — cuide da sua senha e só publique o que é seu ou pode compartilhar.</p></details>
+<details><summary>Ler os termos</summary><p id="texto-termos-cadastro"></p></details>
 <p class="aviso-termos-cadastro" id="aviso-termos-cadastro" style="display:none">Para criar a conta, marque que você concorda com os termos e permissões.</p>
 </div>
 <div class="acoes"><button id="btn-criar-conta" onclick="criarConta()" disabled>Criar conta</button>
@@ -1071,6 +1074,9 @@ document.addEventListener('click',function(e){
 <div class="acoes"><button onclick="irCriarCurso()">Publicar um curso</button>
 <button class="perigo" onclick="excluirConta()">Excluir minha conta local</button></div>
 </div>
+</div>
+<div class="termos-perfil">
+<details><summary>🔒 Termos e política de privacidade</summary><p id="texto-termos-perfil"></p></details>
 </div>
 </section>
 
@@ -2453,6 +2459,8 @@ function renderizarPainelAlarido(){
 // continua disponível sempre. Se a permissão for negada no
 // aparelho, o cartão some (só reativa nas configurações).
 const LS_BOAS_VINDAS='rc_boas_vindas_alarido';
+const TEXTO_TERMOS_REDE='Termos e privacidade, em resumo: (1) Comunidade cristã e respeito — nada de ofensas ou conteúdo impróprio; quem desrespeitar pode ser bloqueado ou removido. (2) Moderação — o filtro de palavrões e o filtro de fotos de post e de perfil podem barrar o envio, e há limite anti-spam. Com 3 denúncias, post, comentário ou curso é derrubado; o criador também pode remover pelo painel de moderação. (3) Conversas e Pasta da Rede — fora do seu círculo, você pode enviar só 1 mensagem até a pessoa aceitar seu pedido. Na Pasta da Rede, funciona como um colegiado: 3 curtidas aprovam o louvor e 1 reprovação remove. (4) Privacidade — para os outros, só aparecem seu nome, @usuário, bio e foto. Suas horas, anotações, pasta de louvores e progresso são privados, só seus. (5) Notificações — devocional, versículo, comunicados e chat chegam neste aparelho enquanto o sino estiver ligado; desligar no sino para tudo. (6) Atualizações — ao concordar, você aceita também as novas atualizações do app e as melhorias que vierem nelas, sem precisar concordar de novo a cada atualização; se um dia os termos mudarem de verdade, avisamos aqui dentro. (7) Sua conta — cuide da sua senha e só publique o que é seu ou pode compartilhar.';
+(function(){['texto-termos-cadastro','texto-termos-perfil'].forEach(function(id){const el=document.getElementById(id);if(el)el.textContent=TEXTO_TERMOS_REDE;});})();
 const ADIAR_BOAS_VINDAS_MS=7*24*60*60*1000;
 function registroBoasVindas(){
  const tudo=lerLS(LS_BOAS_VINDAS,{});
@@ -2486,7 +2494,7 @@ function verificarBoasVindasAlarido(){
  const det=document.createElement('details');
  const sum=document.createElement('summary'); sum.textContent='Ler os termos';
  const termos=document.createElement('p');
- termos.textContent='Termos simples: (1) respeito — nada de ofensas, spam ou conteúdo impróprio; quem desrespeitar pode ser bloqueado ou removido. (2) Notificações — devocional, versículo, comunicados e chat chegam neste aparelho enquanto o sino estiver ligado; desligar no sino para tudo. (3) Atualizações — ao concordar, você aceita também as novas atualizações do app e as melhorias que vierem nelas, sem precisar concordar de novo a cada atualização; se um dia os termos mudarem de verdade, avisamos aqui dentro. (4) Sua conta — cuide da sua senha e só publique o que é seu ou pode compartilhar.';
+ termos.textContent=TEXTO_TERMOS_REDE;
  det.append(sum,termos);
  const acoes=document.createElement('div'); acoes.className='acoes';
  const concordo=document.createElement('button'); concordo.type='button';
