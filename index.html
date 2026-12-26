@@ -1951,7 +1951,7 @@ function renderizarCursos(){
   if(!curso.oficial){
    const autor=document.createElement('p'); autor.className='muted';
    autor.textContent='por '+(curso.autorNome||'Membro da comunidade')+(curso.autorUsuario?' (@'+curso.autorUsuario+')':''); dourarSeCriador(autor,curso.autorUsuario);
-   card.appendChild(autor); if(ehUsuarioCriador(curso.autorUsuario)) card.appendChild(seloCriadorEl());
+   card.appendChild(autor);
    if(curso.seloAutoria) card.appendChild(seloAutoriaEl(curso.autorUsuario));
   }
   card.append(barra,info,btn);
@@ -1986,7 +1986,7 @@ function renderizarCurso(caixa,prog){
  if(!curso.oficial){
   const autor=document.createElement('p'); autor.className='muted';
   autor.textContent='Curso da comunidade, por '+(curso.autorNome||'Membro da comunidade')+(curso.autorUsuario?' (@'+curso.autorUsuario+')':''); dourarSeCriador(autor,curso.autorUsuario);
-  caixa.appendChild(autor); if(ehUsuarioCriador(curso.autorUsuario)) caixa.appendChild(seloCriadorEl());
+  caixa.appendChild(autor);
   if(curso.seloAutoria) caixa.appendChild(seloAutoriaEl(curso.autorUsuario));
  }
  curso.aulas.forEach((aula,i)=>{
@@ -3807,7 +3807,7 @@ function secaoComentarios(post){
   arrob.textContent=c.autor?' @'+c.autor.usuario:''; dourarSeCriador(arrob,c.autor);
   const data=document.createElement('span'); data.className='tag';
   data.textContent=new Date(c.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-  corpo.append(nome,arrob); if(ehUsuarioCriador(c.autor)) corpo.appendChild(seloCriadorEl());
+  corpo.append(nome,arrob);
   if(editandoComentarios.has(c.id)){
    corpo.appendChild(caixaEdicao(
     rascunhosEdicaoComentario[c.id]!==undefined?rascunhosEdicaoComentario[c.id]:c.texto,1000,
@@ -3863,7 +3863,7 @@ function elementoPost(post){
  nome.textContent=autor?autor.nome:'Conta removida'; dourarSeCriador(nome,autor);
  if(autor&&post.autorId) nome.onclick=()=>abrirPerfilPublico(post.autorId,autor);
  const arrob=document.createElement('div'); arrob.className='muted'; arrob.textContent=autor?'@'+autor.usuario:''; dourarSeCriador(arrob,autor);
- quem.append(nome); if(ehUsuarioCriador(autor)) quem.appendChild(seloCriadorEl()); quem.appendChild(arrob); cab.appendChild(quem);
+ quem.append(nome); quem.appendChild(arrob); cab.appendChild(quem);
  const contaAutor=contaAtual();
  if(contaAutor&&post.autorId===contaAutor.id){
   cab.appendChild(botoesAutor('publicação',
@@ -4652,7 +4652,7 @@ function linhaPessoa(pessoa,comBotoes){
  nome.onclick=()=>abrirPerfilPublico(pessoa.id,pessoa);
  const arrob=document.createElement('div'); arrob.className='muted';
  arrob.textContent=pessoa.usuario?'@'+pessoa.usuario:''; dourarSeCriador(arrob,pessoa);
- quem.append(nome); if(ehUsuarioCriador(pessoa)) quem.appendChild(seloCriadorEl()); quem.appendChild(arrob); linha.appendChild(quem);
+ quem.append(nome); quem.appendChild(arrob); linha.appendChild(quem);
  if(comBotoes) linha.appendChild(botoesEstado(pessoa));
  return linha;
 }
@@ -5067,8 +5067,7 @@ function renderizarCirculo(){
    const nomeRap=document.createElement('span'); nomeRap.className='circulo-rapido-nome';
    nomeRap.textContent=pessoa.nome||'Pessoa'; dourarSeCriador(nomeRap,pessoa);
    item.appendChild(nomeRap);
-   if(ehUsuarioCriador(pessoa)) item.appendChild(seloCriadorEl());
-   if(pessoa.usuario){
+    if(pessoa.usuario){
     const arrobRap=document.createElement('span'); arrobRap.className='circulo-rapido-arrob';
     arrobRap.textContent='@'+pessoa.usuario; dourarSeCriador(arrobRap,pessoa);
     item.appendChild(arrobRap);
@@ -5821,7 +5820,7 @@ function renderizarConversas(manterTexto){
   const nome=document.createElement('b'); nome.textContent=pessoa.nome; dourarSeCriador(nome,pessoa);
   const prev=document.createElement('div'); prev.className='muted ultima';
   prev.textContent=(estaBloqueado(id)?'Bloqueado · ':'')+(ultima.remetente_id===conta.id?'Você: ':'')+previaMensagemChat(ultima.texto);
-  quem.append(nome); if(ehUsuarioCriador(pessoa)) quem.appendChild(seloCriadorEl()); quem.appendChild(prev); linha.appendChild(quem);
+  quem.append(nome); quem.appendChild(prev); linha.appendChild(quem);
   if(nl){ const selo=document.createElement('span'); selo.className='nao-lidas'; selo.textContent=nl; linha.appendChild(selo); }
   linha.onclick=()=>abrirConversa(pessoa);
   item.append(linha,botaoLixeira(pessoa,false));
@@ -8452,7 +8451,7 @@ function renderizarPastaLouvores(){
   const info=document.createElement('div'); info.className='louvor-info';
   const t=document.createElement('b'); t.textContent=item.titulo;
   const a=document.createElement('span'); a.className='muted'; a.textContent=item.autor||'';
-  info.append(t,a); if(!l.classico&&ehUsuarioCriador(l.usuario)) info.appendChild(seloCriadorEl()); linha.appendChild(info);
+  info.append(t,a); linha.appendChild(info);
   const compartilhar=document.createElement('button'); compartilhar.className='secundario';
   compartilhar.textContent='Compartilhar';
   compartilhar.onclick=()=>{
