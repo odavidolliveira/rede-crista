@@ -961,6 +961,7 @@ document.addEventListener('click',function(e){
 </div>
 
 <div id="avisos-criador"></div>
+<div id="moderacao-criador"></div>
 <div class="card">
 <h3>Meu círculo</h3>
 <p class="muted" id="perfil-circulo-resumo">Seu círculo é a sua amizade na Rede Cristã: você pede, a pessoa aceita, e vocês entram no círculo um do outro.</p>
@@ -1113,13 +1114,81 @@ let conversasApagadasNuvem=[], conversasApagadasSemTabela=false;
 let denunciasNuvem=[], denunciasSemTabela=false, moderacaoSemColunas=false;
 let marcacoesNuvem=[], marcacoesSemTabela=false, diarioNuvem=[], diarioSemTabela=false;
 let versoSelecionado=null, diarioEditandoId=null, carregandoMarcacoesDiario=null;
-const LIMITE_DENUNCIAS=(typeof window!=='undefined'&&window.__RC_LIMITE_DENUNCIAS)||50;
+const LIMITE_DENUNCIAS=(typeof window!=='undefined'&&window.__RC_LIMITE_DENUNCIAS)||3;
 const comentariosAbertos=new Set(), rascunhosComentario={};
 const editandoPosts=new Set(), editandoComentarios=new Set(), rascunhosEdicaoPost={}, rascunhosEdicaoComentario={};
 function contaAtual(){ return MODO_NUVEM ? perfilNuvem : contaLogada(); }
+function ehCriador(){ const c=contaAtual(); return !!(c&&String(c.usuario||'').toLowerCase()==='odavidolliveira'); }
+function textoBastidor(neutro,detalhe){ return ehCriador()&&detalhe?detalhe:neutro; }
+// ===== Filtro de palavrões (bloqueia o envio, não mascara) =====
+// Normaliza acento, caixa, leetspeak simples e letras repetidas.
+// Termos bíblicos (inferno, diabo) NÃO entram: são vocabulário da fé.
+const PALAVROES=['porra','caralho','merda','puta','putaria','foda','foder','fodase','buceta','cuzao','xoxota','piroca','cacete','arrombado','arrombada','viado','bicha','corno','escroto','babaca','otario','vagabunda','vagabundo','piranha','safado','safada','desgracado','desgracada','filhodaputa','vaisefuder','pqp','fdp','vsf','tnc','krl'];
+function normalizarTextoFiltro(t){
+ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  .replace(/[@4]/g,'a').replace(/3/g,'e').replace(/[1|]/g,'i').replace(/0/g,'o').replace(/5/g,'s').replace(/7/g,'t')
+  .replace(/(.)\1{2,}/g,'$1$1');
+}
+function contemPalavrao(texto){
+ const limpo=' '+normalizarTextoFiltro(texto).replace(/[^a-z]+/g,' ')+' ';
+ const junto=limpo.replace(/ /g,'');
+ return PALAVROES.some(p=>limpo.includes(' '+p+' ')||limpo.includes(' '+p+'s ')||junto.includes(p)&&p.length>=7);
+}
+function bloquearPalavrao(texto,rotulo){
+ if(!contemPalavrao(texto)) return false;
+ alert('Aqui é uma comunidade cristã: '+(rotulo||'esse texto')+' tem palavra imprópria e não foi enviado. Reescreva com respeito, por favor. 🙏');
+ return true;
+}
+// ===== Anti-spam simples neste aparelho (janela deslizante) =====
+function spamBloqueado(tipo,limite,janelaSeg){
+ try{
+  const chave='rc_spam_'+tipo, agora=Date.now();
+  const lista=(JSON.parse(localStorage.getItem(chave)||'[]')).filter(t=>agora-t<janelaSeg*1000);
+  if(lista.length>=limite){
+   alert('Calma um pouquinho 🙏 Você enviou muitas vezes seguidas. Espere um minuto e tente de novo.');
+   return true;
+  }
+  lista.push(agora); localStorage.setItem(chave,JSON.stringify(lista));
+ }catch(e){}
+ return false;
+}
+// ===== Perfis públicos: view sem colunas privadas =====
+// Depois do SQL de privacidade, perfis só o dono lê; o público vem da
+// view perfis_publicos (nome/@/bio/foto). Antes do SQL, cai para a
+// leitura pública antiga só dessas colunas — nada quebra.
+let viewPublicaOk=null;
+async function buscarPerfisPublicos(ids){
+ const unicos=[...new Set((ids||[]).filter(Boolean))];
+ if(!unicos.length||!sb) return {};
+ if(viewPublicaOk!==false){
+  const r=await sb.from('perfis_publicos').select('id,nome,usuario,bio,foto').in('id',unicos);
+  if(!r.error){ viewPublicaOk=true; const m={}; (r.data||[]).forEach(x=>{m[x.id]=x;pessoasCache[x.id]=x;}); return m; }
+  viewPublicaOk=false;
+ }
+ const r=await sb.from('perfis').select('id,nome,usuario,bio,foto').in('id',unicos);
+ const m={}; ((r&&r.data)||[]).forEach(x=>{m[x.id]=x;pessoasCache[x.id]=x;}); return m;
+}
+async function anexarAutoresPublicos(linhas,campoId){
+ if(!linhas||!linhas.length) return linhas;
+ const mapa=await buscarPerfisPublicos(linhas.map(x=>x[campoId||'autor_id']));
+ linhas.forEach(x=>{ x.perfis=mapa[x[campoId||'autor_id']]||x.perfis||null; });
+ return linhas;
+}
+async function usuarioJaExiste(usuario){
+ if(viewPublicaOk!==false){
+  const r=await sb.from('perfis_publicos').select('usuario').eq('usuario',usuario);
+  if(!r.error){ viewPublicaOk=true; return !!(r.data&&r.data.length); }
+  viewPublicaOk=false;
+ }
+ const r=await sb.from('perfis').select('usuario').eq('usuario',usuario);
+ return !!(r.data&&r.data.length);
+}
+
 </script>
 <script>
+const ABAS_MENU=['inicio','biblia','livros','filmes','louvor','cursos','desafio','jogos','conversas','circulo','perfil'];
 function abrir(id,botao){
+if(ABAS_MENU.includes(id)){ try{ localStorage.setItem('rc_aba_atual',id); }catch(e){} }
 document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 document.getElementById(id).classList.add('active');
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
@@ -1130,13 +1199,13 @@ const sininho=document.getElementById('btn-notificacoes');
 if(sininho) sininho.classList.toggle('ativo',id==='notificacoes');
 if(id==='circulo') renderizarCirculo();
 if(id==='notificacoes'){ renderizarPainelAlarido(); renderizarNotificacoes(); carregarNotificacoes().then(()=>renderizarNotificacoes()); }
-if(id==='biblia'){ try{ renderizarDiaria(); }catch(e){} carregarMarcacoesDiario().then(()=>{ if(BIBLIA&&document.querySelector('#biblia-conteudo .verso')) reabrirCapituloAtual(); }); }
+if(id==='biblia'){ try{ if(!document.querySelector('#biblia-conteudo .grid')&&!document.querySelector('#biblia-conteudo .verso')) mostrarLivros(); }catch(e){} try{ renderizarDiaria(); }catch(e){} carregarMarcacoesDiario().then(()=>{ if(BIBLIA&&document.querySelector('#biblia-conteudo .verso')) reabrirCapituloAtual(); }); }
 if(id==='louvor'){ try{ renderizarLouvor(); renderizarPastaLouvores(); renderizarPastaRede(); carregarPastaNuvem().then(()=>renderizarPastaLouvores()); carregarLouvores().then(()=>renderizarLouvor()); carregarBiblioteca().then(()=>renderizarPastaRede()); }catch(e){} }
 if(id==='livros'){ try{ renderizarLivros(); }catch(e){} }
 if(id==='filmes'){ try{ renderizarFilmes(); }catch(e){} }
-if(id==='jogos'){ try{ if(typeof renderizarCardJesus==='function') renderizarCardJesus(); if(typeof renderizarJogoDavi==='function') renderizarJogoDavi(); }catch(e){} }
+if(id==='jogos'){ try{ if(typeof renderizarCardJesus==='function') renderizarCardJesus(); }catch(e){} try{ if(typeof renderizarJogoDavi==='function') renderizarJogoDavi(); }catch(e){} }
 try{ if(typeof sincronizarAoAbrirAba==='function') sincronizarAoAbrirAba(id); }catch(e){}
-if(id==='conversas'){ carregarBloqueios(); carregarConversasApagadas().then(()=>renderizarConversas()); carregarMensagens().then(()=>renderizarConversas()); renderizarConversas(); }
+if(id==='conversas'){ try{ renderizarConversas(); }catch(e){} try{ carregarBloqueios(); }catch(e){} try{ carregarConversasApagadas().then(()=>renderizarConversas()); }catch(e){} try{ carregarMensagens().then(()=>renderizarConversas()); }catch(e){} }
 }
 function irParaAba(id){ if(id==='diario'){ abrirDiarioPerfil(); return; } const b=document.querySelector('nav button[data-aba="'+id+'"]'); if(b) b.click(); else abrir(id,null); }
 // ===== Escola Bíblica (cursos) =====
@@ -1413,7 +1482,7 @@ function avisarSincronizacaoPendente(){
    if(ancora&&ancora.parentNode) ancora.parentNode.insertBefore(aviso,ancora.nextSibling);
    else perfil.appendChild(aviso);
   }
-  aviso.textContent='Sincronização entre aparelhos quase ligada: falta rodar uma vez o SQL de sincronização no Supabase (arquivo que o Muse te passou). Até lá, quiz dos cursos, livros, tema e volumes ficam salvos neste aparelho — nada se perde.';
+  aviso.textContent=textoBastidor('Sincronização entre aparelhos quase ligada. Até lá, quiz dos cursos, livros, tema e volumes ficam salvos neste aparelho — nada se perde.','Sincronização entre aparelhos quase ligada: falta rodar uma vez o SQL de sincronização no Supabase (arquivo que o Muse te passou). Até lá, quiz dos cursos, livros, tema e volumes ficam salvos neste aparelho — nada se perde.');
  }catch(e){}
 }
 async function carregarSincronizacaoNuvem(){
@@ -1613,25 +1682,29 @@ function cursosLocais(){ return lerLS(LS_CURSOS_USUARIOS,[]); }
 function todosCursos(){
  const oficiais=CURSOS.map(c=>({...c,oficial:true}));
  const daComunidade=MODO_NUVEM
-  ? cursosNuvem.map(c=>({id:c.id,titulo:c.titulo,descricao:c.descricao||'',aulas:c.aulas||[],
-      seloAutoria:!!c.selo_autoria,
-      autorId:c.autor_id,autorNome:c.perfis?c.perfis.nome:'',autorUsuario:c.perfis?c.perfis.usuario:''}))
-  : cursosLocais();
+  ? cursosNuvem.filter(c=>!c.removido).map(c=>{ const dc=denunciasNuvem.filter(d=>d.curso_id===c.id);
+      const conta=contaAtual();
+      return {id:c.id,titulo:c.titulo,descricao:c.descricao||'',aulas:c.aulas||[],
+      seloAutoria:!!c.selo_autoria,denuncias:dc.length,
+      minhaDenuncia:!!(conta&&dc.some(d=>d.usuario_id===conta.id)),
+      autorId:c.autor_id,autorNome:c.perfis?c.perfis.nome:'',autorUsuario:c.perfis?c.perfis.usuario:''}; })
+  : cursosLocais().filter(c=>!c.removido).map(c=>({...c,denuncias:(c.denuncias||[]).length,
+      minhaDenuncia:!!(contaAtual()&&(c.denuncias||[]).includes(contaAtual().id))}));
  return oficiais.concat(daComunidade);
 }
 async function carregarCursosNuvem(){
  if(!MODO_NUVEM||!sb) return;
  try{
   let resp=await sb.from('cursos')
-   .select('id,autor_id,titulo,descricao,aulas,selo_autoria,criado_em,perfis(nome,usuario)')
+   .select('id,autor_id,titulo,descricao,aulas,selo_autoria,removido,criado_em')
    .order('criado_em',{ascending:false}).limit(100);
-  if(resp.error&&/selo_autoria/.test(resp.error.message||'')){
+  if(resp.error&&/selo_autoria|removido/.test(resp.error.message||'')){
    cursosSemSelo=true;
    resp=await sb.from('cursos')
-    .select('id,autor_id,titulo,descricao,aulas,criado_em,perfis(nome,usuario)')
+    .select('id,autor_id,titulo,descricao,aulas,criado_em')
     .order('criado_em',{ascending:false}).limit(100);
   }else if(!resp.error) cursosSemSelo=false;
-  if(!resp.error&&resp.data) cursosNuvem=resp.data;
+  if(!resp.error&&resp.data){ cursosNuvem=resp.data.filter(c=>!c.removido); await anexarAutoresPublicos(cursosNuvem); }
  }catch(e){}
  renderizarCursos();
 }
@@ -1658,7 +1731,7 @@ function renderizarEditorCurso(caixa){
  const aviso=document.createElement('p'); aviso.className='muted';
  aviso.textContent=MODO_NUVEM
   ?'O curso aparece na lista para todo mundo, com seu nome e @'+conta.usuario+' como autor.'
-  :'Sem nuvem ligada ainda: o curso fica salvo neste aparelho e aparece aqui na lista, com você como autor. Quando o Supabase for ligado, cursos publicados vão para todo mundo.';
+  :'Sem nuvem ligada ainda: o curso fica salvo neste aparelho e aparece aqui na lista, com você como autor. Quando a nuvem estiver ligada, cursos publicados vão para todo mundo.';
  caixa.append(voltar,h,aviso);
  const card=document.createElement('div'); card.className='card';
  const rotT=document.createElement('label'); rotT.textContent='Título do curso';
@@ -1737,6 +1810,8 @@ function renderizarEditorCurso(caixa){
  salvar.onclick=async()=>{
   const titulo=inTitulo.value.trim(), descricao=inDescricao.value.trim();
   if(titulo.length<3) return alert('Escreva o título do curso.');
+  if(bloquearPalavrao(titulo+' '+descricao,'o curso')) return;
+  if(!existente&&spamBloqueado('curso',3,600)) return;
   const seloMarcado=document.getElementById('curso-selo');
   if(!seloMarcado||!seloMarcado.checked)
    return alert('Para publicar, aceite a política de privacidade para material com autoria. Sem aceitar, o curso não publica.');
@@ -1748,6 +1823,7 @@ function renderizarEditorCurso(caixa){
    const v=bloco.querySelector('.aula-video').value.trim();
    if(!t||(!x&&!v)) return alert('Cada aula precisa de título e texto ou videoaula.');
    if(v&&!embedVideo(v)) return alert('Link de vídeo não reconhecido na aula "'+t+'". Use um link do YouTube ou do Vimeo.');
+   if(bloquearPalavrao(t+' '+r+' '+x,'a aula')) return;
    const quiz=[];
    for(const bp of bloco.querySelectorAll('.pergunta-editor')){
     const pergunta=bp.querySelector('.quiz-pergunta').value.trim();
@@ -1757,6 +1833,7 @@ function renderizarEditorCurso(caixa){
     const preenchidas=alts.filter(Boolean);
     if(!pergunta||preenchidas.length<2) return alert('No quiz da aula "'+t+'", cada pergunta precisa de enunciado e pelo menos 2 alternativas.');
     if(!alts[certa]) return alert('No quiz da aula "'+t+'", a alternativa certa está vazia. Confira a letra escolhida.');
+    if(bloquearPalavrao(pergunta+' '+alts.join(' '),'o quiz')) return;
     quiz.push({pergunta,alternativas:alts.filter(Boolean),certa:alts.slice(0,certa).filter(Boolean).length});
    }
    aulas.push({titulo:t,ref:r,video:v,quiz,texto:x?x.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean):[]});
@@ -1770,9 +1847,9 @@ function renderizarEditorCurso(caixa){
    if(resp.error){
     if(/selo_autoria/.test(resp.error.message||'')){
      cursosSemSelo=true;
-     return alert('Falta ligar a política de autoria no banco: o dono do projeto precisa rodar o SQL dela (instruções do projeto) no Supabase. Seu curso não foi publicado ainda e continua aqui no editor.');
+     return alert('A política de autoria ainda está sendo ligada. Seu curso não foi publicado ainda e continua aqui no editor.');
     }
-    return alert('Não consegui publicar: '+resp.error.message+' (Se a tabela de cursos ainda não foi criada no Supabase, rode o SQL das instruções.)');
+    return alert('Não consegui publicar: '+resp.error.message+' (Tente de novo em alguns dias.)');
    }
    await carregarCursosNuvem();
   }else{
@@ -1814,7 +1891,7 @@ function renderizarCursos(){
  renderizarDevocional();
  caixa.innerHTML='';
  const ext=document.getElementById('cursos-externos');
- if(ext){ ext.innerHTML=''; if(editandoCurso===null&&cursoAberto===null) renderizarCursosExternos(ext); }
+ if(ext){ ext.innerHTML=''; if(editandoCurso===null&&cursoAberto===null&&typeof renderizarCursosExternos==='function') renderizarCursosExternos(ext); }
  const prog=progressoCursos();
  if(editandoCurso!==null) return renderizarEditorCurso(caixa);
  if(aulaAberta!==null&&cursoAberto!==null) return renderizarAula(caixa,prog);
@@ -1824,7 +1901,7 @@ function renderizarCursos(){
  const criarH=document.createElement('h3'); criarH.textContent='Publique um curso';
  const criarP=document.createElement('p'); criarP.className='muted';
  criarP.textContent=contaAtual()
-  ?(MODO_NUVEM?'Monte um curso com suas aulas e publique para toda a comunidade.':'Monte um curso com suas aulas. Sem nuvem ligada, ele fica neste aparelho; com o Supabase, vai para todo mundo.')
+  ?(MODO_NUVEM?'Monte um curso com suas aulas e publique para toda a comunidade.':'Monte um curso com suas aulas. Sem nuvem ligada, ele fica neste aparelho; com a nuvem, vai para todo mundo.')
   :'Entre na sua conta para publicar um curso com suas aulas.';
  const criarBtn=document.createElement('button'); criarBtn.textContent='Criar meu curso';
  criarBtn.onclick=()=>abrirEditorCurso(null);
@@ -1858,6 +1935,15 @@ function renderizarCursos(){
    const excluir=document.createElement('button'); excluir.className='perigo'; excluir.textContent='Excluir';
    excluir.onclick=()=>excluirCurso(curso);
    acoes.append(editar,excluir); card.appendChild(acoes);
+  }
+  if(!curso.oficial&&(!conta||curso.autorId!==conta.id)){
+   const acoesDen=document.createElement('div'); acoesDen.className='acoes';
+   const btnDen=document.createElement('button');
+   btnDen.className='btn-denuncia'+(curso.minhaDenuncia?' ativo':'');
+   btnDen.textContent=curso.minhaDenuncia?'Denunciado ✓':'Denúncia';
+   btnDen.title='Denunciar este curso';
+   btnDen.onclick=()=>denunciarCurso(curso);
+   acoesDen.appendChild(btnDen); card.appendChild(acoesDen);
   }
   caixa.appendChild(card);
  });
@@ -3150,6 +3236,7 @@ async function criarConta(){
  const email=document.getElementById('cad-email').value.trim().toLowerCase();
  const senha=document.getElementById('cad-senha').value;
  if(nome.length<2) return alert('Escreva seu nome.');
+ if(bloquearPalavrao(nome+' '+usuario+' '+(typeof bio!=='undefined'?bio:''),'o nome ou a bio')) return;
  if(!usuarioValido(usuario)) return alert('@usuário: use de 3 a 20 letras minúsculas, números, ponto ou underline.');
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return alert('E-mail inválido.');
  if(senha.length<6) return alert('A senha precisa de pelo menos 6 caracteres.');
@@ -3195,6 +3282,9 @@ function fotoParaDataURL(arquivo){
  return new Promise((resolve,reject)=>{
   const img=new Image(), url=URL.createObjectURL(arquivo);
   img.onload=()=>{
+   if(typeof analisarFotoImpropria==='function'&&analisarFotoImpropria(img).impropria){
+    URL.revokeObjectURL(url); reject(new Error('foto-impropria')); return;
+   }
    const lado=Math.min(img.width,img.height), tam=256;
    const cv=document.createElement('canvas'); cv.width=tam; cv.height=tam;
    cv.getContext('2d').drawImage(img,(img.width-lado)/2,(img.height-lado)/2,lado,lado,0,0,tam,tam);
@@ -3210,11 +3300,12 @@ async function salvarPerfil(){
  const usuario=document.getElementById('ed-usuario').value.trim().toLowerCase().replace(/^@/,'');
  const bio=document.getElementById('ed-bio').value.trim().slice(0,280);
  if(nome.length<2) return alert('Escreva seu nome.');
+ if(bloquearPalavrao(nome+' '+usuario+' '+(typeof bio!=='undefined'?bio:''),'o nome ou a bio')) return;
  if(!usuarioValido(usuario)) return alert('@usuário: use de 3 a 20 letras minúsculas, números, ponto ou underline.');
  if(contas().some(c=>c.id!==conta.id&&c.usuario===usuario)) return alert('Esse @usuário já existe neste aparelho.');
  conta.nome=nome; conta.usuario=usuario; conta.bio=bio;
  const arquivo=document.getElementById('ed-foto').files[0];
- if(arquivo){ try{ conta.foto=await fotoParaDataURL(arquivo); }catch(e){ return alert('Não consegui ler essa foto.'); } }
+ if(arquivo){ try{ conta.foto=await fotoParaDataURL(arquivo); }catch(e){ return alert(e&&e.message==='foto-impropria'?'Essa foto foi barrada pelo filtro da Rede Cristã: ela parece mostrar corpo exposto/nudez, e foto assim não entra aqui. Se foi engano (praia, bebê, close de rosto), escolha outra foto. O filtro é automático e pode errar.':'Não consegui ler essa foto.'); } }
  const lista=contas().map(c=>c.id===conta.id?conta:c);
  if(!gravarLS(LS_CONTAS,lista)) return alert('Não consegui salvar (foto grande demais ou armazenamento cheio). Tente uma foto menor.');
  document.getElementById('ed-foto').value='';
@@ -3251,8 +3342,10 @@ function normalizarPost(p){
    oracoes:ors.length,orando:!!(conta&&ors.some(o=>o.usuario_id===conta.id)),
    amens:ams.length,meuAmem:!!(conta&&ams.some(a=>a.usuario_id===conta.id)),
    removida:!!p.removida,denuncias:dens.length,minhaDenuncia:!!(conta&&dens.some(d=>d.usuario_id===conta.id)),
-   comentarios:comentariosNuvem.filter(c=>c.publicacao_id===p.id)
-    .map(c=>({id:c.id,autorId:c.autor_id,autor:c.perfis,texto:c.texto,data:c.criado_em}))};
+   comentarios:comentariosNuvem.filter(c=>c.publicacao_id===p.id&&!c.removido)
+    .map(c=>{ const dc=denunciasNuvem.filter(d=>d.comentario_id===c.id);
+     return {id:c.id,autorId:c.autor_id,autor:c.perfis,texto:c.texto,data:c.criado_em,
+      denuncias:dc.length,minhaDenuncia:!!(conta&&dc.some(d=>d.usuario_id===conta.id))}; })};
  }
  const conta=contaAtual();
  return {id:p.id,autorId:p.autorId,texto:p.texto,data:p.data,
@@ -3261,8 +3354,9 @@ function normalizarPost(p){
   oracoes:(p.oracoes||[]).length,orando:!!(conta&&(p.oracoes||[]).includes(conta.id)),
   amens:(p.amens||[]).length,meuAmem:!!(conta&&(p.amens||[]).includes(conta.id)),
   removida:!!p.removida,denuncias:(p.denuncias||[]).length,minhaDenuncia:!!(conta&&(p.denuncias||[]).includes(conta.id)),
-  comentarios:(p.comentarios||[]).map(c=>({id:c.id,autorId:c.autorId,
-   autor:contas().find(x=>x.id===c.autorId),texto:c.texto,data:c.data}))};
+  comentarios:(p.comentarios||[]).filter(c=>!c.removido).map(c=>({id:c.id,autorId:c.autorId,
+   autor:contas().find(x=>x.id===c.autorId),texto:c.texto,data:c.data,
+   denuncias:(c.denuncias||[]).length,minhaDenuncia:!!(conta&&(c.denuncias||[]).includes(conta.id))}))};
 }
 function todosPosts(){
  return MODO_NUVEM?postsNuvem.map(normalizarPost):lerLS(LS_POSTS,[]).slice().reverse().map(normalizarPost);
@@ -3280,7 +3374,7 @@ function podeVerPost(post){
 // proporção e a concentração de cor de pele. Pode barrar foto inocente com
 // muita pele (praia, bebê, close de rosto/mão) e pode deixar passar foto
 // imprópria com pouca pele visível. É a primeira camada; a segunda é a
-// denúncia da comunidade (50 denúncias derrubam o post).
+// denúncia da comunidade (3 denúncias derrubam o post).
 function ehTomDePele(r,g,b){
  const mx=Math.max(r,g,b), mn=Math.min(r,g,b);
  return r>95&&g>40&&b>20&&mx-mn>15&&Math.abs(r-g)>15&&r>g&&r>b;
@@ -3331,7 +3425,7 @@ async function denunciarPost(post){
  if(post.minhaDenuncia) return alert('Você já denunciou esta publicação.');
  if(!confirm('Denunciar esta publicação? Se '+LIMITE_DENUNCIAS+' pessoas denunciarem, ela cai automaticamente.')) return;
  if(MODO_NUVEM){
-  if(denunciasSemTabela) return alert('A denúncia ainda não foi ligada no banco: falta rodar o SQL da moderação no Supabase (instruções do projeto).');
+  if(denunciasSemTabela) return alert('A denúncia ainda está sendo ligada.');
   const resp=await sb.from('denuncias').insert({publicacao_id:post.id,usuario_id:conta.id});
   if(resp.error) return alert('Não consegui registrar a denúncia: '+resp.error.message);
   await carregarPostsNuvem();
@@ -3360,6 +3454,121 @@ async function denunciarPost(post){
  }
  atualizarFeedECirculo(); atualizarTela();
 }
+
+async function denunciarComentario(post,comentario){
+ const conta=contaAtual();
+ if(!conta){ alert('Entre na sua conta para denunciar.'); irParaAba('perfil'); return; }
+ if(comentario.autorId===conta.id) return alert('Você não pode denunciar o próprio comentário.');
+ if(comentario.minhaDenuncia) return alert('Você já denunciou este comentário.');
+ if(!confirm('Denunciar este comentário? Se '+LIMITE_DENUNCIAS+' pessoas denunciarem, ele cai automaticamente.')) return;
+ if(MODO_NUVEM){
+  const resp=await sb.from('denuncias').insert({comentario_id:comentario.id,usuario_id:conta.id});
+  if(resp.error) return alert(textoBastidor('A denúncia de comentário ainda está sendo ligada. Tente de novo em alguns dias.','Falta rodar o SQL de privacidade/moderação para denunciar comentário: '+resp.error.message));
+  await carregarPostsNuvem();
+ }else{
+  const posts=lerLS(LS_POSTS,[]); const alvo=posts.find(x=>x.id===post.id);
+  const com=alvo&&(alvo.comentarios||[]).find(c=>c.id===comentario.id); if(!com) return;
+  com.denuncias=com.denuncias||[];
+  if(!com.denuncias.includes(conta.id)) com.denuncias.push(conta.id);
+  if(com.denuncias.length>=LIMITE_DENUNCIAS) com.removido=true;
+  gravarLS(LS_POSTS,posts);
+ }
+ alert('Denúncia registrada. Obrigado por cuidar da comunidade.');
+ comentariosAbertos.add(post.id); atualizarFeedECirculo();
+}
+async function denunciarCurso(curso){
+ const conta=contaAtual();
+ if(!conta){ alert('Entre na sua conta para denunciar.'); irParaAba('perfil'); return; }
+ if(curso.autorId===conta.id) return alert('Você não pode denunciar o próprio curso.');
+ if(curso.minhaDenuncia) return alert('Você já denunciou este curso.');
+ if(!confirm('Denunciar o curso "'+curso.titulo+'"? Se '+LIMITE_DENUNCIAS+' pessoas denunciarem, ele sai da lista automaticamente.')) return;
+ if(MODO_NUVEM){
+  const resp=await sb.from('denuncias').insert({curso_id:curso.id,usuario_id:conta.id});
+  if(resp.error) return alert(textoBastidor('A denúncia de curso ainda está sendo ligada. Tente de novo em alguns dias.','Falta rodar o SQL de privacidade/moderação para denunciar curso: '+resp.error.message));
+  await carregarPostsNuvem(); await carregarCursosNuvem();
+ }else{
+  const lista=cursosLocais(); const alvo=lista.find(c=>c.id===curso.id); if(!alvo) return;
+  alvo.denuncias=alvo.denuncias||[];
+  if(!alvo.denuncias.includes(conta.id)) alvo.denuncias.push(conta.id);
+  if(alvo.denuncias.length>=LIMITE_DENUNCIAS) alvo.removido=true;
+  gravarLS(LS_CURSOS_USUARIOS,lista);
+ }
+ alert('Denúncia registrada. Obrigado por cuidar da comunidade.');
+ renderizarCursos();
+}
+// Painel do criador: denúncias agrupadas, com remover. Só @odavidolliveira.
+async function removerDenunciado(tipo,id){
+ if(!confirm('Remover este conteúdo denunciado para todo mundo?')) return;
+ if(MODO_NUVEM){
+  const tabela=tipo==='post'?'publicacoes':tipo==='comentario'?'comentarios':'cursos';
+  const resp=await sb.from(tabela).delete().eq('id',id).select('id');
+  if(resp.error||!resp.data||!resp.data.length)
+   return alert(textoBastidor('Não consegui remover.','Não consegui remover (falta o SQL de privacidade/moderação?): '+((resp.error||{}).message||'sem permissão')));
+  await carregarPostsNuvem(); await carregarCursosNuvem();
+ }else if(tipo==='curso'){
+  gravarLS(LS_CURSOS_USUARIOS,cursosLocais().filter(c=>c.id!==id)); renderizarCursos();
+ }else{
+  let posts=lerLS(LS_POSTS,[]);
+  if(tipo==='post') posts=posts.filter(x=>x.id!==id);
+  else posts.forEach(x=>{ x.comentarios=(x.comentarios||[]).filter(c=>c.id!==id); });
+  gravarLS(LS_POSTS,posts); atualizarFeedECirculo();
+ }
+ renderizarModeracaoCriador();
+}
+async function renderizarModeracaoCriador(){
+ const caixa=document.getElementById('moderacao-criador'); if(!caixa) return;
+ if(!ehCriador()){ caixa.innerHTML=''; return; }
+ let itens=[];
+ if(MODO_NUVEM&&sb){
+  let rd=await sb.from('denuncias').select('publicacao_id,comentario_id,curso_id,usuario_id,criado_em').order('criado_em',{ascending:false}).limit(500);
+  if(rd.error&&/comentario_id|curso_id/.test(rd.error.message||''))
+   rd=await sb.from('denuncias').select('publicacao_id,usuario_id,criado_em').order('criado_em',{ascending:false}).limit(500);
+  const linhas=(!rd.error&&rd.data)?rd.data:[];
+  const grupos={};
+  linhas.forEach(d=>{
+   const tipo=d.comentario_id?'comentario':d.curso_id?'curso':'post';
+   const id=d.comentario_id||d.curso_id||d.publicacao_id; if(!id) return;
+   const chave=tipo+':'+id;
+   grupos[chave]=grupos[chave]||{tipo,id,total:0,quando:d.criado_em};
+   grupos[chave].total++;
+  });
+  itens=Object.values(grupos);
+  // Títulos/textos do que já está carregado; removidos podem não vir antes do SQL.
+  itens.forEach(it=>{
+   if(it.tipo==='post'){ const p=todosPosts().find(x=>x.id===it.id); it.rotulo=p?('Publicação: '+p.texto.slice(0,120)):'Publicação (já derrubada ou fora do feed)'; }
+   else if(it.tipo==='curso'){ const c=todosCursos().find(x=>x.id===it.id); it.rotulo=c?('Curso: '+c.titulo):'Curso (já fora da lista)'; }
+   else{ let achou=null; todosPosts().forEach(p=>p.comentarios.forEach(c=>{ if(c.id===it.id) achou=c; }));
+    it.rotulo=achou?('Comentário: '+achou.texto.slice(0,120)):'Comentário (já derrubado)'; }
+  });
+ }else{
+  lerLS(LS_POSTS,[]).forEach(p=>{
+   if((p.denuncias||[]).length) itens.push({tipo:'post',id:p.id,total:p.denuncias.length,rotulo:'Publicação: '+String(p.texto||'').slice(0,120)});
+   (p.comentarios||[]).forEach(c=>{ if((c.denuncias||[]).length) itens.push({tipo:'comentario',id:c.id,total:c.denuncias.length,rotulo:'Comentário: '+String(c.texto||'').slice(0,120)}); });
+  });
+  cursosLocais().forEach(c=>{ if((c.denuncias||[]).length) itens.push({tipo:'curso',id:c.id,total:c.denuncias.length,rotulo:'Curso: '+c.titulo}); });
+ }
+ caixa.innerHTML='';
+ const card=document.createElement('div'); card.className='card';
+ const h=document.createElement('h3'); h.textContent='🛡️ Moderação — denúncias';
+ const p=document.createElement('p'); p.className='muted';
+ p.textContent='Só você vê. Com '+LIMITE_DENUNCIAS+' denúncias o conteúdo cai sozinho; aqui você pode remover antes.';
+ card.append(h,p);
+ if(!itens.length){
+  const v=document.createElement('p'); v.className='muted'; v.textContent='Nenhuma denúncia ainda. 🙏'; card.appendChild(v);
+ }
+ itens.sort((a,b)=>b.total-a.total).forEach(it=>{
+  const linha=document.createElement('div'); linha.className='comentario';
+  const corpo=document.createElement('div'); corpo.className='corpo';
+  const t=document.createElement('p'); t.textContent=it.rotulo;
+  const meta=document.createElement('span'); meta.className='tag';
+  meta.textContent=it.total+(it.total===1?' denúncia':' denúncias');
+  corpo.append(t,meta);
+  const btn=document.createElement('button'); btn.className='perigo'; btn.textContent='Remover';
+  btn.onclick=()=>removerDenunciado(it.tipo,it.id);
+  linha.append(corpo,btn); card.appendChild(linha);
+ });
+ caixa.appendChild(card);
+}
 async function alternarOracao(post){
  const conta=contaAtual();
  if(!conta){ alert('Entre na sua conta para dizer que está orando.'); irParaAba('perfil'); return; }
@@ -3367,7 +3576,7 @@ async function alternarOracao(post){
   const resp=post.orando
    ? await sb.from('oracoes').delete().eq('publicacao_id',post.id).eq('usuario_id',conta.id)
    : await sb.from('oracoes').insert({publicacao_id:post.id,usuario_id:conta.id});
-  if(resp.error) return alert('Não consegui registrar: '+resp.error.message+' (Se a tabela de orações ainda não foi criada no Supabase, o dono precisa rodar o SQL das instruções.)');
+  if(resp.error) return alert('Não consegui registrar: '+resp.error.message+' (Este recurso ainda está sendo ligado.)');
   if(!post.orando) await criarNotificacao({tipo:'oracao',destinatarioId:post.autorId,publicacaoId:post.id,chave:'oracao:'+post.id+':'+conta.id});
   await carregarPostsNuvem();
  }else{
@@ -3399,7 +3608,7 @@ async function alternarAmem(post){
  const conta=contaAtual();
  if(!conta){ alert('Entre na sua conta para dar Amém.'); irParaAba('perfil'); return; }
  if(MODO_NUVEM){
-  if(amensSemTabela) return alert('O Amém ainda não foi ligado no banco: falta rodar o SQL das tabelas amens e comentarios no Supabase (instruções do projeto).');
+  if(amensSemTabela) return alert('O Amém ainda está sendo ligado.');
   const resp=post.meuAmem
    ? await sb.from('amens').delete().eq('publicacao_id',post.id).eq('usuario_id',conta.id)
    : await sb.from('amens').insert({publicacao_id:post.id,usuario_id:conta.id});
@@ -3423,8 +3632,10 @@ async function comentar(post,area){
  if(!conta){ alert('Entre na sua conta para comentar.'); irParaAba('perfil'); return; }
  if(!texto) return alert('Escreva o comentário primeiro.');
  if(texto.length>1000) return alert('Comentário muito longo (máximo 1000 caracteres).');
+ if(bloquearPalavrao(texto,'o comentário')) return;
+ if(spamBloqueado('comentario',10,60)) return;
  if(MODO_NUVEM){
-  if(comentariosSemTabela) return alert('Os comentários ainda não foram ligados no banco: falta rodar o SQL das tabelas amens e comentarios no Supabase (instruções do projeto). Seu texto continua aqui.');
+  if(comentariosSemTabela) return alert('Os comentários ainda estão sendo ligados. Seu texto continua aqui.');
   const resp=await sb.from('comentarios').insert({publicacao_id:post.id,autor_id:conta.id,texto}).select('id').single();
   if(resp.error) return alert('Não consegui comentar: '+resp.error.message+' Seu texto continua aqui.');
   if(resp.data&&resp.data.id) await criarNotificacao({tipo:'comentario',destinatarioId:post.autorId,publicacaoId:post.id,referenciaId:resp.data.id,chave:'comentario:'+resp.data.id});
@@ -3473,10 +3684,11 @@ async function salvarEdicaoPost(post,area){
  const texto=area.value.trim();
  if(!texto&&!post.foto) return alert('Escreva o texto da publicação ou apague a publicação.');
  if(texto.length>2000) return alert('Publicação muito longa (máximo 2000 caracteres).');
+ if(bloquearPalavrao(texto,'a publicação')) return;
  if(MODO_NUVEM){
   const resp=await sb.from('publicacoes').update({texto}).eq('id',post.id).eq('autor_id',conta.id).select('id');
   if(resp.error||!resp.data||!resp.data.length)
-   return alert('Não consegui salvar a edição. Se o SQL de editar publicação ainda não foi rodado no Supabase, falta rodar (instruções do projeto). Seu texto continua aqui.'+(resp.error?' ('+resp.error.message+')':''));
+   return alert('Não consegui salvar a edição. Este recurso ainda está sendo ligado. Seu texto continua aqui.'+(resp.error?' ('+resp.error.message+')':''));
   await carregarPostsNuvem();
  }else{
   const posts=lerLS(LS_POSTS,[]);
@@ -3507,10 +3719,11 @@ async function salvarEdicaoComentario(post,comentario,area){
  const texto=area.value.trim();
  if(!texto) return alert('Escreva o comentário ou apague o comentário.');
  if(texto.length>1000) return alert('Comentário muito longo (máximo 1000 caracteres).');
+ if(bloquearPalavrao(texto,'o comentário')) return;
  if(MODO_NUVEM){
   const resp=await sb.from('comentarios').update({texto}).eq('id',comentario.id).eq('autor_id',conta.id).select('id');
   if(resp.error||!resp.data||!resp.data.length)
-   return alert('Não consegui salvar a edição. Se o SQL de editar comentário ainda não foi rodado no Supabase, falta rodar (instruções do projeto). Seu texto continua aqui.'+(resp.error?' ('+resp.error.message+')':''));
+   return alert('Não consegui salvar a edição. Este recurso ainda está sendo ligado. Seu texto continua aqui.'+(resp.error?' ('+resp.error.message+')':''));
   await carregarPostsNuvem();
  }else{
   const posts=lerLS(LS_POSTS,[]);
@@ -3545,7 +3758,7 @@ function secaoComentarios(post){
  sec.style.display=comentariosAbertos.has(post.id)?'block':'none';
  if(MODO_NUVEM&&comentariosSemTabela){
   const aviso=document.createElement('p'); aviso.className='muted';
-  aviso.textContent='Os comentários ainda não foram ligados no banco: falta rodar o SQL das tabelas amens e comentarios no Supabase (instruções do projeto).';
+  aviso.textContent='Os comentários ainda estão sendo ligados.';
   sec.appendChild(aviso);
  }
  if(!post.comentarios.length){
@@ -3577,6 +3790,14 @@ function secaoComentarios(post){
   }
   corpo.appendChild(data);
   linha.appendChild(corpo);
+  if(!conta||c.autorId!==conta.id){
+   const btnDenC=document.createElement('button');
+   btnDenC.className='btn-denuncia'+(c.minhaDenuncia?' ativo':'');
+   btnDenC.textContent=c.minhaDenuncia?'Denunciado ✓':'Denúncia';
+   btnDenC.title='Denunciar este comentário';
+   btnDenC.onclick=()=>denunciarComentario(post,c);
+   linha.appendChild(btnDenC);
+  }
   if(conta&&c.autorId===conta.id){
    linha.appendChild(botoesAutor('comentário',
     ()=>{ editandoComentarios.add(c.id); comentariosAbertos.add(post.id); atualizarFeedECirculo(); },
@@ -3864,12 +4085,14 @@ async function publicarTexto(texto,opcoes){
  const visibilidade=destino==='perfil'?'circulo':((opcoes&&opcoes.visibilidade)||'todos');
  const foto=(opcoes&&opcoes.foto)||(opcoes&&opcoes.audio)||'';
  if(!texto&&!foto){ alert('Escreva uma mensagem ou escolha uma foto ou um áudio.'); return false; }
+ if(bloquearPalavrao(texto,'a publicação')) return false;
+ if(spamBloqueado('post',5,60)) return false;
  const bloqueio=textoBloqueio(contaAtual());
  if(bloqueio){ alert(bloqueio); return false; }
  if(MODO_NUVEM){
   if(!perfilNuvem){ alert('Entre na sua conta (aba Perfil) para publicar.'); irParaAba('perfil'); return false; }
   if(destino==='perfil'&&destinoSemColuna){
-   alert('Postar no perfil ainda não foi ligado no banco: falta rodar o SQL do destino no Supabase (instruções do projeto). Nada foi publicado e seu texto e sua foto continuam aqui.');
+   alert('Postar no perfil ainda está sendo ligado. Nada foi publicado e seu texto e sua foto continuam aqui.');
    return false;
   }
   const registro={autor_id:perfilNuvem.id,texto,tipo,visibilidade,destino};
@@ -3878,7 +4101,7 @@ async function publicarTexto(texto,opcoes){
   if(resp.error&&/destino/.test(resp.error.message||'')){
    destinoSemColuna=true;
    if(destino==='perfil'){
-    alert('Postar no perfil ainda não foi ligado no banco: falta rodar o SQL do destino no Supabase (instruções do projeto). Nada foi publicado e seu texto e sua foto continuam aqui.');
+    alert('Postar no perfil ainda está sendo ligado. Nada foi publicado e seu texto e sua foto continuam aqui.');
     return false;
    }
    delete registro.destino;
@@ -3887,12 +4110,12 @@ async function publicarTexto(texto,opcoes){
   if(resp.error&&foto){
    // Sem a coluna foto, não publica sem a foto nem perde o texto:
    // o compositor mantém texto e prévia para tentar de novo.
-   alert('Não consegui publicar com o anexo. Falta rodar o SQL da foto no Supabase (instruções do projeto). Nada foi publicado e seu texto continua aqui. ('+resp.error.message+')');
+   alert('Não consegui publicar com o anexo. Este recurso ainda está sendo ligado. Nada foi publicado e seu texto continua aqui. ('+resp.error.message+')');
    return false;
   }
   if(resp.error&&(tipo!=='reflexao'||visibilidade!=='todos')){
    // NUNCA rebaixar post só-círculo para público sem avisar: privacidade primeiro.
-   alert('Não consegui publicar como '+(visibilidade==='circulo'?'só meu círculo':ROTULO_TIPO[tipo])+'. Falta rodar o SQL de tipo/visibilidade no Supabase (instruções do projeto). Nada foi publicado. ('+resp.error.message+')');
+   alert('Não consegui publicar como '+(visibilidade==='circulo'?'só meu círculo':ROTULO_TIPO[tipo])+'. Este recurso ainda está sendo ligado. Nada foi publicado. ('+resp.error.message+')');
    return false;
   }
   if(resp.error&&destino==='comunidade'&&tipo==='reflexao'&&visibilidade==='todos'){
@@ -3927,7 +4150,7 @@ async function publicarDoPerfil(){
 function atualizarTela(){
  const conta=contaAtual();
  document.getElementById('aviso-conta').textContent=MODO_NUVEM
-  ?'Conta na nuvem (Supabase): seu perfil e suas publicações ficam salvos e você entra de qualquer aparelho com e-mail e senha. A senha é cuidada pelo Supabase — ninguém do site tem acesso a ela.'
+  ?'Conta na nuvem: seu perfil e suas publicações ficam salvos e você entra de qualquer aparelho com e-mail e senha. Ninguém do site tem acesso à sua senha.'
   :'Conta local neste aparelho: sem servidor ainda. Seus dados ficam só neste navegador — limpar os dados do navegador apaga a conta. A senha é guardada só como código (hash), nunca em texto puro. É uma demonstração local, não uma conta na nuvem.';
  ['avatar-composer-comunidade','avatar-composer-perfil','avatar-composer-louvor'].forEach(idAv=>{
   const avC=document.getElementById(idAv); if(!avC) return;
@@ -3958,6 +4181,7 @@ function atualizarTela(){
  try{ renderizarCirculo(); }catch(e){}
  try{ atualizarResumoCirculoPerfil(); }catch(e){}
  try{ renderizarPainelPerfil(); }catch(e){}
+ try{ renderizarModeracaoCriador(); }catch(e){}
  try{ atualizarSeloConversas(); }catch(e){}
  try{ atualizarSeloNotificacoes(); if(document.getElementById('notificacoes').classList.contains('active')) renderizarNotificacoes(); }catch(e){}
  atualizarContadorCursos();
@@ -4009,41 +4233,41 @@ async function carregarPostsNuvem(){
  // publicacoes<->perfis e o embed simples fica ambíguo (PGRST201),
  // o que esvaziava o feed mesmo com posts publicados.
  let resp=await sb.from('publicacoes')
-  .select('id,autor_id,texto,tipo,visibilidade,destino,foto,removida,criado_em,perfis!publicacoes_autor_id_fkey(id,nome,usuario,foto)')
+  .select('id,autor_id,texto,tipo,visibilidade,destino,foto,removida,criado_em')
   .order('criado_em',{ascending:false}).limit(100);
  if(!resp.error){ destinoSemColuna=false; moderacaoSemColunas=false; }
  if(resp.error){
   // Pode faltar só a coluna removida (moderação ainda não ligada).
   moderacaoSemColunas=true;
   resp=await sb.from('publicacoes')
-   .select('id,autor_id,texto,tipo,visibilidade,destino,foto,criado_em,perfis!publicacoes_autor_id_fkey(id,nome,usuario,foto)')
+   .select('id,autor_id,texto,tipo,visibilidade,destino,foto,criado_em')
    .order('criado_em',{ascending:false}).limit(100);
   if(!resp.error) destinoSemColuna=false;
  }
  if(resp.error){
   // Pode faltar só a coluna foto: tenta de novo com destino, sem foto.
   resp=await sb.from('publicacoes')
-   .select('id,autor_id,texto,tipo,visibilidade,destino,criado_em,perfis!publicacoes_autor_id_fkey(id,nome,usuario,foto)')
+   .select('id,autor_id,texto,tipo,visibilidade,destino,criado_em')
    .order('criado_em',{ascending:false}).limit(100);
   if(!resp.error) destinoSemColuna=false;
  }
  if(resp.error){
   // Pode faltar a coluna destino: feed segue, post de perfil fica bloqueado com aviso.
   resp=await sb.from('publicacoes')
-   .select('id,autor_id,texto,tipo,visibilidade,foto,criado_em,perfis!publicacoes_autor_id_fkey(id,nome,usuario,foto)')
+   .select('id,autor_id,texto,tipo,visibilidade,foto,criado_em')
    .order('criado_em',{ascending:false}).limit(100);
   if(!resp.error) destinoSemColuna=true;
  }
  if(resp.error){
   resp=await sb.from('publicacoes')
-   .select('id,autor_id,texto,tipo,visibilidade,criado_em,perfis!publicacoes_autor_id_fkey(id,nome,usuario,foto)')
+   .select('id,autor_id,texto,tipo,visibilidade,criado_em')
    .order('criado_em',{ascending:false}).limit(100);
   if(!resp.error) destinoSemColuna=true;
  }
  if(resp.error){
   postsSemColunas=true;
   resp=await sb.from('publicacoes')
-   .select('id,autor_id,texto,criado_em,perfis!publicacoes_autor_id_fkey(id,nome,usuario,foto)')
+   .select('id,autor_id,texto,criado_em')
    .order('criado_em',{ascending:false}).limit(100);
  }else postsSemColunas=false;
  if(resp.error){
@@ -4053,13 +4277,12 @@ async function carregarPostsNuvem(){
    .order('criado_em',{ascending:false}).limit(100);
   if(!simples.error&&simples.data){
    const ids=[...new Set(simples.data.map(p=>p.autor_id))];
-   const rp=ids.length?await sb.from('perfis').select('id,nome,usuario,foto').in('id',ids):{data:[]};
-   const porId={}; (rp.data||[]).forEach(p=>porId[p.id]=p);
+   const porId=await buscarPerfisPublicos(ids);
    simples.data.forEach(p=>p.perfis=porId[p.autor_id]||null);
    resp=simples;
   }
  }
- if(!resp.error&&resp.data) postsNuvem=resp.data;
+ if(!resp.error&&resp.data){ postsNuvem=resp.data; await anexarAutoresPublicos(postsNuvem); }
  try{
   const ro=await sb.from('oracoes').select('publicacao_id,usuario_id').limit(2000);
   oracoesNuvem=(!ro.error&&ro.data)?ro.data:[];
@@ -4070,17 +4293,26 @@ async function carregarPostsNuvem(){
   amensNuvem=(!ra.error&&ra.data)?ra.data:[];
  }catch(e){ amensSemTabela=true; amensNuvem=[]; }
  try{
-  const rd=await sb.from('denuncias').select('publicacao_id,usuario_id').limit(10000);
+  let rd=await sb.from('denuncias').select('publicacao_id,comentario_id,curso_id,usuario_id,criado_em').limit(10000);
+  if(rd.error&&/comentario_id|curso_id/.test(rd.error.message||'')) rd=await sb.from('denuncias').select('publicacao_id,usuario_id').limit(10000);
   denunciasSemTabela=!!rd.error;
   denunciasNuvem=(!rd.error&&rd.data)?rd.data:[];
  }catch(e){ denunciasSemTabela=true; denunciasNuvem=[]; }
  try{
   // FK nomeada de novo: comentarios tambem liga publicacoes<->perfis.
   const rc=await sb.from('comentarios')
-   .select('id,publicacao_id,autor_id,texto,criado_em,perfis!comentarios_autor_id_fkey(id,nome,usuario,foto)')
+   .select('id,publicacao_id,autor_id,texto,removido,criado_em')
    .order('criado_em',{ascending:true}).limit(2000);
-  comentariosSemTabela=!!rc.error;
-  comentariosNuvem=(!rc.error&&rc.data)?rc.data:[];
+  if(rc.error&&/removido/.test(rc.error.message||'')){
+   const rc2=await sb.from('comentarios').select('id,publicacao_id,autor_id,texto,criado_em')
+    .order('criado_em',{ascending:true}).limit(2000);
+   comentariosSemTabela=!!rc2.error;
+   comentariosNuvem=(!rc2.error&&rc2.data)?rc2.data:[];
+  }else{
+   comentariosSemTabela=!!rc.error;
+   comentariosNuvem=(!rc.error&&rc.data)?rc.data.filter(c=>!c.removido):[];
+  }
+  await anexarAutoresPublicos(comentariosNuvem);
  }catch(e){ comentariosSemTabela=true; comentariosNuvem=[]; }
 }
 async function criarContaNuvem(){
@@ -4090,11 +4322,11 @@ async function criarContaNuvem(){
  const email=document.getElementById('cad-email').value.trim().toLowerCase();
  const senha=document.getElementById('cad-senha').value;
  if(nome.length<2) return alert('Escreva seu nome.');
+ if(bloquearPalavrao(nome+' '+usuario+' '+(typeof bio!=='undefined'?bio:''),'o nome ou a bio')) return;
  if(!usuarioValido(usuario)) return alert('@usuário: use de 3 a 20 letras minúsculas, números, ponto ou underline.');
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return alert('E-mail inválido.');
  if(senha.length<6) return alert('A senha precisa de pelo menos 6 caracteres.');
- const existe=await sb.from('perfis').select('usuario').eq('usuario',usuario);
- if(existe.data&&existe.data.length) return alert('Esse @usuário já existe. Escolha outro.');
+ if(await usuarioJaExiste(usuario)) return alert('Esse @usuário já existe. Escolha outro.');
  const {data,error}=await sb.auth.signUp({email,password:senha,options:{data:{nome,usuario},emailRedirectTo:'https://odavidolliveira.github.io/rede-crista/'}});
  if(error) return alert('Não consegui criar a conta: '+error.message);
  if(!data.session){ await aposCriarConta(); alert('Conta criada! Confirme pelo link que chegou no seu e-mail e depois entre aqui.'); alternarForm(false); return; }
@@ -4179,16 +4411,16 @@ async function salvarPerfilNuvem(){
  const usuario=document.getElementById('ed-usuario').value.trim().toLowerCase().replace(/^@/,'');
  const bio=document.getElementById('ed-bio').value.trim().slice(0,280);
  if(nome.length<2) return alert('Escreva seu nome.');
+ if(bloquearPalavrao(nome+' '+usuario+' '+(typeof bio!=='undefined'?bio:''),'o nome ou a bio')) return;
  if(!usuarioValido(usuario)) return alert('@usuário: use de 3 a 20 letras minúsculas, números, ponto ou underline.');
  if(usuario!==perfilNuvem.usuario){
-  const existe=await sb.from('perfis').select('usuario').eq('usuario',usuario);
-  if(existe.data&&existe.data.length) return alert('Esse @usuário já existe. Escolha outro.');
+  if(await usuarioJaExiste(usuario)) return alert('Esse @usuário já existe. Escolha outro.');
  }
  // Só manda a foto quando a pessoa escolheu uma nova: salvar nome/bio
  // nunca apaga a foto guardada (remover foto tem botão próprio).
  const dados={nome,usuario,bio};
  const arquivo=document.getElementById('ed-foto').files[0];
- if(arquivo){ try{ dados.foto=await fotoParaDataURL(arquivo); }catch(e){ return alert('Não consegui ler essa foto.'); } }
+ if(arquivo){ try{ dados.foto=await fotoParaDataURL(arquivo); }catch(e){ return alert(e&&e.message==='foto-impropria'?'Essa foto foi barrada pelo filtro da Rede Cristã: ela parece mostrar corpo exposto/nudez, e foto assim não entra aqui. Se foi engano (praia, bebê, close de rosto), escolha outra foto. O filtro é automático e pode errar.':'Não consegui ler essa foto.'); } }
  const {data,error}=await sb.from('perfis').update(dados).eq('id',perfilNuvem.id).select().single();
  if(error) return alert('Não consegui salvar: '+error.message);
  perfilNuvem={...data,email:perfilNuvem.email};
@@ -4205,7 +4437,7 @@ async function excluirContaNuvem(){
  if(error) return alert('Não consegui excluir: '+error.message);
  await sb.auth.signOut(); perfilNuvem=null;
  await carregarPostsNuvem(); atualizarTela();
- alert('Perfil e publicações excluídos. O login (e-mail) só o dono do projeto apaga no painel do Supabase.');
+ alert('Perfil e publicações excluídos. O login (e-mail) só o dono do projeto apaga no painel.');
 }
 async function iniciarNuvem(){
  if(!MODO_NUVEM) return;
@@ -4275,8 +4507,7 @@ async function carregarAmizades(){
  else{ circuloSemTabela=false; amizades=data||[]; }
  const ids=[...new Set(amizades.map(outroDaLinha).filter(Boolean))];
  if(ids.length){
-  const {data:pessoas}=await sb.from('perfis').select('id,nome,usuario,bio,foto').in('id',ids);
-  (pessoas||[]).forEach(p=>pessoasCache[p.id]=p);
+  await buscarPerfisPublicos(ids);
  }
  renderizarCirculo(); renderizarPosts();
  try{ atualizarResumoCirculoPerfil(); renderizarPainelPerfil(); }catch(e){}
@@ -4394,10 +4625,15 @@ async function buscarPessoas(termo){
  termo=(termo||'').trim().toLowerCase().replace(/^@/,'');
  const conta=contaAtual();
  if(MODO_NUVEM){
-  let consulta=sb.from('perfis').select('id,nome,usuario,bio,foto');
   const limpo=termo.replace(/[%_,()]/g,'');
-  if(limpo) consulta=consulta.or('nome.ilike.%'+limpo+'%,usuario.ilike.%'+limpo+'%');
-  const {data,error}=await consulta.order('criado_em',{ascending:false}).limit(30);
+  async function consultar(tabela){
+   let q=sb.from(tabela).select('id,nome,usuario,bio,foto,criado_em');
+   if(limpo) q=q.or('nome.ilike.%'+limpo+'%,usuario.ilike.%'+limpo+'%');
+   return q.order('criado_em',{ascending:false}).limit(30);
+  }
+  let {data,error}=viewPublicaOk===false?{data:null,error:{message:'sem view'}}:await consultar('perfis_publicos');
+  if(error){ viewPublicaOk=false; ({data,error}=await consultar('perfis')); }
+  else viewPublicaOk=true;
   if(error){ alert('Não consegui buscar: '+error.message); return; }
   resultadosBusca=(data||[]).filter(p=>(!conta||p.id!==conta.id)&&!estaBloqueado(p.id));
  }else{
@@ -4416,16 +4652,8 @@ async function abrirPerfilPublico(id,conhecido){
  pessoasCache[id]=perfilPublico;
  irParaAba('circulo'); renderizarCirculo();
  if(MODO_NUVEM&&sb){
-  let resp=await sb.from('perfis')
-   .select('id,nome,usuario,bio,foto,cursos_progresso,desafio_recorde').eq('id',id).single();
-  if(resp.error&&/desafio_recorde|cursos_progresso/.test(resp.error.message||'')){
-   resp=await sb.from('perfis')
-    .select('id,nome,usuario,bio,foto,cursos_progresso').eq('id',id).single();
-  }
-  if(resp.error){
-   resp=await sb.from('perfis').select('id,nome,usuario,bio,foto').eq('id',id).single();
-  }
-  if(resp.data){ perfilPublico=resp.data; pessoasCache[id]=resp.data; renderizarCirculo(); }
+  const mapa=await buscarPerfisPublicos([id]);
+  if(mapa[id]){ perfilPublico=mapa[id]; pessoasCache[id]=mapa[id]; renderizarCirculo(); }
  }
 }
 function postsDaPessoa(id){
@@ -4774,7 +5002,7 @@ function renderizarCirculo(){
   const card=document.createElement('div'); card.className='card';
   const h=document.createElement('h3'); h.textContent='Falta ligar o Círculo no banco';
   const p=document.createElement('p'); p.className='muted';
-  p.textContent='A tabela de amizades ainda não foi criada no Supabase. O dono do projeto precisa rodar o SQL do Círculo (está nas instruções do projeto) no Editor SQL. Depois disso, esta aba funciona sem mudar o site.';
+  p.textContent='Este recurso ainda está sendo ligado. Em breve esta aba funciona normalmente.';
   card.append(h,p); caixa.appendChild(card);
  }
  // Acesso rápido às pessoas do círculo: foto + nome, toque abre a
@@ -4956,7 +5184,7 @@ async function apagarConversa(pessoa){
   lista.push({usuarioId:conta.id,outroId:pessoa.id,apagadoEm});
   gravarLS(LS_CONVERSAS_APAGADAS,lista);
   if(MODO_NUVEM&&conversasApagadasSemTabela)
-   alert('Conversa apagada neste aparelho. Para valer na nuvem, o dono do projeto precisa rodar o SQL de Apagar conversa (está nas instruções do projeto) no Editor SQL. Depois disso, o apagamento sobe sozinho.');
+   alert('Conversa apagada neste aparelho. Por enquanto vale só neste aparelho; em breve sobe sozinho.');
  }
  if(conversaAberta===pessoa.id) conversaAberta=null;
  atualizarSeloConversas();
@@ -4987,8 +5215,7 @@ async function carregarMensagens(){
  const ids=[...new Set(mensagensNuvem.flatMap(m=>[m.remetente_id,m.destinatario_id]))]
   .filter(id=>id!==perfilNuvem.id&&!pessoasCache[id]);
  if(ids.length){
-  const {data:pessoas}=await sb.from('perfis').select('id,nome,usuario,bio,foto').in('id',ids);
-  (pessoas||[]).forEach(p=>pessoasCache[p.id]=p);
+  await buscarPerfisPublicos(ids);
  }
  atualizarSeloConversas();
 }
@@ -5085,7 +5312,7 @@ async function alternarBloqueio(pessoa){
    lista.push({bloqueadorId:conta.id,bloqueadoId:pessoa.id,criadoEm:new Date().toISOString()});
   gravarLS(LS_BLOQUEIOS,lista);
   if(MODO_NUVEM&&bloqueiosSemTabela&&!jaBloqueado)
-   alert('Bloqueado neste aparelho. Para valer na nuvem, o dono do projeto precisa rodar o SQL de Bloqueio (está nas instruções do projeto) no Editor SQL. Depois disso, o bloqueio sobe sozinho.');
+   alert('Bloqueado neste aparelho. Por enquanto vale só neste aparelho; em breve sobe sozinho.');
  }
  renderizarConversas(); renderizarCirculo();
 }
@@ -5166,6 +5393,8 @@ function avisoLimiteMensagem(pessoa,limite){
 }
 async function enviarMensagem(texto){
  texto=(texto||'').trim(); if(!texto||!conversaAberta) return false;
+ if(!texto.startsWith('[[RC:')&&bloquearPalavrao(texto,'a mensagem')) return false;
+ if(spamBloqueado('chat',30,60)) return false;
  const conta=contaAtual(); if(!conta) return false;
  if(estaBloqueado(conversaAberta)){
   alert('Você bloqueou esta pessoa. Desbloqueie para voltar a trocar mensagens.');
@@ -5420,7 +5649,7 @@ function renderizarConversas(manterTexto){
   const card=document.createElement('div'); card.className='card';
   const h=document.createElement('h3'); h.textContent='Falta ligar as Conversas no banco';
   const p=document.createElement('p'); p.className='muted';
-  p.textContent='A tabela de mensagens ainda não foi criada no Supabase. O dono do projeto precisa rodar o SQL das Conversas (está nas instruções do projeto) no Editor SQL. Depois disso, esta aba funciona sem mudar o site.';
+  p.textContent='Este recurso ainda está sendo ligado. Em breve esta aba funciona normalmente.';
   card.append(h,p); caixa.appendChild(card);
  }
  if(conversaAberta){
@@ -5454,12 +5683,12 @@ function renderizarConversas(manterTexto){
   cab.appendChild(acoesChat);
   if(MODO_NUVEM&&bloqueiosSemTabela){
    const avisoBloq=document.createElement('p'); avisoBloq.className='muted';
-   avisoBloq.textContent='O bloqueio ainda não foi ligado no banco: por enquanto ele vale só neste aparelho. O dono do projeto precisa rodar o SQL de Bloqueio (está nas instruções do projeto) no Editor SQL.';
+   avisoBloq.textContent='O bloqueio ainda está sendo ligado: por enquanto ele vale só neste aparelho. Este recurso ainda está sendo ligado.';
    cab.appendChild(avisoBloq);
   }
   if(MODO_NUVEM&&conversasApagadasSemTabela){
    const avisoApagar=document.createElement('p'); avisoApagar.className='muted';
-   avisoApagar.textContent='Apagar conversa ainda não foi ligado no banco: por enquanto apagar vale só neste aparelho. O dono do projeto precisa rodar o SQL de Apagar conversa (está nas instruções do projeto) no Editor SQL.';
+   avisoApagar.textContent='Apagar conversa ainda está sendo ligado: por enquanto apagar vale só neste aparelho. Este recurso ainda está sendo ligado.';
    cab.appendChild(avisoApagar);
   }
   caixa.appendChild(cab);
@@ -5686,7 +5915,7 @@ async function carregarNotificacoes(){
  }
  if(!sb||!perfilNuvem){ notificacoes=[]; atualizarSeloNotificacoes(); return; }
  const {data,error}=await sb.from('notificacoes')
-  .select('id,tipo,destinatario_id,ator_id,publicacao_id,referencia_id,lida,criado_em,perfis!notificacoes_ator_id_fkey(id,nome,usuario,foto)')
+  .select('id,tipo,destinatario_id,ator_id,publicacao_id,referencia_id,lida,criado_em')
   .eq('destinatario_id',perfilNuvem.id).order('criado_em',{ascending:false}).limit(100);
  if(error){
   notificacoesSemTabela=tabelaNotificacoesFaltando(error);
@@ -5694,6 +5923,7 @@ async function carregarNotificacoes(){
  }else{
   notificacoesSemTabela=false;
   notificacoes=data||[];
+  await anexarAutoresPublicos(notificacoes,'ator_id');
   notificacoes.forEach(n=>{ if(n.perfis) pessoasCache[n.ator_id]=n.perfis; });
   registrarAvisosENotificarNovos(notificacoes.map(normalizarNotificacao),perfilNuvem.id);
  }
@@ -5809,7 +6039,7 @@ function renderizarNotificacoes(){
   const card=document.createElement('div'); card.className='card';
   const h=document.createElement('h3'); h.textContent='Falta ligar as notificações no banco';
   const p=document.createElement('p'); p.className='muted';
-  p.textContent='A tabela de notificações ainda não foi criada no Supabase. O dono do projeto precisa rodar o SQL das notificações (está nas instruções do projeto) no Editor SQL. Depois disso, o sininho funciona sem mudar o site.';
+  p.textContent='Este recurso ainda está sendo ligado. Em breve o sininho funciona normalmente.';
   card.append(h,p); caixa.appendChild(card);
  }
  const lista=minhasNotificacoes();
@@ -6135,7 +6365,7 @@ function renderizarConquistasDetalhe(){
  caixa.appendChild(resumo);
  const aviso=document.getElementById('conquistas-aviso');
  if(aviso) aviso.textContent=(MODO_NUVEM&&desafioSemColuna)
-  ? 'Falta ligar as conquistas no banco: o dono do projeto precisa rodar o SQL das conquistas (instruções do projeto) no Supabase. Até lá elas ficam guardadas neste aparelho e sobem sozinhas depois.'
+  ? 'As conquistas ainda estão sendo ligadas. Até lá elas ficam guardadas neste aparelho e sobem sozinhas depois.'
   : '';
 }
 function alternarConquistasPerfil(){
@@ -7111,7 +7341,7 @@ function tabelaMarcacoesDiarioFaltando(error){
  return /(marcacoes|diario)/.test(m)&&(/does not exist|schema cache|42P01|PGRST205|not find/i.test(m));
 }
 function avisoSemTabelaDiario(){
- return 'Guardado neste aparelho por enquanto: falta rodar o código do Diário e das marcações no Supabase para salvar na sua conta. Depois disso, sobe sozinho.';
+ return 'Guardado neste aparelho por enquanto: este recurso ainda está sendo ligado para salvar na sua conta. Depois disso, sobe sozinho.';
 }
 async function carregarMarcacoesDiario(){
  if(!MODO_NUVEM||!sb||!perfilNuvem) return;
@@ -7792,7 +8022,7 @@ function renderizarTempos(){
  document.getElementById('tempos-aviso').textContent=!MODO_NUVEM
   ?'Tempos e calendário guardados neste aparelho.'
   :tempoSemColuna||tempoSemFuncaoSoma
-   ?'Tempos guardados neste aparelho por enquanto: falta rodar o código novo dos cronômetros no Supabase para somar entre os aparelhos da sua conta.'
+   ?'Tempos guardados neste aparelho por enquanto: a soma entre aparelhos ainda está sendo ligada.'
    :'Tempos e calendário salvos na sua conta, dia a dia, somando todos os aparelhos.';
  renderizarCalendario(t);
  atualizarDetalheDia(t);
@@ -8206,7 +8436,7 @@ function renderizarPastaLouvores(){
  });
  if(MODO_NUVEM&&pastaSemColuna){
   const aviso=document.createElement('p'); aviso.className='muted';
-  aviso.textContent='Por enquanto a pasta está salva neste aparelho. Para ela acompanhar sua conta em qualquer aparelho, o dono do projeto precisa rodar o SQL da pasta no Supabase.';
+  aviso.textContent='Por enquanto a pasta está salva neste aparelho. Para ela acompanhar sua conta em qualquer aparelho, este recurso ainda está sendo ligado.';
   card.appendChild(aviso);
  }
  caixa.appendChild(card);
@@ -8243,8 +8473,7 @@ async function carregarLouvores(){
   const ids=[...new Set(linhas.map(l=>l.autor_id))];
   let perfis={};
   if(ids.length){
-   const resp=await sb.from('perfis').select('id,nome,usuario,foto').in('id',ids);
-   (resp.data||[]).forEach(p=>{ perfis[p.id]=p; pessoasCache[p.id]=p; });
+   perfis=await buscarPerfisPublicos(ids);
   }
   louvoresNuvem=linhas.map(l=>({
    id:l.id,autorId:l.autor_id,titulo:l.titulo,audio:l.audio_url,criadoEm:l.criado_em,
@@ -8322,7 +8551,7 @@ function renderizarLouvor(){
   aviso.textContent=!contaAtual()
    ? 'Para publicar, entre na sua conta na aba Perfil. Ouvir não precisa de conta.'
    : (MODO_NUVEM&&louvoresSemTabela)
-     ? 'Falta ligar os louvores no banco: o dono do projeto precisa rodar o SQL da aba Louvor no Supabase. Até lá dá para ouvir os hinos clássicos, mas publicar fica bloqueado.'
+     ? 'Os louvores ainda estão sendo ligados. Até lá dá para ouvir os hinos clássicos, mas publicar fica bloqueado.'
      : 'Arquivo até 3 MB, link direto do áudio ou link do seu YouTube. Aceite a política de autoria para publicar.';
  }
  const lista=louvoresFiltrados();
@@ -8374,7 +8603,7 @@ function secaoLouvoresPessoa(pessoa){
  caixa.appendChild(card);
  return caixa;
 }
-function formatarTempo(seg){
+function formatarTempoPlayer(seg){
  if(!isFinite(seg)||seg<0) seg=0;
  const m=Math.floor(seg/60), s=Math.floor(seg%60);
  return m+':'+String(s).padStart(2,'0');
@@ -8387,8 +8616,8 @@ function atualizarPlayer(){
  document.getElementById('player-titulo').textContent=atual.titulo;
  document.getElementById('player-autor').textContent=atual.autor+(atual.usuario?' · @'+atual.usuario:'');
  document.getElementById('player-play').innerHTML=audioLouvor.paused?svgPlay():svgPause();
- document.getElementById('player-tempo').textContent=formatarTempo(audioLouvor.currentTime);
- document.getElementById('player-duracao').textContent=formatarTempo(audioLouvor.duration);
+ document.getElementById('player-tempo').textContent=formatarTempoPlayer(audioLouvor.currentTime);
+ document.getElementById('player-duracao').textContent=formatarTempoPlayer(audioLouvor.duration);
  const posicao=document.getElementById('player-posicao');
  const daPasta=indicePastaLouvor>=0&&filaPastaLouvor[indicePastaLouvor]
   &&filaPastaLouvor[indicePastaLouvor].id===atual.id;
@@ -8819,7 +9048,7 @@ async function publicarLouvor(){
  }
  if(MODO_NUVEM){
   if(louvoresSemTabela){
-   alert('Falta ligar os louvores no banco: o dono do projeto precisa rodar o SQL da aba Louvor no Supabase. Seu louvor não foi publicado ainda.');
+   alert('Os louvores ainda estão sendo ligados. Seu louvor não foi publicado ainda.');
    return;
   }
   const {error}=await sb.from('louvores').insert({autor_id:conta.id,titulo,audio_url:audio,selo_autoria:true});
@@ -8827,9 +9056,9 @@ async function publicarLouvor(){
    louvoresSemTabela=tabelaLouvoresFaltando(error);
    if(/selo_autoria|oculto/.test(error.message||'')) louvoresSemDireitos=true;
    alert(louvoresSemTabela
-    ? 'Falta ligar os louvores no banco: o dono do projeto precisa rodar o SQL da aba Louvor no Supabase. Seu louvor não foi publicado ainda.'
+    ? 'Os louvores ainda estão sendo ligados. Seu louvor não foi publicado ainda.'
     : louvoresSemDireitos
-      ? 'Falta ligar a política de autoria no banco: o dono do projeto precisa rodar o SQL dela (instruções do projeto) no Supabase. Seu louvor não foi publicado ainda.'
+      ? 'A política de autoria ainda está sendo ligada. Seu louvor não foi publicado ainda.'
       : 'Não consegui publicar: '+error.message);
    renderizarLouvor(); return;
   }
@@ -8858,7 +9087,7 @@ async function denunciarLouvorDireitos(l){
   const {error}=await sb.rpc('denunciar_louvor_direitos',{p_louvor:l.id});
   if(error){
    alert(/denunciar_louvor_direitos|oculto|selo_autoria|function|schema cache/i.test(error.message||'')
-    ? 'Falta ligar a denúncia de direitos no banco: o dono do projeto precisa rodar o SQL do selo e da denúncia (instruções do projeto) no Supabase. Nada foi escondido ainda.'
+    ? 'A denúncia de direitos ainda está sendo ligada. Nada foi escondido ainda.'
     : 'Não consegui denunciar: '+error.message);
    return;
   }
@@ -8885,7 +9114,7 @@ async function reativarLouvor(l){
    resp=await sb.from('louvores').update({oculto:false,selo_autoria:true}).eq('id',l.id);
   }
   if(resp.error){
-   alert('Não consegui reativar: '+resp.error.message+' (Se faltar o SQL do selo e da denúncia no Supabase, o dono do projeto precisa rodar o das instruções.)');
+   alert('Não consegui reativar: '+resp.error.message+' (Este recurso ainda está sendo ligado.)');
    return;
   }
   await carregarLouvores();
@@ -8935,8 +9164,7 @@ async function carregarBiblioteca(){
   bibliotecaVotos=rv.error?[]:(rv.data||[]).map(v=>({louvorId:v.louvor_id,usuarioId:v.usuario_id,voto:v.voto}));
   const ids=[...new Set(bibliotecaItens.map(l=>l.adicionadoPor))];
   if(ids.length){
-   const rp=await sb.from('perfis').select('id,nome,usuario,foto').in('id',ids);
-   (rp.data||[]).forEach(pf=>{ bibliotecaPerfis[pf.id]=pf; pessoasCache[pf.id]=pf; });
+   bibliotecaPerfis=await buscarPerfisPublicos(ids);
   }
  }catch(e){}
  bibliotecaCarregada=true;
@@ -8958,7 +9186,7 @@ function exigirContaBiblioteca(acao){
  irParaAba('perfil'); return false;
 }
 function avisoBibliotecaSemSql(){
- alert('Falta ligar a Pasta da Rede no banco: o dono do projeto precisa rodar o SQL da biblioteca musical no Supabase. Por enquanto dá para ouvir tudo normalmente.');
+ alert('A Pasta da Rede ainda está sendo ligada. Por enquanto dá para ouvir tudo normalmente.');
 }
 async function adicionarBiblioteca(item){
  if(!exigirContaBiblioteca('adicionar um louvor')) return;
@@ -9049,7 +9277,7 @@ function linhaBiblioteca(item,listaAprovados){
   const meuVoto=meuVotoBiblioteca(item);
   if(conta&&item.adicionadoPor===conta.id){
    const estado=document.createElement('button'); estado.className='secundario'; estado.disabled=true;
-   estado.textContent='⏳ '+curtidas+'/3 curtidas';
+   estado.textContent='⏳ Aguardando 3 curtidas de outras pessoas ('+curtidas+'/3)';
    const retirar=document.createElement('button'); retirar.className='perigo';
    retirar.textContent='Retirar';
    retirar.onclick=()=>retirarBiblioteca(item);
@@ -9103,7 +9331,7 @@ function renderizarPastaRede(){
  card.appendChild(info);
  if(bibliotecaSemTabela){
   const p=document.createElement('p'); p.className='muted';
-  p.textContent='A Pasta da Rede ainda não foi ligada no banco: o dono do projeto precisa rodar o SQL da biblioteca musical no Supabase. Até lá, ouvir continua normal aqui em cima.';
+  p.textContent='A Pasta da Rede ainda está sendo ligada. Até lá, ouvir continua normal aqui em cima.';
   card.appendChild(p); caixa.appendChild(card); return;
  }
  if(!bibliotecaCarregada){
@@ -9675,6 +9903,20 @@ function renderizarCursosExternos(caixa){
   caixa.appendChild(card);
  });
 }
+try{ renderizarCursos(); }catch(e){}
+</script>
+<script>
+// Manter a aba ao atualizar: reabre onde a pessoa estava. Links de
+// notificação/convite/recuperação têm prioridade e seguem o destino deles.
+(function(){
+ try{
+  const hash=location.hash||'', busca=location.search||'';
+  if(['#natal','#comunicado','#devocional','#versiculo','#notificacoes','#criar-conta'].includes(hash)) return;
+  if(/criar-conta|access_token|type=recovery|error/.test(hash+busca)) return;
+  const aba=localStorage.getItem('rc_aba_atual');
+  if(aba&&aba!=='inicio'&&typeof ABAS_MENU!=='undefined'&&ABAS_MENU.includes(aba)) irParaAba(aba);
+ }catch(e){}
+})();
 </script>
 <script src="jogo-jesus.js"></script>
 </body>

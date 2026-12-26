@@ -743,3 +743,183 @@ begin
   return 'retirado';
 end $$;
 grant execute on function public.retirar_biblioteca(uuid) to authenticated;
+
+-- ===== Privacidade de perfis + moderação (3 denúncias) =====
+-- Rede Cristã: privacidade de perfis + moderação (3 denúncias)
+-- Só adiciona/ajusta regras: NÃO apaga dados, NÃO toca em horas,
+-- tempos, sincronização, pasta nem em nenhum conteúdo existente.
+-- Pode rodar de novo sem problema.
+--
+-- 1) PRIVACIDADE: perfis só o dono lê (horas, anotações, sincronização,
+--    pasta, progresso ficam privados). O público lê nome/@/bio/foto
+--    pela view perfis_publicos.
+create or replace view public.perfis_publicos
+  with (security_barrier = true) as
+  select id, nome, usuario, bio, foto, criado_em from public.perfis;
+grant select on public.perfis_publicos to anon, authenticated;
+drop policy if exists "perfis visiveis" on public.perfis;
+drop policy if exists "ver meu perfil" on public.perfis;
+create policy "ver meu perfil" on public.perfis
+  for select using (auth.uid() = id);
+
+-- 2) MODERAÇÃO: denúncia de publicação, comentário e curso.
+--    3 denúncias derrubam; o criador vê tudo e pode remover.
+alter table public.comentarios add column if not exists removido boolean not null default false;
+alter table public.cursos add column if not exists removido boolean not null default false;
+alter table public.denuncias add column if not exists id uuid not null default gen_random_uuid();
+alter table public.denuncias add column if not exists comentario_id uuid references public.comentarios(id) on delete cascade;
+alter table public.denuncias add column if not exists curso_id uuid references public.cursos(id) on delete cascade;
+alter table public.denuncias alter column publicacao_id drop not null;
+do $$
+begin
+  if exists (select 1 from pg_constraint where conname = 'denuncias_pkey'
+             and conrelid = 'public.denuncias'::regclass
+             and pg_get_constraintdef(oid) not like '%(id)%') then
+    alter table public.denuncias drop constraint denuncias_pkey;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'denuncias_pkey'
+                 and conrelid = 'public.denuncias'::regclass) then
+    alter table public.denuncias add constraint denuncias_pkey primary key (id);
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'denuncias_um_alvo'
+                 and conrelid = 'public.denuncias'::regclass) then
+    alter table public.denuncias add constraint denuncias_um_alvo check (
+      (publicacao_id is not null)::int + (comentario_id is not null)::int
+      + (curso_id is not null)::int = 1);
+  end if;
+end $$;
+create unique index if not exists denuncias_post_unica
+  on public.denuncias (publicacao_id, usuario_id) where publicacao_id is not null;
+create unique index if not exists denuncias_comentario_unica
+  on public.denuncias (comentario_id, usuario_id) where comentario_id is not null;
+create unique index if not exists denuncias_curso_unica
+  on public.denuncias (curso_id, usuario_id) where curso_id is not null;
+
+create or replace function public.eh_criador()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.perfis pf
+                 where pf.id = auth.uid() and lower(pf.usuario) = 'odavidolliveira');
+$$;
+grant execute on function public.eh_criador() to anon, authenticated;
+
+drop policy if exists "ver minhas denuncias" on public.denuncias;
+create policy "ver minhas denuncias" on public.denuncias for select
+  using (auth.uid() = usuario_id or public.eh_criador());
+drop policy if exists "denunciar" on public.denuncias;
+create policy "denunciar" on public.denuncias for insert with check (
+  auth.uid() = usuario_id
+  and (
+    (publicacao_id is not null and exists (
+      select 1 from public.publicacoes p
+      where p.id = publicacao_id and p.autor_id <> usuario_id and p.removida = false))
+    or (comentario_id is not null and exists (
+      select 1 from public.comentarios c
+      where c.id = comentario_id and c.autor_id <> usuario_id and c.removido = false))
+    or (curso_id is not null and exists (
+      select 1 from public.cursos cu
+      where cu.id = curso_id and cu.autor_id <> usuario_id and cu.removido = false))
+  ));
+
+-- Conteúdo removido some para todos; autor e criador ainda leem.
+drop policy if exists "publicacoes visiveis" on public.publicacoes;
+create policy "publicacoes visiveis" on public.publicacoes for select using (
+  public.eh_criador()
+  or auth.uid() = autor_id
+  or (removida = false and (
+    (destino = 'comunidade' and visibilidade = 'todos')
+    or exists (select 1 from public.amizades a where a.status = 'aceita'
+      and ((a.solicitante_id = autor_id and a.destinatario_id = auth.uid())
+        or (a.destinatario_id = autor_id and a.solicitante_id = auth.uid())))))
+);
+drop policy if exists "ver comentarios" on public.comentarios;
+create policy "ver comentarios" on public.comentarios for select using (
+  public.eh_criador() or auth.uid() = autor_id
+  or (removido = false and exists (select 1 from public.publicacoes p where p.id = publicacao_id))
+);
+drop policy if exists "cursos visiveis" on public.cursos;
+create policy "cursos visiveis" on public.cursos for select using (
+  public.eh_criador() or auth.uid() = autor_id or removido = false
+);
+
+-- Criador remove conteúdo denunciado.
+drop policy if exists "criador remove publicacao" on public.publicacoes;
+create policy "criador remove publicacao" on public.publicacoes
+  for delete using (public.eh_criador());
+drop policy if exists "criador remove comentario" on public.comentarios;
+create policy "criador remove comentario" on public.comentarios
+  for delete using (public.eh_criador());
+drop policy if exists "criador remove curso" on public.cursos;
+create policy "criador remove curso" on public.cursos
+  for delete using (public.eh_criador());
+
+-- Autor editando não desfaz a moderação.
+create or replace function public.proteger_comentario()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  new.autor_id := old.autor_id;
+  new.publicacao_id := old.publicacao_id;
+  new.criado_em := old.criado_em;
+  if coalesce(current_setting('app.moderacao', true), '') <> '1' then
+    new.removido := old.removido;
+  end if;
+  return new;
+end $$;
+create or replace function public.proteger_curso()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  new.autor_id := old.autor_id;
+  new.criado_em := old.criado_em;
+  if coalesce(current_setting('app.moderacao', true), '') <> '1' then
+    new.removido := old.removido;
+  end if;
+  return new;
+end $$;
+drop trigger if exists proteger_curso on public.cursos;
+create trigger proteger_curso before update on public.cursos
+  for each row execute function public.proteger_curso();
+
+-- Às 3 denúncias: post cai e bloqueia dobrando (24h, 48h...);
+-- comentário e curso somem da lista.
+create or replace function public.moderar_por_denuncias()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  total int; autor uuid; ja_removida boolean; nivel int; horas int;
+begin
+  perform set_config('app.moderacao', '1', true);
+  if new.comentario_id is not null then
+    select count(*) into total from public.denuncias where comentario_id = new.comentario_id;
+    if total >= 3 then
+      update public.comentarios set removido = true where id = new.comentario_id;
+    end if;
+    return new;
+  end if;
+  if new.curso_id is not null then
+    select count(*) into total from public.denuncias where curso_id = new.curso_id;
+    if total >= 3 then
+      update public.cursos set removido = true where id = new.curso_id;
+    end if;
+    return new;
+  end if;
+  select count(*) into total from public.denuncias where publicacao_id = new.publicacao_id;
+  if total < 3 then return new; end if;
+  select autor_id, removida into autor, ja_removida
+    from public.publicacoes where id = new.publicacao_id;
+  if autor is null or ja_removida then return new; end if;
+  update public.publicacoes set removida = true where id = new.publicacao_id;
+  select nivel_bloqueio + 1 into nivel from public.perfis where id = autor;
+  horas := 24 * (2 ^ (nivel - 1));
+  update public.perfis
+    set nivel_bloqueio = nivel,
+        bloqueado_ate = greatest(now(), coalesce(bloqueado_ate, now()))
+                        + make_interval(hours => horas)
+    where id = autor;
+  insert into public.notificacoes
+    (destinatario_id, ator_id, tipo, publicacao_id, chave)
+    values (autor, autor, 'moderacao', new.publicacao_id,
+            'moderacao:' || new.publicacao_id)
+    on conflict do nothing;
+  return new;
+end $$;
+drop trigger if exists moderar_por_denuncias on public.denuncias;
+create trigger moderar_por_denuncias after insert on public.denuncias
+  for each row execute function public.moderar_por_denuncias();
