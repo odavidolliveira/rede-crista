@@ -763,7 +763,7 @@ document.addEventListener('click',function(e){
 
 <section id="cursos" class="page">
 <h2>🎓️ Escola Bíblica</h2>
-<p class="muted">Cursos da comunidade e, no fim da aba, cursos gratuitos de fora com certificado. O quiz bíblico elaborado fica na aba Desafios.</p>
+<p class="muted">Cursos da comunidade e, no fim da aba, cursos gratuitos de fora com certificado.</p>
 <div id="cursos-conteudo"></div>
 <div id="devocional-conteudo"></div>
 <div id="devocional-notificacao"></div>
@@ -772,7 +772,7 @@ document.addEventListener('click',function(e){
 
 <section id="desafio" class="page">
 <h2>🏆️ Desafios</h2>
-<p class="muted">Quiz, desafio de leitura e compartilhar o app: cresça na Palavra e chame mais gente pra rede.</p>
+<p class="muted">Mestre da Palavra, desafio de leitura e compartilhar o app: cresça na Palavra e chame mais gente pra rede.</p>
 <div id="desafio-conteudo"></div>
 <div class="card">
 <h3><span class="so-celular">📖</span><span class="so-pc"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg></span>Desafio de leitura</h3>
@@ -982,7 +982,7 @@ document.addEventListener('click',function(e){
 
 <div class="card" id="card-conquistas" style="display:none">
 <h3>Minhas conquistas</h3>
-<p class="muted">Desafio Bíblico e jogos: suas conquistas ficam guardadas na sua conta e não zeram.</p>
+<p class="muted">Mestre da Palavra e jogos: suas conquistas ficam guardadas na sua conta e não zeram.</p>
 <div id="conquistas-detalhe"></div>
 <p class="muted" id="conquistas-aviso"></p>
 </div>
@@ -1819,14 +1819,6 @@ function renderizarCursos(){
  if(editandoCurso!==null) return renderizarEditorCurso(caixa);
  if(aulaAberta!==null&&cursoAberto!==null) return renderizarAula(caixa,prog);
  if(cursoAberto!==null) return renderizarCurso(caixa,prog);
- const quizCard=document.createElement('div'); quizCard.className='card';
- const quizTag=document.createElement('span'); quizTag.className='tag'; quizTag.textContent='APRENDA JOGANDO';
- const quizH=document.createElement('h3'); quizH.textContent='🏆 Quiz bíblico elaborado';
- const quizP=document.createElement('p'); quizP.className='muted';
- quizP.textContent='Introdução à Bíblia, Vida de Jesus e Salmos e Oração viraram um quiz completo na aba Desafios: temas, níveis, placar, recorde e explicação de cada resposta, com a referência na Bíblia.';
- const quizBtn=document.createElement('button'); quizBtn.textContent='Ir para o quiz';
- quizBtn.onclick=()=>irParaAba('desafio');
- quizCard.append(quizTag,quizH,quizP,quizBtn); caixa.appendChild(quizCard);
  const criar=document.createElement('div'); criar.className='card';
  const criarTag=document.createElement('span'); criarTag.className='tag'; criarTag.textContent='ENSINE TAMBÉM';
  const criarH=document.createElement('h3'); criarH.textContent='Publique um curso';
@@ -6169,9 +6161,9 @@ function renderizarDesafio(temaPre,nivelPre){
  caixa.innerHTML='';
  const conta=contaAtual();
  const card=document.createElement('div'); card.className='card';
- const titulo=document.createElement('h3'); titulo.textContent='Quiz bíblico — 10 perguntas por rodada';
+ const titulo=document.createElement('h3'); titulo.textContent='🏆 Mestre da Palavra — 10 perguntas por rodada';
  const texto=document.createElement('p'); texto.className='muted';
- texto.textContent='Quiz elaborado com tudo o que os cursos ensinavam — Introdução à Bíblia, Vida de Jesus e Salmos e Oração — junto das perguntas de sempre. Escolha o tema e o nível, responda as 4 alternativas e some pontos. Acertar rápido vale bônus quando o tempo está ligado.';
+ texto.textContent='Mestre da Palavra reúne tudo o que os cursos ensinavam — Introdução à Bíblia, Vida de Jesus e Salmos e Oração — junto das perguntas de sempre. Escolha o tema e o nível, responda as 4 alternativas e some pontos. Acertar rápido vale bônus quando o tempo está ligado.';
  card.append(titulo,texto);
  const rotTema=document.createElement('label'); rotTema.textContent='Tema';
  const selTema=document.createElement('select'); selTema.id='desafio-tema';
