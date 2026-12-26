@@ -923,3 +923,320 @@ end $$;
 drop trigger if exists moderar_por_denuncias on public.denuncias;
 create trigger moderar_por_denuncias after insert on public.denuncias
   for each row execute function public.moderar_por_denuncias();
+
+-- ===== Moderadores (nome vermelho + selo no perfil) =====
+-- Moderadores da Rede Cristã (nome vermelho + selo no perfil)
+-- Só o criador (@odavidolliveira) nomeia e tira moderadores.
+-- Moderador tem um único poder: avaliar/tampar (pasta no fim).
+-- Ninguém se autonomeia: a trava vale no banco, não só na tela.
+-- Só adiciona/ajusta regras: não apaga dados nem toca em horas.
+-- Pode rodar de novo sem problema.
+create table if not exists public.moderadores (
+  usuario_id uuid primary key references public.perfis(id) on delete cascade,
+  usuario text not null unique,
+  nomeado_por uuid not null references public.perfis(id) on delete cascade,
+  criado_em timestamptz not null default now()
+);
+alter table public.moderadores enable row level security;
+
+create or replace function public.eh_criador()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.perfis pf
+                 where pf.id = auth.uid() and lower(pf.usuario) = 'odavidolliveira');
+$$;
+grant execute on function public.eh_criador() to anon, authenticated;
+
+create or replace function public.eh_moderador()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.moderadores m where m.usuario_id = auth.uid());
+$$;
+grant execute on function public.eh_moderador() to anon, authenticated;
+
+-- Lista pública (para pintar o nome de vermelho e mostrar o selo).
+drop policy if exists "ver moderadores" on public.moderadores;
+create policy "ver moderadores" on public.moderadores for select using (true);
+-- Só o criador nomeia; o criador não vira moderador dele mesmo.
+drop policy if exists "criador nomeia moderador" on public.moderadores;
+create policy "criador nomeia moderador" on public.moderadores for insert
+  with check (public.eh_criador() and nomeado_por = auth.uid()
+    and not exists (select 1 from public.perfis pf
+                    where pf.id = usuario_id and lower(pf.usuario) = 'odavidolliveira'));
+-- Só o criador tira moderador.
+drop policy if exists "criador tira moderador" on public.moderadores;
+create policy "criador tira moderador" on public.moderadores for delete
+  using (public.eh_criador());
+
+-- Denúncias: só o criador (e quem denunciou) vê. Moderador não vê.
+drop policy if exists "ver minhas denuncias" on public.denuncias;
+create policy "ver minhas denuncias" on public.denuncias for select
+  using (auth.uid() = usuario_id or public.eh_criador());
+
+-- Conteúdo derrubado/tampado: só autor e criador leem. Moderador não.
+drop policy if exists "publicacoes visiveis" on public.publicacoes;
+create policy "publicacoes visiveis" on public.publicacoes for select using (
+  public.eh_criador()
+  or auth.uid() = autor_id
+  or (removida = false and (
+    (destino = 'comunidade' and visibilidade = 'todos')
+    or exists (select 1 from public.amizades a where a.status = 'aceita'
+      and ((a.solicitante_id = autor_id and a.destinatario_id = auth.uid())
+        or (a.destinatario_id = autor_id and a.solicitante_id = auth.uid())))))
+);
+drop policy if exists "ver comentarios" on public.comentarios;
+create policy "ver comentarios" on public.comentarios for select using (
+  public.eh_criador() or auth.uid() = autor_id
+  or (removido = false and exists (select 1 from public.publicacoes p where p.id = publicacao_id))
+);
+drop policy if exists "cursos visiveis" on public.cursos;
+create policy "cursos visiveis" on public.cursos for select using (
+  public.eh_criador() or auth.uid() = autor_id or removido = false
+);
+
+-- Remover de vez: só o criador. Moderador nunca deleta.
+drop policy if exists "criador remove publicacao" on public.publicacoes;
+create policy "criador remove publicacao" on public.publicacoes
+  for delete using (public.eh_criador());
+drop policy if exists "criador remove comentario" on public.comentarios;
+create policy "criador remove comentario" on public.comentarios
+  for delete using (public.eh_criador());
+drop policy if exists "criador remove curso" on public.cursos;
+create policy "criador remove curso" on public.cursos
+  for delete using (public.eh_criador());
+
+-- ===== Candidatura a moderador (no perfil do criador) =====
+-- Para todo mundo aparece só a CONTAGEM; quem se candidatou, só o
+-- criador vê. Aprovar = virar moderador (tabela acima) e sair da lista.
+-- Só adiciona/ajusta regras: não apaga dados nem toca em horas.
+-- Pode rodar de novo sem problema.
+create table if not exists public.candidaturas_moderador (
+  usuario_id uuid primary key references public.perfis(id) on delete cascade,
+  usuario text not null,
+  criado_em timestamptz not null default now()
+);
+alter table public.candidaturas_moderador enable row level security;
+
+-- Contagem pública sem expor quem se candidatou.
+create or replace function public.contar_candidaturas_moderador()
+returns bigint language sql stable security definer set search_path = public as $$
+  select count(*) from public.candidaturas_moderador;
+$$;
+grant execute on function public.contar_candidaturas_moderador() to anon, authenticated;
+
+-- Só o criador vê a lista; cada pessoa vê só a própria candidatura.
+drop policy if exists "ver candidaturas" on public.candidaturas_moderador;
+create policy "ver candidaturas" on public.candidaturas_moderador for select
+  using (auth.uid() = usuario_id or public.eh_criador());
+-- Candidatar-se: só por si mesmo, com o próprio @; criador e quem já
+-- é moderador não se candidatam. Uma candidatura por pessoa (PK).
+drop policy if exists "candidatar-se a moderador" on public.candidaturas_moderador;
+create policy "candidatar-se a moderador" on public.candidaturas_moderador for insert
+  with check (
+    auth.uid() = usuario_id
+    and not public.eh_criador()
+    and not exists (select 1 from public.moderadores m where m.usuario_id = usuario_id)
+    and exists (select 1 from public.perfis pf
+                where pf.id = usuario_id and pf.usuario = usuario)
+  );
+-- Desistir (a própria pessoa) ou recusar/aprovar limpando (o criador).
+drop policy if exists "desistir ou recusar candidatura" on public.candidaturas_moderador;
+create policy "desistir ou recusar candidatura" on public.candidaturas_moderador for delete
+  using (auth.uid() = usuario_id or public.eh_criador());
+
+-- ===== Pasta "Impróprio — moderador solicitou avaliação" =====
+-- Único poder do moderador: AVALIAR. Tampar some com o conteúdo da
+-- rede para todo mundo e manda para o criador decidir: remover de
+-- vez ou devolver. Moderador NÃO deleta nem devolve (trava no banco).
+-- Público vê só os NÚMEROS (contar_avaliacao_criador), nunca o
+-- conteúdo nem quem denunciou/moderou.
+-- Item derrubado por 3 denúncias entra na mesma pasta (origem
+-- 'denuncias'), sem duplicar: uma linha por conteúdo. Devolver limpa
+-- as denúncias daquele item (decisão do criador zera a contagem).
+-- Só adiciona/ajusta regras: não apaga dados nem toca em horas.
+-- Pode rodar de novo sem problema.
+create table if not exists public.avaliacao_criador (
+  tipo text not null check (tipo in ('post','comentario','curso','louvor')),
+  alvo_id uuid not null,
+  origem text not null check (origem in ('moderador','denuncias')),
+  moderador_id uuid references public.perfis(id) on delete set null,
+  criado_em timestamptz not null default now(),
+  primary key (tipo, alvo_id)
+);
+alter table public.avaliacao_criador enable row level security;
+-- Só o criador vê a pasta; ninguém insere direto (só pelas funções).
+drop policy if exists "criador ve avaliacao" on public.avaliacao_criador;
+create policy "criador ve avaliacao" on public.avaliacao_criador for select
+  using (public.eh_criador());
+drop policy if exists "criador limpa avaliacao" on public.avaliacao_criador;
+create policy "criador limpa avaliacao" on public.avaliacao_criador for delete
+  using (public.eh_criador());
+
+-- Contagem pública por tipo, sem expor conteúdo nem pessoas.
+create or replace function public.contar_avaliacao_criador()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'post', count(*) filter (where tipo = 'post'),
+    'comentario', count(*) filter (where tipo = 'comentario'),
+    'curso', count(*) filter (where tipo = 'curso'),
+    'louvor', count(*) filter (where tipo = 'louvor'),
+    'total', count(*))
+  from public.avaliacao_criador;
+$$;
+grant execute on function public.contar_avaliacao_criador() to anon, authenticated;
+
+-- Tampar: só moderador, nunca o próprio conteúdo. Some da rede e
+-- entra na pasta do criador. Não deleta nada.
+create or replace function public.tampar_improprio(p_tipo text, p_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  autor uuid;
+begin
+  if not public.eh_moderador() then
+    raise exception 'So moderador pode avaliar como improprio.';
+  end if;
+  perform set_config('app.moderacao', '1', true);
+  if p_tipo = 'post' then
+    select autor_id into autor from public.publicacoes where id = p_id;
+    if autor is null then raise exception 'Publicacao nao encontrada.'; end if;
+    if autor = auth.uid() then raise exception 'Voce nao pode tampar a propria publicacao.'; end if;
+    update public.publicacoes set removida = true where id = p_id;
+  elsif p_tipo = 'comentario' then
+    select autor_id into autor from public.comentarios where id = p_id;
+    if autor is null then raise exception 'Comentario nao encontrado.'; end if;
+    if autor = auth.uid() then raise exception 'Voce nao pode tampar o proprio comentario.'; end if;
+    update public.comentarios set removido = true where id = p_id;
+  elsif p_tipo = 'curso' then
+    select autor_id into autor from public.cursos where id = p_id;
+    if autor is null then raise exception 'Curso nao encontrado.'; end if;
+    if autor = auth.uid() then raise exception 'Voce nao pode tampar o proprio curso.'; end if;
+    update public.cursos set removido = true where id = p_id;
+  elsif p_tipo = 'louvor' then
+    select autor_id into autor from public.louvores where id = p_id;
+    if autor is null then raise exception 'Louvor nao encontrado.'; end if;
+    if autor = auth.uid() then raise exception 'Voce nao pode tampar o proprio louvor.'; end if;
+    update public.louvores set oculto = true where id = p_id;
+  else
+    raise exception 'Tipo invalido.';
+  end if;
+  insert into public.avaliacao_criador (tipo, alvo_id, origem, moderador_id)
+  values (p_tipo, p_id, 'moderador', auth.uid())
+  on conflict (tipo, alvo_id) do nothing;
+end $$;
+grant execute on function public.tampar_improprio(text, uuid) to authenticated;
+
+-- Decidir: só o criador. 'remover' apaga de vez; 'devolver' volta a
+-- aparecer e limpa as denúncias daquele item.
+create or replace function public.decidir_avaliacao_criador(p_tipo text, p_id uuid, p_decisao text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.eh_criador() then
+    raise exception 'So o criador decide a avaliacao.';
+  end if;
+  if p_decisao not in ('remover','devolver') then
+    raise exception 'Decisao invalida.';
+  end if;
+  perform set_config('app.moderacao', '1', true);
+  if p_decisao = 'remover' then
+    if p_tipo = 'post' then delete from public.publicacoes where id = p_id;
+    elsif p_tipo = 'comentario' then delete from public.comentarios where id = p_id;
+    elsif p_tipo = 'curso' then delete from public.cursos where id = p_id;
+    elsif p_tipo = 'louvor' then delete from public.louvores where id = p_id;
+    else raise exception 'Tipo invalido.'; end if;
+  else
+    if p_tipo = 'post' then
+      update public.publicacoes set removida = false where id = p_id;
+      delete from public.denuncias where publicacao_id = p_id;
+    elsif p_tipo = 'comentario' then
+      update public.comentarios set removido = false where id = p_id;
+      delete from public.denuncias where comentario_id = p_id;
+    elsif p_tipo = 'curso' then
+      update public.cursos set removido = false where id = p_id;
+      delete from public.denuncias where curso_id = p_id;
+    elsif p_tipo = 'louvor' then
+      update public.louvores set oculto = false where id = p_id;
+    else raise exception 'Tipo invalido.'; end if;
+  end if;
+  delete from public.avaliacao_criador where tipo = p_tipo and alvo_id = p_id;
+end $$;
+grant execute on function public.decidir_avaliacao_criador(text, uuid, text) to authenticated;
+
+-- Louvor tampado para avaliação: autor não reativa sozinho (só o
+-- criador devolve). Denúncia de direitos continua como antes.
+create or replace function public.reativar_louvor(p_louvor uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Entre na sua conta.'; end if;
+  if exists (select 1 from public.avaliacao_criador
+             where tipo = 'louvor' and alvo_id = p_louvor) then
+    raise exception 'Este louvor aguarda a avaliacao do criador.';
+  end if;
+  update public.louvores
+    set oculto = false, selo_autoria = true
+    where id = p_louvor and autor_id = auth.uid();
+  if not found then raise exception 'So o autor pode reativar este louvor.'; end if;
+end $$;
+grant execute on function public.reativar_louvor(uuid) to authenticated;
+
+-- Criador lê louvor oculto (pasta de avaliação); autor lê o próprio.
+drop policy if exists "ouvir louvores" on public.louvores;
+create policy "ouvir louvores" on public.louvores for select
+  using (oculto = false or auth.uid() = autor_id or public.eh_criador());
+-- Criador remove louvor de vez pelo painel, se precisar.
+drop policy if exists "criador remove louvor" on public.louvores;
+create policy "criador remove louvor" on public.louvores
+  for delete using (public.eh_criador());
+
+-- 3 denúncias derrubam E entram na pasta do criador (sem duplicar).
+create or replace function public.moderar_por_denuncias()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  total int; autor uuid; ja_removida boolean; nivel int; horas int;
+begin
+  perform set_config('app.moderacao', '1', true);
+  if new.comentario_id is not null then
+    select count(*) into total from public.denuncias where comentario_id = new.comentario_id;
+    if total >= 3 then
+      update public.comentarios set removido = true where id = new.comentario_id;
+      insert into public.avaliacao_criador (tipo, alvo_id, origem)
+      values ('comentario', new.comentario_id, 'denuncias')
+      on conflict (tipo, alvo_id) do nothing;
+    end if;
+    return new;
+  end if;
+  if new.curso_id is not null then
+    select count(*) into total from public.denuncias where curso_id = new.curso_id;
+    if total >= 3 then
+      update public.cursos set removido = true where id = new.curso_id;
+      insert into public.avaliacao_criador (tipo, alvo_id, origem)
+      values ('curso', new.curso_id, 'denuncias')
+      on conflict (tipo, alvo_id) do nothing;
+    end if;
+    return new;
+  end if;
+  select count(*) into total from public.denuncias where publicacao_id = new.publicacao_id;
+  if total < 3 then return new; end if;
+  select autor_id, removida into autor, ja_removida
+    from public.publicacoes where id = new.publicacao_id;
+  if autor is null then return new; end if;
+  if not ja_removida then
+    update public.publicacoes set removida = true where id = new.publicacao_id;
+    select nivel_bloqueio + 1 into nivel from public.perfis where id = autor;
+    horas := 24 * (2 ^ (nivel - 1));
+    update public.perfis
+      set nivel_bloqueio = nivel,
+          bloqueado_ate = greatest(now(), coalesce(bloqueado_ate, now()))
+                          + make_interval(hours => horas)
+      where id = autor;
+    insert into public.notificacoes
+      (destinatario_id, ator_id, tipo, publicacao_id, chave)
+      values (autor, autor, 'moderacao', new.publicacao_id,
+              'moderacao:' || new.publicacao_id)
+      on conflict do nothing;
+  end if;
+  insert into public.avaliacao_criador (tipo, alvo_id, origem)
+  values ('post', new.publicacao_id, 'denuncias')
+  on conflict (tipo, alvo_id) do nothing;
+  return new;
+end $$;
+drop trigger if exists moderar_por_denuncias on public.denuncias;
+create trigger moderar_por_denuncias after insert on public.denuncias
+  for each row execute function public.moderar_por_denuncias();

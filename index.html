@@ -134,6 +134,13 @@ select{width:100%;padding:13px;border:1px solid var(--borda);border-radius:9px;f
 .selo-criador{display:inline-block;background:linear-gradient(180deg,#f7dc7a,#e3b93c);color:#4a3603;border:1px solid #b98f16;border-radius:20px;padding:2px 9px;font-size:11.5px;font-weight:800;margin:2px 4px 2px 6px;vertical-align:middle;white-space:nowrap}
 body[data-tema="dark"] .nome-criador{color:#f5d67b!important}
 body[data-tema="dark"] .link-autor.nome-criador:hover{color:#ffe9a3!important}
+.nome-moderador{color:#b71c1c!important;font-weight:700}
+.link-autor.nome-moderador:hover{color:#8e1414!important}
+.selo-moderador{display:inline-block;background:linear-gradient(180deg,#f3b3b3,#d64545);color:#4a0d0d;border:1px solid #b71c1c;border-radius:20px;padding:2px 9px;font-size:11.5px;font-weight:800;margin:2px 4px 2px 6px;vertical-align:middle;white-space:nowrap}
+body[data-tema="dark"] .nome-moderador{color:#ff8a80!important}
+body[data-tema="dark"] .link-autor.nome-moderador:hover{color:#ffb4ab!important}
+.verso-servir{font-family:var(--fonte-leitura);font-style:italic;font-size:16px;line-height:1.6;margin:8px 0}
+.contagem-candidaturas{font-weight:800}
 .foto-post{width:100%;max-height:520px;object-fit:cover;border-radius:12px;margin:8px 0;display:block}
 .previa-foto{display:none;margin:8px 0}
 .previa-foto img{width:100%;max-height:320px;object-fit:cover;border-radius:12px;display:block}
@@ -666,7 +673,7 @@ document.addEventListener('click',function(e){
 </header>
 
 <nav>
-<button class="active" data-aba="inicio" onclick="abrir('inicio',this)"><span class="emoji-nav">🏠️</span>Início</button>
+<button class="active" data-aba="inicio" onclick="abrir('inicio',this)"><span class="emoji-nav">🌍️</span>Comunidade</button>
 <button data-aba="biblia" onclick="abrir('biblia',this)"><span class="emoji-nav">📖️</span>Bíblia</button>
 <button data-aba="livros" onclick="abrir('livros',this)"><span class="emoji-nav">📚️</span>Livros</button>
 <button data-aba="filmes" onclick="abrir('filmes',this)"><span class="emoji-nav">🎬️</span>Filmes</button>
@@ -692,7 +699,7 @@ document.addEventListener('click',function(e){
 <div id="boas-vindas-alarido"></div>
 
 <section id="inicio" class="page active">
-<h2>🏠️ Comunidade</h2>
+<h2>🌍️ Comunidade</h2>
 <p class="muted">Um espaço para compartilhar sua fé.</p>
 <div id="comunicado-natal"></div>
 
@@ -973,6 +980,7 @@ document.addEventListener('click',function(e){
 
 <div id="avisos-criador"></div>
 <div id="moderacao-criador"></div>
+<div id="candidatura-criador-perfil"></div>
 <div class="card">
 <h3>Meu círculo</h3>
 <p class="muted" id="perfil-circulo-resumo">Seu círculo é a sua amizade na Rede Cristã: você pede, a pessoa aceita, e vocês entram no círculo um do outro.</p>
@@ -1135,7 +1143,228 @@ function contaAtual(){ return MODO_NUVEM ? perfilNuvem : contaLogada(); }
 function ehCriador(){ const c=contaAtual(); return !!(c&&String(c.usuario||'').toLowerCase()==='odavidolliveira'); }
 function ehUsuarioCriador(pessoa){ const u=typeof pessoa==='string'?pessoa:(pessoa&&pessoa.usuario); return String(u||'').trim().toLowerCase().replace(/^@/,'')==='odavidolliveira'; }
 function seloCriadorEl(){ const selo=document.createElement('span'); selo.className='selo-criador'; selo.textContent='👑 Criador'; selo.title='Criador da Rede Cristã'; return selo; }
-function dourarSeCriador(el,pessoa){ if(el&&ehUsuarioCriador(pessoa)) el.classList.add('nome-criador'); return el; }
+let moderadoresIds=new Set(), moderadoresUsuarios=new Set(), moderadoresSemTabela=false;
+function ehUsuarioModerador(pessoa){
+ if(ehUsuarioCriador(pessoa)) return false;
+ const id=pessoa&&typeof pessoa==='object'?pessoa.id:null;
+ const u=typeof pessoa==='string'?pessoa:(pessoa&&pessoa.usuario);
+ return !!((id&&moderadoresIds.has(id))||(u&&moderadoresUsuarios.has(String(u).trim().toLowerCase().replace(/^@/,''))));
+}
+function ehModerador(){ const c=contaAtual(); return !!(c&&ehUsuarioModerador(c)); }
+function podeModerar(){ return ehCriador()||ehModerador(); }
+function seloModeradorEl(){ const selo=document.createElement('span'); selo.className='selo-moderador'; selo.textContent='🛡️ Moderador'; selo.title='Moderador da Rede Cristã'; return selo; }
+function colorirNomeAutor(el,pessoa){
+ if(!el) return el;
+ el.classList.toggle('nome-criador',ehUsuarioCriador(pessoa));
+ el.classList.toggle('nome-moderador',ehUsuarioModerador(pessoa));
+ return el;
+}
+async function carregarModeradores(){
+ if(!MODO_NUVEM||!sb) return;
+ try{
+  const r=await sb.from('moderadores').select('usuario_id,usuario');
+  if(r.error){ moderadoresSemTabela=true; moderadoresIds=new Set(); moderadoresUsuarios=new Set(); return; }
+  moderadoresSemTabela=false;
+  moderadoresIds=new Set((r.data||[]).map(m=>m.usuario_id));
+  moderadoresUsuarios=new Set((r.data||[]).map(m=>String(m.usuario||'').toLowerCase()));
+ }catch(e){ moderadoresSemTabela=true; }
+}
+// ===== Pasta "Impróprio — moderador solicitou avaliação" =====
+// Único poder do moderador: AVALIAR. Tampar some com o conteúdo da rede
+// e manda para o criador decidir (remover de vez ou devolver). Público
+// vê só os NÚMEROS no perfil do criador, nunca conteúdo nem quem moderou.
+let avaliacaoContagem=null, avaliacaoSemTabela=false;
+function textoContagemAvaliacao(c){
+ if(!c) return '';
+ const partes=[];
+ if(c.post) partes.push(c.post+(c.post===1?' post':' posts'));
+ if(c.comentario) partes.push(c.comentario+(c.comentario===1?' comentário':' comentários'));
+ if(c.curso) partes.push(c.curso+(c.curso===1?' curso':' cursos'));
+ if(c.louvor) partes.push(c.louvor+(c.louvor===1?' louvor':' louvores'));
+ if(!partes.length) return '📥 Nada aguardando avaliação do criador. 🙏';
+ return '📥 Para o criador avaliar: '+partes.join(' · ')+'.';
+}
+async function carregarContagemAvaliacao(){
+ if(!MODO_NUVEM||!sb){ avaliacaoSemTabela=true; return; }
+ try{
+  const r=await sb.rpc('contar_avaliacao_criador');
+  if(r.error){ avaliacaoSemTabela=true; avaliacaoContagem=null; return; }
+  avaliacaoSemTabela=false;
+  avaliacaoContagem=(r.data&&typeof r.data==='object')?r.data:{};
+ }catch(e){ avaliacaoSemTabela=true; }
+}
+const ROTULO_TIPO_AVALIACAO={post:'esta publicação',comentario:'este comentário',curso:'este curso',louvor:'este louvor'};
+async function tamparImproprio(tipo,id){
+ if(!ehModerador()) return;
+ if(!confirm('Marcar '+(ROTULO_TIPO_AVALIACAO[tipo]||'este conteúdo')+' como impróprio?\n\nEle some da rede para todo mundo agora e vai para a pasta do criador, que decide se remove de vez ou devolve. Você não remove definitivamente.')) return;
+ const resp=await sb.rpc('tampar_improprio',{p_tipo:tipo,p_id:id});
+ if(resp.error) return alert(textoBastidor('Não consegui tampar. Este recurso ainda está sendo ligado.','Não consegui tampar (falta o SQL de moderadores?): '+resp.error.message));
+ await carregarPostsNuvem(); await carregarCursosNuvem();
+ try{ await carregarLouvores(); }catch(e){}
+ await carregarContagemAvaliacao();
+ atualizarFeedECirculo(); atualizarTela();
+ alert('Tampado. 🛡️ Sumiu da rede e foi para o criador avaliar.');
+}
+function botaoAvaliarImproprio(tipo,id,autorId){
+ const conta=contaAtual();
+ if(!ehModerador()||(conta&&autorId===conta.id)) return null;
+ const btn=document.createElement('button');
+ btn.className='btn-denuncia'; btn.textContent='🛡️ Impróprio';
+ btn.title='Avaliar como impróprio: some da rede e vai para o criador decidir';
+ btn.onclick=()=>tamparImproprio(tipo,id);
+ return btn;
+}
+async function decidirAvaliacao(tipo,id,decisao){
+ if(!ehCriador()) return;
+ const pergunta=decisao==='remover'
+  ? 'Remover de vez? O conteúdo é apagado definitivamente.'
+  : 'Devolver? O conteúdo volta a aparecer na rede e as denúncias dele são limpas.';
+ if(!confirm(pergunta)) return;
+ const resp=await sb.rpc('decidir_avaliacao_criador',{p_tipo:tipo,p_id:id,p_decisao:decisao});
+ if(resp.error) return alert(textoBastidor('Não consegui decidir. Este recurso ainda está sendo ligado.','Não consegui decidir (falta o SQL de moderadores?): '+resp.error.message));
+ await carregarPostsNuvem(); await carregarCursosNuvem();
+ try{ await carregarLouvores(); }catch(e){}
+ await carregarContagemAvaliacao();
+ atualizarFeedECirculo(); atualizarTela();
+}
+// ===== Candidatura a moderador (no perfil do criador) =====
+// Para todo mundo aparece só a CONTAGEM; quem se candidatou, só o
+// criador vê (RLS no banco). Aprovar vira moderador vermelho 🛡️.
+let candidaturasTotal=null, candidaturasSemTabela=false, minhaCandidatura=false;
+let candidaturasLista=[], candidaturasUltimaCarga=0, candidaturasCarregando=false;
+function textoContagemCandidaturas(n){
+ n=Number(n)||0;
+ if(n===0) return '0 pessoas se candidataram';
+ if(n===1) return '1 pessoa se candidatou';
+ return n+' pessoas se candidataram';
+}
+async function carregarCandidaturas(){
+ if(!MODO_NUVEM||!sb){ candidaturasSemTabela=true; return; }
+ if(candidaturasCarregando) return;
+ candidaturasCarregando=true;
+ try{
+  const r=await sb.rpc('contar_candidaturas_moderador');
+  if(r.error){ candidaturasSemTabela=true; candidaturasTotal=null; minhaCandidatura=false; candidaturasLista=[]; return; }
+  candidaturasSemTabela=false;
+  candidaturasTotal=Number(r.data)||0;
+  await carregarContagemAvaliacao();
+  candidaturasUltimaCarga=Date.now();
+  const conta=contaAtual();
+  minhaCandidatura=false;
+  if(conta&&!ehCriador()){
+   const minha=await sb.from('candidaturas_moderador').select('usuario_id').eq('usuario_id',conta.id).maybeSingle();
+   if(!minha.error) minhaCandidatura=!!minha.data;
+  }
+  candidaturasLista=[];
+  if(ehCriador()){
+   const lista=await sb.from('candidaturas_moderador').select('usuario_id,usuario,criado_em').order('criado_em',{ascending:true});
+   if(!lista.error&&lista.data){
+    candidaturasLista=lista.data;
+    const mapa=await buscarPerfisPublicos(candidaturasLista.map(c=>c.usuario_id));
+    candidaturasLista.forEach(c=>{ const pf=mapa[c.usuario_id]; if(pf){ c.nome=pf.nome; c.usuario=pf.usuario; } });
+   }
+  }
+ }catch(e){ candidaturasSemTabela=true; }
+ finally{ candidaturasCarregando=false; }
+}
+async function atualizarCandidaturaTela(){
+ await carregarModeradores();
+ await carregarCandidaturas();
+ atualizarTela();
+}
+async function candidatarModerador(){
+ const conta=contaAtual();
+ if(!conta){ alert('Crie sua conta ou entre para se candidatar. 🙏'); irParaAba('perfil'); return; }
+ if(ehCriador()||ehModerador()) return;
+ if(!confirm('Candidatar-se a moderador da Rede Cristã?\n\nModerador serve cuidando da comunidade: o único poder dele é avaliar publicações e tampar o que for impróprio, mandando para o criador decidir. Só o criador vê seu nome; para os outros aparece só a quantidade de candidaturas.')) return;
+ const resp=await sb.from('candidaturas_moderador').insert({usuario_id:conta.id,usuario:conta.usuario});
+ if(resp.error){
+  if(/duplicate|unique/i.test(resp.error.message||'')){ minhaCandidatura=true; }
+  else return alert(textoBastidor('Não consegui registrar sua candidatura. Este recurso ainda está sendo ligado.','Não consegui registrar (falta o SQL de moderadores/candidatura?): '+resp.error.message));
+ }
+ await atualizarCandidaturaTela();
+ alert('Candidatura registrada. Obrigado por se oferecer para servir! 🙏');
+}
+async function desistirCandidatura(){
+ const conta=contaAtual(); if(!conta) return;
+ if(!confirm('Desistir da candidatura a moderador?')) return;
+ const resp=await sb.from('candidaturas_moderador').delete().eq('usuario_id',conta.id).select('usuario_id');
+ if(resp.error) return alert('Não consegui desistir: '+resp.error.message);
+ await atualizarCandidaturaTela();
+}
+async function aprovarCandidatura(c){
+ if(!ehCriador()) return;
+ if(!confirm('Aprovar '+(c.nome||'@'+c.usuario)+' como moderador? O nome fica vermelho e a pessoa passa a poder avaliar publicações: tampar o impróprio e mandar para você decidir.')) return;
+ const resp=await sb.from('moderadores').insert({usuario_id:c.usuario_id,usuario:c.usuario,nomeado_por:contaAtual().id});
+ if(resp.error&&!/duplicate|unique/i.test(resp.error.message||''))
+  return alert('Não consegui aprovar: '+resp.error.message);
+ const del=await sb.from('candidaturas_moderador').delete().eq('usuario_id',c.usuario_id).select('usuario_id');
+ if(del.error) return alert('A pessoa virou moderador, mas não consegui limpar a candidatura: '+del.error.message);
+ await atualizarCandidaturaTela();
+ alert((c.nome||'@'+c.usuario)+' agora é moderador. 🛡️');
+}
+async function recusarCandidatura(c){
+ if(!ehCriador()) return;
+ if(!confirm('Recusar a candidatura de '+(c.nome||'@'+c.usuario)+'? A pessoa pode se candidatar de novo depois.')) return;
+ const resp=await sb.from('candidaturas_moderador').delete().eq('usuario_id',c.usuario_id).select('usuario_id');
+ if(resp.error||!resp.data||!resp.data.length) return alert('Não consegui recusar: '+((resp.error||{}).message||'sem permissão'));
+ await atualizarCandidaturaTela();
+}
+function cartaoCandidaturaModerador(){
+ const card=document.createElement('div'); card.className='card';
+ const h=document.createElement('h3'); h.textContent='🛡️ Servir como moderador';
+ const verso=document.createElement('p'); verso.className='verso-servir';
+ verso.textContent='“Quem quiser tornar-se grande entre vós, será esse o que vos sirva.” — Mateus 20:26';
+ const p=document.createElement('p'); p.className='muted';
+ p.textContent='Jesus veio para servir, e aqui não é diferente: moderador cuida da comunidade, ajudando a manter a Rede Cristã um lugar de respeito. O único poder do moderador é avaliar: ele tampa o conteúdo impróprio, que some da rede e vai para o criador decidir se remove de vez ou devolve. É serviço, não status. 🙏';
+ const contagem=document.createElement('p'); contagem.className='contagem-candidaturas';
+ contagem.textContent=(candidaturasSemTabela||candidaturasTotal===null)
+  ? 'As candidaturas ainda estão sendo ligadas.'
+  : textoContagemCandidaturas(candidaturasTotal);
+ const privacidade=document.createElement('p'); privacidade.className='muted';
+ privacidade.textContent='Só o criador vê quem se candidatou. Para todo mundo, aparece só a quantidade.';
+ card.append(h,verso,p,contagem,privacidade);
+ const numeros=document.createElement('p'); numeros.className='contagem-candidaturas';
+ numeros.textContent=avaliacaoSemTabela||avaliacaoContagem===null
+  ? '📥 A avaliação do criador ainda está sendo ligada.'
+  : textoContagemAvaliacao(avaliacaoContagem);
+ const numerosNota=document.createElement('p'); numerosNota.className='muted';
+ numerosNota.textContent='Só os números aparecem aqui. O conteúdo e quem denunciou ou moderou, só o criador vê.';
+ card.append(numeros,numerosNota);
+ const conta=contaAtual();
+ const acoes=document.createElement('div'); acoes.className='acoes';
+ if(ehCriador()){
+  const nota=document.createElement('p'); nota.className='muted';
+  nota.textContent='Você é o criador 👑 As candidaturas chegam no seu painel de moderação, no seu perfil — lá você aprova ou recusa.';
+  card.appendChild(nota);
+ }else if(ehModerador()){
+  const nota=document.createElement('p'); nota.className='muted';
+  nota.textContent='Você já é moderador 🛡️ Obrigado por servir!';
+  card.appendChild(nota);
+ }else if(!conta){
+  const btn=document.createElement('button'); btn.textContent='Criar conta para se candidatar';
+  btn.onclick=()=>irParaAba('perfil');
+  acoes.appendChild(btn); card.appendChild(acoes);
+ }else if(minhaCandidatura){
+  const nota=document.createElement('p');
+  nota.textContent='✅ Você se candidatou. O criador vai avaliar com carinho.';
+  const btn=document.createElement('button'); btn.className='secundario'; btn.textContent='Desistir da candidatura';
+  btn.onclick=desistirCandidatura;
+  acoes.appendChild(btn); card.append(nota,acoes);
+ }else{
+  const btn=document.createElement('button'); btn.textContent='Candidatar-se a moderador';
+  if(candidaturasSemTabela||candidaturasTotal===null) btn.disabled=true;
+  btn.onclick=candidatarModerador;
+  acoes.appendChild(btn); card.appendChild(acoes);
+ }
+ return card;
+}
+function renderizarCandidaturaPerfilCriador(){
+ const caixa=document.getElementById('candidatura-criador-perfil'); if(!caixa) return;
+ caixa.innerHTML='';
+ if(!ehCriador()) return;
+ caixa.appendChild(cartaoCandidaturaModerador());
+}
 function textoBastidor(neutro,detalhe){ return ehCriador()&&detalhe?detalhe:neutro; }
 // ===== Filtro de palavrões (bloqueia o envio, não mascara) =====
 // Normaliza acento, caixa, leetspeak simples e letras repetidas.
@@ -1950,7 +2179,7 @@ function renderizarCursos(){
   card.append(tag,h,d);
   if(!curso.oficial){
    const autor=document.createElement('p'); autor.className='muted';
-   autor.textContent='por '+(curso.autorNome||'Membro da comunidade')+(curso.autorUsuario?' (@'+curso.autorUsuario+')':''); dourarSeCriador(autor,curso.autorUsuario);
+   autor.textContent='por '+(curso.autorNome||'Membro da comunidade')+(curso.autorUsuario?' (@'+curso.autorUsuario+')':''); colorirNomeAutor(autor,curso.autorUsuario);
    card.appendChild(autor);
    if(curso.seloAutoria) card.appendChild(seloAutoriaEl(curso.autorUsuario));
   }
@@ -1971,7 +2200,10 @@ function renderizarCursos(){
    btnDen.textContent=curso.minhaDenuncia?'Denunciado ✓':'Denúncia';
    btnDen.title='Denunciar este curso';
    btnDen.onclick=()=>denunciarCurso(curso);
-   acoesDen.appendChild(btnDen); card.appendChild(acoesDen);
+   acoesDen.appendChild(btnDen);
+   const btnImpCurso=botaoAvaliarImproprio('curso',curso.id,curso.autorId);
+   if(btnImpCurso) acoesDen.appendChild(btnImpCurso);
+   card.appendChild(acoesDen);
   }
   caixa.appendChild(card);
  });
@@ -1985,7 +2217,7 @@ function renderizarCurso(caixa,prog){
  caixa.append(voltar,h,d);
  if(!curso.oficial){
   const autor=document.createElement('p'); autor.className='muted';
-  autor.textContent='Curso da comunidade, por '+(curso.autorNome||'Membro da comunidade')+(curso.autorUsuario?' (@'+curso.autorUsuario+')':''); dourarSeCriador(autor,curso.autorUsuario);
+  autor.textContent='Curso da comunidade, por '+(curso.autorNome||'Membro da comunidade')+(curso.autorUsuario?' (@'+curso.autorUsuario+')':''); colorirNomeAutor(autor,curso.autorUsuario);
   caixa.appendChild(autor);
   if(curso.seloAutoria) caixa.appendChild(seloAutoriaEl(curso.autorUsuario));
  }
@@ -2481,7 +2713,7 @@ function renderizarPainelAlarido(){
 // continua disponível sempre. Se a permissão for negada no
 // aparelho, o cartão some (só reativa nas configurações).
 const LS_BOAS_VINDAS='rc_boas_vindas_alarido';
-const TEXTO_TERMOS_REDE='Termos e privacidade, em resumo: (1) Comunidade cristã e respeito — nada de ofensas ou conteúdo impróprio; quem desrespeitar pode ser bloqueado ou removido. (2) Moderação — o filtro de palavrões e o filtro de fotos de post e de perfil podem barrar o envio, e há limite anti-spam. Com 3 denúncias, post, comentário ou curso é derrubado; o criador também pode remover pelo painel de moderação. (3) Conversas e Pasta da Rede — fora do seu círculo, você pode enviar só 1 mensagem até a pessoa aceitar seu pedido. Na Pasta da Rede, funciona como um colegiado: 3 curtidas aprovam o louvor e 1 reprovação remove. (4) Privacidade — para os outros, só aparecem seu nome, @usuário, bio e foto. Suas horas, anotações, pasta de louvores e progresso são privados, só seus. (5) Notificações — devocional, versículo, comunicados e chat chegam neste aparelho enquanto o sino estiver ligado; desligar no sino para tudo. (6) Atualizações — ao concordar, você aceita também as novas atualizações do app e as melhorias que vierem nelas, sem precisar concordar de novo a cada atualização; se um dia os termos mudarem de verdade, avisamos aqui dentro. (7) Sua conta — cuide da sua senha e só publique o que é seu ou pode compartilhar.';
+const TEXTO_TERMOS_REDE='Termos e privacidade, em resumo: (1) Comunidade cristã e respeito — nada de ofensas ou conteúdo impróprio; quem desrespeitar pode ser bloqueado ou removido. (2) Moderação — o filtro de palavrões e o filtro de fotos de post e de perfil podem barrar o envio, e há limite anti-spam. Com 3 denúncias, post, comentário ou curso é derrubado e vai para o criador avaliar. Moderador tem um único poder: avaliar publicações e tampar o que for impróprio, que some da rede até o criador decidir remover de vez ou devolver; só o criador remove definitivamente. No perfil do criador aparecem só as quantidades aguardando avaliação, nunca o conteúdo nem quem denunciou ou moderou. (3) Conversas e Pasta da Rede — fora do seu círculo, você pode enviar só 1 mensagem até a pessoa aceitar seu pedido. Na Pasta da Rede, funciona como um colegiado: 3 curtidas aprovam o louvor e 1 reprovação remove. (4) Privacidade — para os outros, só aparecem seu nome, @usuário, bio e foto. Suas horas, anotações, pasta de louvores e progresso são privados, só seus. Quem se candidata a moderador: só o criador vê o nome; para os outros aparece só a quantidade de candidaturas. (5) Notificações — devocional, versículo, comunicados e chat chegam neste aparelho enquanto o sino estiver ligado; desligar no sino para tudo. (6) Atualizações — ao concordar, você aceita também as novas atualizações do app e as melhorias que vierem nelas, sem precisar concordar de novo a cada atualização; se um dia os termos mudarem de verdade, avisamos aqui dentro. (7) Sua conta — cuide da sua senha e só publique o que é seu ou pode compartilhar.';
 (function(){['texto-termos-cadastro','texto-termos-perfil'].forEach(function(id){const el=document.getElementById(id);if(el)el.textContent=TEXTO_TERMOS_REDE;});})();
 const ADIAR_BOAS_VINDAS_MS=7*24*60*60*1000;
 function registroBoasVindas(){
@@ -2809,7 +3041,7 @@ function desativarVersiculo12h(){
 // ===== Comunicados das datas (para todos) =====
 // Calendário anual no estilo do Natal: imagem bonita com título
 // elegante, versículo e "Rede Cristã ✝️", cartão no topo do
-// Início e UMA notificação por data/ano para quem está com o
+// Comunidade e UMA notificação por data/ano para quem está com o
 // alarido ligado e já permitiu notificações neste aparelho
 // (sem servidor de push, ela chega ao abrir o app no período).
 // Janela de cada data: da véspera às 18h até o fim do dia
@@ -3526,15 +3758,18 @@ async function denunciarCurso(curso){
  alert('Denúncia registrada. Obrigado por cuidar da comunidade.');
  renderizarCursos();
 }
-// Painel do criador: denúncias agrupadas, com remover. Só @odavidolliveira.
+// Painel do criador: pasta Impróprio + denúncias. Remover de vez e
+// devolver são só do criador; moderador só avalia/tampa.
 async function removerDenunciado(tipo,id){
- if(!confirm('Remover este conteúdo denunciado para todo mundo?')) return;
+ if(!ehCriador()) return;
+ if(!confirm('Remover este conteúdo denunciado para todo mundo, de vez?')) return;
  if(MODO_NUVEM){
   const tabela=tipo==='post'?'publicacoes':tipo==='comentario'?'comentarios':'cursos';
   const resp=await sb.from(tabela).delete().eq('id',id).select('id');
   if(resp.error||!resp.data||!resp.data.length)
    return alert(textoBastidor('Não consegui remover.','Não consegui remover (falta o SQL de privacidade/moderação?): '+((resp.error||{}).message||'sem permissão')));
-  await carregarPostsNuvem(); await carregarCursosNuvem();
+  try{ await sb.from('avaliacao_criador').delete().eq('tipo',tipo).eq('alvo_id',id); }catch(e){}
+  await carregarPostsNuvem(); await carregarCursosNuvem(); await carregarContagemAvaliacao();
  }else if(tipo==='curso'){
   gravarLS(LS_CURSOS_USUARIOS,cursosLocais().filter(c=>c.id!==id)); renderizarCursos();
  }else{
@@ -3547,7 +3782,16 @@ async function removerDenunciado(tipo,id){
 }
 async function renderizarModeracaoCriador(){
  const caixa=document.getElementById('moderacao-criador'); if(!caixa) return;
- if(!ehCriador()){ caixa.innerHTML=''; return; }
+ if(!podeModerar()){ caixa.innerHTML=''; return; }
+ if(ehModerador()&&!ehCriador()){
+  caixa.innerHTML='';
+  const cardM=document.createElement('div'); cardM.className='card';
+  const hM2=document.createElement('h3'); hM2.textContent='🛡️ Moderação — seu poder de avaliar';
+  const pM2=document.createElement('p'); pM2.className='muted';
+  pM2.textContent='Você é moderador: seu único poder é avaliar publicações. Ao tocar em “🛡️ Impróprio” num post, comentário, curso ou louvor, o conteúdo some da rede para todo mundo e vai para a pasta do criador, que decide se remove de vez ou devolve. Obrigado por servir! 🙏';
+  cardM.append(hM2,pM2); caixa.appendChild(cardM);
+  return;
+ }
  let itens=[];
  if(MODO_NUVEM&&sb){
   let rd=await sb.from('denuncias').select('publicacao_id,comentario_id,curso_id,usuario_id,criado_em').order('criado_em',{ascending:false}).limit(500);
@@ -3577,12 +3821,70 @@ async function renderizarModeracaoCriador(){
   });
   cursosLocais().forEach(c=>{ if((c.denuncias||[]).length) itens.push({tipo:'curso',id:c.id,total:c.denuncias.length,rotulo:'Curso: '+c.titulo}); });
  }
+ // Pasta Impróprio: o que moderador tampou e o que caiu por denúncias.
+ let pasta=[], pastaSemTabela=false;
+ if(MODO_NUVEM&&sb){
+  const rp=await sb.from('avaliacao_criador').select('tipo,alvo_id,origem,moderador_id,criado_em').order('criado_em',{ascending:true}).limit(500);
+  if(rp.error) pastaSemTabela=true;
+  else{
+   pasta=rp.data||[];
+   const tabelas={post:['publicacoes','texto'],comentario:['comentarios','texto'],curso:['cursos','titulo'],louvor:['louvores','titulo']};
+   for(const tipo of Object.keys(tabelas)){
+    const ids=pasta.filter(x=>x.tipo===tipo).map(x=>x.alvo_id);
+    if(!ids.length) continue;
+    const rr=await sb.from(tabelas[tipo][0]).select('id,autor_id,'+tabelas[tipo][1]).in('id',ids);
+    const mapa={}; (!rr.error&&rr.data?rr.data:[]).forEach(r=>{ mapa[r.id]=r; });
+    const autores=await buscarPerfisPublicos(Object.values(mapa).map(r=>r.autor_id));
+    pasta.filter(x=>x.tipo===tipo).forEach(x=>{
+     const r=mapa[x.alvo_id];
+     x.rotulo=r?String(r[tabelas[tipo][1]]||'').slice(0,160):'(conteúdo não encontrado)';
+     const pf=r?autores[r.autor_id]:null;
+     x.autorRotulo=pf?('por '+pf.nome+' (@'+pf.usuario+')'):'';
+    });
+   }
+   const mods=await buscarPerfisPublicos(pasta.map(x=>x.moderador_id).filter(Boolean));
+   pasta.forEach(x=>{ const pf=x.moderador_id?mods[x.moderador_id]:null;
+    x.origemRotulo=x.origem==='moderador'
+     ? 'Moderador solicitou avaliação'+(pf?' (@'+pf.usuario+')':'')
+     : 'Caiu por '+LIMITE_DENUNCIAS+' denúncias'; });
+  }
+ }
  caixa.innerHTML='';
  const card=document.createElement('div'); card.className='card';
  const h=document.createElement('h3'); h.textContent='🛡️ Moderação — denúncias';
  const p=document.createElement('p'); p.className='muted';
- p.textContent='Só você vê. Com '+LIMITE_DENUNCIAS+' denúncias o conteúdo cai sozinho; aqui você pode remover antes.';
+ p.textContent='Só você vê este painel. Com '+LIMITE_DENUNCIAS+' denúncias o conteúdo cai sozinho e entra na sua pasta de avaliação; aqui você também pode remover antes. Moderador só tampa e manda para você decidir.';
  card.append(h,p);
+ const hPasta=document.createElement('h4');
+ hPasta.textContent='📥 Impróprio — aguardando sua avaliação ('+pasta.length+')';
+ card.appendChild(hPasta);
+ if(pastaSemTabela||!MODO_NUVEM){
+  const avisoP=document.createElement('p'); avisoP.className='muted';
+  avisoP.textContent='Esta pasta ainda está sendo ligada.';
+  card.appendChild(avisoP);
+ }else if(!pasta.length){
+  const vP=document.createElement('p'); vP.className='muted';
+  vP.textContent='Nada aguardando avaliação. 🙏';
+  card.appendChild(vP);
+ }else{
+  const rotuloTipo={post:'Post',comentario:'Comentário',curso:'Curso',louvor:'Louvor'};
+  pasta.forEach(it=>{
+   const linha=document.createElement('div'); linha.className='comentario';
+   const corpo=document.createElement('div'); corpo.className='corpo';
+   const t=document.createElement('p');
+   t.textContent=(rotuloTipo[it.tipo]||it.tipo)+': '+(it.rotulo||'');
+   const meta=document.createElement('span'); meta.className='tag';
+   meta.textContent=it.origemRotulo+(it.autorRotulo?' · '+it.autorRotulo:'');
+   corpo.append(t,meta);
+   const btnDevolver=document.createElement('button'); btnDevolver.className='secundario';
+   btnDevolver.textContent='Devolver';
+   btnDevolver.onclick=()=>decidirAvaliacao(it.tipo,it.alvo_id,'devolver');
+   const btnRemover=document.createElement('button'); btnRemover.className='perigo';
+   btnRemover.textContent='Remover de vez';
+   btnRemover.onclick=()=>decidirAvaliacao(it.tipo,it.alvo_id,'remover');
+   linha.append(corpo,btnDevolver,btnRemover); card.appendChild(linha);
+  });
+ }
  if(!itens.length){
   const v=document.createElement('p'); v.className='muted'; v.textContent='Nenhuma denúncia ainda. 🙏'; card.appendChild(v);
  }
@@ -3597,6 +3899,83 @@ async function renderizarModeracaoCriador(){
   btn.onclick=()=>removerDenunciado(it.tipo,it.id);
   linha.append(corpo,btn); card.appendChild(linha);
  });
+ if(ehCriador()){
+  if(Date.now()-candidaturasUltimaCarga>15000) await carregarCandidaturas();
+  const hC=document.createElement('h4');
+  hC.textContent='🙋 Candidaturas a moderador'+(candidaturasTotal===null?'':' ('+candidaturasTotal+')');
+  const pC=document.createElement('p'); pC.className='muted';
+  pC.textContent='Só você vê quem se candidatou. Para todo mundo aparece só a quantidade, no seu perfil. Aprovou, a pessoa vira moderador vermelho 🛡️';
+  card.append(hC,pC);
+  if(candidaturasSemTabela||!MODO_NUVEM){
+   const avisoC=document.createElement('p'); avisoC.className='muted';
+   avisoC.textContent='Este recurso ainda está sendo ligado.';
+   card.appendChild(avisoC);
+  }else if(!candidaturasLista.length){
+   const vC=document.createElement('p'); vC.className='muted';
+   vC.textContent='Nenhuma candidatura ainda.';
+   card.appendChild(vC);
+  }else{
+   candidaturasLista.forEach(c=>{
+    const linha=document.createElement('div'); linha.className='comentario';
+    const corpo=document.createElement('div'); corpo.className='corpo';
+    const nomeC=document.createElement('b'); nomeC.textContent=(c.nome?c.nome+' ':'')+'@'+c.usuario;
+    corpo.appendChild(nomeC);
+    const btnAprovar=document.createElement('button'); btnAprovar.textContent='Aprovar';
+    btnAprovar.onclick=()=>aprovarCandidatura(c);
+    const btnRecusar=document.createElement('button'); btnRecusar.className='perigo'; btnRecusar.textContent='Recusar';
+    btnRecusar.onclick=()=>recusarCandidatura(c);
+    linha.append(corpo,btnAprovar,btnRecusar); card.appendChild(linha);
+   });
+  }
+  const hM=document.createElement('h4'); hM.textContent='🛡️ Moderadores';
+  const pM=document.createElement('p'); pM.className='muted';
+  pM.textContent='Moderador tem nome vermelho, selo no perfil e um único poder: avaliar publicações e tampar o impróprio para você decidir. Só você nomeia e tira.';
+  card.append(hM,pM);
+  if(moderadoresSemTabela||!MODO_NUVEM){
+   const aviso=document.createElement('p'); aviso.className='muted';
+   aviso.textContent='Este recurso ainda está sendo ligado.';
+   card.appendChild(aviso);
+  }else{
+   const listaM=document.createElement('div');
+   if(!moderadoresUsuarios.size){
+    const v=document.createElement('p'); v.className='muted'; v.textContent='Nenhum moderador ainda.';
+    listaM.appendChild(v);
+   }
+   moderadoresUsuarios.forEach(u=>{
+    const linha=document.createElement('div'); linha.className='comentario';
+    const corpo=document.createElement('div'); corpo.className='corpo';
+    const nomeM=document.createElement('b'); nomeM.textContent='@'+u; nomeM.className='nome-moderador';
+    corpo.appendChild(nomeM);
+    const btnTirar=document.createElement('button'); btnTirar.className='perigo'; btnTirar.textContent='Tirar';
+    btnTirar.onclick=async()=>{
+     if(!confirm('Tirar @'+u+' da moderação?')) return;
+     const resp=await sb.from('moderadores').delete().eq('usuario',u).select('usuario_id');
+     if(resp.error||!resp.data||!resp.data.length) return alert('Não consegui tirar: '+((resp.error||{}).message||'sem permissão'));
+     await carregarModeradores(); atualizarTela();
+    };
+    linha.append(corpo,btnTirar); listaM.appendChild(linha);
+   });
+   card.appendChild(listaM);
+   const campo=document.createElement('input'); campo.type='text'; campo.placeholder='@ da pessoa para nomear moderador';
+   campo.style.marginTop='10px';
+   const btnNomear=document.createElement('button'); btnNomear.textContent='Nomear moderador';
+   btnNomear.onclick=async()=>{
+    const alvo=campo.value.trim().toLowerCase().replace(/^@/,'');
+    if(!alvo) return alert('Escreva o @ da pessoa.');
+    if(alvo==='odavidolliveira') return alert('Você já é o criador. 👑');
+    let q=await sb.from('perfis_publicos').select('id,nome,usuario').eq('usuario',alvo).maybeSingle();
+    if(q.error) q=await sb.from('perfis').select('id,nome,usuario').eq('usuario',alvo).maybeSingle();
+    if(q.error||!q.data) return alert('Não achei ninguém com @'+alvo+'. Confira o @.');
+    const resp=await sb.from('moderadores').insert({usuario_id:q.data.id,usuario:q.data.usuario,nomeado_por:contaAtual().id});
+    if(resp.error) return alert('Não consegui nomear: '+resp.error.message);
+    campo.value='';
+    await carregarModeradores(); atualizarTela();
+    alert(q.data.nome+' agora é moderador. 🛡️');
+   };
+   const acoesM=document.createElement('div'); acoesM.className='acoes';
+   acoesM.append(campo,btnNomear); card.appendChild(acoesM);
+  }
+ }
  caixa.appendChild(card);
 }
 async function alternarOracao(post){
@@ -3801,10 +4180,10 @@ function secaoComentarios(post){
   linha.appendChild(montarAvatar(c.autor,true));
   const corpo=document.createElement('div'); corpo.className='corpo';
   const nome=document.createElement('button'); nome.className='link-autor';
-  nome.textContent=c.autor?c.autor.nome:'Conta removida'; dourarSeCriador(nome,c.autor);
+  nome.textContent=c.autor?c.autor.nome:'Conta removida'; colorirNomeAutor(nome,c.autor);
   if(c.autor&&c.autorId) nome.onclick=()=>abrirPerfilPublico(c.autorId,c.autor);
   const arrob=document.createElement('span'); arrob.className='muted';
-  arrob.textContent=c.autor?' @'+c.autor.usuario:''; dourarSeCriador(arrob,c.autor);
+  arrob.textContent=c.autor?' @'+c.autor.usuario:''; colorirNomeAutor(arrob,c.autor);
   const data=document.createElement('span'); data.className='tag';
   data.textContent=new Date(c.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   corpo.append(nome,arrob);
@@ -3827,6 +4206,8 @@ function secaoComentarios(post){
    btnDenC.title='Denunciar este comentário';
    btnDenC.onclick=()=>denunciarComentario(post,c);
    linha.appendChild(btnDenC);
+   const btnImpC=botaoAvaliarImproprio('comentario',c.id,c.autorId);
+   if(btnImpC) linha.appendChild(btnImpC);
   }
   if(conta&&c.autorId===conta.id){
    linha.appendChild(botoesAutor('comentário',
@@ -3860,9 +4241,9 @@ function elementoPost(post){
  cab.appendChild(montarAvatar(autor,true));
  const quem=document.createElement('div');
  const nome=document.createElement('button'); nome.className='link-autor';
- nome.textContent=autor?autor.nome:'Conta removida'; dourarSeCriador(nome,autor);
+ nome.textContent=autor?autor.nome:'Conta removida'; colorirNomeAutor(nome,autor);
  if(autor&&post.autorId) nome.onclick=()=>abrirPerfilPublico(post.autorId,autor);
- const arrob=document.createElement('div'); arrob.className='muted'; arrob.textContent=autor?'@'+autor.usuario:''; dourarSeCriador(arrob,autor);
+ const arrob=document.createElement('div'); arrob.className='muted'; arrob.textContent=autor?'@'+autor.usuario:''; colorirNomeAutor(arrob,autor);
  quem.append(nome); quem.appendChild(arrob); cab.appendChild(quem);
  const contaAutor=contaAtual();
  if(contaAutor&&post.autorId===contaAutor.id){
@@ -3924,6 +4305,8 @@ function elementoPost(post){
   btnDen.title='Denunciar esta publicação';
   btnDen.onclick=()=>denunciarPost(post);
   acoes.appendChild(btnDen);
+  const btnImp=botaoAvaliarImproprio('post',post.id,post.autorId);
+  if(btnImp) acoes.appendChild(btnImp);
  }
  if(post.tipo==='oracao'){
   const btn=document.createElement('button'); btn.className='btn-orando'+(post.orando?' ativo':'');
@@ -4199,12 +4582,13 @@ function atualizarTela(){
   if(conta.foto){ const img=document.createElement('img'); img.src=conta.foto; img.alt=''; av.appendChild(img); }
   else av.textContent=iniciais(conta.nome);
   const elNomePerfil=document.getElementById('perfil-nome');
-  elNomePerfil.textContent=conta.nome; elNomePerfil.classList.toggle('nome-criador',ehUsuarioCriador(conta));
+  elNomePerfil.textContent=conta.nome; colorirNomeAutor(elNomePerfil,conta);
   const elUsuarioPerfil=document.getElementById('perfil-usuario');
-  elUsuarioPerfil.textContent='@'+conta.usuario; elUsuarioPerfil.classList.toggle('nome-criador',ehUsuarioCriador(conta));
+  elUsuarioPerfil.textContent='@'+conta.usuario; colorirNomeAutor(elUsuarioPerfil,conta);
   const elSeloPerfil=document.getElementById('perfil-selo-criador');
-  elSeloPerfil.innerHTML=''; elSeloPerfil.style.display=ehUsuarioCriador(conta)?'block':'none';
+  elSeloPerfil.innerHTML=''; elSeloPerfil.style.display=(ehUsuarioCriador(conta)||ehUsuarioModerador(conta))?'block':'none';
   if(ehUsuarioCriador(conta)) elSeloPerfil.appendChild(seloCriadorEl());
+  else if(ehUsuarioModerador(conta)) elSeloPerfil.appendChild(seloModeradorEl());
   document.getElementById('perfil-bio').textContent=conta.bio||'';
   document.getElementById('ed-nome').value=conta.nome;
   document.getElementById('ed-usuario').value=conta.usuario;
@@ -4217,6 +4601,7 @@ function atualizarTela(){
  try{ atualizarResumoCirculoPerfil(); }catch(e){}
  try{ renderizarPainelPerfil(); }catch(e){}
  try{ renderizarModeracaoCriador(); }catch(e){}
+ try{ renderizarCandidaturaPerfilCriador(); }catch(e){}
  try{ atualizarSeloConversas(); }catch(e){}
  try{ atualizarSeloNotificacoes(); if(document.getElementById('notificacoes').classList.contains('active')) renderizarNotificacoes(); }catch(e){}
  atualizarContadorCursos();
@@ -4264,6 +4649,8 @@ async function carregarPerfilNuvem(user){
  carregarMarcacoesDiario();
 }
 async function carregarPostsNuvem(){
+ await carregarModeradores();
+ await carregarCandidaturas();
  // A FK precisa ser nomeada: a tabela oracoes criou uma segunda relação
  // publicacoes<->perfis e o embed simples fica ambíguo (PGRST201),
  // o que esvaziava o feed mesmo com posts publicados.
@@ -4648,10 +5035,10 @@ function linhaPessoa(pessoa,comBotoes){
  const linha=document.createElement('div'); linha.className='pessoa-linha';
  linha.appendChild(montarAvatar(pessoa,true));
  const quem=document.createElement('div'); quem.className='quem';
- const nome=document.createElement('button'); nome.className='link-autor'; nome.textContent=pessoa.nome; dourarSeCriador(nome,pessoa);
+ const nome=document.createElement('button'); nome.className='link-autor'; nome.textContent=pessoa.nome; colorirNomeAutor(nome,pessoa);
  nome.onclick=()=>abrirPerfilPublico(pessoa.id,pessoa);
  const arrob=document.createElement('div'); arrob.className='muted';
- arrob.textContent=pessoa.usuario?'@'+pessoa.usuario:''; dourarSeCriador(arrob,pessoa);
+ arrob.textContent=pessoa.usuario?'@'+pessoa.usuario:''; colorirNomeAutor(arrob,pessoa);
  quem.append(nome); quem.appendChild(arrob); linha.appendChild(quem);
  if(comBotoes) linha.appendChild(botoesEstado(pessoa));
  return linha;
@@ -4949,11 +5336,11 @@ function renderizarPerfilPublico(caixa){
  caixa.appendChild(voltar);
  const card=document.createElement('div'); card.className='card';
  card.appendChild(montarAvatar(pessoa,false));
- const h=document.createElement('h3'); h.textContent=pessoa.nome||'Membro da comunidade'; dourarSeCriador(h,pessoa);
+ const h=document.createElement('h3'); h.textContent=pessoa.nome||'Membro da comunidade'; colorirNomeAutor(h,pessoa);
  const arrob=document.createElement('p'); arrob.className='muted';
- arrob.textContent=pessoa.usuario?'@'+pessoa.usuario:''; dourarSeCriador(arrob,pessoa);
+ arrob.textContent=pessoa.usuario?'@'+pessoa.usuario:''; colorirNomeAutor(arrob,pessoa);
  const bio=document.createElement('p'); bio.textContent=pessoa.bio||'';
- card.append(h,arrob); if(ehUsuarioCriador(pessoa)){ const linhaSelo=document.createElement('p'); linhaSelo.style.margin='2px 0'; linhaSelo.appendChild(seloCriadorEl()); card.appendChild(linhaSelo); } card.appendChild(bio);
+ card.append(h,arrob); if(ehUsuarioCriador(pessoa)||ehUsuarioModerador(pessoa)){ const linhaSelo=document.createElement('p'); linhaSelo.style.margin='2px 0'; linhaSelo.appendChild(ehUsuarioCriador(pessoa)?seloCriadorEl():seloModeradorEl()); card.appendChild(linhaSelo); } card.appendChild(bio);
  if(contaAtual()) card.appendChild(botoesEstado(pessoa));
  else{
   const aviso=document.createElement('p'); aviso.className='muted';
@@ -4963,6 +5350,11 @@ function renderizarPerfilPublico(caixa){
   card.append(aviso,btn);
  }
  caixa.appendChild(card);
+ if(ehUsuarioCriador(pessoa)){
+  caixa.appendChild(cartaoCandidaturaModerador());
+  if(candidaturasTotal===null&&!candidaturasSemTabela&&MODO_NUVEM)
+   carregarCandidaturas().then(()=>{ if(perfilPublico&&ehUsuarioCriador(perfilPublico)) renderizarCirculo(); });
+ }
  const cursos=todosCursos().map((c,i)=>({c,i})).filter(x=>!x.c.oficial&&x.c.autorId===pessoa.id);
  if(cursos.length){
   const hC=document.createElement('h3'); hC.textContent='Cursos de '+(pessoa.nome||'').split(' ')[0];
@@ -5065,11 +5457,11 @@ function renderizarCirculo(){
    item.setAttribute('aria-label','Conversar com '+(pessoa.nome||'esta pessoa'));
    item.appendChild(montarAvatar(pessoa,false));
    const nomeRap=document.createElement('span'); nomeRap.className='circulo-rapido-nome';
-   nomeRap.textContent=pessoa.nome||'Pessoa'; dourarSeCriador(nomeRap,pessoa);
+   nomeRap.textContent=pessoa.nome||'Pessoa'; colorirNomeAutor(nomeRap,pessoa);
    item.appendChild(nomeRap);
     if(pessoa.usuario){
     const arrobRap=document.createElement('span'); arrobRap.className='circulo-rapido-arrob';
-    arrobRap.textContent='@'+pessoa.usuario; dourarSeCriador(arrobRap,pessoa);
+    arrobRap.textContent='@'+pessoa.usuario; colorirNomeAutor(arrobRap,pessoa);
     item.appendChild(arrobRap);
    }
    item.onclick=()=>abrirConversa(pessoa);
@@ -5817,7 +6209,7 @@ function renderizarConversas(manterTexto){
   const linha=document.createElement('button'); linha.className='conversa-linha';
   linha.appendChild(montarAvatar(pessoa,true));
   const quem=document.createElement('div'); quem.className='quem';
-  const nome=document.createElement('b'); nome.textContent=pessoa.nome; dourarSeCriador(nome,pessoa);
+  const nome=document.createElement('b'); nome.textContent=pessoa.nome; colorirNomeAutor(nome,pessoa);
   const prev=document.createElement('div'); prev.className='muted ultima';
   prev.textContent=(estaBloqueado(id)?'Bloqueado · ':'')+(ultima.remetente_id===conta.id?'Você: ':'')+previaMensagemChat(ultima.texto);
   quem.append(nome); quem.appendChild(prev); linha.appendChild(quem);
@@ -7818,7 +8210,7 @@ function renderizarDiario(){
 // mexer no total guardado com um aparelho ainda vazio.
 const LS_TEMPOS='rc_tempos';
 const LS_TEMPOS_PENDENTES='rc_tempos_pendentes';
-const TEMPO_CATEGORIAS=[['biblia','Bíblia'],['desafio','Desafio'],['cursos','Cursos'],['inicio','Início'],['resto','Perfil, conversas e círculo']];
+const TEMPO_CATEGORIAS=[['biblia','Bíblia'],['desafio','Desafio'],['cursos','Cursos'],['inicio','Comunidade'],['resto','Perfil, conversas e círculo']];
 const META_DIARIA_SEG=300; // 5 minutos de Bíblia validam a diária
 let tempoAbaAtual='inicio', tempoUltimo=Date.now(), tempoSemColuna=false;
 let tempoUltimoSalvoNuvem=Date.now(), tempoToken=null;
@@ -8052,7 +8444,7 @@ function renderizarTempos(){
  const nomeTotal=document.createElement('span'); nomeTotal.textContent='Total no app';
  const valorTotal=document.createElement('span'); valorTotal.textContent=formatarTempo(ano.app);
  total.append(nomeTotal,valorTotal); caixa.appendChild(total);
- const rotuloAtual=(TEMPO_CATEGORIAS.find(c=>c[0]===tempoAbaAtual)||[])[1]||'Início';
+ const rotuloAtual=(TEMPO_CATEGORIAS.find(c=>c[0]===tempoAbaAtual)||[])[1]||'Comunidade';
  document.getElementById('tempos-agora').textContent='Contando agora: '+rotuloAtual+' (e o app junto).';
  document.getElementById('tempos-aviso').textContent=!MODO_NUVEM
   ?'Tempos e calendário guardados neste aparelho.'
@@ -8136,7 +8528,7 @@ function atualizarDetalheDia(t){
   p.textContent='★ Diária validada neste dia.';
   bloco.appendChild(p);
  }
- [['Bíblia',d.biblia],['Desafio',d.desafio],['Cursos',d.cursos],['Início',d.inicio],
+ [['Bíblia',d.biblia],['Desafio',d.desafio],['Cursos',d.cursos],['Comunidade',d.inicio],
   ['Rede (perfil, conversas e círculo)',d.resto],['Total no app',d.app]].forEach(([rotulo,seg])=>{
   const linha=document.createElement('div'); linha.className='tempo-linha'+(rotulo==='Total no app'?' total':'');
   const nome=document.createElement('span'); nome.textContent=rotulo;
@@ -8536,7 +8928,7 @@ function linhaLouvor(l,lista){
  const info=document.createElement('div'); info.className='louvor-info';
  const t=document.createElement('b'); t.textContent=l.titulo;
  const a=document.createElement('span'); a.className='muted';
- a.textContent=l.autor+(l.usuario?' · @'+l.usuario:'')+(l.classico?' · hino clássico livre':''); if(!l.classico) dourarSeCriador(a,l.usuario);
+ a.textContent=l.autor+(l.usuario?' · @'+l.usuario:'')+(l.classico?' · hino clássico livre':''); if(!l.classico) colorirNomeAutor(a,l.usuario);
  if(l.autorId&&!l.classico){
   a.style.cursor='pointer';
   a.title='Ver perfil';
@@ -8567,6 +8959,8 @@ function linhaLouvor(l,lista){
   den.title='Se você é detentor dos direitos deste arquivo, denuncie e proteja seus direitos';
   den.onclick=()=>denunciarLouvorDireitos(l);
   linha.appendChild(den);
+  const btnImpLouvor=botaoAvaliarImproprio('louvor',l.id,l.autorId);
+  if(btnImpLouvor) linha.appendChild(btnImpLouvor);
  }
  linha.appendChild(botaoPastaLouvor({id:l.id,titulo:l.titulo,autor:l.autor+(l.usuario?' · @'+l.usuario:''),audio:l.audio}));
  const play=document.createElement('button'); play.className='btn-play-louvor';
@@ -9961,7 +10355,7 @@ try{ renderizarCursos(); }catch(e){}
  }
  restaurarAba();
  // Segunda chance: se algo assíncrono (login, boas-vindas) voltar
- // para o Início logo após abrir, restaura de novo uma vez.
+ // para a Comunidade logo após abrir, restaura de novo uma vez.
  setTimeout(restaurarAba,700);
  // Salva também ao sair/esconder o app, não só ao clicar na aba.
  function salvarAbaAtual(){
