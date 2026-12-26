@@ -91,6 +91,33 @@ main h2{color:var(--titulo);text-shadow:0 1px 0 rgba(255,255,255,.35)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:10px 0}
 .grid button{background:var(--fundo-claro);color:var(--primaria);padding:10px 6px;font-size:13px}
 .grid.cap{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}
+/* Aba Bíblia nova (desenho de David): busca em cima, versículo do dia
+   com câmera/compartilhar, continuar lendo e testamentos funcionais. */
+.biblia-busca{display:flex;gap:8px;align-items:center;margin:12px 0}
+.biblia-busca input{flex:1;min-width:0;border-radius:999px;padding:13px 18px;margin:0;background:#fff}
+.biblia-busca button{flex:none;border-radius:999px;padding:13px 18px}
+.versiculo-dia{position:relative;border-radius:20px;padding:22px 58px;margin:12px 0;text-align:center;color:#fff;background:radial-gradient(circle at 85% 0,rgba(245,214,123,.35),transparent 45%),linear-gradient(135deg,#1a4f8a,#0a2447);border:1px solid rgba(245,214,123,.55);box-shadow:0 8px 24px rgba(10,36,71,.28)}
+.versiculo-dia small{display:block;letter-spacing:3px;color:#f5d67b;font-weight:700;font-size:11px}
+.versiculo-dia p{font-family:var(--fonte-leitura);font-size:19px;line-height:1.5;margin:10px 0}
+.versiculo-dia b{color:#f5d67b}
+.btn-versiculo-dia{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:#fff;color:#123a5e;display:grid;place-items:center;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.btn-versiculo-dia svg{width:21px;height:21px}
+.btn-versiculo-dia.camera{left:10px}
+.btn-versiculo-dia.compartilhar{right:10px}
+.btn-continuar-lendo{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(250,252,255,.95);color:var(--texto);border:1px solid var(--borda);border-radius:16px;padding:14px;margin:12px 0;text-align:left;box-shadow:0 2px 10px rgba(18,48,86,.12)}
+.btn-continuar-lendo b{display:block;font-size:16px;color:var(--titulo)}
+.btn-continuar-lendo span{display:block;color:var(--texto-suave);font-size:13px;font-weight:400;margin-top:2px}
+.btn-continuar-lendo .play{flex:none;width:46px;height:46px;border-radius:50%;background:var(--primaria);color:#fff;display:grid;place-items:center;font-size:17px;margin:0}
+.testamentos-biblia{display:flex;gap:8px;margin:14px 0 4px}
+.testamentos-biblia button{flex:1;border-radius:999px;padding:12px 8px;background:var(--fundo-claro);color:var(--primaria);font-size:14px}
+.testamentos-biblia button.ativo{background:#f5d67b;color:#123a5e}
+.grid.livros-biblia{grid-template-columns:1fr 1fr}
+.grid.livros-biblia button{text-align:left;padding:13px 14px;border-radius:13px;background:rgba(250,252,255,.95);border:1px solid var(--borda);box-shadow:0 2px 8px rgba(18,48,86,.08)}
+.grid.livros-biblia b{display:block;font-size:15px;color:var(--titulo)}
+.grid.livros-biblia span{display:block;font-size:12px;color:var(--texto-suave);font-weight:400;margin-top:2px}
+body[data-tema="dark"] .btn-continuar-lendo,body[data-tema="dark"] .grid.livros-biblia button{background:var(--fundo-suave)}
+body[data-tema="dark"] .biblia-busca input{background:var(--fundo-suave)}
+@media (min-width:768px){.grid.livros-biblia{grid-template-columns:repeat(3,1fr)}}
 .verso{font-family:var(--fonte-leitura);font-size:16.5px;line-height:1.65;margin:8px 0}
 .verso b{color:var(--primaria);font-size:12px;margin-right:6px}
 .verso.destaque{background:#fff3cd;border-radius:8px;padding:6px}
@@ -268,7 +295,30 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 .verso-desafio .ref{color:var(--primaria);font-weight:bold;font-size:13px}
 .verso-desafio p{margin:6px 0}
 #jogos-conteudo .jogo-card,#jogo-jesus-conteudo .jogo-card{min-height:216px;display:flex;flex-direction:column;box-sizing:border-box}
-#jogos-conteudo.grade-jogos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* Vitrine estilo PS4 (David aprovou o esboço novo): fileira
+   horizontal passando o dedo, o escolhido cresce com borda
+   branca, nome/descricao em cima e o fundo muda pra cor dele.
+   So CSS transform/transition + rolagem nativa: leve no A12. */
+#jogos-conteudo.grade-jogos{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:18px 6px 20px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;align-items:flex-start}
+#jogos-conteudo.grade-jogos::-webkit-scrollbar{display:none}
+#jogos-conteudo.grade-jogos .jogo-tile{flex:0 0 138px;scroll-snap-align:center;transition:transform .22s ease,box-shadow .22s ease}
+#jogos-conteudo.grade-jogos .jogo-tile.destaque{flex-basis:150px;min-height:0;margin-bottom:0}
+#jogos-conteudo.grade-jogos .jogo-tile.selecionado{transform:scale(1.13);box-shadow:0 0 0 3px #fff,0 14px 28px rgba(0,0,0,.35);z-index:2}
+#jogos-conteudo.grade-jogos .jogos-secao{display:none}
+#jogos-conteudo.grade-jogos .salao-jogos{flex:0 0 100%;margin-top:0}
+.jogos-ps4-heroi{position:relative;border-radius:20px;padding:18px;color:#fff;overflow:hidden;min-height:132px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 26px rgba(0,0,0,.25);cursor:pointer;transition:background .3s ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.jogos-ps4-heroi h3{color:#fff;font-size:26px;line-height:1.12;margin:0 0 6px;text-shadow:0 2px 5px rgba(0,0,0,.4)}
+.jogos-ps4-heroi p{margin:0;font-size:14.5px;line-height:1.45;max-width:32em;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.ps4-heroi-texto{flex:1;min-width:0}
+.ps4-heroi-dica{display:inline-block;margin-top:10px;background:rgba(255,255,255,.92);color:#173a5e;font-weight:800;font-size:12.5px;border-radius:999px;padding:5px 12px}
+.ps4-heroi-cena{flex:none;font-size:64px;line-height:1;text-shadow:0 8px 10px rgba(0,0,0,.35)}
+.ps4-heroi-cena span{display:inline-block;animation:jogoFlutua 2.6s ease-in-out infinite}
+.ps4-heroi-cena span:nth-child(2){animation-delay:.5s;font-size:.62em}
+.ps4-heroi-cena span:nth-child(3){animation-delay:1s;font-size:.5em}
+.jogos-ps4-abas{display:flex;gap:8px;margin:14px 0 2px}
+.jogos-ps4-abas button{flex:1;border:1px solid var(--borda);background:var(--fundo-claro);color:var(--primaria);font-weight:900;font-size:15px;border-radius:999px;padding:11px 6px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.jogos-ps4-abas button.ativa{background:var(--primaria);color:var(--sobre-primaria);box-shadow:0 4px 12px rgba(0,0,0,.22)}
+@media (prefers-reduced-motion:reduce){#jogos-conteudo.grade-jogos .jogo-tile,.jogos-ps4-heroi{transition:none}.ps4-heroi-cena span{animation:none}}
 /* display:grid acima venceria o atributo hidden (a grade continuava
    aparecendo embaixo da tela do jogo): hidden manda na aba Jogos. */
 #jogos [hidden]{display:none!important}
@@ -276,7 +326,7 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 .jogos-secao{grid-column:1/-1;margin:16px 2px 2px;font-size:19px;color:var(--titulo)}
 .jogos-secao:first-of-type{margin-top:6px}
 #jogos-conteudo.grade-jogos .jogos-secao{margin-top:10px}
-.jogo-tile{position:relative;border-radius:20px;padding:11px;color:#fff;overflow:hidden;aspect-ratio:1/1.05;display:flex;flex-direction:column;box-shadow:0 6px 16px rgba(0,0,0,.18);cursor:pointer}
+.jogo-tile{position:relative;border-radius:20px;padding:11px;color:#fff;overflow:hidden;aspect-ratio:1/1.05;display:flex;flex-direction:column;box-shadow:0 6px 16px rgba(0,0,0,.18);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .jogo-tile.destaque{aspect-ratio:auto;min-height:148px;margin-bottom:12px}
 .jogo-tile h3{color:#fff;margin:4px 0 0;font-size:17px;line-height:1.15;text-shadow:0 1px 3px rgba(0,0,0,.35);overflow-wrap:break-word}
 .jogo-tile.destaque h3{font-size:22px}
@@ -292,25 +342,26 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 .jogo-selo.popular{background:#ffb300;color:#5b3a00}
 .play-tri{flex:none;width:0;height:0;border-top:.34em solid transparent;border-bottom:.34em solid transparent;border-left:.55em solid currentColor;border-radius:2px}
 .jogo-entrar,.jogo-tela-jogar,.jogo-start-botao{display:flex;align-items:center;justify-content:center;gap:.55em}
-.jogo-entrar{margin-top:auto;background:#fff;color:#173a5e;font-weight:800;border-radius:999px;padding:9px;width:100%;font-size:14.5px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.jogo-tela-jogar,.jogo-tela-convidar,.jogo-tela-voltar,.jogo-start-botao,.salao-card{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.jogo-entrar{margin-top:auto;background:#fff;color:#173a5e;font-weight:800;border-radius:999px;padding:9px;width:100%;font-size:14.5px;box-shadow:0 3px 0 rgba(0,0,0,.25);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .jogo-fase1{background:none;border:none;color:#fff;text-decoration:underline;font-size:12px;padding:7px 4px 0;align-self:center;opacity:.95}
 .jogo-tile .aviso-jogo{background:rgba(255,255,255,.94);color:#173a5e;border-radius:12px;padding:8px;margin-top:8px;font-size:13px}
 .jogo-tile .aviso-jogo:empty{display:none}
-.cor-jesus{background:linear-gradient(120deg,#f59e0b,#f97316 55%,#db2777)}
-.cor-escolhe{background:linear-gradient(135deg,#22c55e,#15803d)}
-.cor-golias{background:linear-gradient(135deg,#0ea5e9,#1d4ed8)}
-.cor-davi{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
-.cor-arca{background:linear-gradient(135deg,#06b6d4,#0369a1)}
-.cor-viuva{background:linear-gradient(135deg,#ec4899,#be185d)}
-.cor-memoria{background:linear-gradient(135deg,#14b8a6,#0f766e)}
-.cor-infiltrado{background:linear-gradient(135deg,#f97316,#c2410c 55%,#7c2d12)}
-.cor-ovelhadoku{background:linear-gradient(135deg,#a78bfa,#7c5cd6 55%,#4c2f9e)}
-.cor-desenho{background:linear-gradient(135deg,#f59e0b,#ea580c 55%,#b91c1c)}
-.cor-stop{background:linear-gradient(135deg,#1b5fae,#123a6d 55%,#d7263d)}
-.cor-uno{background:linear-gradient(135deg,#1565c0,#c62828 45%,#f9a825 75%,#d81b60)}
-.cor-salve{background:linear-gradient(135deg,#7ec8e3,#5da85f 55%,#2e7d32)}
+.cor-jesus,.jogos-ps4-heroi.cor-jesus{background:linear-gradient(120deg,#f59e0b,#f97316 55%,#db2777)}
+.cor-escolhe,.jogos-ps4-heroi.cor-escolhe{background:linear-gradient(135deg,#22c55e,#15803d)}
+.cor-golias,.jogos-ps4-heroi.cor-golias{background:linear-gradient(135deg,#0ea5e9,#1d4ed8)}
+.cor-davi,.jogos-ps4-heroi.cor-davi{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+.cor-arca,.jogos-ps4-heroi.cor-arca{background:linear-gradient(135deg,#06b6d4,#0369a1)}
+.cor-viuva,.jogos-ps4-heroi.cor-viuva{background:linear-gradient(135deg,#ec4899,#be185d)}
+.cor-memoria,.jogos-ps4-heroi.cor-memoria{background:linear-gradient(135deg,#14b8a6,#0f766e)}
+.cor-infiltrado,.jogos-ps4-heroi.cor-infiltrado{background:linear-gradient(135deg,#f97316,#c2410c 55%,#7c2d12)}
+.cor-ovelhadoku,.jogos-ps4-heroi.cor-ovelhadoku{background:linear-gradient(135deg,#a78bfa,#7c5cd6 55%,#4c2f9e)}
+.cor-desenho,.jogos-ps4-heroi.cor-desenho{background:linear-gradient(135deg,#f59e0b,#ea580c 55%,#b91c1c)}
+.cor-stop,.jogos-ps4-heroi.cor-stop{background:linear-gradient(135deg,#1b5fae,#123a6d 55%,#d7263d)}
+.cor-uno,.jogos-ps4-heroi.cor-uno{background:linear-gradient(135deg,#1565c0,#c62828 45%,#f9a825 75%,#d81b60)}
+.cor-salve,.jogos-ps4-heroi.cor-salve{background:linear-gradient(135deg,#7ec8e3,#5da85f 55%,#2e7d32)}
 @media (max-width:380px){.jogo-tile{padding:10px}.jogo-cena{font-size:40px;min-height:44px;margin-top:10px}.jogo-tile h3{font-size:16px}.jogo-entrar{padding:8px}}
-@media (min-width:760px){#jogos-conteudo.grade-jogos{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:760px){#jogos-conteudo.grade-jogos .jogo-tile{flex-basis:158px}#jogos-conteudo.grade-jogos .jogo-tile.destaque{flex-basis:172px}}
 @media (prefers-reduced-motion:reduce){.jogo-cena span{animation:none}}
 .jogo-tela{max-width:760px;margin:0 auto}
 .jogo-tela-voltar{background:var(--fundo-claro);color:var(--primaria);font-weight:800;border-radius:999px;padding:9px 15px;margin:2px 0 10px;font-size:14.5px}
@@ -515,12 +566,25 @@ header{position:relative;padding-left:78px;padding-right:78px}
 .notificacao .quando{display:block;color:var(--texto-suave);font-size:12px;margin-top:4px}
 .notificacao .ponto{width:10px;height:10px;border-radius:50%;background:var(--primaria);flex:none;margin-top:6px}
 .link-senha{background:none;color:var(--primaria);padding:6px 0;text-decoration:underline}
-.verso{cursor:pointer;border-radius:8px;padding:4px 6px}
+/* Seleção na Bíblia (desenho de David): toque acende o versículo
+   inteiro; toque duplo / segurar e arrastar seleciona só o trecho.
+   touch-action manipulation mata o zoom de toque duplo sem travar a
+   rolagem; user-select text deixa as alças nativas ajustarem o trecho. */
+.verso{cursor:pointer;border-radius:8px;padding:4px 6px;touch-action:manipulation;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .verso.marca-amarelo{background:#fff0a6}
 .verso.marca-verde{background:#c9f0d2}
 .verso.marca-azul{background:#c4e2fb}
 .verso.marca-rosa{background:#ffd6e7}
-.verso.selecionado{outline:2px solid var(--primaria)}
+.verso.marca-roxo{background:#e8d5ff}
+.verso.selecionado{background:#ffe98a;outline:2px solid var(--destaque)}
+.verso.selecionado-trecho{outline:2px dashed var(--primaria);outline-offset:1px}
+.verso::selection{background:#ffe45e;color:#123a5e}
+.verso mark.trecho-marcado{color:inherit;border-radius:3px;padding:0 1px}
+.verso mark.trecho-marcado.marca-amarelo{background:#ffe45e}
+.verso mark.trecho-marcado.marca-verde{background:#8fe3a0}
+.verso mark.trecho-marcado.marca-azul{background:#8ec9f7}
+.verso mark.trecho-marcado.marca-rosa{background:#ffb3d1}
+.verso mark.trecho-marcado.marca-roxo{background:#d3a6ff}
 .nota-verso{background:var(--fundo-suave);border-left:4px solid var(--destaque);border-radius:8px;padding:8px 12px;margin:4px 0 10px 18px;line-height:1.55;font-size:14px}
 .nota-verso b{color:var(--primaria)}
 .painel-verso{background:var(--fundo-suave);border:1px solid var(--borda);border-radius:12px;padding:14px;margin:8px 0 14px}
@@ -528,7 +592,25 @@ header{position:relative;padding-left:78px;padding-right:78px}
 .cores-marca{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
 .btn-cor{width:40px;height:40px;border-radius:50%;padding:0;border:2px solid #fff;box-shadow:0 0 0 1px var(--borda)}
 .btn-cor.ativa{box-shadow:0 0 0 3px var(--primaria)}
-.btn-cor.amarelo{background:#ffe45e}.btn-cor.verde{background:#7ed491}.btn-cor.azul{background:#6db9f2}.btn-cor.rosa{background:#ff9ec4}
+.btn-cor.amarelo{background:#ffe45e}.btn-cor.verde{background:#7ed491}.btn-cor.azul{background:#6db9f2}.btn-cor.rosa{background:#ff9ec4}.btn-cor.roxo{background:#c39bff}
+/* Menu de seleção da Bíblia: folha fixa embaixo (acima do menu do
+   app no celular), cores de grifo + Marcar/Copiar/Imagem/Compartilhar. */
+.menu-selecao-biblia{position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:60;max-width:560px;margin:0 auto;background:#102f52;color:#fff;border:1px solid rgba(245,214,123,.55);border-radius:18px;padding:12px 14px;box-shadow:0 12px 34px rgba(0,0,0,.42)}
+@media (min-width:768px){.menu-selecao-biblia{bottom:18px}}
+body.selecao-biblia-aberta main{padding-bottom:300px}
+.menu-sel-topo{display:flex;align-items:center;gap:10px}
+.menu-sel-topo .ref{color:#f5d67b;font-weight:700}
+.menu-sel-topo .modo{flex:1;min-width:0;color:#cfe3ff;font-size:12px}
+.menu-sel-fechar{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;padding:0;font-size:15px}
+.menu-sel-cores{display:flex;gap:12px;justify-content:center;margin:12px 0 4px}
+.menu-sel-cores .btn-cor{width:36px;height:36px}
+.menu-sel-acoes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.menu-sel-acoes button{background:rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:10px 2px;font-size:12px;font-weight:600}
+.menu-sel-acoes button b{display:block;font-size:18px;margin-bottom:3px;font-weight:400}
+.menu-sel-extra{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.menu-sel-extra button{background:rgba(255,255,255,.1);color:#eaf3ff;border-radius:999px;padding:7px 12px;font-size:12.5px}
+.menu-sel-dica{color:#9fc2e8;font-size:11.5px;margin:8px 0 0;text-align:center}
+.menu-selecao-biblia textarea{background:#0b2440;color:#fff;border-color:#33567e;margin-top:10px}
 .criador-imagem img{width:100%;max-width:520px;display:block;margin:10px auto;border-radius:12px;border:1px solid var(--borda)}
 .diario-data{color:var(--primaria);font-weight:bold;margin:18px 0 4px}
 .diario-entrada .ref{color:var(--primaria);font-weight:bold}
@@ -655,7 +737,7 @@ body.com-player main{padding-bottom:210px}
 .leitor-livro p{margin:0 0 14px;cursor:pointer;border-radius:8px;padding:3px 6px}
 .leitor-livro p.selecionado{outline:2px solid var(--primaria)}
 .leitor-livro p.marca-amarelo{background:#fff0a6}.leitor-livro p.marca-verde{background:#c9f0d2}
-.leitor-livro p.marca-azul{background:#c4e2fb}.leitor-livro p.marca-rosa{background:#ffd6e7}
+.leitor-livro p.marca-azul{background:#c4e2fb}.leitor-livro p.marca-rosa{background:#ffd6e7}.leitor-livro p.marca-roxo{background:#e8d5ff}
 .leitor-barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
 .leitor-barra button{padding:10px 14px}
 .painel-trecho{background:var(--fundo-suave);border:1px solid var(--borda);border-radius:12px;padding:14px;margin:12px 0}
@@ -695,6 +777,25 @@ body[data-tema="dark"] .prateleira-tabua{background:linear-gradient(180deg,#8a5f
 .livro-pe-info .muted{font-size:12px}
 .livro-pe-acao{color:var(--primaria);font-size:12.5px;font-weight:700;margin-top:3px}
 body[data-tema="dark"] .livro-pe-acao{color:#a8d4f7}
+/* Livros girando estilo Xbox 360 (David aprovou o esboço): um em
+   cima do outro, o do meio grande de frente, os lados virados
+   (rotateY). Só CSS transform/transition: leve no A12. */
+.livros-carrossel{padding:6px 0 2px}
+.livros-palco{position:relative;height:308px;perspective:900px;overflow:hidden;touch-action:pan-y;cursor:grab}
+.livros-palco:active{cursor:grabbing}
+.livro-giro{position:absolute;left:50%;top:8px;width:min(172px,46vw);margin-left:min(-86px,-23vw);background:none;border:0;padding:0;cursor:pointer;font-family:var(--fonte-app);transition:transform .45s ease,opacity .45s ease;will-change:transform}
+.livro-giro .capa-livro{width:100%}
+.livro-giro .capa-titulo{font-size:17px}
+.livro-giro.meio .capa-livro{box-shadow:inset 5px 0 0 rgba(0,0,0,.30),inset 8px 0 0 rgba(255,255,255,.16),0 16px 30px rgba(0,0,0,.38)}
+.livros-info{text-align:center;padding:2px 8px 0;min-height:86px}
+.livros-info b{display:block;font-size:17px;color:var(--titulo);line-height:1.25}
+.livros-info .muted{font-size:13px}
+.livros-info .livro-progresso{max-width:280px;margin:8px auto 4px}
+.livros-controles{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px}
+.livros-seta{width:46px;height:46px;border-radius:50%;border:1px solid var(--borda);background:var(--fundo-claro);color:var(--primaria);font-size:22px;font-weight:900;cursor:pointer;flex:none}
+.livros-ler{border:none;border-radius:999px;padding:13px 34px;font-size:16px;font-weight:900;color:#fff;background:#1d9e57;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.22)}
+.livros-contador{font-size:12.5px;font-weight:800;color:var(--texto-suave);margin-top:7px;text-align:center}
+@media (prefers-reduced-motion:reduce){.livro-giro{transition:none}}
 .leitor-autor-link{background:none;color:var(--primaria);padding:0;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
 .leitor-autor-link:hover{text-decoration:underline}
 body[data-tema="dark"] .leitor-autor-link{color:#a8d4f7}
@@ -722,6 +823,8 @@ body[data-tema="dark"] .verso.marca-amarelo,body[data-tema="dark"] .leitor-livro
 body[data-tema="dark"] .verso.marca-verde,body[data-tema="dark"] .leitor-livro p.marca-verde{background:#1e4d2a}
 body[data-tema="dark"] .verso.marca-azul,body[data-tema="dark"] .leitor-livro p.marca-azul{background:#1d4066}
 body[data-tema="dark"] .verso.marca-rosa,body[data-tema="dark"] .leitor-livro p.marca-rosa{background:#66243f}
+body[data-tema="dark"] .verso.marca-roxo,body[data-tema="dark"] .leitor-livro p.marca-roxo{background:#4a2d6b}
+body[data-tema="dark"] .verso.selecionado{background:#6b5a12}
 body[data-tema="dark"] .verso.destaque{background:#3a3410}
 body[data-tema="dark"] .selo-autoria,body[data-tema="dark"] .caixa-selo,body[data-tema="dark"] .diaria-celebracao,body[data-tema="dark"] .em-breve-livros{background:#1a2839}
 body[data-tema="dark"] .selo-autoria b,body[data-tema="dark"] .caixa-selo b,body[data-tema="dark"] .diaria-celebracao{color:#eef4fb}
@@ -828,6 +931,26 @@ button,input,textarea,select{font-family:var(--fonte-app)}
 .filme-item{border-bottom:1px solid var(--borda-suave)}
 .filme-titulo{display:block;width:100%;text-align:left;background:transparent;color:var(--texto);font-size:17px;font-weight:600;padding:14px 4px;cursor:pointer}
 .filme-titulo:hover{color:var(--primaria)}
+/* Filmes estilo Netflix (David: "usa a própria capa do filme"):
+   fileira horizontal com a capa real de cada filme (thumbnail
+   oficial do vídeo); sem capa, fundo bonito com o título. A capa
+   só carrega quando a fileira aparece na tela (leve no A12). */
+.filmes-fileira-titulo{margin:22px 0 8px;color:var(--titulo);font-size:20px}
+.filmes-fileira{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.filmes-fileira::-webkit-scrollbar{display:none}
+.filme-cartao{flex:0 0 148px;scroll-snap-align:start;background:none;border:0;padding:0;text-align:left;cursor:pointer;font-family:var(--fonte-app);color:var(--texto);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.filme-capa{position:relative;display:block;width:148px;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,var(--primaria),var(--primaria-escura));box-shadow:0 8px 18px rgba(0,0,0,.30);transition:transform .18s ease}
+.filme-cartao:hover .filme-capa,.filme-cartao:focus-visible .filme-capa{transform:translateY(-4px) scale(1.02)}
+.filme-cartao.aberto .filme-capa{outline:3px solid var(--destaque);outline-offset:2px}
+.filme-capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.filme-capa .capa-sem-foto{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;text-align:center;color:#fff}
+.filme-capa .capa-sem-foto .orn{color:#e8c766;font-size:15px}
+.filme-capa .capa-sem-foto b{font-family:var(--fonte-leitura);font-size:17px;line-height:1.3}
+.filme-capa .capa-ano{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px}
+.filme-cartao-titulo{display:block;margin-top:8px;font-size:13.5px;font-weight:700;color:var(--titulo);line-height:1.3}
+.filme-detalhe{padding:2px 2px 18px}
+.filme-detalhe h3{margin:4px 0 6px;color:var(--titulo);font-size:19px}
+@media (prefers-reduced-motion:reduce){.filme-capa{transition:none}}
 .filme-corpo{padding:2px 4px 18px}
 .filme-sinopse{margin:0 0 4px}
 .filme-creditos{margin:0 0 12px;font-size:13.5px}
@@ -1217,7 +1340,16 @@ function alternarCabecalho(){
 
 <section id="biblia" class="page">
 <h2>📖️ Bíblia Sagrada</h2>
-<p class="muted">Almeida Corrigida e Fiel (ACF) — 66 livros. Busque por referência (ex.: João 3:16) ou por palavra.</p>
+<div class="biblia-busca">
+<input id="busca" placeholder="🔍 Buscar versículo, livro…" autocomplete="off" onkeydown="if(event.key==='Enter')pesquisar()">
+<button type="button" onclick="pesquisar()">Pesquisar</button>
+</div>
+<div id="resultado"></div>
+<div id="versiculo-dia"></div>
+<div id="criador-imagem"></div>
+<div id="continuar-lendo"></div>
+<div id="biblia-conteudo"><p class="muted">Toque em um livro para começar a ler.</p></div>
+<p class="muted">Toque num versículo para marcar o versículo inteiro. Toque duas vezes — ou segure e arraste — para selecionar só um trecho.</p>
 <div class="card" id="card-diaria">
 <div class="diaria-topo"><span class="estrela-diaria" id="estrela-diaria" aria-hidden="true">★</span><div><b>Sua diária na Palavra</b><p class="muted" style="margin:4px 0">Use a Bíblia por 5 minutos para validar sua diária.</p></div></div>
 <div class="barra-diaria"><div id="barra-diaria"></div></div>
@@ -1225,15 +1357,7 @@ function alternarCabecalho(){
 <p class="muted" id="diaria-sequencia"></p>
 <p class="diaria-celebracao" id="diaria-celebracao" style="display:none"></p>
 </div>
-<div class="card">
-<input id="busca" placeholder="Ex.: João 3:16 ou uma palavra, como fé">
-<button onclick="pesquisar()">Pesquisar</button>
-<div id="resultado"></div>
-</div>
-<p class="muted">Toque num versículo para marcar com cor, escrever uma nota, criar uma imagem ou guardar no seu diário.</p>
-<div id="criador-imagem"></div>
-<div id="biblia-conteudo"><p class="muted">Toque em um livro para começar a ler.</p></div>
-<p class="muted">Texto bíblico: Almeida Corrigida e Fiel, direitos dos respectivos detentores. Dados em JSON: projeto thiagobodruk/bible (GitHub).</p>
+<p class="muted">Almeida Corrigida e Fiel (ACF) — 66 livros. Texto bíblico: direitos dos respectivos detentores. Dados em JSON: projeto thiagobodruk/bible (GitHub).</p>
 </section>
 
 <section id="cursos" class="page">
@@ -1265,7 +1389,16 @@ function alternarCabecalho(){
 <h2 id="jogos-titulo">🎮 Biblioteca de jogos</h2>
 <p class="muted" id="jogos-apresentacao">Todos os jogos da Rede Cristã num lugar só. Entre na sua conta para o progresso ficar salvo no seu perfil. <span id="online-jogos"></span> <span id="pontos-jogos"></span></p>
 <div id="jogo-tela-conteudo" hidden></div>
-<h3 class="jogos-secao" id="jogos-secao-3d">🎮 Jogos em 3D</h3>
+<div id="jogos-ps4-heroi" class="jogos-ps4-heroi cor-jesus" role="button" tabindex="0" aria-label="Abrir o jogo escolhido">
+<div class="ps4-heroi-texto"><h3 id="ps4-heroi-titulo">Ministério de Jesus</h3><p id="ps4-heroi-desc"></p><span class="ps4-heroi-dica">Toque de novo no jogo escolhido para abrir ▶</span></div>
+<div class="ps4-heroi-cena" id="ps4-heroi-cena" aria-hidden="true"></div>
+</div>
+<div class="jogos-ps4-abas" id="jogos-ps4-abas" role="tablist" aria-label="Tipo de jogo">
+<button type="button" role="tab" data-aba-jogos="3d" class="ativa" onclick="selecionarAbaJogosPS4('3d')">🎮 3D</button>
+<button type="button" role="tab" data-aba-jogos="animados" onclick="selecionarAbaJogosPS4('animados')">✨ Animados</button>
+<button type="button" role="tab" data-aba-jogos="salao" onclick="selecionarAbaJogosPS4('salao')">🏟️ Salão</button>
+</div>
+<h3 class="jogos-secao" id="jogos-secao-3d" hidden>🎮 Jogos em 3D</h3>
 <div id="jogo-jesus-conteudo"></div>
 <div id="jogos-conteudo"></div>
 </section>
@@ -1386,9 +1519,9 @@ function alternarCabecalho(){
 <h3>Criar nova senha</h3>
 <p class="muted">Você chegou pelo link de recuperação. Escolha uma nova senha para a sua conta.</p>
 <label>Nova senha (mínimo 6 caracteres)</label>
-<input id="nova-senha" type="password" autocomplete="new-password" placeholder="Nova senha">
+<input id="nova-senha" name="new-password" type="password" autocomplete="new-password" placeholder="Nova senha">
 <label>Repita a nova senha</label>
-<input id="nova-senha-confirma" type="password" autocomplete="new-password" placeholder="Repita a nova senha">
+<input id="nova-senha-confirma" name="new-password-confirm" type="password" autocomplete="new-password" placeholder="Repita a nova senha">
 <div class="acoes"><button onclick="definirNovaSenha()">Salvar nova senha</button></div>
 </div>
 
@@ -1396,9 +1529,9 @@ function alternarCabecalho(){
 <div class="card" id="form-entrar">
 <h3>Entrar</h3>
 <label>E-mail ou @usuário</label>
-<input id="login-id" autocomplete="username" placeholder="voce@email.com ou @usuario">
+<input id="login-id" name="username" autocomplete="username" placeholder="voce@email.com ou @usuario">
 <label>Senha</label>
-<input id="login-senha" type="password" autocomplete="current-password" placeholder="Sua senha">
+<input id="login-senha" name="password" type="password" autocomplete="current-password" placeholder="Sua senha">
 <div class="acoes"><button onclick="entrar()">Entrar</button>
 <button class="secundario" onclick="alternarForm(true)">Criar conta</button></div>
 <button class="link-senha" onclick="alternarForm('recuperar')">Esqueci minha senha</button>
@@ -1408,7 +1541,7 @@ function alternarCabecalho(){
 <h3>Recuperar senha</h3>
 <p class="muted">Digite o e-mail da sua conta. Enviaremos um link para você criar uma nova senha.</p>
 <label>E-mail</label>
-<input id="recuperar-email" type="email" autocomplete="email" placeholder="voce@email.com">
+<input id="recuperar-email" name="email" type="email" autocomplete="email" placeholder="voce@email.com">
 <div class="acoes"><button onclick="pedirRecuperacaoSenha()">Enviar link</button>
 <button class="secundario" onclick="alternarForm(false)">Voltar para entrar</button></div>
 </div>
@@ -1416,13 +1549,13 @@ function alternarCabecalho(){
 <div class="card" id="form-criar" style="display:none">
 <h3>Criar conta</h3>
 <label>Nome</label>
-<input id="cad-nome" autocomplete="name" placeholder="Seu nome">
+<input id="cad-nome" name="name" autocomplete="name" placeholder="Seu nome">
 <label>@usuário</label>
-<input id="cad-usuario" autocomplete="username" placeholder="ex.: david.oliveira">
+<input id="cad-usuario" name="username" autocomplete="username" placeholder="ex.: david.oliveira">
 <label>E-mail</label>
-<input id="cad-email" type="email" autocomplete="email" placeholder="voce@email.com">
+<input id="cad-email" name="email" type="email" autocomplete="email" placeholder="voce@email.com">
 <label>Senha (mínimo 6 caracteres)</label>
-<input id="cad-senha" type="password" autocomplete="new-password" placeholder="Crie uma senha">
+<input id="cad-senha" name="new-password" type="password" autocomplete="new-password" placeholder="Crie uma senha">
 <div class="termos-cadastro">
 <label class="caixa-selo" for="cad-termos"><input type="checkbox" id="cad-termos" onchange="atualizarBotaoCriarConta()"><span><b>Concordo com os termos e permissões, incluindo as novas atualizações</b><span>Sem concordar, não dá para criar a conta.</span></span></label>
 <details><summary>Ler os termos</summary><p id="texto-termos-cadastro"></p></details>
@@ -1432,6 +1565,100 @@ function alternarCabecalho(){
 <button class="secundario" onclick="alternarForm(false)">Já tenho conta</button></div>
 </div>
 </div>
+
+<script>
+// ===== Senha salva so na tela de entrar =====
+// David, 2026-12-26: "ao clicar em caixa de texto vem a chave" —
+// a folha "Usar a senha salva?" do Android abria em qualquer
+// caixa de texto (jogo, chat, busca), mesmo logado e longe do
+// login. Causa: os campos de entrar/criar conta/recuperar/nova
+// senha viviam sempre no DOM, escondidos na aba Perfil; o
+// gerenciador de senhas varre a pagina inteira, acha o campo de
+// senha e oferece a conta salva ao focar qualquer campo.
+// Correcao: os formularios de conta moram FORA do DOM e so sao
+// encaixados quando a aba Perfil esta aberta e o formulario e o
+// da vez (deslogado, ou nova senha pelo link de recuperacao).
+// Fora dai nao existe campo de senha/usuario na pagina, entao
+// nao ha o que a folha preencher. Na tela certa os campos
+// voltam com autocomplete de verdade e o gerenciador funciona.
+(function(){
+ var novaSenha=document.getElementById('form-nova-senha');
+ var deslogado=document.getElementById('perfil-deslogado');
+ if(!novaSenha||!deslogado) return;
+ var marcaNova=document.createComment('form-nova-senha');
+ var marcaDeslogado=document.createComment('perfil-deslogado');
+ novaSenha.parentNode.replaceChild(marcaNova,novaSenha);
+ deslogado.parentNode.replaceChild(marcaDeslogado,deslogado);
+ var formAtual='entrar'; // entrar | criar | recuperar
+ var querNovaSenha=false;
+ function limparSenhas(raiz){
+  raiz.querySelectorAll('input[type="password"]').forEach(function(c){ c.value=''; });
+ }
+ function encaixar(no,marca){
+  if(marca.parentNode&&!no.isConnected)
+   marca.parentNode.insertBefore(no,marca.nextSibling);
+ }
+ function retirar(no){
+  if(no.isConnected){ limparSenhas(no); no.remove(); }
+ }
+ var cartoes={
+  entrar:deslogado.querySelector('#form-entrar'),
+  criar:deslogado.querySelector('#form-criar'),
+  recuperar:deslogado.querySelector('#form-recuperar')
+ };
+ function mostrarFormAtual(){
+  // So o formulario da vez fica no DOM: os outros dois saem,
+  // para nao existir campo de senha escondido nem no Perfil.
+  Object.keys(cartoes).forEach(function(chave){
+   var cartao=cartoes[chave];
+   if(!cartao) return;
+   if(chave===formAtual){
+    cartao.style.display='block';
+    if(cartao.parentNode!==deslogado) deslogado.appendChild(cartao);
+   }else if(cartao.parentNode===deslogado){
+    limparSenhas(cartao);
+    cartao.remove();
+   }
+  });
+  deslogado.style.display='block';
+ }
+ function sincronizar(){
+  var perfil=document.getElementById('perfil');
+  var naTela=!!(perfil&&perfil.classList.contains('active'));
+  var logado=false;
+  try{ logado=typeof contaAtual==='function'&&!!contaAtual(); }catch(e){}
+  if(naTela&&querNovaSenha){
+   novaSenha.style.display='block';
+   encaixar(novaSenha,marcaNova);
+  }else retirar(novaSenha);
+  if(naTela&&!logado){
+   mostrarFormAtual();
+   encaixar(deslogado,marcaDeslogado);
+  }else retirar(deslogado);
+ }
+ window.RC_AUTH={
+  sincronizar:sincronizar,
+  alternar:function(criar){
+   formAtual=criar===true?'criar':(criar==='recuperar'?'recuperar':'entrar');
+   sincronizar();
+   return formAtual;
+  },
+  novaSenha:function(quer){
+   querNovaSenha=!!quer;
+   sincronizar();
+  },
+  elemento:function(id){
+   var achado=document.getElementById(id)
+    ||novaSenha.querySelector('#'+id)
+    ||deslogado.querySelector('#'+id);
+   if(!achado) Object.keys(cartoes).forEach(function(chave){
+    if(!achado&&cartoes[chave]) achado=cartoes[chave].querySelector('#'+id);
+   });
+   return achado;
+  }
+ };
+})();
+</script>
 
 <div id="perfil-logado" style="display:none">
 <div class="card">
@@ -2953,14 +3180,18 @@ if(ABAS_MENU.includes(id)){
  try{
   const h=location.hash||'';
   if(!/access_token|type=recovery|error/.test(h+location.search))
-   history.replaceState(null,'',location.pathname+location.search+'#'+id);
+   history.replaceState(history.state,'',location.pathname+location.search+'#'+id);
  }catch(e){}
 }
 try{ if(typeof atualizarCabecalho==='function') atualizarCabecalho(id); }catch(e){}
 document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 document.getElementById(id).classList.add('active');
+// Campos de conta so existem no DOM com a aba Perfil aberta
+// (senao o Android oferece a senha salva em qualquer campo).
+try{ if(window.RC_AUTH) RC_AUTH.sincronizar(); }catch(e){}
 // Radio/Spotify do Louvor nao tem player fixo: ao sair da aba, param
 // (sem controle visivel, nada fica tocando escondido).
+try{ if(typeof alternarMenuSelecaoBiblia==='function') alternarMenuSelecaoBiblia(id==='biblia'); }catch(e){}
 if(id!=='louvor'){ try{ if(typeof pararRadioLouvor==='function') pararRadioLouvor(); if(typeof limparEmbedSpotify==='function') limparEmbedSpotify(); }catch(e){} }
 try{ if(window.RC_MIDIA&&RC_MIDIA.pausarForaDaAba) RC_MIDIA.pausarForaDaAba(id); }catch(e){}
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
@@ -2971,13 +3202,15 @@ const sininho=document.getElementById('btn-notificacoes');
 if(sininho) sininho.classList.toggle('ativo',id==='notificacoes');
 if(id==='circulo') renderizarCirculo();
 if(id==='notificacoes'){ renderizarPainelAlarido(); renderizarNotificacoes(); carregarNotificacoes().then(()=>renderizarNotificacoes()); }
-if(id==='biblia'){ try{ if(!document.querySelector('#biblia-conteudo .grid')&&!document.querySelector('#biblia-conteudo .verso')) mostrarLivros(); }catch(e){} try{ renderizarDiaria(); }catch(e){} carregarMarcacoesDiario().then(()=>{ if(BIBLIA&&document.querySelector('#biblia-conteudo .verso')) reabrirCapituloAtual(); }); }
+if(id==='biblia'){ try{ if(!document.querySelector('#biblia-conteudo .testamentos-biblia')&&!document.querySelector('#biblia-conteudo .verso')) mostrarLivros(); }catch(e){} try{ renderizarVersiculoDiaBiblia(); }catch(e){} try{ renderizarContinuarLendo(); }catch(e){} try{ renderizarDiaria(); }catch(e){} carregarMarcacoesDiario().then(()=>{ if(BIBLIA&&document.querySelector('#biblia-conteudo .verso')) reabrirCapituloAtual(); }); }
 if(id==='louvor'){ try{ renderizarLouvor(); renderizarPastaLouvores(); renderizarPastaRede(); carregarPastaNuvem().then(()=>renderizarPastaLouvores()); carregarLouvores().then(()=>renderizarLouvor()); carregarBiblioteca().then(()=>renderizarPastaRede()); }catch(e){} }
 if(id==='livros'){ try{ renderizarLivros(); }catch(e){} }
 if(id==='filmes'){ try{ renderizarFilmes(); }catch(e){} }
 if(id==='jogos'){ try{ if(typeof renderizarCardJesus==='function') renderizarCardJesus(); }catch(e){} try{ if(typeof renderizarJogoDavi==='function') renderizarJogoDavi(); }catch(e){} }
 try{ if(typeof sincronizarAoAbrirAba==='function') sincronizarAoAbrirAba(id); }catch(e){}
 if(id==='conversas'){ try{ renderizarConversas(); }catch(e){} try{ carregarBloqueios(); }catch(e){} try{ carregarConversasApagadas().then(()=>renderizarConversas()); }catch(e){} try{ carregarMensagens().then(()=>renderizarConversas()); }catch(e){} }
+// Botao voltar do celular: registra a aba na pilha interna.
+try{ if(window.RC_VOLTAR) RC_VOLTAR.aoAbrirAba(id); }catch(e){}
 }
 function irParaAba(id){ if(id==='diario'){ abrirDiarioPerfil(); return; } const b=document.querySelector('nav button[data-aba="'+id+'"]'); if(b) b.click(); else abrir(id,null); }
 // ===== Escola Bíblica (cursos) =====
@@ -3908,9 +4141,9 @@ function abrirCriarContaPeloLink(aposSessao){
  if(!contaAtual()){
   alternarForm(true);
   const form=document.getElementById('form-criar');
-  if(form) setTimeout(()=>form.scrollIntoView({behavior:'smooth',block:'start'}),50);
+  if(form) setTimeout(()=>{ try{ form.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} },50);
  }
- try{ history.replaceState(null,'',location.pathname); }catch(e){}
+ try{ history.replaceState(history.state,'',location.pathname); }catch(e){}
  return true;
 }
 async function compartilharWhatsApp(texto){
@@ -3960,6 +4193,7 @@ function carregarDevocionais(){
  s.onload=()=>{
   DEVOCIONAIS=(window.DEVOCIONAIS_DADOS||[]).map(d=>({titulo:d[0],ref:d[1],versiculo:d[2],reflexao:d[3],oracao:d[4]}));
   renderizarDevocional();
+  try{ renderizarVersiculoDiaBiblia(); }catch(e){}
   try{ prepararDevocional6h(); prepararVersiculo12h(); }catch(e){}
  };
  s.onerror=()=>{ devocionaisCarregando=false; };
@@ -4265,7 +4499,7 @@ function renderizarPainelAlarido(){
 // aparelho, o cartão some (só reativa nas configurações).
 const LS_BOAS_VINDAS='rc_boas_vindas_alarido';
 const TEXTO_TERMOS_REDE='Termos e privacidade, em resumo: (1) Comunidade cristã e respeito — nada de ofensas ou conteúdo impróprio; quem desrespeitar pode ser bloqueado ou removido. (2) Moderação — o filtro de palavrões e o filtro de fotos de post e de perfil podem barrar o envio, e há limite anti-spam. Com 3 denúncias, post, comentário ou curso é derrubado e vai para o criador avaliar. Moderador tem um único poder: avaliar publicações e tampar o que for impróprio, que some da rede até o criador decidir remover de vez ou devolver; só o criador remove definitivamente. No jogo Cidadão ou Infiltrado?, denunciar outro jogador pede o motivo e vai para a moderação e o criador avaliarem no painel; com 10 denúncias de pessoas diferentes, o jogador fica bloqueado por 24 horas nos jogos multiplayer (jogos de 1 jogador continuam liberados) e o perfil mostra o bloqueio. No perfil do criador aparecem só as quantidades aguardando avaliação, nunca o conteúdo nem quem denunciou ou moderou. (3) Conversas e Pasta da Rede — fora do seu círculo, você pode enviar só 1 mensagem até a pessoa aceitar seu pedido. Na Pasta da Rede, funciona como um colegiado: 3 curtidas aprovam o louvor e 1 reprovação remove. (4) Privacidade — para os outros, só aparecem seu nome, @usuário, bio e foto. Suas horas, anotações, pasta de louvores e progresso são privados, só seus. Quem se candidata a moderador: só o criador vê o nome; para os outros aparece só a quantidade de candidaturas. (5) Notificações — devocional, versículo, comunicados e chat chegam neste aparelho enquanto o sino estiver ligado; desligar no sino para tudo. (6) Atualizações — ao concordar, você aceita também as novas atualizações do app e as melhorias que vierem nelas, sem precisar concordar de novo a cada atualização; se um dia os termos mudarem de verdade, avisamos aqui dentro. (7) Sua conta — cuide da sua senha e só publique o que é seu ou pode compartilhar. (8) Conta inativa — se a sua conta ficar 6 meses sem entrar na Rede, ela pode ser removida para liberar espaço, junto com o perfil e as publicações. Antes disso, a gente avisa dentro da Rede com pelo menos 30 dias de antecedência, e basta entrar na sua conta para manter tudo. Nada é apagado automaticamente: a remoção só acontece com a confirmação do criador, depois do aviso e dos 6 meses.';
-(function(){['texto-termos-cadastro','texto-termos-perfil'].forEach(function(id){const el=document.getElementById(id);if(el)el.textContent=TEXTO_TERMOS_REDE;});})();
+(function(){['texto-termos-cadastro','texto-termos-perfil'].forEach(function(id){const el=document.getElementById(id)||(window.RC_AUTH&&RC_AUTH.elemento(id));if(el)el.textContent=TEXTO_TERMOS_REDE;});})();
 const ADIAR_BOAS_VINDAS_MS=7*24*60*60*1000;
 function registroBoasVindas(){
  const tudo=lerLS(LS_BOAS_VINDAS,{});
@@ -5531,12 +5765,17 @@ function novoSalt(){ const a=new Uint8Array(16); (window.crypto||{}).getRandomVa
 function usuarioValido(u){ return /^[a-z0-9_.]{3,20}$/.test(u); }
 function alternarForm(criar){
  const recuperar=criar==='recuperar';
- document.getElementById('form-criar').style.display=criar===true?'block':'none';
- document.getElementById('form-entrar').style.display=(criar===false||criar===undefined)?'block':'none';
- const formRec=document.getElementById('form-recuperar');
- if(formRec) formRec.style.display=recuperar?'block':'none';
+ // O formulario da vez so entra no DOM com o Perfil aberto;
+ // fora dele fica guardado e a escolha vale ao abrir o Perfil.
+ if(window.RC_AUTH) RC_AUTH.alternar(criar);
+ else{
+  document.getElementById('form-criar').style.display=criar===true?'block':'none';
+  document.getElementById('form-entrar').style.display=(criar===false||criar===undefined)?'block':'none';
+  const formRec=document.getElementById('form-recuperar');
+  if(formRec) formRec.style.display=recuperar?'block':'none';
+ }
  if(recuperar){
-  const login=(document.getElementById('login-id')||{}).value||'';
+  const login=((window.RC_AUTH&&RC_AUTH.elemento('login-id'))||document.getElementById('login-id')||{}).value||'';
   const email=document.getElementById('recuperar-email');
   if(email&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(login.trim())) email.value=login.trim().toLowerCase();
   if(email) email.focus();
@@ -6751,7 +6990,10 @@ function atualizarTela(){
  document.getElementById('quem-publica').textContent=conta
   ?'Publicando como '+conta.nome+' (@'+conta.usuario+')'
   :MODO_NUVEM?'Entre na aba Perfil para publicar.':'Entre na aba Perfil para publicar com sua conta local.';
- document.getElementById('perfil-deslogado').style.display=conta?'none':'block';
+ // Formularios de conta: encaixados so no Perfil deslogado.
+ try{ if(window.RC_AUTH) RC_AUTH.sincronizar();
+  else document.getElementById('perfil-deslogado').style.display=conta?'none':'block';
+ }catch(e){}
  document.getElementById('perfil-logado').style.display=conta?'block':'none';
  if(conta){
   const av=document.getElementById('perfil-avatar');
@@ -6965,15 +7207,15 @@ async function pedirRecuperacaoSenha(){
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return alert('Digite o e-mail da sua conta.');
  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:urlRetornoSite()});
  if(error) return alert('Não consegui enviar o link agora. Confira o e-mail e tente de novo em alguns minutos. ('+error.message+')');
- document.getElementById('login-id').value=email;
+ const campoLogin=(window.RC_AUTH&&RC_AUTH.elemento('login-id'))||document.getElementById('login-id'); if(campoLogin) campoLogin.value=email;
  alternarForm(false);
  alert('Se houver uma conta com esse e-mail, enviamos um link de recuperação. Abra o e-mail, toque no link e crie uma nova senha aqui no site.');
 }
 function mostrarFormularioNovaSenha(){
  modoRecuperacaoSenha=true;
- const form=document.getElementById('form-nova-senha');
- if(form) form.style.display='block';
+ if(window.RC_AUTH) RC_AUTH.novaSenha(true);
  irParaAba('perfil');
+ if(window.RC_AUTH) RC_AUTH.sincronizar();
  const campo=document.getElementById('nova-senha');
  if(campo) campo.focus();
 }
@@ -6983,7 +7225,7 @@ function detectarRetornoRecuperacao(){
  const erro=hash.get('error_description')||hash.get('error')||busca.get('error_description')||busca.get('error');
  if(erro){
   alert('Esse link de recuperação não vale mais ou já foi usado. Peça um novo link em "Esqueci minha senha".');
-  try{ history.replaceState(null,'',location.pathname); }catch(e){}
+  try{ history.replaceState(history.state,'',location.pathname); }catch(e){}
   irParaAba('perfil'); alternarForm('recuperar');
   return false;
  }
@@ -7004,8 +7246,9 @@ async function definirNovaSenha(){
  modoRecuperacaoSenha=false;
  document.getElementById('nova-senha').value='';
  document.getElementById('nova-senha-confirma').value='';
- document.getElementById('form-nova-senha').style.display='none';
- try{ history.replaceState(null,'',location.pathname); }catch(e){}
+ if(window.RC_AUTH) RC_AUTH.novaSenha(false);
+ else document.getElementById('form-nova-senha').style.display='none';
+ try{ history.replaceState(history.state,'',location.pathname); }catch(e){}
  if(data&&data.user) await carregarPerfilNuvem(data.user);
  await carregarPostsNuvem(); atualizarTela(); irParaAba('perfil');
  alert('Senha alterada. Você já está dentro da sua conta com a nova senha.');
@@ -9676,6 +9919,10 @@ function mesclarDadosDesafio(local,nuvem){
    if(jl.trofeuElefante||jn.trofeuElefante) jogosJunto[id].trofeuElefante=1;
    if(jl.trofeuPreguica||jn.trofeuPreguica) jogosJunto[id].trofeuPreguica=1;
   }
+  if(id==='escolhe'||id==='davi'){
+   // eggs do mapa aberto do Davi: uniao dos achados, sem dobrar
+   jogosJunto[id].easterEggs=[...new Set([...(jl.easterEggs||[]),...(jn.easterEggs||[])])];
+  }
   if(id==='jesus'){
    // easter eggs escondidos: uniao dos achados nos dois aparelhos
    jogosJunto[id].easterEggs=[...new Set([...(jl.easterEggs||[]),...(jn.easterEggs||[])])];
@@ -9925,12 +10172,24 @@ function paginasAlbum(dados,proprio,completo){
   {emoji:'❓',nome:'Perguntas dos discípulos ('+Math.min(9,perguntas)+'/9)',tem:perguntas>=9},
   {emoji:'⭐',nome:'Nível Mestre (100 pontos)',tem:!!jj.pontosV2&&(jj.pontos||0)>=100}
  ]}]});
- paginas.push({emoji:'🐑',titulo:'Deus escolhe Davi',secoes:[{itens:itensFasesAlbum(jogos.escolhe,
-  ['O pastorzinho','O leão ataca','O urso também','Samuel é enviado','O filho forte','Nenhum dos sete','Falta um filho','Davi chega','A unção','O Espírito vem sobre Davi'],'🐑')}]});
+ const EGGS_ALBUM_ESCOLHE=[['ovelha-rosa','🐑','Ovelhinha rosa'],['leao-dormindo','🦁','Leão dormindo'],['urso-escondido','🐻','Urso escondido'],['novilha-sacrificio','🐄','Novilha do sacrifício'],['harpa-davi','🎵','Harpa de Davi'],['paes-queijos','🧀','Pães e queijos de Jessé'],['cajado-pastor','🦯','Cajado de pastor'],['cinco-pedras','🪨','Cinco pedras lisas'],['chifre-azeite','🏺','Chifre do azeite'],['noe-arca','🛶','Noé construindo a arca']];
+ const eggsEscolhe=new Set((jogos.escolhe||{}).easterEggs||[]);
+ paginas.push({emoji:'🐑',titulo:'Deus escolhe Davi',secoes:[
+  {titulo:'Fases',itens:itensFasesAlbum(jogos.escolhe,
+  ['O pastorzinho','O leão ataca','O urso também','Samuel é enviado','O filho forte','Nenhum dos sete','Falta um filho','Davi chega','A unção','O Espírito vem sobre Davi'],'🐑')},
+  {titulo:'🥚 Easter eggs escondidos no mapa ('+EGGS_ALBUM_ESCOLHE.filter(([id])=>eggsEscolhe.has(id)).length+'/10 · +3 cada)',
+   itens:EGGS_ALBUM_ESCOLHE.map(([id,emoji,nome])=>({emoji:emoji,nome:nome,tem:eggsEscolhe.has(id)}))}
+ ]});
  paginas.push({emoji:'🪨',titulo:'Davi contra o Gigante',secoes:[{itens:itensFasesAlbum(jogos.golias,
   ['O recado do pai','O desafio do gigante','A armadura de Saul','As cinco pedras','O vale','A funda'],'🪨')}]});
- paginas.push({emoji:'🏃',titulo:'Davi fugindo de Saul',secoes:[{itens:itensFasesAlbum(jogos.davi,
-  ['A lança no palácio','A janela de Mical','Refúgio com Samuel','As flechas de Jônatas','A caverna de Adulão','Onde se esconder?','A ponta da capa','Mostrar a capa','A lança e a botija','Mostrar de longe'],'🏃')}]});
+ const EGGS_ALBUM_SAUL=[['harpa-palacio','🎵','Harpa no palácio'],['corda-janela','🪢','Corda da janela de Mical'],['flecha-jonatas','🏹','Flecha de Jônatas'],['manto-jonatas','🧥','Manto de Jônatas'],['fogueira-adulao','🔥','Fogueira de Adulão'],['tocha-engedi','🔦','Tocha de En-Gedi'],['morcego-caverna','🦇','Morcego da caverna'],['tocha-caverna','🕯️','Tocha antiga da caverna'],['pedra-brilhante','💎','Pedra brilhante da caverna'],['escudo-guerreiro','🛡️','Escudo de guerreiro'],['botija-reserva','🏺','Botija reserva'],['lanca-reserva','🔱','Lança reserva']];
+ const eggsSaul=new Set((jogos.davi||{}).easterEggs||[]);
+ paginas.push({emoji:'🏃',titulo:'Davi fugindo de Saul',secoes:[
+  {titulo:'Fases',itens:itensFasesAlbum(jogos.davi,
+  ['A lança no palácio','A janela de Mical','Refúgio com Samuel','As flechas de Jônatas','A caverna de Adulão','Onde se esconder?','A ponta da capa','Mostrar a capa','A lança e a botija','Mostrar de longe'],'🏃')},
+  {titulo:'🥚 Easter eggs escondidos no mapa ('+EGGS_ALBUM_SAUL.filter(([id])=>eggsSaul.has(id)).length+'/12 · +3 cada)',
+   itens:EGGS_ALBUM_SAUL.map(([id,emoji,nome])=>({emoji:emoji,nome:nome,tem:eggsSaul.has(id)}))}
+ ]});
  paginas.push({emoji:'🛶',titulo:'De dois em dois',secoes:[{itens:itensFasesAlbum(jogos.arca,
   ['Os animais vêm','Dois em dois','A chuva vem'],'🐾')}]});
  paginas.push({emoji:'🏺',titulo:'A Viúva e o Azeite',secoes:[{itens:itensFasesAlbum(jogos.viuva,
@@ -11106,14 +11365,14 @@ const TELAS_JOGOS={
   como:['Ande pelo mapa com o joystick e siga a missão que aparece na tela.','Chegue perto das pessoas e toque no botão da ação quando ele aparecer.','Ouça a Palavra nas cenas e avance missão por missão até a Santa Ceia.'],
   regras:['São 33 missões, na ordem da Bíblia: Ano 1, Ano 2 e Ano 3.','Pontos: cada missão vale 1. Extras: ensinar +3, curar +3, milagre +2, salvar ovelha +5, ajudar +5. Morrer perde 2. Rejogar e vencer conta de novo. Cada easter egg escondido vale +3.','Você tem corações: orar e comer fruta da árvore recuperam.','O botão de ação só aparece na hora certa.']},
  escolhe:{secao:'🎮 Jogos em 3D',
-  como:['Ande com Davi pelo cenário usando o joystick.','Chegue até a bandeira dourada da fase.','Escolha a resposta certa da história para avançar.'],
-  regras:['Cada fase fechada vale 1 ponto — rejogar e ganhar conta de novo.','São 10 fases, da vida de pastorzinho até a unção por Samuel.','Resposta errada não apaga seu progresso: tente de novo.','Correr e pular ajudam a atravessar o cenário.']},
+  como:['Ande com Davi pelo mapa grande usando o joystick — dá pra ir pra onde quiser, não é só uma estrada reta.','Segure 🏃 Correr pra atravessar o mapa e Pular pra passar as pedras.','Siga o feixe dourado até a bandeira da fase e escolha a resposta certa da história.','Explore os cantos do mapa: tem easter eggs escondidos esperando você achar.'],
+  regras:['Cada fase fechada vale 1 ponto — rejogar e ganhar conta de novo.','São 10 fases, da vida de pastorzinho até a unção por Samuel.','Resposta errada não apaga seu progresso: tente de novo.','🥚 São 10 easter eggs escondidos no mapa (1 por fase, longe do caminho): cada um vale +3 pontos uma vez e fica no seu álbum. Os que faltam aparecem cinza com o nome lá.']},
  golias:{secao:'🎮 Jogos em 3D',
   como:['Leve a comida aos irmãos e os queijos ao capitão, no acampamento.','Ouça o desafio de Golias, fale com Eliabe e vá até Saul.','Prove a armadura de Saul, tire-a e pegue cinco pedras lisas no ribeiro.','Desça ao vale desviando do escudeiro e gire a funda contra o gigante.'],
   regras:['Cada fase fechada vale 1 ponto — rejogar e ganhar conta de novo.','São 6 fases, na ordem de 1 Samuel 17: o recado do pai, o desafio, a armadura, as cinco pedras, o vale e a funda.','O botão de ação só aparece na hora certa: entregar, conversar, vestir, pegar pedra.','A pedra precisa acertar a testa de Golias. Errar gasta uma pedra; acabaram, volte ao ribeiro e pegue mais cinco.','No vale e na funda, se Davi levar 2 golpes, ele cai e você tenta a fase de novo.','Soco e chute afastam o escudeiro e fazem o gigante cambalear.']},
  davi:{secao:'🎮 Jogos em 3D',
-  como:['Assista à cena de cada fase e ouça o texto da Bíblia.','Quando o botão aparecer, aperte na hora do AGORA.','Ande até Saul e escolha o caminho certo, sem se vingar.'],
-  regras:['Cada fase fechada vale 1 ponto — rejogar e ganhar conta de novo.','São 10 fases da fuga de Saul, cada cena num lugar diferente.','Apertar cedo ou tarde demais só repete o momento, sem punição.','Matar Saul é o caminho errado: poupe o rei, como Davi fez.']},
+  como:['Assista à cena de cada fase e ouça o texto da Bíblia.','Quando o botão aparecer, aperte na hora do AGORA.','Ande pelo mapa grande até Saul e escolha o caminho certo, sem se vingar. Na caverna dá pra andar livre e 👀 bisbilhotar Saul dormindo.','Explore os cantos — inclusive dentro da caverna: tem easter eggs escondidos.'],
+  regras:['Cada fase fechada vale 1 ponto — rejogar e ganhar conta de novo.','São 10 fases da fuga de Saul, cada cena num lugar diferente.','Apertar cedo ou tarde demais só repete o momento, sem punição.','Matar Saul é o caminho errado: poupe o rei, como Davi fez.','🥚 São 12 easter eggs escondidos no mapa (3 dentro da caverna): cada um vale +3 pontos uma vez e fica no seu álbum. Os que faltam aparecem cinza com o nome lá.']},
  arca:{secao:'🎮 Jogos em 3D',multiplayer:true,
   como:['Escolha seu personagem da família de Noé.','Ache os animais espalhados e leve um por vez até a arca.','Animal pequeno vai no colo; animal grande, puxado pela corda.'],
   regras:['Cada animal que você entregar na arca vale 1 ponto.','1 jogador: 7 animais · 2: 14 · 3: 21 · 4: 28.','Sempre de dois em dois, como Deus mandou.','Na última fase a chuva vem: termine antes que ela chegue.','Bloqueado por 24 horas nos jogos multiplayer? Aqui você joga sozinho (1 jogador); a sala só abre quando o bloqueio acabar.','Na sala com amigos, o microfone fica dentro do pause.']},
@@ -11141,8 +11400,8 @@ const TELAS_JOGOS={
   regras:['De 2 a 10 jogadores. Na mesa, um vê o outro; começou a partida, cada um só vê a própria tela. Sente num assento da sala para jogar.','São 8 temas sempre: 👤 Nome bíblico, 📍 Local, 🕐 Tempo, 📖 Livro da Bíblia, 🐑 Animal, 🏺 Objeto, 🍇 Alimento ou planta e ❤️ Virtude ou sentimento.','Uma palavra só por tema, sem espaço. O filtro barra ofensa.','As respostas aparecem tema por tema e o juiz checa em 7 segundos: valeu ✅, repetiu ou não valeu ❌.','Acerto sozinho = 1 ponto. Dois ou mais com a mesma resposta = 0,5 ponto para cada um. Os pontos somam no seu total de jogador.','Quem apertar STOP primeiro 3 vezes na partida ganha +1 ponto extra.','São 5 rodadas. Se ninguém der STOP, a rodada trava sozinha em 90 segundos.','Nos três pontinhos ⋮: 🎤 microfone da sala, 🎵 áudio do louvor, 📖 regras e 🚪 sair.','No fim da partida, dê 👍 para quem jogou bem ou 🚫 denuncie quem desrespeitou, escrevendo o motivo: a denúncia vai para a moderação e o criador avaliarem no painel. Clicar no nome de um jogador no chat também abre a opção de denunciar.',
   'Com 10 denúncias de pessoas diferentes, o jogador fica bloqueado por 24 horas nos jogos multiplayer e o perfil mostra o bloqueio. Jogos de 1 jogador continuam liberados.']},
  uno:{secao:'✨ Jogos animados',multiplayer:true,
-  como:['Cada jogador recebe 6 cartas. Na sua vez, jogue uma carta da mesma cor ou do mesmo número da carta da mesa.','Sem carta para jogar? Compre 1 do monte — se servir, pode jogar a comprada.','Ficou com 1 carta? Aperte o botão JESUS! antes de o próximo jogar.'],
-  regras:['De 2 a 4 jogadores, um em cada lado da mesa. Sente num assento da sala para jogar. O baralho tem 48 cartas: números de 1 a 8 nas 4 cores e 16 especiais. Cada cor tem 2 especiais com poderes diferentes, sem repetir, no lugar do 9 e do 10.','Cores: azul peixe 🐠, vermelha coração ♥, amarela anjinho 😇 e rosa ovelha 🐑.','🤍 Branca da Pomba 🕊️: joga em cima de qualquer cor e você escolhe a próxima cor.','⚫ Preta do corvo 🐦‍⬛: além de trocar a cor, manda o próximo comprar +4 e perder a vez. Não empilha.','🩷 Rosa da ovelha 🔄: escolha um jogador e troque a mão inteira com ele.','🩷 Rosa do presente 🎁: escolha um jogador e dê 1 carta do monte pra ele.','♥ Vermelha Vida: escolha um jogador e remova 1 carta dele, sem ver. Você decide ficar com ela ou devolver no monte. Se ele ficar sem carta por isso, compra 1 — ninguém vence pelo efeito dos outros.','♥ Vermelha de dar 💝: escolha um jogador e dê 1 carta da sua mão pra ele. Se só restar 1 carta na sua mão, ela não pode ser dada: você compra 1 do monte.','😇 Amarela da Cobra 🐍: o próximo compra +2 e perde a vez.','😇 Amarela de espiar 👀: escolha um jogador e veja a mão dele, só você.','🐠 Azul do Peixe na Rede 🕸️: bloqueia o próximo jogador, que perde a vez.','🐠 Azul de voltar ↩️: o sentido da mesa inverte. Com 2 jogadores, o próximo perde a vez e você joga de novo.','📖 Neutra do Versículo: joga em qualquer cor, aparece um versículo para você ler e a vez passa sem efeito. A cor da mesa continua a mesma.','😈 Roxa do Satanás: joga em qualquer cor e todos os outros compram +1 carta. A cor da mesa continua a mesma.','Esqueceu de gritar JESUS! com 1 carta antes de o próximo jogar? Compra 2 cartas.','Quem zerar a mão jogando a última carta vence a partida e ganha +1 ponto no perfil.','Nos três pontinhos ⋮: 🎤 microfone da sala, 🎵 áudio do louvor, 📖 regras e 🚪 sair.','No fim da partida, dê 👍 para quem jogou bem ou 🚫 denuncie quem desrespeitou, escrevendo o motivo: a denúncia vai para a moderação e o criador avaliarem no painel. Clicar no nome de um jogador no chat também abre a opção de denunciar.',
+  como:['Cada jogador recebe 6 cartas. Na sua vez, jogue uma carta da mesma cor ou do mesmo número da carta da mesa.','Sem carta para jogar? Compre 1 do monte — se servir, pode jogar a comprada.','Ficou com 1 carta? Você tem 8 segundos para apertar o botão JESUS! — o robô espera esse tempo.'],
+  regras:['De 2 a 4 jogadores, um em cada lado da mesa. Sente num assento da sala para jogar. O baralho tem 48 cartas: números de 1 a 8 nas 4 cores e 16 especiais. Cada cor tem 2 especiais com poderes diferentes, sem repetir, no lugar do 9 e do 10.','Cores: azul peixe 🐠, vermelha coração ♥, amarela anjinho 😇 e rosa ovelha 🐑.','🤍 Branca da Pomba 🕊️: joga em cima de qualquer cor e você escolhe a próxima cor.','⚫ Preta do corvo 🐦‍⬛: além de trocar a cor, manda o próximo comprar +4 e perder a vez. Não empilha.','🩷 Rosa da ovelha 🔄: escolha um jogador e troque a mão inteira com ele.','🩷 Rosa do presente 🎁: escolha um jogador e dê 1 carta do monte pra ele.','♥ Vermelha Vida: escolha um jogador e remova 1 carta dele, sem ver. Você decide ficar com ela ou devolver no monte. Se ele ficar sem carta por isso, compra 1 — ninguém vence pelo efeito dos outros.','♥ Vermelha de dar 💝: escolha um jogador e dê 1 carta da sua mão pra ele. Se só restar 1 carta na sua mão, ela não pode ser dada: você compra 1 do monte.','😇 Amarela da Cobra 🐍: o próximo compra +2 e perde a vez.','😇 Amarela de espiar 👀: escolha um jogador e veja a mão dele, só você.','🐠 Azul do Peixe na Rede 🕸️: bloqueia o próximo jogador, que perde a vez.','🐠 Azul de voltar ↩️: o sentido da mesa inverte. Com 2 jogadores, o próximo perde a vez e você joga de novo.','📖 Neutra do Versículo: joga em qualquer cor, aparece um versículo para você ler e a vez passa sem efeito. A cor da mesa continua a mesma.','😈 Roxa do Satanás: joga em qualquer cor e todos os outros compram +1 carta. A cor da mesa continua a mesma.','Ficou com 1 carta? Tem 8 segundos para gritar JESUS! (o robô espera). Não gritou nos 8 segundos, compra 2 cartas.','Quem zerar a mão jogando a última carta vence a partida e ganha +1 ponto no perfil.','Nos três pontinhos ⋮: 🎤 microfone da sala, 🎵 áudio do louvor, 📖 regras e 🚪 sair.','No fim da partida, dê 👍 para quem jogou bem ou 🚫 denuncie quem desrespeitou, escrevendo o motivo: a denúncia vai para a moderação e o criador avaliarem no painel. Clicar no nome de um jogador no chat também abre a opção de denunciar.',
   'Com 10 denúncias de pessoas diferentes, o jogador fica bloqueado por 24 horas nos jogos multiplayer e o perfil mostra o bloqueio. Jogos de 1 jogador continuam liberados.']},
  salve:{secao:'✨ Jogos animados',multiplayer:true,
   como:['Uma palavra da Bíblia fica escondida, com o tema e uma dica de versículo na tela.','Na sua vez, toque numa letra do teclado da tela. Acertou, joga de novo.','Errou, o leão de verdade anda um passo pra ovelhinha. Complete a palavra e salve ela!'],
@@ -11195,7 +11454,7 @@ function textoProgressoTelaJogo(id){
 // grade somem juntos e voltam juntos no Voltar.
 let rolagemBibliotecaJogos=null;
 function mostrarBibliotecaJogos(mostrar){
- ['jogos-titulo','jogos-apresentacao','jogos-secao-3d','jogo-jesus-conteudo','jogos-conteudo'].forEach(idEl=>{
+ ['jogos-titulo','jogos-apresentacao','jogos-secao-3d','jogo-jesus-conteudo','jogos-conteudo','jogos-ps4-heroi','jogos-ps4-abas'].forEach(idEl=>{
   const e=document.getElementById(idEl); if(e) e.hidden=!mostrar;
  });
 }
@@ -11448,6 +11707,7 @@ function abrirIntroStartJogo(id,reiniciar){
  tocarMusicaStartJogo(id);
  try{ document.getElementById('jogos').scrollIntoView(); }catch(e){}
  try{ start.focus(); }catch(e){}
+ try{ if(window.RC_VOLTAR) RC_VOLTAR.garantir(); }catch(e){}
 }
 window.abrirIntroStartJogo=abrirIntroStartJogo;
 function abrirTelaJogo(id){
@@ -11553,6 +11813,7 @@ function abrirTelaJogo(id){
  }
  tela.appendChild(caixa);
  try{ document.getElementById('jogos').scrollIntoView(); }catch(e){}
+ try{ if(window.RC_VOLTAR) RC_VOLTAR.garantir(); }catch(e){}
 }
 window.abrirTelaJogo=abrirTelaJogo;
 window.fecharTelaJogo=fecharTelaJogo;
@@ -11774,6 +12035,30 @@ function renderizarJogoDavi(){
  if(elPontosJogos) elPontosJogos.textContent=contaAtual()
   ?'⭐ Você tem '+totalPontosJogador()+' pontos acumulados (1 tarefa = 1 ponto).':'';
  carregarBloqueioJogos(false);
+ // Não reconstruir a grade à toa (David, 2026-12-26: "ao clicar
+ // no jogo não abre; sai e clica novamente abre"): a grade era
+ // refeita por baixo do dedo — sincronização da nuvem ao abrir a
+ // aba, desafio carregando, voltar pra aba — e o toque caía num
+ // card que já tinha sido trocado, perdendo o clique. Se nada que
+ // aparece no card mudou (conta, bloqueio, Entrar/Continuar), a
+ // grade fica como está e o primeiro toque abre.
+ const contaGrade=contaAtual();
+ const assinaturaGrade=[
+  contaGrade?(contaGrade.id||contaGrade.usuario):'visitante',
+  bloqueadoMultiplayer()?Math.ceil((bloqueioJogos.bloqueadoAte-Date.now())/60000):0
+ ].concat(Object.keys(JOGOS_BIBLICOS).map(id=>{
+  if(!contaGrade) return id+':-';
+  const p=dadosJogoBiblico(id);
+  return id+':'+(p.faseMaxima||0)+'/'+(p.concluiu||0);
+ })).join('|');
+ if(caixa.classList.contains('grade-jogos')&&
+    caixa.dataset.assinatura===assinaturaGrade&&
+    caixa.querySelector('.jogo-tile')&&
+    document.getElementById('salao-jogos')){
+  try{ garantirSalaoJogos(); montarVitrinePS4(caixa); }catch(e){}
+  return;
+ }
+ caixa.dataset.assinatura=assinaturaGrade;
  caixa.innerHTML=''; caixa.classList.add('grade-jogos');
  /* Fluidez: cena de card fora da tela nao anima (10 cards
     flutuando juntos pesavam no celular fraco). */
@@ -11788,7 +12073,7 @@ function renderizarJogoDavi(){
   }
   const jogo=JOGOS_BIBLICOS[id];
   const cena=CENAS_JOGOS[id]||{emoji:['🎮'],selo:'',classe:''};
-  const card=document.createElement('article'); card.className='jogo-tile cor-'+id; card.dataset.secao=(id==='viuva'||id==='memoria'||id==='infiltrado'||id==='ovelhadoku'||id==='desenho'||id==='stop'||id==='uno'||id==='salve')?'animados':'3d';
+  const card=document.createElement('article'); card.className='jogo-tile cor-'+id; card.dataset.jogo=id; card.dataset.secao=(id==='viuva'||id==='memoria'||id==='infiltrado'||id==='ovelhadoku'||id==='desenho'||id==='stop'||id==='uno'||id==='salve')?'animados':'3d';
   card.setAttribute('aria-label',jogo.titulo);
   if(cena.selo){
    const selo=document.createElement('span'); selo.className='jogo-selo '+cena.classe;
@@ -11818,9 +12103,9 @@ function renderizarJogoDavi(){
    entrar.textContent='🚫 Bloqueado';
   else entrar.innerHTML='<span class="play-tri" aria-hidden="true"></span>'+
    ((p0&&p0.faseMaxima>0&&p0.concluiu===0)?'Continuar':'Entrar');
-  const abrir=()=>abrirTelaJogo(id);
-  entrar.onclick=abrir;
-  card.onclick=e=>{ if(!e.target.closest('button')) abrir(); };
+  // Sem onclick no card/botão: quem abre é o ouvinte único da
+  // Biblioteca (delegação + toque), que sobrevive à grade ser
+  // refeita. Ver ligarToqueBibliotecaJogos abaixo.
   card.append(aviso,entrar);
   caixa.appendChild(card);
   if(window._obsCenasJogos) window._obsCenasJogos.observe(card);
@@ -11831,7 +12116,149 @@ function renderizarJogoDavi(){
  // vem o título e os cards das salas. Na tela de um jogo, some
  // junto com a grade (mostrarBibliotecaJogos).
  renderizarSalaoJogos(caixa);
+ montarVitrinePS4(caixa);
 }
+// ===== Vitrine estilo PS4 =====
+// Fileira horizontal: tocar num jogo seleciona (cresce, borda
+// branca, fundo muda pra cor dele); tocar no escolhido abre a
+// tela do jogo. A selecao nao refaz a grade (so troca classes e
+// o heroi), entao o toque nunca se perde no meio do caminho.
+let jogoSelecionadoPS4='jesus', abaJogosPS4='3d';
+const DESCRICOES_PS4={
+ jesus:'Ande com Jesus pelos 3 anos do ministério dele, do batismo no Jordão à Santa Ceia.',
+ escolhe:'Você é Davi, o pastorzinho que Deus escolheu para ser rei. Mapa grande, eggs escondidos!',
+ golias:'Do recado de Jessé à pedra na testa do gigante: seis fases em 1 Samuel 17.',
+ davi:'Fuja de Saul sem se vingar: poupe o rei duas vezes e confie em Deus.',
+ arca:'Leve os animais de dois em dois até a arca, sozinho ou com amigos.',
+ viuva:'O azeite que não acaba: pegue as vasilhas e feche a porta.',
+ memoria:'Ache os casais de animais e junte todos dentro da arca.',
+ infiltrado:'Quem está com a palavra diferente? Descreva, ouça e vote.',
+ ovelhadoku:'Encontre as ovelhas perdidas escondidas na grade de cores.',
+ desenho:'Desenhe objetos da Bíblia e adivinhe os desenhos dos amigos.',
+ stop:'Roleta da letra e 8 temas da Bíblia: preencha correndo e dê STOP!',
+ uno:'Uno de Jesus: combine cor ou número e grite JESUS! com 1 carta.',
+ salve:'Complete a palavra da Bíblia antes que o leão pegue a ovelhinha.'
+};
+function montarVitrinePS4(caixa){
+ // O Ministerio entra na mesma fileira, na frente de todos.
+ const destaque=document.querySelector('#jogo-jesus-conteudo .jogo-tile');
+ if(destaque&&destaque.parentNode!==caixa) caixa.prepend(destaque);
+ aplicarAbaJogosPS4();
+ selecionarJogoPS4(jogoSelecionadoPS4,false);
+ const heroi=document.getElementById('jogos-ps4-heroi');
+ if(heroi&&!heroi.dataset.ligado){
+  heroi.dataset.ligado='1';
+  heroi.addEventListener('click',()=>abrirTelaJogo(jogoSelecionadoPS4));
+  heroi.addEventListener('keydown',e=>{
+   if(e.key==='Enter'||e.key===' '){ e.preventDefault(); abrirTelaJogo(jogoSelecionadoPS4); }
+  });
+ }
+}
+function selecionarAbaJogosPS4(aba){
+ abaJogosPS4=aba;
+ aplicarAbaJogosPS4();
+ // selecionar o primeiro jogo da aba (o Salao nao tem jogo)
+ if(aba!=='salao'){
+  const primeiro=document.querySelector(
+   '#jogos-conteudo .jogo-tile[data-secao="'+aba+'"]');
+  if(primeiro) selecionarJogoPS4(primeiro.dataset.jogo,true);
+ }
+}
+function aplicarAbaJogosPS4(){
+ document.querySelectorAll('#jogos-ps4-abas button').forEach(b=>{
+  const ativa=b.dataset.abaJogos===abaJogosPS4;
+  b.classList.toggle('ativa',ativa);
+  b.setAttribute('aria-selected',ativa?'true':'false');
+ });
+ document.querySelectorAll('#jogos-conteudo .jogo-tile').forEach(card=>{
+  card.style.display=(abaJogosPS4!=='salao'&&card.dataset.secao===abaJogosPS4)?'':'none';
+ });
+ const salao=document.getElementById('salao-jogos');
+ if(salao) salao.style.display=abaJogosPS4==='salao'?'':'none';
+ const heroi=document.getElementById('jogos-ps4-heroi');
+ if(heroi) heroi.style.display=abaJogosPS4==='salao'?'none':'';
+}
+function selecionarJogoPS4(id,rolar){
+ jogoSelecionadoPS4=id;
+ document.querySelectorAll('#jogos-conteudo .jogo-tile').forEach(card=>{
+  card.classList.toggle('selecionado',card.dataset.jogo===id);
+ });
+ const heroi=document.getElementById('jogos-ps4-heroi');
+ if(heroi){
+  heroi.className='jogos-ps4-heroi cor-'+id;
+  const titulo=(JOGOS_BIBLICOS[id]&&JOGOS_BIBLICOS[id].titulo)||
+   (id==='jesus'?'Ministério de Jesus':id);
+  document.getElementById('ps4-heroi-titulo').textContent=titulo;
+  document.getElementById('ps4-heroi-desc').textContent=DESCRICOES_PS4[id]||'';
+  const cena=document.getElementById('ps4-heroi-cena');
+  cena.innerHTML='';
+  ((CENAS_JOGOS[id]&&CENAS_JOGOS[id].emoji)||['🎮']).forEach(e=>{
+   const sp=document.createElement('span'); sp.textContent=e; cena.appendChild(sp);
+  });
+  heroi.setAttribute('aria-label','Abrir '+titulo);
+ }
+ if(rolar){
+  const card=document.querySelector('#jogos-conteudo .jogo-tile[data-jogo="'+id+'"]');
+  const caixa=document.getElementById('jogos-conteudo');
+  if(card&&caixa){
+   caixa.scrollTo({left:Math.max(0,card.offsetLeft-(caixa.clientWidth-card.offsetWidth)/2),
+    behavior:'smooth'});
+  }
+ }
+}
+// ===== Toque na Biblioteca: abrir de primeira (David, 2026-12-26) =====
+// "Ao clicar no jogo não abre. Sai e clica novamente abre" — em
+// todos os jogos. Causa: o clique morava no card/botão, e a grade
+// é refeita por baixo do dedo (sincronização da nuvem ao abrir a
+// aba Jogos, card do Ministério refeito a cada 8s): o toque caía
+// num nó já trocado e o clique se perdia; no segundo toque, com a
+// grade assentada, abria. Correção em três camadas:
+// 1) renderizarJogoDavi/renderizarCardJesus não refazem o que não
+//    mudou (assinatura acima e em jogo-jesus.js);
+// 2) ouvinte único por delegação (data-jogo no card): card refeito
+//    continua abrindo, inclusive pelo teclado (Enter no Entrar);
+// 3) no dedo/mouse, abre no soltar (pointerup) se desceu e subiu
+//    no mesmo jogo — mesmo que o card tenha sido trocado no meio
+//    do toque — e o clique que vem logo depois é segurado para
+//    não abrir duas vezes. Rolar a grade cancela (mexeu >12px).
+let toqueBiblioteca=null, cliqueBibliotecaSegurado=null;
+function jogoDoToqueBiblioteca(e){
+ const alvo=e.target;
+ if(!alvo||!alvo.closest) return null;
+ const card=alvo.closest('.jogo-tile[data-jogo]');
+ if(!card||telaJogoAberta) return null;
+ const aba=document.getElementById('jogos');
+ if(!aba||!aba.contains(card)||!aba.classList.contains('active')) return null;
+ return card.dataset.jogo;
+}
+document.addEventListener('pointerdown',e=>{
+ if(e.button!==undefined&&e.button!==0){ toqueBiblioteca=null; return; }
+ const id=jogoDoToqueBiblioteca(e);
+ toqueBiblioteca=id?{id:id,x:e.clientX||0,y:e.clientY||0}:null;
+},true);
+document.addEventListener('pointermove',e=>{
+ if(toqueBiblioteca&&Math.hypot((e.clientX||0)-toqueBiblioteca.x,
+    (e.clientY||0)-toqueBiblioteca.y)>12) toqueBiblioteca=null;
+},true);
+document.addEventListener('pointercancel',()=>{ toqueBiblioteca=null; },true);
+document.addEventListener('pointerup',e=>{
+ const toque=toqueBiblioteca; toqueBiblioteca=null;
+ if(!toque) return;
+ if(jogoDoToqueBiblioteca(e)!==toque.id) return;
+ cliqueBibliotecaSegurado={id:toque.id,em:Date.now()};
+ if(toque.id!==jogoSelecionadoPS4){ selecionarJogoPS4(toque.id,true); return; }
+ abrirTelaJogo(toque.id);
+},true);
+document.addEventListener('click',e=>{
+ const id=jogoDoToqueBiblioteca(e);
+ if(!id) return;
+ if(cliqueBibliotecaSegurado&&cliqueBibliotecaSegurado.id===id&&
+    Date.now()-cliqueBibliotecaSegurado.em<700){
+  cliqueBibliotecaSegurado=null; return; // já abriu no soltar o dedo
+ }
+ if(id!==jogoSelecionadoPS4){ selecionarJogoPS4(id,true); return; }
+ abrirTelaJogo(id);
+},true);
 function iniciarFaseJogo(jogoId,indice){
  const caixa=document.getElementById('jogos-conteudo'); if(!caixa) return; caixa.classList.remove('grade-jogos');
  const jogo=JOGOS_BIBLICOS[jogoId], fase=jogo.fases[indice];
@@ -12202,14 +12629,110 @@ function carregarBiblia(){
  })();
  return carregando;
 }
+const CAPITULOS_LIVROS=[50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22];
+let testamentoAberto='at';
 function mostrarLivros(){
- const c=document.getElementById('biblia-conteudo'); c.innerHTML='';
- [["Antigo Testamento",0,39],["Novo Testamento",39,66]].forEach(([titulo,inicio,fim])=>{
-  const h=document.createElement('h3'); h.textContent=titulo; c.appendChild(h);
-  const g=document.createElement('div'); g.className='grid';
-  for(let i=inicio;i<fim;i++){ const b=document.createElement('button'); b.textContent=LIVROS[i]; b.onclick=()=>abrirLivro(i); g.appendChild(b); }
-  c.appendChild(g);
+ try{ if(typeof fecharSelecaoBiblia==='function') fecharSelecaoBiblia(); }catch(e){}
+ const c=document.getElementById('biblia-conteudo'); if(!c) return; c.innerHTML='';
+ const barra=document.createElement('div'); barra.className='testamentos-biblia';
+ [['at','Antigo Testamento',0,39],['nt','Novo Testamento',39,66]].forEach(([chave,titulo,inicio,fim])=>{
+  const b=document.createElement('button'); b.type='button'; b.textContent=titulo;
+  b.className=testamentoAberto===chave?'ativo':'';
+  b.setAttribute('aria-expanded',testamentoAberto===chave?'true':'false');
+  b.onclick=()=>{ testamentoAberto=testamentoAberto===chave?null:chave; mostrarLivros(); };
+  barra.appendChild(b);
+  if(testamentoAberto===chave){
+   const g=document.createElement('div'); g.className='grid livros-biblia';
+   for(let i=inicio;i<fim;i++){
+    const livro=document.createElement('button'); livro.type='button';
+    const nome=document.createElement('b'); nome.textContent=LIVROS[i];
+    const caps=document.createElement('span');
+    caps.textContent=CAPITULOS_LIVROS[i]+(CAPITULOS_LIVROS[i]===1?' capítulo':' capítulos');
+    livro.append(nome,caps); livro.onclick=()=>abrirLivro(i); g.appendChild(livro);
+   }
+   // A grade entra logo abaixo da barra, depois dos dois botões.
+   barra._grade=g;
+  }
  });
+ c.appendChild(barra);
+ if(barra._grade) c.appendChild(barra._grade);
+}
+// Versículo do dia na aba Bíblia: o mesmo do meio-dia, fixo pela data.
+// 📷 de um lado gera a imagem com o versículo escrito nela; do outro,
+// compartilhar (Web Share ou copiar texto + link).
+function renderizarVersiculoDiaBiblia(){
+ const caixa=document.getElementById('versiculo-dia'); if(!caixa) return;
+ if(!DEVOCIONAIS){
+  carregarDevocionais();
+  caixa.innerHTML='<div class="versiculo-dia"><small>✦ VERSÍCULO DO DIA ✦</small><p>Carregando a Palavra de hoje…</p></div>';
+  return;
+ }
+ const dev=versiculoDoDia(new Date());
+ caixa.innerHTML='';
+ const banner=document.createElement('div'); banner.className='versiculo-dia';
+ const rotulo=document.createElement('small'); rotulo.textContent='✦ VERSÍCULO DO DIA ✦';
+ const texto=document.createElement('p'); texto.textContent='“'+dev.versiculo+'”';
+ const ref=document.createElement('b'); ref.textContent=dev.ref;
+ const camera=document.createElement('button'); camera.type='button';
+ camera.className='btn-versiculo-dia camera'; camera.title='Criar imagem do versículo';
+ camera.setAttribute('aria-label','Criar imagem do versículo do dia');
+ camera.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+ camera.onclick=()=>criarImagemVerso({texto:dev.versiculo},dev.ref);
+ const compartilhar=document.createElement('button'); compartilhar.type='button';
+ compartilhar.className='btn-versiculo-dia compartilhar'; compartilhar.title='Compartilhar o versículo';
+ compartilhar.setAttribute('aria-label','Compartilhar o versículo do dia');
+ compartilhar.innerHTML=SVG_COMPARTILHAR;
+ compartilhar.onclick=()=>compartilharVersiculoDia(dev);
+ banner.append(camera,rotulo,texto,ref,compartilhar);
+ caixa.appendChild(banner);
+}
+async function compartilharVersiculoDia(dev){
+ const texto=textoConviteRede('“'+dev.versiculo+'” — '+dev.ref);
+ try{
+  if(navigator.share){ await navigator.share({title:'Versículo do dia — '+dev.ref,text:texto}); return; }
+  throw new Error('sem compartilhamento');
+ }catch(e){
+  if(e&&e.name==='AbortError') return;
+  let copiou=false;
+  try{ await navigator.clipboard.writeText(texto); copiou=true; }catch(e2){}
+  alert(copiou?'Versículo copiado! É só colar onde você quiser.':'“'+dev.versiculo+'” — '+dev.ref);
+ }
+}
+// ▶ Continuar lendo: guarda onde a pessoa parou (por conta, neste
+// aparelho) e abre direto naquele capítulo.
+const LS_BIBLIA_POSICAO='rc_biblia_posicao';
+function posicaoBiblia(){
+ const tudo=lerLS(LS_BIBLIA_POSICAO,{});
+ const p=tudo[chaveProgresso()];
+ return (p&&Number.isInteger(p.livro)&&p.livro>=0&&p.livro<66&&Number.isInteger(p.cap)&&p.cap>=0)?p:null;
+}
+function salvarPosicaoBiblia(livro,cap){
+ try{
+  const tudo=lerLS(LS_BIBLIA_POSICAO,{});
+  tudo[chaveProgresso()]={livro,cap};
+  gravarLS(LS_BIBLIA_POSICAO,tudo);
+ }catch(e){}
+}
+function renderizarContinuarLendo(){
+ const caixa=document.getElementById('continuar-lendo'); if(!caixa) return;
+ caixa.innerHTML='';
+ const p=posicaoBiblia();
+ const b=document.createElement('button'); b.type='button'; b.className='btn-continuar-lendo';
+ const info=document.createElement('div');
+ const titulo=document.createElement('b');
+ titulo.textContent=p?'▶ Continuar lendo':'▶ Começar a ler';
+ const onde=document.createElement('span');
+ onde.textContent=p?LIVROS[p.livro]+' '+(p.cap+1)+' · onde você parou':'Gênesis 1 · no princípio';
+ info.append(titulo,onde);
+ const play=document.createElement('span'); play.className='play'; play.textContent='▶';
+ b.append(info,play);
+ b.onclick=async()=>{
+  const destino=p||{livro:0,cap:0};
+  try{ await carregarBiblia(); }catch(e){ alert('Não consegui carregar a Bíblia. Confira a internet e tente de novo.'); return; }
+  const cap=Math.min(destino.cap,BIBLIA[destino.livro].chapters.length-1);
+  abrirCapitulo(destino.livro,cap);
+ };
+ caixa.appendChild(b);
 }
 async function abrirLivro(i){
  const c=document.getElementById('biblia-conteudo'); c.innerHTML='<p class="muted">Carregando a Bíblia…</p>';
@@ -12226,24 +12749,29 @@ async function abrirLivro(i){
 let versoDestaqueAtual=null;
 function abrirCapitulo(i,cap,verso,semRolar){
  livroAtual=i; capAtual=cap; versoDestaqueAtual=verso||null;
+ if(versoSelecionado&&(versoSelecionado.livro!==i||versoSelecionado.capitulo!==cap+1)) versoSelecionado=null;
+ salvarPosicaoBiblia(i,cap); try{ renderizarContinuarLendo(); }catch(e){}
  const c=document.getElementById('biblia-conteudo'); c.innerHTML='';
  const h=document.createElement('h3'); h.textContent=LIVROS[i]+' '+ (cap+1); c.appendChild(h);
  BIBLIA[i].chapters[cap].forEach((texto,v)=>{
   const marca=marcacaoDoVerso(i,cap+1,v+1);
   const p=document.createElement('p');
+  const naSelecao=versoSelecionado&&versoSelecionado.livro===i&&versoSelecionado.capitulo===cap+1
+   &&v+1>=versoSelecionado.versiculo&&v+1<=(versoSelecionado.versiculoFim||versoSelecionado.versiculo);
   p.className='verso'+(verso===v+1?' destaque':'')+(marca&&marca.cor?' marca-'+marca.cor:'')
-   +(versoSelecionado&&versoSelecionado.livro===i&&versoSelecionado.capitulo===cap+1&&versoSelecionado.versiculo===v+1?' selecionado':'');
-  p.id='v'+(v+1); p.title='Toque para marcar, anotar ou guardar no diário';
-  const b=document.createElement('b'); b.textContent=v+1; p.append(b,document.createTextNode(texto));
-  p.onclick=()=>selecionarVerso(i,cap+1,v+1,texto);
+   +(naSelecao?(versoSelecionado.trecho?' selecionado-trecho':' selecionado'):'');
+  p.id='v'+(v+1); p.dataset.livro=i; p.dataset.capitulo=cap+1; p.dataset.versiculo=v+1;
+  p.title='Toque: versículo inteiro · Toque duas vezes: só um trecho';
+  const b=document.createElement('b'); b.textContent=v+1; p.appendChild(b);
+  montarTextoVerso(p,texto,trechosDoVerso(i,cap+1,v+1));
+  p.onclick=ev=>tocarVerso(ev,i,cap+1,v+1,texto);
+  p.ondblclick=ev=>{ ev.preventDefault(); selecionarTrechoManual(ev,i,cap+1,v+1,texto); };
   c.appendChild(p);
   if(marca&&marca.nota){
    const nota=document.createElement('div'); nota.className='nota-verso';
    const rot=document.createElement('b'); rot.textContent='Minha nota: ';
    nota.append(rot,document.createTextNode(marca.nota)); c.appendChild(nota);
   }
-  if(versoSelecionado&&versoSelecionado.livro===i&&versoSelecionado.capitulo===cap+1&&versoSelecionado.versiculo===v+1)
-   c.appendChild(painelDoVerso());
  });
  const nav=document.createElement('div'); nav.className='navcap';
  const ant=document.createElement('button'); ant.textContent='← Anterior';
@@ -12252,6 +12780,7 @@ function abrirCapitulo(i,cap,verso,semRolar){
  const prox=document.createElement('button'); prox.textContent='Próximo →';
  prox.onclick=()=>{ if(cap<BIBLIA[i].chapters.length-1) abrirCapitulo(i,cap+1); else if(i<65) abrirCapitulo(i+1,0); };
  nav.append(ant,livros,prox); c.appendChild(nav);
+ try{ renderizarMenuSelecaoBiblia(); }catch(e){}
  if(!semRolar){ c.scrollIntoView();
   if(verso){ const el=document.getElementById('v'+verso); if(el) el.scrollIntoView({block:'center'}); } }
 }
@@ -12293,7 +12822,55 @@ async function pesquisar(){
 // Sem as tabelas no Supabase, tudo fica neste aparelho com aviso honesto
 // e sobe sozinho para a conta depois que o SQL rodar.
 const LS_MARCACOES='rc_marcacoes', LS_DIARIO='rc_diario';
-const CORES_MARCA=[['amarelo','Amarelo'],['verde','Verde'],['azul','Azul'],['rosa','Rosa']];
+const CORES_MARCA=[['amarelo','Amarelo'],['verde','Verde'],['azul','Azul'],['rosa','Rosa'],['roxo','Roxo']];
+// Trecho grifado dentro do versículo: a tabela da nuvem guarda só
+// versículo inteiro (livro/capítulo/versículo/cor/nota), então o
+// trecho fica neste aparelho, por conta. O versículo inteiro segue
+// sincronizando como sempre.
+const LS_TRECHOS='rc_trechos_marcados';
+function trechosMarcadosLocais(){ return lerLS(LS_TRECHOS,[]); }
+function trechosDoVerso(livro,capitulo,versiculo){
+ const conta=contaAtual(); if(!conta) return [];
+ return trechosMarcadosLocais()
+  .filter(t=>t.contaId===conta.id&&t.livro===livro&&t.capitulo===capitulo&&t.versiculo===versiculo&&t.cor)
+  .sort((a,b)=>a.inicio-b.inicio);
+}
+function trechoMarcadoExato(sel){
+ if(!sel||!sel.trecho) return null;
+ return trechosDoVerso(sel.livro,sel.capitulo,sel.versiculo)
+  .find(t=>t.inicio===sel.inicio&&t.fim===sel.fim)||null;
+}
+function gravarTrechoMarcado(sel,cor){
+ const conta=contaAtual(); if(!conta) return false;
+ let lista=trechosMarcadosLocais().filter(t=>!(t.contaId===conta.id&&t.livro===sel.livro
+  &&t.capitulo===sel.capitulo&&t.versiculo===sel.versiculo&&t.inicio<sel.fim&&t.fim>sel.inicio));
+ if(cor) lista.push({contaId:conta.id,livro:sel.livro,capitulo:sel.capitulo,versiculo:sel.versiculo,
+  inicio:sel.inicio,fim:sel.fim,texto:sel.texto,cor:cor,atualizadoEm:new Date().toISOString()});
+ gravarLS(LS_TRECHOS,lista);
+ return true;
+}
+function limparTrechosVerso(livro,capitulo,versiculo){
+ const conta=contaAtual(); if(!conta) return;
+ gravarLS(LS_TRECHOS,trechosMarcadosLocais().filter(t=>!(t.contaId===conta.id
+  &&t.livro===livro&&t.capitulo===capitulo&&t.versiculo===versiculo)));
+}
+// Pinta o texto do versículo com os trechos grifados (sem mexer no
+// texto: os deslocamentos são sobre o texto puro do versículo).
+function montarTextoVerso(p,texto,trechos){
+ let cursor=0;
+ (trechos||[]).forEach(t=>{
+  const ini=Math.max(cursor,Math.min(t.inicio,texto.length));
+  const fim=Math.max(ini,Math.min(t.fim,texto.length));
+  if(fim<=ini) return;
+  if(ini>cursor) p.appendChild(document.createTextNode(texto.slice(cursor,ini)));
+  const m=document.createElement('mark');
+  m.className='trecho-marcado marca-'+t.cor;
+  m.textContent=texto.slice(ini,fim);
+  p.appendChild(m);
+  cursor=fim;
+ });
+ if(cursor<texto.length) p.appendChild(document.createTextNode(texto.slice(cursor)));
+}
 function marcacoesLocais(){ return lerLS(LS_MARCACOES,[]); }
 function diarioLocal(){ return lerLS(LS_DIARIO,[]); }
 function chaveVerso(livro,capitulo,versiculo){ return livro+':'+capitulo+':'+versiculo; }
@@ -12376,83 +12953,396 @@ async function carregarMarcacoesDiario(){
 }
 function reabrirCapituloAtual(){
  if(!BIBLIA||!document.querySelector('#biblia-conteudo .verso')) return;
+ const y=window.scrollY||0;
  abrirCapitulo(livroAtual,capAtual,versoDestaqueAtual,true);
+ window.scrollTo(0,y);
 }
-function selecionarVerso(livro,capitulo,versiculo,texto){
- if(versoSelecionado&&versoSelecionado.livro===livro&&versoSelecionado.capitulo===capitulo&&versoSelecionado.versiculo===versiculo)
-  versoSelecionado=null;
- else versoSelecionado={livro,capitulo,versiculo,texto};
- reabrirCapituloAtual();
- const painel=document.querySelector('.painel-verso');
- if(painel) painel.scrollIntoView({block:'nearest'});
+// ===== Seleção de texto na Bíblia (desenho de David) =====
+// Toque num versículo = versículo INTEIRO aceso + menu embaixo.
+// Toque duas vezes = só o trecho manual (a palavra tocada acende e
+// as alças nativas do celular ajustam). Segurar e arrastar também
+// seleciona o trecho manual, sem brigar com a rolagem: arrastar
+// para rolar não seleciona; só o segurar-e-arrastar do sistema.
+var ultimoToqueVerso={chave:'',em:0};
+var menuSelecaoAberto=false;
+var notaSelecaoAberta=false;
+var timerSelecaoManual=null;
+// Aviso flutuante próprio (o aviso() dos easter eggs não é global).
+function avisoSelecaoBiblia(texto){
+ const el=document.createElement('div');
+ el.className='egg-aviso'; el.textContent=texto;
+ el.style.bottom='252px';
+ document.body.appendChild(el);
+ requestAnimationFrame(()=>el.classList.add('mostra'));
+ setTimeout(()=>{ el.classList.remove('mostra'); setTimeout(()=>el.remove(),400); },3000);
 }
-function painelDoVerso(){
- const v=versoSelecionado, conta=contaAtual(), marca=marcacaoDoVerso(v.livro,v.capitulo,v.versiculo);
- const painel=document.createElement('div'); painel.className='painel-verso';
- const titulo=document.createElement('h4');
- titulo.textContent=referenciaVerso(v.livro,v.capitulo,v.versiculo);
- painel.appendChild(titulo);
- if(!conta){
-  const aviso=document.createElement('p'); aviso.className='muted';
-  aviso.textContent='Para marcar, anotar e guardar no diário, você precisa de uma conta.';
-  const ir=document.createElement('button'); ir.textContent='Ir para o Perfil';
-  ir.onclick=()=>irParaAba('perfil');
-  const acoes=document.createElement('div'); acoes.className='acoes'; acoes.appendChild(ir);
-  painel.append(aviso,acoes);
- }else{
-  const rotulo=document.createElement('label'); rotulo.textContent='Marca-texto';
-  const cores=document.createElement('div'); cores.className='cores-marca';
-  CORES_MARCA.forEach(([cor,nome])=>{
-   const b=document.createElement('button'); b.type='button';
-   b.className='btn-cor '+cor+(marca&&marca.cor===cor?' ativa':'');
-   b.title='Marcar de '+nome.toLowerCase(); b.setAttribute('aria-label','Marcar de '+nome.toLowerCase());
-   b.onclick=()=>marcarVerso(cor);
-   cores.appendChild(b);
-  });
-  const desmarcar=document.createElement('button'); desmarcar.className='secundario';
-  desmarcar.textContent='Desmarcar'; desmarcar.onclick=()=>marcarVerso(null);
-  cores.appendChild(desmarcar);
-  painel.append(rotulo,cores);
-  const rotuloNota=document.createElement('label'); rotuloNota.textContent='Nota do devocional';
-  const caixaNota=document.createElement('textarea'); caixaNota.id='nota-verso';
-  caixaNota.placeholder='O que Deus falou com você neste versículo?';
-  caixaNota.value=marca?marca.nota||'':'';
-  const acoesNota=document.createElement('div'); acoesNota.className='acoes';
-  const salvarNota=document.createElement('button'); salvarNota.textContent='Salvar nota';
-  salvarNota.onclick=()=>salvarNotaVerso(caixaNota.value);
-  acoesNota.appendChild(salvarNota);
-  if(marca&&marca.nota){
-   const apagarNota=document.createElement('button'); apagarNota.className='perigo';
-   apagarNota.textContent='Apagar nota'; apagarNota.onclick=()=>salvarNotaVerso('');
-   acoesNota.appendChild(apagarNota);
-  }
-  painel.append(rotuloNota,caixaNota,acoesNota);
-  if(MODO_NUVEM&&(marcacoesSemTabela||diarioSemTabela)){
-   const aviso=document.createElement('p'); aviso.className='muted';
-   aviso.textContent=avisoSemTabelaDiario(); painel.appendChild(aviso);
-  }
+function referenciaSelecaoBiblia(sel){
+ const fim=sel.versiculoFim||sel.versiculo;
+ return referenciaVerso(sel.livro,sel.capitulo,sel.versiculo)+(fim>sel.versiculo?'–'+fim:'');
+}
+function limparSelecaoNativa(){
+ try{ const sel=window.getSelection(); if(sel) sel.removeAllRanges(); }catch(e){}
+}
+function atualizarClassesSelecaoBiblia(){
+ document.querySelectorAll('#biblia-conteudo .verso').forEach(p=>{
+  p.classList.remove('selecionado','selecionado-trecho');
+  const n=+p.dataset.versiculo;
+  if(versoSelecionado&&+p.dataset.livro===versoSelecionado.livro
+   &&+p.dataset.capitulo===versoSelecionado.capitulo
+   &&n>=versoSelecionado.versiculo&&n<=(versoSelecionado.versiculoFim||versoSelecionado.versiculo))
+   p.classList.add(versoSelecionado.trecho?'selecionado-trecho':'selecionado');
+ });
+}
+function fecharMenuSelecaoBiblia(){
+ menuSelecaoAberto=false;
+ const menu=document.getElementById('menu-selecao-biblia');
+ if(menu) menu.remove();
+ document.body.classList.remove('selecao-biblia-aberta');
+}
+function fecharSelecaoBiblia(){
+ versoSelecionado=null; notaSelecaoAberta=false;
+ limparSelecaoNativa();
+ atualizarClassesSelecaoBiblia();
+ fecharMenuSelecaoBiblia();
+}
+// Sair da aba Bíblia esconde o menu (não cobre as outras abas);
+// voltar mostra de novo, com o capítulo e a seleção onde estavam.
+function alternarMenuSelecaoBiblia(mostrar){
+ const menu=document.getElementById('menu-selecao-biblia');
+ if(!mostrar){
+  if(menu) menu.style.display='none';
+  document.body.classList.remove('selecao-biblia-aberta');
+  return;
  }
- const acoes=document.createElement('div'); acoes.className='acoes';
- const imagem=document.createElement('button'); imagem.className='secundario';
- imagem.textContent='Criar imagem'; imagem.onclick=()=>criarImagemVerso(v);
- acoes.appendChild(imagem);
- acoes.appendChild(botaoCompartilharWhatsApp(()=>textoConviteRede(
-  '"'+trechoCompartilhar(v.texto,400)+'" — '+referenciaVerso(v.livro,v.capitulo,v.versiculo))));
- if(conta){
-  const diario=document.createElement('button'); diario.className='secundario';
-  diario.textContent='Adicionar ao diário';
-  diario.onclick=async()=>{
-   const caixa=document.getElementById('nota-verso');
-   if(await adicionarAoDiario(referenciaVerso(v.livro,v.capitulo,v.versiculo),v.texto,
-    caixa?caixa.value.trim():(marca?marca.nota||'':''))) abrirDiarioPerfil();
+ if(versoSelecionado&&menuSelecaoAberto) renderizarMenuSelecaoBiblia();
+}
+function selecionarVersoInteiro(livro,capitulo,versiculo,texto){
+ versoSelecionado={livro:livro,capitulo:capitulo,versiculo:versiculo,versiculoFim:versiculo,
+  texto:texto,textoInteiro:texto,trecho:false,inicio:0,fim:texto.length};
+ notaSelecaoAberta=false;
+ limparSelecaoNativa();
+ menuSelecaoAberto=true;
+ atualizarClassesSelecaoBiblia();
+ renderizarMenuSelecaoBiblia();
+}
+function tocarVerso(ev,livro,capitulo,versiculo,texto){
+ // Seleção manual já feita (segurar e arrastar): o clique que vem
+ // depois não pode trocar o trecho pelo versículo inteiro.
+ const manual=infoSelecaoNativa();
+ if(manual&&manual.trecho&&manual.livro===livro&&manual.capitulo===capitulo
+  &&manual.versiculo===versiculo){ aplicarSelecaoManual(manual); return; }
+ const chave=livro+':'+capitulo+':'+versiculo, agora=Date.now();
+ const toqueDuplo=ultimoToqueVerso.chave===chave&&agora-ultimoToqueVerso.em<450;
+ ultimoToqueVerso={chave:chave,em:agora};
+ if(toqueDuplo){ selecionarTrechoManual(ev,livro,capitulo,versiculo,texto); return; }
+ const mesmo=versoSelecionado&&versoSelecionado.livro===livro
+  &&versoSelecionado.capitulo===capitulo&&versoSelecionado.versiculo===versiculo
+  &&(versoSelecionado.versiculoFim||versiculo)===versiculo;
+ if(mesmo&&!versoSelecionado.trecho){
+  if(menuSelecaoAberto) fecharSelecaoBiblia();
+  else{ menuSelecaoAberto=true; renderizarMenuSelecaoBiblia(); }
+  return;
+ }
+ selecionarVersoInteiro(livro,capitulo,versiculo,texto);
+}
+// Deslocamento (em caracteres do texto puro, sem o número) de um
+// ponto da seleção nativa dentro do <p> do versículo.
+function deslocamentoNoVerso(p,node,offset){
+ let total=0, achou=false;
+ const andar=n=>{
+  if(achou) return;
+  if(n===node){
+   if(n.nodeType===3) total+=offset;
+   else for(let i=0;i<offset&&i<n.childNodes.length;i++){
+    const f=n.childNodes[i];
+    if(f.nodeType===1&&f.tagName==='B') continue;
+    total+=f.textContent.length;
+   }
+   achou=true; return;
+  }
+  if(n.nodeType===3){ total+=n.textContent.length; return; }
+  if(n.nodeType===1&&n.tagName==='B'&&n.parentNode===p) return;
+  for(const f of n.childNodes){ andar(f); if(achou) return; }
+ };
+ andar(p);
+ return total;
+}
+function noTextoVerso(p,desloc){
+ let total=0, resultado=null;
+ const andar=n=>{
+  if(resultado) return;
+  if(n.nodeType===3){
+   if(desloc<=total+n.textContent.length) resultado={node:n,offset:desloc-total};
+   else total+=n.textContent.length;
+   return;
+  }
+  if(n.nodeType===1&&n.tagName==='B'&&n.parentNode===p) return;
+  for(const f of n.childNodes){ andar(f); if(resultado) return; }
+ };
+ andar(p);
+ return resultado;
+}
+function palavraNoPonto(x,y,p,texto){
+ let node=null, offset=0;
+ if(document.caretRangeFromPoint){
+  const r=document.caretRangeFromPoint(x,y);
+  if(r){ node=r.startContainer; offset=r.startOffset; }
+ }else if(document.caretPositionFromPoint){
+  const pos=document.caretPositionFromPoint(x,y);
+  if(pos){ node=pos.offsetNode; offset=pos.offset; }
+ }
+ if(!node||node.nodeType!==3||!p.contains(node)) return null;
+ let ini=deslocamentoNoVerso(p,node,offset), fim=ini;
+ const ehLetra=ch=>/[A-Za-zÀ-ÖØ-öø-ÿ0-9'’-]/.test(ch||'');
+ while(ini>0&&ehLetra(texto[ini-1])) ini--;
+ while(fim<texto.length&&ehLetra(texto[fim])) fim++;
+ if(fim<=ini) return null;
+ return {inicio:ini,fim:fim};
+}
+function selecionarTrechoManual(ev,livro,capitulo,versiculo,texto){
+ const manual=infoSelecaoNativa();
+ if(manual&&manual.trecho&&manual.livro===livro&&manual.capitulo===capitulo
+  &&manual.versiculo===versiculo){ aplicarSelecaoManual(manual); return; }
+ const p=document.getElementById('v'+versiculo);
+ const palavra=p&&ev?palavraNoPonto(ev.clientX,ev.clientY,p,texto):null;
+ if(!palavra){
+  if(!versoSelecionado||versoSelecionado.versiculo!==versiculo)
+   selecionarVersoInteiro(livro,capitulo,versiculo,texto);
+  avisoSelecaoBiblia('Segure o texto e arraste para selecionar só um trecho 📖');
+  return;
+ }
+ versoSelecionado={livro:livro,capitulo:capitulo,versiculo:versiculo,versiculoFim:versiculo,
+  texto:texto.slice(palavra.inicio,palavra.fim),textoInteiro:texto,trecho:true,
+  inicio:palavra.inicio,fim:palavra.fim};
+ notaSelecaoAberta=false;
+ menuSelecaoAberto=true;
+ // Acende a palavra com a seleção nativa: as alças do celular
+ // aparecem e a pessoa arrasta para ajustar o trecho.
+ try{
+  const a=noTextoVerso(p,palavra.inicio), b=noTextoVerso(p,palavra.fim);
+  if(a&&b){
+   const range=document.createRange();
+   range.setStart(a.node,a.offset); range.setEnd(b.node,b.offset);
+   const sel=window.getSelection();
+   sel.removeAllRanges(); sel.addRange(range);
+  }
+ }catch(e){}
+ atualizarClassesSelecaoBiblia();
+ renderizarMenuSelecaoBiblia();
+}
+// Lê a seleção nativa (segurar e arrastar / alças) se ela estiver
+// dentro de um versículo do capítulo aberto.
+function infoSelecaoNativa(){
+ try{
+  const sel=window.getSelection();
+  if(!sel||sel.isCollapsed||!sel.rangeCount) return null;
+  const range=sel.getRangeAt(0);
+  const versoDe=node=>{
+   const el=node&&node.nodeType===1?node:node&&node.parentElement;
+   return el&&el.closest?el.closest('#biblia-conteudo .verso'):null;
   };
-  acoes.appendChild(diario);
+  const pIni=versoDe(range.startContainer), pFim=versoDe(range.endContainer);
+  if(!pIni||!pFim) return null;
+  const livro=+pIni.dataset.livro, capitulo=+pIni.dataset.capitulo;
+  const vIni=+pIni.dataset.versiculo, vFim=+pFim.dataset.versiculo;
+  if(!BIBLIA||!BIBLIA[livro]) return null;
+  const textoDe=v=>BIBLIA[livro].chapters[capitulo-1][v-1]||'';
+  let ini=deslocamentoNoVerso(pIni,range.startContainer,range.startOffset);
+  let fim=deslocamentoNoVerso(pFim,range.endContainer,range.endOffset);
+  if(vIni===vFim){
+   const inteiro=textoDe(vIni);
+   ini=Math.max(0,Math.min(ini,inteiro.length));
+   fim=Math.max(ini,Math.min(fim,inteiro.length));
+   while(ini<fim&&/\s/.test(inteiro[ini])) ini++;
+   while(fim>ini&&/\s/.test(inteiro[fim-1])) fim--;
+   if(fim<=ini) return null;
+   const trecho=!(ini===0&&fim===inteiro.length);
+   return {livro:livro,capitulo:capitulo,versiculo:vIni,versiculoFim:vIni,
+    texto:inteiro.slice(ini,fim),textoInteiro:inteiro,trecho:trecho,inicio:ini,fim:fim};
+  }
+  const partes=[];
+  for(let v=vIni;v<=vFim;v++){
+   const t=textoDe(v);
+   partes.push(v===vIni?t.slice(ini):v===vFim?t.slice(0,fim):t);
+  }
+  const texto=partes.join(' ').replace(/\s+/g,' ').trim();
+  if(!texto) return null;
+  return {livro:livro,capitulo:capitulo,versiculo:vIni,versiculoFim:vFim,
+   texto:texto,textoInteiro:textoDe(vIni),trecho:true,inicio:ini,fim:fim};
+ }catch(e){ return null; }
+}
+function aplicarSelecaoManual(info){
+ const atual=versoSelecionado;
+ if(atual&&atual.trecho===info.trecho&&atual.livro===info.livro
+  &&atual.capitulo===info.capitulo&&atual.versiculo===info.versiculo
+  &&(atual.versiculoFim||atual.versiculo)===(info.versiculoFim||info.versiculo)
+  &&atual.inicio===info.inicio&&atual.fim===info.fim) return;
+ versoSelecionado=info;
+ notaSelecaoAberta=false;
+ menuSelecaoAberto=true;
+ atualizarClassesSelecaoBiblia();
+ renderizarMenuSelecaoBiblia();
+}
+// Ajustar pelas alças atualiza o menu sozinho (com respiro, para
+// não redesenhar a cada milímetro do arrasto no A12).
+document.addEventListener('selectionchange',()=>{
+ clearTimeout(timerSelecaoManual);
+ timerSelecaoManual=setTimeout(()=>{
+  const info=infoSelecaoNativa();
+  if(info) aplicarSelecaoManual(info);
+ },140);
+});
+function corAtualSelecaoBiblia(){
+ const sel=versoSelecionado; if(!sel) return null;
+ if(sel.trecho&&(sel.versiculoFim||sel.versiculo)===sel.versiculo){
+  const t=trechoMarcadoExato(sel);
+  return t?t.cor:null;
  }
- const fechar=document.createElement('button'); fechar.className='secundario';
- fechar.textContent='Fechar'; fechar.onclick=()=>{ versoSelecionado=null; reabrirCapituloAtual(); };
- acoes.appendChild(fechar);
- painel.appendChild(acoes);
- return painel;
+ const marca=marcacaoDoVerso(sel.livro,sel.capitulo,sel.versiculo);
+ return marca?marca.cor:null;
+}
+function renderizarMenuSelecaoBiblia(){
+ const antigo=document.getElementById('menu-selecao-biblia');
+ if(!versoSelecionado||!menuSelecaoAberto){
+  if(antigo) antigo.remove();
+  document.body.classList.remove('selecao-biblia-aberta');
+  return;
+ }
+ const sel=versoSelecionado, conta=contaAtual();
+ const marca=marcacaoDoVerso(sel.livro,sel.capitulo,sel.versiculo);
+ const corAtual=corAtualSelecaoBiblia();
+ const notaAntiga=document.getElementById('nota-verso-menu');
+ const valorNota=notaAntiga?notaAntiga.value:null;
+ if(antigo) antigo.remove();
+ const menu=document.createElement('div');
+ menu.id='menu-selecao-biblia'; menu.className='menu-selecao-biblia';
+ menu.setAttribute('role','toolbar');
+ menu.setAttribute('aria-label','Opções do texto selecionado');
+ // Clicar nos botões não apaga a seleção nativa do trecho (PC).
+ menu.addEventListener('mousedown',ev=>{
+  if(!/TEXTAREA|INPUT/.test(ev.target.tagName)) ev.preventDefault();
+ });
+ const topo=document.createElement('div'); topo.className='menu-sel-topo';
+ const ref=document.createElement('span'); ref.className='ref';
+ ref.textContent=referenciaSelecaoBiblia(sel);
+ const modo=document.createElement('span'); modo.className='modo';
+ modo.textContent=sel.trecho?'Trecho selecionado':'Versículo inteiro';
+ const fechar=document.createElement('button'); fechar.type='button';
+ fechar.className='menu-sel-fechar'; fechar.textContent='✕';
+ fechar.title='Fechar'; fechar.setAttribute('aria-label','Fechar seleção');
+ fechar.onclick=fecharSelecaoBiblia;
+ topo.append(ref,modo,fechar);
+ menu.appendChild(topo);
+ const cores=document.createElement('div'); cores.className='cores-marca menu-sel-cores';
+ CORES_MARCA.forEach(([cor,nome])=>{
+  const b=document.createElement('button'); b.type='button';
+  b.className='btn-cor '+cor+(corAtual===cor?' ativa':'');
+  b.title='Grifar de '+nome.toLowerCase();
+  b.setAttribute('aria-label','Grifar de '+nome.toLowerCase());
+  b.onclick=()=>marcarVerso(cor);
+  cores.appendChild(b);
+ });
+ menu.appendChild(cores);
+ const acoes=document.createElement('div'); acoes.className='menu-sel-acoes';
+ const acao=(icone,rotulo,fn)=>{
+  const b=document.createElement('button'); b.type='button';
+  const i=document.createElement('b'); i.textContent=icone;
+  b.append(i,document.createTextNode(rotulo));
+  b.onclick=fn; acoes.appendChild(b); return b;
+ };
+ acao('⭐','Marcar',()=>marcarVerso(corAtual?null:'amarelo'));
+ acao('📋','Copiar',copiarSelecaoBiblia);
+ acao('📷','Imagem',imagemSelecaoBiblia);
+ acao('↗','Compartilhar',compartilharSelecaoBiblia);
+ menu.appendChild(acoes);
+ const extra=document.createElement('div'); extra.className='menu-sel-extra';
+ if(conta){
+  const nota=document.createElement('button'); nota.type='button';
+  nota.textContent='📝 Nota';
+  nota.onclick=()=>{ notaSelecaoAberta=!notaSelecaoAberta; renderizarMenuSelecaoBiblia();
+   const caixa=document.getElementById('nota-verso-menu'); if(caixa) caixa.focus(); };
+  extra.appendChild(nota);
+  const diario=document.createElement('button'); diario.type='button';
+  diario.textContent='📔 Diário';
+  diario.onclick=async()=>{
+   const caixa=document.getElementById('nota-verso-menu');
+   if(await adicionarAoDiario(referenciaSelecaoBiblia(sel),sel.texto,
+    caixa?caixa.value.trim():(marca?marca.nota||'':''))){
+    fecharSelecaoBiblia(); abrirDiarioPerfil();
+   }
+  };
+  extra.appendChild(diario);
+  if(corAtual){
+   const desmarcar=document.createElement('button'); desmarcar.type='button';
+   desmarcar.textContent='Desmarcar';
+   desmarcar.onclick=()=>marcarVerso(null);
+   extra.appendChild(desmarcar);
+  }
+  if(MODO_NUVEM&&(marcacoesSemTabela||diarioSemTabela)){
+   const avisoSem=document.createElement('span');
+   avisoSem.style.cssText='color:#9fc2e8;font-size:11.5px';
+   avisoSem.textContent=avisoSemTabelaDiario();
+   extra.appendChild(avisoSem);
+  }
+ }else{
+  const entrar=document.createElement('button'); entrar.type='button';
+  entrar.textContent='Entrar para marcar e anotar';
+  entrar.onclick=()=>irParaAba('perfil');
+  extra.appendChild(entrar);
+ }
+ menu.appendChild(extra);
+ if(conta&&notaSelecaoAberta){
+  const caixaNota=document.createElement('textarea');
+  caixaNota.id='nota-verso-menu'; caixaNota.rows=3;
+  caixaNota.placeholder='O que Deus falou com você neste texto?';
+  caixaNota.value=valorNota!==null?valorNota:(marca?marca.nota||'':'');
+  menu.appendChild(caixaNota);
+  const acoesNota=document.createElement('div'); acoesNota.className='menu-sel-extra';
+  const salvar=document.createElement('button'); salvar.type='button';
+  salvar.textContent='Salvar nota';
+  salvar.onclick=()=>salvarNotaVerso(caixaNota.value);
+  acoesNota.appendChild(salvar);
+  if(marca&&marca.nota){
+   const apagar=document.createElement('button'); apagar.type='button';
+   apagar.textContent='Apagar nota';
+   apagar.onclick=()=>salvarNotaVerso('');
+   acoesNota.appendChild(apagar);
+  }
+  menu.appendChild(acoesNota);
+ }
+ const dica=document.createElement('p'); dica.className='menu-sel-dica';
+ dica.textContent=sel.trecho
+  ?'Arraste as alças para ajustar o trecho.'
+  :'Toque duas vezes para selecionar só um trecho.';
+ menu.appendChild(dica);
+ document.body.appendChild(menu);
+ document.body.classList.add('selecao-biblia-aberta');
+}
+async function copiarSelecaoBiblia(){
+ const sel=versoSelecionado; if(!sel) return;
+ const texto='“'+sel.texto+'” — '+referenciaSelecaoBiblia(sel);
+ let copiou=false;
+ try{ await navigator.clipboard.writeText(texto); copiou=true; }catch(e){}
+ if(!copiou){
+  try{
+   const caixa=document.createElement('textarea');
+   caixa.value=texto; caixa.style.position='fixed'; caixa.style.opacity='0';
+   document.body.appendChild(caixa); caixa.select();
+   copiou=document.execCommand('copy'); caixa.remove();
+  }catch(e){}
+ }
+ avisoSelecaoBiblia(copiou?'📋 Copiado: '+referenciaSelecaoBiblia(sel)
+  :'Não consegui copiar neste aparelho.');
+}
+function imagemSelecaoBiblia(){
+ const sel=versoSelecionado; if(!sel) return;
+ criarImagemVerso({texto:sel.texto},referenciaSelecaoBiblia(sel));
+ fecharMenuSelecaoBiblia();
+}
+function compartilharSelecaoBiblia(){
+ const sel=versoSelecionado; if(!sel) return;
+ compartilharWhatsApp(textoConviteRede(
+  '“'+trechoCompartilhar(sel.texto,400)+'” — '+referenciaSelecaoBiblia(sel)));
 }
 async function gravarMarcacao(livro,capitulo,versiculo,cor,nota){
  const conta=contaAtual(); if(!conta) return false;
@@ -12483,11 +13373,25 @@ async function gravarMarcacao(livro,capitulo,versiculo,cor,nota){
 }
 async function marcarVerso(cor){
  const v=versoSelecionado; if(!v) return;
- const marca=marcacaoDoVerso(v.livro,v.capitulo,v.versiculo);
- if(await gravarMarcacao(v.livro,v.capitulo,v.versiculo,cor,marca?marca.nota:'')){
+ if(!contaAtual()){ avisoSelecaoBiblia('Para marcar, você precisa de uma conta.'); return; }
+ // Trecho de um versículo só: grifa só o trecho, sem tocar na
+ // marcação do versículo inteiro que já existia.
+ if(v.trecho&&(v.versiculoFim||v.versiculo)===v.versiculo){
+  gravarTrechoMarcado(v,cor);
   if(cor) registrarMarcacaoDoDia(v.livro,v.capitulo,v.versiculo);
+  limparSelecaoNativa();
   reabrirCapituloAtual();
+  return;
  }
+ const fim=v.versiculoFim||v.versiculo;
+ for(let n=v.versiculo;n<=fim;n++){
+  const marca=marcacaoDoVerso(v.livro,v.capitulo,n);
+  if(await gravarMarcacao(v.livro,v.capitulo,n,cor,marca?marca.nota:'')){
+   if(cor) registrarMarcacaoDoDia(v.livro,v.capitulo,n);
+   if(!cor) limparTrechosVerso(v.livro,v.capitulo,n);
+  }
+ }
+ reabrirCapituloAtual();
 }
 // Marcar 10 textos da Bíblia no dia = +5, uma vez por dia. Conta
 // textos distintos marcados naquele dia (desmarcar/remarcar o
@@ -12515,7 +13419,10 @@ function registrarMarcacaoDoDia(livro,capitulo,versiculo){
 async function salvarNotaVerso(nota){
  const v=versoSelecionado; if(!v) return;
  const marca=marcacaoDoVerso(v.livro,v.capitulo,v.versiculo);
- if(await gravarMarcacao(v.livro,v.capitulo,v.versiculo,marca?marca.cor:null,nota)) reabrirCapituloAtual();
+ if(await gravarMarcacao(v.livro,v.capitulo,v.versiculo,marca?marca.cor:null,nota)){
+  notaSelecaoAberta=false;
+  reabrirCapituloAtual();
+ }
 }
 // ===== Criador de imagem do versículo =====
 let imagemVersoAtual=null;
@@ -12529,8 +13436,8 @@ function quebrarTextoImagem(ctx,texto,larguraMax){
  if(linha) linhas.push(linha);
  return linhas;
 }
-function criarImagemVerso(v){
- const referencia=referenciaVerso(v.livro,v.capitulo,v.versiculo);
+function criarImagemVerso(v,referenciaPronta){
+ const referencia=referenciaPronta||referenciaVerso(v.livro,v.capitulo,v.versiculo);
  const canvas=document.createElement('canvas'); canvas.width=1080; canvas.height=1080;
  const ctx=canvas.getContext('2d');
  const fundo=ctx.createLinearGradient(0,0,1080,1080);
@@ -15505,9 +16412,112 @@ function criarLivroPe(livro,prog){
  return btn;
 }
 function criarPrateleira(lista,prog){
- const grade=document.createElement('div'); grade.className='prateleira';
- lista.forEach(livro=>grade.appendChild(criarLivroPe(livro,prog)));
- return grade;
+ // Livros girando estilo Xbox 360: passar o dedo e eles vêm
+ // girando; o do meio fica grande de frente, os lados virados.
+ // Tocar no do meio abre; tocar no do lado traz pro meio.
+ const caixa=document.createElement('div'); caixa.className='livros-carrossel';
+ if(!lista.length) return caixa;
+ let indice=0, arrastoX=null, arrastou=false;
+ const palco=document.createElement('div'); palco.className='livros-palco';
+ palco.setAttribute('role','listbox');
+ palco.setAttribute('aria-label','Livros: passe o dedo para girar');
+ const botoes=lista.map((livro,i)=>{
+  const btn=document.createElement('button'); btn.type='button';
+  btn.className='livro-giro'; btn.dataset.livro=livro.id;
+  btn.setAttribute('aria-label',livro.titulo+', de '+livro.autor);
+  const capa=document.createElement('span'); capa.className='capa-livro';
+  capa.style.setProperty('--capa1',livro.capa1||'#12568f');
+  capa.style.setProperty('--capa2',livro.capa2||'#0b2f52');
+  const orn=document.createElement('span'); orn.className='capa-ornamento'; orn.textContent='✦';
+  const ct=document.createElement('span'); ct.className='capa-titulo'; ct.textContent=livro.titulo;
+  const ca=document.createElement('span'); ca.className='capa-autor'; ca.textContent=livro.autor;
+  capa.append(orn,ct,ca);
+  btn.appendChild(capa);
+  btn.onclick=()=>{
+   if(arrastou) return;
+   if(i===indice) abrirLivroBiblioteca(livro.id,autorAberto);
+   else irPara(i);
+  };
+  palco.appendChild(btn);
+  return btn;
+ });
+ const info=document.createElement('div'); info.className='livros-info';
+ const controles=document.createElement('div'); controles.className='livros-controles';
+ const ant=document.createElement('button'); ant.type='button'; ant.className='livros-seta';
+ ant.textContent='‹'; ant.setAttribute('aria-label','Livro anterior');
+ const ler=document.createElement('button'); ler.type='button'; ler.className='livros-ler';
+ const prox=document.createElement('button'); prox.type='button'; prox.className='livros-seta';
+ prox.textContent='›'; prox.setAttribute('aria-label','Próximo livro');
+ controles.append(ant,ler,prox);
+ const contador=document.createElement('div'); contador.className='livros-contador';
+ caixa.append(palco,info,controles,contador);
+ function desenhar(desloc){
+  const frac=desloc||0;
+  botoes.forEach((btn,i)=>{
+   const d=i-indice+frac, ad=Math.abs(d);
+   const x=d*62, giro=Math.max(-52,Math.min(52,d*-40));
+   const escala=Math.max(.62,1-ad*.13);
+   btn.style.transform='translateX('+x+'%) translateZ('+(-ad*95)+'px) rotateY('+giro+'deg) scale('+escala+')';
+   btn.style.zIndex=String(50-Math.round(ad*10));
+   btn.style.opacity=ad>3.4?'0':String(Math.max(.35,1-ad*.24));
+   btn.style.pointerEvents=ad>3.4?'none':'auto';
+   btn.classList.toggle('meio',i===indice&&!frac);
+   btn.tabIndex=i===indice?0:-1;
+   btn.setAttribute('aria-selected',i===indice?'true':'false');
+  });
+  const livro=lista[indice], p=prog[livro.id];
+  info.innerHTML='';
+  const t=document.createElement('b'); t.textContent=livro.titulo;
+  const a=document.createElement('span'); a.className='muted'; a.textContent=livro.autor;
+  info.append(t,a);
+  if(p&&p.total>1){
+   const barra=document.createElement('span'); barra.className='livro-progresso';
+   const dentro=document.createElement('div');
+   dentro.style.width=Math.min(100,Math.round(((p.pagina+1)/p.total)*100))+'%';
+   barra.appendChild(dentro);
+   const onde=document.createElement('span'); onde.className='muted';
+   onde.textContent='Você parou na página '+(p.pagina+1)+' de '+p.total+'.';
+   info.append(barra,onde);
+  }
+  ler.textContent=(p&&p.pagina>0?'Continuar lendo':'Ler')+' 📖';
+  contador.textContent=(indice+1)+' de '+lista.length+' · passe o dedo para girar';
+  ant.disabled=indice<=0; prox.disabled=indice>=lista.length-1;
+  ant.style.opacity=ant.disabled?.35:1; prox.style.opacity=prox.disabled?.35:1;
+ }
+ function irPara(i){
+  indice=Math.max(0,Math.min(lista.length-1,i));
+  desenhar(0);
+ }
+ ant.onclick=()=>irPara(indice-1);
+ prox.onclick=()=>irPara(indice+1);
+ ler.onclick=()=>abrirLivroBiblioteca(lista[indice].id,autorAberto);
+ palco.addEventListener('pointerdown',e=>{
+  arrastoX=e.clientX; arrastou=false;
+  try{ palco.setPointerCapture(e.pointerId); }catch(err){}
+ });
+ palco.addEventListener('pointermove',e=>{
+  if(arrastoX===null) return;
+  const dx=e.clientX-arrastoX;
+  if(Math.abs(dx)>8) arrastou=true;
+  if(arrastou) desenhar(dx/130);
+ });
+ function soltar(e){
+  if(arrastoX===null) return;
+  const dx=e.clientX-arrastoX;
+  arrastoX=null;
+  if(arrastou){
+   irPara(indice-Math.round(dx/85));
+   setTimeout(()=>{ arrastou=false; },60);
+  }
+ }
+ palco.addEventListener('pointerup',soltar);
+ palco.addEventListener('pointercancel',()=>{ arrastoX=null; desenhar(0); });
+ palco.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'){ e.preventDefault(); irPara(indice-1); }
+  if(e.key==='ArrowRight'){ e.preventDefault(); irPara(indice+1); }
+ });
+ desenhar(0);
+ return caixa;
 }
 function renderizarLivros(){
  const caixa=document.getElementById('livros-lista'); if(!caixa) return;
@@ -15992,29 +17002,30 @@ function alternarCorpoFilme(btn,corpo,montar){
  else{ corpo.style.display='none'; corpo.innerHTML=''; delete corpo.dataset.montado; }
  btn.setAttribute('aria-expanded',abrirCorpo?'true':'false');
 }
-function itemFilme(filme){
- const item=document.createElement('div'); item.className='filme-item';
- const btn=document.createElement('button'); btn.type='button'; btn.className='filme-titulo';
- btn.textContent=filme.titulo; btn.setAttribute('aria-expanded','false');
- const corpo=document.createElement('div'); corpo.className='filme-corpo'; corpo.style.display='none';
- btn.onclick=()=>alternarCorpoFilme(btn,corpo,c=>{
-  const sin=document.createElement('p'); sin.className='filme-sinopse'; sin.textContent=filme.sinopse;
-  const cred=document.createElement('p'); cred.className='muted filme-creditos';
-  cred.textContent=(filme.ano?filme.ano+' · ':'')+filme.creditos;
-  c.append(sin,cred);
-  if(filme.youtube) c.appendChild(playerYoutubeFilme(filme.youtube,filme.titulo));
-  else if(filme.fora){
-   c.appendChild(quadradoPretoFilme(filme.fora,'Assistir '+filme.titulo));
-   const aviso=document.createElement('p'); aviso.className='muted filme-aviso-fora';
-   aviso.textContent='Toque no play: o filme abre direto no player oficial, em nova aba. A Rede Cristã continua aberta aqui atrás.';
-   c.appendChild(aviso);
-  }
-  else if(filme.chosen) c.appendChild(gradeTemporadas(CHOSEN_TEMPORADAS,true));
-  else if(filme.superbook) c.appendChild(gradeTemporadas(SUPERBOOK_TEMPORADAS,false));
-  else if(filme.episodios) c.appendChild(listaEpisodios(filme.episodios));
- });
- item.append(btn,corpo);
- return item;
+function capaDoFilme(filme){
+ // A própria capa do filme: thumbnail oficial do vídeo dele.
+ // Série: capa do primeiro episódio. Sem vídeo (The Chosen e os
+ // de fora), volta null e o cartão usa fundo bonito com o título.
+ const id=filme.youtube||
+  (filme.episodios&&filme.episodios[0]&&filme.episodios[0][1])||
+  (filme.superbook?SUPERBOOK_TEMPORADAS[0].eps[0][1]:null);
+ return id?('https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'):null;
+}
+function montarCorpoFilme(filme,c){
+ const sin=document.createElement('p'); sin.className='filme-sinopse'; sin.textContent=filme.sinopse;
+ const cred=document.createElement('p'); cred.className='muted filme-creditos';
+ cred.textContent=(filme.ano?filme.ano+' · ':'')+filme.creditos;
+ c.append(sin,cred);
+ if(filme.youtube) c.appendChild(playerYoutubeFilme(filme.youtube,filme.titulo));
+ else if(filme.fora){
+  c.appendChild(quadradoPretoFilme(filme.fora,'Assistir '+filme.titulo));
+  const aviso=document.createElement('p'); aviso.className='muted filme-aviso-fora';
+  aviso.textContent='Toque no play: o filme abre direto no player oficial, em nova aba. A Rede Cristã continua aberta aqui atrás.';
+  c.appendChild(aviso);
+ }
+ else if(filme.chosen) c.appendChild(gradeTemporadas(CHOSEN_TEMPORADAS,true));
+ else if(filme.superbook) c.appendChild(gradeTemporadas(SUPERBOOK_TEMPORADAS,false));
+ else if(filme.episodios) c.appendChild(listaEpisodios(filme.episodios));
 }
 function listaEpisodios(eps){
  const caixa=document.createElement('div');
@@ -16068,29 +17079,74 @@ function gradeTemporadas(temporadas,fora){
 function renderizarFilmes(){
  const caixa=document.getElementById('filmes-conteudo'); if(!caixa||filmesRenderizado) return;
  filmesRenderizado=true;
+ // Capa só carrega quando a fileira aparece na tela (A12 leve):
+ // a imagem nasce sem src e ganha o endereço ao entrar na tela.
+ const obsCapas=('IntersectionObserver' in window)?new IntersectionObserver(entradas=>{
+  entradas.forEach(en=>{
+   if(!en.isIntersecting) return;
+   en.target.querySelectorAll('img[data-capa]').forEach(img=>{
+    img.src=img.dataset.capa; delete img.dataset.capa;
+   });
+   obsCapas.unobserve(en.target);
+  });
+ },{rootMargin:'120px'}):null;
  FILMES_SECOES.forEach(secao=>{
-  const btn=document.createElement('button'); btn.type='button'; btn.className='filmes-secao-btn';
-  btn.setAttribute('aria-expanded','false');
-  const rotulo=document.createElement('span'); rotulo.textContent=secao.titulo;
-  const seta=document.createElement('span'); seta.className='filmes-secao-seta'; seta.textContent='▸';
-  btn.append(rotulo,seta);
-  const lista=document.createElement('div'); lista.className='filmes-secao-lista'; lista.style.display='none';
-  secao.itens.forEach(filme=>lista.appendChild(itemFilme(filme)));
-  btn.onclick=()=>{
-   const abrir=lista.style.display==='none';
-   if(abrir){ lista.style.display=''; }
-   else{
-    // Recolher para os vídeos abertos da seção e fecha os itens.
-    lista.querySelectorAll('.filme-corpo').forEach(corpo=>{
-     corpo.style.display='none'; corpo.innerHTML=''; delete corpo.dataset.montado;
-    });
-    lista.querySelectorAll('[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false'));
-    lista.style.display='none';
+  const h=document.createElement('h3'); h.className='filmes-fileira-titulo';
+  h.textContent=secao.titulo;
+  const fileira=document.createElement('div'); fileira.className='filmes-fileira';
+  const detalhe=document.createElement('div'); detalhe.className='filme-detalhe';
+  detalhe.style.display='none';
+  let aberto=null;
+  secao.itens.forEach(filme=>{
+   const cartao=document.createElement('button'); cartao.type='button';
+   cartao.className='filme-cartao';
+   cartao.setAttribute('aria-label','Ver '+filme.titulo);
+   cartao.setAttribute('aria-expanded','false');
+   const capa=document.createElement('span'); capa.className='filme-capa';
+   const urlCapa=capaDoFilme(filme);
+   if(urlCapa){
+    const img=document.createElement('img');
+    img.alt='Capa de '+filme.titulo; img.loading='lazy'; img.decoding='async';
+    if(obsCapas) img.dataset.capa=urlCapa; else img.src=urlCapa;
+    img.onerror=()=>{ img.remove(); capa.appendChild(semFoto()); };
+    capa.appendChild(img);
+   }else capa.appendChild(semFoto());
+   function semFoto(){
+    const sem=document.createElement('span'); sem.className='capa-sem-foto';
+    const orn=document.createElement('span'); orn.className='orn'; orn.textContent='✦';
+    const t=document.createElement('b'); t.textContent=filme.titulo;
+    sem.append(orn,t);
+    return sem;
    }
-   btn.setAttribute('aria-expanded',abrir?'true':'false');
-   seta.textContent=abrir?'▾':'▸';
-  };
-  caixa.append(btn,lista);
+   if(filme.ano){
+    const ano=document.createElement('span'); ano.className='capa-ano';
+    ano.textContent=filme.ano; capa.appendChild(ano);
+   }
+   const titulo=document.createElement('span'); titulo.className='filme-cartao-titulo';
+   titulo.textContent=filme.titulo;
+   cartao.append(capa,titulo);
+   cartao.onclick=()=>{
+    if(aberto===filme){
+     aberto=null; detalhe.style.display='none'; detalhe.innerHTML='';
+     cartao.classList.remove('aberto'); cartao.setAttribute('aria-expanded','false');
+     return;
+    }
+    aberto=filme;
+    fileira.querySelectorAll('.filme-cartao').forEach(c=>{
+     c.classList.remove('aberto'); c.setAttribute('aria-expanded','false');
+    });
+    cartao.classList.add('aberto'); cartao.setAttribute('aria-expanded','true');
+    detalhe.innerHTML='';
+    const t=document.createElement('h3'); t.textContent=filme.titulo;
+    detalhe.appendChild(t);
+    montarCorpoFilme(filme,detalhe);
+    detalhe.style.display='';
+    detalhe.scrollIntoView({behavior:'smooth',block:'nearest'});
+   };
+   fileira.appendChild(cartao);
+  });
+  caixa.append(h,fileira,detalhe);
+  if(obsCapas) obsCapas.observe(fileira);
  });
 }
 
@@ -17303,8 +18359,12 @@ document.addEventListener('visibilitychange',function(){
 <script src="jogo-salve.js"></script>
 <script>
 // Voltou pro app com jogo em andamento: reabre o jogo pausado onde
-// estava. Espera a conta carregar (sessao na nuvem) por alguns
-// segundos; sem conta ou sem snapshot, nao faz nada.
+// estava (David, 2026-12-26: bloquear a tela/trocar de app nao
+// pode tirar a pessoa do jogo nem obrigar a voltar na mao).
+// Espera a conta carregar (sessao na nuvem) por ate 60s — no
+// celular fraco ela demora mais que os 6s antigos e o jogo nunca
+// reabria; sem conta ou sem snapshot, nao faz nada. Se a pessoa
+// ja abriu outra coisa na mao, nao arranca ela de la.
 (function(){
  var snap=null;
  try{ snap=JSON.parse(localStorage.getItem('rc_jogo_em_andamento')||'null'); }catch(e){}
@@ -17314,9 +18374,11 @@ document.addEventListener('visibilitychange',function(){
  var timer=setInterval(function(){
   tentativas++;
   var conta=(typeof contaAtual==='function')?contaAtual():null;
-  if(!conta){ if(tentativas>20) clearInterval(timer); return; }
+  if(!conta){ if(tentativas>200) clearInterval(timer); return; }
   clearInterval(timer);
-  if(document.querySelector('.jj-tela,.jv-tela')) return; // ja tem jogo aberto
+  if(document.querySelector('.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela')) return; // ja tem jogo aberto
+  var telaJogo=document.getElementById('jogo-tela-conteudo');
+  if(telaJogo&&!telaJogo.hidden&&telaJogo.children.length) return;
   try{ if(typeof irParaAba==='function') irParaAba('jogos'); }catch(e){}
   setTimeout(function(){
    try{
@@ -17337,6 +18399,10 @@ document.addEventListener('visibilitychange',function(){
 // entrar/criar conta. Em todo o resto (chute, pista, busca, chat,
 // comentario, denuncia...) desliga o preenchimento automatico,
 // inclusive em campos criados depois (jogos, listas dinamicas).
+// A trava principal e o cofre RC_AUTH: fora da tela de entrar
+// nao existe campo de senha/usuario no DOM. Esta camada tira
+// qualquer sinal de credencial dos demais campos, para o
+// Android nao classifica-los como login ao serem tocados.
 (function(){
  var AUTH={'login-id':1,'login-senha':1,'recuperar-email':1,
   'cad-nome':1,'cad-usuario':1,'cad-email':1,'cad-senha':1,
@@ -17354,9 +18420,16 @@ document.addEventListener('visibilitychange',function(){
   campo.setAttribute('data-lpignore','true');
   campo.setAttribute('data-1p-ignore','true');
   campo.setAttribute('data-bwignore','true');
-  // nome que parece login/e-mail/senha atrai o gerenciador de
-  // senhas do Android mesmo com autocomplete=off: neutraliza
-  if(!campo.name||/user|login|e-?mail|senha|password|conta/i.test(campo.name))
+  campo.setAttribute('data-dashlane-ignore','true');
+  // campo de e-mail fora da conta tambem atrai a folha de senha
+  // salva: vira texto comum, mantendo o teclado de e-mail
+  if(campo.tagName==='INPUT'&&(campo.type||'').toLowerCase()==='email'){
+   campo.type='text';
+   if(!campo.getAttribute('inputmode')) campo.setAttribute('inputmode','email');
+  }
+  // nome que parece login/e-mail/senha/codigo atrai o gerenciador
+  // de senhas do Android mesmo com autocomplete=off: neutraliza
+  if(!campo.name||/user|usuario|login|e-?mail|senha|password|conta|codigo|chave/i.test(campo.name))
    campo.name='rc-campo-texto';
  }
  function varrer(raiz){
@@ -17389,6 +18462,296 @@ document.addEventListener('visibilitychange',function(){
  document.addEventListener('focusin',function(ev){
   aplicar(ev.target);
  },true);
+ // Antes do foco tambem: o toque desce, a trava entra, e so
+ // depois o Android classifica o campo ao focar.
+ document.addEventListener('pointerdown',function(ev){
+  aplicar(ev.target);
+ },true);
+ document.addEventListener('touchstart',function(ev){
+  aplicar(ev.target);
+ },{capture:true,passive:true});
+})();
+</script>
+<script>
+// ===== Botao voltar do celular: uma tela por vez =====
+// David, 2026-12-26: apertar o voltar do Android saia do app.
+// A Rede nao tinha entradas de historico (so replaceState), entao
+// o voltar fechava tudo. Agora uma entrada sentinela guarda o
+// voltar enquanto houver tela interna para fechar:
+// chat/painel aberto -> partida -> tela do jogo -> biblioteca ->
+// aba anterior -> inicio. Na tela inicial, sem nada aberto, nao
+// ha sentinela e o voltar sai do app normalmente (ninguem fica
+// preso). Hash de aba, #criar-conta, snapshot e voltar onde
+// estava nao mudam: a sentinela usa o mesmo endereco.
+(function(){
+ var pilhaAbas=[];
+ var sentinela=false;
+ var voltando=false;
+ function abaAtual(){
+  var a=document.querySelector('.page.active');
+  return a?a.id:'inicio';
+ }
+ function visivel(el){
+  if(!el||!el.isConnected||el.hidden) return false;
+  try{
+   var st=window.getComputedStyle?getComputedStyle(el):null;
+   if(st&&(st.display==='none'||st.visibility==='hidden')) return false;
+  }catch(e){}
+  return true;
+ }
+ function primeiroVisivel(seletor){
+  var els=document.querySelectorAll(seletor);
+  for(var i=0;i<els.length;i++) if(visivel(els[i])) return els[i];
+  return null;
+ }
+ function clicarFechar(raiz){
+  if(!raiz) return false;
+  var botoes=raiz.querySelectorAll('button');
+  for(var i=0;i<botoes.length;i++){
+   var b=botoes[i];
+   var texto=(b.textContent||'').trim();
+   var rotulo=b.getAttribute('aria-label')||'';
+   if(/para a sala|próxima|proxima/i.test(texto)) continue;
+   if(/^(✕|×|fechar|fechar menu|continuar|cancelar|voltar)\b/i.test(texto)
+      ||/^fechar\b/i.test(rotulo)){
+    b.click();
+    return true;
+   }
+  }
+  return false;
+ }
+ var PARTIDAS=[
+  ['.jj-tela','jesus',null],
+  ['.jd-tela',null,'fecharJogoDavi3D'],
+  ['.jg-tela','golias','fecharJogoGolias'],
+  ['.ja-tela','arca','fecharJogoArca'],
+  ['.jv-tela','viuva','fecharJogoViuva'],
+  ['.jm-tela','memoria','fecharJogoMemoria'],
+  ['.ji-tela','infiltrado','fecharJogoInfiltrado'],
+  ['.jo-tela','ovelhadoku','fecharJogoOvelhaDoku'],
+  ['.jdes-tela','desenho','fecharJogoDesenho'],
+  ['.jstop-tela','stop','fecharJogoStop'],
+  ['.juno-tela','uno','fecharJogoUno'],
+  ['.jsalve-tela','salve','fecharJogoSalve']
+ ];
+ function partidaAberta(){
+  for(var i=0;i<PARTIDAS.length;i++){
+   var el=primeiroVisivel(PARTIDAS[i][0]);
+   if(el) return {el:el,id:PARTIDAS[i][1],fechar:PARTIDAS[i][2]};
+  }
+  return null;
+ }
+ function idPartidaDavi(){
+  try{
+   var snap=typeof lerSnapshotJogo==='function'?lerSnapshotJogo():null;
+   if(snap&&snap.jogo==='saul') return 'davi';
+   if(snap&&snap.jogo==='davi') return 'escolhe';
+  }catch(e){}
+  return (typeof telaJogoAberta!=='undefined'&&telaJogoAberta)||'escolhe';
+ }
+ function telaJogo(){
+  var tela=document.getElementById('jogo-tela-conteudo');
+  if(!tela||tela.hidden||!tela.children.length) return null;
+  var caixa=tela.querySelector('.jogo-tela');
+  return {
+   intro:!!tela.querySelector('.jogo-start'),
+   id:(caixa&&caixa.dataset&&caixa.dataset.jogo)
+      ||(typeof telaJogoAberta!=='undefined'?telaJogoAberta:null)
+  };
+ }
+ function camadaInterna(){
+  if(primeiroVisivel('[class*="-chat-janela"]')) return 'chat';
+  if(primeiroVisivel('[class*="-painel-fundo"]')) return 'painel';
+  var paineis=['jj-painel','jd-painel','jg-painel','ja-painel','jv-painel',
+   'jm-painel','ji-painel','jo-painel'];
+  for(var i=0;i<paineis.length;i++){
+   var p=document.getElementById(paineis[i]);
+   if(visivel(p)&&p.querySelector('button')) return 'painel-jogo';
+  }
+  if(document.getElementById('convite-fundo')) return 'convite';
+  var sino=document.getElementById('painel-sino');
+  if(sino&&sino.classList.contains('aberto')) return 'sino';
+  var tema=document.getElementById('seletor-tema');
+  if(tema&&tema.classList.contains('aberto')) return 'tema';
+  if(partidaAberta()) return 'partida';
+  var tj=telaJogo();
+  if(tj) return tj.intro?'intro':'detalhe';
+  var aba=abaAtual();
+  try{
+   if(aba==='livros'&&typeof livroAberto!=='undefined'&&livroAberto) return 'livro';
+   if(aba==='livros'&&typeof autorAberto!=='undefined'&&autorAberto) return 'autor';
+   if(aba==='conversas'&&typeof conversaAberta!=='undefined'&&conversaAberta) return 'conversa';
+   if(aba==='cursos'&&typeof cursoAberto!=='undefined'&&cursoAberto!==null) return 'curso';
+  }catch(e){}
+  return null;
+ }
+ function temParaVoltar(){
+  return !!camadaInterna()||pilhaAbas.length>1||abaAtual()!=='inicio';
+ }
+ function garantir(){
+  if(sentinela||!temParaVoltar()) return;
+  try{
+   history.pushState({rcVoltar:1},'',location.href);
+   sentinela=true;
+  }catch(e){}
+ }
+ function garantirLogo(){
+  garantir();
+  setTimeout(garantir,400);
+  setTimeout(garantir,1500);
+ }
+ function fecharPartida(partida){
+  var id=partida.id||idPartidaDavi();
+  try{
+   if(id==='jesus'){
+    if(window.JOGO_JESUS_DADOS&&window.JOGO_JESUS_DADOS.fecharJogoJesus)
+     window.JOGO_JESUS_DADOS.fecharJogoJesus(true,{manterSnapshot:true});
+   }else if(partida.fechar&&typeof window[partida.fechar]==='function'){
+    // fechar por fora mantem o snapshot: Continuar retoma onde estava
+    window[partida.fechar]();
+   }
+  }catch(e){}
+  if(abaAtual()!=='jogos'&&typeof irParaAba==='function') irParaAba('jogos');
+  if(id&&typeof abrirTelaJogo==='function') abrirTelaJogo(id);
+  else if(typeof fecharTelaJogo==='function') fecharTelaJogo(true);
+  return true;
+ }
+ function fecharCamadaTopo(){
+  var camada=camadaInterna();
+  if(camada==='chat'){
+   var janela=primeiroVisivel('[class*="-chat-janela"]');
+   if(!clicarFechar(janela)&&janela) janela.remove();
+   return true;
+  }
+  if(camada==='painel'){
+   var fundo=primeiroVisivel('[class*="-painel-fundo"]');
+   if(clicarFechar(fundo)) return true;
+   if(fundo){
+    fundo.click(); // tocar fora fecha menu/regras
+    if(!fundo.isConnected) return true;
+   }
+   // caixinha de escolha obrigatoria sem fechar: volta a partida
+   var partida=partidaAberta();
+   if(partida) return fecharPartida(partida);
+   if(fundo) fundo.remove();
+   return true;
+  }
+  if(camada==='painel-jogo'){
+   var paineis=['jj-painel','jd-painel','jg-painel','ja-painel','jv-painel',
+    'jm-painel','ji-painel','jo-painel'];
+   for(var i=0;i<paineis.length;i++){
+    var p=document.getElementById(paineis[i]);
+    if(visivel(p)&&p.querySelector('button')){
+     if(clicarFechar(p)) return true;
+     break;
+    }
+   }
+   var partida2=partidaAberta();
+   if(partida2) return fecharPartida(partida2);
+   return true;
+  }
+  if(camada==='convite'){
+   if(typeof fecharModalConvite==='function') fecharModalConvite();
+   return true;
+  }
+  if(camada==='sino'){
+   if(typeof fecharPainelSino==='function') fecharPainelSino();
+   return true;
+  }
+  if(camada==='tema'){
+   if(typeof fecharSeletorTema==='function') fecharSeletorTema();
+   return true;
+  }
+  if(camada==='partida') return fecharPartida(partidaAberta());
+  if(camada==='intro'){
+   var tj=telaJogo();
+   if(tj&&tj.id&&typeof abrirTelaJogo==='function'){
+    if(typeof pararMusicaStartJogo==='function') pararMusicaStartJogo(true);
+    abrirTelaJogo(tj.id);
+    return true;
+   }
+  }
+  if(camada==='detalhe'){
+   if(typeof fecharTelaJogo==='function') fecharTelaJogo(true);
+   return true;
+  }
+  if(camada==='livro'){
+   var leitor=document.getElementById('livro-leitor');
+   if(!clicarFechar(leitor)){
+    try{
+     if(typeof pararAudioLivro==='function') pararAudioLivro();
+     livroAberto=null;
+     if(leitor) leitor.innerHTML='';
+     if(typeof renderizarLivros==='function') renderizarLivros();
+    }catch(e){}
+   }
+   return true;
+  }
+  if(camada==='autor'){
+   try{ if(typeof fecharPerfilAutor==='function') fecharPerfilAutor(); }catch(e){}
+   return true;
+  }
+  if(camada==='conversa'){
+   try{
+    conversaAberta=null;
+    if(typeof renderizarConversas==='function') renderizarConversas();
+   }catch(e){}
+   return true;
+  }
+  if(camada==='curso'){
+   try{
+    if(typeof aulaAberta!=='undefined'&&aulaAberta!==null) aulaAberta=null;
+    else cursoAberto=null;
+    if(typeof renderizarCursos==='function') renderizarCursos();
+   }catch(e){}
+   return true;
+  }
+  // sem camada: aba anterior da pilha, depois inicio, depois sai
+  if(pilhaAbas.length>1){
+   pilhaAbas.pop();
+   var destino=pilhaAbas[pilhaAbas.length-1]||'inicio';
+   voltando=true;
+   try{ if(typeof irParaAba==='function') irParaAba(destino); }catch(e){}
+   voltando=false;
+   return true;
+  }
+  if(abaAtual()!=='inicio'){
+   pilhaAbas=['inicio'];
+   voltando=true;
+   try{ if(typeof irParaAba==='function') irParaAba('inicio'); }catch(e){}
+   voltando=false;
+   return true;
+  }
+  return false;
+ }
+ window.addEventListener('popstate',function(ev){
+  if(ev.state&&ev.state.rcVoltar){ sentinela=true; return; }
+  sentinela=false;
+  var tratou=false;
+  try{ tratou=fecharCamadaTopo(); }catch(e){}
+  // ainda ha tela interna: guarda o proximo voltar tambem.
+  // chegou no inicio limpo: nao guarda, o proximo voltar sai.
+  if(tratou) garantir();
+ });
+ // toque que abre partida/chat/painel: confere a sentinela depois
+ document.addEventListener('pointerdown',function(){
+  if(!sentinela) setTimeout(garantir,400);
+ },true);
+ window.RC_VOLTAR={
+  garantir:garantir,
+  aoAbrirAba:function(id){
+   if(!voltando&&id&&pilhaAbas[pilhaAbas.length-1]!==id){
+    pilhaAbas.push(id);
+    if(pilhaAbas.length>30) pilhaAbas.splice(1,pilhaAbas.length-30);
+   }
+   setTimeout(garantir,0);
+  },
+  pilha:function(){ return pilhaAbas.slice(); }
+ };
+ var inicial=abaAtual();
+ pilhaAbas=inicial==='inicio'?['inicio']:['inicio',inicial];
+ try{ history.replaceState({rcBase:1},'',location.href); }catch(e){}
+ garantirLogo();
 })();
 </script>
 </body>
