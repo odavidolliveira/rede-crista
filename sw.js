@@ -22,6 +22,7 @@ const ESSENCIAL = [
   './jogo-uno.js',
  './jogo-salve.js',
  './playerzinho.js',
+  './capas-jogos.js',
   './jogo-egito.js',
   './notificacoes-push.js',
   './biblia-365.js',
