@@ -225,7 +225,11 @@ body[data-tema="dark"] .perfil-visita .visita-remover{color:#fca5a5}
 .perfil-visita-capa{background-size:cover;background-position:center}
 .btn-trocar-capa{position:absolute;right:12px;bottom:10px;width:38px;height:38px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.92);color:#0b3b6e;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .btn-trocar-capa svg{width:20px;height:20px}
-.btn-capa-padrao{position:absolute;left:12px;bottom:10px;border-radius:999px;padding:7px 12px;font-size:12.5px;background:rgba(255,255,255,.92);color:#0b3b6e}
+.menu-capa{position:absolute;right:12px;bottom:56px;z-index:5;background:var(--cartao);border:1px solid var(--borda);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:6px;display:flex;flex-direction:column;min-width:170px}
+.menu-capa button{background:none;box-shadow:none;color:var(--texto);text-align:left;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700}
+.menu-capa button:hover{background:var(--fundo-suave)}
+.menu-capa .remover-capa{color:#c0392b}
+body[data-tema="dark"] .menu-capa .remover-capa{color:#fca5a5}
 .perfil-corpo{padding:0 16px 16px}
 .perfil-corpo>#perfil-avatar{width:88px;height:88px;font-size:34px;margin-top:-40px;border:4px solid var(--cartao);box-shadow:0 4px 14px rgba(11,47,82,.28);position:relative}
 .perfil-nome-linha{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -1867,8 +1871,11 @@ function alternarCabecalho(){
 <div id="perfil-logado" style="display:none">
 <div class="card perfil-proprio">
 <div class="perfil-capa" id="perfil-capa">
-<button type="button" class="btn-capa-padrao" id="btn-capa-padrao" style="display:none" onclick="removerCapaPerfil()">Capa padrão</button>
-<button type="button" class="btn-trocar-capa" onclick="document.getElementById('ed-capa').click()" title="Mudar a capa do perfil" aria-label="Mudar a capa do perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+<button type="button" class="btn-trocar-capa" onclick="abrirOpcoesCapaPerfil(event)" title="Mudar a capa do perfil" aria-label="Mudar a capa do perfil" aria-haspopup="menu" aria-expanded="false" id="btn-trocar-capa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+<div class="menu-capa" id="menu-capa" role="menu" style="display:none">
+<button type="button" role="menuitem" onclick="escolherCapaPerfil()">Abrir galeria</button>
+<button type="button" role="menuitem" class="remover-capa" id="btn-remover-capa" onclick="removerCapaPeloMenu()">Remover capa</button>
+</div>
 <input id="ed-capa" type="file" accept="image/*" style="display:none" onchange="trocarCapaPerfil(this)">
 </div>
 <div class="perfil-corpo">
@@ -6283,8 +6290,6 @@ function aplicarCapaPerfil(){
  const reg=capaPerfilGuardada();
  const foto=reg&&reg.foto&&/^data:image\//.test(reg.foto)?reg.foto:'';
  capa.style.backgroundImage=foto?'url("'+foto+'")':'';
- const btn=document.getElementById('btn-capa-padrao');
- if(btn) btn.style.display=foto?'block':'none';
 }
 function capaParaDataURL(arquivo){
  return new Promise((resolve,reject)=>{
@@ -6329,6 +6334,41 @@ async function trocarCapaPerfil(campo){
 async function removerCapaPerfil(){
  await guardarCapaPerfil('');
 }
+function fecharOpcoesCapaPerfil(){
+ const menu=document.getElementById('menu-capa');
+ if(menu) menu.style.display='none';
+ const btn=document.getElementById('btn-trocar-capa');
+ if(btn) btn.setAttribute('aria-expanded','false');
+}
+function abrirOpcoesCapaPerfil(ev){
+ if(ev) ev.stopPropagation();
+ const menu=document.getElementById('menu-capa'); if(!menu) return;
+ const abrir=menu.style.display==='none';
+ if(abrir){
+  const reg=capaPerfilGuardada();
+  const temCapa=!!(reg&&reg.foto&&/^data:image\//.test(reg.foto));
+  const remover=document.getElementById('btn-remover-capa');
+  if(remover) remover.style.display=temCapa?'block':'none';
+ }
+ menu.style.display=abrir?'flex':'none';
+ const btn=document.getElementById('btn-trocar-capa');
+ if(btn) btn.setAttribute('aria-expanded',abrir?'true':'false');
+}
+function escolherCapaPerfil(){
+ fecharOpcoesCapaPerfil();
+ const campo=document.getElementById('ed-capa');
+ if(campo) campo.click();
+}
+async function removerCapaPeloMenu(){
+ fecharOpcoesCapaPerfil();
+ await removerCapaPerfil();
+}
+document.addEventListener('click',function(ev){
+ const menu=document.getElementById('menu-capa');
+ if(!menu||menu.style.display==='none') return;
+ if(ev.target&&ev.target.closest&&ev.target.closest('#menu-capa,#btn-trocar-capa')) return;
+ fecharOpcoesCapaPerfil();
+});
 let capaPublicaOk=null;
 async function buscarCapaPessoa(pessoa,capaEl){
  if(!MODO_NUVEM||!sb||!pessoa||!pessoa.id||capaPublicaOk===false) return;
@@ -8258,6 +8298,17 @@ function renderizarPerfilPublico(caixa){
  corpo.appendChild(linhaBloqueio);
  preencherBloqueioPessoa(linhaBloqueio,pessoa.id);
  if(pessoa.bio){ const bio=document.createElement('p'); bio.className='perfil-visita-bio'; bio.textContent=pessoa.bio; corpo.appendChild(bio); }
+ try{
+  const albArca=dadosAlbumPessoa(pessoa);
+  if(albArca.dados&&Array.isArray(albArca.dados.arcaAnimais)){
+   const faltamArca=Math.max(0,16-new Set(albArca.dados.arcaAnimais).size);
+   const linhaArca=document.createElement('p'); linhaArca.className='perfil-visita-arca muted';
+   linhaArca.style.cssText='margin:6px 0 0;font-size:13.5px';
+   linhaArca.textContent=faltamArca===0?'🛶 Arca de Noé completa — todos os animaizinhos achados!'
+    :'🛶 Faltam '+faltamArca+(faltamArca===1?' animaizinho':' animaizinhos')+' pra Arca de Noé';
+   corpo.appendChild(linhaArca);
+  }
+ }catch(e){}
  // Numeros em quadradinhos, so o que e publico de verdade (sem
  // inventar): publicacoes visiveis, conquistas/pontos com album
  // completo, cursos com progresso publico. Nada de horas/anotacoes.
@@ -18984,44 +19035,18 @@ function seloArcaEl(){
 }
 function mostrarArcaNoPerfil(){
  try{
+  // Perfil proprio: a linha unica e #perfil-arca (atualizarLinhaArcaPerfil).
+  // A linha antiga .egg-arca-progresso e o selo duplicavam o mesmo texto.
   var cardProprio=document.querySelector('#perfil-logado > .card');
-  var usuarioProprio=document.getElementById('perfil-usuario');
-  if(cardProprio&&usuarioProprio&&usuarioProprio.textContent.trim()){
-   var achados=animaisArcaAchados();
-   var faltam=ANIMAIS_PERFIL.length-achados.length;
-   var selo=cardProprio.querySelector('.egg-arca-selo');
-   var progresso=cardProprio.querySelector('.egg-arca-progresso');
-   var ancora=document.getElementById('perfil-bio');
-   if(faltam<=0){
-    if(progresso) progresso.remove();
-    if(!selo&&ancora) ancora.parentNode.insertBefore(seloArcaEl(),ancora);
-   }else{
-    if(selo) selo.remove();
-    if(!progresso&&ancora){
-     progresso=document.createElement('p');
-     progresso.className='egg-arca-progresso muted';
-     ancora.parentNode.insertBefore(progresso,ancora);
-    }
-    if(progresso){
-     var textoProgresso='🛶 Faltam '+faltam+(faltam===1?' animalzinho':' animaizinhos')+' pra Arca de Noé';
-     // Só escreve se mudou: escrever o mesmo texto gera mutação,
-     // o observador abaixo chama de novo e vira loop tremendo o perfil.
-     if(progresso.textContent!==textoProgresso) progresso.textContent=textoProgresso;
-    }
-   }
+  if(cardProprio){
+   cardProprio.querySelectorAll('.egg-arca-progresso,.egg-arca-selo').forEach(function(el){ el.remove(); });
   }
-  // Perfil público: selo aparece se os dados de conquistas da
-  // pessoa estiverem disponíveis neste aparelho/conta.
+  if(typeof atualizarLinhaArcaPerfil==='function') atualizarLinhaArcaPerfil();
+  // Perfil de visita: a linha da Arca da pessoa ja entra uma vez em
+  // renderizarPerfilPublico; aqui so limpa selo duplicado antigo.
   var cardPublico=document.querySelector('#circulo-conteudo > .card');
-  if(cardPublico&&typeof perfilPublico!=='undefined'&&perfilPublico){
-   var dados=perfilPublico.desafio_recorde||null;
-   var completa=dados&&Array.isArray(dados.arcaAnimais)&&dados.arcaAnimais.length>=ANIMAIS_PERFIL.length;
-   var seloPub=cardPublico.querySelector('.egg-arca-selo');
-   if(completa&&!seloPub){
-    var bio=cardPublico.querySelector('p:not(.muted)');
-    var el=seloArcaEl();
-    if(bio) bio.parentNode.insertBefore(el,bio); else cardPublico.appendChild(el);
-   }else if(!completa&&seloPub) seloPub.remove();
+  if(cardPublico){
+   cardPublico.querySelectorAll('.egg-arca-selo,.egg-arca-progresso').forEach(function(el){ el.remove(); });
   }
  }catch(e){}
 }
