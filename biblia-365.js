@@ -213,15 +213,31 @@
 
   // ---------- CSS (variáveis de tema: azul/rosa/dark) ----------
   var css = [
-    '.b365{background:var(--cartao);border:1px solid var(--borda);border-radius:18px;padding:16px 14px;margin:14px 0;color:var(--texto);box-shadow:0 4px 16px rgba(11,47,82,.10)}',
+    '.b365{background:linear-gradient(160deg,var(--fundo-suave),var(--cartao) 55%);border:1px solid var(--borda);border-top:4px solid var(--primaria);border-radius:20px;padding:16px 14px;margin:14px 0;color:var(--texto);box-shadow:0 6px 20px rgba(11,47,82,.12)}',
+    '.b365-topo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
+    '.b365-novo{background:var(--primaria);color:var(--sobre-primaria);font-size:11px;font-weight:900;letter-spacing:1.2px;border-radius:999px;padding:4px 10px}',
+    '.b365-hoje{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;text-align:left;background:var(--cartao);border:1px solid var(--borda);border-radius:14px;padding:12px;margin:10px 0 2px;color:var(--titulo);font:inherit;font-weight:800;font-size:15px;cursor:pointer}',
+    '.b365-hoje span{flex:1}',
+    '.b365-hoje i{font-style:normal;color:var(--primaria);font-size:18px}',
+    '.b365-progresso-linha{display:flex;justify-content:space-between;gap:10px;color:var(--texto-suave);font-size:13px;font-weight:700;margin-top:6px}',
+    '.b365-progresso-linha b{color:var(--primaria)}',
+    '.b365-item{display:flex;align-items:center;gap:10px;background:var(--fundo-suave);border:1px solid var(--borda);border-radius:14px;padding:12px;margin:8px 0}',
+    '.b365-item div{flex:1;min-width:0}',
+    '.b365-item b{color:var(--titulo);display:block;font-size:15px}',
+    '.b365-item span{color:var(--texto-suave);font-size:13px}',
+    '.b365-selo{flex:none;background:var(--fundo-claro);color:var(--primaria);font-size:11.5px;font-weight:900;border-radius:999px;padding:5px 10px;white-space:nowrap}',
     '.b365 h3{color:var(--titulo);font-size:19px;margin:0 0 4px}',
     '.b365 .b365-sub{color:var(--texto-suave);font-size:13.5px;margin:0 0 10px;line-height:1.45}',
     '.b365-barra{height:10px;border-radius:99px;background:var(--fundo-claro);overflow:hidden;margin:8px 0 4px}',
     '.b365-barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--primaria),var(--destaque));transition:width .4s ease}',
     '.b365-gabarito{background:var(--fundo-suave);border:1px solid var(--borda);border-radius:14px;padding:12px;margin:10px 0}',
     '.b365-gabarito b{color:var(--titulo);font-size:16px;display:block}',
-    '.b365-caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:10px 0}',
-    '.b365-caps button{width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--cartao);color:var(--primaria);border:1px solid var(--borda);border-radius:999px;padding:8px 10px;font-weight:700;font-size:14px;line-height:1.2;min-height:44px}',
+    '.b365-caps{display:grid;gap:8px;margin:10px 0;align-items:stretch}',
+    '.b365-caps.qtd-1{grid-template-columns:1fr}',
+    '.b365-caps.qtd-2{grid-template-columns:repeat(2,1fr)}',
+    '.b365-caps.qtd-3{grid-template-columns:repeat(3,1fr)}',
+    '.b365-caps.qtd-4{grid-template-columns:repeat(2,1fr)}',
+    '.b365-caps button{width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--cartao);color:var(--primaria);border:1px solid var(--borda);border-radius:999px;padding:8px 6px;font:inherit;font-weight:700;font-size:13.5px;line-height:1.2;min-height:48px;cursor:pointer}',
     '.b365-acoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}',
     '.b365-acoes button{width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:999px;padding:10px 14px;font-weight:800;font-size:14.5px;line-height:1.2;min-height:48px}',
     '.b365-principal{background:var(--primaria);color:var(--sobre-primaria);border:0}',
@@ -240,10 +256,11 @@
     '.b365-cal-semana{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0 4px;color:var(--texto-suave);font-size:11.5px;font-weight:700;text-align:center}',
     '.b365-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}',
     '.b365-dia{position:relative;aspect-ratio:1;border:0;border-radius:50%;background:transparent;color:var(--texto);font-size:13.5px;font-weight:700;padding:0 0 7px;min-height:36px;cursor:pointer}',
-    '.b365-dia.lido::after{content:"";position:absolute;left:50%;bottom:3px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--primaria)}',
-    '.b365-dia.hoje{box-shadow:inset 0 0 0 2px var(--primaria)}',
+    '.b365-dia.lido{background:var(--fundo-claro);color:var(--primaria)}',
+    '.b365-dia.lido::after{content:"✓";position:absolute;left:0;right:0;bottom:0;font-size:9px;font-weight:900;line-height:1;color:var(--primaria)}',
+    '.b365-dia.hoje{box-shadow:inset 0 0 0 2px var(--destaque)}',
     '.b365-dia.sel{background:var(--primaria);color:var(--sobre-primaria)}',
-    '.b365-dia.sel.lido::after{background:var(--sobre-primaria)}',
+    '.b365-dia.sel.lido::after{color:var(--sobre-primaria)}',
     '.b365-dia.fora{display:flex;align-items:center;justify-content:center;color:var(--texto-suave);opacity:.35;cursor:default}',
     '.b365-dia-vazio{min-height:36px}',
     '.b365-cal-legenda{display:flex;gap:18px;justify-content:center;color:var(--texto-suave);font-size:12px;font-weight:700;margin-top:10px}',
@@ -440,7 +457,7 @@
 
   function blocoCertificado(estado) {
     var caixa = el('div');
-    caixa.appendChild(el('h3', null, '🏆 Seu certificado'));
+    caixa.appendChild(el('h3', null, 'Seu certificado'));
     var confirmado = !!(estado.certificado &&
       estado.certificado.nomeConfirmado);
     if (!confirmado || editandoNomeCertificado)
@@ -484,7 +501,7 @@
     caixa.appendChild(acoes);
     }
     // Camisa: só com certificado; sem checkout agora.
-    caixa.appendChild(el('h3', null, '👕 Camisa 2027'));
+    caixa.appendChild(el('h3', null, 'Camisa 2027'));
     caixa.appendChild(el('p', 'b365-sub',
       'Quem completou os 365 dias pode receber a camisa comemorativa.'));
     var tamanhos = el('div', 'b365-tamanhos');
@@ -518,13 +535,13 @@
 
   function blocoProva(estado) {
     var caixa = el('div');
-    caixa.appendChild(el('h3', null, '🎓 Prova final'));
+    caixa.appendChild(el('h3', null, 'Prova final — vestibular'));
     if (!provaLiberada(estado)) {
       caixa.appendChild(el('p', 'b365-sub',
         'A prova libera quando você completar os 365 dias de leitura (' +
         contarLidos(estado.lidos) + '/365). Ao passar, você recebe o ' +
         'certificado e libera a camisa 2027.'));
-      var trancada = el('button', 'b365-secundario', '🔒 Prova final (365 dias)');
+      var trancada = el('button', 'b365-secundario', 'Prova final (após os 365 dias)');
       trancada.type = 'button'; trancada.disabled = true;
       var l = el('div', 'b365-acoes'); l.appendChild(trancada);
       caixa.appendChild(l);
@@ -596,17 +613,39 @@
     if (!diaSelecionado) diaSelecionado = hoje;
     caixa.innerHTML = '';
     var card = el('div', 'b365');
-    card.appendChild(el('h3', null, '📅 Leia a Bíblia em 365 dias!'));
+    var topo365 = el('div', 'b365-topo');
+    topo365.appendChild(el('span', 'b365-novo', 'NOVO'));
+    topo365.appendChild(el('h3', null, 'Leia a Bíblia em 365 dias!'));
+    card.appendChild(topo365);
     card.appendChild(el('p', 'b365-sub',
       'Os 66 livros em um ano, de 3 a 4 capítulos por dia. ' +
       'Marque cada dia lido e complete o calendário.'));
+    // Card de destaque (esboco aprovado): Hoje + progresso.
+    var planoHoje = planoDoDia(hoje);
+    var hojeBtn = el('button', 'b365-hoje');
+    hojeBtn.type = 'button';
+    var hojeTxt = el('span', null, 'Hoje: ' + resumirPlano(planoHoje, nomes));
+    hojeBtn.append(hojeTxt, el('i', null, '›'));
+    hojeBtn.onclick = function () {
+      diaSelecionado = hoje;
+      mesAberto365 = null;
+      renderizar365();
+      var gab = document.querySelector('#biblia-365 .b365-gabarito');
+      if (gab && gab.scrollIntoView)
+        gab.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    card.appendChild(hojeBtn);
     var barra = el('div', 'b365-barra');
     var dentro = el('i'); dentro.style.width = Math.round(lidos / DIAS * 100) + '%';
     barra.appendChild(dentro);
     card.appendChild(barra);
-    card.appendChild(el('p', 'b365-aviso',
-      lidos + ' de 365 dias lidos · ' + Math.round(lidos / DIAS * 100) + '%' +
+    var linhaProg = el('div', 'b365-progresso-linha');
+    linhaProg.appendChild(el('span', null,
+      lidos + ' de 365 dias lidos' +
       (estado.inicio ? ' · hoje é o dia ' + hoje : '')));
+    linhaProg.appendChild(el('b', null,
+      Math.round(lidos / DIAS * 100) + '%'));
+    card.appendChild(linhaProg);
 
     if (!estado.inicio) {
       var comecar = el('button', 'b365-principal', 'Começar hoje (dia 1)');
@@ -629,7 +668,7 @@
     gab.appendChild(el('b', null, 'Dia ' + diaSelecionado +
       (dataTxt ? ' · ' + dataTxt : '') + ' — texto do dia'));
     gab.appendChild(el('p', 'b365-sub', resumirPlano(plano, nomes)));
-    var caps = el('div', 'b365-caps');
+    var caps = el('div', 'b365-caps qtd-' + plano.length);
     plano.forEach(function (c) {
       var b = el('button', null, nomes[c.livro] + ' ' + (c.cap + 1));
       b.type = 'button';
@@ -638,7 +677,7 @@
     });
     gab.appendChild(caps);
     var acoes = el('div', 'b365-acoes');
-    var abrir = el('button', 'b365-principal', '📖 Abrir o texto do dia');
+    var abrir = el('button', 'b365-principal', 'Abrir o texto do dia');
     abrir.type = 'button';
     abrir.onclick = function () { abrirCapituloDoPlano(plano[0]); };
     var marcar = el('button', 'b365-secundario',
@@ -653,6 +692,12 @@
     };
     acoes.append(abrir, marcar);
     gab.appendChild(acoes);
+    var diarioLeitura = el('button', 'b365-secundario',
+      'Meu diário — reflexão do dia');
+    diarioLeitura.type = 'button';
+    diarioLeitura.onclick = function () { abrirDiarioLivro(); };
+    var ld0 = el('div', 'b365-acoes'); ld0.appendChild(diarioLeitura);
+    gab.appendChild(ld0);
     card.appendChild(gab);
 
     // Calendário em CARROSSEL mês a mês (v81): um mês por
@@ -682,7 +727,7 @@
         if (m.chave === chaveRef) mesAberto365 = i;
       });
     }
-    card.appendChild(el('div', 'b365-cal-titulo', '📅 Calendário'));
+    card.appendChild(el('div', 'b365-cal-titulo', 'Calendário'));
     card.appendChild(el('p', 'b365-sub',
       'Passe o dedo ou use as setas para trocar de mês. ' +
       'Toque num dia para ver o texto dele.'));
@@ -809,11 +854,20 @@
 
     card.appendChild(blocoProva(estado));
     if (estado.certificado) card.appendChild(blocoCertificado(estado));
-    var diario = el('button', 'b365-secundario', '🎀 Abrir meu diário');
-    diario.type = 'button';
-    diario.onclick = function () { abrirDiarioLivro(); };
-    var ld = el('div', 'b365-acoes'); ld.appendChild(diario);
-    card.appendChild(ld);
+    else {
+      // Recompensas do esboco, sem prometer o que nao existe:
+      // certificado e real (ao passar na prova); camisa so com
+      // certificado e ainda em breve (sem checkout agora).
+      [['Certificado digital', 'Ao completar os 365 dias e passar na prova final.', 'No final'],
+       ['Camisa 2027', 'Só para quem tiver o certificado.', 'Em breve']]
+        .forEach(function (item) {
+          var linha = el('div', 'b365-item');
+          var textos = el('div');
+          textos.append(el('b', null, item[0]), el('span', null, item[1]));
+          linha.append(textos, el('span', 'b365-selo', item[2]));
+          card.appendChild(linha);
+        });
+    }
     caixa.appendChild(card);
   }
 
@@ -848,7 +902,7 @@
     fundo.onclick = fecharDiarioLivro;
     var livro = el('div', 'dl-livro');
     var topo = el('div', 'dl-topo');
-    topo.appendChild(el('b', null, '🎀 Meu diário'));
+    topo.appendChild(el('b', null, 'Meu diário'));
     var menos = el('button', null, 'A−'); menos.type = 'button';
     menos.title = 'Diminuir a letra';
     menos.onclick = function () { zoomDiario = Math.max(13, zoomDiario - 1); desenharPagina(); };

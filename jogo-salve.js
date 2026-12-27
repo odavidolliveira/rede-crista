@@ -220,6 +220,8 @@ var ICONE_ESTRELA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.
 var ICONE_CASA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg>';
 var ICONE_SETA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 var ICONE_CADEADO='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+var ICONE_LIXEIRA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
+var ICONE_CADEADO_ABERTO='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.8-1.3"/></svg>';
 var SALAS_PADRAO=[
  {codigo:'PADRAO1',nome:'Belém',icone:'estrela'},
  {codigo:'PADRAO2',nome:'Nazaré',icone:'casa'}
@@ -263,7 +265,7 @@ function contemOfensa(texto){
 }
 
 var CSS_SALVE=[
-'.jsalve-tela{position:fixed;inset:0;z-index:999;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;display:flex;flex-direction:column;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif;background:linear-gradient(180deg,#123a6d,#1b5fae);color:#fff}',
+'.jsalve-tela{position:fixed;inset:0;z-index:999;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;display:flex;flex-direction:column;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif;background:linear-gradient(180deg,#0a1f3d,#123a6d);color:#fff}',
 '.jsalve-tela button,.jsalve-tela input,.jsalve-tela textarea{font-family:inherit;font-weight:600;touch-action:manipulation}',
 '.jsalve-topo{display:flex;align-items:center;gap:8px;padding:10px 12px;flex:none}',
 '.jsalve-titulo{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}',
@@ -271,7 +273,7 @@ var CSS_SALVE=[
 '.jsalve-subtitulo{font-size:11.5px;opacity:.85;font-weight:700}',
 '.jsalve-btn-redondo{width:44px;height:44px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.94);color:#123a6d;font-size:17px;cursor:pointer;line-height:1}',
 '.jsalve-btn-redondo.jsalve-mic-ligado{background:#2e8a4f;color:#fff;border-color:#bff0cf}',
-'.jsalve-corpo{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;padding:4px 12px 16px;box-sizing:border-box;-webkit-overflow-scrolling:touch}',
+'.jsalve-corpo{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;padding:4px 12px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;-webkit-overflow-scrolling:touch}',
 '.jsalve-cartao{background:rgba(255,255,255,.97);color:#173a5e;border-radius:18px;padding:16px;max-width:620px;margin:8px auto;box-shadow:0 8px 20px rgba(4,25,50,.35);box-sizing:border-box;overflow-wrap:break-word}',
 '.jsalve-cartao h3{margin:2px 0 8px;font-size:19px;color:#123a6d}',
 '.jsalve-tag{letter-spacing:2px;font-size:11.5px;font-weight:800;color:#1b5fae;margin:0}',
@@ -301,33 +303,28 @@ var CSS_SALVE=[
 '.jsalve-sala-slogan{display:block;font-size:12px;font-weight:700;opacity:.92;margin-top:2px}',
 '.jsalve-sala-pill{display:flex;justify-content:center;margin:8px auto 2px}',
 '.jsalve-sala-pill span{background:rgba(255,255,255,.92);color:#14532d;border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.2);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-'.jsalve-tela .jsalve-corpo .jsalve-mesa-redonda{display:grid;grid-template-columns:64px 1fr 64px;grid-template-areas:". topo ." "esq centro dir" ". baixo .";gap:6px 8px;align-items:stretch;width:min(94vw,380px);margin:8px auto 2px;padding:14px 10px;box-sizing:border-box;border-radius:24px;background:linear-gradient(180deg,#0a1f3d,#123a6d);border:1.5px solid rgba(232,197,106,.55);box-shadow:0 12px 26px rgba(4,18,38,.35)}',
-'.jsalve-mesa-redonda .jsalve-coluna-assentos{display:flex;flex-direction:column;justify-content:space-around;align-items:center;gap:10px}',
-'.jsalve-mesa-redonda .jsalve-coluna-esq{grid-area:esq}',
-'.jsalve-mesa-redonda .jsalve-coluna-dir{grid-area:dir}',
-'.jsalve-mesa-redonda .jsalve-ponta-assentos{display:flex;justify-content:center}',
-'.jsalve-mesa-redonda .jsalve-ponta-topo{grid-area:topo}',
-'.jsalve-mesa-redonda .jsalve-ponta-baixo{grid-area:baixo}',
-'.jsalve-tela .jsalve-corpo .jsalve-mesa-redonda .jsalve-centro-mesa{grid-area:centro;border-radius:22px;background:radial-gradient(circle at 35% 25%,#16406f,#0d2c56);border:3px solid #e8c56a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#f2d67e;min-width:0;min-height:140px;padding:10px 4px;box-sizing:border-box}',
+'.jsalve-tela .jsalve-corpo .jsalve-mesa-redonda{position:relative;aspect-ratio:1;width:min(94vw,420px);margin:8px auto 2px;padding:0;box-sizing:border-box;border-radius:24px;background:linear-gradient(180deg,#0a1f3d,#123a6d);border:1.5px solid rgba(232,197,106,.55);box-shadow:0 6px 14px rgba(4,18,38,.30)}',
+'.jsalve-tela .jsalve-corpo .jsalve-mesa-redonda .jsalve-centro-mesa{position:absolute;left:50%;top:50%;width:54%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 25%,#16406f,#0d2c56);border:3px solid #e8c56a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#f2d67e;min-width:0;padding:10px 4px;box-sizing:border-box}',
 '.jsalve-mesa-redonda .jsalve-centro-mesa svg{width:36px;height:36px;fill:none;stroke:#f2d67e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
 '.jsalve-mesa-redonda .jsalve-centro-mesa span{font-size:11px;font-weight:900;letter-spacing:3px;color:#ffd54f}',
-'.jsalve-tela .jsalve-corpo .jsalve-mesa-redonda .jsalve-assento{width:60px;background:transparent;border:0;color:#fff;padding:0;text-align:center;cursor:pointer;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:2px}',
+'.jsalve-tela .jsalve-corpo .jsalve-mesa-redonda .jsalve-assento{position:absolute;transform:translate(-50%,-50%);z-index:1;width:64px;background:transparent;border:0;color:#fff;padding:0;text-align:center;cursor:pointer;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:2px}',
 '.jsalve-mesa-redonda .jsalve-assento:disabled{opacity:1;cursor:default}',
 '.jsalve-mesa-redonda .jsalve-avatar{width:42px;height:42px;font-size:16px;font-weight:900;color:#0a1f3d;background:linear-gradient(180deg,#f2d67e,#c9a13b);border:2px solid #fff3d6;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(4,18,38,.35);margin:0 auto}',
 '.jsalve-mesa-redonda .jsalve-assento.vazio .jsalve-avatar{background:rgba(255,255,255,.10);border:1.5px dashed rgba(232,197,106,.75);color:#e8c56a;font-size:18px;box-shadow:none}',
 '.jsalve-mesa-redonda .jsalve-assento.meu .jsalve-avatar{outline:2px solid #e8c56a;outline-offset:2px}',
-'.jsalve-mesa-redonda .jsalve-nome{color:#fff;font-size:10.5px;font-weight:700;max-width:58px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 auto}',
+'.jsalve-mesa-redonda .jsalve-assento.anfitriao .jsalve-avatar{box-shadow:0 0 0 2px #fff,0 6px 14px rgba(4,18,38,.35)}',
+'.jsalve-mesa-redonda .jsalve-nome{color:#fff;font-size:10.5px;font-weight:700;max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 auto}',
 '.jsalve-assento-status{display:inline-block;margin-top:2px;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:900;background:rgba(255,255,255,.88);color:#14532d}',
 '.jsalve-assento-status.pronto{background:#22b573;color:#fff}',
 '.jsalve-assento-status.fechado{background:rgba(0,0,0,.45);color:#fff}',
-'.jsalve-sala-acoes{max-width:620px;margin:8px auto;width:100%;box-sizing:border-box}',
+'.jsalve-sala-acoes{max-width:620px;margin:8px auto 0;width:100%;box-sizing:border-box;display:flex;flex-direction:column;flex:1 1 auto;min-height:0}',
 '.jsalve-sala-dupla{display:flex;gap:10px}',
 '.jsalve-sala-dupla button{flex:1;min-width:0;border:0;border-radius:14px;padding:15px 10px;background:rgba(255,255,255,.96);color:#14532d;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.22);overflow-wrap:break-word}',
 '.jsalve-sala-dupla button.ativo{background:#d9f2e3;box-shadow:inset 0 0 0 2px #22b573}',
 '.jsalve-sala-dupla button:disabled{opacity:.65;cursor:default}',
 '.jsalve-iniciar-grande{display:block;width:100%;border:0;border-radius:16px;padding:19px 14px;margin-top:12px;background:linear-gradient(180deg,#ffd54f,#f2a81d);color:#5c3405;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.3)}',
 '.jsalve-iniciar-grande:disabled{opacity:.65;cursor:default}',
-'.jsalve-chat-sala{background:rgba(255,255,255,.97);color:#173a5e;border-radius:18px;padding:13px 14px;margin-top:12px;box-shadow:0 8px 20px rgba(0,0,0,.28);box-sizing:border-box}',
+'.jsalve-chat-sala{background:rgba(255,255,255,.97);color:#173a5e;border-radius:18px;padding:13px 14px;margin-top:auto;box-shadow:0 8px 20px rgba(0,0,0,.28);box-sizing:border-box}',
 '.jsalve-chat-sala h4{margin:0 0 8px;font-size:15px;color:#14532d}',
 '.jsalve-chat-sala-msgs{display:flex;flex-direction:column;gap:6px;max-height:132px;overflow:auto;-webkit-overflow-scrolling:touch}',
 '.jsalve-chat-sala-msg{background:#eef4fb;border-radius:12px;padding:7px 11px;font-size:13.5px;line-height:1.4;overflow-wrap:break-word;align-self:flex-start;max-width:92%}',
@@ -337,7 +334,6 @@ var CSS_SALVE=[
 '.jsalve-chat-sala-barra{display:flex;gap:8px;align-items:center;margin-top:10px}',
 '.jsalve-chat-sala-barra input{flex:1;min-width:0;box-sizing:border-box;border:1px solid #cfd9e6;border-radius:999px;padding:12px 15px;font-size:16px;outline:0}',
 '.jsalve-chat-sala-enviar{width:46px;height:46px;flex:none;border:0;border-radius:50%;background:#2e8a4f;color:#fff;font-size:17px;font-weight:900;cursor:pointer}',
-'.jsalve-chat-sala-mic{width:46px;height:46px;flex:none;border:1px solid #cfd9e6;border-radius:50%;background:#fff;font-size:19px;cursor:pointer;line-height:1}',
 '.jsalve-chat-sala-aviso{font-size:12.5px;font-weight:800;color:#c92b3a;margin-top:7px}',
 '.jsalve-sala-info{text-align:center;font-size:13px;font-weight:800;margin:8px 4px 0;text-shadow:0 1px 5px rgba(0,0,0,.45)}',
 '.jsalve-sala-codigo{font-size:30px;font-weight:900;letter-spacing:6px;text-align:center;background:rgba(255,255,255,.94);color:#14532d;border:2px dashed #d4af37;border-radius:16px;padding:10px;margin:10px auto 0;max-width:320px}',
@@ -376,7 +372,14 @@ var CSS_SALVE=[
 '.jsalve-tranca-lobby{margin-top:10px}',
 '.jsalve-tranca-lobby{flex:1;min-width:0;margin:0}',
 '.jsalve-tranca-lobby .jsalve-trancar-btn{height:100%;min-height:50px}',
-'.jsalve-bots-btn{display:block;width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:13px 10px;margin-top:10px;background:rgba(255,255,255,.92);color:#173a5e;font-size:14.5px;font-weight:900;cursor:pointer}',
+'.jsalve-tranca-estado{display:flex;gap:8px;align-items:stretch}',
+'.jsalve-tranca-estado .jsalve-trancar-btn{flex:1;min-width:0;padding:10px 6px;font-size:13px;white-space:nowrap}',
+'.jsalve-lixeira-btn{flex:none;width:44px;box-sizing:border-box;border:1.5px solid rgba(232,197,106,.8);background:rgba(255,255,255,.92);color:#b3261e;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}',
+'.jsalve-lixeira-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}',
+'.jsalve-tranca-painel{margin-top:10px}',
+'.jsalve-senha-linha .jsalve-tranca-cancelar{background:rgba(255,255,255,.92);color:#173a5e}',
+'.jsalve-tranca-erro{font-size:12px;font-weight:800;color:#ffb4ab;margin:6px 2px 0;text-align:left}',
+'.jsalve-bots-btn{display:block;width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:8px 10px;min-height:40px;margin-top:8px;margin-bottom:12px;background:rgba(255,255,255,.92);color:#173a5e;font-size:13.5px;font-weight:900;cursor:pointer}',
 '.jsalve-bots-btn.ativo{background:#d9f2e3;box-shadow:inset 0 0 0 2px #22b573}',
 '.jsalve-bots-btn:disabled{opacity:.65;cursor:default}',
 '.jsalve-sala-titulo b svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;vertical-align:-2px;margin-right:4px}',
@@ -467,14 +470,22 @@ var CSS_SALVE=[
 '.jsalve-painel{background:#fff;color:#173a5e;border-radius:20px;padding:18px;max-width:480px;width:100%;max-height:88dvh;overflow:auto;box-sizing:border-box}',
 '.jsalve-painel h3{margin:2px 0 8px;color:#123a6d;font-size:19px}',
 '.jsalve-regras-texto{font-size:14.5px;line-height:1.6}',
-'.jsalve-menu-item{display:block;width:100%;border:0;border-radius:13px;padding:15px 16px;margin-top:9px;font-size:15.5px;font-weight:800;cursor:pointer;color:#fff;text-align:left}',
+'.jsalve-menu-padrao{background:linear-gradient(180deg,#0a1f3d,#123a6d)!important;color:#fff;border:1px solid rgba(232,197,106,.45);border-radius:24px;padding:22px 18px;max-width:420px;box-shadow:0 18px 44px rgba(0,0,0,.45)}',
+'.jsalve-menu-padrao h3{font-size:19px;margin:0 0 4px;color:#fff}',
+'.jsalve-menu-sub{color:#9db8dd;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;margin:0 0 16px}',
+'.jsalve-menu-item{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;cursor:pointer;border:1.5px solid rgba(232,197,106,.45);background:rgba(255,255,255,.07);color:#fff;border-radius:16px;padding:16px;margin:0 0 10px;font-size:16px;font-weight:800}',
+'.jsalve-menu-item svg{width:20px;height:20px;flex:none;fill:none;stroke:#f2d67e;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
+'.jsalve-menu-item.destaque{background:linear-gradient(180deg,#f2d67e,#c9a13b);color:#0a1f3d;border:0}',
+'.jsalve-menu-item.destaque svg{stroke:#0a1f3d}',
+'.jsalve-menu-item.sair{color:#ffb4ab}.jsalve-menu-item.sair svg{stroke:#ffb4ab}',
+'.jsalve-menu-nota{color:#9db8dd;font-size:12.5px;line-height:1.5;margin:6px 2px 0}',
 '.jsalve-motivo-chips{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}',
 '.jsalve-motivo-chips button{border:2px solid #bcd3ee;background:#eef4fb;color:#123a6d;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:800;cursor:pointer}',
 '.jsalve-painel textarea{width:100%;box-sizing:border-box;border:2px solid #bcd3ee;border-radius:14px;padding:12px;font-size:15px;font-family:inherit}',
 '.jsalve-aviso-voz{flex:none;margin:0 12px 10px;background:rgba(255,243,207,.97);color:#5c3405;border-radius:13px;padding:10px 13px;font-size:13.5px;font-weight:700;line-height:1.45}',
 '@keyframes jsalve-pop{0%{transform:scale(.5)}70%{transform:scale(1.15)}100%{transform:scale(1)}}',
 '.jsalve-pop{animation:jsalve-pop .35s ease}',
-'.jsalve-tela{background:linear-gradient(180deg,#123a6b,#0d2a4d)}',
+'.jsalve-tela{background:linear-gradient(180deg,#0a1f3d,#123a6d)}',
 '.jsalve-mesa-jogo{flex:1;min-height:0;display:flex;flex-direction:column;max-width:620px;width:100%;margin:0 auto;padding:0 10px;box-sizing:border-box}',
 '.jsalve-oponentes{display:flex;justify-content:space-between;gap:8px;flex:none;padding:2px 4px}',
 '.jsalve-oponente{flex:1;min-width:0;text-align:center;padding:6px 2px;border-radius:14px;border:2px solid transparent}',
@@ -525,12 +536,12 @@ var CSS_SALVE=[
 '.jsalve-cor-opcao{border:3px solid #fff;border-radius:16px;padding:16px 8px;font-size:15px;font-weight:900;cursor:pointer;color:#fff}',
 '@keyframes jsalve-pop{0%{transform:scale(1)}100%{transform:scale(1.06)}}'
 ,
-'.jsalve-tela{background:linear-gradient(180deg,#7ec8e3 0,#a8ddb5 55%,#5da85f 100%)}',
+'.jsalve-tela{background:linear-gradient(180deg,#0a1f3d,#123a6d)}',
 '.jsalve-cena{flex:none;margin:4px 0 2px}',
 '.jsalve-trilha{position:relative;height:104px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 60%,rgba(46,125,50,.35));overflow:hidden}',
 '.jsalve-trilha:after{content:"";position:absolute;left:0;right:0;bottom:10px;height:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 14px,transparent 14px 28px)}',
-'.jsalve-leao{position:absolute;bottom:6px;width:150px;max-width:44%;transition:left .7s ease;animation:jsalve-caminha .45s ease-in-out infinite alternate;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}',
-'.jsalve-ovelha{position:absolute;bottom:6px;right:2%;width:104px;max-width:32%;transition:right .7s ease,transform .7s ease;animation:jsalve-caminha .38s ease-in-out infinite alternate-reverse;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}',
+'.jsalve-leao{position:absolute;bottom:6px;width:150px;max-width:44%;transition:left .7s ease;animation:jsalve-caminha .45s ease-in-out infinite alternate}',
+'.jsalve-ovelha{position:absolute;bottom:6px;right:2%;width:104px;max-width:32%;transition:right .7s ease,transform .7s ease;animation:jsalve-caminha .38s ease-in-out infinite alternate-reverse}',
 '.jsalve-ovelha.escapou{right:-34%;animation-duration:.22s}',
 '.jsalve-ovelha.pega{animation:none;transform:rotate(-8deg)}',
 '@keyframes jsalve-caminha{0%{transform:translateY(0)}100%{transform:translateY(-4px)}}',
@@ -549,14 +560,15 @@ var CSS_SALVE=[
 '.jsalve-letra.certa{background:#2e8a4f;color:#fff;opacity:1}',
 '.jsalve-letra.errada{background:#c92b3a;color:#fff;opacity:.55;text-decoration:line-through}',
 '.jsalve-teclado .jsalve-letra:not(:disabled):active{transform:scale(.94)}',
-'.jsalve-aviso{color:#123a6d;text-shadow:0 1px 0 rgba(255,255,255,.6)}',
-'.jsalve-pill{background:rgba(18,58,109,.75)}',
-'.jsalve-oponente .jsalve-nome{color:#123a6d;font-weight:800}',
-'.jsalve-cartas-count{background:rgba(18,58,109,.75);color:#fff}',
+'.jsalve-aviso{color:#fff}',
+'.jsalve-pill{background:rgba(255,255,255,.18)}',
+'.jsalve-oponente .jsalve-nome{color:#fff;font-weight:800}',
+'.jsalve-cartas-count{background:rgba(255,255,255,.18);color:#fff}',
 '.jsalve-oponente.vez{border-color:#f6c453;background:rgba(255,255,255,.55)}'
 
 ];
 var CSS_LIMPO_SALA_PARTIDA=[
+'@media (prefers-reduced-motion: reduce){.jsalve-tela *{animation:none!important;transition:none!important}}',
 '.jsalve-tela:has(.jsalve-inicio-limpo) .jsalve-topo,.jsalve-tela:has(.jsalve-sala-padrao-wrap) .jsalve-topo{display:none}',
 '.jsalve-tela:has(.jsalve-partida-limpa) .jsalve-subtitulo{display:none}',
 '.jsalve-inicio-limpo{background:transparent;box-shadow:none;color:#fff;width:min(100%,520px);max-width:520px;margin:0 auto;padding:8px 2px 14px;box-sizing:border-box}',
@@ -599,18 +611,70 @@ var CSS_LIMPO_SALA_PARTIDA=[
 '.jsalve-sala-info{text-align:center;margin:6px 0;font-size:13.5px;font-weight:800}',
 '.jsalve-sala-tamanho{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px 0 2px}',
 '.jsalve-sala-tamanho-rotulo{width:100%;text-align:center;font-size:13.5px;font-weight:900}',
+// Menu Cristao: botao padrao (David, 27/12/2026) — mesma
+// esfera branca com tres pontinhos, canto superior direito,
+// na intro, no lobby e na partida. Sem engrenagem/sol.
+'.jsalve-menu-cristao-btn{width:44px!important;height:44px!important;flex:none;border-radius:50%!important;border:1px solid rgba(20,30,45,.14)!important;background:rgba(255,255,255,.97)!important;color:#14181f!important;font-size:19px!important;font-weight:900;cursor:pointer;line-height:1;box-shadow:0 4px 16px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;padding:0;margin-left:auto}',
+'.jsalve-sala-topo{padding-left:56px}',
+// Quantos jogadores (David, 27/12/2026): titulo uma vez e
+// esferas so com o numero, alinhadas de 4 em 4 (sala de
+// 10: 5 em cima, 5 embaixo), escolhida dourada.
+'.jsalve-sala-tamanho{display:grid;justify-content:center;gap:10px;margin:12px 0 2px}',
+'.jsalve-sala-tamanho-rotulo{grid-column:1/-1;text-align:center;font-size:13.5px;font-weight:900}',
+'.jsalve-sala-tamanho .jsalve-chip{width:48px;height:48px;flex:none;padding:0;border-radius:50%;border:2px solid rgba(201,161,59,.8);background:rgba(255,255,255,.96);color:#0a1f3d;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 5px 14px rgba(0,0,0,.22),inset 0 2px 0 rgba(255,255,255,.65);display:flex;align-items:center;justify-content:center}',
+'.jsalve-sala-tamanho .jsalve-chip.ativo{background:linear-gradient(180deg,#f2d67e,#c9a13b);color:#0a1f3d;border-color:#fff3c4;box-shadow:0 0 0 3px rgba(232,197,106,.45),0 7px 16px rgba(0,0,0,.28)}',
 '.jsalve-sala-dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}',
-'.jsalve-sala-dupla button{padding:15px 8px;font-size:15.5px;border-radius:14px}',
-'.jsalve-iniciar-grande{position:sticky;bottom:8px;z-index:3}',
-'.jsalve-chat-sala{padding:10px 12px;margin-top:12px}',
+'.jsalve-sala-dupla button{padding:10px 8px;min-height:44px;font-size:14px;border-radius:14px}',
+'.jsalve-chat-sala{padding:10px 12px;margin-top:auto}',
 '.jsalve-chat-sala-msgs{max-height:96px}',
 '.jsalve-partida-limpa{width:min(100%,520px);margin-left:auto;margin-right:auto;box-sizing:border-box}',
 '.jsalve-partida-limpa .jsalve-aviso{text-align:center;min-height:20px;margin:4px 0;font-weight:800}',
 '.jsalve-partida-limpa .jsalve-teclado{max-width:520px}',
 '.jsalve-partida-limpa .jsalve-lacuna{font-size:30px}',
-'.jsalve-partida-limpa .jsalve-oponentes{justify-content:center}'
+'.jsalve-partida-limpa .jsalve-linha-topo{padding:2px 0 4px;justify-content:space-between}',
+'.jsalve-partida-limpa .jsalve-oponentes{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:0}',
+'.jsalve-partida-limpa .jsalve-oponente{padding:5px 2px;border-radius:14px}',
+'.jsalve-partida-limpa .jsalve-oponente.vez{border-color:#f2d67e;background:rgba(242,214,126,.16);box-shadow:0 0 0 1.5px #f2d67e}',
+'.jsalve-partida-limpa .jsalve-oponente .jsalve-nome{white-space:normal;overflow:visible;text-overflow:clip;font-size:11.5px;line-height:1.15;min-height:27px;display:flex;align-items:center;justify-content:center}',
+'.jsalve-partida-limpa .jsalve-cartas-count{display:inline-block;white-space:nowrap;font-size:11.5px;padding:3px 8px;border-radius:999px}',
+'.jsalve-partida-limpa .jsalve-cena{margin:2px 0 0}',
+'.jsalve-partida-limpa .jsalve-trilha{height:92px}',
+'.jsalve-partida-limpa .jsalve-passos{display:none}',
+'.jsalve-partida-limpa .jsalve-partida-padrao{margin:-15px auto 0;position:relative;z-index:2}',
+'.jsalve-partida-limpa .jsalve-dica{border:1.5px solid #e8c56a;border-radius:16px;padding:9px 13px;margin:7px 0 4px;box-shadow:0 6px 16px rgba(4,18,38,.25)}',
+'.jsalve-partida-limpa .jsalve-tema{display:inline-block;background:#e6f0dd;color:#2e7d32;border-radius:999px;padding:2px 10px;letter-spacing:.6px;text-transform:uppercase}',
+'.jsalve-partida-limpa .jsalve-dica-texto{font-size:14.5px;margin:5px 0 2px}',
+'.jsalve-partida-limpa .jsalve-dica-ref{display:block;text-align:right}',
+'.jsalve-partida-limpa .jsalve-palavra{gap:6px;padding:5px 0 1px}',
+'.jsalve-partida-limpa .jsalve-lacuna{width:34px;height:44px;min-width:34px;display:flex;align-items:center;justify-content:center;font-size:26px;border-radius:10px;padding:0;box-sizing:border-box}',
+'.jsalve-partida-limpa .jsalve-lacuna.vazia{background:rgba(255,255,255,.35);color:#fff}',
+'.jsalve-partida-limpa .jsalve-aviso{min-height:18px;margin:3px 0 1px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+'.jsalve-partida-limpa .jsalve-teclado{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:4px 0 8px}',
+'.jsalve-partida-limpa .jsalve-letra{flex:0 0 calc((100% - 40px)/9);padding:13px 0;font-size:16px}'
 ];
+
+// Teclado aberto (David 27/12): a tela fixa do jogo e a janela
+// de chat acompanham a altura visivel (visualViewport), entao o
+// campo de texto nao fica escondido atras do teclado nem a tela
+// "levanta" com pulo. Um ouvinte so pra todos os jogos de sala.
+function ligarTecladoVisualJogos(){
+ if(window.__rcTecladoVisualJogos||!window.visualViewport) return;
+ window.__rcTecladoVisualJogos=true;
+ var seletor='.ji-tela,.jstop-tela,.juno-tela,.jsalve-tela,'+
+  '.jstop-chat-janela,.juno-chat-janela,.jsalve-chat-janela';
+ function ajustar(){
+  var vv=window.visualViewport;
+  document.querySelectorAll(seletor).forEach(function(el){
+   el.style.height=vv.height+'px';
+   el.style.top=vv.offsetTop+'px';
+   el.style.bottom='auto';
+  });
+ }
+ window.visualViewport.addEventListener('resize',ajustar);
+ window.visualViewport.addEventListener('scroll',ajustar);
+}
 function injetarCss(){
+ ligarTecladoVisualJogos();
  if(document.getElementById('jsalve-css')) return;
  var style=document.createElement('style');
  style.id='jsalve-css';
@@ -1238,16 +1302,15 @@ function escolherLetra(jogadorId,letra){
  if(letrasDaPalavra(p.palavra).indexOf(letra)>=0){
   p.certas.push(letra);
   if(palavraCompleta(p)){ resolverRodada(jogador); return true; }
-  p.aviso='✅ '+jogador.nome+' acertou a letra '+letra+
-   '! Joga de novo.';
+  p.aviso='✅ '+jogador.nome+' acertou '+letra+'!';
   agendarBot();
  }else{
   p.erradas.push(letra);
   p.erros++;
   rugidoLeao();
   if(p.erros>=ERROS_MAXIMOS){ resolverRodada(null); return true; }
-  p.aviso='🦁 Não tem '+letra+'... o leão andou um passo! '+
-   'Faltam '+(ERROS_MAXIMOS-p.erros)+' erros.';
+  p.aviso='🦁 Não tem '+letra+'. Faltam '+
+   (ERROS_MAXIMOS-p.erros)+'.';
   avancarVez();
  }
  publicarEstado();
@@ -1596,7 +1659,7 @@ function desenharPainelCriarSala(cartao){
  if(E.criarTrancada){
   campo=document.createElement('input');
   campo.type='password'; campo.className='jsalve-senha-campo';
-  campo.placeholder='Crie uma senha (mínimo 4)';
+  campo.placeholder='Senha, mínimo 4';
   campo.maxLength=40; campo.value=E.criarSenha||'';
   campo.setAttribute('autocomplete','off');
   campo.oninput=function(){ E.criarSenha=campo.value; };
@@ -1608,8 +1671,7 @@ function desenharPainelCriarSala(cartao){
  criar.onclick=function(){
   var senha=campo?campo.value:'';
   if(E.criarTrancada&&String(senha).length<4){
-   E.avisoSala='Crie uma senha com pelo menos 4 caracteres, '+
-    'ou desligue a tranca.';
+   E.avisoSala='Senha curta: mínimo 4, ou desligue a tranca.';
    desenhar(); return;
   }
   E.salaTrancada=!!E.criarTrancada;
@@ -1622,55 +1684,78 @@ function desenharPainelCriarSala(cartao){
  painel.appendChild(criar);
  cartao.appendChild(painel);
 }
-function desenharTrancaLobby(caixa){
+function desenharTrancaLobby(dupla,caixa){
+ // Trancar sem quebrar (David, 27/12/2026): o botao fica na
+ // fileira com Convidar; o campo de senha abre em linha
+ // propria embaixo, largura cheia. Tirar a senha e a
+ // lixeira pequena ao lado de "Sala trancada".
+ var linha=el('div','jsalve-tranca-lobby');
  if(!E.multi.host||E.multi.padrao){
   var estado=el('button','jsalve-trancar-btn'+(E.salaTrancada?' ativo':''),'');
   estado.type='button'; estado.disabled=true;
-  estado.innerHTML=ICONE_CADEADO+'<span>'+(E.salaTrancada?'Sala trancada':'Sala pública')+'</span>';
-  var linhaEstado=el('div','jsalve-tranca-lobby');
-  linhaEstado.appendChild(estado); caixa.appendChild(linhaEstado); return;
+  estado.innerHTML=(E.salaTrancada?ICONE_CADEADO:ICONE_CADEADO_ABERTO)+'<span>'+(E.salaTrancada?'Sala trancada':'Sala pública')+'</span>';
+  linha.appendChild(estado); dupla.appendChild(linha); return;
  }
- var linha=el('div','jsalve-tranca-lobby');
  if(E.salaTrancada){
-  var destrancar=el('button','jsalve-trancar-btn ativo','');
-  destrancar.type='button';
-  destrancar.innerHTML=ICONE_CADEADO+
-   '<span>Destrancar</span>';
-  destrancar.onclick=function(){
+  var estado2=el('button','jsalve-trancar-btn ativo','');
+  estado2.type='button'; estado2.disabled=true;
+  estado2.innerHTML=ICONE_CADEADO+'<span>Sala trancada</span>';
+  var lixeira=el('button','jsalve-lixeira-btn','');
+  lixeira.type='button';
+  lixeira.innerHTML=ICONE_LIXEIRA;
+  lixeira.title='Tirar a senha da sala';
+  lixeira.setAttribute('aria-label','Tirar a senha da sala');
+  lixeira.onclick=function(){
    E.salaTrancada=false; E.senhaHashSala='';
    anunciarSalaAberta(); desenhar(); };
-  linha.appendChild(destrancar);
- }else if(E.trancarAberto){
+  var filaEstado=el('div','jsalve-tranca-estado');
+  filaEstado.append(estado2,lixeira);
+  linha.appendChild(filaEstado);
+ }else{
+  var trancar=el('button','jsalve-trancar-btn'+(E.trancarAberto?' ativo':''),'');
+  trancar.type='button';
+  trancar.innerHTML=ICONE_CADEADO_ABERTO+'<span>Trancar</span>';
+  trancar.onclick=function(){
+   E.trancarAberto=!E.trancarAberto;
+   E.trancaErro=false; desenhar(); };
+  linha.appendChild(trancar);
+ }
+ dupla.appendChild(linha);
+ if(!E.salaTrancada&&E.trancarAberto){
+  var painel=el('div','jsalve-tranca-painel');
   var campo=document.createElement('input');
   campo.type='password'; campo.className='jsalve-senha-campo';
-  campo.placeholder='Crie uma senha (mínimo 4)';
-  campo.maxLength=40;
+  campo.placeholder='Senha, mínimo 4';
+  campo.maxLength=40; campo.value=E.trancarSenha||'';
   campo.setAttribute('autocomplete','off');
+  campo.setAttribute('aria-label','Senha da sala, mínimo 4 caracteres');
+  campo.oninput=function(){ E.trancarSenha=campo.value; };
   var confirmar=el('button','jsalve-verde','Trancar');
   confirmar.type='button';
-  confirmar.onclick=function(){
+  function confirmarTranca(){
    if(String(campo.value).length<4){
-    E.avisoSala='Crie uma senha com pelo menos 4 caracteres.';
-    desenhar(); return;
+    E.trancaErro=true; desenhar(); return;
    }
    E.salaTrancada=true;
    E.senhaHashSala=hashSenhaSala(campo.value);
-   E.trancarAberto=false;
+   E.trancarAberto=false; E.trancarSenha=''; E.trancaErro=false;
    anunciarSalaAberta(); desenhar();
-  };
+  }
+  confirmar.onclick=confirmarTranca;
+  campo.addEventListener('keydown',function(e){
+   if(e.key==='Enter') confirmarTranca(); });
+  var cancelar=el('button','jsalve-tranca-cancelar','Cancelar');
+  cancelar.type='button';
+  cancelar.onclick=function(){
+   E.trancarAberto=false; E.trancarSenha=''; E.trancaErro=false;
+   desenhar(); };
   var fila=el('div','jsalve-senha-linha');
-  fila.append(campo,confirmar);
-  linha.appendChild(fila);
- }else{
-  var trancar=el('button','jsalve-trancar-btn','');
-  trancar.type='button';
-  trancar.innerHTML=ICONE_CADEADO+
-   '<span>Trancar</span>';
-  trancar.onclick=function(){
-   E.trancarAberto=true; desenhar(); };
-  linha.appendChild(trancar);
+  fila.append(campo,confirmar,cancelar);
+  painel.appendChild(fila);
+  if(E.trancaErro)
+   painel.appendChild(el('p','jsalve-tranca-erro','Senha curta: mínimo 4.'));
+  caixa.appendChild(painel);
  }
- caixa.appendChild(linha);
 }
 function desenharListaSalasAbertas(lista){
  lista.innerHTML='';
@@ -1731,6 +1816,7 @@ function entrarNaSalaInterno(codigo,host,opcoes){
  E.multi.sentado=!!(salaRestaurar&&salaRestaurar.sentado);
  E.multi.assento=salaRestaurar?(salaRestaurar.assento||0):0;
  E.multi.sentadoEm=E.multi.sentado?Date.now():0;
+ E.multi.levantouManual=false;
  E.multi.estadoPedidoPara=null;
  E.multi.meuId=String(usuario.id);
  E.multi.meuNome=usuario.nome||usuario.usuario||'Você';
@@ -1800,6 +1886,7 @@ function entrarNaSalaInterno(codigo,host,opcoes){
   if(E!==sessao||E.multi.host||!p) return;
   if(p.de&&E.multi.hostId&&p.de!==E.multi.hostId) return;
   if(p.tamanhoSala) E.tamanhoSala=Math.max(1,Math.min(4,p.tamanhoSala));
+  realocarSeForaDaMesa();
   if(typeof p.completarBots==='boolean') E.completarBots=p.completarBots;
   if(E.modo==='lobby') desenhar();
  });
@@ -1819,6 +1906,7 @@ function entrarNaSalaInterno(codigo,host,opcoes){
    if(status==='SUBSCRIBED'){
     respondeu=true; clearTimeout(timerFalha);
     E.multi.conectado=true; E.avisoSala='';
+    sentarAutomatico();
     if(E.callbacks.aoEntrarSala){
      try{ E.callbacks.aoEntrarSala(codigo); }catch(e){}
     }
@@ -1969,6 +2057,8 @@ function atualizarPresenca(){
   },900);
   E.timers.push(E.timerEleicao);
  }
+ realocarSeForaDaMesa();
+ sentarAutomatico();
  if(E.multi.host&&E.partida) publicarEstado();
  if(E.multi.host) anunciarSalaAberta();
  if(E.modo==='lobby') desenhar();
@@ -2025,16 +2115,76 @@ function sentadosDaSala(){
   return p.sentado&&p.assento>=1&&p.assento<=4;
  }).sort(function(a,b){ return a.assento-b.assento; });
 }
+// Quem entra na sala ja senta num lugar livre (David, 27/12):
+// anfitriao e convidado, sem tocar em "sentar". Tocar no proprio
+// lugar levanta (levantouManual) e nao senta de novo sozinho;
+// tocar num lugar vazio troca de lugar.
+// Anfitriao diminuiu a sala e meu lugar ficou fora da mesa:
+// mudo pra primeira cadeira livre do novo tamanho, sem levantar
+// (David, 27/12: tocar em "7 jogadores" nao fazia nada porque o
+// clique era barrado em silencio quando alguem sentava acima).
+function realocarSeForaDaMesa(){
+ if(E.modo!=='lobby'||!E.multi.conectado||!E.multi.sentado||
+    E.multi.assento<=E.tamanhoSala) return;
+ for(var numero=1;numero<=E.tamanhoSala;numero++){
+  var ocupado=E.multi.presenca.some(function(p){
+   return p.id!==E.multi.meuId&&p.sentado&&p.assento===numero; });
+  if(ocupado) continue;
+  E.multi.assento=numero; E.multi.sentadoEm=Date.now();
+  E.multi.levantouManual=false;
+  anunciarPresenca();
+  E.multi.presenca=E.multi.presenca.map(function(p){
+   if(p.id!==E.multi.meuId) return p;
+   return Object.assign({},p,{sentado:true,assento:numero,
+    sentadoEm:E.multi.sentadoEm});
+  });
+  return;
+ }
+ E.multi.sentado=false; E.multi.assento=0; E.multi.sentadoEm=0;
+ anunciarPresenca();
+ E.multi.presenca=E.multi.presenca.map(function(p){
+  if(p.id!==E.multi.meuId) return p;
+  return Object.assign({},p,{sentado:false,assento:0});
+ });
+}
+function sentarAutomatico(){
+ if(E.modo!=='lobby'||!E.multi.conectado||E.multi.sentado||
+    E.multi.levantouManual) return;
+ for(var numero=1;numero<=E.tamanhoSala;numero++){
+  var ocupado=E.multi.presenca.some(function(p){
+   return p.id!==E.multi.meuId&&p.sentado&&p.assento===numero; });
+  if(ocupado) continue;
+  E.multi.sentado=true; E.multi.assento=numero;
+  E.multi.sentadoEm=Date.now();
+  anunciarPresenca();
+  E.multi.presenca=E.multi.presenca.map(function(p){
+   if(p.id!==E.multi.meuId) return p;
+   return Object.assign({},p,{sentado:true,assento:numero,
+    sentadoEm:E.multi.sentadoEm});
+  });
+  // ja aparece sentado sem esperar a volta da presenca
+  if(!E.multi.presenca.some(function(p){
+      return p.id===E.multi.meuId; }))
+   E.multi.presenca.push({id:E.multi.meuId,nome:E.multi.meuNome,
+    host:E.multi.host,voz:!!(E.voz&&E.voz.ligado),
+    entrouEm:E.multi.entrouEm||0,sentado:true,assento:numero,
+    sentadoEm:E.multi.sentadoEm,tamanhoSala:E.tamanhoSala,
+    completarBots:E.completarBots});
+  return;
+ }
+}
 function alternarAssento(numero){
  if(E.modo!=='lobby'||!E.multi.conectado) return;
  if(E.multi.sentado&&E.multi.assento===numero){
   E.multi.sentado=false; E.multi.assento=0; E.multi.sentadoEm=0;
+  E.multi.levantouManual=true;
  }else{
   var ocupado=E.multi.presenca.some(function(p){
    return p.id!==E.multi.meuId&&p.sentado&&p.assento===numero; });
   if(ocupado||numero>E.tamanhoSala) return;
   E.multi.sentado=true; E.multi.assento=numero;
   E.multi.sentadoEm=Date.now();
+  E.multi.levantouManual=false;
  }
  anunciarPresenca();
  // mostra na hora, sem esperar a volta da presenca
@@ -2644,10 +2794,11 @@ function desenharInicio(corpo){
   if(typeof sairDoJogo==='function') sairDoJogo();
   else fecharInterno(true); };
  var configInicio=el('button','jsalve-inicio-btn');
- configInicio.innerHTML=ICONE_ENGRENAGEM;
+ configInicio.textContent='⋮';
+ configInicio.classList.add('jsalve-menu-cristao-btn');
  configInicio.type='button';
  configInicio.setAttribute('aria-label',
-  'Configuração: microfone, louvor, regras e sair');
+  'Menu Cristão: microfone, louvor, regras e sair');
  configInicio.onclick=function(){ abrirMenu(); };
  topoInicio.append(voltarInicio,configInicio);
  cartao.appendChild(topoInicio);
@@ -2719,7 +2870,8 @@ function desenharInicio(corpo){
  ]);
  painel.appendChild(el('p','jsalve-bots-rotulo',
   'Jogar com bots — quantos?'));
- var chips=el('div','jsalve-chips');
+ var chips=el('div','jsalve-chips jsalve-sala-tamanho');
+ chips.style.gridTemplateColumns='repeat(4,48px)';
  [1,2,3,4].forEach(function(n){
   var chip=el('button','jsalve-chip'+(E.totalSolo===n?' ativo':''),
    String(n));
@@ -2754,10 +2906,8 @@ function sairSalaPadrao(){
 function desenharTopoSalaPadrao(corpo){
  var caixa=el('div','jsalve-sala-padrao-wrap');
  var topo=el('div','jsalve-sala-topo');
- var voltar=el('button','jsalve-sala-btn','‹');
- voltar.type='button';
- voltar.setAttribute('aria-label','Voltar, sair da sala');
- voltar.onclick=function(){ sairSalaPadrao(); };
+ // Sem voltar no lobby (David, 27/12/2026): ja tem Sair
+ // no Menu Cristao, no canto superior direito.
  var nomeSalaTopo=E.multi.nomeSala?
   (E.multi.padrao?('Sala '+E.multi.nomeSala):E.multi.nomeSala):
   'Sua sala';
@@ -2768,12 +2918,13 @@ function desenharTopoSalaPadrao(corpo){
  nomeTopo.appendChild(document.createTextNode(nomeSalaTopo));
  titulo.appendChild(nomeTopo);
  var config=el('button','jsalve-sala-btn');
- config.innerHTML=ICONE_ENGRENAGEM;
+ config.textContent='⋮';
+ config.classList.add('jsalve-menu-cristao-btn');
  config.type='button';
  config.setAttribute('aria-label',
-  'Configuração: microfone, louvor, regras e sair');
+  'Menu Cristão: microfone, louvor, regras e sair');
  config.onclick=function(){ abrirMenu(); };
- topo.append(voltar,titulo,config);
+ topo.append(titulo,config);
  caixa.appendChild(topo);
  corpo.appendChild(caixa);
 }
@@ -2829,13 +2980,9 @@ function desenharChatSalaPadrao(caixa){
  enviar.onclick=mandar;
  campo.addEventListener('keydown',function(e){
   if(e.key==='Enter') mandar(); });
- var mic=el('button','jsalve-chat-sala-mic',
-  E.voz&&E.voz.ligado?'🎙️':'🎤');
- mic.type='button';
- mic.setAttribute('aria-label',textoBotaoMicrofone());
- mic.onclick=function(){
-  alternarMicrofone().then(function(){ if(E) desenhar(); }); };
- barra.append(campo,enviar,mic);
+ // Sem microfone na caixa de texto (David, 27/12/2026):
+ // ja tem no Menu Cristao, nao quebra o padrao aqui.
+ barra.append(campo,enviar);
  cartao.appendChild(barra);
  caixa.appendChild(cartao);
  atualizarChatSalaPadrao();
@@ -2843,15 +2990,9 @@ function desenharChatSalaPadrao(caixa){
 
 function desenharAssentosLobby(corpo){
  var mesa=el('div','jsalve-mesa jsalve-mesa-redonda');
- var esquerda=el('div','jsalve-coluna-assentos jsalve-coluna-esq');
- var direita=el('div','jsalve-coluna-assentos jsalve-coluna-dir');
- var topo=el('div','jsalve-ponta-assentos jsalve-ponta-topo');
- var baixo=el('div','jsalve-ponta-assentos jsalve-ponta-baixo');
- // Mesa retangular (David, 27/12): 8=4x4 nas laterais,
- // 9=4x4+ponta de cima, 10=4x4+pontas; menores equilibrados.
- var distribuicao={1:'E',2:'ED',3:'EDT',4:'EEDD',5:'EEDDT',
-  6:'EEEDDD',7:'EEEDDDT',8:'EEEEDDDD',9:'EEEEDDDDT',
-  10:'EEEEDDDDTB'}[E.tamanhoSala]||'EEEEDDDDTB';
+ // Mesa padrao redonda (David, 27/12): painel quadrado
+ // proporcional a tela, mesa de 54% no centro e lugares
+ // em volta por angulo, de 2 a 10 sem sobrepor.
  for(var numero=1;numero<=E.tamanhoSala;numero++){
   (function(numero){
    var ocupante=E.multi.presenca.filter(function(p){
@@ -2859,7 +3000,8 @@ function desenharAssentosLobby(corpo){
    var meu=!!(ocupante&&ocupante.id===E.multi.meuId);
    var fechado=numero>E.tamanhoSala;
    var botao=el('button','jsalve-assento'+
-    (ocupante?'':' vazio')+(meu?' meu':''));
+    (ocupante?'':' vazio')+(meu?' meu':'')+
+    (ocupante&&ocupante.host?' anfitriao':''));
    botao.type='button';
    botao.disabled=!E.multi.conectado||fechado||
     (!!ocupante&&!meu);
@@ -2871,19 +3013,20 @@ function desenharAssentosLobby(corpo){
     ocupante?String(ocupante.nome||'?').trim().charAt(0).toUpperCase():'+');
    botao.appendChild(avatar);
    botao.appendChild(el('div','jsalve-nome',
-    ocupante?ocupante.nome+(meu?' (você)':'')+
-     (ocupante.host?' · anfitrião':''):
+    ocupante?ocupante.nome:
     'sentar'));
    botao.dataset.assento=String(numero);
    botao.onclick=function(){ alternarAssento(numero); };
-   ({E:esquerda,D:direita,T:topo,B:baixo}[
-    distribuicao.charAt(numero-1)]||esquerda).appendChild(botao);
+   var angulo=(-90+(numero-1)*360/Math.max(1,E.tamanhoSala))*Math.PI/180;
+   botao.style.left=(50+41*Math.cos(angulo))+'%';
+   botao.style.top=(50+41*Math.sin(angulo))+'%';
+   mesa.appendChild(botao);
   })(numero);
  }
  var centro=el('div','jsalve-centro-mesa');
   centro.innerHTML=ICONE_TEMA_MESA;
   centro.appendChild(el('span','','SALA'));
- mesa.append(topo,esquerda,centro,direita,baixo);
+ mesa.appendChild(centro);
  corpo.appendChild(mesa);
 }
 function desenharLobby(corpo){
@@ -2892,10 +3035,6 @@ function desenharLobby(corpo){
  var caixa=el('div','jsalve-sala-padrao-wrap jsalve-sala-acoes');
  if(E.avisoSala)
   caixa.appendChild(el('p','jsalve-sala-info',E.avisoSala));
- if(!E.multi.padrao)
-  caixa.appendChild(el('p','jsalve-sala-info',
-   E.salaTrancada?'Sala trancada: só entra quem tem a senha.':
-   'Sala pública: aparece na lista Salas.'));
  var sentados=sentadosDaSala();
  var lotada=!E.multi.sentado&&
   sentados.length>=E.tamanhoSala;
@@ -2926,8 +3065,8 @@ function desenharLobby(corpo){
   E.completarBots=!E.completarBots;
   enviarLobby(); desenhar(); };
  dupla.appendChild(convidar);
- desenharTrancaLobby(dupla);
  caixa.appendChild(dupla);
+ desenharTrancaLobby(dupla,caixa);
  var iniciar=el('button','jsalve-iniciar-grande',
   E.multi.host?'Iniciar partida':
   (E.multi.hostId?'Aguardando o anfitrião...':
@@ -2938,16 +3077,28 @@ function desenharLobby(corpo){
  caixa.appendChild(iniciar);
  if(E.multi.host){
   var tamanho=el('div','jsalve-sala-tamanho');
-  tamanho.appendChild(el('span','jsalve-sala-tamanho-rotulo','Quantos participantes?'));
+  tamanho.style.gridTemplateColumns='repeat(4,48px)';
+  tamanho.appendChild(el('span','jsalve-sala-tamanho-rotulo','Quantos jogadores'));
   [1,2,3,4].forEach(function(n){
    var chip=el('button','jsalve-chip'+
-    (E.tamanhoSala===n?' ativo':''),n+' jogadores');
+    (E.tamanhoSala===n?' ativo':''),String(n));
    chip.type='button';
+   chip.setAttribute('aria-label',n+' jogadores');
+   chip.setAttribute('aria-pressed',
+    E.tamanhoSala===n?'true':'false');
    chip.onclick=function(){
     if(!E.multi.host) return;
-    var maiorAssento=sentadosDaSala().reduce(function(m,x){return Math.max(m,x.assento||0);},0);
-    if(n<maiorAssento) return;
-    E.tamanhoSala=n; enviarLobby(); desenhar(); };
+    var sentados=sentadosDaSala();
+    var totalSentados=sentados.length+
+     ((E.multi.sentado&&!sentados.some(function(x){
+       return x.id===E.multi.meuId; }))?1:0);
+    if(n<totalSentados){
+     E.avisoSala='Tem '+totalSentados+' sentados: escolha '+
+      totalSentados+' ou mais jogadores.';
+     desenhar(); return;
+    }
+    E.avisoSala=''; E.tamanhoSala=n;
+    realocarSeForaDaMesa(); enviarLobby(); desenhar(); };
    tamanho.appendChild(chip);
   });
   caixa.appendChild(tamanho);
@@ -2955,7 +3106,7 @@ function desenharLobby(corpo){
  bots.className='jsalve-bots-btn'+(E.completarBots?' ativo':'');
  caixa.appendChild(bots);
  desenharChatSalaPadrao(caixa);
- /*limpo: sair pelo voltar do topo da sala*/
+ /*limpo: sair pelo Menu Cristao do canto*/
  corpo.appendChild(caixa);
 }
 
@@ -2982,7 +3133,7 @@ function desenharPartida(corpo){
  linhaTopo.appendChild(el('span','jsalve-pill',
   '🐑 Palavra '+publica.rodada+'/'+publica.totalRodadas));
  /*limpo: sem pill de pontos na partida*/
- var menu=el('button','jsalve-menu-btn','⋮');
+ var menu=el('button','jsalve-menu-btn jsalve-menu-cristao-btn','⋮');
  menu.type='button'; menu.id='jsalve-menu-partida';
  menu.setAttribute('aria-label','Menu: microfone, louvor, regras e sair');
  menu.onclick=function(){ abrirMenu(); };
@@ -3025,12 +3176,7 @@ function desenharPartida(corpo){
  ovelha.alt='Ovelhinha de verdade caminhando, fugindo do leão';
  trilha.appendChild(ovelha);
  cena.appendChild(trilha);
- var passos=el('div','jsalve-passos');
- for(var i=0;i<publica.errosMaximos;i++)
-  passos.appendChild(el('span',
-   'jsalve-passo'+(i<publica.erros?' feito':''),
-   i<publica.erros?'🐾':'·'));
- cena.appendChild(passos);
+ /*limpo: sem pegadas embaixo da cena (David)*/
  caixa.appendChild(cena);
  var errosCaixa=el('div','jsalve-partida-padrao');
  errosCaixa.appendChild(el('span','',
@@ -3054,14 +3200,14 @@ function desenharPartida(corpo){
    'jsalve-lacuna'+(ch==='_'?' vazia':''),ch));
  });
  caixa.appendChild(palavraCaixa);
- var aviso=el('div','jsalve-aviso',publica.aviso||'');
+ // uma linha so: aviso curto ou de quem e a vez
+ var textoAviso=publica.aviso||'';
+ if(!textoAviso&&eu&&publica.fase==='jogando')
+  textoAviso=minhaVez?'Sua vez.':
+   'Vez de '+(vezJogador?vezJogador.nome:'')+'...';
+ var aviso=el('div','jsalve-aviso',textoAviso);
  aviso.id='jsalve-aviso-partida';
  caixa.appendChild(aviso);
- if(eu&&publica.fase==='jogando'){
-  caixa.appendChild(el('div','jsalve-aviso',
-   minhaVez?'Sua vez.':
-   'Vez de '+(vezJogador?vezJogador.nome:'')+'...'));
- }
  // teclado de letras na tela
  var teclado=el('div','jsalve-teclado');
  teclado.id='jsalve-teclado';
@@ -3079,13 +3225,7 @@ function desenharPartida(corpo){
   teclado.appendChild(b);
  });
  caixa.appendChild(teclado);
- var acoes=el('div','jsalve-acoes');
- var chat=el('button','jsalve-acao-btn',
-  '💬 Chat'+(E.chatNaoLidas?' ('+E.chatNaoLidas+')':''));
- chat.type='button'; chat.id='jsalve-chat-btn';
- chat.onclick=function(){ abrirChatJanela(); };
- acoes.appendChild(chat);
- caixa.appendChild(acoes);
+ /*limpo: sem botao de chat embaixo; chat no Menu Cristao*/
  corpo.appendChild(caixa);
 }
 function desenharFim(corpo,publica){
@@ -3191,39 +3331,62 @@ function fecharPainel(){
   painel.parentNode.removeChild(painel);
 }
 function abrirMenu(){
- // Tres pontinhos do David: microfone, louvor, regras, sair.
+ // Menu Cristão (padrão escolhido pelo David, 27/12/2026):
+ // painel azul-marinho sem colorido, itens alinhados com
+ // ícone desenhado, só Continuar dourado em destaque.
  var caixa=caixaPainel();
- caixa.appendChild(el('h3','','⏸️ Pausado'));
- function item(texto,classe,fn){
-  var b=el('button','jsalve-menu-item '+classe,texto);
-  b.type='button'; b.onclick=fn; caixa.appendChild(b);
+ caixa.className+=' jsalve-menu-padrao';
+ caixa.appendChild(el('h3','','Menu'));
+ caixa.appendChild(el('p','jsalve-menu-sub',TITULO));
+ var ICONES_MENU={
+  continuar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',
+  regras:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>',
+  louvor:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>',
+  salvar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>',
+  pausar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>',
+  baralho:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v11"/></svg>',
+  avise:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.5 2.9.7a2 2 0 0 1 1.6 2z"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  sair:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>'
+ };
+ function item(icone,texto,tipo,fn){
+  var b=el('button','jsalve-menu-item'+(tipo?' '+tipo:''));
+  b.type='button';
+  b.innerHTML=ICONES_MENU[icone]||'';
+  b.appendChild(el('span','',texto));
+  b.onclick=fn; caixa.appendChild(b);
  }
- item('▶ Continuar','jsalve-azul',function(){ fecharPainel(); });
- item('💾 Salvar','jsalve-amarelo',function(){
-  salvarProgresso(obterProgresso()); salvarSnapshot();
-  fecharPainel();
- });
- item(textoBotaoMicrofone(),'jsalve-azul',function(){
+ function textoMic(){ return textoBotaoMicrofone()
+  .replace(/🎙️|🎤|🔇|🤐/g,'').trim(); }
+ function textoLouvor(tocando){ return tocando?
+  'Pausar o louvor':'Retomar o louvor'; }
+ item('continuar','Continuar','destaque',function(){ fecharPainel(); });
+ item('regras','Regras','',function(){ abrirRegras(); });
+ item('mic',textoMic(),'',function(){
   alternarMicrofone().then(function(){ if(E) abrirMenu(); });
  });
  var estadoMusica=null;
  try{ estadoMusica=window.RC_MIDIA?
   window.RC_MIDIA.estadoAtual():null; }catch(e){}
- item(estadoMusica&&estadoMusica.tocando?
-   '⏸️ Pausar o louvor':'🎵 Retomar o louvor',
-  'jsalve-amarelo',function(){
+ item('louvor',textoLouvor(estadoMusica&&estadoMusica.tocando),'',function(){
    try{ if(window.RC_MIDIA) window.RC_MIDIA.alternarPausa(); }
    catch(e){}
    atualizarBotaoMusicaSalve();
    abrirMenu();
   });
- item('📖 Regras','jsalve-azul',function(){ abrirRegras(); });
- item('📣 Avise o criador','jsalve-vermelho',function(){
+ item('salvar','Salvar','',function(){
+  salvarProgresso(obterProgresso()); salvarSnapshot();
+  fecharPainel();
+ });
+ item('chat','Chat'+(E.chatNaoLidas?
+  ' ('+E.chatNaoLidas+')':''),'',function(){
+  fecharPainel(); abrirChatJanela(); });
+ item('avise','Avise o criador','',function(){
   abrirAvisoCriador(); });
- item('🚪 Sair','jsalve-preto',function(){
+ item('sair','Sair','sair',function(){
   fecharPainel(); sairDoJogo(); });
- item('Fechar','jsalve-cinza',function(){ fecharPainel(); });
- caixa.appendChild(el('p','jsalve-texto',
+ caixa.appendChild(el('p','jsalve-menu-nota',
   'O microfone só transmite para quem está na mesma sala. '+
   'O louvor pausa e continua daqui, sem sair do jogo.'));
 }
@@ -3404,7 +3567,7 @@ function iniciarJogoSalve(container,callbacks){
   catch(e){}
   atualizarBotaoMusicaSalve();
  };
- var menu=el('button','jsalve-btn-redondo','⋮');
+ var menu=el('button','jsalve-btn-redondo jsalve-menu-cristao-btn','⋮');
  menu.type='button'; menu.id='jsalve-menu';
  menu.setAttribute('aria-label',
   'Menu: microfone, louvor, regras e sair');
