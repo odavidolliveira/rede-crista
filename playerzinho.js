@@ -47,7 +47,9 @@
     '#rc-playerzinho button svg{width:24px;height:24px;pointer-events:none;',
     'filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}',
     '#rc-playerzinho button:active{transform:scale(.93)}',
-    '#rc-playerzinho button:disabled{opacity:.35!important;cursor:default}',
+    '#rc-playerzinho.visivel.aberto button:disabled{opacity:.35;cursor:default}',
+    '#rc-playerzinho:not(.aberto) button:not(.rcp-principal){visibility:hidden}',
+    '#rc-playerzinho.aberto button{visibility:visible}',
     // Recolhido: só o botão principal aparece e recebe o toque.
     '#rc-playerzinho.visivel .rcp-principal{pointer-events:auto;opacity:1;transform:none}',
     // Expandido: anterior, pause, próximo e recolher entram da

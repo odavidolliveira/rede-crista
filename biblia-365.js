@@ -224,12 +224,27 @@
     '.b365-principal{background:var(--primaria);color:var(--sobre-primaria);border:0}',
     '.b365-secundario{background:var(--fundo-suave);color:var(--primaria);border:1px solid var(--borda)}',
     '.b365-acoes button:disabled{opacity:.45}',
-    '.b365-mes{color:var(--titulo);font-weight:800;font-size:13px;margin:12px 0 6px;text-transform:capitalize}',
+    '.b365-cal-titulo{color:var(--titulo);font-weight:800;font-size:16px;margin:14px 0 2px}',
+    '.b365-mes-fechado{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box;background:var(--fundo-suave);border:1px solid var(--borda);border-radius:14px;padding:13px 14px;margin:8px 0 0;color:var(--titulo);font:inherit;font-weight:800;font-size:15px;text-transform:capitalize;min-height:48px;text-align:left;cursor:pointer}',
+    '.b365-mes-qtd{color:var(--texto-suave);font-weight:700;font-size:13px;text-transform:none;white-space:nowrap}',
+    '.b365-cal-painel{border:1.5px solid var(--primaria);border-radius:16px;padding:12px 10px 10px;margin:8px 0 0;background:var(--cartao)}',
+    '.b365-cal-topo{display:flex;align-items:center;gap:8px}',
+    '.b365-cal-seta{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--fundo-suave);color:var(--primaria);font-size:22px;font-weight:800;line-height:1;cursor:pointer}',
+    '.b365-cal-seta:disabled{opacity:.3;cursor:default}',
+    '.b365-cal-mes{flex:1;background:none;border:0;color:var(--titulo);font:inherit;text-align:center;text-transform:capitalize;padding:2px;cursor:pointer}',
+    '.b365-cal-mes b{display:block;font-size:18px}',
+    '.b365-cal-mes span{display:block;color:var(--primaria);font-weight:800;font-size:13px}',
+    '.b365-cal-semana{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0 4px;color:var(--texto-suave);font-size:11.5px;font-weight:700;text-align:center}',
     '.b365-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}',
-    '.b365-dia{aspect-ratio:1;border-radius:9px;border:1px solid var(--borda);background:var(--fundo-suave);color:var(--texto-suave);font-size:12.5px;font-weight:700;padding:0;min-height:34px}',
-    '.b365-dia.lido{background:var(--primaria);color:var(--sobre-primaria);border-color:var(--primaria)}',
-    '.b365-dia.hoje{outline:2px solid var(--destaque);outline-offset:1px}',
-    '.b365-dia.sel{box-shadow:inset 0 0 0 2px var(--titulo)}',
+    '.b365-dia{position:relative;aspect-ratio:1;border:0;border-radius:50%;background:transparent;color:var(--texto);font-size:13.5px;font-weight:700;padding:0 0 7px;min-height:36px;cursor:pointer}',
+    '.b365-dia.lido::after{content:"";position:absolute;left:50%;bottom:3px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--primaria)}',
+    '.b365-dia.hoje{box-shadow:inset 0 0 0 2px var(--primaria)}',
+    '.b365-dia.sel{background:var(--primaria);color:var(--sobre-primaria)}',
+    '.b365-dia.sel.lido::after{background:var(--sobre-primaria)}',
+    '.b365-dia.fora{display:flex;align-items:center;justify-content:center;color:var(--texto-suave);opacity:.35;cursor:default}',
+    '.b365-dia-vazio{min-height:36px}',
+    '.b365-cal-legenda{display:flex;gap:18px;justify-content:center;color:var(--texto-suave);font-size:12px;font-weight:700;margin-top:10px}',
+    '.b365-leg-sinal{color:var(--primaria);font-style:normal}',
     '.b365-prova-q{background:var(--fundo-suave);border:1px solid var(--borda);border-radius:14px;padding:12px;margin:10px 0}',
     '.b365-prova-q b{color:var(--titulo);display:block;margin-bottom:8px}',
     '.b365-prova-q label{display:flex;gap:8px;align-items:center;padding:8px 6px;border-radius:10px;font-size:15px}',
@@ -290,6 +305,7 @@
 
   // ---------- A) Bíblia em 365 dias ----------
   var diaSelecionado = null, provaAtual = null, tamanhoCamisa = '';
+  var mesAberto365 = null; // mês aberto do calendário (-2 = nenhum)
   var editandoNomeCertificado = false;
 
   async function abrirCapituloDoPlano(c) {
@@ -625,33 +641,120 @@
     gab.appendChild(acoes);
     card.appendChild(gab);
 
-    // Calendário completando, mês a mês a partir do início.
+    // Calendário recolhido mês a mês (esboço aprovado): tocar
+    // no mês desce o calendário dele, setas pra frente e pra
+    // trás, ponto embaixo do dia lido, círculo no dia de hoje.
     var inicio = estado.inicio || hojeISO();
-    var mesAtual = '';
-    var grade = null;
+    var meses = [];
     for (var dia = 1; dia <= DIAS; dia++) {
       var d = dataDoDia(inicio, dia);
-      var mes = d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-      if (mes !== mesAtual) {
-        mesAtual = mes;
-        card.appendChild(el('div', 'b365-mes', mes));
-        grade = el('div', 'b365-cal');
-        card.appendChild(grade);
+      var chaveMes = d.getFullYear() * 12 + d.getMonth();
+      var ultimo = meses[meses.length - 1];
+      if (!ultimo || ultimo.chave !== chaveMes) {
+        ultimo = { chave: chaveMes, ano: d.getFullYear(), mes: d.getMonth(),
+          nome: d.toLocaleDateString('pt-BR', { month: 'long' }), dias: {} };
+        meses.push(ultimo);
       }
-      (function (diaFixo, dataFixa) {
-        var b = el('button', 'b365-dia' +
-          (estado.lidos[diaFixo] ? ' lido' : '') +
-          (estado.inicio && diaFixo === hoje ? ' hoje' : '') +
-          (diaFixo === diaSelecionado ? ' sel' : ''),
-          String(dataFixa.getDate()));
-        b.type = 'button';
-        b.title = 'Dia ' + diaFixo + ' · ' +
-          resumirPlano(planoDoDia(diaFixo), nomes);
-        b.setAttribute('aria-label', b.title);
-        b.onclick = function () { diaSelecionado = diaFixo; renderizar365(); };
-        grade.appendChild(b);
-      })(dia, d);
+      ultimo.dias[d.getDate()] = dia;
     }
+    if (mesAberto365 == null || mesAberto365 >= meses.length ||
+        mesAberto365 === -1) {
+      var ref = dataDoDia(inicio, estado.inicio ? hoje : diaSelecionado);
+      var chaveRef = ref.getFullYear() * 12 + ref.getMonth();
+      mesAberto365 = 0;
+      meses.forEach(function (m, i) {
+        if (m.chave === chaveRef) mesAberto365 = i;
+      });
+    }
+    card.appendChild(el('div', 'b365-cal-titulo', '📅 Calendário'));
+    card.appendChild(el('p', 'b365-sub', 'Toque no mês para abrir.'));
+    meses.forEach(function (m, idx) {
+      var totalMes = new Date(m.ano, m.mes + 1, 0).getDate();
+      if (idx !== mesAberto365) {
+        var fechado = el('button', 'b365-mes-fechado');
+        fechado.type = 'button';
+        fechado.setAttribute('aria-expanded', 'false');
+        fechado.append(el('span', null, '📅 ' + m.nome),
+          el('span', 'b365-mes-qtd', totalMes + ' dias ⌄'));
+        fechado.onclick = function () {
+          mesAberto365 = idx; renderizar365();
+        };
+        card.appendChild(fechado);
+        return;
+      }
+      var painel = el('div', 'b365-cal-painel');
+      var topo = el('div', 'b365-cal-topo');
+      var ant = el('button', 'b365-cal-seta', '‹');
+      ant.type = 'button';
+      ant.title = 'Mês anterior';
+      ant.setAttribute('aria-label', 'Mês anterior');
+      ant.disabled = idx === 0;
+      ant.onclick = function () {
+        mesAberto365 = idx - 1; renderizar365();
+      };
+      var tituloMes = el('button', 'b365-cal-mes');
+      tituloMes.type = 'button';
+      tituloMes.setAttribute('aria-expanded', 'true');
+      tituloMes.title = 'Recolher o calendário';
+      tituloMes.append(el('b', null, m.nome),
+        el('span', null, String(m.ano)));
+      tituloMes.onclick = function () {
+        mesAberto365 = -2; renderizar365();
+      };
+      var prox = el('button', 'b365-cal-seta', '›');
+      prox.type = 'button';
+      prox.title = 'Próximo mês';
+      prox.setAttribute('aria-label', 'Próximo mês');
+      prox.disabled = idx === meses.length - 1;
+      prox.onclick = function () {
+        mesAberto365 = idx + 1; renderizar365();
+      };
+      topo.append(ant, tituloMes, prox);
+      painel.appendChild(topo);
+      var semana = el('div', 'b365-cal-semana');
+      ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].forEach(function (s) {
+        semana.appendChild(el('span', null, s));
+      });
+      painel.appendChild(semana);
+      var grade = el('div', 'b365-cal');
+      var desloc = new Date(m.ano, m.mes, 1).getDay();
+      for (var v = 0; v < desloc; v++)
+        grade.appendChild(el('span', 'b365-dia-vazio'));
+      for (var diaMes = 1; diaMes <= totalMes; diaMes++) {
+        (function (diaMesFixo) {
+          var diaPlano = m.dias[diaMesFixo];
+          if (!diaPlano) {
+            grade.appendChild(el('span', 'b365-dia fora',
+              String(diaMesFixo)));
+            return;
+          }
+          var b = el('button', 'b365-dia' +
+            (estado.lidos[diaPlano] ? ' lido' : '') +
+            (estado.inicio && diaPlano === hoje ? ' hoje' : '') +
+            (diaPlano === diaSelecionado ? ' sel' : ''),
+            String(diaMesFixo));
+          b.type = 'button';
+          b.title = 'Dia ' + diaPlano + ' · ' +
+            resumirPlano(planoDoDia(diaPlano), nomes);
+          b.setAttribute('aria-label', b.title);
+          b.onclick = function () {
+            diaSelecionado = diaPlano; renderizar365();
+          };
+          grade.appendChild(b);
+        })(diaMes);
+      }
+      painel.appendChild(grade);
+      var legenda = el('div', 'b365-cal-legenda');
+      var legLido = el('span');
+      legLido.append(el('i', 'b365-leg-sinal', '●'),
+        document.createTextNode(' Dia com leitura'));
+      var legHoje = el('span');
+      legHoje.append(el('i', 'b365-leg-sinal', '○'),
+        document.createTextNode(' Hoje'));
+      legenda.append(legLido, legHoje);
+      painel.appendChild(legenda);
+      card.appendChild(painel);
+    });
 
     card.appendChild(blocoProva(estado));
     if (estado.certificado) card.appendChild(blocoCertificado(estado));

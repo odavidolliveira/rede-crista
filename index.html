@@ -1986,6 +1986,29 @@ body[data-tema="dark"] .caixa-selo,body[data-tema="dark"] .selo-autoria{backgrou
 @media (max-width:767px){#player-louvor{display:none!important}}
 @media (prefers-reduced-motion:reduce){nav{scroll-behavior:auto}}
 </style>
+<style id="rc-selos-cabecalho">
+/* Cabecalho mais escuro acompanhando o tema (David,
+   27/12/2026): tom mais escuro da cor de cada tema. */
+#cabecalho-app{background:linear-gradient(180deg,#0a2c4e 0%,#104e82 100%);color:#f2f8ff}
+body[data-tema="feminino"] #cabecalho-app{background:linear-gradient(180deg,#5e1a40 0%,#a3134e 100%)}
+body[data-tema="dark"] #cabecalho-app{background:linear-gradient(180deg,#0a1626 0%,#050d18 100%)}
+#cabecalho-app #btn-cabecalho.marca-topo{color:#ffffff}
+#cabecalho-app .marca-nome em{color:#9fd0f7}
+body[data-tema="feminino"] #cabecalho-app .marca-nome em{color:#ffb3d1}
+body[data-tema="dark"] #cabecalho-app .marca-nome em{color:#e8c766}
+#cabecalho-app .marca-seta{color:rgba(255,255,255,.75)}
+#cabecalho-app .ola-topo{color:#ffffff}
+#cabecalho-app .frase-topo{color:rgba(255,255,255,.85)}
+#cabecalho-app .cabecalho-grande .verso-cab{color:rgba(255,255,255,.85)}
+#cabecalho-app #cronometro-app{color:#ffffff}
+#cabecalho-app #sino-alarido .btn-sininho{background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.5)}
+body[data-tema="dark"] #cabecalho-app #sino-alarido .btn-sininho{background:rgba(255,255,255,.14)}
+/* Instalar/Compartilhar nas cores do tema (variaveis que ja
+   existem: azul no masculino, rosa no feminino, dark). */
+#cabecalho-app .acoes-app-topo .btn-instalar{background:var(--primaria);color:var(--sobre-primaria);border:1px solid rgba(255,255,255,.45)}
+#cabecalho-app .acoes-app-topo .btn-compartilhar-app{background:var(--fundo-claro);color:var(--primaria-escura);border:1px solid rgba(255,255,255,.45)}
+body[data-tema="dark"] #cabecalho-app .acoes-app-topo .btn-compartilhar-app{color:var(--texto)}
+</style>
 </head>
 <body>
 <script>
@@ -2184,17 +2207,23 @@ document.addEventListener('click',function(e){
 // some e fica a faixa fina. Na Comunidade da para levantar/esconder
 // pra cima, lembrado neste aparelho.
 var cabecalhoRecolhido=false;
+var cabecalhoAbaAtual='inicio';
+var cabecalhoAbertoNaAba='';
 try{ cabecalhoRecolhido=localStorage.getItem('rc_cabecalho')==='recolhido'; }catch(e){}
 function atualizarCabecalho(aba){
- var comunidade=(aba==='inicio');
+ if(aba&&aba!==cabecalhoAbaAtual) cabecalhoAbertoNaAba='';
+ if(aba) cabecalhoAbaAtual=aba;
+ var comunidade=(cabecalhoAbaAtual==='inicio');
+ var aberto=comunidade?!cabecalhoRecolhido
+  :(cabecalhoAbertoNaAba===cabecalhoAbaAtual);
  document.body.classList.toggle('aba-comunidade',comunidade);
- document.body.classList.toggle('cabecalho-fino',!comunidade||cabecalhoRecolhido);
+ document.body.classList.toggle('cabecalho-fino',!aberto);
  if(!comunidade) document.body.classList.remove('cabecalho-rolagem');
  var btn=document.getElementById('btn-cabecalho');
  if(btn){
   var seta=btn.querySelector('.marca-seta');
-  if(seta) seta.textContent=(comunidade&&!cabecalhoRecolhido)?'⌃':'⌄';
-  btn.setAttribute('aria-expanded',(comunidade&&!cabecalhoRecolhido)?'true':'false');
+  if(seta) seta.textContent=aberto?'⌃':'⌄';
+  btn.setAttribute('aria-expanded',aberto?'true':'false');
  }
 }
 // Ola personalizado (David, 27/12/2026): com conta, o primeiro
@@ -2241,13 +2270,16 @@ document.addEventListener('DOMContentLoaded',function(){
  if(c&&linha&&c.parentElement!==linha) linha.appendChild(c);
 });
 function alternarCabecalho(){
- if(!document.body.classList.contains('aba-comunidade')){
-  if(typeof abrir==='function'){ var nav=document.querySelector('nav button[data-aba="inicio"]'); abrir('inicio',nav); }
-  return;
+ // Abre/recolhe na aba que esta, sem trocar de aba (David,
+ // 27/12/2026): fora da Comunidade nao leva mais pra la.
+ var aba=cabecalhoAbaAtual||'inicio';
+ if(aba==='inicio'){
+  cabecalhoRecolhido=!cabecalhoRecolhido;
+  try{ localStorage.setItem('rc_cabecalho',cabecalhoRecolhido?'recolhido':'aberto'); }catch(e){}
+ }else{
+  cabecalhoAbertoNaAba=(cabecalhoAbertoNaAba===aba)?'':aba;
  }
- cabecalhoRecolhido=!cabecalhoRecolhido;
- try{ localStorage.setItem('rc_cabecalho',cabecalhoRecolhido?'recolhido':'aberto'); }catch(e){}
- atualizarCabecalho('inicio');
+ atualizarCabecalho(aba);
 }
 // Na Comunidade, rolar pra baixo abaixa/recolhe o cabecalho pra
 // nao ocupar tela; rolar pra cima (ou voltar ao topo) traz de
@@ -2271,7 +2303,7 @@ function alternarCabecalho(){
  var aba='inicio';
  try{
   var doEndereco=(location.hash||'').replace(/^#/,'');
-  var abas=['inicio','biblia','livros','filmes','louvor','cursos','desafio','jogos','conversas','circulo','perfil'];
+  var abas=['inicio','igreja','biblia','livros','filmes','louvor','cursos','desafio','jogos','conversas','circulo','perfil'];
   if(abas.includes(doEndereco)) aba=doEndereco;
   else if(abas.includes(localStorage.getItem('rc_aba_atual'))) aba=localStorage.getItem('rc_aba_atual');
  }catch(e){}
@@ -2281,9 +2313,10 @@ function alternarCabecalho(){
 
 <nav>
 <button class="active" data-aba="inicio" onclick="abrir('inicio',this)"><span class="emoji-nav">🌍️</span>Comunidade</button>
+<button data-aba="igreja" onclick="abrir('igreja',this)"><span class="emoji-nav">❤️‍🔥</span>Igreja</button>
 <button data-aba="biblia" onclick="abrir('biblia',this)"><span class="emoji-nav">📖️</span>Bíblia</button>
 <button data-aba="livros" onclick="abrir('livros',this)"><span class="emoji-nav">📚️</span>Biblioteca</button>
-<button data-aba="filmes" onclick="abrir('filmes',this)"><span class="emoji-nav">🎦</span>Cinema</button>
+<button data-aba="filmes" onclick="abrir('filmes',this)"><span class="emoji-nav">🎞️</span>Cinema</button>
 <button data-aba="louvor" onclick="abrir('louvor',this)"><span class="emoji-nav">🎵️</span>Louvor</button>
 <button data-aba="cursos" onclick="abrir('cursos',this)"><span class="emoji-nav">🎓️</span>Cursos</button>
 <button data-aba="desafio" onclick="abrir('desafio',this)"><span class="emoji-nav">🏆️</span>Desafios</button>
@@ -2354,8 +2387,9 @@ function alternarCabecalho(){
 </div>
 
 <div class="filtro-feed">
-<button id="filtro-todos" class="active" onclick="mudarFiltroFeed('todos')">Todos</button>
-<button id="filtro-circulo" onclick="mudarFiltroFeed('circulo')">Meu círculo</button>
+<button id="filtro-todos" class="active" onclick="mudarFiltroFeed('todos')">Comunidade</button>
+<button id="filtro-circulo" onclick="mudarFiltroFeed('circulo')">Círculo</button>
+ <button id="filtro-igreja" onclick="mudarFiltroFeed('igreja')">Igreja</button>
 </div>
 <div id="publicacoes">
 <div class="post">
@@ -2365,6 +2399,8 @@ function alternarCabecalho(){
 </div>
 </div>
 </section>
+
+<section id="igreja" class="page"><div id="igreja-conteudo"></div></section>
 
 <section id="biblia" class="page">
 <h2>📖️ Bíblia Sagrada</h2>
@@ -2405,12 +2441,12 @@ function alternarCabecalho(){
 <p class="muted">Enem bíblico, Mestre da Palavra, desafio de leitura e compartilhar o app: cresça na Palavra e chame mais gente pra rede.</p>
 <div id="enem-biblico"></div>
 <div id="desafio-conteudo"></div>
-<div class="card">
+<div class="card" id="desafio-leitura-card">
 <h3><span class="so-celular">📖</span><span class="so-pc"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg></span>Desafio de leitura — 365 dias com a Palavra</h3>
 <p class="muted">Leia a Bíblia inteira em 365 dias, com o gabarito do dia e o calendário completando na aba Bíblia. No final, prova e certificado.</p>
 <div class="acoes"><button type="button" onclick="irParaAba('biblia');setTimeout(function(){var s=document.getElementById('biblia-365');if(s)s.scrollIntoView({block:'start'});},350)">Ir para os 365 dias</button></div>
 </div>
-<div class="card">
+<div class="card" id="desafio-compartilhar-card">
 <h3><span class="so-celular">📣</span><span class="so-pc"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg></span>Compartilhar o app</h3>
 <p class="muted">Convide um amigo ou alguém da família para a Rede Cristã: comunidade, Bíblia, louvores, cursos e jogos num lugar só.</p>
 <div class="acoes"><button type="button" onclick="compartilharApp()">Compartilhar o app</button></div>
@@ -2442,45 +2478,25 @@ function alternarCabecalho(){
 
 <section id="louvor" class="page">
 <h2><span class="aba-titulo-icone" aria-hidden="true">🎵</span>Louvor</h2>
-<p class="muted">Louvor tocando dentro do app. Busque uma música ou uma pessoa, e quem é músico pode publicar o seu louvor aqui e no perfil.</p>
+<p class="muted">Louvor tocando aqui dentro, sem sair da Rede Cristã.</p>
 <div class="card">
-<div class="louvor-busca-linha"><div class="busca-louvor"><input id="busca-louvor" placeholder="Buscar música, pessoa ou @usuário" oninput="renderizarLouvor()"></div><button type="button" onclick="renderizarLouvor()">Buscar</button></div>
+<div class="louvor-busca-linha"><div class="busca-louvor busca-youtube-louvor"><span class="icone-youtube" aria-hidden="true"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#e62117"/><path d="M11 5.5l8 4.5-8 4.5z" fill="#fff"/></svg></span><input id="busca-youtube" placeholder="Buscar no YouTube ou colar o link" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarYoutubeLouvor();}"></div><button type="button" id="btn-buscar-youtube" onclick="buscarYoutubeLouvor()">Buscar</button></div>
+<div class="louvor-atalhos" role="group" aria-label="Rádio, letras e pastas públicas">
+<button type="button" id="btn-radio-louvor" onclick="alternarPainelLouvorExtra('radio')" aria-expanded="false" aria-controls="painel-radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10L18 4"/><circle cx="18.6" cy="3.6" r="1.1" fill="currentColor" stroke="none"/><rect x="3" y="10" width="18" height="10" rx="2.5"/><circle cx="8" cy="15" r="2.2"/><path d="M14 13.4h4M14 16.6h4"/></svg><b>Rádio</b></button>
+<button type="button" id="btn-letra-louvor" onclick="alternarPainelLouvorExtra('letra')" aria-expanded="false" aria-controls="painel-letra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg><b>Letras</b></button>
+<button type="button" id="btn-pastas-publicas" onclick="abrirPastasPublicasLouvor()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>Pastas públicas</b></button>
 </div>
-<div class="card">
-<h3>YouTube</h3>
-<p class="muted">Escreva o nome do louvor ou cole o link do vídeo: toca aqui dentro, sem sair da Rede Cristã.</p>
-<div class="louvor-busca-linha"><div class="busca-louvor"><input id="busca-youtube" placeholder="Buscar louvor aqui dentro ou colar o link" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarYoutubeLouvor();}"></div><button type="button" id="btn-buscar-youtube" onclick="buscarYoutubeLouvor()">Buscar</button></div>
-<div class="louvor-apps louvor-carrossel" role="group" aria-label="Spotify, rádio gospel e letra do louvor"><button type="button" class="secundario btn-louvor-extra louvor-chip" id="btn-spotify-louvor" onclick="alternarPainelLouvorExtra('spotify')" aria-expanded="false" aria-controls="painel-spotify" aria-label="Spotify" title="Spotify"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#1db954"/><path d="M14 19.5c6.8-2 13.9-1.5 20 1.4M15.5 25c5.7-1.6 11.6-1.1 16.7 1.3M17 30.2c4.6-1.3 9.3-.9 13.4 1" fill="none" stroke="#10231a" stroke-width="3.2" stroke-linecap="round"/></svg><b>Spotify</b></button><button type="button" class="secundario btn-louvor-extra louvor-chip" id="btn-radio-louvor" onclick="alternarPainelLouvorExtra('radio')" aria-expanded="false" aria-controls="painel-radio" aria-label="Rádio gospel" title="Rádio gospel"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 18L36 6" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/><circle cx="37" cy="5.5" r="2.6" fill="#8a5a2b"/><rect x="5" y="18" width="38" height="24" rx="5" fill="#f2a541"/><rect x="9" y="22" width="17" height="6" rx="3" fill="#fff3dd"/><circle cx="34" cy="25" r="3.4" fill="#7a4416"/><circle cx="15" cy="35" r="4.6" fill="#7a4416"/><circle cx="15" cy="35" r="1.8" fill="#fff3dd"/><path d="M25 33h13M25 37.5h13" stroke="#7a4416" stroke-width="2.4" stroke-linecap="round"/></svg><b>Rádio</b></button><button type="button" class="secundario btn-louvor-extra louvor-chip" id="btn-letra-louvor" onclick="alternarPainelLouvorExtra('letra')" aria-expanded="false" aria-controls="painel-letra" aria-label="Letra do louvor" title="Letra do louvor"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 5h17l7 7v31H13z" fill="#fff7e0" stroke="#d9a441" stroke-width="2.4" stroke-linejoin="round"/><path d="M30 5v7h7" fill="#f2d492"/><path d="M18 19h14M18 25h14M18 31h9" stroke="#8a6a2f" stroke-width="2.6" stroke-linecap="round"/><path d="M33 36V26l7-1.6v9.4" fill="none" stroke="#c0392b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30.6" cy="36.4" r="2.7" fill="#c0392b"/><circle cx="37.6" cy="34.2" r="2.7" fill="#c0392b"/></svg><b>Letra</b></button><button type="button" class="secundario louvor-chip" onclick="tocarPlaylistTemaLouvor(0,0)" aria-label="Tocar playlist Adoração em sequência"><span class="chip-emoji">🙌</span><b>Adoração</b></button><button type="button" class="secundario louvor-chip" onclick="tocarPlaylistTemaLouvor(1,0)" aria-label="Tocar playlist Manhã em sequência"><span class="chip-emoji">🌅</span><b>Manhã</b></button><button type="button" class="secundario louvor-chip" onclick="tocarPlaylistTemaLouvor(2,0)" aria-label="Tocar playlist Noite em sequência"><span class="chip-emoji">🌙</span><b>Noite</b></button></div>
-<div id="painel-spotify" class="painel-louvor-extra" hidden></div>
+<button type="button" class="louvor-spotify-link" id="btn-spotify-louvor" onclick="alternarPainelLouvorExtra('spotify')" aria-expanded="false" aria-controls="painel-spotify">Spotify</button>
+<p class="muted" id="youtube-aviso">Busque pelo nome: os vídeos aparecem aqui embaixo e tocam aqui dentro, sem abrir o YouTube.</p>
+</div>
+<div id="playlists-tema-louvor"></div>
+<div id="youtube-resultado"></div>
 <div id="painel-radio" class="painel-louvor-extra" hidden></div>
 <div id="painel-letra" class="painel-louvor-extra" hidden></div>
-<p class="muted" id="youtube-aviso">Busque pelo nome: os vídeos aparecem aqui embaixo e tocam aqui dentro, sem abrir o YouTube.</p>
-<div id="youtube-resultado"></div>
-</div>
+<div id="painel-spotify" class="painel-louvor-extra" hidden></div>
 <div id="pasta-louvores"></div>
 <div id="pasta-rede"></div>
 <div id="louvor-lista"></div>
-<div id="playlists-tema-louvor"></div>
-<div class="card composer-card">
-<button type="button" class="composer-fechado" id="composer-louvor-fechado" onclick="abrirPublicarLouvor()"><span class="composer-avatar" id="avatar-composer-louvor">?</span><span>Publicar meu louvor</span></button>
-<div id="composer-louvor-aberto" style="display:none">
-<h3>Publicar meu louvor</h3>
-<p class="muted">Você toca ou canta na igreja? Publique seu trabalho: ele aparece aqui na aba Louvor e no seu perfil. Pode ser arquivo de áudio, link direto do áudio ou link do seu vídeo no YouTube.</p>
-<p class="muted" id="louvor-aviso-publicar"></p>
-<label>Título do louvor</label>
-<input id="louvor-titulo" placeholder="Ex.: Chuva de Graça (violão e voz)">
-<input id="louvor-arquivo" type="file" accept="audio/*" style="display:none" onchange="escolherArquivoLouvor(this)">
-<div class="composer-barra">
-<button type="button" class="btn-anexo" onclick="document.getElementById('louvor-arquivo').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>Áudio do aparelho (até 3 MB)</button>
-<span class="muted" id="louvor-arquivo-nome"></span>
-</div>
-<label>Ou link do seu YouTube / link direto do áudio (mp3, ogg, m4a...)</label>
-<input id="louvor-link" placeholder="https://www.youtube.com/watch?v=... ou https://.../meu-louvor.mp3">
-<label class="caixa-selo" for="louvor-selo"><input type="checkbox" id="louvor-selo"><span><b>Política de privacidade para material com autoria</b><span>Ao publicar, você confirma que este louvor é seu trabalho e assume a responsabilidade por ele. Se alguém denunciar por direitos, ele fica escondido até você confirmar que é seu.</span></span></label>
-<div class="acoes"><button onclick="publicarLouvor()">Publicar louvor</button>
-<button type="button" class="secundario" onclick="fecharPublicarLouvor()">Fechar</button></div>
-</div>
-</div>
 </section>
 
 
@@ -2489,19 +2505,19 @@ function alternarCabecalho(){
 <p class="muted">Livros cristãos em português, gratuitos, para ler e ouvir aqui dentro do app.</p>
 <div class="biblioteca-busca-linha"><div class="busca-louvor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="busca-livros" placeholder="Buscar por título ou autor" oninput="renderizarLivros()"></div><button type="button" onclick="renderizarLivros()">Buscar</button></div>
 <div id="livros-lista"><div class="card"><h3 class="livros-secao-titulo">Na prateleira</h3><div class="prateleira">
-<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('peregrino')" aria-label="Ler O Peregrino, de John Bunyan"><span class="capa-livro" style="--capa1:#7a4a1f;--capa2:#4a2c10"><span class="capa-ornamento">✦</span><span class="capa-titulo">O Peregrino</span><span class="capa-autor">John Bunyan</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>O Peregrino</b><span class="muted">John Bunyan</span><span class="livro-pe-acao">Ler agora ›</span></span></button>
-<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('peixes')" aria-label="Ler Sermão de Santo António aos Peixes, de Padre Antônio Vieira"><span class="capa-livro" style="--capa1:#0f5e63;--capa2:#083a40"><span class="capa-ornamento">✦</span><span class="capa-titulo">Sermão de Santo António aos Peixes</span><span class="capa-autor">Padre Antônio Vieira</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>Sermão de Santo António aos Peixes</b><span class="muted">Padre Antônio Vieira</span><span class="livro-pe-acao">Ler agora ›</span></span></button>
-<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('sexagesima')" aria-label="Ler Sermão da Sexagésima, de Padre Antônio Vieira"><span class="capa-livro" style="--capa1:#5b3a8e;--capa2:#35205c"><span class="capa-ornamento">✦</span><span class="capa-titulo">Sermão da Sexagésima</span><span class="capa-autor">Padre Antônio Vieira</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>Sermão da Sexagésima</b><span class="muted">Padre Antônio Vieira</span><span class="livro-pe-acao">Ler agora ›</span></span></button>
-<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('tudo-de-graca')" aria-label="Ler Tudo de Graça, de C. H. Spurgeon"><span class="capa-livro" style="--capa1:#8e2434;--capa2:#571423"><span class="capa-ornamento">✦</span><span class="capa-titulo">Tudo de Graça</span><span class="capa-autor">C. H. Spurgeon</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>Tudo de Graça</b><span class="muted">C. H. Spurgeon</span><span class="livro-pe-acao">Ler agora ›</span></span></button>
-<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('bem-aventurancas')" aria-label="Ler As Bem-Aventuranças, de C. H. Spurgeon"><span class="capa-livro" style="--capa1:#1d5c38;--capa2:#0f3820"><span class="capa-ornamento">✦</span><span class="capa-titulo">As Bem-Aventuranças</span><span class="capa-autor">C. H. Spurgeon</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>As Bem-Aventuranças</b><span class="muted">C. H. Spurgeon</span><span class="livro-pe-acao">Ler agora ›</span></span></button>
-<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('olhe-para-cristo-1')" aria-label="Ler Olhe para Cristo — Volume 1, de C. H. Spurgeon"><span class="capa-livro" style="--capa1:#12568f;--capa2:#0b2f52"><span class="capa-ornamento">✦</span><span class="capa-titulo">Olhe para Cristo — Volume 1</span><span class="capa-autor">C. H. Spurgeon</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>Olhe para Cristo — Volume 1</b><span class="muted">C. H. Spurgeon</span><span class="livro-pe-acao">Ler agora ›</span></span></button>
-<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('olhe-para-cristo-2')" aria-label="Ler Olhe para Cristo — Volume 2, de C. H. Spurgeon"><span class="capa-livro" style="--capa1:#274b73;--capa2:#16293f"><span class="capa-ornamento">✦</span><span class="capa-titulo">Olhe para Cristo — Volume 2</span><span class="capa-autor">C. H. Spurgeon</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>Olhe para Cristo — Volume 2</b><span class="muted">C. H. Spurgeon</span><span class="livro-pe-acao">Ler agora ›</span></span></button>
-<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('95-teses')" aria-label="Ler As 95 Teses, de Martinho Lutero"><span class="capa-livro" style="--capa1:#6b5410;--capa2:#423306"><span class="capa-ornamento">✦</span><span class="capa-titulo">As 95 Teses</span><span class="capa-autor">Martinho Lutero</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>As 95 Teses</b><span class="muted">Martinho Lutero</span><span class="livro-pe-acao">Ler agora ›</span></span></button>
-<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('castelo-forte')" aria-label="Ler Castelo Forte é o Nosso Deus, de Martinho Lutero"><span class="capa-livro" style="--capa1:#3f3f46;--capa2:#1c1c21"><span class="capa-ornamento">✦</span><span class="capa-titulo">Castelo Forte é o Nosso Deus</span><span class="capa-autor">Martinho Lutero</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>Castelo Forte é o Nosso Deus</b><span class="muted">Martinho Lutero</span><span class="livro-pe-acao">Ler agora ›</span></span></button>
-<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('pecadores-nas-maos-de-um-deus-irado')" aria-label="Ler Pecadores nas Mãos de um Deus Irado, de Jonathan Edwards"><span class="capa-livro" style="--capa1:#7c1d1d;--capa2:#450d0d"><span class="capa-ornamento">✦</span><span class="capa-titulo">Pecadores nas Mãos de um Deus Irado</span><span class="capa-autor">Jonathan Edwards</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>Pecadores nas Mãos de um Deus Irado</b><span class="muted">Jonathan Edwards</span><span class="livro-pe-acao">Ler agora ›</span></span></button>
-<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('a-porcao-dos-impios')" aria-label="Ler A Porção dos Ímpios, de Jonathan Edwards"><span class="capa-livro" style="--capa1:#4a235a;--capa2:#2a1233"><span class="capa-ornamento">✦</span><span class="capa-titulo">A Porção dos Ímpios</span><span class="capa-autor">Jonathan Edwards</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>A Porção dos Ímpios</b><span class="muted">Jonathan Edwards</span><span class="livro-pe-acao">Ler agora ›</span></span></button>
-<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('ha-perdao-para-grandes-pecadores')" aria-label="Ler Há Perdão Para Grandes e Miseráveis Pecadores, de Jonathan Edwards"><span class="capa-livro" style="--capa1:#0e5a4d;--capa2:#07382f"><span class="capa-ornamento">✦</span><span class="capa-titulo">Há Perdão Para Grandes e Miseráveis Pecadores</span><span class="capa-autor">Jonathan Edwards</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>Há Perdão Para Grandes e Miseráveis Pecadores</b><span class="muted">Jonathan Edwards</span><span class="livro-pe-acao">Ler agora ›</span></span></button>
-<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('o-peregrino-cristao')" aria-label="Ler O Peregrino Cristão, de Jonathan Edwards"><span class="capa-livro" style="--capa1:#8a5a13;--capa2:#543806"><span class="capa-ornamento">✦</span><span class="capa-titulo">O Peregrino Cristão</span><span class="capa-autor">Jonathan Edwards</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>O Peregrino Cristão</b><span class="muted">Jonathan Edwards</span><span class="livro-pe-acao">Ler agora ›</span></span></button>
+<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('peregrino')" aria-label="Ler O Peregrino, de John Bunyan"><span class="capa-livro" style="--capa1:#7a4a1f;--capa2:#4a2c10"><span class="capa-ornamento">✦</span><span class="capa-titulo">O Peregrino</span><span class="capa-autor">John Bunyan</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>O Peregrino</b><span class="muted">John Bunyan</span><span class="livro-pe-acao">Ler ›</span></span></button>
+<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('peixes')" aria-label="Ler Sermão de Santo António aos Peixes, de Padre Antônio Vieira"><span class="capa-livro" style="--capa1:#0f5e63;--capa2:#083a40"><span class="capa-ornamento">✦</span><span class="capa-titulo">Sermão de Santo António aos Peixes</span><span class="capa-autor">Padre Antônio Vieira</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>Sermão de Santo António aos Peixes</b><span class="muted">Padre Antônio Vieira</span><span class="livro-pe-acao">Ler ›</span></span></button>
+<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('sexagesima')" aria-label="Ler Sermão da Sexagésima, de Padre Antônio Vieira"><span class="capa-livro" style="--capa1:#5b3a8e;--capa2:#35205c"><span class="capa-ornamento">✦</span><span class="capa-titulo">Sermão da Sexagésima</span><span class="capa-autor">Padre Antônio Vieira</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>Sermão da Sexagésima</b><span class="muted">Padre Antônio Vieira</span><span class="livro-pe-acao">Ler ›</span></span></button>
+<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('tudo-de-graca')" aria-label="Ler Tudo de Graça, de C. H. Spurgeon"><span class="capa-livro" style="--capa1:#8e2434;--capa2:#571423"><span class="capa-ornamento">✦</span><span class="capa-titulo">Tudo de Graça</span><span class="capa-autor">C. H. Spurgeon</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>Tudo de Graça</b><span class="muted">C. H. Spurgeon</span><span class="livro-pe-acao">Ler ›</span></span></button>
+<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('bem-aventurancas')" aria-label="Ler As Bem-Aventuranças, de C. H. Spurgeon"><span class="capa-livro" style="--capa1:#1d5c38;--capa2:#0f3820"><span class="capa-ornamento">✦</span><span class="capa-titulo">As Bem-Aventuranças</span><span class="capa-autor">C. H. Spurgeon</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>As Bem-Aventuranças</b><span class="muted">C. H. Spurgeon</span><span class="livro-pe-acao">Ler ›</span></span></button>
+<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('olhe-para-cristo-1')" aria-label="Ler Olhe para Cristo — Volume 1, de C. H. Spurgeon"><span class="capa-livro" style="--capa1:#12568f;--capa2:#0b2f52"><span class="capa-ornamento">✦</span><span class="capa-titulo">Olhe para Cristo — Volume 1</span><span class="capa-autor">C. H. Spurgeon</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>Olhe para Cristo — Volume 1</b><span class="muted">C. H. Spurgeon</span><span class="livro-pe-acao">Ler ›</span></span></button>
+<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('olhe-para-cristo-2')" aria-label="Ler Olhe para Cristo — Volume 2, de C. H. Spurgeon"><span class="capa-livro" style="--capa1:#274b73;--capa2:#16293f"><span class="capa-ornamento">✦</span><span class="capa-titulo">Olhe para Cristo — Volume 2</span><span class="capa-autor">C. H. Spurgeon</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>Olhe para Cristo — Volume 2</b><span class="muted">C. H. Spurgeon</span><span class="livro-pe-acao">Ler ›</span></span></button>
+<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('95-teses')" aria-label="Ler As 95 Teses, de Martinho Lutero"><span class="capa-livro" style="--capa1:#6b5410;--capa2:#423306"><span class="capa-ornamento">✦</span><span class="capa-titulo">As 95 Teses</span><span class="capa-autor">Martinho Lutero</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>As 95 Teses</b><span class="muted">Martinho Lutero</span><span class="livro-pe-acao">Ler ›</span></span></button>
+<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('castelo-forte')" aria-label="Ler Castelo Forte é o Nosso Deus, de Martinho Lutero"><span class="capa-livro" style="--capa1:#3f3f46;--capa2:#1c1c21"><span class="capa-ornamento">✦</span><span class="capa-titulo">Castelo Forte é o Nosso Deus</span><span class="capa-autor">Martinho Lutero</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>Castelo Forte é o Nosso Deus</b><span class="muted">Martinho Lutero</span><span class="livro-pe-acao">Ler ›</span></span></button>
+<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('pecadores-nas-maos-de-um-deus-irado')" aria-label="Ler Pecadores nas Mãos de um Deus Irado, de Jonathan Edwards"><span class="capa-livro" style="--capa1:#7c1d1d;--capa2:#450d0d"><span class="capa-ornamento">✦</span><span class="capa-titulo">Pecadores nas Mãos de um Deus Irado</span><span class="capa-autor">Jonathan Edwards</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>Pecadores nas Mãos de um Deus Irado</b><span class="muted">Jonathan Edwards</span><span class="livro-pe-acao">Ler ›</span></span></button>
+<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('a-porcao-dos-impios')" aria-label="Ler A Porção dos Ímpios, de Jonathan Edwards"><span class="capa-livro" style="--capa1:#4a235a;--capa2:#2a1233"><span class="capa-ornamento">✦</span><span class="capa-titulo">A Porção dos Ímpios</span><span class="capa-autor">Jonathan Edwards</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>A Porção dos Ímpios</b><span class="muted">Jonathan Edwards</span><span class="livro-pe-acao">Ler ›</span></span></button>
+<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('ha-perdao-para-grandes-pecadores')" aria-label="Ler Há Perdão Para Grandes e Miseráveis Pecadores, de Jonathan Edwards"><span class="capa-livro" style="--capa1:#0e5a4d;--capa2:#07382f"><span class="capa-ornamento">✦</span><span class="capa-titulo">Há Perdão Para Grandes e Miseráveis Pecadores</span><span class="capa-autor">Jonathan Edwards</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>Há Perdão Para Grandes e Miseráveis Pecadores</b><span class="muted">Jonathan Edwards</span><span class="livro-pe-acao">Ler ›</span></span></button>
+<button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('o-peregrino-cristao')" aria-label="Ler O Peregrino Cristão, de Jonathan Edwards"><span class="capa-livro" style="--capa1:#8a5a13;--capa2:#543806"><span class="capa-ornamento">✦</span><span class="capa-titulo">O Peregrino Cristão</span><span class="capa-autor">Jonathan Edwards</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>O Peregrino Cristão</b><span class="muted">Jonathan Edwards</span><span class="livro-pe-acao">Ler ›</span></span></button>
 </div></div><div class="autores-recolhida"><button type="button" class="autores-barra" aria-expanded="false" aria-controls="autores-biblioteca-corpo" onclick="var c=document.getElementById('autores-biblioteca-corpo');var aberto=c.hidden;c.hidden=!aberto;this.setAttribute('aria-expanded',aberto?'true':'false');this.parentNode.classList.toggle('aberta',aberto)"><span>Autores (5)</span><span class="autores-seta" aria-hidden="true">▾</span></button><div class="autores-corpo" id="autores-biblioteca-corpo" hidden><div class="card">
 <div class="autores-grade">
 <button type="button" class="autor-card" onclick="abrirPerfilAutor('bunyan')" aria-label="Ver livros de John Bunyan"><span class="autor-avatar" style="--autor1:#7a4a1f;--autor2:#4a2c10">JB</span><span class="autor-nome">John Bunyan</span><span class="autor-anos">1628–1688</span><span class="autor-qtd">1 livro</span></button>
@@ -2855,9 +2871,8 @@ function alternarCabecalho(){
 
 <div class="card" id="card-meus-louvores" style="display:none">
 <h3>Meus louvores</h3>
-<p class="muted">Os louvores que você publicar aparecem aqui e na aba Louvor.</p>
+<p class="muted">Os louvores que você já publicou aparecem aqui e na aba Louvor.</p>
 <div id="perfil-louvores"></div>
-<div class="acoes"><button onclick="irParaAba('louvor')">Publicar um louvor</button></div>
 </div>
 </div>
 <div class="termos-perfil">
@@ -4261,7 +4276,7 @@ async function usuarioJaExiste(usuario){
 
 </script>
 <script>
-const ABAS_MENU=['inicio','biblia','livros','filmes','louvor','cursos','desafio','jogos','conversas','circulo','perfil'];
+const ABAS_MENU=['inicio','igreja','biblia','livros','filmes','louvor','cursos','desafio','jogos','conversas','circulo','perfil'];
 function abrir(id,botao){
 if(ABAS_MENU.includes(id)){
  try{ localStorage.setItem('rc_aba_atual',id); }catch(e){}
@@ -4312,6 +4327,12 @@ try{ if(window.RC_VOLTAR) RC_VOLTAR.aoAbrirAba(id); }catch(e){}
 function irParaAba(id){ if(id==='diario'){ abrirDiarioPerfil(); return; } const b=document.querySelector('nav button[data-aba="'+id+'"]'); if(b) b.click(); else abrir(id,null); }
 // ===== Escola Bíblica (cursos) =====
 const CURSOS=[
+{id:"rede-crista-ebook",titulo:"Conheça a Rede Cristã",descricao:"E-book do criador: o que é a Rede Cristã e como usar cada aba, passo a passo.",aulas:[
+{titulo:"Bem-vindo à Rede Cristã",ref:"Mateus 4:19; Salmos 133:1",texto:["A Rede Cristã é uma rede social feita para cristãos: aqui você lê a Bíblia, ora, louva, estuda, joga e conversa com irmãos de fé, tudo num lugar só, sem sair do app. Jesus chamou os primeiros discípulos dizendo: 'Vinde após mim, e eu vos farei pescadores de homens' (Mateus 4:19). É esse o espírito da rede: pescar gente para Cristo.","A rede é gratuita e funciona em qualquer celular, mesmo os mais fracos: cada aba abre uma por vez, leve, para não travar. Você pode entrar só para olhar, mas criando sua conta (aba Perfil) seu progresso, seus pontos e suas publicações ficam guardados.","O versículo da capa do perfil resume o coração da rede: 'Eis quão bom e quão suave é que os irmãos vivam em união!' (Salmos 133:1). Comece por este e-book: em 5 aulas curtas você conhece todas as abas."]},
+{titulo:"Comunidade, Igreja e Círculo",ref:"Atos 2:42-47; Hebreus 10:25",texto:["A aba Comunidade é a praça da rede: todo mundo vê as publicações, você posta texto, foto e áudio, toca em Amém, comenta e pede oração. No topo dela há três chavinhas: Comunidade (todo mundo), Círculo (só seus amigos) e Igreja (sua igreja).","A aba Igreja é para a sua igreja local não se misturar com as demais: o pastor cria a igreja digital, coloca a capa, cadastra até 4 responsáveis (pastor e pastora), e dentro dela há o Feed, onde qualquer um posta, e os Comunicados, onde só o criador posta — culto hoje às 19h, por exemplo.","O Círculo é o seu grupo de amigos de fé: vocês se adicionam um ao outro e veem as publicações só do círculo. A Bíblia manda não deixar de congregar (Hebreus 10:25) — aqui a congregação continua durante a semana inteira."]},
+{titulo:"Bíblia, 365 dias e Diário",ref:"Josué 1:8; Salmos 119:105",texto:["Na aba Bíblia você lê os 66 livros, busca por referência ou palavra, marca versículos com cores e compartilha o versículo do dia. O botão Continue lendo guarda onde você parou, em cada conta.","O plano de 365 dias leva você pela Bíblia inteira em um ano: cada dia tem o texto do dia (no dia 1, Gênesis 1 a 3), o calendário recolhido mês a mês mostra os dias lidos, e no fim há uma prova e um certificado — com direito a camisa de quem completou.","O Diário, dentro do Perfil, é o seu caderno com Deus: anote o que entendeu da leitura, suas orações e o que Deus falou com você. É privado, só você vê. Como Deus disse a Josué: medita na Palavra dia e noite (Josué 1:8)."]},
+{titulo:"Louvor, Cursos e Biblioteca",ref:"Salmos 150:6; 2 Timóteo 2:15",texto:["Na aba Louvor você busca louvores do YouTube e eles tocam aqui dentro, sem sair da rede. Tem Rádio, Letras e as Pastas públicas, e o playerzinho embaixo acompanha você pelas outras abas: dá para ler a Bíblia ouvindo louvor.","A aba Cursos é a Escola Bíblica da rede: cursos em carrossel com capa, aulas curtas, quiz e certificado no fim. Qualquer pessoa pode criar um curso e ensinar também — 'procura apresentar-te a Deus aprovado... que maneja bem a palavra da verdade' (2 Timóteo 2:15).","Na Biblioteca ficam os livros para ler aqui dentro, com marca-texto e áudio, e no Cinema, filmes e séries cristãos em fileiras, como num streaming. Tudo pensado para você não precisar sair da rede para se edificar."]},
+{titulo:"Desafios, Jogos, RedeChat e Perfil",ref:"1 Coríntios 9:24; Colossenses 3:23",texto:["Na aba Desafios, no design dos jogos, você entra no Enem bíblico (66 provas, uma por livro), no Mestre da Palavra (10 perguntas por rodada), no desafio de leitura de 365 dias e em compartilhar o app. Cada acerto vale 1 ponto, e rejogar conta de novo.","A aba Jogos tem a biblioteca em carrossel: Ministério de Jesus, Uno de Jesus, Stop Bíblico, Que Desenho É Esse?, Salve a Ovelha e muitos outros, sozinho ou com a galera nas salas Belém, Nazaré, Jerusalém e Betânia, com chat e microfone.","No RedeChat você conversa em particular, e no Perfil ficam sua capa, suas conquistas, seu diário, seu círculo, suas publicações, seus cursos e seus louvores. Troque a cor da rede no botão de tema: azul, rosa ou escuro. 'Correi de tal maneira que o alcanceis' (1 Coríntios 9:24) — e tudo o que fizerdes, fazei de coração, como para o Senhor (Colossenses 3:23). Seja bem-vindo à Rede Cristã!"]}]},
 {id:"introducao",titulo:"Introdução à Bíblia",descricao:"Conheça a história, a estrutura e os ensinamentos das Escrituras.",aulas:[
 {titulo:"O que é a Bíblia",ref:"2 Timóteo 3:16-17; Salmos 119:105",texto:["A Bíblia é a Palavra de Deus escrita por homens inspirados pelo Espírito Santo, ao longo de muitos séculos. Ela não é um livro só: é uma biblioteca de 66 livros, divididos em Antigo Testamento (39) e Novo Testamento (27).","Paulo escreve que toda a Escritura é inspirada por Deus e útil para ensinar, corrigir e instruir na justiça (2 Timóteo 3:16-17). O salmista a chama de lâmpada para os pés e luz para o caminho (Salmos 119:105): ela mostra o próximo passo e a direção da vida.","Para refletir: qual área da sua vida precisa hoje da luz da Palavra?"]},
 {titulo:"Antigo Testamento: a promessa",ref:"Gênesis 1:1; Gênesis 12:1-3; Êxodo 20:1-17",texto:["O Antigo Testamento começa com a criação: 'No princípio criou Deus os céus e a terra' (Gênesis 1:1). Depois da queda do homem, Deus chama Abraão e promete abençoar, por meio dele, todas as famílias da terra (Gênesis 12:1-3).","De Abraão nasce o povo de Israel. Deus liberta esse povo da escravidão no Egito e lhe entrega os Dez Mandamentos (Êxodo 20), mostrando como viver em aliança com Ele e com o próximo.","Os profetas, mais tarde, denunciam a injustiça e anunciam a vinda do Messias. Todo o Antigo Testamento aponta para Jesus."]},
@@ -5170,7 +5191,7 @@ function renderizarCursos(){
  if(!comunidade) return;
  comunidade.innerHTML='';
  const hOutros=document.createElement('h3'); hOutros.className='filmes-secao';
- hOutros.textContent='Outros cursos';
+ hOutros.textContent='Cursos da comunidade';
  comunidade.appendChild(hOutros);
  const daComunidade=todosCursos().map((curso,i)=>({curso,i})).filter(x=>!x.curso.oficial);
  if(!daComunidade.length){
@@ -7993,7 +8014,7 @@ function secaoComentarios(post){
   arrob.textContent=c.autor?' @'+c.autor.usuario:''; colorirNomeAutor(arrob,c.autor);
   const data=document.createElement('span'); data.className='tag';
   data.textContent=new Date(c.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-  corpo.append(nome,arrob);
+  corpo.append(nome); if(window.RC_SELOS) RC_SELOS.anexar(corpo,c.autor,nome); corpo.appendChild(arrob);
   if(editandoComentarios.has(c.id)){
    corpo.appendChild(caixaEdicao(
     rascunhosEdicaoComentario[c.id]!==undefined?rascunhosEdicaoComentario[c.id]:c.texto,1000,
@@ -8051,7 +8072,7 @@ function elementoPost(post){
  nome.textContent=autor?autor.nome:'Conta removida'; colorirNomeAutor(nome,autor);
  if(autor&&post.autorId) nome.onclick=()=>abrirPerfilPublico(post.autorId,autor);
  const arrob=document.createElement('div'); arrob.className='muted'; arrob.textContent=autor?'@'+autor.usuario:''; colorirNomeAutor(arrob,autor);
- quem.append(nome); quem.appendChild(arrob); cab.appendChild(quem);
+ quem.append(nome); if(window.RC_SELOS) RC_SELOS.anexar(quem,autor,nome); quem.appendChild(arrob); cab.appendChild(quem);
  const contaAutor=contaAtual();
  if(contaAutor&&post.autorId===contaAutor.id){
   cab.appendChild(botoesAutor('publicação',
@@ -8397,9 +8418,10 @@ function atualizarTela(){
   const elUsuarioPerfil=document.getElementById('perfil-usuario');
   elUsuarioPerfil.textContent='@'+conta.usuario; colorirNomeAutor(elUsuarioPerfil,conta);
   const elSeloPerfil=document.getElementById('perfil-selo-criador');
-  elSeloPerfil.innerHTML=''; elSeloPerfil.style.display=(ehUsuarioCriador(conta)||ehUsuarioModerador(conta))?'inline-flex':'none';
+  elSeloPerfil.innerHTML=''; elSeloPerfil.style.display=(ehUsuarioCriador(conta)||ehUsuarioModerador(conta)||(window.RC_SELOS&&RC_SELOS.temSelo(conta)))?'inline-flex':'none';
   if(ehUsuarioCriador(conta)) elSeloPerfil.appendChild(seloCriadorEl());
   else if(ehUsuarioModerador(conta)) elSeloPerfil.appendChild(seloModeradorEl());
+  if(window.RC_SELOS) RC_SELOS.anexar(elSeloPerfil,conta);
   atualizarSeloBloqueioPerfil();
   carregarBloqueioJogos(false);
   document.getElementById('perfil-bio').textContent=conta.bio||'';
@@ -8736,6 +8758,7 @@ function idsDoCirculo(){
  return linhasAmizade().filter(l=>l.status==='aceita').map(outroDaLinha).filter(Boolean);
 }
 function mudarFiltroFeed(filtro){
+ if(filtro==='igreja'){ irParaAba('igreja'); return; }
  if(filtro==='circulo'&&!contaAtual()){
   alert('Entre na sua conta para ver as publicações do seu círculo.');
   irParaAba('perfil'); return;
@@ -9190,6 +9213,7 @@ function renderizarPerfilPublico(caixa){
  linhaNome.appendChild(h);
  if(ehUsuarioCriador(pessoa)) linhaNome.appendChild(seloCriadorEl());
  else if(ehUsuarioModerador(pessoa)) linhaNome.appendChild(seloModeradorEl());
+ if(window.RC_SELOS) RC_SELOS.anexar(linhaNome,pessoa,linhaNome.lastElementChild);
  const arrob=document.createElement('p'); arrob.className='muted perfil-visita-arrob';
  arrob.textContent=pessoa.usuario?'@'+pessoa.usuario:''; colorirNomeAutor(arrob,pessoa);
  corpo.append(linhaNome,arrob);
@@ -11280,7 +11304,7 @@ function pontosMestreDe(d){
  const base=(d&&d.pontosMestreBase)||((d&&!d.pontosV3)?(d.melhorAcertos||0):0);
  return Math.max(0,base)+Math.max(0,(d&&d.certasTotal)||0);
 }
-// Easter eggs da Rede: 30 segredos escondidos + 16 animais da Arca
+// Easter eggs da Rede: 31 segredos escondidos + 16 animais da Arca
 // nos perfis, +3 cada um achado (os 13 do Ministério de Jesus já
 // entram nos pontos daquele jogo, também +3 cada).
 function pontosEggsRede(d){
@@ -11718,7 +11742,8 @@ const SEGREDOS_REDE=[
  ['ovelha-perdida','🐑','Ovelha perdida'],['pomba-comunidade','🕊️','Pomba da Comunidade'],
  ['meia-noite','🌙','Meia-noite'],['coruja-livros','🦉','Coruja'],['quiz-perfeito','💯','Rodada perfeita'],
  ['animal-perfil','🐾','Animalzinho'],['sino-domingo','⛪','Sino de domingo'],
- ['livro-segurar','📖','Livro que abre'],['arrebatamento','🐎','Arrebatamento']
+ ['livro-segurar','📖','Livro que abre'],['arrebatamento','🐎','Arrebatamento'],
+ ['cruz-igreja','✝️','Cruz da igreja']
 ];
 const ANIMAIS_ARCA_COLECAO=['🐑','🦁','🕊️','🐟','🐐','🐴','🐫','🦅','🐢','🦋','🐝','🦌','🐓','🐳','🦉','🐇'];
 function segredosAchadosDe(dados,incluirAparelho){
@@ -11731,7 +11756,7 @@ function segredosAchadosDe(dados,incluirAparelho){
  return achados;
 }
 // ===== Álbum de conquistas =====
-// Página dos easter eggs (30 segredos + animais da Arca) e uma página
+// Página dos easter eggs (31 segredos + animais da Arca) e uma página
 // para cada jogo, sem misturar. Achado fica colorido e selecionadinho;
 // faltante fica cinza, com o emoji visível (dá para ver que é uma
 // coruja, por exemplo), sem revelar onde nem como achar. Gire com
@@ -14524,28 +14549,34 @@ let testamentoAberto='at';
 function mostrarLivros(){
  try{ if(typeof fecharSelecaoBiblia==='function') fecharSelecaoBiblia(); }catch(e){}
  const c=document.getElementById('biblia-conteudo'); if(!c) return; c.innerHTML='';
+ // Botoes recolhiveis empilhados (David, 27/12/2026): tocar
+ // desce os livros daquele testamento logo abaixo do botao;
+ // tocar de novo recolhe.
  const barra=document.createElement('div'); barra.className='testamentos-biblia';
  [['at','Antigo Testamento',0,39],['nt','Novo Testamento',39,66]].forEach(([chave,titulo,inicio,fim])=>{
-  const b=document.createElement('button'); b.type='button'; b.textContent=titulo;
-  b.className=testamentoAberto===chave?'ativo':'';
-  b.setAttribute('aria-expanded',testamentoAberto===chave?'true':'false');
-  b.onclick=()=>{ testamentoAberto=testamentoAberto===chave?null:chave; mostrarLivros(); };
+  const aberto=testamentoAberto===chave;
+  const b=document.createElement('button'); b.type='button';
+  b.className=aberto?'ativo':'';
+  b.setAttribute('aria-expanded',aberto?'true':'false');
+  const nome=document.createElement('span'); nome.textContent=titulo;
+  const seta=document.createElement('span'); seta.className='testamento-seta';
+  seta.setAttribute('aria-hidden','true'); seta.textContent=aberto?'⌃':'⌄';
+  b.append(nome,seta);
+  b.onclick=()=>{ testamentoAberto=aberto?null:chave; mostrarLivros(); };
   barra.appendChild(b);
-  if(testamentoAberto===chave){
+  if(aberto){
    const g=document.createElement('div'); g.className='grid livros-biblia';
    for(let i=inicio;i<fim;i++){
     const livro=document.createElement('button'); livro.type='button';
-    const nome=document.createElement('b'); nome.textContent=LIVROS[i];
+    const nomeLivro=document.createElement('b'); nomeLivro.textContent=LIVROS[i];
     const caps=document.createElement('span');
     caps.textContent=CAPITULOS_LIVROS[i]+(CAPITULOS_LIVROS[i]===1?' capítulo':' capítulos');
-    livro.append(nome,caps); livro.onclick=()=>abrirLivro(i); g.appendChild(livro);
+    livro.append(nomeLivro,caps); livro.onclick=()=>abrirLivro(i); g.appendChild(livro);
    }
-   // A grade entra logo abaixo da barra, depois dos dois botões.
-   barra._grade=g;
+   barra.appendChild(g);
   }
  });
  c.appendChild(barra);
- if(barra._grade) c.appendChild(barra._grade);
 }
 // Versículo do dia na aba Bíblia: o mesmo do meio-dia, fixo pela data.
 // 📷 de um lado gera a imagem com o versículo escrito nela; do outro,
@@ -14636,7 +14667,7 @@ function renderizarContinuarLendo(){
  const b=document.createElement('button'); b.type='button'; b.className='btn-continuar-lendo';
  b.setAttribute('aria-label',(p?'Continuar lendo ':'Come\u00e7ar a ler ')+LIVROS[destino.livro]+' '+(cap+1));
  const foto=document.createElement('span'); foto.className='cl-foto'; foto.setAttribute('aria-hidden','true');
- foto.innerHTML='<svg viewBox="0 0 86 72" aria-hidden="true"><defs><linearGradient id="cl-fundo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e3b0"/><stop offset="1" stop-color="#d9a84e"/></linearGradient></defs><rect width="86" height="72" fill="url(#cl-fundo)"/><path d="M43 20c-6-4.5-14-6-26-6v40c12 0 20 1.5 26 6 6-4.5 14-6 26-6V14c-12 0-20 1.5-26 6z" fill="#fffaf0" stroke="#8a5a1e" stroke-width="2"/><path d="M43 20v40" stroke="#8a5a1e" stroke-width="2"/><path d="M22 24c5-.6 10 0 15 2M22 31c5-.6 10 0 15 2M22 38c5-.6 10 0 15 2M49 26c5-2 10-2.6 15-2M49 33c5-2 10-2.6 15-2M49 40c5-2 10-2.6 15-2" stroke="#c9a227" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+ foto.innerHTML='<svg viewBox="0 0 86 72" aria-hidden="true"><defs><linearGradient id="cl-fundo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--fundo-claro)"/><stop offset="1" style="stop-color:var(--primaria)"/></linearGradient></defs><rect width="86" height="72" fill="url(#cl-fundo)"/><path d="M43 20c-6-4.5-14-6-26-6v40c12 0 20 1.5 26 6 6-4.5 14-6 26-6V14c-12 0-20 1.5-26 6z" fill="#fffaf0" stroke="#8a5a1e" stroke-width="2"/><path d="M43 20v40" stroke="#8a5a1e" stroke-width="2"/><path d="M22 24c5-.6 10 0 15 2M22 31c5-.6 10 0 15 2M22 38c5-.6 10 0 15 2M49 26c5-2 10-2.6 15-2M49 33c5-2 10-2.6 15-2M49 40c5-2 10-2.6 15-2" stroke="#c9a227" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
  const info=document.createElement('span'); info.className='cl-info';
  const livro=document.createElement('b'); livro.className='cl-livro';
  livro.textContent=LIVROS[destino.livro];
@@ -14649,7 +14680,15 @@ function renderizarContinuarLendo(){
  const rotulo=document.createElement('span'); rotulo.className='cl-pct';
  rotulo.textContent=p?pct+'% lido':'Toque para come\u00e7ar';
  progresso.append(barra,rotulo);
- info.append(livro,capitulo,progresso);
+ const rede=document.createElement('span'); rede.className='cl-rede';
+ rede.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.6 2h2.8v6.2H19v2.8h-5.6V22h-2.8V11H5V8.2h5.6z"/></svg>Rede Cristã';
+ const ler=document.createElement('span'); ler.className='cl-ler';
+ ler.textContent=p?'Continuar':'Ler';
+ const play=document.createElement('span'); play.className='cl-play';
+ play.setAttribute('aria-hidden','true');
+ play.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
+ foto.appendChild(play);
+ info.append(livro,capitulo,progresso,rede,ler);
  b.append(foto,info);
  b.onclick=async()=>{
   try{ await carregarBiblia(); }catch(e){ alert('N\u00e3o consegui carregar a B\u00edblia. Confira a internet e tente de novo.'); return; }
@@ -16196,9 +16235,10 @@ let filaLouvor=[], indiceLouvor=-1;
 let filaPastaLouvor=[], indicePastaLouvor=-1, geracaoPastaLouvor=0, playerYoutubePasta=null, rotuloFilaPasta='sua pasta';
 let pulosSeguidosLouvor=0, timerPuloLouvor=null;
 let handleYoutubeLouvor=null, handleSpotifyLouvor=null, entradaRadioLouvor=null;
+let louvorSalvoPendente=null; // louvor salvo aguardando o play, sem carregar player
 const audioLouvor=(typeof Audio!=='undefined')?new Audio():null;
 if(audioLouvor){
- audioLouvor.preload='metadata';
+ audioLouvor.preload='none'; // nao pesa a abertura; carrega no play
  if(window.RC_MIDIA) window.RC_MIDIA.registrarHtml(audioLouvor,{
   chave:'louvor-audio',contexto:'Louvor',titulo:'Louvor',naoAplicarSalvo:true,
   aoAnterior:function(){ louvorAnterior(); },aoProxima:function(){ louvorProxima(); }});
@@ -16301,7 +16341,7 @@ function renderizarPastaLouvores(){
  const cab=document.createElement('button'); cab.type='button'; cab.className='pasta-cabecalho';
  cab.setAttribute('aria-expanded',minhaPastaAberta?'true':'false');
  const rot=document.createElement('span');
- rot.textContent='📁 Minha pasta de louvores'+(contaAtual()?' ('+minhaPastaLouvores().length+')':'');
+ rot.textContent='Minha pasta de louvores'+(contaAtual()?' ('+minhaPastaLouvores().length+')':'');
  const seta=document.createElement('span'); seta.className='seta-pasta';
  seta.textContent=minhaPastaAberta?'▲ fechar':'▼ abrir';
  cab.append(rot,seta);
@@ -16520,9 +16560,7 @@ function renderizarLouvor(){
   }else itens.forEach(l=>card.appendChild(linhaLouvor(l,lista)));
   caixa.appendChild(card);
  }
- secao('Louvores da comunidade',daRede,buscando
-  ? 'Nenhum louvor da comunidade com esse nome ou pessoa.'
-  : 'Ninguém publicou louvor ainda. Se você é músico, o primeiro pode ser o seu.');
+ secao('Louvores da comunidade',daRede,'Ninguém publicou louvor ainda.');
  renderizarLouvoresPerfil();
 }
 function renderizarLouvoresPerfil(){
@@ -16796,6 +16834,7 @@ function carregarApiYoutubeLouvor(cb){
  }
 }
 async function tocarYoutubeAqui(videoId,titulo,autorTexto,publicavel,opcoes){
+ louvorSalvoPendente=null;
  const daPasta=!!(opcoes&&opcoes.pasta);
  if(!daPasta) limparFilaPastaLouvor();
  const geracao=++geracaoPastaLouvor;
@@ -16950,21 +16989,6 @@ function montarAbaixoYoutube(caixa,titulo,autorTexto,daPasta,publicavel,videoId)
   acoesPasta.appendChild(botaoBibliotecaLouvor({titulo:titulo||'Louvor',autor:autorTexto||'',videoId:videoId}));
   caixa.appendChild(acoesPasta);
  }
- if(publicavel){
-  const acoes=document.createElement('div'); acoes.className='acoes';
-  const pub=document.createElement('button'); pub.className='secundario';
-  pub.textContent='Publicar este louvor como meu';
-  pub.onclick=()=>{
-   if(!abrirPublicarLouvor()) return;
-   const t=document.getElementById('louvor-titulo');
-   const link=document.getElementById('louvor-link');
-   if(t&&titulo) t.value=titulo;
-   if(link) link.value='https://www.youtube.com/watch?v='+videoId;
-   const selo=document.getElementById('louvor-selo');
-   if(selo) selo.scrollIntoView({behavior:'smooth',block:'center'});
-  };
-  acoes.appendChild(pub); caixa.appendChild(acoes);
- }
 }
 function mostrarYoutubeVideo(videoId,titulo,autorTexto){
  return tocarYoutubeAqui(videoId,titulo,autorTexto,false);
@@ -17063,6 +17087,7 @@ function tocarLouvor(l,lista){
  tocarAudioLouvor(l,lista);
 }
 function tocarAudioLouvor(l,lista){
+ louvorSalvoPendente=null;
  if(!audioLouvor) return;
  geracaoPastaLouvor++;
  pararRadioLouvor(); limparEmbedSpotify();
@@ -17090,6 +17115,9 @@ function tocarAudioLouvor(l,lista){
  atualizarPlayer(); renderizarLouvor();
 }
 function alternarPlayLouvor(){
+ if(louvorSalvoPendente&&louvorSalvoPendente.d.chave==='louvor-audio'){
+  retomarLouvorSalvoPendente(); return;
+ }
  if(!audioLouvor||indiceLouvor<0) return;
  if(audioLouvor.paused){
   pararRadioLouvor(); limparEmbedSpotify();
@@ -17128,6 +17156,7 @@ function buscarNaMusica(valor){
  }
 }
 function fecharPlayerLouvor(){
+ louvorSalvoPendente=null;
  if(audioLouvor){ audioLouvor.pause(); audioLouvor.removeAttribute('src'); audioLouvor.load(); }
  filaLouvor=[]; indiceLouvor=-1;
  limparFilaPastaLouvor();
@@ -17501,7 +17530,7 @@ function renderizarPastaRede(){
  const cab=document.createElement('button'); cab.type='button'; cab.className='pasta-cabecalho';
  cab.setAttribute('aria-expanded',pastaRedeAberta?'true':'false');
  const rot=document.createElement('span');
- rot.textContent='🎶 Pasta da Rede — biblioteca musical'+(bibliotecaCarregada&&!bibliotecaSemTabela
+ rot.textContent='Pasta da Rede — biblioteca musical'+(bibliotecaCarregada&&!bibliotecaSemTabela
   ? ' ('+aprovados.length+' aprovado'+(aprovados.length===1?'':'s')
     +(avaliacao.length?' · '+avaliacao.length+' em avaliação':'')+')' : '');
  const seta=document.createElement('span'); seta.className='seta-pasta';
@@ -17726,6 +17755,7 @@ function pararRadioLouvor(){
  if(painelLouvorExtraAberto==='radio') renderizarPainelRadio();
 }
 function alternarRadioLouvor(indice){
+ louvorSalvoPendente=null;
  const radio=RADIOS_GOSPEL[indice];
  if(!radio) return;
  if(indice===radioAtual&&(radioTocando||radioCarregando)){
@@ -17754,7 +17784,7 @@ function renderizarPainelRadio(){
  const caixa=document.getElementById('painel-radio');
  if(!caixa) return;
  caixa.innerHTML='';
- caixa.appendChild(cabecalhoPainel('📻 Rádio gospel ao vivo','radio'));
+ caixa.appendChild(cabecalhoPainel('Rádio gospel ao vivo','radio'));
  caixa.appendChild(elLouvor('p','muted',
   'Rádios gospel tocando 24 horas, direto do stream ao vivo de cada emissora, aqui dentro da Rede. Toque no play de uma; tocar em outra troca na hora.'));
  const aviso=elLouvor('p','muted',radioAviso);
@@ -17822,6 +17852,7 @@ function limparEmbedSpotify(){
  }catch(e){}
 }
 function tocarEmbedSpotify(tipo,id,titulo,opcoes){
+ louvorSalvoPendente=null;
  geracaoPastaLouvor++;
  pausarOutrosPlayersLouvor('spotify');
  const caixa=document.getElementById('spotify-player');
@@ -17901,7 +17932,7 @@ function renderizarPainelSpotify(){
  const campoAntigo=caixa.querySelector('#busca-spotify');
  const textoDigitado=campoAntigo?campoAntigo.value:'';
  caixa.innerHTML='';
- caixa.appendChild(cabecalhoPainel('🎧 Spotify na Rede','spotify'));
+ caixa.appendChild(cabecalhoPainel('Spotify na Rede','spotify'));
  caixa.appendChild(elLouvor('p','muted',
   'Playlists públicas de louvor tocando aqui dentro, pelo player do próprio Spotify, sem precisar de conta. Sendo honesto: sem Premium, o Spotify toca só uma prévia de 30 segundos de cada música. Quem cuida dos direitos é o Spotify.'));
  const aviso=elLouvor('p','muted',spotifyAviso);
@@ -17993,7 +18024,7 @@ function renderizarPainelLetra(){
  const campoAntigo=caixa.querySelector('#busca-letra');
  const textoDigitado=campoAntigo?campoAntigo.value:'';
  caixa.innerHTML='';
- caixa.appendChild(cabecalhoPainel('📜 Letra do louvor','letra'));
+ caixa.appendChild(cabecalhoPainel('Letra do louvor','letra'));
  caixa.appendChild(elLouvor('p','muted',
   'Procure pelo nome e leia a letra aqui dentro da Rede, para cantar junto. As letras vêm da base aberta LRCLIB, na hora da procura; os direitos de cada letra são dos autores e editoras da música.'));
  const aviso=elLouvor('p','muted',letraAviso);
@@ -18047,7 +18078,7 @@ function renderizarPainelLetra(){
    info.appendChild(elLouvor('b',null,item.trackName||item.name||'Louvor'));
    info.appendChild(elLouvor('span','muted',
     (item.artistName||'')+(item.albumName?' · '+item.albumName:'')));
-   const ler=elLouvor('button','secundario','📜 Ler');
+   const ler=elLouvor('button','secundario','Ler');
    ler.type='button';
    ler.setAttribute('aria-label','Ler a letra de '+(item.trackName||'louvor'));
    const acao=()=>abrirLetraLouvor(item);
@@ -18101,54 +18132,56 @@ function renderizarPlaylistsTemaLouvor(){
  const caixa=document.getElementById('playlists-tema-louvor');
  if(!caixa) return;
  caixa.innerHTML='';
- caixa.appendChild(elLouvor('h3',null,'🎧 Playlists prontas por tema'));
- caixa.appendChild(elLouvor('p','muted',
-  'Escolha o momento e aperte o play: os louvores tocam em sequência aqui dentro, um depois do outro, pelo player do YouTube.'));
+ // CDs estilo carrossel das igrejas (David, 27/12/2026): capa
+ // ilustrada com furo de CD e so o nome da musica. Tocar abre
+ // o video embaixo, com play e guardar na pasta, como hoje.
+ const topo=document.createElement('div'); topo.className='cds-topo';
+ const titulo=document.createElement('h3'); titulo.textContent='CDs';
+ const ver=document.createElement('button'); ver.type='button';
+ ver.className='cds-ver-tudo'; ver.textContent='Ver todos ›';
+ topo.append(titulo,ver);
+ const carrossel=document.createElement('div');
+ carrossel.className='louvor-carrossel cds-louvor';
  PLAYLISTS_TEMA_LOUVOR.forEach((tema,indiceTema)=>{
-  const card=elLouvor('div','card');
-  card.appendChild(elLouvor('h3',null,tema.emoji+' '+tema.nome));
-  card.appendChild(elLouvor('p','muted',tema.descricao));
-  const acoes=elLouvor('div','acoes');
-  const tocarTudo=elLouvor('button',null,'▶ Tocar em sequência');
-  tocarTudo.type='button';
-  tocarTudo.onclick=()=>tocarPlaylistTemaLouvor(indiceTema,0);
-  acoes.appendChild(tocarTudo); card.appendChild(acoes);
   tema.faixas.forEach((faixa,indiceFaixa)=>{
-   const linha=elLouvor('div','louvor-linha');
+   const cd=document.createElement('button'); cd.type='button';
+   cd.className='cd-louvor';
+   cd.setAttribute('aria-label','Tocar '+faixa.titulo);
+   const capa=document.createElement('span'); capa.className='cd-capa';
    const img=document.createElement('img');
-   img.className='youtube-thumb';
    img.src='https://i.ytimg.com/vi/'+faixa.videoId+'/hqdefault.jpg';
    img.alt=''; img.loading='lazy';
-   const info=elLouvor('div','louvor-info');
-   info.appendChild(elLouvor('b',null,faixa.titulo));
-   info.appendChild(elLouvor('span','muted',faixa.autor));
-   const play=elLouvor('button','btn-play-louvor');
-   play.type='button'; play.innerHTML=svgPlay();
-   play.title='Tocar a partir daqui, em sequência';
-   play.setAttribute('aria-label','Tocar '+faixa.titulo+' e seguir a playlist '+tema.nome);
-   const tocar=()=>tocarPlaylistTemaLouvor(indiceTema,indiceFaixa);
-   play.onclick=tocar; img.style.cursor='pointer'; img.onclick=tocar;
-   info.style.cursor='pointer'; info.onclick=tocar;
-   linha.append(img,info,botaoPastaLouvor(
-    {titulo:faixa.titulo,autor:faixa.autor,videoId:faixa.videoId}),play);
-   card.appendChild(linha);
+   const furo=document.createElement('span'); furo.className='cd-furo';
+   furo.setAttribute('aria-hidden','true');
+   capa.append(img,furo);
+   const nome=document.createElement('b'); nome.textContent=faixa.titulo;
+   cd.append(capa,nome);
+   cd.onclick=()=>tocarPlaylistTemaLouvor(indiceTema,indiceFaixa);
+   carrossel.appendChild(cd);
   });
-  caixa.appendChild(card);
  });
+ ver.onclick=()=>{
+  const aberto=carrossel.classList.toggle('expandido');
+  ver.textContent=aberto?'Ver menos ⌃':'Ver todos ›';
+ };
+ caixa.append(topo,carrossel);
 }
 renderizarPlaylistsTemaLouvor();
 
-// Ao abrir/atualizar a pagina, o louvor volta na mesma faixa/fila
-// e no mesmo segundo, mas PAUSADO (David, 27/12: pausado nao pode
-// voltar tocando sozinho ao atualizar ou abrir e fechar o app).
-// Quem aperta o play e a pessoa. Voltar de outro app sem fechar
-// a pagina continua retomando pelo gerenciador de midia.
-function restaurarMusicaLouvorSalva(){
- if(!window.RC_MIDIA||document.visibilityState!=='visible') return;
- const salvo=window.RC_MIDIA.estadoSalvo();
- if(!salvo||!salvo.ativo) return;
- const d=salvo.ativo, dados=d.dados||{};
- const tocando=false; // restaurado pausado, sempre (ver acima)
+// Ao abrir/atualizar, o louvor salvo NAO toca sozinho e NAO
+// pesa o carregamento inicial (David, 27/12/2026): nada de
+// iframe do YouTube/Spotify nem audio carregando na abertura.
+// Fica um cartao leve "pausado onde voce parou" na aba Louvor
+// (audio no player fixo) e o player de verdade so nasce quando
+// a pessoa aperta o play. Voltar de outro app sem fechar a
+// pagina segue retomando pelo gerenciador de midia, como antes.
+function retomarLouvorSalvoPendente(){
+ const pendente=louvorSalvoPendente;
+ if(!pendente) return false;
+ louvorSalvoPendente=null;
+ const d=pendente.d, dados=pendente.dados||{};
+ const tocando=true;
+ try{ if(window.RC_MIDIA&&RC_MIDIA.marcarTocando) RC_MIDIA.marcarTocando(d.chave,true); }catch(e){}
  try{
   if(d.chave==='louvor-youtube'&&d.videoId){
    if(dados.daPasta&&Array.isArray(dados.fila)&&dados.fila.length){
@@ -18176,12 +18209,11 @@ function restaurarMusicaLouvorSalva(){
      if(audioLouvor.readyState>=1) buscar();
      else audioLouvor.addEventListener('loadedmetadata',buscar,{once:true});
      registrarEstadoAudioLouvor(item,tocando);
-     if(tocando) audioLouvor.play().catch(()=>atualizarPlayer());
-     else audioLouvor.pause();
+     audioLouvor.play().catch(()=>atualizarPlayer());
      atualizarPlayer(); renderizarLouvor();
     }
    }
-  }else if(d.chave==='louvor-radio'&&tocando&&dados.indice!=null){
+  }else if(d.chave==='louvor-radio'&&dados.indice!=null){
    abrirPainelLouvorExtra('radio',true);
    alternarRadioLouvor(dados.indice);
   }else if(d.chave==='louvor-spotify'&&dados.tipo&&dados.id){
@@ -18190,6 +18222,117 @@ function restaurarMusicaLouvorSalva(){
     {inicio:d.tempo||0,autoplay:tocando,semRolar:true,semNavegar:true,automatico:true});
   }
  }catch(e){}
+ return true;
+}
+function mostrarLouvorSalvoPendente(d,dados){
+ dados=dados||{};
+ if(d.chave==='louvor-audio'&&Array.isArray(dados.fila)&&dados.fila.length){
+  if(dados.daPasta){
+   rotuloFilaPasta=dados.rotulo||'sua pasta';
+   filaPastaLouvor=dados.fila.map(normalizarItemPasta);
+   indicePastaLouvor=Math.max(0,Math.min(dados.indice||0,filaPastaLouvor.length-1));
+   filaLouvor=filaPastaLouvor.slice(); indiceLouvor=indicePastaLouvor;
+  }else{
+   filaLouvor=dados.fila.map(normalizarItemPasta);
+   indiceLouvor=Math.max(0,Math.min(dados.indice||0,filaLouvor.length-1));
+  }
+  atualizarPlayer();
+  const tempo=document.getElementById('player-tempo');
+  if(tempo) tempo.textContent=formatarTempoPlayer(d.tempo||0);
+  const duracao=document.getElementById('player-duracao');
+  if(duracao&&d.duracao) duracao.textContent=formatarTempoPlayer(d.duracao);
+  const barra=document.getElementById('player-barra');
+  if(barra&&d.duracao) barra.value=String(Math.min(100,(d.tempo||0)/d.duracao*100));
+  return;
+ }
+ if(d.chave==='louvor-radio'&&dados.indice!=null) radioAtual=dados.indice;
+ const caixa=document.getElementById('youtube-resultado');
+ if(!caixa) return;
+ caixa.innerHTML='';
+ const cartao=document.createElement('div');
+ cartao.className='card';
+ const titulo=document.createElement('p');
+ titulo.className='player-unico-titulo';
+ const negrito=document.createElement('b');
+ negrito.textContent=d.titulo||'Louvor';
+ titulo.appendChild(negrito);
+ if(d.autor){
+  const autor=document.createElement('span');
+  autor.className='muted'; autor.textContent=d.autor;
+  titulo.appendChild(autor);
+ }
+ const aviso=document.createElement('p');
+ aviso.className='muted';
+ aviso.textContent='Pausado onde você parou'
+  +(d.tempo?' ('+formatarTempoPlayer(d.tempo)+')':'')
+  +'. Toque no play para continuar.';
+ const play=document.createElement('button');
+ play.type='button'; play.className='btn-play-louvor';
+ play.innerHTML=svgPlay();
+ play.title='Continuar o louvor';
+ play.setAttribute('aria-label','Continuar o louvor: '+(d.titulo||'Louvor'));
+ play.onclick=function(){ retomarLouvorSalvoPendente(); };
+ cartao.append(titulo,aviso,play);
+ caixa.appendChild(cartao);
+}
+function restaurarMusicaLouvorSalva(){
+ if(!window.RC_MIDIA||document.visibilityState!=='visible') return;
+ const salvo=window.RC_MIDIA.estadoSalvo();
+ if(!salvo||!salvo.ativo) return;
+ const d=salvo.ativo, dados=d.dados||{};
+ if(['louvor-youtube','louvor-audio','louvor-radio','louvor-spotify'].indexOf(d.chave)<0) return;
+ louvorSalvoPendente={d:d,dados:dados};
+ try{
+  // Entrada leve e pausada: sem iframe, sem audio carregando.
+  // O play (playerzinho, player fixo ou cartao) chama
+  // retomarLouvorSalvoPendente e so ai o player nasce.
+  window.RC_MIDIA.registrarPersonalizado(d.chave,{
+   tipo:d.tipo||'audio',contexto:'Louvor',titulo:d.titulo||'Louvor',
+   autor:d.autor||'',videoId:d.videoId||'',src:d.src||'',
+   tempo:d.tempo||0,duracao:d.duracao||0,tocando:false,dados:dados
+  },{
+   play:function(){
+    if(louvorSalvoPendente){ retomarLouvorSalvoPendente(); return; }
+    if(d.chave==='louvor-audio'&&audioLouvor) audioLouvor.play().catch(()=>{});
+   },
+   pause:function(){
+    if(d.chave==='louvor-audio'&&audioLouvor) audioLouvor.pause();
+   },
+   seek:function(tempo){
+    if(louvorSalvoPendente) louvorSalvoPendente.d.tempo=Number(tempo)||0;
+    else if(d.chave==='louvor-audio'&&audioLouvor){
+     try{ audioLouvor.currentTime=Number(tempo)||0; }catch(e){}
+    }
+   },
+   getTempo:function(){
+    if(louvorSalvoPendente) return Number(louvorSalvoPendente.d.tempo)||0;
+    return (d.chave==='louvor-audio'&&audioLouvor)
+     ?audioLouvor.currentTime||0:(Number(d.tempo)||0);
+   },
+   getDuracao:function(){
+    if(d.chave==='louvor-audio'&&audioLouvor
+       &&isFinite(audioLouvor.duration)&&audioLouvor.duration>0)
+     return audioLouvor.duration;
+    return Number(d.duracao)||0;
+   },
+   getTocando:function(){
+    return d.chave==='louvor-audio'&&audioLouvor
+     ?(!audioLouvor.paused&&!!audioLouvor.src):false;
+   },
+   estaNaTela:function(){ return true; },
+   recriar:function(){ return retomarLouvorSalvoPendente(); }
+  },{autoplay:false,naoRetomarTocando:true,
+   aoAnterior:dados.daPasta
+    ?function(){ louvorSalvoPendente=null; avancarPastaLouvor(-1); }
+    :(d.chave==='louvor-audio'
+     ?function(){ louvorSalvoPendente=null; louvorAnterior(); }:null),
+   aoProxima:dados.daPasta
+    ?function(){ louvorSalvoPendente=null; avancarPastaLouvor(1); }
+    :(d.chave==='louvor-audio'
+     ?function(){ louvorSalvoPendente=null; louvorProxima(); }:null)});
+  window.RC_MIDIA.ativar(d.chave,false);
+ }catch(e){}
+ mostrarLouvorSalvoPendente(d,dados);
 }
 restaurarMusicaLouvorSalva();
 
@@ -18424,7 +18567,7 @@ function criarLivroPe(livro,prog){
   info.append(barra,onde);
  }
  const acao=document.createElement('span'); acao.className='livro-pe-acao';
- acao.textContent=(p&&p.pagina>0?'Continuar lendo':'Ler agora')+' ›';
+ acao.textContent='Ler ›';
  info.appendChild(acao);
  btn.append(capa,tabua,info);
  btn.onclick=()=>abrirLivroBiblioteca(livro.id,autorAberto);
@@ -18498,7 +18641,7 @@ function criarPrateleira(lista,prog){
    onde.textContent='Você parou na página '+(p.pagina+1)+' de '+p.total+'.';
    info.append(barra,onde);
   }
-  ler.textContent=(p&&p.pagina>0?'Continuar lendo':'Ler')+' 📖';
+  ler.textContent='Ler';
   contador.textContent=(indice+1)+' de '+lista.length+' · passe o dedo para girar';
   ant.disabled=indice<=0; prox.disabled=indice>=lista.length-1;
   ant.style.opacity=ant.disabled?.35:1; prox.style.opacity=prox.disabled?.35:1;
@@ -19672,7 +19815,7 @@ function somPomba(){ // arrulho da pomba 🕊️
 // Conquista de explorador: segredos achados ficam no aparelho e nos
 // dados da conta (desafio_recorde.segredosRede, união na mescla), para
 // a coleção do perfil acompanhar a pessoa em qualquer aparelho.
-var TOTAL_EGGS=30;
+var TOTAL_EGGS=31;
 function segredosGuardados(){
  var achados={};
  try{ JSON.parse(localStorage.getItem('rc_easter_eggs')||'[]').forEach(function(id){ achados[id]=1; }); }catch(e){}
@@ -19693,6 +19836,7 @@ function guardarSegredos(lista){
  }catch(e){}
  try{ if(typeof renderizarColecaoSegredosPerfil==='function') renderizarColecaoSegredosPerfil(); }catch(e){}
 }
+window.RC_ACHOU_EGG=function(id){ achou(id); };
 function achou(id){
  try{
   var lista=segredosGuardados();
@@ -21036,33 +21180,8 @@ document.addEventListener('visibilitychange',function(){
    editar.childNodes.forEach(function(n){
     if(n.nodeType===3&&n.textContent.trim()==='Editar')
      n.textContent='Editar perfil';});
-  // Medalhas de Conquistas antes da lista; o botao Conquistas
-  // vira o "Ver tudo" e as medalhas abrem o mesmo painel.
-  if(botoes[0]){
-   var caixa=document.createElement('div'); caixa.className='rc-medalhas';
-   var topo=document.createElement('div'); topo.className='rc-medalhas-topo';
-   var titulo=document.createElement('b'); titulo.textContent='Conquistas';
-   var ver=document.createElement('button'); ver.type='button';
-   ver.textContent='Ver tudo ›';
-   ver.onclick=function(){ botoes[0].click(); };
-   topo.append(titulo,ver); caixa.appendChild(topo);
-   var fila=document.createElement('div'); fila.className='rc-medalhas-fila';
-   [['🏆','Primeira publicação'],['🔥','7 dias de fé'],
-    ['📖','Leitor devocional'],['❤️','Intercessor'],['⭐','100 pontos']]
-   .forEach(function(m){
-    var b=document.createElement('button'); b.type='button';
-    b.className='rc-medalha';
-    b.setAttribute('aria-label','Conquistas: '+m[1]);
-    var i=document.createElement('i'); i.textContent=m[0];
-    i.setAttribute('aria-hidden','true');
-    var s=document.createElement('span'); s.textContent=m[1];
-    b.append(i,s); b.onclick=function(){ botoes[0].click(); };
-    fila.appendChild(b);
-   });
-   caixa.appendChild(fila);
-   paineis.parentNode.insertBefore(caixa,paineis);
-   botoes[0].style.display='none';
-  }
+  // Medalhas removidas a pedido do David (27/12/2026):
+  // Conquistas fica só como botão na lista.
   botoes.forEach(function(btn,idx){
    var rotulo=btn.querySelector('span');
    var seta=btn.querySelectorAll('span')[1];
@@ -21086,5 +21205,74 @@ document.addEventListener('visibilitychange',function(){
  else organizar();
 })();
 </script>
+<style id="rc-pacote-igreja-fixes">.rc-medalhas{display:none!important}#seletor-tema .opcoes-tema{visibility:hidden;overflow:hidden}#seletor-tema.aberto .opcoes-tema{visibility:visible;overflow:visible}</style>
+<script src="igreja.js"></script>
+<style id="rc-ajustes-topo-louvor">
+/* Topo (esboco aprovado): logo no meio, sininho a direita,
+   relogio/cronometro fora da linha (contagem continua). */
+.topo-linha{justify-content:center;padding-left:54px;padding-right:54px}
+#cabecalho-app #cronometro-app{display:none!important}
+.marca-nome em{color:var(--primaria)}
+/* Biblia: testamentos recolhiveis empilhados, cor do tema. */
+.testamentos-biblia{flex-direction:column;gap:8px}
+.testamentos-biblia>button{flex:none;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:16px;padding:14px 16px;text-align:left}
+.testamentos-biblia>button.ativo{background:var(--primaria);color:var(--sobre-primaria)}
+.testamento-seta{flex:none;font-size:19px;font-weight:900;line-height:1}
+.testamentos-biblia .grid.livros-biblia{margin:2px 0 6px}
+/* Continue lendo (print do David): imagem com play, Rede
+   Crista e botao Ler, tudo na cor do tema. */
+.btn-continuar-lendo .cl-foto{width:104px;height:104px;border-radius:16px;position:relative}
+.btn-continuar-lendo .cl-play{position:absolute;left:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:var(--primaria);color:var(--sobre-primaria);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.btn-continuar-lendo .cl-play svg{width:16px;height:16px;margin-left:2px}
+.btn-continuar-lendo .cl-rede{display:flex;align-items:center;gap:6px;color:var(--primaria);font-size:13px;font-weight:700;margin-top:10px}
+.btn-continuar-lendo .cl-rede svg{width:15px;height:15px;flex:none}
+.btn-continuar-lendo .cl-ler{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 22px;border-radius:999px;background:var(--primaria);color:var(--sobre-primaria);font-size:14px;font-weight:800;margin-top:10px}
+/* Menu inferior menor: circulo ativo dentro da barra. */
+@media (max-width:767px){
+ nav{padding:8px 2px calc(4px + env(safe-area-inset-bottom,0px))}
+ nav button{min-width:58px;font-size:9px;padding:4px 0}
+ nav button .emoji-nav{width:32px;height:32px;font-size:16px;margin-bottom:1px}
+ nav button.active .emoji-nav{transform:translateY(-6px);font-size:17px}
+}
+/* Setas de todos os botoes: fortes, visiveis, cor do tema. */
+.jogos-giro-seta,.livros-seta,.filmes-seta,.circulo-giro-seta,#cursos-conteudo .circulo-giro-seta{width:42px;height:42px;flex:none;border-radius:50%;border:none;background:var(--primaria);color:var(--sobre-primaria);font-size:24px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 3px 10px rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation}
+.jogos-giro-seta:disabled,.livros-seta:disabled,.filmes-seta:disabled,.circulo-giro-seta:disabled{opacity:.35;cursor:default}
+.seta-pasta,.autores-seta,.circulo-recolhida-seta,.filmes-secao-seta,.marca-seta{color:var(--primaria);font-weight:900}
+.perfil-paineis button .rc-painel-seta{color:var(--primaria);font-weight:900;font-size:20px}
+/* Louvor (esboco aprovado): busca YouTube, botoes suaves sem
+   emoji, CDs em carrossel so com o nome da musica. */
+#louvor .busca-youtube-louvor{display:flex;align-items:center;gap:9px;background:var(--fundo-suave);border:1px solid var(--borda);border-radius:999px;padding:0 8px 0 14px;min-height:46px}
+#louvor .busca-youtube-louvor input{border:none;background:none;outline:none;min-height:44px;padding:8px 0}
+#louvor .icone-youtube{flex:none;display:flex}
+#louvor .icone-youtube svg{width:26px;height:19px}
+.louvor-atalhos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.louvor-atalhos button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:86px;padding:14px 6px;border-radius:16px;background:var(--fundo-suave);border:1px solid var(--borda);color:var(--titulo);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.louvor-atalhos button svg{width:30px;height:30px;color:var(--primaria)}
+.louvor-atalhos button b{font-size:13px;line-height:1.2;text-align:center}
+.louvor-atalhos button[aria-expanded="true"]{background:var(--primaria);color:var(--sobre-primaria)}
+.louvor-atalhos button[aria-expanded="true"] svg{color:var(--sobre-primaria)}
+.louvor-spotify-link{display:block;margin:10px auto 0;background:none;border:none;color:var(--primaria);font-size:13px;font-weight:700;padding:8px 14px;cursor:pointer}
+.cds-topo{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 4px}
+.cds-topo h3{margin:0;font-size:19px;color:var(--titulo)}
+.cds-ver-tudo{background:none;border:none;color:var(--primaria);font-size:14px;font-weight:700;padding:8px 2px;min-height:40px;cursor:pointer}
+.cds-louvor{gap:14px;padding:6px 2px 12px}
+.cds-louvor.expandido{flex-wrap:wrap;overflow-x:visible}
+.cd-louvor{flex:none;width:128px;background:none;border:none;padding:0;text-align:left;cursor:pointer;color:var(--texto)}
+.cd-capa{position:relative;display:block;width:128px;height:128px;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.20)}
+.cd-capa img{width:100%;height:100%;object-fit:cover;display:block}
+.cd-furo{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.92);border:2px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 4px rgba(0,0,0,.10)}
+.cd-louvor b{display:block;font-size:13px;line-height:1.25;margin-top:8px;color:var(--titulo);overflow-wrap:anywhere}
+</style>
+<script>
+// Pastas publicas do Louvor: abre a Pasta da Rede e rola ate ela.
+window.abrirPastasPublicasLouvor=function(){
+ try{ pastaRedeAberta=true; renderizarPastaRede(); }catch(e){}
+ var caixa=document.getElementById('pasta-rede');
+ if(caixa&&caixa.scrollIntoView) caixa.scrollIntoView({behavior:'smooth',block:'start'});
+};
+</script>
+<script src="cursos-desafios.js"></script>
+<script src="tema-icones.js"></script>
+<script src="selos-igreja.js"></script>
 </body>
 </html>
