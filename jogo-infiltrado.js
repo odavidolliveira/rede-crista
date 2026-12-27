@@ -3412,6 +3412,10 @@ function desenharInicio(corpo){
    icone:ICONE_JOGAR,
    fn:function(){ comecarPartidaSolo(); }}
  ]);
+ // Baixar jogo (David, 27/12/2026): discreto, abaixo do
+ // Jogar; botao compartilhado do index (cache offline).
+ if(window.RC_BAIXAR_JOGO)
+  cartao.appendChild(RC_BAIXAR_JOGO.criarBotao('infiltrado'));
  corpo.appendChild(cartao);
 }
 function desenharLobby(corpo){
