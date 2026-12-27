@@ -1691,6 +1691,42 @@ nav button .emoji-nav.egg-globo-gira{display:inline-block;animation:egg-globo-gi
  .egg-arrebatamento-luz{animation:none;opacity:1}
  .egg-arrebatamento-verso{animation:none;opacity:1}
 }
+
+/* ===== Correcoes v1.75 (David viu no A12, 27/12/2026) ===== */
+/* Capas dos jogos: imagem ilustrada aprovada, inteira na capa */
+#jogos-conteudo.grade-jogos .jogo-tile{padding:0;overflow:hidden}
+#jogos-conteudo.grade-jogos .jogo-tile::before,#jogos-conteudo.grade-jogos .jogo-tile::after{display:none}
+#jogos-conteudo.grade-jogos .jogo-cena{margin:0;min-height:0;height:100%;width:100%}
+#jogos-conteudo.grade-jogos .jogo-tile h3{display:none}
+.capa-jogo-img{display:block;width:100%;height:100%;object-fit:cover}
+.jogo-cena .capa-jogo-arte{height:100%}
+.jogo-entrada-solo .jogo-tela-heroi{padding:0;overflow:hidden;background:none}
+.jogo-entrada-solo .jogo-tela-cena{font-size:0;line-height:0}
+.jogo-entrada-solo .jogo-tela-cena .capa-jogo-img{width:min(340px,100%);height:auto;aspect-ratio:288/475;object-fit:cover;margin:0 auto;border-radius:18px}
+.jogo-entrada-solo .jogo-tela-prog{margin:10px 0 12px}
+.jogo-start-heroi .jogo-tela-cena .capa-jogo-img{width:min(300px,82%);height:auto;aspect-ratio:288/475;object-fit:cover;margin:0 auto;border-radius:16px}
+/* Menu inferior menor no celular */
+@media (max-width:767px){
+ nav{padding:12px 2px 6px}
+ nav button .emoji-nav{width:38px;height:38px;font-size:19px}
+ nav button.active .emoji-nav{transform:translateY(-10px);font-size:20px}
+}
+/* Perfil aprovado: capa padrao com logo pequena e versiculo */
+.perfil-capa,.perfil-visita-capa{height:132px;position:relative}
+.perfil-capa-logo{position:absolute;top:10px;left:12px;display:flex;align-items:center;gap:6px;color:#fff;font-weight:900;font-size:13px;text-shadow:0 1px 4px rgba(0,0,0,.55);z-index:2}
+.perfil-capa-logo svg{width:22px;height:22px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.perfil-capa-versiculo{position:absolute;left:12px;right:64px;bottom:12px;color:#fff;font-family:var(--fonte-leitura);font-style:italic;font-size:14.5px;line-height:1.35;text-shadow:0 1px 5px rgba(0,0,0,.65);z-index:2}
+.perfil-capa-versiculo b{display:block;font-style:normal;font-size:11.5px;letter-spacing:.04em;margin-top:2px}
+.perfil-corpo>#perfil-avatar{border:4px solid #d9a93f}
+.perfil-paineis{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.perfil-paineis button{display:flex;align-items:center;justify-content:space-between;width:100%;background:var(--fundo-suave);border:1px solid var(--borda-suave,var(--borda));color:var(--titulo);font-weight:800;font-size:15px;border-radius:14px;padding:13px 16px;cursor:pointer;text-align:left}
+.perfil-paineis button span:last-child{color:var(--primaria);font-size:18px}
+/* Cinema: setas de avanco nas fileiras (PC e celular) */
+.filmes-fileira-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 2px}
+.filmes-fileira-topo .filmes-fileira-titulo{margin:0}
+.filmes-setas{display:flex;gap:8px;flex:none}
+.filmes-seta{width:38px;height:38px;border-radius:50%;border:1px solid var(--borda);background:var(--fundo-suave);color:var(--primaria);font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);touch-action:manipulation}
+.filmes-fileira{scroll-behavior:smooth}
 </style>
 </head>
 <body>
@@ -2403,6 +2439,8 @@ function alternarCabecalho(){
 <div id="perfil-logado" style="display:none">
 <div class="card perfil-proprio">
 <div class="perfil-capa" id="perfil-capa">
+<div class="perfil-capa-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#f5d67b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.5-1.6-4-2.4-8-2.4v14c4 0 6.5.8 8 2.4 1.5-1.6 4-2.4 8-2.4v-14c-4 0-6.5.8-8 2.4z"/><path d="M12 6v14"/><path d="M12 8.2v4M10.2 10h3.6" stroke="#fff"/></svg>Rede Cristã</div>
+<div class="perfil-capa-versiculo">“Eis quão bom e quão suave é que os irmãos vivam em união!”<b>Salmos 133:1</b></div>
 <button type="button" class="btn-trocar-capa" onclick="abrirOpcoesCapaPerfil(event)" title="Mudar a capa do perfil" aria-label="Mudar a capa do perfil" aria-haspopup="menu" aria-expanded="false" id="btn-trocar-capa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
 <div class="menu-capa" id="menu-capa" role="menu" style="display:none">
 <button type="button" role="menuitem" onclick="escolherCapaPerfil()">Abrir galeria</button>
@@ -2432,10 +2470,18 @@ function alternarCabecalho(){
 <button class="btn-engrenagem" id="btn-diario-perfil" onclick="alternarDiarioPerfil()" title="Meu diário" aria-label="Meu diário" aria-expanded="false" aria-controls="card-diario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5z"/><path d="M5 3v18"/><path d="M15 8l-5.5 5.5L8 15l1.5-1.5L15 8z"/></svg></button>
 <button class="btn-engrenagem" id="btn-sino-perfil" onclick="irParaAba('notificacoes')" title="Notificações" aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg></button>
 </div>
+<div class="perfil-paineis">
+<button type="button" onclick="abrirConquistasPerfil()"><span>🏆 Conquistas</span><span>›</span></button>
+<button type="button" onclick="alternarDiarioPerfil(true)"><span>🎀 Meu diário</span><span>›</span></button>
+<button type="button" onclick="irParaAba('circulo')"><span>👥 Meu círculo</span><span>›</span></button>
+<button type="button" onclick="abrirPublicacoesPerfil()"><span>📝 Minhas publicações</span><span>›</span></button>
+<button type="button" onclick="abrirCursosPerfil()"><span>🎓 Meus cursos</span><span>›</span></button>
+<button type="button" onclick="abrirLouvoresPerfil()"><span>🎵 Meus louvores</span><span>›</span></button>
+</div>
 </div>
 </div>
 
-<div class="card" id="card-segredos">
+<div class="card" id="card-segredos" style="display:none">
 <h3>📖 Álbum de conquistas</h3>
 <p class="muted">Gire as páginas do álbum: easter eggs, seu perfil e cada jogo, cada um na sua página. Os coloridos você já achou; os cinza ainda faltam — arraste a página ou use Anterior e Próxima.</p>
 <div id="segredos-colecao"></div>
@@ -2544,17 +2590,17 @@ function alternarCabecalho(){
 
 
 <div class="card">
-<h3>Meus louvores</h3>
-<p class="muted">Os louvores que você publicar aparecem aqui e na aba Louvor.</p>
-<div id="perfil-louvores"></div>
-<div class="acoes"><button onclick="irParaAba('louvor')">Publicar um louvor</button></div>
-</div>
-
-<div class="card">
 <h3>Minha jornada</h3>
 <p>Continue estudando e conhecendo a Palavra.</p>
 <div class="acoes"><button onclick="irCriarCurso()">Publicar um curso</button>
 <button class="perigo" onclick="excluirConta()">Excluir minha conta local</button></div>
+</div>
+
+<div class="card" id="card-meus-louvores">
+<h3>Meus louvores</h3>
+<p class="muted">Os louvores que você publicar aparecem aqui e na aba Louvor.</p>
+<div id="perfil-louvores"></div>
+<div class="acoes"><button onclick="irParaAba('louvor')">Publicar um louvor</button></div>
 </div>
 </div>
 <div class="termos-perfil">
@@ -8743,9 +8789,12 @@ function abrirPublicacoesPerfil(){
  if(card) card.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function abrirConquistasPerfil(){
- // O álbum fica visível no perfil; o número de conquistas leva até ele.
  try{ renderizarColecaoSegredosPerfil(); }catch(e){}
  const card=document.getElementById('card-segredos')||document.getElementById('card-conquistas');
+ if(card){ card.style.display='block'; card.scrollIntoView({behavior:'smooth',block:'start'}); }
+}
+function abrirLouvoresPerfil(){
+ const card=document.getElementById('card-meus-louvores');
  if(card) card.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function abrirCursosPerfil(){
@@ -8873,6 +8922,8 @@ function renderizarPerfilPublico(caixa){
  caixa.appendChild(voltar);
  const card=document.createElement('div'); card.className='card perfil-visita';
  const capa=document.createElement('div'); capa.className='perfil-visita-capa';
+ capa.innerHTML='<div class="perfil-capa-logo" aria-hidden="true">Rede Cristã</div>'
+  +'<div class="perfil-capa-versiculo">“Eis quão bom e quão suave é que os irmãos vivam em união!”<b>Salmos 133:1</b></div>';
  if(pessoa.capa&&/^data:image\//.test(pessoa.capa)) capa.style.backgroundImage='url("'+pessoa.capa+'")';
  else try{ buscarCapaPessoa(pessoa,capa); }catch(e){}
  const corpo=document.createElement('div'); corpo.className='perfil-visita-corpo';
@@ -12739,6 +12790,13 @@ function arteCapaJogo(id){
  const arte=document.createElement('span');
  arte.className='capa-jogo-arte';
  arte.setAttribute('aria-hidden','true');
+ const imgCapa=(window.CAPAS_JOGOS_IMG||{})[id];
+ if(imgCapa){
+  const img=document.createElement('img');
+  img.className='capa-jogo-img'; img.src=imgCapa; img.alt='';
+  img.loading='lazy'; img.decoding='async'; img.draggable=false;
+  arte.appendChild(img); return arte;
+ }
  arte.innerHTML='<svg viewBox="0 0 148 150" preserveAspectRatio="xMidYMid meet">'
   +(CAPAS_JOGOS_CENAS[id]||CAPAS_JOGOS_CENAS.jesus)
   +'<path d="M0 132 Q40 118 78 128 T148 124 V150 H0 Z" fill="rgba(0,0,0,.30)"/></svg>';
@@ -12884,7 +12942,8 @@ function fecharTelaJogo(voltarGrade){
 // Entrada solo padrao (David, 27/12/2026): joystick/solo nao
 // tem sala nem START - Jogar entra direto no jogo.
 const JOGOS_ENTRADA_SOLO={jesus:1,escolhe:1,golias:1,davi:1,
- arca:1,egito:1,viuva:1,memoria:1,ovelhadoku:1};
+ arca:1,egito:1,viuva:1,memoria:1,ovelhadoku:1,
+ infiltrado:1,desenho:1,stop:1,uno:1,salve:1};
 const SLOGANS_JOGOS_SOLO={
  jesus:'Do batismo no Jordão à Santa Ceia',
  escolhe:'O pastorzinho que Deus escolheu',
@@ -12894,7 +12953,12 @@ const SLOGANS_JOGOS_SOLO={
  egito:'Do cestinho no rio ao Mar Vermelho',
  viuva:'O azeite que não acaba',
  memoria:'Ache os casais dos animais',
- ovelhadoku:'Encontre as ovelhas perdidas'};
+ ovelhadoku:'Encontre as ovelhas perdidas',
+ infiltrado:'Quem está escondendo a verdade?',
+ desenho:'Desenhe e adivinhe com os amigos',
+ stop:'Letra sorteada, 8 temas, STOP!',
+ uno:'Combine e grite JESUS!',
+ salve:'Antes que o leão pegue a ovelhinha'};
 function iniciarJogoDireto(id,reiniciar){
  pararMusicaStartJogo(true);
  const p=dadosJogoBiblico(id);
@@ -12931,8 +12995,7 @@ async function jogarDaTelaJogo(id,reiniciar){
   }
   return;
  }
- if(JOGOS_ENTRADA_SOLO[id]){ iniciarJogoDireto(id,reiniciar); return; }
- abrirIntroStartJogo(id,reiniciar);
+ iniciarJogoDireto(id,reiniciar);
 }
 
 // ===== Musiquinha da tela Start =====
@@ -13738,11 +13801,11 @@ function montarJogosGirando(caixa){
  caixa.addEventListener('pointermove',e=>{
   if(arrastoX===null) return;
   const dx=e.clientX-arrastoX;
-  if(Math.abs(dx)>8&&!arrastou){
+  if(Math.abs(dx)>16&&!arrastou){
    arrastou=true; caixa.classList.add('arrastando');
   }
   if(arrastou){
-   giroPendente=dx/130;
+   giroPendente=Math.max(-1.6,Math.min(1.6,dx/115));
    if(!giroAgendado){
     giroAgendado=true;
     requestAnimationFrame(()=>{
@@ -13756,11 +13819,12 @@ function montarJogosGirando(caixa){
   if(arrastoX===null) return;
   const dx=e.clientX-arrastoX;
   arrastoX=null;
+  caixa.classList.remove('arrastando');
   if(arrastou){
    const capas=capasJogosGiro();
    const indice=capas.findIndex(c=>c.dataset.jogo===jogoSelecionadoGiro);
-   girarJogosPara(indice-Math.round(dx/85));
-   arrastouJogosAte=Date.now()+250;
+   girarJogosPara(Math.abs(dx)<52?indice:indice-Math.round(dx/115));
+   arrastouJogosAte=Date.now()+450;
    setTimeout(()=>{ arrastou=false; },60);
   }
  }
@@ -18913,6 +18977,18 @@ function renderizarFilmes(){
   const h=document.createElement('h3'); h.className='filmes-fileira-titulo';
   h.textContent=secao.titulo;
   const fileira=document.createElement('div'); fileira.className='filmes-fileira';
+  const topoFileira=document.createElement('div'); topoFileira.className='filmes-fileira-topo';
+  const setas=document.createElement('div'); setas.className='filmes-setas';
+  const setaAnt=document.createElement('button'); setaAnt.type='button';
+  setaAnt.className='filmes-seta'; setaAnt.textContent='‹';
+  setaAnt.setAttribute('aria-label','Voltar em '+secao.titulo);
+  setaAnt.onclick=()=>fileira.scrollBy({left:-Math.max(280,fileira.clientWidth*.8),behavior:'smooth'});
+  const setaProx=document.createElement('button'); setaProx.type='button';
+  setaProx.className='filmes-seta'; setaProx.textContent='›';
+  setaProx.setAttribute('aria-label','Avançar em '+secao.titulo);
+  setaProx.onclick=()=>fileira.scrollBy({left:Math.max(280,fileira.clientWidth*.8),behavior:'smooth'});
+  setas.append(setaAnt,setaProx);
+  topoFileira.append(h,setas);
   const detalhe=document.createElement('div'); detalhe.className='filme-detalhe';
   detalhe.style.display='none';
   let aberto=null;
@@ -18950,7 +19026,7 @@ function renderizarFilmes(){
    };
    fileira.appendChild(cartao);
   });
-  caixa.append(h,fileira,detalhe);
+  caixa.append(topoFileira,fileira,detalhe);
  });
 }
 
@@ -20145,6 +20221,7 @@ document.addEventListener('visibilitychange',function(){
 });
 })();
 </script>
+<script src="capas-jogos.js"></script>
 <script src="jogo-jesus.js"></script>
 <script src="jogo-davi.js"></script>
 <script src="jogo-golias.js"></script>

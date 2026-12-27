@@ -900,7 +900,13 @@ function renderizarCardJesus(){
  // Capa ilustrada do Ministerio (David, 27/12/2026): mesma cena
  // SVG do aplicar-capas-jogos.py, no lugar dos emojis.
  var arteSvg=el('span','capa-jogo-arte');
- arteSvg.innerHTML='<svg viewBox="0 0 148 150" preserveAspectRatio="xMidYMid meet">'
+ var imgCapaJesus=(window.CAPAS_JOGOS_IMG||{}).jesus;
+ if(imgCapaJesus){
+  var imgJesus=document.createElement('img');
+  imgJesus.className='capa-jogo-img'; imgJesus.src=imgCapaJesus; imgJesus.alt='';
+  imgJesus.loading='lazy'; imgJesus.decoding='async'; imgJesus.draggable=false;
+  arteSvg.appendChild(imgJesus);
+ }else arteSvg.innerHTML='<svg viewBox="0 0 148 150" preserveAspectRatio="xMidYMid meet">'
   +'<circle cx="74" cy="56" r="40" fill="rgba(255,243,196,.5)"/><path d="M74 14 v10 M40 28 l7 8 M108 28 l-7 8" stroke="#ffe9a8" stroke-width="4" stroke-linecap="round"/><path d="M69 26 h10 v18 h18 v10 H79 v50 h-10 V54 H51 V44 h18 Z" fill="#f5d67b"/><ellipse cx="40" cy="116" rx="17" ry="12" fill="#fff"/><circle cx="55" cy="110" r="7" fill="#fff"/><circle cx="57" cy="109" r="1.8" fill="#334155"/><path d="M34 126 v8 M47 126 v8" stroke="#e2e8f0" stroke-width="4"/><path d="M104 96 q12-14 26-12 q-4 12-16 16 q10 2 12 10 q-14 2-22-6 Z" fill="#fff"/>'
   +'<path d="M0 132 Q40 118 78 128 T148 124 V150 H0 Z" fill="rgba(0,0,0,.30)"/></svg>';
  arte.appendChild(arteSvg);
