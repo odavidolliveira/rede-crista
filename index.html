@@ -13680,6 +13680,33 @@ function preCarregarJogo(id){
   requestIdleCallback(carregar,{timeout:1500});
  else setTimeout(carregar,350);
 }
+let preCargaSalasIniciada=false;
+function preCarregarJogosSalas(){
+ // Jogos com intro de salas (Belém/Nazaré/Jerusalém/Betânia):
+ // Cidadão ou Infiltrado?, Que Desenho É Esse?, Stop Bíblico,
+ // Uno de Jesus e Salve a Ovelha. A intro mora dentro do
+ // arquivo do jogo, entao eles pre-carregam em segundo plano,
+ // um de cada vez e sem travar o carrossel, quando a aba Jogos
+ // abre — clicar no jogo mostra a intro na hora, como hoje.
+ if(preCargaSalasIniciada) return;
+ const abaJogos=document.getElementById('jogos');
+ if(!abaJogos||!abaJogos.classList.contains('active')) return;
+ preCargaSalasIniciada=true;
+ const fila=['infiltrado','desenho','stop','uno','salve']
+  .filter(id=>!jogoJaCarregado(id));
+ const proximo=()=>{
+  const id=fila.shift(); if(!id) return;
+  carregarJogoSobDemanda(id).catch(()=>{}).then(()=>{
+   if(window.requestIdleCallback)
+    requestIdleCallback(()=>setTimeout(proximo,400),
+     {timeout:3000});
+   else setTimeout(proximo,700);
+  });
+ };
+ if(window.requestIdleCallback)
+  requestIdleCallback(proximo,{timeout:2500});
+ else setTimeout(proximo,900);
+}
 function carregarCapasJogos(){
  if(window.CAPAS_JOGOS_IMG) return Promise.resolve();
  return carregarArquivoSobDemanda('capas-jogos.js').then(()=>{
@@ -14770,6 +14797,7 @@ function renderizarSalaoJogos(){
 }
 
 function renderizarJogoDavi(){
+ try{ preCarregarJogosSalas(); }catch(e){}
  if(telaJogoAberta) return; // tela do jogo aberta: grade espera
  const caixa=document.getElementById('jogos-conteudo'); if(!caixa) return;
  try{ iniciarPresencaConvites(); atualizarOnlineJogos(); }catch(e){}
