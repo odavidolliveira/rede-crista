@@ -373,6 +373,7 @@ var ICONE_PESSOAS='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy
 var ICONE_ESTRELA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/></svg>';
 var ICONE_CASA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg>';
 var ICONE_SETA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+var ICONE_CADEADO='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 var SALAS_PADRAO=[
  {codigo:'PADRAO1',nome:'Belém',icone:'estrela'},
  {codigo:'PADRAO2',nome:'Nazaré',icone:'casa'}
@@ -454,16 +455,22 @@ var CSS_JI=[
 '.ji-sala-slogan{display:block;font-size:12px;font-weight:700;opacity:.92;margin-top:2px}',
 '.ji-sala-pill{display:flex;justify-content:center;margin:8px auto 2px}',
 '.ji-sala-pill span{background:rgba(255,255,255,.92);color:#173a5e;border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.2);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-'.ji-tela .ji-corpo .ji-mesa-redonda{position:relative;width:min(94vw,440px);aspect-ratio:1;margin:14px auto 8px;border-radius:50%;background:radial-gradient(circle at 50% 42%,#2b6cb0 0,#173a5e 72%);border:6px solid #d4af37;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),inset 0 18px 34px rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.35);display:block}',
-'.ji-mesa-redonda .ji-coluna-assentos{display:contents}',
-'.ji-tela .ji-corpo .ji-mesa-redonda .ji-centro-mesa{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:36%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(246,196,83,.65);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:46px;line-height:1.1;color:#fff;min-width:0;padding:0}',
+'.ji-tela .ji-corpo .ji-mesa-redonda{display:grid;grid-template-columns:64px 1fr 64px;grid-template-areas:". topo ." "esq centro dir" ". baixo .";gap:6px 8px;align-items:stretch;width:min(94vw,380px);margin:8px auto 2px;padding:14px 10px;box-sizing:border-box;border-radius:24px;background:linear-gradient(180deg,#241243,#3b1d63);border:1.5px solid rgba(232,197,106,.55);box-shadow:0 12px 26px rgba(4,18,38,.35)}',
+'.ji-mesa-redonda .ji-coluna-assentos{display:flex;flex-direction:column;justify-content:space-around;align-items:center;gap:10px}',
+'.ji-mesa-redonda .ji-coluna-esq{grid-area:esq}',
+'.ji-mesa-redonda .ji-coluna-dir{grid-area:dir}',
+'.ji-mesa-redonda .ji-ponta-assentos{display:flex;justify-content:center}',
+'.ji-mesa-redonda .ji-ponta-topo{grid-area:topo}',
+'.ji-mesa-redonda .ji-ponta-baixo{grid-area:baixo}',
+'.ji-tela .ji-corpo .ji-mesa-redonda .ji-centro-mesa{grid-area:centro;border-radius:22px;background:radial-gradient(circle at 35% 25%,#4a2a7a,#2a1650);border:3px solid #e8c56a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#f2d67e;min-width:0;min-height:140px;padding:10px 4px;box-sizing:border-box}',
+'.ji-mesa-redonda .ji-centro-mesa svg{width:36px;height:36px;fill:none;stroke:#f2d67e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
 '.ji-mesa-redonda .ji-centro-mesa span{font-size:11px;font-weight:900;letter-spacing:3px;color:#ffd54f}',
-'.ji-tela .ji-corpo .ji-mesa-redonda .ji-assento{position:absolute;transform:translate(-50%,-50%);width:82px;background:transparent;border:0;color:#fff;padding:2px;text-align:center;cursor:pointer;box-shadow:none}',
+'.ji-tela .ji-corpo .ji-mesa-redonda .ji-assento{width:60px;background:transparent;border:0;color:#fff;padding:0;text-align:center;cursor:pointer;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:2px}',
 '.ji-mesa-redonda .ji-assento:disabled{opacity:1;cursor:default}',
-'.ji-mesa-redonda .ji-avatar{width:58px;height:58px;font-size:28px;border:3px solid #fff;box-shadow:0 5px 14px rgba(0,0,0,.35)}',
-'.ji-mesa-redonda .ji-assento.vazio .ji-avatar{background:rgba(255,255,255,.16);border:2px dashed rgba(255,255,255,.85);color:#fff;font-size:30px;font-weight:900;box-shadow:none}',
-'.ji-mesa-redonda .ji-assento.meu .ji-avatar{border-color:#f6c453;box-shadow:0 0 0 3px rgba(246,196,83,.8)}',
-'.ji-mesa-redonda .ji-nome{color:#fff;font-size:12.5px;font-weight:800;text-shadow:0 1px 5px rgba(0,0,0,.65);max-width:82px;margin:3px auto 0}',
+'.ji-mesa-redonda .ji-avatar{width:42px;height:42px;font-size:16px;font-weight:900;color:#0a1f3d;background:linear-gradient(180deg,#f2d67e,#c9a13b);border:2px solid #fff3d6;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(4,18,38,.35);margin:0 auto}',
+'.ji-mesa-redonda .ji-assento.vazio .ji-avatar{background:rgba(255,255,255,.10);border:1.5px dashed rgba(232,197,106,.75);color:#e8c56a;font-size:18px;box-shadow:none}',
+'.ji-mesa-redonda .ji-assento.meu .ji-avatar{outline:2px solid #e8c56a;outline-offset:2px}',
+'.ji-mesa-redonda .ji-nome{color:#fff;font-size:10.5px;font-weight:700;max-width:58px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 auto}',
 '.ji-assento-status{display:inline-block;margin-top:2px;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:900;background:rgba(255,255,255,.88);color:#173a5e}',
 '.ji-assento-status.pronto{background:#22b573;color:#fff}',
 '.ji-assento-status.fechado{background:rgba(0,0,0,.45);color:#fff}',
@@ -490,14 +497,6 @@ var CSS_JI=[
 '.ji-sala-codigo{font-size:30px;font-weight:900;letter-spacing:6px;text-align:center;background:rgba(255,255,255,.94);color:#173a5e;border:2px dashed #d4af37;border-radius:16px;padding:10px;margin:10px auto 0;max-width:320px}',
 '.ji-sala-tamanho{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:10px}',
 '.ji-sala-sair{display:block;margin:12px auto 2px;border:0;background:none;color:#fff;font-size:14px;font-weight:800;text-decoration:underline;cursor:pointer;padding:8px}',
-'.ji-mesa-redonda .ji-assento[data-assento="1"]{left:14%;top:14%}',
-'.ji-mesa-redonda .ji-assento[data-assento="2"]{left:13%;top:38%}',
-'.ji-mesa-redonda .ji-assento[data-assento="3"]{left:13%;top:62%}',
-'.ji-mesa-redonda .ji-assento[data-assento="4"]{left:14%;top:86%}',
-'.ji-mesa-redonda .ji-assento[data-assento="5"]{left:86%;top:14%}',
-'.ji-mesa-redonda .ji-assento[data-assento="6"]{left:87%;top:38%}',
-'.ji-mesa-redonda .ji-assento[data-assento="7"]{left:87%;top:62%}',
-'.ji-mesa-redonda .ji-assento[data-assento="8"]{left:86%;top:86%}',
 '.ji-grade-jogadores{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:620px;width:100%;margin:8px auto;box-sizing:border-box}',
 '.ji-grade-jogadores .ji-jogador{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}',
 '.ji-grade-jogadores .ji-avatar{width:56px;height:56px;font-size:27px}',
@@ -524,6 +523,27 @@ var CSS_JI=[
 '.ji-sala-aberta b{display:block;font-size:14.5px}',
 '.ji-sala-aberta span{font-size:12.5px;font-weight:700;color:#1a73c9}',
 '.ji-sala-aberta .ji-sala-entrar{margin-top:0;flex:none}',
+'.ji-senha-sala{margin-top:10px}',
+'.ji-senha-rotulo{font-size:13.5px;font-weight:800;margin:0 0 8px;text-align:center}',
+'.ji-senha-linha{display:flex;gap:8px}',
+'.ji-senha-campo{flex:1;min-width:0;box-sizing:border-box;border:2px solid rgba(212,175,55,.8);border-radius:14px;padding:13px 14px;font-size:16px}',
+'.ji-senha-linha button{border:0;border-radius:14px;padding:13px 18px;font-size:15px;font-weight:900;color:#fff;cursor:pointer}',
+'.ji-criar-sala{margin-top:10px;display:flex;flex-direction:column;gap:9px}',
+'.ji-trancar-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;border:1.5px solid rgba(232,197,106,.8);background:rgba(255,255,255,.92);color:#173a5e;border-radius:14px;padding:13px 10px;font-size:14.5px;font-weight:900;cursor:pointer}',
+'.ji-trancar-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;flex:none}',
+'.ji-trancar-btn.ativo{background:#fff3cf;box-shadow:inset 0 0 0 2px #d4af37}',
+'.ji-criar-confirmar{border:0;border-radius:14px;padding:15px 10px;font-size:16px;font-weight:900;color:#fff;cursor:pointer}',
+'.ji-tranca-lobby{margin-top:10px}',
+'.ji-tranca-lobby{flex:1;min-width:0;margin:0}',
+'.ji-tranca-lobby .ji-trancar-btn{height:100%;min-height:50px}',
+'.ji-bots-btn{display:block;width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:13px 10px;margin-top:10px;background:rgba(255,255,255,.92);color:#173a5e;font-size:14.5px;font-weight:900;cursor:pointer}',
+'.ji-bots-btn.ativo{background:#d9f2e3;box-shadow:inset 0 0 0 2px #22b573}',
+'.ji-bots-btn:disabled{opacity:.65;cursor:default}',
+'.ji-sala-titulo b svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;vertical-align:-2px;margin-right:4px}',
+'.ji-sala-aberta .ji-cadeado{display:inline-flex;flex:none}',
+'.ji-sala-aberta .ji-cadeado svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}',
+'.ji-sala-pill svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;vertical-align:-2px;margin-right:4px}',
+'.ji-sala-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;vertical-align:middle}',
 '.ji-votos{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}',
 '.ji-voto{border:2px solid #b9d6f2;background:#eaf6ff;color:#123a5c;border-radius:14px;padding:13px 10px;font-size:14.5px;cursor:pointer;overflow-wrap:break-word}',
 '.ji-voto.escolhido{background:#c92b3a;border-color:#c92b3a;color:#fff}',
@@ -665,8 +685,7 @@ var CSS_JI=[
 '.ji-fase-lobby .ji-cartao{padding:10px 12px;margin:2px auto 4px;overflow-y:auto;min-height:0}',
 '.ji-fase-lobby .ji-cartao h3{font-size:17px;margin:0 0 4px}.ji-fase-lobby .ji-texto{font-size:13.5px;line-height:1.45}.ji-fase-lobby .ji-objetivo{font-size:13px}',
 '.ji-fase-lobby .ji-linha-botoes{margin-top:8px}.ji-fase-lobby .ji-linha-botoes button{padding:11px 12px;font-size:14.5px}',
-'.ji-fase-lobby .ji-mesa{grid-template-columns:repeat(4,1fr);gap:8px 4px;margin:4px auto}',
-'.ji-fase-lobby .ji-coluna-assentos{display:contents}.ji-fase-lobby .ji-centro-mesa{display:none}',
+'.ji-fase-lobby .ji-mesa{}',
 '.ji-fase-lobby .ji-codigo{font-size:26px;padding:7px;margin:6px 0}',
 '.ji-corpo.ji-fase-lobby>.ji-cartao{flex:0 1 auto}',
 '.ji-chat-wrap{display:flex;flex-direction:column;gap:5px;max-width:620px;margin:6px auto;width:100%;box-sizing:border-box}',
@@ -1936,6 +1955,8 @@ function atualizarDiretorioSalas(){
   if(!p.codigo||salaPadraoPorCodigo(p.codigo)) return;
   salas.push({codigo:String(p.codigo),
    anfitriao:p.anfitriao||'Jogador',
+   nomeSala:p.nomeSala||'',trancada:!!p.trancada,
+   senhaHash:p.senhaHash||'',
    tamanhoSala:p.tamanhoSala||8,
    dentro:p.dentro||1,
    fase:p.fase||'lobby'});
@@ -1962,6 +1983,8 @@ function anunciarSalaAberta(){
  if(!diretorio||!diretorio.canal||!diretorio.conectado) return;
  try{
   diretorio.canal.track({codigo:E.multi.codigo,
+   trancada:!!E.salaTrancada,
+   senhaHash:E.salaTrancada?(E.senhaHashSala||''):'',
    anfitriao:E.multi.meuNome,tamanhoSala:E.tamanhoSala,
    nomeSala:E.multi.nomeSala||'',
    pessoas:E.multi.presenca.map(function(p){ return p.nome; })
@@ -1990,30 +2013,175 @@ function pararDiretorioSalas(){
   else if(canal.unsubscribe) canal.unsubscribe();
  }catch(e){}
 }
+
+// Salas publicas sem codigo + tranca com senha (David,
+// 27/12/2026): a sala criada aparece na lista Salas; entrar e
+// tocar nela. Trancada pede senha (gate no cliente: o hash vai
+// na presence do diretorio; nao e seguranca de servidor).
+function hashSenhaSala(senha){
+ var h=5381,t='rede-crista-sala:'+String(senha||'');
+ for(var i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))>>>0;
+ return 's'+h.toString(16);
+}
+function entrarSalaPublica(sala){
+ if(sala.trancada){
+  E.salaSenhaPendente=sala; E.mostrarSalasAbertas=true;
+  E.avisoSala=''; desenhar(); return;
+ }
+ entrarNaSala(sala.codigo,false,
+  {nomeSala:sala.nomeSala||('Sala de '+sala.anfitriao)});
+}
+function desenharPainelSenhaSala(painel){
+ var sala=E.salaSenhaPendente; if(!sala) return;
+ var caixa=el('div','ji-senha-sala');
+ caixa.appendChild(el('p','ji-senha-rotulo',
+  'Sala de '+sala.anfitriao+' está trancada. Digite a senha:'));
+ var linha=el('div','ji-senha-linha');
+ var campo=document.createElement('input');
+ campo.type='password'; campo.className='ji-senha-campo';
+ campo.placeholder='Senha da sala'; campo.maxLength=40;
+ campo.setAttribute('autocomplete','off');
+ var entrar=el('button','ji-verde','Entrar');
+ entrar.type='button';
+ function tentar(){
+  if(hashSenhaSala(campo.value)!==sala.senhaHash){
+   E.avisoSala='Senha errada. Confira e tente de novo.';
+   desenhar(); return;
+  }
+  E.salaSenhaPendente=null;
+  entrarNaSala(sala.codigo,false,{trancada:true,
+   nomeSala:sala.nomeSala||('Sala de '+sala.anfitriao)});
+ }
+ entrar.onclick=tentar;
+ campo.addEventListener('keydown',function(e){
+  if(e.key==='Enter') tentar(); });
+ linha.append(campo,entrar);
+ caixa.appendChild(linha);
+ painel.appendChild(caixa);
+}
+function desenharPainelCriarSala(cartao){
+ if(!E.criarSalaAberto) return;
+ var painel=el('div','ji-criar-sala');
+ painel.appendChild(el('p','ji-senha-rotulo',
+  'Sua sala fica pública na lista Salas, sem código. '+
+  'Quem quiser entrar toca na sua sala.'));
+ var trancar=el('button','ji-trancar-btn'+
+  (E.criarTrancada?' ativo':''),'');
+ trancar.type='button';
+ trancar.innerHTML=ICONE_CADEADO+
+  '<span>Trancar sala com senha</span>';
+ trancar.onclick=function(){
+  E.criarTrancada=!E.criarTrancada; desenhar(); };
+ painel.appendChild(trancar);
+ var campo=null;
+ if(E.criarTrancada){
+  campo=document.createElement('input');
+  campo.type='password'; campo.className='ji-senha-campo';
+  campo.placeholder='Crie uma senha (mínimo 4)';
+  campo.maxLength=40; campo.value=E.criarSenha||'';
+  campo.setAttribute('autocomplete','off');
+  campo.oninput=function(){ E.criarSenha=campo.value; };
+  painel.appendChild(campo);
+ }
+ var criar=el('button','ji-verde ji-criar-confirmar',
+  E.criarTrancada?'Criar sala trancada':'Criar sala pública');
+ criar.type='button';
+ criar.onclick=function(){
+  var senha=campo?campo.value:'';
+  if(E.criarTrancada&&String(senha).length<4){
+   E.avisoSala='Crie uma senha com pelo menos 4 caracteres, '+
+    'ou desligue a tranca.';
+   desenhar(); return;
+  }
+  E.salaTrancada=!!E.criarTrancada;
+  E.senhaHashSala=E.salaTrancada?hashSenhaSala(senha):'';
+  E.criarSalaAberto=false;
+  entrarNaSala(gerarCodigoSala(),true,
+   {trancada:E.salaTrancada,
+    nomeSala:'Sala de '+(E.multi.meuNome||meuNome())});
+ };
+ painel.appendChild(criar);
+ cartao.appendChild(painel);
+}
+function desenharTrancaLobby(caixa){
+ if(!E.multi.host||E.multi.padrao){
+  var estado=el('button','ji-trancar-btn'+(E.salaTrancada?' ativo':''),'');
+  estado.type='button'; estado.disabled=true;
+  estado.innerHTML=ICONE_CADEADO+'<span>'+(E.salaTrancada?'Sala trancada':'Sala pública')+'</span>';
+  var linhaEstado=el('div','ji-tranca-lobby');
+  linhaEstado.appendChild(estado); caixa.appendChild(linhaEstado); return;
+ }
+ var linha=el('div','ji-tranca-lobby');
+ if(E.salaTrancada){
+  var destrancar=el('button','ji-trancar-btn ativo','');
+  destrancar.type='button';
+  destrancar.innerHTML=ICONE_CADEADO+
+   '<span>Destrancar</span>';
+  destrancar.onclick=function(){
+   E.salaTrancada=false; E.senhaHashSala='';
+   anunciarSalaAberta(); desenhar(); };
+  linha.appendChild(destrancar);
+ }else if(E.trancarAberto){
+  var campo=document.createElement('input');
+  campo.type='password'; campo.className='ji-senha-campo';
+  campo.placeholder='Crie uma senha (mínimo 4)';
+  campo.maxLength=40;
+  campo.setAttribute('autocomplete','off');
+  var confirmar=el('button','ji-verde','Trancar');
+  confirmar.type='button';
+  confirmar.onclick=function(){
+   if(String(campo.value).length<4){
+    E.avisoSala='Crie uma senha com pelo menos 4 caracteres.';
+    desenhar(); return;
+   }
+   E.salaTrancada=true;
+   E.senhaHashSala=hashSenhaSala(campo.value);
+   E.trancarAberto=false;
+   anunciarSalaAberta(); desenhar();
+  };
+  var fila=el('div','ji-senha-linha');
+  fila.append(campo,confirmar);
+  linha.appendChild(fila);
+ }else{
+  var trancar=el('button','ji-trancar-btn','');
+  trancar.type='button';
+  trancar.innerHTML=ICONE_CADEADO+
+   '<span>Trancar</span>';
+  trancar.onclick=function(){
+   E.trancarAberto=true; desenhar(); };
+  linha.appendChild(trancar);
+ }
+ caixa.appendChild(linha);
+}
 function desenharListaSalasAbertas(lista){
  lista.innerHTML='';
  var salas=(E.diretorio&&E.diretorio.salas)||[];
  if(!salas.length){
   lista.appendChild(el('p','ji-texto',
-   'Nenhuma sala aberta agora. Crie a sua aqui embaixo e ela '+
-   'aparece nesta lista para os outros entrarem. 🙏'));
+   'Nenhuma sala aberta agora. Crie a sua e ela '+
+   'aparece nesta lista para os outros entrarem.'));
   return;
  }
  salas.forEach(function(sala){
   var botao=el('button','ji-sala-aberta');
   botao.type='button';
   var cresce=el('span','ji-cresce');
-  cresce.appendChild(el('b','','🚪 Sala de '+sala.anfitriao));
+  cresce.appendChild(el('b','',sala.nomeSala||
+   ('Sala de '+sala.anfitriao)));
   cresce.appendChild(el('span','',
    sala.dentro+' de '+sala.tamanhoSala+' dentro · '+
+   (sala.trancada?'trancada · ':'')+
    (sala.fase==='lobby'?'esperando jogadores':'jogando agora')));
   botao.appendChild(cresce);
+  if(sala.trancada){ var cad=el('span','ji-cadeado');
+   cad.innerHTML=ICONE_CADEADO; botao.appendChild(cad); }
   botao.appendChild(el('span','ji-sala-entrar','Entrar'));
-  botao.onclick=function(){ entrarNaSala(sala.codigo,false); };
+  botao.onclick=function(){ entrarSalaPublica(sala); };
   lista.appendChild(botao);
  });
 }
 function entrarNaSala(codigo,host,opcoes){
+ E.continuarPendente=null;
  garantirPodeJogar(function(pode){
   if(pode) entrarNaSalaInterno(codigo,host,opcoes);
  });
@@ -2036,6 +2204,9 @@ function entrarNaSalaInterno(codigo,host,opcoes){
  E.multi.padrao=!!padrao;
  E.multi.nomeSala=padrao?padrao.nome:
   ((opcoes&&opcoes.nomeSala)||'');
+ E.salaTrancada=padrao?false:
+  !!((opcoes&&opcoes.trancada)||(host&&E.salaTrancada));
+ if(!host) E.senhaHashSala='';
  E.multi.entrouEm=Date.now();
  var salaRestaurar=(opcoes&&opcoes.restaurar&&
    opcoes.restaurar.sala)||null;
@@ -2917,22 +3088,23 @@ function desenharTopoSalaPadrao(corpo){
  voltar.type='button';
  voltar.setAttribute('aria-label','Voltar, sair da sala');
  voltar.onclick=function(){ sairSalaPadrao(); };
+ var nomeSalaTopo=E.multi.nomeSala?
+  (E.multi.padrao?('Sala '+E.multi.nomeSala):E.multi.nomeSala):
+  'Sua sala';
  var titulo=el('div','ji-sala-titulo');
- titulo.appendChild(el('b','',TITULO));
- titulo.appendChild(el('span','ji-sala-slogan',SLOGAN));
- var config=el('button','ji-sala-btn','⚙️');
+ titulo.appendChild(el('span','ji-sala-slogan',TITULO));
+ var nomeTopo=el('b');
+ if(E.salaTrancada) nomeTopo.innerHTML=ICONE_CADEADO;
+ nomeTopo.appendChild(document.createTextNode(nomeSalaTopo));
+ titulo.appendChild(nomeTopo);
+ var config=el('button','ji-sala-btn');
+ config.innerHTML=ICONE_ENGRENAGEM;
  config.type='button';
  config.setAttribute('aria-label',
   'Configuração: microfone, louvor, regras e sair');
  config.onclick=function(){ abrirMenu(); };
  topo.append(voltar,titulo,config);
  caixa.appendChild(topo);
- var nome=E.multi.nomeSala||
-  (E.multi.codigo?('Sala '+E.multi.codigo):'Sua sala');
- var pilula=el('div','ji-sala-pill');
- pilula.appendChild(el('span','',
-  '👥 '+nome+' · aguardando a galera'));
- caixa.appendChild(pilula);
  corpo.appendChild(caixa);
 }
 function chatSalaPadrao(){
@@ -3047,12 +3219,19 @@ function desenharChatSalaPadrao(caixa){
 }
 
 function desenharAssentosLobby(corpo){
- // 4 assentos de cada lado; clicar num vazio senta, clicar no
+ // Clicar num lugar vazio senta, clicar no
  // seu levanta. Sala lotada: acompanha em tempo real e pode sair.
  var mesa=el('div','ji-mesa ji-mesa-redonda');
- var esquerda=el('div','ji-coluna-assentos');
- var direita=el('div','ji-coluna-assentos');
- for(var numero=1;numero<=8;numero++){
+ var esquerda=el('div','ji-coluna-assentos ji-coluna-esq');
+ var direita=el('div','ji-coluna-assentos ji-coluna-dir');
+ var topo=el('div','ji-ponta-assentos ji-ponta-topo');
+ var baixo=el('div','ji-ponta-assentos ji-ponta-baixo');
+ // Mesa retangular (David, 27/12): 8=4x4 nas laterais,
+ // 9=4x4+ponta de cima, 10=4x4+pontas; menores equilibrados.
+ var distribuicao={1:'E',2:'ED',3:'EDT',4:'EEDD',5:'EEDDT',
+  6:'EEEDDD',7:'EEEDDDT',8:'EEEEDDDD',9:'EEEEDDDDT',
+  10:'EEEEDDDDTB'}[E.tamanhoSala]||'EEEEDDDDTB';
+ for(var numero=1;numero<=E.tamanhoSala;numero++){
   (function(numero){
    var ocupante=E.multi.presenca.filter(function(p){
     return p.sentado&&p.assento===numero; })[0];
@@ -3068,25 +3247,22 @@ function desenharAssentosLobby(corpo){
      (meu?' (você, toque para levantar)':'')):
     ('Assento '+numero+' vazio, toque para sentar'));
    var avatar=el('div','ji-avatar',
-    ocupante?'😀':(fechado?'🔒':'+'));
-   avatar.appendChild(el('span','ji-num',String(numero)));
+    ocupante?String(ocupante.nome||'?').trim().charAt(0).toUpperCase():'+');
    botao.appendChild(avatar);
    botao.appendChild(el('div','ji-nome',
     ocupante?ocupante.nome+(meu?' (você)':'')+
-     (ocupante.host?' 👑':'')+(ocupante.voz?' 🎙️':''):
-    fechado?'fechado':'aguardando'));
+     (ocupante.host?' · anfitrião':''):
+    'sentar'));
    botao.dataset.assento=String(numero);
-   botao.appendChild(el('span','ji-assento-status'+
-    (ocupante?' pronto':fechado?' fechado':''),
-    ocupante?'✓ pronto':fechado?'fechado':'+ sentar'));
    botao.onclick=function(){ alternarAssento(numero); };
-   (numero<=4?esquerda:direita).appendChild(botao);
+   ({E:esquerda,D:direita,T:topo,B:baixo}[
+    distribuicao.charAt(numero-1)]||esquerda).appendChild(botao);
   })(numero);
  }
  var centro=el('div','ji-centro-mesa');
- centro.appendChild(document.createTextNode('🕵️'));
- centro.appendChild(el('span','','SALA'));
- mesa.append(esquerda,centro,direita);
+  centro.innerHTML=ICONE_LUPA;
+  centro.appendChild(el('span','','SALA'));
+ mesa.append(topo,esquerda,centro,direita,baixo);
  corpo.appendChild(mesa);
 }
 function abrirLivroDicas(){
@@ -3352,7 +3528,9 @@ function desenharInicio(corpo){
   }},{
   texto:'Criar sala',classe:'ji-verde ji-btn-criar',
   icone:ICONE_MAIS,
-  fn:function(){ entrarNaSala(gerarCodigoSala(),true); }}]);
+  fn:function(){ E.criarSalaAberto=!E.criarSalaAberto;
+   desenhar(); }}]);
+ desenharPainelCriarSala(cartao);
  if(E.mostrarSalasAbertas){
   // Entrada padrao (David, 27/12): Pesquisar sala abre
   // lista + codigo + convidar + quantos jogadores.
@@ -3361,34 +3539,7 @@ function desenharInicio(corpo){
   lista.id='ji-salas-abertas';
   desenharListaSalasAbertas(lista);
   painel.appendChild(lista);
- var entrada=document.createElement('input');
- entrada.className='ji-entrada-codigo';
- entrada.id='ji-codigo-entrada';
- entrada.maxLength=5; entrada.placeholder='CÓDIGO';
- entrada.name='codigo-sala-jogo'; entrada.type='text';
- entrada.setAttribute('autocapitalize','characters');
- entrada.setAttribute('autocomplete','off');
- entrada.setAttribute('autocorrect','off');
- entrada.setAttribute('spellcheck','false');
- entrada.setAttribute('aria-autocomplete','none');
- entrada.setAttribute('data-form-type','other');
- entrada.setAttribute('data-lpignore','true');
- entrada.setAttribute('data-1p-ignore','true');
- entrada.setAttribute('data-bwignore','true');
- var linhaCodigo=el('div','ji-codigo-linha');
- linhaCodigo.appendChild(entrada);
- var bCodigo=el('button','ji-amarelo','Entrar com código');
- bCodigo.type='button';
- bCodigo.onclick=function(){
-  var codigo=(entrada.value||'').trim().toUpperCase();
-  if(codigo.length<4){
-   E.avisoSala='Digite o código da sala (5 letras e números) para entrar.';
-   desenhar(); return;
-  }
-  entrarNaSala(codigo,false);
- };
- linhaCodigo.appendChild(bCodigo);
- painel.appendChild(linhaCodigo);
+  desenharPainelSenhaSala(painel);
  if(E.callbacks.convidarAmigos) linhaBotoes(painel,[
   {texto:'Convidar amigos',classe:'ji-azul',
    icone:ICONE_PESSOAS,
@@ -3408,9 +3559,12 @@ function desenharInicio(corpo){
   cartao.appendChild(painel);
  }
  linhaBotoes(cartao,[
-  {texto:'Jogar',classe:'ji-verde ji-jogar-grande',
+  {texto:E.continuarPendente?'Continuar':'Jogar',
+   classe:'ji-verde ji-jogar-grande',
    icone:ICONE_JOGAR,
-   fn:function(){ comecarPartidaSolo(); }}
+   fn:function(){
+    if(E.continuarPendente) continuarSnapshotPendente();
+    else comecarPartidaSolo(); }}
  ]);
  // Baixar jogo (David, 27/12/2026): discreto, abaixo do
  // Jogar; botao compartilhado do index (cache offline).
@@ -3425,12 +3579,10 @@ function desenharLobby(corpo){
  var caixa=el('div','ji-sala-padrao-wrap ji-sala-acoes');
  if(E.avisoSala)
   caixa.appendChild(el('p','ji-sala-info',E.avisoSala));
- if(!E.multi.padrao&&E.multi.codigo){
+ if(!E.multi.padrao)
   caixa.appendChild(el('p','ji-sala-info',
-   'Código da sala:'));
-  caixa.appendChild(el('div','ji-sala-codigo',
-   E.multi.codigo));
- }
+   E.salaTrancada?'Sala trancada: só entra quem tem a senha.':
+   'Sala pública: aparece na lista Salas.'));
  var sentados=sentadosDaSala();
  var lotada=!E.multi.sentado&&
   sentados.length>=E.tamanhoSala;
@@ -3441,6 +3593,36 @@ function desenharLobby(corpo){
   caixa.appendChild(el('p','ji-sala-info',
    'Sala lotada — aguardando um lugar.'));
  /*limpo: o lugar vazio ja diz + sentar*/
+ var dupla=el('div','ji-sala-dupla');
+ var convidar=el('button','',
+  'Convidar amigos');
+ convidar.type='button';
+ convidar.disabled=!E.callbacks.convidarAmigos;
+ convidar.onclick=function(){
+  if(E.callbacks.convidarAmigos)
+   E.callbacks.convidarAmigos(E.multi.codigo,
+    Math.max(1,E.multi.presenca.length));
+ };
+ var bots=el('button',E.completarBots?'ativo':'',
+  'Completar com bots');
+ bots.type='button';
+ bots.disabled=!E.multi.host;
+ bots.title=E.multi.host?'':
+  'Só o anfitrião muda os bots';
+ bots.onclick=function(){
+  E.completarBots=!E.completarBots;
+  enviarLobby(); desenhar(); };
+ dupla.appendChild(convidar);
+ desenharTrancaLobby(dupla);
+ caixa.appendChild(dupla);
+ var iniciar=el('button','ji-iniciar-grande',
+  E.multi.host?'Iniciar partida':
+  (E.multi.hostId?'Aguardando o anfitrião...':
+   'Procurando o anfitrião...'));
+ iniciar.type='button';
+ iniciar.disabled=!E.multi.host||!E.multi.conectado;
+ iniciar.onclick=function(){ comecarPartidaSala(); };
+ caixa.appendChild(iniciar);
  if(E.multi.host){
   var tamanho=el('div','ji-sala-tamanho');
   tamanho.appendChild(el('span','ji-sala-tamanho-rotulo','Quantos participantes?'));
@@ -3457,35 +3639,8 @@ function desenharLobby(corpo){
   });
   caixa.appendChild(tamanho);
  }
- var dupla=el('div','ji-sala-dupla');
- var convidar=el('button','',
-  '👥 Convidar');
- convidar.type='button';
- convidar.disabled=!E.callbacks.convidarAmigos;
- convidar.onclick=function(){
-  if(E.callbacks.convidarAmigos)
-   E.callbacks.convidarAmigos(E.multi.codigo,
-    Math.max(1,E.multi.presenca.length));
- };
- var bots=el('button',E.completarBots?'ativo':'',
-  '🤖 Completar com bots');
- bots.type='button';
- bots.disabled=!E.multi.host;
- bots.title=E.multi.host?'':
-  'Só o anfitrião muda os bots';
- bots.onclick=function(){
-  E.completarBots=!E.completarBots;
-  enviarLobby(); desenhar(); };
- dupla.append(convidar,bots);
- caixa.appendChild(dupla);
- var iniciar=el('button','ji-iniciar-grande',
-  E.multi.host?'▶ Iniciar partida':
-  (E.multi.hostId?'⏳ Aguardando o anfitrião...':
-   '⏳ Procurando o anfitrião...'));
- iniciar.type='button';
- iniciar.disabled=!E.multi.host||!E.multi.conectado;
- iniciar.onclick=function(){ comecarPartidaSala(); };
- caixa.appendChild(iniciar);
+ bots.className='ji-bots-btn'+(E.completarBots?' ativo':'');
+ caixa.appendChild(bots);
  desenharChatSalaPadrao(caixa);
  /*limpo: sair pelo voltar do topo da sala*/
  corpo.appendChild(caixa);
@@ -3980,6 +4135,54 @@ function enviarAvisoCriador(msg,cb){
 }
 
 // ===== Entrada / saída =====
+function restaurarSoloPendente(restaurado){
+ if(restaurado&&restaurado.partida&&restaurado.partida.jogadores&&
+    restaurado.partida.fase!=='fim'){
+  E.partida=restaurado.partida;
+  E.segredo=restaurado.segredo||null;
+  // snapshot de antes dos poderes: completa os campos novos
+  E.partida.jogadores.forEach(function(j){
+   if(j.poder===undefined) j.poder=null;
+   if(j.poderUsado===undefined) j.poderUsado=false;
+  });
+  if(E.partida.protecaoId===undefined){
+   E.partida.protecaoId=null; E.partida.sacrificioId=null;
+   E.partida.protegidoId=null; E.partida.sacrificouId=null;
+   E.partida.palavraInfiltradoRevelada=false;
+  }
+  if(E.segredo&&E.segredo.poder===undefined){
+   E.segredo.poder=null; E.segredo.poderUsado=false;
+  }
+  E.totalSolo=restaurado.totalSolo||E.partida.jogadores.length;
+  // prazo novo ao voltar: o relógio não correu enquanto estava fora
+  var tempoFase=E.partida.fase==='sorteio'?TEMPO_SORTEIO:
+   E.partida.fase==='palavra'?TEMPO_PALAVRA:
+   E.partida.fase==='descricao'?TEMPO_DESCRICAO:
+   E.partida.fase==='chamada'?TEMPO_CHAMADA:
+   E.partida.fase==='votacao'?TEMPO_VOTACAO:
+   E.partida.fase==='computando'?TEMPO_COMPUTANDO:TEMPO_RESULTADO;
+  E.partida.prazoFim=Date.now()+tempoFase*1000;
+  E.partida.jogadores.forEach(function(j){
+   if(j.bot) j.botAcaoEm=Date.now()+1800+Math.random()*2500;
+  });
+  E.modo='partida';
+  E.publica=estadoPublico();
+  desenhar();
+  abrirPause();
+  return true;
+  }
+  return false;
+}
+function continuarSnapshotPendente(){
+ var pendente=E.continuarPendente;
+ E.continuarPendente=null;
+ if(!pendente){ comecarPartidaSolo(); return; }
+ if(pendente.snapSala&&
+    restaurarSalaSnapshot(pendente.snapSala)) return;
+ if(pendente.restaurado&&
+    restaurarSoloPendente(pendente.restaurado)) return;
+ E.modo='inicio'; desenhar();
+}
 function iniciarJogoInfiltrado(container,callbacks){
  fecharInterno(false);
  injetarCss();
@@ -4077,53 +4280,30 @@ function iniciarJogoInfiltrado(container,callbacks){
   E.modo='inicio';
   desenhar();
   entrarNaSala(String(callbacks.salaConvite.codigo).toUpperCase(),
-   !!callbacks.salaConvite.host);
+   !!callbacks.salaConvite.host,
+   {nomeSala:callbacks.salaConvite.nomeSala||'',
+    trancada:!!callbacks.salaConvite.trancada});
   return;
  }
- // partida em sala: reentra na mesma sala onde estava
+ // Intro primeiro (David, 27/12/2026): jogo em andamento nao
+ // abre sozinho nem pula a introducao. O snapshot fica
+ // pendente e o botao principal vira Continuar.
  var snapSala=null;
  try{ snapSala=JSON.parse(localStorage.getItem(
   CHAVE_SNAPSHOT)||'null'); }catch(e){}
- if(snapSala&&snapSala.jogo===JOGO_ID&&snapSala.estado&&
-    snapSala.estado.sala&&
-    Date.now()-(snapSala.salvoEm||0)<7*24*3600*1000&&
-    restaurarSalaSnapshot(snapSala)) return;
- // continuar partida solo de onde estava, abrindo pausado
  var restaurado=callbacks.restaurarEstado;
- if(restaurado&&restaurado.partida&&restaurado.partida.jogadores&&
-    restaurado.partida.fase!=='fim'){
-  E.partida=restaurado.partida;
-  E.segredo=restaurado.segredo||null;
-  // snapshot de antes dos poderes: completa os campos novos
-  E.partida.jogadores.forEach(function(j){
-   if(j.poder===undefined) j.poder=null;
-   if(j.poderUsado===undefined) j.poderUsado=false;
-  });
-  if(E.partida.protecaoId===undefined){
-   E.partida.protecaoId=null; E.partida.sacrificioId=null;
-   E.partida.protegidoId=null; E.partida.sacrificouId=null;
-   E.partida.palavraInfiltradoRevelada=false;
-  }
-  if(E.segredo&&E.segredo.poder===undefined){
-   E.segredo.poder=null; E.segredo.poderUsado=false;
-  }
-  E.totalSolo=restaurado.totalSolo||E.partida.jogadores.length;
-  // prazo novo ao voltar: o relógio não correu enquanto estava fora
-  var tempoFase=E.partida.fase==='sorteio'?TEMPO_SORTEIO:
-   E.partida.fase==='palavra'?TEMPO_PALAVRA:
-   E.partida.fase==='descricao'?TEMPO_DESCRICAO:
-   E.partida.fase==='chamada'?TEMPO_CHAMADA:
-   E.partida.fase==='votacao'?TEMPO_VOTACAO:
-   E.partida.fase==='computando'?TEMPO_COMPUTANDO:TEMPO_RESULTADO;
-  E.partida.prazoFim=Date.now()+tempoFase*1000;
-  E.partida.jogadores.forEach(function(j){
-   if(j.bot) j.botAcaoEm=Date.now()+1800+Math.random()*2500;
-  });
-  E.modo='partida';
-  E.publica=estadoPublico();
-  desenhar();
-  abrirPause();
- }else{ E.modo='inicio'; desenhar(); }
+ var salaPendente=snapSala&&snapSala.jogo===JOGO_ID&&
+  snapSala.estado&&snapSala.estado.sala&&
+  snapSala.estado.sala.codigo&&
+  (snapSala.estado.partida||snapSala.estado.publica)&&
+  Date.now()-(snapSala.salvoEm||0)<7*24*3600*1000;
+ var soloPendente=restaurado&&restaurado.partida&&
+  restaurado.partida.jogadores&&
+  restaurado.partida.fase!=='fim';
+ if(salaPendente||soloPendente)
+  E.continuarPendente={snapSala:salaPendente?snapSala:null,
+   restaurado:soloPendente?restaurado:null};
+ E.modo='inicio'; desenhar();
  }
 }
 function fecharInterno(avisarSaida){
