@@ -891,13 +891,19 @@ function renderizarCardJesus(){
  if(caixa.dataset.rotulo===rotulo&&existente) return;
  caixa.dataset.rotulo=rotulo;
  caixa.innerHTML='';
- var card=el('article','jogo-tile destaque cor-jesus');
+ var card=el('article','jogo-tile cor-jesus');
  card.dataset.jogo='jesus';
  card.dataset.secao='3d';
  card.setAttribute('aria-label','Ministério de Jesus');
  var selo=el('span','jogo-selo popular','🔥 Popular'); card.appendChild(selo);
  var arte=el('div','jogo-cena'); arte.setAttribute('aria-hidden','true');
- ['✝️','🐑','☀️'].forEach(function(e){ var sp=el('span','',e); arte.appendChild(sp); });
+ // Capa ilustrada do Ministerio (David, 27/12/2026): mesma cena
+ // SVG do aplicar-capas-jogos.py, no lugar dos emojis.
+ var arteSvg=el('span','capa-jogo-arte');
+ arteSvg.innerHTML='<svg viewBox="0 0 148 150" preserveAspectRatio="xMidYMid meet">'
+  +'<circle cx="74" cy="56" r="40" fill="rgba(255,243,196,.5)"/><path d="M74 14 v10 M40 28 l7 8 M108 28 l-7 8" stroke="#ffe9a8" stroke-width="4" stroke-linecap="round"/><path d="M69 26 h10 v18 h18 v10 H79 v50 h-10 V54 H51 V44 h18 Z" fill="#f5d67b"/><ellipse cx="40" cy="116" rx="17" ry="12" fill="#fff"/><circle cx="55" cy="110" r="7" fill="#fff"/><circle cx="57" cy="109" r="1.8" fill="#334155"/><path d="M34 126 v8 M47 126 v8" stroke="#e2e8f0" stroke-width="4"/><path d="M104 96 q12-14 26-12 q-4 12-16 16 q10 2 12 10 q-14 2-22-6 Z" fill="#fff"/>'
+  +'<path d="M0 132 Q40 118 78 128 T148 124 V150 H0 Z" fill="rgba(0,0,0,.30)"/></svg>';
+ arte.appendChild(arteSvg);
  card.appendChild(arte);
  card.appendChild(el('h3','','Ministério de Jesus'));
  // Card da grade: so desenho + titulo + botao (David, 2026-12-26).
@@ -917,7 +923,16 @@ function renderizarCardJesus(){
    if(existente.classList.contains(c)) card.classList.add(c);
   });
   existente.parentNode.replaceChild(card,existente);
- }else caixa.appendChild(card);
+ }else{
+  // Ministerio so no carrossel, igual aos outros (David,
+  // 2026-12-26): nunca card de destaque acima do palco. Se o
+  // palco ainda nao existe, a capa espera escondida na caixa e
+  // o montarJogosGirando a traz pra dentro ao montar.
+  var palco=document.getElementById('jogos-conteudo');
+  if(palco&&palco.classList.contains('grade-jogos'))
+   palco.insertBefore(card,palco.firstChild);
+  else{ caixa.style.display='none'; caixa.appendChild(card); }
+ }
 }
 
 // Topo estilo pilula branca (print do David): circulo de pause de um

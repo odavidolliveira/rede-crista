@@ -117,18 +117,30 @@ main h2{color:var(--titulo);text-shadow:0 1px 0 rgba(255,255,255,.35)}
 .biblia-busca{display:flex;gap:8px;align-items:stretch;margin:10px 0}
 .biblia-busca input{flex:1;min-width:0;height:44px;border-radius:999px;padding:0 16px;margin:0;background:#fff;font-size:14px}
 .biblia-busca button{flex:none;height:44px;border-radius:999px;padding:0 18px;font-size:14px;font-weight:800}
-.versiculo-dia{position:relative;border-radius:20px;padding:20px 18px 14px;margin:12px 0;text-align:center;color:#fff;background:radial-gradient(circle at 85% 0,rgba(245,214,123,.35),transparent 45%),linear-gradient(135deg,#1a4f8a,#0a2447);border:1px solid rgba(245,214,123,.55);box-shadow:0 8px 24px rgba(10,36,71,.28)}
+.versiculo-dia{position:relative;border-radius:20px;padding:20px 18px 14px;margin:12px 0;text-align:center;color:#fff;background:radial-gradient(circle at 85% 0,rgba(245,214,123,.35),transparent 45%),linear-gradient(135deg,#1a4f8a,#0a2447);background-size:cover;background-position:center;border:1px solid rgba(245,214,123,.55);box-shadow:0 8px 24px rgba(10,36,71,.28);text-shadow:0 1px 8px rgba(0,0,0,.65)}
+.versiculo-dia-credito{display:block;text-align:right;font-size:9px;color:rgba(255,255,255,.75);margin-top:6px}
 .versiculo-dia small{display:block;letter-spacing:3px;color:#f5d67b;font-weight:700;font-size:11px}
 .versiculo-dia p{font-family:var(--fonte-leitura);font-size:19px;line-height:1.5;margin:10px 0}
 .versiculo-dia b{color:#f5d67b}
 .versiculo-dia-acoes{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
 .btn-versiculo-dia{width:46px;height:46px;flex:none;border-radius:50%;background:#fff;color:#123a5e;display:grid;place-items:center;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 .btn-versiculo-dia svg{width:21px;height:21px}
-.btn-continuar-lendo{width:100%;display:flex;justify-content:flex-start;align-items:center;gap:12px;background:#fff;color:var(--texto);border:1px solid var(--borda);border-radius:16px;padding:12px 14px;margin:12px 0;text-align:left;box-shadow:0 2px 10px rgba(18,48,86,.12)}
-.btn-continuar-lendo b{display:block;font-size:16px;color:var(--titulo)}
-.btn-continuar-lendo span{display:block;color:var(--texto-suave);font-size:13px;font-weight:400;margin-top:2px}
-.btn-continuar-lendo .play{flex:none;width:42px;height:42px;border-radius:50%;background:var(--primaria);color:#fff;display:grid;place-items:center;margin:0}
-.btn-continuar-lendo .play svg{width:16px;height:16px;margin-left:2px}
+/* cartao continue lendo do esboco (David, 27/12/2026): secao
+   com Ver tudo a direita, foto a esquerda, barra e % lido.
+   Cores pelas variaveis: vale nas 3 versoes de tema. */
+.cl-topo{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 8px}
+.cl-topo b{font-size:17px;color:var(--titulo)}
+.cl-ver-tudo{background:none;color:var(--primaria);font-size:14px;font-weight:700;padding:6px 2px;min-height:36px}
+.btn-continuar-lendo{width:100%;display:flex;align-items:center;gap:14px;background:var(--cartao);color:var(--texto);border:1px solid var(--borda);border-radius:18px;padding:12px;margin:0 0 12px;text-align:left;box-shadow:0 4px 16px rgba(11,47,82,.10)}
+.btn-continuar-lendo .cl-foto{flex:none;width:86px;height:72px;border-radius:12px;overflow:hidden;display:block}
+.btn-continuar-lendo .cl-foto svg{width:100%;height:100%;display:block}
+.btn-continuar-lendo .cl-info{flex:1;min-width:0;display:block}
+.btn-continuar-lendo .cl-livro{display:block;font-size:17px;color:var(--titulo)}
+.btn-continuar-lendo .cl-cap{display:block;color:var(--texto-suave);font-size:13px;font-weight:400;margin-top:2px}
+.btn-continuar-lendo .cl-progresso{display:flex;align-items:center;gap:10px;margin-top:10px}
+.btn-continuar-lendo .cl-barra{flex:1;height:7px;border-radius:99px;background:var(--fundo-claro);overflow:hidden;display:block}
+.btn-continuar-lendo .cl-barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--primaria),var(--destaque))}
+.btn-continuar-lendo .cl-pct{flex:none;color:var(--texto-suave);font-size:12px;font-weight:700}
 .testamentos-biblia{display:flex;gap:8px;margin:14px 0 4px}
 .testamentos-biblia button{flex:1;min-height:44px;border-radius:999px;padding:10px 8px;background:var(--fundo-claro);color:var(--primaria);font-size:14px;font-weight:800}
 .testamentos-biblia button.ativo{background:#f5d67b;color:#123a5e}
@@ -344,6 +356,26 @@ body[data-tema="dark"] .link-autor.nome-moderador:hover{color:#ffb4ab!important}
 .btn-lixeira{background:#fdecec;color:#b3261e;padding:8px;border-radius:10px;display:inline-flex;align-items:center;gap:6px}
 .btn-lixeira svg{width:18px;height:18px;flex:none}
 .nao-lidas{background:var(--primaria);color:#fff;border-radius:20px;min-width:24px;text-align:center;padding:2px 7px;font-size:12px;font-weight:bold}
+/* Visual das Conversas (David, 27/12/2026): RedeChat,
+   lista estilo WhatsApp, igual ao esboco. Cores so pelas
+   variaveis: azul/rosa/dark acompanham sozinhos. */
+#conversas>h2{display:flex;align-items:center;gap:10px;font-size:23px;color:var(--titulo);margin:2px 0 4px}
+#conversas>h2 .aba-titulo-icone{flex:none;width:42px;height:42px;border-radius:12px;background:var(--primaria);color:var(--sobre-primaria);display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+#conversas>h2+p.muted{font-size:13.5px;line-height:1.45;color:var(--texto-suave);margin:0 0 6px}
+#conversas-conteudo .conversa-item{gap:4px;border-bottom:1px solid var(--borda)}
+#conversas-conteudo .conversa-linha{gap:12px;padding:12px 2px}
+#conversas-conteudo .conversa-linha .avatar.pequeno{width:52px;height:52px;font-size:19px;background:var(--primaria);color:var(--sobre-primaria)}
+#conversas-conteudo .conversa-linha .quem b{display:block;font-size:16px;color:var(--titulo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#conversas-conteudo .conversa-linha .ultima{font-size:13.5px;color:var(--texto-suave);margin-top:2px}
+#conversas-conteudo .conversa-meta{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+#conversas-conteudo .conversa-hora{font-size:11.5px;color:var(--texto-suave);white-space:nowrap}
+#conversas-conteudo .conversa-linha.tem-nao-lidas .conversa-hora{color:var(--primaria);font-weight:800}
+#conversas-conteudo .conversa-linha.tem-nao-lidas .ultima{color:var(--texto);font-weight:700}
+#conversas-conteudo .nao-lidas{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--primaria);color:var(--sobre-primaria);font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+#conversas-conteudo .conversa-item .btn-lixeira{flex:none;width:34px;height:34px;padding:0;border-radius:50%;background:var(--fundo-suave);color:var(--texto-suave);justify-content:center}
+#conversas-conteudo .conversa-item .btn-lixeira svg{width:16px;height:16px}
+#conversas-conteudo>.card>button{padding:9px 18px;font-size:14px;border-radius:999px;background:var(--primaria);color:var(--sobre-primaria);box-shadow:0 3px 10px rgba(0,0,0,.18)}
+
 .balao{max-width:82%;padding:10px 13px;border-radius:16px;margin:8px 0;line-height:1.45;clear:both}
 .balao.recebida{background:var(--fundo-claro);color:var(--texto);float:left;border-bottom-left-radius:4px}
 .balao.enviada{background:var(--primaria);color:var(--sobre-primaria);float:right;border-bottom-right-radius:4px}
@@ -401,6 +433,21 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 .btn-engrenagem svg{width:24px;height:24px}
 .btn-engrenagem.ativo{background:var(--primaria);color:var(--sobre-primaria)}
 .verso-desafio{font-family:var(--fonte-leitura);background:var(--fundo-suave);border-left:4px solid var(--destaque);border-radius:8px;padding:12px 14px;margin:12px 0;line-height:1.65}
+/* Visual dos Desafios (David, 27/12/2026): cabecalho com icone
+   no quadrado da cor do tema, cartoes e botoes menores
+   harmoniosos, igual ao esboco. Cores so pelas variaveis:
+   azul/rosa/dark acompanham sozinhos. */
+#desafio>h2{display:flex;align-items:center;gap:10px;font-size:23px;color:var(--titulo);margin:2px 0 4px}
+#desafio>h2 .aba-titulo-icone{flex:none;width:42px;height:42px;border-radius:12px;background:var(--primaria);color:var(--sobre-primaria);display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+#desafio>h2+p.muted{font-size:13.5px;line-height:1.45;color:var(--texto-suave);margin:0 0 6px}
+#desafio .card{border-radius:16px;background:var(--cartao)}
+#desafio .card h3{font-size:17px;color:var(--titulo)}
+#desafio .card .muted{font-size:13.5px;line-height:1.45;color:var(--texto-suave)}
+#desafio .acoes button{border-radius:999px;padding:8px 16px;font-size:13.5px;min-height:40px;background:var(--primaria);color:var(--sobre-primaria)}
+#desafio .acoes button.secundario{background:var(--fundo-suave);color:var(--primaria);border:1px solid var(--borda)}
+#desafio select{padding:9px 12px!important;font-size:14px!important;border-radius:12px!important}
+#desafio-conteudo .card button.secundario{padding:10px 12px;font-size:14.5px}
+
 .verso-desafio .ref{color:var(--primaria);font-weight:bold;font-size:13px}
 .verso-desafio p{margin:6px 0}
 #jogos-conteudo .jogo-card,#jogo-jesus-conteudo .jogo-card{min-height:216px;display:flex;flex-direction:column;box-sizing:border-box}
@@ -411,10 +458,12 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
    So CSS transform/transition: leve no A12. */
 #jogos-conteudo.grade-jogos{position:relative;height:308px;perspective:900px;overflow:hidden;touch-action:pan-y;cursor:grab}
 #jogos-conteudo.grade-jogos:active{cursor:grabbing}
-#jogos-conteudo.grade-jogos .jogo-tile{position:absolute;left:50%;top:8px;width:min(172px,46vw);margin-left:min(-86px,-23vw);aspect-ratio:2/3;min-height:0;border-radius:4px 10px 10px 4px;padding:16px 11px 30px 18px;text-align:center;align-items:center;transition:transform .45s ease,opacity .45s ease;will-change:transform;box-shadow:inset 5px 0 0 rgba(0,0,0,.30),inset 8px 0 0 rgba(255,255,255,.16),0 7px 15px rgba(0,0,0,.28)}
+#jogos-conteudo.grade-jogos .jogo-tile{position:absolute;left:50%;top:8px;width:min(172px,46vw);margin-left:min(-86px,-23vw);aspect-ratio:2/3;min-height:0;border-radius:4px 10px 10px 4px;padding:16px 11px 30px 18px;text-align:center;align-items:center;transition:transform .28s ease,opacity .28s ease;box-shadow:inset 5px 0 0 rgba(0,0,0,.30),inset 8px 0 0 rgba(255,255,255,.16),0 7px 15px rgba(0,0,0,.28)}
 #jogos-conteudo.grade-jogos .jogo-tile::before{content:"";position:absolute;top:7px;right:7px;bottom:7px;left:14px;border:1px solid rgba(232,199,102,.65);border-radius:3px;pointer-events:none}
 #jogos-conteudo.grade-jogos .jogo-tile::after{content:"REDE CRISTÃ";position:absolute;left:0;right:0;bottom:11px;font-size:10.5px;font-weight:800;letter-spacing:.14em;opacity:.85}
-#jogos-conteudo.grade-jogos .jogo-tile.meio{box-shadow:inset 5px 0 0 rgba(0,0,0,.30),inset 8px 0 0 rgba(255,255,255,.16),0 16px 30px rgba(0,0,0,.38)}
+#jogos-conteudo.grade-jogos .jogo-tile.meio{will-change:transform;box-shadow:inset 5px 0 0 rgba(0,0,0,.30),inset 8px 0 0 rgba(255,255,255,.16),0 10px 20px rgba(0,0,0,.34)}
+#jogos-conteudo.grade-jogos.arrastando .jogo-tile{transition:none}
+#jogo-jesus-conteudo{display:none}
 #jogos-conteudo.grade-jogos .jogo-cena{text-align:center;font-size:52px;min-height:58px;margin-top:26px}
 #jogos-conteudo.grade-jogos .jogo-tile h3{font-size:19px;text-align:center;margin-top:12px}
 #jogos-conteudo.grade-jogos .jogo-entrar,#jogos-conteudo.grade-jogos .aviso-jogo,#jogos-conteudo.grade-jogos .prog{display:none}
@@ -429,6 +478,28 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 .jogos-giro-abas{display:flex;gap:12px;margin:20px 0 4px}
 .jogos-giro-abas button{flex:1;border:1px solid var(--borda);background:var(--fundo-claro);color:var(--primaria);font-weight:900;font-size:15px;border-radius:999px;padding:13px 6px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .jogos-giro-abas button.ativa{background:var(--primaria);color:var(--sobre-primaria);box-shadow:0 4px 12px rgba(0,0,0,.22)}
+/* Visual da aba de jogos (David, 27/12/2026): cabecalho com
+   icone no quadrado da cor do tema, capas com moldura dourada
+   do esboco e botoes menores harmoniosos. Cores so pelas
+   variaveis: azul/rosa/dark acompanham sozinhos. */
+#jogos-titulo{display:flex;align-items:center;gap:10px;font-size:23px;color:var(--titulo);margin:2px 0 4px}
+#jogos-titulo .jogos-titulo-icone{flex:none;width:42px;height:42px;border-radius:12px;background:var(--primaria);color:var(--sobre-primaria);display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+#jogos-apresentacao{font-size:13.5px;line-height:1.45;color:var(--texto-suave);margin:0 0 6px}
+#jogos-conteudo.grade-jogos .jogo-tile{border-radius:10px 14px 14px 10px;box-shadow:inset 5px 0 0 rgba(0,0,0,.30),inset 8px 0 0 rgba(255,255,255,.16),0 6px 14px rgba(0,0,0,.24)}
+#jogos-conteudo.grade-jogos .jogo-tile::before{border:1.5px solid rgba(232,199,102,.8);border-radius:8px}
+#jogos-conteudo.grade-jogos .jogo-tile.meio{box-shadow:inset 5px 0 0 rgba(0,0,0,.30),inset 8px 0 0 rgba(255,255,255,.16),0 10px 20px rgba(0,0,0,.32)}
+.jogo-selo{border-radius:0 0 12px 0;padding:3px 10px 3px 8px;font-size:11px}
+.jogos-giro-info{min-height:56px}
+.jogos-giro-info b{font-size:17px}
+.jogos-giro-info .muted{font-size:13px}
+.jogos-giro-controles{gap:12px;margin-top:6px}
+.jogos-giro-seta{width:38px;height:38px;background:var(--fundo-suave);color:var(--primaria);font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.jogos-giro-entrar{padding:9px 28px;font-size:15px;color:var(--sobre-primaria);background:var(--primaria);box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.jogos-giro-contador{font-size:11.5px;margin-top:6px}
+.jogos-giro-abas{gap:8px;margin:14px 0 4px}
+.jogos-giro-abas button{font-size:13.5px;padding:8px 4px}
+.jogos-giro-abas button.ativa{box-shadow:0 3px 9px rgba(0,0,0,.18)}
+
 @media (prefers-reduced-motion:reduce){#jogos-conteudo.grade-jogos .jogo-tile{transition:none}}
 /* display:grid acima venceria o atributo hidden (a grade continuava
    aparecendo embaixo da tela do jogo): hidden manda na aba Jogos. */
@@ -463,6 +534,7 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 .cor-golias{background:linear-gradient(135deg,#0ea5e9,#1d4ed8)}
 .cor-davi{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
 .cor-arca{background:linear-gradient(135deg,#06b6d4,#0369a1)}
+.cor-egito{background:linear-gradient(135deg,#1a73c9,#e8b93d)}
 .cor-viuva{background:linear-gradient(135deg,#ec4899,#be185d)}
 .cor-memoria{background:linear-gradient(135deg,#14b8a6,#0f766e)}
 .cor-infiltrado{background:linear-gradient(135deg,#f97316,#c2410c 55%,#7c2d12)}
@@ -474,6 +546,16 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 @media (max-width:380px){.jogo-tile{padding:10px}.jogo-cena{font-size:40px;min-height:44px;margin-top:10px}.jogo-tile h3{font-size:16px}.jogo-entrar{padding:8px}}
 
 @media (prefers-reduced-motion:reduce){.jogo-cena span{animation:none}}
+/* Capas ilustradas dos jogos (David, 27/12/2026): cena SVG
+   propria de cada jogo no lugar dos emojis, sem animacao
+   nova e sem baixar imagem - leve no A12. */
+.jogo-cena .capa-jogo-arte,.jogo-tela-cena .capa-jogo-arte{display:block;animation:none}
+.jogo-cena svg{display:block;width:100%;height:118px}
+#jogos-conteudo.grade-jogos .jogo-cena{margin-top:14px;min-height:0}
+.jogo-tela-cena{text-align:center}
+.jogo-tela-cena svg{display:block;width:min(300px,82%);height:168px;margin:0 auto}
+.jogo-start-heroi .jogo-tela-cena svg{height:188px}
+
 .jogo-tela{max-width:760px;margin:0 auto}
 .jogo-tela-voltar{background:var(--fundo-claro);color:var(--primaria);font-weight:800;border-radius:999px;padding:9px 15px;margin:2px 0 10px;font-size:14.5px}
 .jogo-tela-heroi{position:relative;border-radius:24px;padding:16px;color:#fff;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.2)}
@@ -495,6 +577,25 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 .jogo-tela-aviso{background:var(--fundo-suave);border-radius:14px;padding:12px;margin-top:12px;line-height:1.5}
 @media (max-width:380px){.jogo-tela-cena{font-size:60px}.jogo-tela-heroi h3{font-size:22px}}
 @media (prefers-reduced-motion:reduce){.jogo-tela-cena span{animation:none}}
+/* Entrada solo padrao dos jogos (David, 27/12/2026): topo
+   voltar/titulo+slogan/configuracao, capa grande com moldura
+   dourada, Jogar grande dourado, regras atras do engrenagem.
+   Sem animacao nova - leve no A12. */
+.jogo-entrada-topo{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.jogo-entrada-topo .jogo-tela-voltar{margin:0;flex:0 0 auto}
+.jogo-entrada-titulo{flex:1;text-align:center;min-width:0}
+.jogo-entrada-titulo b{display:block;font-size:19px;line-height:1.15;color:var(--titulo)}
+.jogo-entrada-slogan{display:block;font-size:12.5px;font-weight:700;opacity:.85;margin-top:2px}
+.jogo-entrada-config{flex:0 0 auto;width:42px;height:42px;border:none;border-radius:999px;background:var(--fundo-claro);color:var(--primaria);font-size:19px;cursor:pointer}
+.jogo-entrada-solo .jogo-tela-heroi{border:3px solid #d9a93f;border-radius:22px;text-align:center;padding:20px 16px 16px}
+.jogo-entrada-solo .jogo-tela-cena{text-align:center;font-size:110px}
+.jogo-entrada-solo .jogo-tela-cena svg{width:min(340px,88%);height:238px;margin:0 auto}
+.jogo-entrada-solo .jogo-tela-heroi h3,.jogo-entrada-solo .jogo-tela-heroi .desc,.jogo-entrada-solo .jogo-tela-heroi .prog{display:none}
+.jogo-entrada-solo .jogo-tela-jogar{background:linear-gradient(180deg,#f5d67b,#d9a93f);color:#3a2a05;border-radius:16px;padding:17px 12px;font-size:20px;margin-top:14px}
+.jogo-entrada-solo .jogo-tela-bloco{display:none}
+.jogo-entrada-solo.mostrar-regras .jogo-tela-bloco{display:block}
+@media (max-width:380px){.jogo-entrada-solo .jogo-tela-cena svg{height:200px}.jogo-entrada-titulo b{font-size:17px}}
+
 .jogo-start-heroi{min-height:min(64dvh,560px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 20px 24px}
 .jogo-start-heroi .jogo-tela-cena{text-align:center;font-size:100px;margin-bottom:8px}
 .jogo-start-heroi h3{font-size:30px;margin:5px 0 7px}
@@ -670,6 +771,53 @@ header{position:relative;padding-left:78px;padding-right:78px}
 .termos-perfil summary{cursor:pointer;color:var(--primaria);text-decoration:underline;padding:10px 4px;text-align:center}
 #btn-criar-conta:disabled{opacity:.45;cursor:not-allowed}
 .btn-sininho.ativo{background:#f2f8ff;color:var(--primaria)}
+/* Topo novo do esboco (David, 27/12/2026): logo + Rede Crista a
+   esquerda, sininho a direita (sem foto do tema do lado), Ola +
+   frase + busca so na Comunidade (.cabecalho-grande ja some nas
+   outras abas). Fundo claro no azul/rosa, escuro no dark. */
+#cabecalho-app{background:linear-gradient(180deg,#f7fbff 0%,#e8f2fc 100%);color:var(--texto);text-align:left;padding:14px 16px 16px}
+body[data-tema="feminino"] #cabecalho-app{background:linear-gradient(180deg,#fff5f9 0%,#fde7f1 100%)}
+body[data-tema="dark"] #cabecalho-app{background:linear-gradient(180deg,#16283f 0%,#0d1a2a 100%)}
+body.cabecalho-fino #cabecalho-app{display:block;padding-top:9px;padding-bottom:9px;min-height:58px}
+.topo-linha{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;padding-right:56px;min-height:44px}
+.topo-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#btn-cabecalho.marca-topo{margin:0;display:inline-flex;align-items:center;gap:8px;flex:0 1 auto;min-width:0;min-height:44px;padding:2px 4px;border-radius:14px;background:none;border:none;color:var(--titulo);font-family:var(--fonte-app);cursor:pointer;white-space:nowrap}
+.marca-topo .marca-logo{width:42px;height:36px;flex:none}
+.marca-nome{font-size:clamp(18px,6vw,23px);font-weight:800;letter-spacing:.01em;white-space:nowrap}
+.marca-nome em{font-style:normal;color:#b8860b}
+body[data-tema="dark"] .marca-nome em{color:#e8c766}
+.marca-seta{font-size:15px;color:var(--texto-suave);margin-left:-2px}
+#cabecalho-app #cronometro-app{position:static;flex:none;opacity:.9}
+body.aba-comunidade.cabecalho-rolagem #cronometro-app{transform:none}
+#cabecalho-app .btn-sininho{background:rgba(255,255,255,.75);border:1px solid var(--borda);box-shadow:0 3px 10px rgba(11,47,82,.16)}
+body[data-tema="dark"] #cabecalho-app .btn-sininho{background:rgba(255,255,255,.12)}
+.ola-topo{margin:16px 0 4px;font-size:27px;font-weight:800;color:var(--titulo)}
+.ola-fem{display:none}
+body[data-tema="feminino"] .ola-fem{display:inline}
+body[data-tema="feminino"] .ola-masc{display:none}
+.frase-topo{margin:0;color:var(--texto-suave);font-size:14.5px}
+.busca-topo{display:flex;align-items:center;gap:9px;margin:14px 0 4px;background:#ffffff;border:1px solid var(--borda);border-radius:999px;padding:0 16px;min-height:48px;box-shadow:0 3px 12px rgba(11,47,82,.08)}
+body[data-tema="dark"] .busca-topo{background:#16253a}
+.busca-topo svg{width:19px;height:19px;flex:none;color:var(--primaria)}
+.busca-topo input{flex:1;min-width:0;border:none;background:none;outline:none;font-family:var(--fonte-app);font-size:15px;color:var(--texto);padding:12px 0}
+#cabecalho-app .verso-cab{color:var(--texto-suave);margin:14px 0 0;max-width:none}
+#cabecalho-app .acoes-app-topo{justify-content:flex-start;margin-top:12px}
+#cabecalho-app .btn-compartilhar-app{background:rgba(255,255,255,.55);color:var(--titulo);border:1px solid var(--borda)}
+body[data-tema="dark"] #cabecalho-app .btn-compartilhar-app{background:rgba(255,255,255,.10);color:#eef4fb}
+@media (max-width:400px){
+ .marca-nome{font-size:clamp(17px,5.6vw,20px)}
+ .marca-topo .marca-logo{width:36px;height:31px}
+ .ola-topo{font-size:24px}
+}
+@media (max-width:360px){
+ .topo-linha{gap:6px;padding-right:50px}
+ #btn-cabecalho.marca-topo{gap:6px}
+ .marca-nome{font-size:17px}
+ .marca-topo .marca-logo{width:32px;height:28px}
+ .marca-seta{display:none}
+ #cabecalho-app #cronometro-app{padding:5px 7px;font-size:11px}
+}
+
 .selo-sininho{position:absolute;top:-5px;right:-5px;background:#b3261e;color:#fff;border-radius:20px;min-width:22px;padding:2px 6px;font-size:11px;font-weight:bold;line-height:1.2}
 .notificacao{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;background:rgba(250,252,255,.95);color:var(--texto);border:1px solid var(--borda);border-radius:12px;padding:13px;margin:10px 0;font-weight:normal}
 .notificacao.nao-lida{border-left:5px solid var(--primaria);background:var(--fundo-suave)}
@@ -865,6 +1013,42 @@ body.com-player main{padding-bottom:210px}
 .louvor-capa-card .acoes-capa button{min-height:38px;padding:6px 8px;font-size:12px;border-radius:999px;width:100%}
 .louvor-capa-card .btn-play-louvor{margin:8px auto 0}
 .louvor-oculto{background:#fdecec;border:1px solid #f0b4b4;border-radius:12px;padding:12px;margin:10px 0}
+/* Visual do Louvor (David, 27/12/2026): cabecalho com icone
+   no quadrado da cor do tema, busca, chips, Guardar/Pasta e
+   controles menores harmoniosos, igual ao esboco. Cores so
+   pelas variaveis: azul/rosa/dark acompanham sozinhos. */
+#louvor>h2{display:flex;align-items:center;gap:10px;font-size:23px;color:var(--titulo);margin:2px 0 4px}
+#louvor>h2 .aba-titulo-icone{flex:none;width:42px;height:42px;border-radius:12px;background:var(--primaria);color:var(--sobre-primaria);display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+#louvor>h2+p.muted{font-size:13.5px;line-height:1.45;color:var(--texto-suave);margin:0 0 6px}
+#louvor .card{border-radius:16px}
+#louvor h3{font-size:17px;color:var(--titulo)}
+#louvor .louvor-busca-linha{margin-top:6px}
+#louvor .louvor-busca-linha input{min-height:40px;padding:8px 14px;background:var(--fundo-suave);color:var(--texto)}
+#louvor .louvor-busca-linha>button{min-height:40px;padding:8px 16px;font-size:13.5px;background:var(--primaria);color:var(--sobre-primaria)}
+#louvor .louvor-chip{min-width:88px;border-radius:14px;padding:10px 6px;gap:4px}
+#louvor .louvor-chip .chip-emoji{font-size:24px}
+#louvor .louvor-chip b{font-size:12.5px}
+#louvor .btn-louvor-extra svg{width:28px;height:28px}
+#louvor .painel-louvor-extra{border-radius:14px;padding:10px}
+#louvor .player-unico-controles{gap:12px}
+#louvor .player-unico-controles button{width:42px;height:42px}
+#louvor .player-unico-controles .player-unico-play{width:56px;height:56px;background:var(--primaria);color:var(--sobre-primaria)}
+#louvor .player-unico-controles .player-unico-play svg{width:22px;height:22px}
+#louvor .player-unico-acoes button{min-height:40px;padding:8px 12px;font-size:13.5px}
+#louvor .pasta-cabecalho{font-size:15.5px;min-height:40px}
+#louvor .louvor-linha{gap:10px;padding:10px 0}
+#louvor .louvor-capa{width:44px;height:44px}
+#louvor .louvor-capa svg{width:30px;height:30px}
+#louvor .louvor-info b{font-size:15px;color:var(--titulo)}
+#louvor .louvor-info .muted{font-size:12.5px;color:var(--texto-suave)}
+#louvor .btn-play-louvor{width:42px;height:42px;background:var(--primaria);color:var(--sobre-primaria);box-shadow:0 3px 10px rgba(0,0,0,.18)}
+#louvor .btn-pasta,#louvor .btn-biblioteca{padding:8px 12px;font-size:13px;border-radius:999px;background:var(--fundo-suave);color:var(--primaria)}
+#louvor .btn-pasta.guardado,#louvor .btn-biblioteca.na-rede{background:var(--primaria);color:var(--sobre-primaria)}
+#louvor .youtube-thumb{width:84px;height:47px;border-radius:10px}
+@media(max-width:520px){#louvor .youtube-thumb{width:72px;height:41px}}
+#playlists-tema-louvor .acoes button{padding:8px 16px;font-size:13.5px;border-radius:999px;background:var(--primaria);color:var(--sobre-primaria);box-shadow:0 3px 10px rgba(0,0,0,.18)}
+#louvor .composer-fechado{border-radius:999px}
+
 .btn-denuncia-direitos{background:#fdecec;color:#9c2b2b;padding:9px 11px;font-size:12px;flex:none}
 .conquista-linha{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--borda-suave)}
 .conquista-linha:last-child{border-bottom:0}
@@ -958,6 +1142,31 @@ body[data-tema="dark"] .livro-pe-acao{color:#a8d4f7}
 .autores-barra{width:100%;min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--cartao);color:var(--titulo);border:1px solid var(--borda);border-radius:14px;padding:13px 16px;font-weight:800;font-size:15.5px;cursor:pointer;text-align:left;box-shadow:0 2px 10px rgba(18,48,86,.12);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .autores-seta{flex:none;color:var(--primaria);transition:transform .3s ease}
 .autores-recolhida.aberta .autores-seta{transform:rotate(180deg)}
+/* Visual da Biblioteca (David, 27/12/2026): cabecalho com
+   icone no quadrado da cor do tema, busca e botoes menores
+   harmoniosos, igual ao esboco. Cores so pelas variaveis:
+   azul/rosa/dark acompanham sozinhos. */
+#livros>h2{display:flex;align-items:center;gap:10px;font-size:23px;color:var(--titulo);margin:2px 0 4px}
+#livros>h2 .aba-titulo-icone{flex:none;width:42px;height:42px;border-radius:12px;background:var(--primaria);color:var(--sobre-primaria);display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+#livros>h2+p.muted{font-size:13.5px;line-height:1.45;color:var(--texto-suave);margin:0 0 6px}
+.biblioteca-busca-linha{margin:10px 0}
+.biblioteca-busca-linha input{height:40px;background:var(--fundo-suave);color:var(--texto)}
+.biblioteca-busca-linha>button{height:40px;padding:0 16px;font-size:13.5px;background:var(--primaria);color:var(--sobre-primaria)}
+.livros-secao-titulo{font-size:15.5px;margin:2px 0 10px}
+.livros-info{min-height:64px}
+.livros-info b{font-size:16px}
+.livros-controles{gap:12px;margin-top:6px}
+.livros-seta{width:38px;height:38px;background:var(--fundo-suave);color:var(--primaria);font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.livros-ler{padding:9px 28px;font-size:15px;color:var(--sobre-primaria);background:var(--primaria);box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.livros-contador{font-size:11.5px;margin-top:6px}
+.autores-barra{min-height:44px;border-radius:16px;padding:11px 14px;font-size:14.5px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.autor-card{border-radius:16px;padding:12px}
+.autor-avatar{width:46px;height:46px;font-size:18px}
+.em-breve-livros{border-radius:16px}
+.em-breve-livros h3{color:var(--titulo);font-size:17px;margin:2px 0 6px}
+.em-breve-livros p{font-size:13.5px;line-height:1.5;color:var(--texto-suave)}
+.btn-em-breve{border-radius:999px;padding:9px 18px;font-size:14px;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.14)}
+
 .autores-corpo{margin-top:6px}
 .autores-corpo[hidden]{display:none}
 .autores-corpo .card{margin:0}
@@ -1041,6 +1250,41 @@ body[data-tema="dark"] .perigo,body[data-tema="dark"] .btn-lixeira,body[data-tem
 body[data-tema="dark"] .btn-amem svg path{fill:#7cc0f5}
 body[data-tema="dark"] .btn-amem.ativo{background:#1d4e79;color:#eef4fb}
 body[data-tema="dark"] .btn-amem.ativo svg path{fill:#bfe3ff}
+/* Visual da Comunidade (David, 27/12/2026): caixa "O que
+   voce esta pensando?" no desenho novo, Todos/Meu circulo
+   menores e botoes do post menores harmoniosos na cor do
+   tema, Denuncia discreta. Cores so pelas variaveis: azul/
+   rosa/dark acompanham sozinhos. */
+#inicio .composer-card{border-radius:18px;padding:10px;margin:10px 0;box-shadow:0 3px 12px rgba(0,0,0,.10)}
+#inicio .composer-fechado{min-height:44px;padding:5px 14px 5px 5px;gap:9px;font-size:13.5px;background:var(--fundo-suave);color:var(--texto-suave);border:1px solid var(--borda)}
+#inicio .composer-fechado:hover{background:var(--fundo-claro)}
+#inicio .composer-avatar{width:34px;height:34px;font-size:14px;background:var(--primaria);color:var(--sobre-primaria)}
+#inicio #mensagem{border-radius:14px;padding:11px 12px;font-size:14px;background:var(--fundo-suave);color:var(--texto)}
+#inicio .btn-anexo{min-height:32px;padding:6px 11px;font-size:12.5px;background:var(--fundo-suave);color:var(--primaria);border:1px solid var(--borda-suave)}
+#inicio .btn-anexo svg{width:16px;height:16px}
+#inicio .composer-opcoes select{padding:8px 10px;font-size:13px;border-radius:999px;background:var(--fundo-suave);color:var(--texto)}
+#inicio .composer-card .acoes button{min-height:36px;padding:8px 16px;font-size:13.5px;border-radius:999px}
+#inicio .filtro-feed{gap:6px;margin:10px 0 2px}
+#inicio .filtro-feed button{min-height:32px;padding:5px 14px;font-size:13px;background:var(--fundo-suave);color:var(--texto-suave);border:1px solid var(--borda)}
+#inicio .filtro-feed button.active{background:var(--primaria);color:var(--sobre-primaria);border-color:transparent;box-shadow:0 3px 9px rgba(0,0,0,.16)}
+#inicio .post{border-radius:16px;padding:13px;margin:10px 0;box-shadow:0 2px 9px rgba(0,0,0,.09)}
+#inicio .post .acoes{gap:5px;margin-top:9px}
+#inicio .btn-amem,#inicio .btn-comentarios,#inicio .btn-orando,#inicio .btn-compartilhar{min-height:32px;padding:5px 10px;font-size:12px;gap:5px;background:var(--fundo-suave);color:var(--primaria);border:1px solid var(--borda-suave)}
+#inicio .btn-amem svg,#inicio .btn-compartilhar svg{width:15px;height:15px}
+#inicio .btn-amem svg path{fill:var(--primaria)}
+#inicio .btn-amem.ativo,#inicio .btn-orando.ativo{background:var(--primaria);color:var(--sobre-primaria);border-color:transparent;box-shadow:0 3px 9px rgba(0,0,0,.16)}
+#inicio .btn-amem.ativo svg path{fill:var(--sobre-primaria)}
+#inicio .btn-denuncia{min-height:32px;padding:5px 8px;font-size:11.5px;background:transparent;color:var(--texto-suave);border:1px solid var(--borda);opacity:.85}
+body[data-tema="dark"] #inicio .btn-denuncia{background:transparent;color:var(--texto-suave)}
+#inicio .btn-denuncia.ativo,body[data-tema="dark"] #inicio .btn-denuncia.ativo{background:#9c2b2b;color:#fff;border-color:transparent;opacity:1}
+@media (max-width:767px){
+ #inicio .post .acoes{flex-wrap:nowrap;gap:5px}
+ #inicio .post .acoes button{flex:1.1 1 0;min-width:0;white-space:nowrap;overflow:hidden;padding:5px 3px;font-size:11.5px}
+ #inicio .post .acoes .btn-comentarios{flex:1.5 1 0}
+ #inicio .post .acoes .btn-compartilhar{flex:0 0 32px}
+ #inicio .post .acoes .btn-denuncia{flex:1 1 0}
+}
+
 /* Perfil: foto sempre redonda, numeros estilo Instagram, botoes menores no celular */
 .avatar{flex:none;aspect-ratio:1}
 .perfil-numeros{display:flex;justify-content:space-around;text-align:center;margin:14px 0 6px}
@@ -1074,6 +1318,28 @@ nav::-webkit-scrollbar{display:none}
 nav button{flex:0 0 auto;min-width:70px}
 nav button .emoji-nav{display:block;font-size:21px;line-height:1.15;margin:0 auto 2px;font-family:'Noto Color Emoji','Segoe UI Emoji','Apple Color Emoji',sans-serif;font-weight:400}
 @media (min-width:768px){nav button{min-width:0}nav button .emoji-nav{display:inline;font-size:17px;margin:0 6px 0 0}}
+/* Aba ativa em circulo azul elevado + cores da pagina no estilo
+   do esboco (David, 27/12/2026): pagina clara azul-marinho/
+   dourado, cartoes brancos arredondados, barra de baixo branca
+   e o icone da aba ativa dentro do circulo azul elevado. */
+body:not([data-tema="feminino"]):not([data-tema="dark"]){background:#eef4fb}
+body:not([data-tema="feminino"]):not([data-tema="dark"])::before{background:linear-gradient(180deg,#f7fbff 0%,#eef4fb 45%,#e2edf8 100%)}
+body:not([data-tema="feminino"]):not([data-tema="dark"]) .card,
+body:not([data-tema="feminino"]):not([data-tema="dark"]) .post{background:rgba(255,255,255,.97);border-color:#dbe7f3;border-radius:18px;box-shadow:0 4px 16px rgba(11,47,82,.08)}
+body:not([data-tema="feminino"]):not([data-tema="dark"]) main h2{color:#0b2f52;text-shadow:none}
+@media (max-width:767px){
+ /* Espaco em cima pra o circulo elevado nao ser cortado pela
+    rolagem lateral da barra (overflow-y escondido). */
+ nav{background:rgba(255,255,255,.98);border-top:1px solid #dbe7f3;box-shadow:0 -6px 20px rgba(11,47,82,.14);padding:20px 2px 8px}
+ nav button{color:#7a8aa0;position:relative}
+ nav button .emoji-nav{width:46px;height:46px;margin:0 auto 2px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid transparent;box-sizing:border-box;filter:grayscale(.55);opacity:.75;transition:transform .25s ease,opacity .25s ease,filter .25s ease}
+ nav button.active{color:#0b2f52;font-weight:800}
+ nav button.active .emoji-nav{background:radial-gradient(circle at 32% 26%,#2e86d6 0%,#12568f 55%,#0b2f52 100%);border-color:#ffffff;box-shadow:0 0 0 2px rgba(201,162,39,.55),0 8px 18px rgba(11,47,82,.35),inset -4px -6px 10px rgba(0,0,0,.35),inset 3px 4px 8px rgba(255,255,255,.35);transform:translateY(-16px);filter:none;opacity:1;font-size:23px}
+}
+@media (prefers-reduced-motion:reduce){
+ nav button .emoji-nav{transition:none}
+}
+
 .so-pc{display:none}
 @media (min-width:768px){.so-celular{display:none}.so-pc{display:inline-flex;vertical-align:-4px;margin-right:6px}
 nav button .so-pc{display:block;margin:0 auto 2px}}
@@ -1116,6 +1382,26 @@ button,input,textarea,select{font-family:var(--fonte-app)}
 .filme-cartao-titulo{display:block;margin-top:8px;font-size:13.5px;font-weight:700;color:var(--titulo);line-height:1.3}
 .filme-detalhe{padding:2px 2px 18px}
 .filme-detalhe h3{margin:4px 0 6px;color:var(--titulo);font-size:19px}
+/* Visual do Cinema (David, 27/12/2026): cabecalho com icone
+   no quadrado da cor do tema, fileiras estilo Netflix, ano no
+   cantinho, titulo embaixo e capa ilustrada leve (SVG) em
+   TODOS os titulos. Cores so pelas variaveis: azul/rosa/dark
+   acompanham sozinhos. */
+#filmes>h2{display:flex;align-items:center;gap:10px;font-size:23px;color:var(--titulo);margin:2px 0 4px}
+#filmes>h2 .aba-titulo-icone{flex:none;width:42px;height:42px;border-radius:12px;background:var(--primaria);color:var(--sobre-primaria);display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+#filmes>p.muted{font-size:13.5px;line-height:1.45;color:var(--texto-suave);margin:0 0 6px}
+.filmes-fileira-titulo{margin:18px 0 2px;font-size:17.5px}
+.filmes-fileira{gap:10px;padding:6px 2px 12px}
+.filme-cartao{flex:0 0 132px}
+.filme-capa{width:132px;border-radius:12px;box-shadow:0 6px 14px rgba(0,0,0,.26)}
+.filme-capa .capa-ano{left:auto;bottom:auto;top:8px;right:8px;font-size:10.5px;padding:2px 7px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.filme-cartao-titulo{margin-top:6px;font-size:12.5px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.filme-capa .capa-sem-foto{justify-content:flex-end;gap:0;padding:0}
+.filme-capa .capa-sem-foto::after{content:"";position:absolute;inset:5px;border:1.5px solid rgba(232,199,102,.75);border-radius:8px;pointer-events:none}
+.capa-ilustracao{display:block;flex:1;width:100%;min-height:0}
+.capa-ilustracao svg{display:block;width:100%;height:100%}
+.filme-capa .capa-sem-foto b{padding:4px 10px 12px;font-size:14.5px;text-shadow:0 2px 8px rgba(0,0,0,.55)}
+
 @media (prefers-reduced-motion:reduce){.filme-capa{transition:none}}
 .filme-corpo{padding:2px 4px 18px}
 .filme-sinopse{margin:0 0 4px}
@@ -1245,6 +1531,41 @@ nav button .emoji-nav.egg-globo-gira{display:inline-block;animation:egg-globo-gi
 .album-nav button:disabled{opacity:.45}
 .album-pos{text-align:center;font-size:13px}
 @media (prefers-reduced-motion: reduce){.album-pagina.virando-prox,.album-pagina.virando-ant{animation:none}}
+/* Visual do Circulo e do Perfil (David, 27/12/2026): cabecalho
+   com icone no quadrado da cor do tema, botoes menores
+   harmoniosos e album compacto, igual ao esboco. Cores so
+   pelas variaveis: azul/rosa/dark acompanham sozinhos. */
+#circulo>h2,#perfil>h2{display:flex;align-items:center;gap:10px;font-size:23px;color:var(--titulo);margin:2px 0 8px}
+#circulo>h2 .aba-titulo-icone,#perfil>h2 .aba-titulo-icone{flex:none;width:42px;height:42px;border-radius:12px;background:var(--primaria);color:var(--sobre-primaria);display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.circulo-busca input{height:40px;font-size:14px}
+.circulo-busca button{height:40px;padding:0 18px;font-size:14px}
+.circulo-giro{height:202px}
+.circulo-giro-card{height:182px;border-radius:18px;background:linear-gradient(160deg,var(--primaria),var(--primaria-escura));border-color:rgba(255,255,255,.35)}
+.circulo-giro-card.meio{border-color:var(--destaque)}
+.circulo-giro-card .avatar{width:64px;height:64px;font-size:25px}
+.circulo-giro-nome{font-size:15px;color:var(--destaque)}
+.circulo-giro-arrob{font-size:12.5px;color:rgba(255,255,255,.85)}
+.circulo-giro-seta{width:38px;height:38px;font-size:19px;background:var(--fundo-suave);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.circulo-conversar{padding:10px;font-size:15px;background:var(--primaria);color:var(--sobre-primaria);box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.circulo-recolhida-barra{border-radius:16px;padding:11px 14px;font-size:14.5px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.perfil-capa,.perfil-visita-capa{background:linear-gradient(120deg,var(--primaria-escura),var(--primaria) 55%,var(--destaque))}
+.perfil-corpo>#perfil-avatar{width:80px;height:80px;font-size:31px;margin-top:-36px}
+.perfil-nome-linha h3{font-size:20px;color:var(--titulo)}
+.perfil-proprio .perfil-numeros{gap:6px;margin-top:12px}
+.perfil-proprio button.perfil-numero{padding:8px 4px;border-radius:14px}
+.perfil-proprio .perfil-numero b{font-size:17px;color:var(--titulo)}
+.perfil-acoes{margin-top:12px}
+.perfil-acoes button{padding:9px 12px;font-size:14px}
+.perfil-icones{margin-top:12px;border-radius:14px;padding:6px 4px}
+#perfil .card>h3{font-size:17px;color:var(--titulo);margin:2px 0 6px}
+#perfil .card .acoes button{padding:9px 14px;font-size:14px;border-radius:999px}
+.album-pagina{padding:12px 10px 6px;border-radius:16px}
+.album-titulo{font-size:17px}
+.album-secao-titulo{font-size:14px;margin-top:10px}
+.segredo-item{min-height:64px;padding:7px 3px 5px;border-radius:12px}
+.segredo-item .segredo-emoji{font-size:22px}
+.album-nav button{min-height:36px;padding:7px 12px;font-size:13.5px;border-radius:999px}
+
 .egg-voa{position:fixed;left:-90px;top:20vh;z-index:9993;pointer-events:none;filter:drop-shadow(0 5px 8px rgba(0,0,0,.3));animation:egg-voa-tela 5.5s ease-in-out forwards}
 .egg-voa span{display:block;font-size:60px;line-height:1;animation:egg-pomba-bater .45s ease-in-out infinite alternate}
 @keyframes egg-voa-tela{0%{left:-90px;top:24vh;transform:scaleX(-1)}45%{top:12vh}100%{left:105vw;top:20vh;transform:scaleX(-1)}}
@@ -1281,6 +1602,51 @@ nav button .emoji-nav.egg-globo-gira{display:inline-block;animation:egg-globo-gi
 .curso-video-detalhe{padding:2px 2px 10px}
 .curso-video-detalhe h3{margin:6px 0;color:var(--titulo)}
 @media (prefers-reduced-motion:reduce){.cursos-giro-card{transition:none}}
+/* Visual dos Cursos (David, 27/12/2026): cabecalho com icone
+   no quadrado da cor do tema, carrossel e botoes menores
+   harmoniosos, igual ao esboco. Cores so pelas variaveis:
+   azul/rosa/dark acompanham sozinhos. */
+#cursos>h2{display:flex;align-items:center;gap:10px;font-size:23px;color:var(--titulo);margin:2px 0 4px}
+#cursos>h2 .aba-titulo-icone{flex:none;width:42px;height:42px;border-radius:12px;background:var(--primaria);color:var(--sobre-primaria);display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+#cursos>h2+p.muted{font-size:13.5px;line-height:1.45;color:var(--texto-suave);margin:0 0 6px}
+#cursos .cursos-giro{height:206px}
+#cursos .cursos-giro-card{height:186px;border-radius:18px;background:var(--primaria);color:var(--sobre-primaria);border-color:var(--borda)}
+#cursos .cursos-giro-card.meio{border-color:var(--titulo)}
+#cursos .cursos-giro-card.mais{background:var(--cartao);color:var(--titulo);border:2px dashed var(--primaria)}
+#cursos .cursos-giro-card.mais.meio{border-color:var(--primaria)}
+#cursos .cursos-giro-mais{width:52px;height:52px;background:var(--primaria);color:var(--sobre-primaria);font-size:32px}
+#cursos .cursos-giro-icone{font-size:32px}
+#cursos .cursos-giro-nome{font-size:16px}
+#cursos .cursos-giro-sub{font-size:12px;color:var(--sobre-primaria);opacity:.88}
+#cursos .cursos-giro-card.mais .cursos-giro-sub{color:var(--texto-suave);opacity:1}
+#cursos-conteudo .circulo-giro-controles{gap:12px;margin-top:6px}
+#cursos-conteudo .circulo-giro-seta{width:38px;height:38px;background:var(--fundo-suave);color:var(--primaria);font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+#cursos-conteudo .circulo-giro-contador{font-size:11.5px;min-width:110px}
+#cursos .filmes-secao{font-size:18px;color:var(--titulo);margin:22px 0 8px}
+#cursos-video>p.muted{font-size:13px;line-height:1.45;color:var(--texto-suave);margin:0 0 6px}
+#cursos .cursos-video-fileira{gap:10px;padding:6px 2px 12px}
+#cursos .curso-video-cartao{flex-basis:156px;background:var(--cartao);border-color:var(--borda);border-radius:16px;padding:10px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+#cursos .curso-video-cartao.aberto{outline:3px solid var(--primaria)}
+#cursos .curso-video-capa{height:78px;border-radius:12px}
+#cursos .curso-video-play{width:44px;height:32px;border-radius:10px;background:var(--primaria);color:var(--sobre-primaria);font-size:15px}
+#cursos .curso-video-cartao b{font-size:14.5px;color:var(--titulo)}
+#cursos .curso-video-meta{font-size:12px;color:var(--texto-suave)}
+#cursos .curso-video-detalhe h3{font-size:17px;color:var(--titulo);margin:6px 0 4px}
+#cursos .curso-video-detalhe p{font-size:13.5px;line-height:1.5;color:var(--texto)}
+#cursos .curso-video-detalhe p.muted{color:var(--texto-suave)}
+#cursos .curso-video-detalhe .secundario{padding:8px 16px;font-size:13.5px;border-radius:999px;background:var(--fundo-suave);color:var(--primaria)}
+#cursos-comunidade .card,#cursos-externos .card{background:var(--cartao);border-color:var(--borda);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+#cursos-comunidade .card h3,#cursos-externos .card h3{font-size:17px;color:var(--titulo);margin:4px 0 6px}
+#cursos-comunidade .card p,#cursos-externos .card p{font-size:13.5px;line-height:1.5;color:var(--texto)}
+#cursos-comunidade .card p.muted,#cursos-externos .card p.muted{color:var(--texto-suave)}
+#cursos-comunidade .tag,#cursos-externos .tag{color:var(--primaria);font-size:11px;letter-spacing:.04em}
+#cursos-comunidade .barra{height:8px;border-radius:999px;background:var(--fundo-suave)}
+#cursos-comunidade .barra div{background:var(--primaria)}
+#cursos-comunidade .card>button,#cursos-externos .card>button{padding:9px 20px;font-size:14px;border-radius:999px;background:var(--primaria);color:var(--sobre-primaria);box-shadow:0 3px 10px rgba(0,0,0,.18)}
+#cursos-comunidade .acoes button{padding:8px 14px;font-size:13.5px;border-radius:999px}
+#cursos-comunidade .acoes .secundario{background:var(--fundo-suave);color:var(--primaria)}
+#cursos-externos .curso-externo-aviso{font-size:12.5px;color:var(--texto-suave)}
+
 @media (prefers-reduced-motion: reduce){
  .egg-voa{animation:none;left:auto;right:18px;top:96px}
  .egg-voa span{animation:none}
@@ -1489,18 +1855,23 @@ document.addEventListener('click',function(e){
 </script>
 
 <header id="cabecalho-app">
-<div class="cabecalho-grande">
-<div>
-<h1><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M9 1h4v6h6v4h-6v14H9V11H3V7h6z" fill="#c9a227"/></svg>Rede Cristã</h1>
-<p>Fé, Palavra e Comunhão.</p>
-<p class="verso-cab">“Vinde a mim, todos os que estais cansados e oprimidos, e eu vos aliviarei.” — Mateus 11:28</p>
+<h1 class="topo-sr">Rede Cristã</h1>
+<div class="topo-linha">
+<button type="button" id="btn-cabecalho" class="marca-topo" onclick="alternarCabecalho()" aria-expanded="true" title="Rede Cristã — levantar/esconder o cabeçalho" aria-label="Rede Cristã — levantar ou esconder o cabeçalho"><svg class="marca-logo" viewBox="0 0 48 40" aria-hidden="true"><path d="M22.2 1h3.6v4.6H30v3.6h-4.2V15h-3.6V9.2H18V5.6h4.2z" fill="#c9a227"/><path d="M24 19c-4.6-3.4-10.8-4.6-20-4.6v20c9.2 0 15.4 1.2 20 4.6 4.6-3.4 10.8-4.6 20-4.6v-20c-9.2 0-15.4 1.2-20 4.6z" fill="#fffaf0" stroke="#c9a227" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 19v20" stroke="#c9a227" stroke-width="2.2"/><path d="M9 21.5c3.6-.4 7.2 0 10.8 1.4M9 26.5c3.6-.4 7.2 0 10.8 1.4M28.2 22.9c3.6-1.4 7.2-1.8 10.8-1.4M28.2 27.9c3.6-1.4 7.2-1.8 10.8-1.4" stroke="#d9b84a" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><span class="marca-nome">Rede <em>Cristã</em></span><span class="marca-seta" aria-hidden="true">⌃</span></button>
 </div>
+<div class="cabecalho-grande">
+<h2 class="ola-topo" id="ola-topo">Olá, <span class="ola-masc">bem-vindo!</span><span class="ola-fem">bem-vinda!</span></h2>
+<p class="frase-topo">Que a Palavra de Deus ilumine o seu dia.</p>
+<form class="busca-topo" onsubmit="return buscarDoTopo(event)">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+<input id="busca-topo" type="search" placeholder="Buscar na Bíblia, devocionais..." autocomplete="off" aria-label="Buscar na Bíblia, devocionais">
+</form>
+<p class="verso-cab">“Vinde a mim, todos os que estais cansados e oprimidos, e eu vos aliviarei.” — Mateus 11:28</p>
 <div class="acoes-app-topo">
 <button class="btn-instalar" id="btn-instalar" onclick="instalarApp()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg>Instalar app</button>
 <button class="btn-compartilhar-app" id="btn-compartilhar-app" onclick="compartilharApp()" title="Compartilhar o app" aria-label="Compartilhar o app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg>Compartilhar o app</button>
 </div>
 </div>
-<button type="button" id="btn-cabecalho" onclick="alternarCabecalho()" aria-expanded="true" title="Rede Cristã — levantar/esconder o cabeçalho">✝️ Rede Cristã ⌄</button>
 <p class="instalar-ajuda" id="instalar-ajuda" style="display:none"></p>
 <div id="sino-alarido">
 <button class="btn-sininho" id="btn-notificacoes" onclick="alternarPainelSino(event)" title="Notificações — sino do alarido" aria-label="Notificações — sino do alarido" aria-expanded="false" aria-haspopup="true"><span class="emoji-sino" aria-hidden="true">🔔</span><span class="selo-sininho" id="selo-notificacoes" style="display:none"></span></button>
@@ -1527,10 +1898,54 @@ function atualizarCabecalho(aba){
  if(!comunidade) document.body.classList.remove('cabecalho-rolagem');
  var btn=document.getElementById('btn-cabecalho');
  if(btn){
-  btn.textContent=(comunidade&&!cabecalhoRecolhido)?'✝️ Rede Cristã ⌃':'✝️ Rede Cristã ⌄';
+  var seta=btn.querySelector('.marca-seta');
+  if(seta) seta.textContent=(comunidade&&!cabecalhoRecolhido)?'⌃':'⌄';
   btn.setAttribute('aria-expanded',(comunidade&&!cabecalhoRecolhido)?'true':'false');
  }
 }
+// Ola personalizado (David, 27/12/2026): com conta, o primeiro
+// nome da pessoa ("Ola, David!"); sem conta, bem-vindo/bem-vinda
+// pelo tema (CSS). Sem relogio: roda ao abrir e dentro de
+// atualizarTela(), que ja chama ao entrar, sair e salvar perfil.
+function atualizarOlaTopo(){
+ var el=document.getElementById('ola-topo');
+ if(!el) return;
+ var conta=null;
+ try{ conta=(typeof contaAtual==='function')?contaAtual():null; }catch(e){}
+ var nome=conta?String(conta.nome||'').trim():'';
+ var primeiro=(nome&&nome.toLowerCase()!=='sem nome')
+  ?nome.split(/\s+/)[0]:'';
+ if(primeiro){
+  primeiro=primeiro.charAt(0).toUpperCase()+primeiro.slice(1);
+  el.textContent='Olá, '+primeiro+'!';
+ }else{
+  el.innerHTML='Olá, <span class="ola-masc">bem-vindo!</span>'
+   +'<span class="ola-fem">bem-vinda!</span>';
+ }
+}
+// Busca do topo (so na Comunidade): usa a busca que ja existe
+// na aba Biblia, sem duplicar regra de pesquisa.
+function buscarDoTopo(ev){
+ if(ev) ev.preventDefault();
+ var campo=document.getElementById('busca-topo');
+ var termo=campo?campo.value.trim():'';
+ var nav=document.querySelector('nav button[data-aba="biblia"]');
+ if(typeof abrir==='function') abrir('biblia',nav);
+ var busca=document.getElementById('busca');
+ if(busca) busca.value=termo;
+ if(termo&&typeof pesquisar==='function') pesquisar();
+ return false;
+}
+// O cronometro era fixo no canto superior esquerdo e cobriria a
+// logo nova: entra na linha do topo, mesmo elemento e mesmo
+// tempo (nada zera). Ele e criado no fim da pagina, por isso o
+// encaixe espera o DOM ficar pronto.
+document.addEventListener('DOMContentLoaded',function(){
+ try{ atualizarOlaTopo(); }catch(e){}
+ var c=document.getElementById('cronometro-app');
+ var linha=document.querySelector('#cabecalho-app .topo-linha');
+ if(c&&linha&&c.parentElement!==linha) linha.appendChild(c);
+});
 function alternarCabecalho(){
  if(!document.body.classList.contains('aba-comunidade')){
   if(typeof abrir==='function'){ var nav=document.querySelector('nav button[data-aba="inicio"]'); abrir('inicio',nav); }
@@ -1574,12 +1989,12 @@ function alternarCabecalho(){
 <button class="active" data-aba="inicio" onclick="abrir('inicio',this)"><span class="emoji-nav">🌍️</span>Comunidade</button>
 <button data-aba="biblia" onclick="abrir('biblia',this)"><span class="emoji-nav">📖️</span>Bíblia</button>
 <button data-aba="livros" onclick="abrir('livros',this)"><span class="emoji-nav">📚️</span>Biblioteca</button>
-<button data-aba="filmes" onclick="abrir('filmes',this)"><span class="emoji-nav">🎬️</span>Filmes</button>
+<button data-aba="filmes" onclick="abrir('filmes',this)"><span class="emoji-nav">🎦</span>Cinema</button>
 <button data-aba="louvor" onclick="abrir('louvor',this)"><span class="emoji-nav">🎵️</span>Louvor</button>
 <button data-aba="cursos" onclick="abrir('cursos',this)"><span class="emoji-nav">🎓️</span>Cursos</button>
 <button data-aba="desafio" onclick="abrir('desafio',this)"><span class="emoji-nav">🏆️</span>Desafios</button>
 <button data-aba="jogos" onclick="abrir('jogos',this)"><span class="emoji-nav">🎮️</span>Jogos</button>
-<button data-aba="conversas" onclick="abrir('conversas',this)"><span class="emoji-nav">💬️</span>Conversas<span class="selo-nav" id="selo-conversas" style="display:none"></span></button>
+<button data-aba="conversas" onclick="abrir('conversas',this)"><span class="emoji-nav">💬️</span>RedeChat<span class="selo-nav" id="selo-conversas" style="display:none"></span></button>
 <button data-aba="circulo" onclick="abrir('circulo',this)"><span class="emoji-nav">👥️</span>Círculo</button>
 <button data-aba="perfil" onclick="abrir('perfil',this)"><span class="emoji-nav">👤️</span>Perfil</button>
 </nav>
@@ -1676,11 +2091,12 @@ function alternarCabecalho(){
 <p class="muted" id="diaria-sequencia"></p>
 <p class="diaria-celebracao" id="diaria-celebracao" style="display:none"></p>
 </div>
+<div id="biblia-365"></div>
 <p class="muted">Almeida Corrigida e Fiel (ACF) — 66 livros. Texto bíblico: direitos dos respectivos detentores. Dados em JSON: projeto thiagobodruk/bible (GitHub).</p>
 </section>
 
 <section id="cursos" class="page">
-<h2>🎓️ Escola Bíblica</h2>
+<h2><span class="aba-titulo-icone" aria-hidden="true">🎓</span>Escola Bíblica</h2>
 <p class="muted">Cursos da comunidade e em vídeo, aqui dentro. No fim, cursos de fora com certificado.</p>
 <div id="cursos-conteudo"></div>
 <div id="devocional-conteudo" style="display:none"></div>
@@ -1691,13 +2107,14 @@ function alternarCabecalho(){
 </section>
 
 <section id="desafio" class="page">
-<h2>🏆️ Desafios</h2>
-<p class="muted">Mestre da Palavra, desafio de leitura e compartilhar o app: cresça na Palavra e chame mais gente pra rede.</p>
+<h2><span class="aba-titulo-icone" aria-hidden="true">🏆</span>Desafios</h2>
+<p class="muted">Enem bíblico, Mestre da Palavra, desafio de leitura e compartilhar o app: cresça na Palavra e chame mais gente pra rede.</p>
+<div id="enem-biblico"></div>
 <div id="desafio-conteudo"></div>
 <div class="card">
-<h3><span class="so-celular">📖</span><span class="so-pc"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg></span>Desafio de leitura</h3>
-<p class="muted">Leia a Bíblia um pouco todos os dias e some tempo de leitura no seu perfil. Comece hoje pelo capítulo do dia.</p>
-<div class="acoes"><button type="button" onclick="irParaAba('biblia')">Ler a Bíblia agora</button></div>
+<h3><span class="so-celular">📖</span><span class="so-pc"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg></span>Desafio de leitura — 365 dias com a Palavra</h3>
+<p class="muted">Leia a Bíblia inteira em 365 dias, com o gabarito do dia e o calendário completando na aba Bíblia. No final, prova e certificado.</p>
+<div class="acoes"><button type="button" onclick="irParaAba('biblia');setTimeout(function(){var s=document.getElementById('biblia-365');if(s)s.scrollIntoView({block:'start'});},350)">Ir para os 365 dias</button></div>
 </div>
 <div class="card">
 <h3><span class="so-celular">📣</span><span class="so-pc"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg></span>Compartilhar o app</h3>
@@ -1707,8 +2124,8 @@ function alternarCabecalho(){
 </section>
 
 <section id="jogos" class="page">
-<h2 id="jogos-titulo">🎮 Biblioteca de jogos</h2>
-<p class="muted" id="jogos-apresentacao">Todos os jogos da Rede Cristã num lugar só. Entre na sua conta para o progresso ficar salvo no seu perfil. <span id="online-jogos"></span> <span id="pontos-jogos"></span></p>
+<h2 id="jogos-titulo"><span class="jogos-titulo-icone" aria-hidden="true">🎮</span>Biblioteca de jogos</h2>
+<p class="muted" id="jogos-apresentacao">Todos os jogos da Rede Cristã num lugar só. <span id="online-jogos"></span> <span id="pontos-jogos"></span></p>
 <div id="jogo-tela-conteudo" hidden></div>
 <h3 class="jogos-secao" id="jogos-secao-3d" hidden>🎮 Jogos em 3D</h3>
 <div id="jogo-jesus-conteudo"></div>
@@ -1730,14 +2147,14 @@ function alternarCabecalho(){
 
 
 <section id="louvor" class="page">
-<h2>🎵️ Louvor</h2>
-<p class="muted">Louvor e hinos tocando dentro do app. Busque uma música ou uma pessoa, e quem é músico pode publicar o seu louvor aqui e no perfil.</p>
+<h2><span class="aba-titulo-icone" aria-hidden="true">🎵</span>Louvor</h2>
+<p class="muted">Louvor tocando dentro do app. Busque uma música ou uma pessoa, e quem é músico pode publicar o seu louvor aqui e no perfil.</p>
 <div class="card">
 <div class="louvor-busca-linha"><div class="busca-louvor"><input id="busca-louvor" placeholder="Buscar música, pessoa ou @usuário" oninput="renderizarLouvor()"></div><button type="button" onclick="renderizarLouvor()">Buscar</button></div>
 </div>
 <div class="card">
-<h3>Louvor no YouTube, tocando aqui dentro</h3>
-<p class="muted">Escreva o nome do louvor ou cole o link do vídeo. Os resultados aparecem aqui e o vídeo toca aqui no app, pelo player do próprio YouTube, sem baixar nada e sem sair da Rede Cristã. Quem cuida dos direitos do vídeo é o YouTube.</p>
+<h3>YouTube</h3>
+<p class="muted">Escreva o nome do louvor ou cole o link do vídeo: toca aqui dentro, sem sair da Rede Cristã.</p>
 <div class="louvor-busca-linha"><div class="busca-louvor"><input id="busca-youtube" placeholder="Buscar louvor aqui dentro ou colar o link" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarYoutubeLouvor();}"></div><button type="button" id="btn-buscar-youtube" onclick="buscarYoutubeLouvor()">Buscar</button></div>
 <div class="louvor-apps louvor-carrossel" role="group" aria-label="Spotify, rádio gospel e letra do louvor"><button type="button" class="secundario btn-louvor-extra louvor-chip" id="btn-spotify-louvor" onclick="alternarPainelLouvorExtra('spotify')" aria-expanded="false" aria-controls="painel-spotify" aria-label="Spotify" title="Spotify"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#1db954"/><path d="M14 19.5c6.8-2 13.9-1.5 20 1.4M15.5 25c5.7-1.6 11.6-1.1 16.7 1.3M17 30.2c4.6-1.3 9.3-.9 13.4 1" fill="none" stroke="#10231a" stroke-width="3.2" stroke-linecap="round"/></svg><b>Spotify</b></button><button type="button" class="secundario btn-louvor-extra louvor-chip" id="btn-radio-louvor" onclick="alternarPainelLouvorExtra('radio')" aria-expanded="false" aria-controls="painel-radio" aria-label="Rádio gospel" title="Rádio gospel"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 18L36 6" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/><circle cx="37" cy="5.5" r="2.6" fill="#8a5a2b"/><rect x="5" y="18" width="38" height="24" rx="5" fill="#f2a541"/><rect x="9" y="22" width="17" height="6" rx="3" fill="#fff3dd"/><circle cx="34" cy="25" r="3.4" fill="#7a4416"/><circle cx="15" cy="35" r="4.6" fill="#7a4416"/><circle cx="15" cy="35" r="1.8" fill="#fff3dd"/><path d="M25 33h13M25 37.5h13" stroke="#7a4416" stroke-width="2.4" stroke-linecap="round"/></svg><b>Rádio</b></button><button type="button" class="secundario btn-louvor-extra louvor-chip" id="btn-letra-louvor" onclick="alternarPainelLouvorExtra('letra')" aria-expanded="false" aria-controls="painel-letra" aria-label="Letra do louvor" title="Letra do louvor"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 5h17l7 7v31H13z" fill="#fff7e0" stroke="#d9a441" stroke-width="2.4" stroke-linejoin="round"/><path d="M30 5v7h7" fill="#f2d492"/><path d="M18 19h14M18 25h14M18 31h9" stroke="#8a6a2f" stroke-width="2.6" stroke-linecap="round"/><path d="M33 36V26l7-1.6v9.4" fill="none" stroke="#c0392b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30.6" cy="36.4" r="2.7" fill="#c0392b"/><circle cx="37.6" cy="34.2" r="2.7" fill="#c0392b"/></svg><b>Letra</b></button><button type="button" class="secundario louvor-chip" onclick="tocarPlaylistTemaLouvor(0,0)" aria-label="Tocar playlist Adoração em sequência"><span class="chip-emoji">🙌</span><b>Adoração</b></button><button type="button" class="secundario louvor-chip" onclick="tocarPlaylistTemaLouvor(1,0)" aria-label="Tocar playlist Manhã em sequência"><span class="chip-emoji">🌅</span><b>Manhã</b></button><button type="button" class="secundario louvor-chip" onclick="tocarPlaylistTemaLouvor(2,0)" aria-label="Tocar playlist Noite em sequência"><span class="chip-emoji">🌙</span><b>Noite</b></button></div>
 <div id="painel-spotify" class="painel-louvor-extra" hidden></div>
@@ -1770,13 +2187,12 @@ function alternarCabecalho(){
 <button type="button" class="secundario" onclick="fecharPublicarLouvor()">Fechar</button></div>
 </div>
 </div>
-<p class="muted">Hinos clássicos livres: as gravações em português da Harpa Cristã encontradas na internet não declaram licença, então começamos com gravações de licença clara (crédito em cada faixa). Os louvores da rede são de quem publicou.</p>
 </section>
 
 
 <section id="livros" class="page">
-<h2>📚️ Biblioteca</h2>
-<p class="muted">Livros cristãos em português, gratuitos, para ler e ouvir aqui dentro do app. Toque num autor para ver todos os livros dele; toque num parágrafo para marcar com cor ou guardar no seu diário.</p>
+<h2><span class="aba-titulo-icone" aria-hidden="true">📚</span>Biblioteca</h2>
+<p class="muted">Livros cristãos em português, gratuitos, para ler e ouvir aqui dentro do app.</p>
 <div class="biblioteca-busca-linha"><div class="busca-louvor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="busca-livros" placeholder="Buscar por título ou autor" oninput="renderizarLivros()"></div><button type="button" onclick="renderizarLivros()">Buscar</button></div>
 <div id="livros-lista"><div class="card"><h3 class="livros-secao-titulo">Na prateleira</h3><div class="prateleira">
 <button type="button" class="livro-pe" onclick="abrirLivroBiblioteca('peregrino')" aria-label="Ler O Peregrino, de John Bunyan"><span class="capa-livro" style="--capa1:#7a4a1f;--capa2:#4a2c10"><span class="capa-ornamento">✦</span><span class="capa-titulo">O Peregrino</span><span class="capa-autor">John Bunyan</span></span><span class="prateleira-tabua"></span><span class="livro-pe-info"><b>O Peregrino</b><span class="muted">John Bunyan</span><span class="livro-pe-acao">Ler agora ›</span></span></button>
@@ -1812,16 +2228,18 @@ function alternarCabecalho(){
 
 
 <section id="filmes" class="page">
+<h2><span class="aba-titulo-icone" aria-hidden="true">🎦</span>Cinema</h2>
+<p class="muted">Filmes, séries e desenhos bíblicos para assistir aqui dentro do app.</p>
 <div id="filmes-conteudo"></div>
 </section>
 
 <section id="circulo" class="page">
-<h2>👥️ Meu Círculo</h2>
+<h2><span class="aba-titulo-icone" aria-hidden="true">👥</span>Meu Círculo</h2>
 <div id="circulo-conteudo"></div>
 </section>
 
 <section id="conversas" class="page">
-<h2>💬️ Conversas</h2>
+<h2><span class="aba-titulo-icone" aria-hidden="true">💬</span>RedeChat</h2>
 <p class="muted">Conversa privada, só entre você e a outra pessoa. Ninguém mais lê pelo site.</p>
 <div id="conversas-conteudo"></div>
 </section>
@@ -1834,7 +2252,7 @@ function alternarCabecalho(){
 </section>
 
 <section id="perfil" class="page">
-<h2>👤️ Meu perfil</h2>
+<h2><span class="aba-titulo-icone" aria-hidden="true">👤</span>Meu perfil</h2>
 <p class="muted" id="aviso-conta">Conta local neste aparelho: sem servidor ainda. Seus dados ficam só neste navegador — limpar os dados do navegador apaga a conta. A senha é guardada só como código (hash), nunca em texto puro. É uma demonstração local, não uma conta na nuvem.</p>
 
 <div class="card" id="form-nova-senha" style="display:none">
@@ -2064,6 +2482,7 @@ function alternarCabecalho(){
 <div class="card" id="card-diario" style="display:none">
 <h3>Este é seu diário</h3>
 <p class="muted">Seu devocional guardado: versículos, notas e o que Deus falou com você. É privado — só você vê.</p>
+<div class="acoes"><button type="button" onclick="if(window.RC_B365)RC_B365.abrirDiario()">🎀 Abrir meu diário</button></div>
 <div id="diario-conteudo"></div>
 </div>
 
@@ -2259,6 +2678,13 @@ function capturar(entrada,antesDePausar){
   if(duracao!=null&&isFinite(duracao)&&duracao>0) entrada.descritor.duracao=duracao;
  }catch(e){}
  if(pausandoSistema||suspensoes.size) return;
+ // Intencao recem-marcada (pausou/tocou agora) manda por 2s: o
+ // evento do player (YouTube/Spotify) chega atrasado e nao pode
+ // desfazer a pausa que a pessoa acabou de pedir.
+ if(entrada.intencaoEm&&Date.now()-entrada.intencaoEm<2000){
+  entrada.descritor.tocando=!!entrada.intencaoTocando;
+  return;
+ }
  try{
   const tocando=entrada.controles.getTocando?entrada.controles.getTocando():null;
   if(tocando!=null&&(document.visibilityState==='visible'||antesDePausar))
@@ -2268,7 +2694,10 @@ function capturar(entrada,antesDePausar){
 function pausarEntrada(entrada,manterIntencao){
  if(!entrada) return;
  capturar(entrada,true);
- if(!manterIntencao) entrada.descritor.tocando=false;
+ if(!manterIntencao){
+  entrada.descritor.tocando=false;
+  entrada.intencaoTocando=false; entrada.intencaoEm=Date.now();
+ }
  pausandoSistema=true; chavePausandoSistema=entrada.chave;
  try{ if(entrada.controles.pause) entrada.controles.pause(); }catch(e){}
  setTimeout(()=>{
@@ -2317,7 +2746,11 @@ function registrar(chave,descritor,controles,opcoes){
   const s=salvo.ativo;
   entrada.descritor.tempo=numero(s.tempo);
   entrada.descritor.duracao=numero(s.duracao);
-  entrada.descritor.tocando=opcoes.forcarPlay?true:(!!s.tocando&&recente(salvo.salvoEm));
+  // Quem chamou com autoplay:false quer pausado: o salvo nao
+  // pode religar o som por cima (louvor pausado voltando sozinho).
+  entrada.descritor.tocando=opcoes.forcarPlay?true:
+   (opcoes.autoplay===false||opcoes.naoRetomarTocando?false:
+    (!!s.tocando&&recente(salvo.salvoEm)));
   if(s.dados) entrada.descritor.dados=Object.assign({},s.dados,entrada.descritor.dados||{});
   entrada.restauradoDoSalvo=true;
  }
@@ -3016,8 +3449,32 @@ window.RC_MIDIA={
    return false;
   }
   e.descritor.tocando=true;
+  e.intencaoTocando=true; e.intencaoEm=Date.now();
   if(retomarExato(e)) agendarConferenciasRetomada(e);
   atualizarMediaSession(e);
+  return true;
+ },
+ // Grava na hora a intencao de pausar/tocar (botao do app), sem
+ // esperar o evento do player: atualizar/fechar logo depois de
+ // pausar nao pode guardar "tocando" e religar o som ao voltar.
+ marcarTocando:function(chave,tocando){
+  const e=entradas.get(chave); if(!e) return false;
+  capturar(e,true);
+  e.descritor.tocando=!!tocando;
+  e.intencaoTocando=!!tocando; e.intencaoEm=Date.now();
+  if(chaveAtiva===chave){ salvar(true); atualizarMediaSession(e); }
+  return true;
+ },
+ anterior:function(){
+  const e=entradaAtiva();
+  if(!e||!e.opcoes.aoAnterior) return false;
+  try{ e.opcoes.aoAnterior(); }catch(err){ return false; }
+  return true;
+ },
+ proxima:function(){
+  const e=entradaAtiva();
+  if(!e||!e.opcoes.aoProxima) return false;
+  try{ e.opcoes.aoProxima(); }catch(err){ return false; }
   return true;
  },
  /* Fluidez: filme/curso fora da aba pausa de verdade (nada
@@ -3036,8 +3493,11 @@ window.RC_MIDIA={
  estaSuspenso:function(){ return suspensoes.size>0; },
  estadoSalvo:estadoSalvo,
  estadoAtual:function(){
-  const e=entradaAtiva();
-  return e?descritorSeguro(e.descritor):null;
+  const e=entradaAtiva(); if(!e) return null;
+  const d=descritorSeguro(e.descritor);
+  d.podeAnterior=!!e.opcoes.aoAnterior;
+  d.podeProxima=!!e.opcoes.aoProxima;
+  return d;
  },
  entrada:function(chave){ return entradas.get(chave)||null; }
 };
@@ -3524,14 +3984,19 @@ try{ if(typeof alternarMenuSelecaoBiblia==='function') alternarMenuSelecaoBiblia
 if(id!=='louvor'){ try{ if(typeof pararRadioLouvor==='function') pararRadioLouvor(); if(typeof limparEmbedSpotify==='function') limparEmbedSpotify(); }catch(e){} }
 try{ if(window.RC_MIDIA&&RC_MIDIA.pausarForaDaAba) RC_MIDIA.pausarForaDaAba(id); }catch(e){}
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-if(botao) botao.classList.add('active');
+if(botao){ botao.classList.add('active');
+ try{ const barraAbas=botao.parentElement;
+  if(barraAbas&&barraAbas.scrollTo) barraAbas.scrollTo({
+   left:botao.offsetLeft-(barraAbas.clientWidth-botao.offsetWidth)/2,
+   behavior:'smooth'}); }catch(e){}
+}
 else if(id==='circulo'){ const bp=document.querySelector('nav button[data-aba="circulo"]'); if(bp) bp.classList.add('active'); }
 try{ tempoTrocarAba(id); }catch(e){}
 const sininho=document.getElementById('btn-notificacoes');
 if(sininho) sininho.classList.toggle('ativo',id==='notificacoes');
 if(id==='circulo') renderizarCirculo();
 if(id==='notificacoes'){ renderizarPainelAlarido(); renderizarNotificacoes(); carregarNotificacoes().then(()=>renderizarNotificacoes()); }
-if(id==='biblia'){ try{ if(!document.querySelector('#biblia-conteudo .testamentos-biblia')&&!document.querySelector('#biblia-conteudo .verso')) mostrarLivros(); }catch(e){} try{ renderizarVersiculoDiaBiblia(); }catch(e){} try{ renderizarContinuarLendo(); }catch(e){} try{ renderizarDiaria(); }catch(e){} carregarMarcacoesDiario().then(()=>{ if(BIBLIA&&document.querySelector('#biblia-conteudo .verso')) reabrirCapituloAtual(); }); }
+if(id==='biblia'){ try{ if(!document.querySelector('#biblia-conteudo .testamentos-biblia')&&!document.querySelector('#biblia-conteudo .verso')) mostrarLivros(); }catch(e){} try{ renderizarVersiculoDiaBiblia(); }catch(e){} try{ renderizarContinuarLendo(); }catch(e){} try{ renderizarDiaria(); }catch(e){} try{ if(window.RC_B365) RC_B365.renderizar(); }catch(e){} carregarMarcacoesDiario().then(()=>{ if(BIBLIA&&document.querySelector('#biblia-conteudo .verso')) reabrirCapituloAtual(); }); }
 if(id==='louvor'){ try{ renderizarLouvor(); renderizarPastaLouvores(); renderizarPastaRede(); carregarPastaNuvem().then(()=>renderizarPastaLouvores()); carregarLouvores().then(()=>renderizarLouvor()); carregarBiblioteca().then(()=>renderizarPastaRede()); }catch(e){} }
 if(id==='livros'){ try{ renderizarLivros(); }catch(e){} }
 if(id==='filmes'){ try{ renderizarFilmes(); }catch(e){} }
@@ -4347,6 +4812,7 @@ function renderizarCursosGiro(caixa){
   if(arrastoX===null) return;
   const dx=e.clientX-arrastoX;
   arrastoX=null;
+  caixa.classList.remove('arrastando');
   if(arrastou){
    girarPara(indice-Math.round(dx/85));
    arrastouAte=Date.now()+250;
@@ -7599,6 +8065,7 @@ async function publicarDoPerfil(){
  }
 }
 function atualizarTela(){
+ try{ atualizarOlaTopo(); }catch(e){}
  const conta=contaAtual();
  document.getElementById('aviso-conta').textContent=MODO_NUVEM
   ?'Conta na nuvem: seu perfil e suas publicações ficam salvos e você entra de qualquer aparelho com e-mail e senha. Ninguém do site tem acesso à sua senha.'
@@ -9475,7 +9942,15 @@ function renderizarConversas(manterTexto){
   const prev=document.createElement('div'); prev.className='muted ultima';
   prev.textContent=(estaBloqueado(id)?'Bloqueado · ':'')+(ultima.remetente_id===conta.id?'Você: ':'')+previaMensagemChat(ultima.texto);
   quem.append(nome); quem.appendChild(prev); linha.appendChild(quem);
-  if(nl){ const selo=document.createElement('span'); selo.className='nao-lidas'; selo.textContent=nl; linha.appendChild(selo); }
+  const meta=document.createElement('span'); meta.className='conversa-meta';
+  const hora=document.createElement('span'); hora.className='conversa-hora';
+  const quando=new Date(ultima.criado_em), hoje=new Date();
+  hora.textContent=quando.toDateString()===hoje.toDateString()
+   ? quando.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
+   : quando.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+  meta.appendChild(hora);
+  if(nl){ linha.classList.add('tem-nao-lidas'); const selo=document.createElement('span'); selo.className='nao-lidas'; selo.textContent=nl; meta.appendChild(selo); }
+  linha.appendChild(meta);
   linha.onclick=()=>abrirConversa(pessoa);
   item.append(linha,botaoLixeira(pessoa,false));
   card.appendChild(item);
@@ -10065,7 +10540,7 @@ function fecharOutrosJogosConvite(jogoId){
   try{ window.JOGO_JESUS_DADOS.fecharJogoJesus(false,{manterSnapshot:true}); }catch(e){}
  }
  [['arca','fecharJogoArca'],['infiltrado','fecharJogoInfiltrado'],
-  ['viuva','fecharJogoViuva'],['memoria','fecharJogoMemoria'],['ovelhadoku','fecharJogoOvelhaDoku'],['desenho','fecharJogoDesenho'],['stop','fecharJogoStop'],['uno','fecharJogoUno'],['salve','fecharJogoSalve'],
+  ['egito','fecharJogoEgito'],['viuva','fecharJogoViuva'],['memoria','fecharJogoMemoria'],['ovelhadoku','fecharJogoOvelhaDoku'],['desenho','fecharJogoDesenho'],['stop','fecharJogoStop'],['uno','fecharJogoUno'],['salve','fecharJogoSalve'],
   ['golias','fecharJogoGolias'],['davi','fecharJogoDavi3D']]
  .forEach(([id,fn])=>{
   if(id!==jogoId&&typeof window[fn]==='function'){
@@ -10445,7 +10920,7 @@ const NIVEIS_DESAFIO={todos:"Todos os níveis",facil:"Fácil",medio:"Médio",dif
 // jogador, guardado na conta, sincronizado e visível no perfil.
 // Redefinição: o total antigo é descartado e recalculado do que o
 // progresso registrado comprova; daí pra frente cada vitória soma.
-const FASES_PONTOS={escolhe:10,davi:10,golias:6,viuva:3,memoria:36,ovelhadoku:9999};
+const FASES_PONTOS={escolhe:10,davi:10,golias:6,egito:20,viuva:3,memoria:36,ovelhadoku:9999};
 // Ganho de cada missão do Ministério de Jesus (1 da missão + extra
 // da situação), só para converter total antigo sem pontosV2.
 const GANHO_MISSOES_JESUS=[1,1,1,1,1,3,4,4,3,4,1,4,4,4,3,4,3,3,3,6,6,4,4,4,4,6,4,1,1,4,6,6,1];
@@ -10520,6 +10995,7 @@ function totalPontosJogador(d){
   t+=normalizarPontosJogo(id,d.jogos[id]).pontos||0;
  });
  t+=Math.max(0,d.louvoresOuvidos||0);
+ t+=Math.max(0,d.enemPontos||0); // Enem biblico: 1 por acerto
  t+=Math.max(0,d.aulasConcluidas||0)*10;
  t+=Math.max(0,d.livrosConcluidos||0)*10;
  // Estrela do calendario (diaria da Biblia validada) = +1 por dia,
@@ -10796,6 +11272,9 @@ function mesclarDadosDesafio(local,nuvem){
   // vez (rejogar conta). Base legada = melhor rodada antiga (o que
   // dá pra saber do passado sem inventar).
   certasTotal:Math.max(local.certasTotal||0,nuvem.certasTotal||0),
+  // Enem biblico acumulado: 1 ponto por acerto, toda prova
+  // terminada (rejogar conta), sincronizado com a conta.
+  enemPontos:Math.max(local.enemPontos||0,nuvem.enemPontos||0),
   // Pontos extras acumulados na conta (sincronizados):
   louvoresOuvidos:Math.max(local.louvoresOuvidos||0,nuvem.louvoresOuvidos||0),
   aulasConcluidas:Math.max(local.aulasConcluidas||0,nuvem.aulasConcluidas||0),
@@ -10871,7 +11350,7 @@ function conquistasDeDados(d){
  if((jogos.memoria||{}).trofeuElefante) lista.push('🐘 Memória de elefante — Casais da Arca com média de menos de 5s por casal');
  if((jogos.memoria||{}).trofeuLeao) lista.push('🦁 Rei da selva — Casais da Arca com média de menos de 7,5s por casal');
  if((jogos.memoria||{}).trofeuPreguica) lista.push('🦥 Preguiça — Casais da Arca com média de 25s ou mais por casal');
- const nomesJogos={escolhe:'Deus escolhe Davi',golias:'Davi contra o Gigante',davi:'Davi fugindo de Saul',arca:'De dois em dois',viuva:'A Viúva e o Azeite',memoria:'Casais da Arca',infiltrado:'Cidadão ou Infiltrado?',ovelhadoku:'OvelhaDoku',desenho:'Que Desenho É Esse?',stop:'Stop Bíblico',uno:'Uno de Jesus',salve:'Salve a Ovelha'};
+ const nomesJogos={escolhe:'Deus escolhe Davi',golias:'Davi contra o Gigante',davi:'Davi fugindo de Saul',arca:'De dois em dois',egito:'Fugindo do Egito',viuva:'A Viúva e o Azeite',memoria:'Casais da Arca',infiltrado:'Cidadão ou Infiltrado?',ovelhadoku:'OvelhaDoku',desenho:'Que Desenho É Esse?',stop:'Stop Bíblico',uno:'Uno de Jesus',salve:'Salve a Ovelha'};
  const inf=jogos.infiltrado||{};
  if((inf.vitoriasCidadao||0)>=1) lista.push('🏠 Cidadão ou Infiltrado? — venceu como cidadão');
  if((inf.vitoriasInfiltrado||0)>=1) lista.push('🕵️ Cidadão ou Infiltrado? — venceu como infiltrado');
@@ -11325,6 +11804,7 @@ function renderizarDesafio(temaPre,nivelPre){
  card.append(rotTema,selTema,rotNivel,selNivel,rotTempo,recorde,aviso,acoes);
  caixa.appendChild(card);
  try{ if(typeof renderizarJogoDavi==='function'&&!jogoDavi.rodando) renderizarJogoDavi(); }catch(e){}
+ try{ if(window.RC_ENEM) RC_ENEM.renderizar(); }catch(e){}
 }
 function iniciarRodada(tema,nivel,comTempo){
  const pool=PERGUNTAS.filter(p=>(tema==='todos'||p[0]===tema)&&(nivel==='todos'||p[1]===nivel));
@@ -11760,6 +12240,33 @@ const JOGOS_BIBLICOS={
     {texto:'Noé, com uma tranca de madeira',certa:false,consequencia:'A Bíblia diz outra coisa: foi o Senhor quem fechou a porta por fora.'},
     {texto:'O Senhor fechou a porta',certa:true,consequencia:'Isso mesmo: entraram como Deus ordenou, e o Senhor fechou a porta. A chuva caiu quarenta dias e quarenta noites.'}]}
   ]},
+ egito:{titulo:'Fugindo do Egito',
+  descricao:'Ande com Moisés estilo Mario, ouça a Bíblia enquanto joga e atravesse o Mar Vermelho.',
+  finalTitulo:'Parabéns, você completou a fuga do Egito!',
+  finalTexto:'O povo atravessou o mar em seco, e as águas voltaram sobre os egípcios. Israel viu o grande poder do Senhor e creu nele e em Moisés, seu servo.',
+  finalRef:'Êxodo 14:31',
+  fases:[
+  {titulo:'Fase 1 — O cestinho no rio',cenario:'cidade',ref:'Êxodo 2:2-3',historia:'Fase 1 — O cestinho no rio — está escrito em Êxodo 2:2-3.'},
+  {titulo:'Fase 2 — Criado no palácio',cenario:'cidade',ref:'Êxodo 2:5-10',historia:'Fase 2 — Criado no palácio — está escrito em Êxodo 2:5-10.'},
+  {titulo:'Fase 3 — O egípcio e o hebreu',cenario:'cidade',ref:'Êxodo 2:11-12',historia:'Fase 3 — O egípcio e o hebreu — está escrito em Êxodo 2:11-12.'},
+  {titulo:'Fase 4 — Fuga para Midiã',cenario:'cidade',ref:'Êxodo 2:15',historia:'Fase 4 — Fuga para Midiã — está escrito em Êxodo 2:15.'},
+  {titulo:'Fase 5 — Pastor em Midiã',cenario:'cidade',ref:'Êxodo 2:21-3:1',historia:'Fase 5 — Pastor em Midiã — está escrito em Êxodo 2:21-3:1.'},
+  {titulo:'Fase 6 — A sarça ardente',cenario:'cidade',ref:'Êxodo 3:2-5',historia:'Fase 6 — A sarça ardente — está escrito em Êxodo 3:2-5.'},
+  {titulo:'Fase 7 — O cajado vira cobra',cenario:'cidade',ref:'Êxodo 4:2-5',historia:'Fase 7 — O cajado vira cobra — está escrito em Êxodo 4:2-5.'},
+  {titulo:'Fase 8 — Volta ao Egito',cenario:'cidade',ref:'Êxodo 4:18-23',historia:'Fase 8 — Volta ao Egito — está escrito em Êxodo 4:18-23.'},
+  {titulo:'Fase 9 — Encontra Arão',cenario:'cidade',ref:'Êxodo 4:27-28',historia:'Fase 9 — Encontra Arão — está escrito em Êxodo 4:27-28.'},
+  {titulo:'Fase 10 — Reúne os anciãos',cenario:'cidade',ref:'Êxodo 4:29-31',historia:'Fase 10 — Reúne os anciãos — está escrito em Êxodo 4:29-31.'},
+  {titulo:'Fase 11 — Porta do castelo',cenario:'cidade',ref:'Êxodo 5:1',historia:'Fase 11 — Porta do castelo — está escrito em Êxodo 5:1.'},
+  {titulo:'Fase 12 — Diante do Faraó',cenario:'cidade',ref:'Êxodo 7:10-13',historia:'Fase 12 — Diante do Faraó — está escrito em Êxodo 7:10-13.'},
+  {titulo:'Fase 13 — Sangue e rãs',cenario:'cidade',ref:'Êxodo 7:20; 8:6',historia:'Fase 13 — Sangue e rãs — está escrito em Êxodo 7:20; 8:6.'},
+  {titulo:'Fase 14 — Piolhos e moscas',cenario:'cidade',ref:'Êxodo 8:17; 8:24',historia:'Fase 14 — Piolhos e moscas — está escrito em Êxodo 8:17; 8:24.'},
+  {titulo:'Fase 15 — Peste e feridas',cenario:'cidade',ref:'Êxodo 9:6; 9:10',historia:'Fase 15 — Peste e feridas — está escrito em Êxodo 9:6; 9:10.'},
+  {titulo:'Fase 16 — Chuva de pedra e gafanhotos',cenario:'cidade',ref:'Êxodo 9:23; 10:13',historia:'Fase 16 — Chuva de pedra e gafanhotos — está escrito em Êxodo 9:23; 10:13.'},
+  {titulo:'Fase 17 — Trevas e o primogênito',cenario:'cidade',ref:'Êxodo 10:22; 12:29',historia:'Fase 17 — Trevas e o primogênito — está escrito em Êxodo 10:22; 12:29.'},
+  {titulo:'Fase 18 — O povo sai do Egito',cenario:'cidade',ref:'Êxodo 12:31-32',historia:'Fase 18 — O povo sai do Egito — está escrito em Êxodo 12:31-32.'},
+  {titulo:'Fase 19 — Faraó volta atrás',cenario:'cidade',ref:'Êxodo 14:5-9',historia:'Fase 19 — Faraó volta atrás — está escrito em Êxodo 14:5-9.'},
+  {titulo:'Fase 20 — O Mar Vermelho',cenario:'cidade',ref:'Êxodo 14:21-22',historia:'Fase 20 — O Mar Vermelho — está escrito em Êxodo 14:21-22.'}
+  ]},
  viuva:{titulo:'A Viúva e o Azeite',
   descricao:'Ajude a viúva a encher as vasilhas de azeite e pagar a dívida.',
   finalTitulo:'A dívida foi paga!',
@@ -12058,6 +12565,20 @@ function abrirJogoDavi3D(id,fase,opcoes){
   });
   return;
  }
+ if(id==='egito'){
+  if(typeof iniciarJogoEgito!=='function'){ iniciarFaseJogo(id,fase); return; }
+  iniciarJogoEgito(document.getElementById('jogos-conteudo'),{
+   faseInicial:fase,
+   restaurarEstado:restaurarEstado,
+   obterProgresso:dadosJogoBiblico,
+   salvarProgresso:salvarJogoBiblico,
+   mostrarVersiculo:mostrarVersoDesafio,
+   obterSupabase:function(){ return (typeof sb!=='undefined')?sb:null; },
+   obterUsuario:function(){ const c=contaAtual(); return c?{id:c.id||c.usuario,nome:c.nome||c.usuario,usuario:c.usuario}:null; },
+   aoSair:renderizarJogoDavi
+  });
+  return;
+ }
  if(id==='viuva'){
   if(typeof iniciarJogoViuva!=='function'){ iniciarFaseJogo(id,fase); return; }
   iniciarJogoViuva(document.getElementById('jogos-conteudo'),{
@@ -12195,11 +12716,40 @@ function abrirJogoDavi3D(id,fase,opcoes){
   aoSair:renderizarJogoDavi
  });
 }
+// Capas ilustradas dos 14 jogos (David, 27/12/2026): cena
+// propria em SVG embutido por jogo, no lugar do degrade +
+// emojis. Sem imagem de fora e sem animacao: leve no A12.
+const CAPAS_JOGOS_CENAS={
+ jesus:'<circle cx="74" cy="56" r="40" fill="rgba(255,243,196,.5)"/><path d="M74 14 v10 M40 28 l7 8 M108 28 l-7 8" stroke="#ffe9a8" stroke-width="4" stroke-linecap="round"/><path d="M69 26 h10 v18 h18 v10 H79 v50 h-10 V54 H51 V44 h18 Z" fill="#f5d67b"/><ellipse cx="40" cy="116" rx="17" ry="12" fill="#fff"/><circle cx="55" cy="110" r="7" fill="#fff"/><circle cx="57" cy="109" r="1.8" fill="#334155"/><path d="M34 126 v8 M47 126 v8" stroke="#e2e8f0" stroke-width="4"/><path d="M104 96 q12-14 26-12 q-4 12-16 16 q10 2 12 10 q-14 2-22-6 Z" fill="#fff"/>',
+ escolhe:'<path d="M20 44 Q74 16 128 44 L120 52 Q74 30 28 52 Z" fill="rgba(255,255,255,.35)"/><path d="M52 58 L46 30 L68 48 L74 24 L80 48 L102 30 L96 58 Z" fill="#f5d67b"/><rect x="52" y="58" width="44" height="9" rx="3" fill="#d9a93f"/><path d="M104 132 V62 q0-14 14-12" stroke="#8a5a33" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="52" cy="112" rx="24" ry="17" fill="#fff"/><circle cx="74" cy="104" r="10" fill="#fff"/><circle cx="77" cy="103" r="2.2" fill="#334155"/><path d="M40 127 v9 M62 127 v9" stroke="#e2e8f0" stroke-width="5"/><path d="M18 92 q6-10 14-6 M116 84 q8-8 14-2" stroke="rgba(255,255,255,.6)" stroke-width="4" fill="none" stroke-linecap="round"/>',
+ golias:'<path d="M96 132 V70 q0-26 22-26 q20 0 20 24 v64 Z" fill="rgba(0,0,0,.45)"/><circle cx="118" cy="34" r="14" fill="#d6b48c"/><path d="M104 28 a14 14 0 0 1 28 0 Z" fill="#78716c"/><path d="M96 84 h44 M96 104 h44" stroke="rgba(255,255,255,.35)" stroke-width="6"/><circle cx="34" cy="88" r="9" fill="#f2c894"/><path d="M34 97 v24 M34 104 L58 92 M34 121 L24 138 M34 121 L46 138" stroke="#fff7e0" stroke-width="7" stroke-linecap="round"/><path d="M58 92 Q84 58 106 40" stroke="#e7c98a" stroke-width="4" fill="none" stroke-dasharray="1 7" stroke-linecap="round"/><circle cx="108" cy="38" r="5" fill="#d6d3cd"/><path d="M112 22 l4 8 M124 20 l-2 9" stroke="#f5d67b" stroke-width="4" stroke-linecap="round"/>',
+ davi:'<path d="M30 140 V66 a44 44 0 0 1 88 0 v74 Z" fill="#57534e"/><path d="M48 140 V80 a26 26 0 0 1 52 0 v60 Z" fill="#1c1917"/><circle cx="66" cy="98" r="7" fill="#f2c894"/><path d="M66 105 v18 M66 110 L52 120 M66 123 L56 138 M66 123 L78 136" stroke="#f5d67b" stroke-width="6" stroke-linecap="round"/><path d="M116 140 L104 52" stroke="#8a5a33" stroke-width="6" stroke-linecap="round"/><path d="M104 52 l-4-18 l12 12 Z" fill="#cbd5e1"/><path d="M22 30 a10 10 0 1 0 8 16 a12 12 0 0 1-8-16 Z" fill="#fff3c4"/><circle cx="128" cy="26" r="1.8" fill="#fff"/><circle cx="96" cy="18" r="1.5" fill="#fff"/>',
+ arca:'<path d="M16 70 a62 62 0 0 1 116 0" stroke="#ef4444" stroke-width="7" fill="none"/><path d="M27 72 a50 50 0 0 1 94 0" stroke="#f59e0b" stroke-width="7" fill="none"/><path d="M38 74 a38 38 0 0 1 72 0" stroke="#22c55e" stroke-width="7" fill="none"/><rect x="48" y="70" width="52" height="22" rx="4" fill="#8a5a33"/><path d="M42 70 L74 50 L106 70 Z" fill="#6d4525"/><path d="M26 94 h96 l-13 30 H40 Z" fill="#7c4a21"/><path d="M58 70 v-14 M58 56 q-8-2-8-10 M66 70 V54" stroke="#f2c894" stroke-width="5" stroke-linecap="round"/><circle cx="62" cy="50" r="4" fill="#fbbf24"/><path d="M10 136 q12-8 24 0 t24 0 t24 0 t24 0 t24 0" stroke="#7dd3fc" stroke-width="5" fill="none"/>',
+ egito:'<path d="M0 14 Q28 40 21 76 Q17 104 32 134 L0 134 Z" fill="rgba(125,211,252,.8)"/><path d="M148 14 Q120 40 127 76 Q131 104 116 134 L148 134 Z" fill="rgba(125,211,252,.8)"/><path d="M50 140 L68 64 h12 L98 140 Z" fill="#e7c98a"/><circle cx="74" cy="44" r="8" fill="#f2c894"/><path d="M74 52 v26 M74 60 L60 74 M74 60 L90 48 M74 78 L64 98 M74 78 L84 98" stroke="#fff7e0" stroke-width="7" stroke-linecap="round"/><path d="M90 98 V40 q0-12 12-10" stroke="#8a5a33" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M12 60 q8-6 14 0 q-8 6-14 0 Z M122 84 q8-6 14 0 q-8 6-14 0 Z" fill="#bae6fd"/>',
+ viuva:'<path d="M56 34 h36 l-5 14 q14 10 14 30 q0 34-27 34 q-27 0-27-34 q0-20 14-30 Z" fill="#b45309"/><path d="M56 34 h36" stroke="#f5d67b" stroke-width="7" stroke-linecap="round"/><path d="M74 52 q10 14 0 22 q-10-8 0-22" fill="#fbbf24"/><path d="M18 140 v-26 h20 v26 Z M110 140 v-26 h20 v26 Z" fill="#92400e"/><path d="M18 114 h20 M110 114 h20" stroke="#f5d67b" stroke-width="5"/><path d="M40 60 q-8 22 2 40 M108 60 q8 22-2 40" stroke="rgba(251,191,36,.65)" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="74" cy="18" r="3" fill="#fde68a"/><circle cx="44" cy="26" r="2.4" fill="#fde68a"/><circle cx="104" cy="26" r="2.4" fill="#fde68a"/>',
+ memoria:'<rect x="18" y="30" width="50" height="72" rx="8" fill="#fff7e0" transform="rotate(-7 43 66)"/><rect x="80" y="30" width="50" height="72" rx="8" fill="#fff7e0" transform="rotate(7 105 66)"/><ellipse cx="42" cy="68" rx="15" ry="11" fill="#fff" stroke="#d9b978" stroke-width="3"/><circle cx="55" cy="62" r="6" fill="#fff" stroke="#d9b978" stroke-width="3"/><ellipse cx="106" cy="68" rx="15" ry="11" fill="#fff" stroke="#d9b978" stroke-width="3"/><circle cx="119" cy="62" r="6" fill="#fff" stroke="#d9b978" stroke-width="3"/><path d="M66 112 h16 l-3 14 h-10 Z" fill="#f5d67b"/><path d="M30 128 a50 50 0 0 1 88 0" stroke="#22c55e" stroke-width="6" fill="none"/>',
+ infiltrado:'<circle cx="30" cy="58" r="11" fill="#f2c894"/><path d="M14 132 v-30 a16 16 0 0 1 32 0 v30 Z" fill="#38bdf8"/><circle cx="74" cy="52" r="12" fill="#e8b07d"/><path d="M56 132 v-34 a18 18 0 0 1 36 0 v34 Z" fill="#1f2937"/><path d="M60 48 a14 14 0 0 1 28 0 Z" fill="#111827"/><circle cx="69" cy="54" r="2.4" fill="#fff"/><circle cx="80" cy="54" r="2.4" fill="#fff"/><text x="74" y="30" text-anchor="middle" font-size="26" font-weight="800" fill="#f5d67b">?</text><circle cx="118" cy="58" r="11" fill="#c98d5e"/><path d="M102 132 v-30 a16 16 0 0 1 32 0 v30 Z" fill="#4ade80"/>',
+ ovelhadoku:'<rect x="26" y="22" width="96" height="96" rx="10" fill="rgba(255,255,255,.92)"/><path d="M58 22 v96 M90 22 v96 M26 54 h96 M26 86 h96" stroke="#a78bfa" stroke-width="4"/><rect x="58" y="54" width="32" height="32" fill="#ede9fe"/><ellipse cx="72" cy="72" rx="11" ry="8" fill="#fff" stroke="#c4b5fd" stroke-width="2.5"/><circle cx="82" cy="67" r="5" fill="#fff" stroke="#c4b5fd" stroke-width="2.5"/><circle cx="42" cy="38" r="6" fill="#fbbf24"/><circle cx="106" cy="102" r="6" fill="#4ade80"/><circle cx="106" cy="38" r="6" fill="#f472b6"/><path d="M36 128 q10-12 22-8 M96 130 q12-10 22-4" stroke="#4ade80" stroke-width="5" fill="none" stroke-linecap="round"/>',
+ desenho:'<rect x="34" y="20" width="80" height="74" rx="6" fill="#fff7e0"/><path d="M44 94 L30 138 M104 94 L118 138 M74 94 v34" stroke="#8a5a33" stroke-width="7" stroke-linecap="round"/><path d="M48 62 Q66 40 88 54 Q98 62 104 62 Q98 62 88 70 Q66 84 48 62 Z" fill="none" stroke="#2563eb" stroke-width="5"/><circle cx="62" cy="58" r="3.4" fill="#2563eb"/><path d="M104 108 L128 84 l8 8 L112 116 l-11 3 Z" fill="#f59e0b"/><circle cx="34" cy="112" r="13" fill="#fff7e0"/><circle cx="29" cy="108" r="4" fill="#ef4444"/><circle cx="39" cy="108" r="4" fill="#22c55e"/><circle cx="34" cy="118" r="4" fill="#3b82f6"/>',
+ stop:'<circle cx="56" cy="66" r="42" fill="#fff7e0"/><path d="M56 24 a42 42 0 0 1 36 21 L56 66 Z" fill="#ef4444"/><path d="M92 45 a42 42 0 0 1 0 42 L56 66 Z" fill="#f59e0b"/><path d="M92 87 a42 42 0 0 1-36 21 V66 Z" fill="#22c55e"/><path d="M56 108 a42 42 0 0 1-42-42 h42 Z" fill="#3b82f6"/><path d="M14 66 a42 42 0 0 1 42-42 v42 Z" fill="#a855f7"/><circle cx="56" cy="66" r="15" fill="#fff"/><text x="56" y="74" text-anchor="middle" font-size="20" font-weight="800" fill="#1d4ed8">B</text><path d="M56 14 l7 12 h-14 Z" fill="#f5d67b"/><path d="M112 62 l22-8 6 16-6 16-22-8 Z" fill="#dc2626"/><text x="123" y="84" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">STOP</text>',
+ uno:'<rect x="22" y="44" width="46" height="70" rx="8" fill="#1565c0" transform="rotate(-16 45 79)"/><rect x="84" y="44" width="46" height="70" rx="8" fill="#d81b60" transform="rotate(16 107 79)"/><rect x="51" y="32" width="46" height="72" rx="8" fill="#c62828"/><ellipse cx="74" cy="68" rx="15" ry="22" fill="#fff" transform="rotate(24 74 68)"/><text x="74" y="77" text-anchor="middle" font-size="22" font-weight="800" fill="#c62828">7</text><path d="M102 30 q10-12 24-10 q-3 11-14 14 q9 2 11 9 q-13 2-21-5 Z" fill="#fff"/><path d="M30 128 h88" stroke="#f5d67b" stroke-width="6" stroke-linecap="round"/>',
+ salve:'<ellipse cx="98" cy="92" rx="26" ry="18" fill="#d97706"/><circle cx="122" cy="80" r="15" fill="#b45309"/><circle cx="124" cy="78" r="8" fill="#f2c894"/><circle cx="127" cy="76" r="1.8" fill="#1f2937"/><path d="M84 106 l-8 18 M108 106 l6 18" stroke="#b45309" stroke-width="7" stroke-linecap="round"/><ellipse cx="42" cy="104" rx="19" ry="14" fill="#fff"/><circle cx="24" cy="98" r="8" fill="#fff"/><circle cx="22" cy="97" r="2" fill="#334155"/><path d="M34 116 l-6 14 M52 116 l8 12" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/><path d="M62 84 q8-6 14 0 M58 98 q8-6 14 0" stroke="rgba(255,255,255,.75)" stroke-width="4" fill="none" stroke-linecap="round"/><text x="40" y="52" text-anchor="middle" font-size="19" font-weight="800" fill="#fff" letter-spacing="3">A _ E</text>'
+};
+function arteCapaJogo(id){
+ const arte=document.createElement('span');
+ arte.className='capa-jogo-arte';
+ arte.setAttribute('aria-hidden','true');
+ arte.innerHTML='<svg viewBox="0 0 148 150" preserveAspectRatio="xMidYMid meet">'
+  +(CAPAS_JOGOS_CENAS[id]||CAPAS_JOGOS_CENAS.jesus)
+  +'<path d="M0 132 Q40 118 78 128 T148 124 V150 H0 Z" fill="rgba(0,0,0,.30)"/></svg>';
+ return arte;
+}
 const CENAS_JOGOS={
  escolhe:{emoji:['🐑','👑','🦁'],selo:'Popular',classe:'popular'},
  golias:{emoji:['🪨','💥','🛡️'],selo:'Novo',classe:''},
  davi:{emoji:['🏃','👑','🎵'],selo:'',classe:''},
  arca:{emoji:['🛶','🦁','🦓'],selo:'Novo',classe:''},
+ egito:{emoji:['🧔','🪵','🌊'],selo:'Novo',classe:''},
  viuva:{emoji:['🏺','✨','🫒'],selo:'',classe:''},
  memoria:{emoji:['🃏','🦁','🌈'],selo:'Novo',classe:''},
  infiltrado:{emoji:['🕵️','👥','🎙️'],selo:'Novo',classe:''},
@@ -12231,6 +12781,9 @@ const TELAS_JOGOS={
  arca:{secao:'🎮 Jogos em 3D',multiplayer:true,
   como:['Escolha seu personagem da família de Noé.','Ache os animais espalhados e leve um por vez até a arca.','Animal pequeno vai no colo; animal grande, puxado pela corda.'],
   regras:['Cada animal que você entregar na arca vale 1 ponto.','1 jogador: 7 animais · 2: 14 · 3: 21 · 4: 28.','Sempre de dois em dois, como Deus mandou.','Na última fase a chuva vem: termine antes que ela chegue.','Bloqueado por 24 horas nos jogos multiplayer? Aqui você joga sozinho (1 jogador); a sala só abre quando o bloqueio acabar.','Na sala com amigos, o microfone fica dentro do pause.']},
+ egito:{secao:'✨ Jogos animados',
+  como:['Ande com Moisés pelo mapa estilo Mario: pule buracos e espinhos, quebre os tijolinhos e ouça a narração durante a fase.','Joystick para andar (para baixo agacha); botões Pular, Correr, Agachar e Bater.','A partir da sarça, a mãozinha de Deus aponta o caminho quando você demora ou se perde.','Segure o joystick para baixo e aperte Pular: o cajado vira cobra e assusta quem vem atacar.'],
+  regras:['Cada fase fechada vale 1 ponto — rejogar e ganhar conta de novo. Easter egg escondido vale +3 uma vez.','São 4 etapas e 20 fases, do cestinho no rio ao Mar Vermelho, na ordem de Êxodo.','Os poderes são de Deus; Moisés só obedece.','Fases compridas, para aprender jogando e ouvindo a Bíblia.']},
  viuva:{secao:'✨ Jogos animados',
   como:['Ande pela casa da viúva e ore no quarto.','Saia, ouça Eliseu e pegue as 10 vasilhas emprestadas, uma por vez.','Volte para casa, feche a porta e veja o azeite encher tudo.'],
   regras:['Cada fase fechada vale 1 ponto — rejogar e ganhar conta de novo.','São 10 vasilhas, carregadas uma por vez.','Você pode pedir ajuda aos filhos: eles carregam devagarinho.','O azeite só para quando não há mais vasilha nenhuma.']},
@@ -12328,6 +12881,34 @@ function fecharTelaJogo(voltarGrade){
   }
  }
 }
+// Entrada solo padrao (David, 27/12/2026): joystick/solo nao
+// tem sala nem START - Jogar entra direto no jogo.
+const JOGOS_ENTRADA_SOLO={jesus:1,escolhe:1,golias:1,davi:1,
+ arca:1,egito:1,viuva:1,memoria:1,ovelhadoku:1};
+const SLOGANS_JOGOS_SOLO={
+ jesus:'Do batismo no Jordão à Santa Ceia',
+ escolhe:'O pastorzinho que Deus escolheu',
+ golias:'Uma pedra, uma funda e muita fé',
+ davi:'Fugindo de Saul, sem se vingar',
+ arca:'De dois em dois, como Deus mandou',
+ egito:'Do cestinho no rio ao Mar Vermelho',
+ viuva:'O azeite que não acaba',
+ memoria:'Ache os casais dos animais',
+ ovelhadoku:'Encontre as ovelhas perdidas'};
+function iniciarJogoDireto(id,reiniciar){
+ pararMusicaStartJogo(true);
+ const p=dadosJogoBiblico(id);
+ fecharTelaJogo(false);
+ if(id==='jesus'){
+  if(typeof abrirJogoJesus==='function')
+   abrirJogoJesus(reiniciar?0:(p.concluiu>0?0:Math.min(p.faseMaxima,32)));
+  return;
+ }
+ const jogo=JOGOS_BIBLICOS[id];
+ abrirJogoDavi3D(id,reiniciar?0:(p.concluiu>0?0:Math.min(p.faseMaxima,
+   id==='ovelhadoku'?9998:jogo.fases.length-1)),
+  reiniciar?{reiniciar:true}:undefined);
+}
 async function jogarDaTelaJogo(id,reiniciar){
  const aviso=document.getElementById('jogo-tela-aviso');
  if((id==='infiltrado'||id==='desenho'||id==='stop'||id==='uno'||id==='salve')&&contaAtual()&&
@@ -12350,6 +12931,7 @@ async function jogarDaTelaJogo(id,reiniciar){
   }
   return;
  }
+ if(JOGOS_ENTRADA_SOLO[id]){ iniciarJogoDireto(id,reiniciar); return; }
  abrirIntroStartJogo(id,reiniciar);
 }
 
@@ -12525,9 +13107,7 @@ function abrirIntroStartJogo(id,reiniciar){
  const cenaInfo=id==='jesus'?meta:(CENAS_JOGOS[id]||{});
  const arte=document.createElement('div'); arte.className='jogo-tela-cena';
  arte.setAttribute('aria-hidden','true');
- (meta.emoji||cenaInfo.emoji||['🎮']).forEach(e=>{
-  const sp=document.createElement('span'); sp.textContent=e; arte.appendChild(sp);
- });
+ arte.appendChild(arteCapaJogo(id));
  const secao=document.createElement('p'); secao.className='prog';
  secao.textContent=meta.secao;
  const titulo=document.createElement('h3');
@@ -12580,11 +13160,31 @@ function abrirTelaJogo(id){
  const tela=document.getElementById('jogo-tela-conteudo'); if(!tela) return;
  mostrarBibliotecaJogos(false);
  tela.hidden=false; tela.innerHTML='';
- const caixa=document.createElement('div'); caixa.className='jogo-tela'; caixa.dataset.jogo=id;
+ const caixa=document.createElement('div');
+ caixa.className='jogo-tela'+(JOGOS_ENTRADA_SOLO[id]?' jogo-entrada-solo':'');
+ caixa.dataset.jogo=id;
  const voltar=document.createElement('button'); voltar.type='button';
- voltar.className='jogo-tela-voltar'; voltar.textContent='⏮️ Voltar';
+ voltar.className='jogo-tela-voltar';
+ voltar.textContent=JOGOS_ENTRADA_SOLO[id]?'←':'⏮️ Voltar';
  voltar.setAttribute('aria-label','Voltar para a Biblioteca de jogos');
  voltar.onclick=()=>fecharTelaJogo(true);
+ const topo=document.createElement('div'); topo.className='jogo-entrada-topo';
+ topo.appendChild(voltar);
+ if(JOGOS_ENTRADA_SOLO[id]){
+  const tituloTopo=document.createElement('div');
+  tituloTopo.className='jogo-entrada-titulo';
+  const nomeTopo=document.createElement('b');
+  nomeTopo.textContent=id==='jesus'?meta.titulo:jogo.titulo;
+  const sloganTopo=document.createElement('span');
+  sloganTopo.className='jogo-entrada-slogan';
+  sloganTopo.textContent=SLOGANS_JOGOS_SOLO[id]||'';
+  tituloTopo.append(nomeTopo,sloganTopo);
+  const config=document.createElement('button'); config.type='button';
+  config.className='jogo-entrada-config'; config.textContent='⚙️';
+  config.setAttribute('aria-label','Como joga e regras');
+  config.onclick=()=>caixa.classList.toggle('mostrar-regras');
+  topo.append(tituloTopo,config);
+ }
  const heroi=document.createElement('article');
  heroi.className='jogo-tela-heroi cor-'+id;
  const cenaInfo=id==='jesus'?meta:(CENAS_JOGOS[id]||{});
@@ -12596,9 +13196,7 @@ function abrirTelaJogo(id){
  }
  const arte=document.createElement('div'); arte.className='jogo-tela-cena';
  arte.setAttribute('aria-hidden','true');
- (meta.emoji||cenaInfo.emoji||['🎮']).forEach(e=>{
-  const sp=document.createElement('span'); sp.textContent=e; arte.appendChild(sp);
- });
+ arte.appendChild(arteCapaJogo(id));
  const secao=document.createElement('p'); secao.className='prog';
  secao.textContent=meta.secao;
  const titulo=document.createElement('h3');
@@ -12611,7 +13209,7 @@ function abrirTelaJogo(id){
   const prog=document.createElement('span'); prog.className='jogo-tela-prog';
   prog.textContent=progresso; heroi.appendChild(prog);
  }
- caixa.append(voltar,heroi);
+ caixa.append(topo,heroi);
  const aviso=document.createElement('div'); aviso.className='jogo-tela-aviso'; aviso.id='jogo-tela-aviso';
  const multiplayerBloqueado=!!meta.multiplayer&&bloqueadoMultiplayer();
  if(multiplayerBloqueado){
@@ -12949,20 +13547,20 @@ function renderizarJogoDavi(){
  caixa.innerHTML=''; caixa.classList.add('grade-jogos');
  /* Fluidez: so a capa do meio anima a cena (desenharJogosGirando). */
  Object.keys(JOGOS_BIBLICOS).forEach(id=>{
-  if(id==='viuva'){
+  if(id==='egito'){
    const secao=document.createElement('h3'); secao.className='jogos-secao';
    secao.textContent='✨ Jogos animados'; caixa.appendChild(secao);
   }
   const jogo=JOGOS_BIBLICOS[id];
   const cena=CENAS_JOGOS[id]||{emoji:['🎮'],selo:'',classe:''};
-  const card=document.createElement('article'); card.className='jogo-tile cor-'+id; card.dataset.jogo=id; card.dataset.secao=(id==='viuva'||id==='memoria'||id==='infiltrado'||id==='ovelhadoku'||id==='desenho'||id==='stop'||id==='uno'||id==='salve')?'animados':'3d';
+  const card=document.createElement('article'); card.className='jogo-tile cor-'+id; card.dataset.jogo=id; card.dataset.secao=(id==='egito'||id==='viuva'||id==='memoria'||id==='infiltrado'||id==='ovelhadoku'||id==='desenho'||id==='stop'||id==='uno'||id==='salve')?'animados':'3d';
   card.setAttribute('aria-label',jogo.titulo);
   if(cena.selo){
    const selo=document.createElement('span'); selo.className='jogo-selo '+cena.classe;
    selo.textContent=cena.classe==='popular'?'🔥 Popular':'✨ Novo'; card.appendChild(selo);
   }
   const arte=document.createElement('div'); arte.className='jogo-cena'; arte.setAttribute('aria-hidden','true');
-  cena.emoji.forEach(e=>{ const sp=document.createElement('span'); sp.textContent=e; arte.appendChild(sp); });
+  arte.appendChild(arteCapaJogo(id));
   const titulo=document.createElement('h3'); titulo.textContent=jogo.titulo;
   // Card da grade: so desenho + titulo + botao (David, 2026-12-26).
   // Descricao e progresso ficam na tela de cada jogo.
@@ -13011,6 +13609,7 @@ const DESCRICOES_JOGOS_GIRO={
  golias:'Do recado de Jessé à pedra na testa do gigante: seis fases em 1 Samuel 17.',
  davi:'Fuja de Saul sem se vingar: poupe o rei duas vezes e confie em Deus.',
  arca:'Leve os animais de dois em dois até a arca, sozinho ou com amigos.',
+ egito:'Moisés estilo Mario: do cestinho no rio ao Mar Vermelho, ouvindo a Bíblia.',
  viuva:'O azeite que não acaba: pegue as vasilhas e feche a porta.',
  memoria:'Ache os casais de animais e junte todos dentro da arca.',
  infiltrado:'Quem está com a palavra diferente? Descreva, ouça e vote.',
@@ -13039,17 +13638,29 @@ function desenharJogosGirando(frac){
  const f=frac||0;
  capas.forEach((capa,i)=>{
   const d=i-indice+f, ad=Math.abs(d);
+  if(ad>3.4){
+   if(capa.dataset.foraGiro!=='1'){
+    capa.dataset.foraGiro='1';
+    capa.style.opacity='0'; capa.style.pointerEvents='none';
+    capa.classList.add('fora-tela');
+    capa.classList.remove('meio','selecionado');
+   }
+   return;
+  }
+  capa.dataset.foraGiro='';
   const x=d*62, giro=Math.max(-52,Math.min(52,d*-40));
   const escala=Math.max(.62,1-ad*.13);
   capa.style.transform='translateX('+x+'%) translateZ('+(-ad*95)+'px) rotateY('+giro+'deg) scale('+escala+')';
   capa.style.zIndex=String(50-Math.round(ad*10));
-  capa.style.opacity=ad>3.4?'0':String(Math.max(.35,1-ad*.24));
-  capa.style.pointerEvents=ad>3.4?'none':'auto';
-  capa.classList.toggle('meio',i===indice&&!f);
-  capa.classList.toggle('selecionado',i===indice);
-  // cena so anima na capa do meio (fluidez no A12)
-  capa.classList.toggle('fora-tela',i!==indice);
-  capa.setAttribute('aria-selected',i===indice?'true':'false');
+  capa.style.opacity=String(Math.max(.35,1-ad*.24));
+  capa.style.pointerEvents='auto';
+  if(!f){
+   capa.classList.toggle('meio',i===indice);
+   capa.classList.toggle('selecionado',i===indice);
+   // cena so anima na capa do meio (fluidez no A12)
+   capa.classList.toggle('fora-tela',i!==indice);
+   capa.setAttribute('aria-selected',i===indice?'true':'false');
+  }
  });
  if(f) return;
  const id=jogoSelecionadoGiro;
@@ -13123,11 +13734,23 @@ function montarJogosGirando(caixa){
   arrastoX=e.clientX; arrastou=false;
   try{ caixa.setPointerCapture(e.pointerId); }catch(err){}
  });
+ let giroPendente=null, giroAgendado=false;
  caixa.addEventListener('pointermove',e=>{
   if(arrastoX===null) return;
   const dx=e.clientX-arrastoX;
-  if(Math.abs(dx)>8) arrastou=true;
-  if(arrastou) desenharJogosGirando(dx/130);
+  if(Math.abs(dx)>8&&!arrastou){
+   arrastou=true; caixa.classList.add('arrastando');
+  }
+  if(arrastou){
+   giroPendente=dx/130;
+   if(!giroAgendado){
+    giroAgendado=true;
+    requestAnimationFrame(()=>{
+     giroAgendado=false;
+     if(giroPendente!==null) desenharJogosGirando(giroPendente);
+    });
+   }
+  }
  });
  function soltar(e){
   if(arrastoX===null) return;
@@ -13142,7 +13765,7 @@ function montarJogosGirando(caixa){
   }
  }
  caixa.addEventListener('pointerup',soltar);
- caixa.addEventListener('pointercancel',()=>{ arrastoX=null; desenharJogosGirando(0); });
+ caixa.addEventListener('pointercancel',()=>{ arrastoX=null; caixa.classList.remove('arrastando'); desenharJogosGirando(0); });
  caixa.addEventListener('keydown',e=>{
   const capas=capasJogosGiro();
   const indice=capas.findIndex(c=>c.dataset.jogo===jogoSelecionadoGiro);
@@ -13650,6 +14273,16 @@ function renderizarVersiculoDiaBiblia(){
  acoes.append(camera,compartilhar);
  banner.append(rotulo,texto,ref,acoes);
  caixa.appendChild(banner);
+ // versiculo com foto de verdade: foto do dia atras do texto,
+ // com veu escuro para ler bem; sem foto, fica o degrade azul.
+ carregarFundoVerso().then(fundo=>{
+  if(!fundo||!banner.isConnected) return;
+  banner.style.backgroundImage='linear-gradient(180deg,rgba(5,20,40,.55),rgba(5,20,40,.38) 55%,rgba(5,20,40,.62)),url("'+fundo.foto+'")';
+  const credito=document.createElement('span');
+  credito.className='versiculo-dia-credito';
+  credito.textContent='Foto: '+fundo.credito;
+  banner.appendChild(credito);
+ });
 }
 async function compartilharVersiculoDia(dev){
  const texto=textoConviteRede('“'+dev.versiculo+'” — '+dev.ref);
@@ -13682,23 +14315,44 @@ function renderizarContinuarLendo(){
  const caixa=document.getElementById('continuar-lendo'); if(!caixa) return;
  caixa.innerHTML='';
  const p=posicaoBiblia();
+ const destino=p||{livro:0,cap:0};
+ // Capitulos de cada livro (ordem de LIVROS), pro % real do livro.
+ const CAPS=[50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22];
+ const total=CAPS[destino.livro]||1;
+ const cap=Math.min(destino.cap,total-1);
+ const pct=p?Math.max(1,Math.min(100,Math.round(((cap+1)/total)*100))):0;
+ const topo=document.createElement('div'); topo.className='cl-topo';
+ const titulo=document.createElement('b'); titulo.textContent='Continue lendo';
+ const verTudo=document.createElement('button'); verTudo.type='button';
+ verTudo.className='cl-ver-tudo'; verTudo.textContent='Ver tudo \u203a';
+ verTudo.onclick=()=>{ mostrarLivros();
+  const c=document.getElementById('biblia-conteudo');
+  if(c&&c.scrollIntoView) c.scrollIntoView({behavior:'smooth',block:'start'}); };
+ topo.append(titulo,verTudo);
  const b=document.createElement('button'); b.type='button'; b.className='btn-continuar-lendo';
- const info=document.createElement('div');
- const titulo=document.createElement('b');
- titulo.textContent=p?'Continuar lendo':'Começar a ler';
- const onde=document.createElement('span');
- onde.textContent=p?LIVROS[p.livro]+' '+(p.cap+1)+' · onde você parou':'Gênesis 1 · no princípio';
- info.append(titulo,onde);
- const play=document.createElement('span'); play.className='play'; play.setAttribute('aria-hidden','true');
- play.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>';
- b.append(play,info);
+ b.setAttribute('aria-label',(p?'Continuar lendo ':'Come\u00e7ar a ler ')+LIVROS[destino.livro]+' '+(cap+1));
+ const foto=document.createElement('span'); foto.className='cl-foto'; foto.setAttribute('aria-hidden','true');
+ foto.innerHTML='<svg viewBox="0 0 86 72" aria-hidden="true"><defs><linearGradient id="cl-fundo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e3b0"/><stop offset="1" stop-color="#d9a84e"/></linearGradient></defs><rect width="86" height="72" fill="url(#cl-fundo)"/><path d="M43 20c-6-4.5-14-6-26-6v40c12 0 20 1.5 26 6 6-4.5 14-6 26-6V14c-12 0-20 1.5-26 6z" fill="#fffaf0" stroke="#8a5a1e" stroke-width="2"/><path d="M43 20v40" stroke="#8a5a1e" stroke-width="2"/><path d="M22 24c5-.6 10 0 15 2M22 31c5-.6 10 0 15 2M22 38c5-.6 10 0 15 2M49 26c5-2 10-2.6 15-2M49 33c5-2 10-2.6 15-2M49 40c5-2 10-2.6 15-2" stroke="#c9a227" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+ const info=document.createElement('span'); info.className='cl-info';
+ const livro=document.createElement('b'); livro.className='cl-livro';
+ livro.textContent=LIVROS[destino.livro];
+ const capitulo=document.createElement('span'); capitulo.className='cl-cap';
+ capitulo.textContent='Cap\u00edtulo '+(cap+1);
+ const progresso=document.createElement('span'); progresso.className='cl-progresso';
+ const barra=document.createElement('span'); barra.className='cl-barra';
+ const dentro=document.createElement('i'); dentro.style.width=pct+'%';
+ barra.appendChild(dentro);
+ const rotulo=document.createElement('span'); rotulo.className='cl-pct';
+ rotulo.textContent=p?pct+'% lido':'Toque para come\u00e7ar';
+ progresso.append(barra,rotulo);
+ info.append(livro,capitulo,progresso);
+ b.append(foto,info);
  b.onclick=async()=>{
-  const destino=p||{livro:0,cap:0};
-  try{ await carregarBiblia(); }catch(e){ alert('Não consegui carregar a Bíblia. Confira a internet e tente de novo.'); return; }
-  const cap=Math.min(destino.cap,BIBLIA[destino.livro].chapters.length-1);
-  abrirCapitulo(destino.livro,cap);
+  try{ await carregarBiblia(); }catch(e){ alert('N\u00e3o consegui carregar a B\u00edblia. Confira a internet e tente de novo.'); return; }
+  const c=Math.min(destino.cap,BIBLIA[destino.livro].chapters.length-1);
+  abrirCapitulo(destino.livro,c);
  };
- caixa.appendChild(b);
+ caixa.append(topo,b);
 }
 async function abrirLivro(i){
  const c=document.getElementById('biblia-conteudo'); c.innerHTML='<p class="muted">Carregando a Bíblia…</p>';
@@ -14390,6 +15044,26 @@ async function salvarNotaVerso(nota){
   reabrirCapituloAtual();
  }
 }
+// ===== Versiculo com foto de verdade =====
+// 7 fotos com licenca liberada (Wikimedia Commons), uma por dia
+// da semana, em fundo-versiculo-0.js .. fundo-versiculo-6.js.
+// So a foto do dia e carregada; se falhar, resolve null e quem
+// chamou mantem o fundo azul de antes.
+let promessaFundoVerso=null;
+function carregarFundoVerso(){
+ if(promessaFundoVerso) return promessaFundoVerso;
+ const agora=new Date();
+ const inicio=new Date(agora.getFullYear(),0,0);
+ const diaDoAno=Math.floor((agora-inicio)/86400000);
+ promessaFundoVerso=new Promise(resolve=>{
+  const script=document.createElement('script');
+  script.src='fundo-versiculo-'+(diaDoAno%7)+'.js';
+  script.onload=()=>resolve(window.RC_FUNDO_VERSO||null);
+  script.onerror=()=>resolve(null);
+  document.head.appendChild(script);
+ });
+ return promessaFundoVerso;
+}
 // ===== Criador de imagem do versículo =====
 let imagemVersoAtual=null;
 function quebrarTextoImagem(ctx,texto,larguraMax){
@@ -14402,13 +15076,34 @@ function quebrarTextoImagem(ctx,texto,larguraMax){
  if(linha) linhas.push(linha);
  return linhas;
 }
-function criarImagemVerso(v,referenciaPronta){
+async function criarImagemVerso(v,referenciaPronta){
  const referencia=referenciaPronta||referenciaVerso(v.livro,v.capitulo,v.versiculo);
  const canvas=document.createElement('canvas'); canvas.width=1080; canvas.height=1080;
  const ctx=canvas.getContext('2d');
  const fundo=ctx.createLinearGradient(0,0,1080,1080);
  fundo.addColorStop(0,'#0b2f52'); fundo.addColorStop(.6,'#12568f'); fundo.addColorStop(1,'#1a73c9');
  ctx.fillStyle=fundo; ctx.fillRect(0,0,1080,1080);
+ // Foto de verdade do dia por cima do degrade, com veu escuro
+ // para o versiculo continuar legivel. Sem foto, fica o azul.
+ let creditoFoto='';
+ const fundoFoto=await carregarFundoVerso();
+ if(fundoFoto){
+  const img=new Image();
+  const carregou=await new Promise(resolve=>{
+   img.onload=()=>resolve(true); img.onerror=()=>resolve(false);
+   img.src=fundoFoto.foto;
+  });
+  if(carregou){
+   ctx.drawImage(img,0,0,1080,1080);
+   const veu=ctx.createLinearGradient(0,0,0,1080);
+   veu.addColorStop(0,'rgba(5,20,40,.55)');
+   veu.addColorStop(.55,'rgba(5,20,40,.38)');
+   veu.addColorStop(1,'rgba(5,20,40,.62)');
+   ctx.fillStyle=veu; ctx.fillRect(0,0,1080,1080);
+   creditoFoto=fundoFoto.credito;
+  }
+ }
+ ctx.shadowColor='rgba(0,0,0,.55)'; ctx.shadowBlur=12;
  ctx.strokeStyle='#c9a227'; ctx.lineWidth=6; ctx.strokeRect(42,42,996,996);
  ctx.strokeStyle='rgba(201,162,39,.45)'; ctx.lineWidth=2; ctx.strokeRect(62,62,956,956);
  // Cruz dourada no topo
@@ -14430,6 +15125,10 @@ function criarImagemVerso(v,referenciaPronta){
  ctx.fillText(referencia,540,Math.min(y+56,880));
  ctx.font='bold 34px Arial, sans-serif'; ctx.fillStyle='#c9a227';
  ctx.fillText('Rede Cristã',540,972);
+ if(creditoFoto){
+  ctx.font='22px Arial, sans-serif'; ctx.fillStyle='rgba(255,255,255,.8)';
+  ctx.fillText('Foto: '+creditoFoto,540,1008);
+ }
  const url=canvas.toDataURL('image/png');
  imagemVersoAtual={canvas,url,referencia,texto:v.texto};
  const caixa=document.getElementById('criador-imagem'); caixa.innerHTML='';
@@ -15179,19 +15878,10 @@ try{ atualizarResumoCirculoPerfil(); renderizarPainelPerfil(); }catch(e){}
 
 <script>
 // ===== Louvor (música dentro do app) =====
-// Hinos clássicos com gravação de licença clara + louvores publicados
-// pelos músicos da rede (tabela louvores, RLS: todos ouvem, só o autor
-// publica e apaga o dele). Sem a tabela, a aba toca os hinos clássicos
-// e avisa ao tentar publicar. O player é fixo: continua tocando ao
-// navegar nas outras abas.
-const HINOS_CLASSICOS=[
- {id:'classico-noite-de-paz',titulo:'Noite de Paz',autor:'Harpa Cristã 120 · instrumental de Kevin MacLeod (CC BY 2.0)',usuario:'',classico:true,
-  audio:'https://upload.wikimedia.org/wikipedia/commons/transcoded/2/24/Silent_Night_%28Kevin_MacLeod%29_%28ISRC_USUAN1100075%29.oga/Silent_Night_%28Kevin_MacLeod%29_%28ISRC_USUAN1100075%29.oga.mp3'},
- {id:'classico-castelo-forte',titulo:'Castelo Forte',autor:'Martinho Lutero · cantado por Gareth Hughes (CC BY-SA 3.0)',usuario:'',classico:true,
-  audio:'https://upload.wikimedia.org/wikipedia/commons/transcoded/4/45/Ein%27_Feste_Burg.ogg/Ein%27_Feste_Burg.ogg.mp3'},
- {id:'classico-graca-maravilhosa',titulo:'Graça Maravilhosa (Amazing Grace)',autor:'Sacred Harp Singing Society · domínio público',usuario:'',classico:true,
-  audio:'https://upload.wikimedia.org/wikipedia/commons/transcoded/0/01/Amazing_Grace_-_Sacred_Harp_Singing_Society.ogg/Amazing_Grace_-_Sacred_Harp_Singing_Society.ogg.mp3'}
-];
+// Louvores publicados pelos músicos da rede (tabela louvores,
+// RLS: todos ouvem, só o autor publica e apaga o dele). Sem a
+// tabela, a aba avisa ao tentar publicar. O player é fixo:
+// continua tocando ao navegar nas outras abas.
 const LS_LOUVORES='rc_louvores_locais';
 const LIMITE_AUDIO_BYTES=3*1024*1024;
 let louvoresNuvem=[], louvoresSemTabela=false, louvoresCarregados=false, louvoresSemDireitos=false;
@@ -15224,7 +15914,7 @@ function normLouvor(s){ return String(s||'').toLowerCase().normalize('NFD').repl
 function louvoresLocais(){ return lerLS(LS_LOUVORES,[]); }
 function todosLouvores(){
  const daRede=MODO_NUVEM?louvoresNuvem:louvoresLocais();
- return [...daRede,...HINOS_CLASSICOS];
+ return daRede;
 }
 function idYoutubeDe(url){
  const m=String(url||'').trim().match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
@@ -15511,11 +16201,11 @@ function renderizarLouvor(){
   aviso.textContent=!contaAtual()
    ? 'Para publicar, entre na sua conta na aba Perfil. Ouvir não precisa de conta.'
    : (MODO_NUVEM&&louvoresSemTabela)
-     ? 'Os louvores ainda estão sendo ligados. Até lá dá para ouvir os hinos clássicos, mas publicar fica bloqueado.'
+     ? 'Os louvores ainda estão sendo ligados. Até lá dá para ouvir as playlists, mas publicar fica bloqueado.'
      : 'Arquivo até 3 MB, link direto do áudio ou link do seu YouTube. Aceite a política de autoria para publicar.';
  }
  const lista=louvoresFiltrados();
- const daRede=lista.filter(l=>!l.classico), classicos=lista.filter(l=>l.classico);
+ const daRede=lista.filter(l=>!l.classico);
  const campo=document.getElementById('busca-louvor');
  const buscando=!!(campo&&campo.value.trim());
  function secao(titulo,itens,vazio){
@@ -15529,7 +16219,6 @@ function renderizarLouvor(){
  secao('Louvores da comunidade',daRede,buscando
   ? 'Nenhum louvor da comunidade com esse nome ou pessoa.'
   : 'Ninguém publicou louvor ainda. Se você é músico, o primeiro pode ser o seu.');
- secao('Hinos clássicos livres',classicos,'Nenhum hino clássico com esse nome.');
  renderizarLouvoresPerfil();
 }
 function renderizarLouvoresPerfil(){
@@ -15743,8 +16432,13 @@ function alternarPlayYoutubeLouvor(botao){
  try{
   if(playerYoutubePasta&&playerYoutubePasta.getPlayerState){
    const estado=playerYoutubePasta.getPlayerState();
-   if(estado===1||estado===3){ playerYoutubePasta.pauseVideo(); if(botao) botao.innerHTML=svgPlay(); }
-   else{ playerYoutubePasta.playVideo(); if(botao) botao.innerHTML=svgPause(); }
+   if(estado===1||estado===3){
+    try{ if(window.RC_MIDIA&&RC_MIDIA.marcarTocando) RC_MIDIA.marcarTocando('louvor-youtube',false); }catch(e){}
+    playerYoutubePasta.pauseVideo(); if(botao) botao.innerHTML=svgPlay();
+   }else{
+    try{ if(window.RC_MIDIA&&RC_MIDIA.marcarTocando) RC_MIDIA.marcarTocando('louvor-youtube',true); }catch(e){}
+    playerYoutubePasta.playVideo(); if(botao) botao.innerHTML=svgPause();
+   }
    return;
   }
  }catch(e){}
@@ -15907,7 +16601,7 @@ async function tocarYoutubeAqui(videoId,titulo,autorTexto,publicavel,opcoes){
   // Na pasta, ENDED/onError avançam para o próximo sozinho.
   let handle=null;
   handle=window.RC_MIDIA.criarYoutube(moldura,{
-   chave:'louvor-youtube',contexto:'Louvor',qualidade:'large',titulo:titulo||'Louvor',
+   chave:'louvor-youtube',contexto:'Louvor',qualidade:'small',titulo:titulo||'Louvor',
    autor:autorTexto,videoId:videoId,autoplay:autoplay,inicio:inicio,
    dados:{daPasta:daPasta,
     fila:daPasta?filaPastaLouvor.map(normalizarItemPasta):null,
@@ -16576,6 +17270,7 @@ function cabecalhoPainel(titulo,qual){
 
 // ----- Um player por vez -----
 function pausarYoutubeIncorporado(){
+ try{ if(window.RC_MIDIA&&RC_MIDIA.marcarTocando) RC_MIDIA.marcarTocando('louvor-youtube',false); }catch(e){}
  if(handleYoutubeLouvor){ try{ handleYoutubeLouvor.pause(); }catch(e){} }
  if(playerYoutubePasta){ try{ playerYoutubePasta.pauseVideo(); }catch(e){} }
  document.querySelectorAll('#louvor iframe[src*="youtube"]').forEach(f=>{
@@ -17139,15 +17834,17 @@ function renderizarPlaylistsTemaLouvor(){
 }
 renderizarPlaylistsTemaLouvor();
 
-// Se o sistema derrubou a página enquanto a música tocava, ela volta
-// na mesma faixa/fila e no mesmo segundo, sem atualizar nada na mão.
-// Passadas 2 horas, volta pausada no momento exato (sem susto).
+// Ao abrir/atualizar a pagina, o louvor volta na mesma faixa/fila
+// e no mesmo segundo, mas PAUSADO (David, 27/12: pausado nao pode
+// voltar tocando sozinho ao atualizar ou abrir e fechar o app).
+// Quem aperta o play e a pessoa. Voltar de outro app sem fechar
+// a pagina continua retomando pelo gerenciador de midia.
 function restaurarMusicaLouvorSalva(){
  if(!window.RC_MIDIA||document.visibilityState!=='visible') return;
  const salvo=window.RC_MIDIA.estadoSalvo();
  if(!salvo||!salvo.ativo) return;
  const d=salvo.ativo, dados=d.dados||{};
- const tocando=!!d.tocando&&(Date.now()-(salvo.salvoEm||0))<=2*60*60*1000;
+ const tocando=false; // restaurado pausado, sempre (ver acima)
  try{
   if(d.chave==='louvor-youtube'&&d.videoId){
    if(dados.daPasta&&Array.isArray(dados.fila)&&dados.fila.length){
@@ -17855,7 +18552,7 @@ function avisarEmBreveLivros(){
 // o player. YouTube toca dentro; The Chosen e Madalena abrem fora, direto
 // no player deles, em nova aba (a Rede fica aberta atrás).
 const FILMES_SECOES=[
- {titulo:'🎬 Filmes',itens:[
+ {titulo:'🎦 Cinema',itens:[
   {titulo:'JESUS',ano:'1979',creditos:'Direção de John Krish e Peter Sykes · Jesus Film Project, em português e 4K',
    sinopse:'A vida de Jesus do nascimento em Belém à ressurreição, seguindo o Evangelho de Lucas, palavra por palavra.',
    youtube:'6zNYUxSBd4A'},
@@ -18043,14 +18740,104 @@ function alternarCorpoFilme(btn,corpo,montar){
  else{ corpo.style.display='none'; corpo.innerHTML=''; delete corpo.dataset.montado; }
  btn.setAttribute('aria-expanded',abrirCorpo?'true':'false');
 }
-function capaDoFilme(filme){
- // A própria capa do filme: thumbnail oficial do vídeo dele.
- // Série: capa do primeiro episódio. Sem vídeo (The Chosen e os
- // de fora), volta null e o cartão usa fundo bonito com o título.
- const id=filme.youtube||
-  (filme.episodios&&filme.episodios[0]&&filme.episodios[0][1])||
-  (filme.superbook?SUPERBOOK_TEMPORADAS[0].eps[0][1]:null);
- return id?('https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'):null;
+// Capa ilustrada de TODOS os titulos do Cinema (David,
+// 27/12/2026): cena leve em SVG embutido por filme, sobre
+// degrade proprio, sem thumbnail e sem link externo - a
+// fileira nao baixa imagem nenhuma no celular fraco.
+const CAPAS_CINEMA_CENAS={
+ cruz:'<circle cx="74" cy="54" r="36" fill="rgba(255,243,196,.5)"/><path d="M69 14 h10 v20 h20 v10 H79 v52 h-10 V44 H49 V34 h20 Z" fill="#f5d67b"/>',
+ estrela:'<circle cx="24" cy="26" r="1.8" fill="#fff"/><circle cx="126" cy="20" r="1.6" fill="#fff"/><circle cx="44" cy="56" r="1.4" fill="#ffe9a8"/><circle cx="110" cy="60" r="1.4" fill="#fff"/><path d="M74 6 L80 38 L114 44 L85 57 L90 92 L74 65 L58 92 L63 57 L34 44 L68 38 Z" fill="#f5d67b"/><path d="M74 28 v46 M52 48 h44" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/>',
+ tumulo:'<circle cx="74" cy="82" r="27" fill="#fff3c4"/><path d="M74 30 v13 M36 46 l9 10 M112 46 l-9 10 M24 82 h14 M110 82 h14" stroke="#ffe9a8" stroke-width="4" stroke-linecap="round"/><path d="M50 140 v-30 a24 24 0 0 1 48 0 v30 Z" fill="rgba(0,0,0,.45)"/><circle cx="106" cy="130" r="12" fill="rgba(255,255,255,.35)"/>',
+ tenda:'<circle cx="118" cy="28" r="11" fill="#fff3c4"/><circle cx="26" cy="24" r="1.8" fill="#fff"/><circle cx="52" cy="40" r="1.5" fill="#fff"/><circle cx="88" cy="18" r="1.6" fill="#ffe9a8"/><path d="M74 52 L118 122 H30 Z" fill="#8a5a33"/><path d="M74 52 L94 122 H54 Z" fill="#6d4525"/><path d="M74 86 L86 122 H62 Z" fill="#2b1a0e"/>',
+ mar:'<path d="M0 20 Q26 44 20 78 Q16 104 30 132 L0 132 Z" fill="rgba(125,211,252,.75)"/><path d="M148 20 Q122 44 128 78 Q132 104 118 132 L148 132 Z" fill="rgba(125,211,252,.75)"/><path d="M52 132 L70 62 H78 L96 132 Z" fill="#e7c98a"/><path d="M74 30 v34 M74 30 q12 4 8 16" stroke="#7c4a21" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="74" cy="24" r="7" fill="#fff3c4"/>',
+ presepio:'<path d="M74 8 L78 26 L96 30 L80 38 L84 56 L74 44 L64 56 L68 38 L52 30 L70 26 Z" fill="#f5d67b"/><path d="M22 74 L74 48 L126 74 L118 84 L74 62 L30 84 Z" fill="#6d4525"/><path d="M38 82 v44 M110 82 v44" stroke="#8a5a33" stroke-width="7"/><path d="M52 118 h44 l-6 14 H58 Z" fill="#a9743f"/><circle cx="74" cy="112" r="10" fill="#fff3c4"/>',
+ funda:'<circle cx="104" cy="34" r="13" fill="#d6d3cd"/><path d="M30 118 Q34 62 92 42" stroke="#e7c98a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M30 118 L52 132" stroke="#8a5a33" stroke-width="6" stroke-linecap="round"/><circle cx="118" cy="96" r="17" fill="rgba(0,0,0,.4)"/><path d="M104 84 h28 M104 98 h28" stroke="rgba(255,255,255,.35)" stroke-width="4"/>',
+ templo:'<path d="M74 18 L128 46 H20 Z" fill="#f5d67b"/><path d="M26 58 h96 M26 116 h96" stroke="#fff3c4" stroke-width="6"/><path d="M36 58 v58 M58 58 v58 M90 58 v58 M112 58 v58" stroke="#e7c98a" stroke-width="9"/><rect x="66" y="78" width="16" height="38" fill="rgba(0,0,0,.45)"/>',
+ coroa:'<path d="M30 96 L24 44 L56 70 L74 34 L92 70 L124 44 L118 96 Z" fill="#f5d67b"/><rect x="30" y="96" width="88" height="13" rx="4" fill="#d9a93f"/><circle cx="24" cy="40" r="6" fill="#fff3c4"/><circle cx="74" cy="30" r="7" fill="#fff3c4"/><circle cx="124" cy="40" r="6" fill="#fff3c4"/><circle cx="52" cy="84" r="6" fill="#c2410c"/><circle cx="74" cy="80" r="7" fill="#1d4ed8"/><circle cx="96" cy="84" r="6" fill="#15803d"/>',
+ escada:'<circle cx="96" cy="26" r="20" fill="rgba(255,243,196,.65)"/><path d="M34 130 L96 30 M58 130 L114 44" stroke="#e7c98a" stroke-width="6" stroke-linecap="round"/><path d="M44 106 h24 M56 84 h24 M68 62 h24 M80 42 h22" stroke="#fff3c4" stroke-width="5" stroke-linecap="round"/>',
+ pergaminho:'<rect x="40" y="30" width="68" height="88" rx="6" fill="#f7ead0"/><circle cx="40" cy="30" r="9" fill="#d9b978"/><circle cx="108" cy="30" r="9" fill="#d9b978"/><circle cx="40" cy="118" r="9" fill="#d9b978"/><circle cx="108" cy="118" r="9" fill="#d9b978"/><path d="M54 52 h40 M54 68 h40 M54 84 h28" stroke="#8a6d3b" stroke-width="5" stroke-linecap="round"/><path d="M88 96 q8 12 0 18 q-8-6 0-18" fill="#7dd3fc"/>',
+ colunas:'<path d="M18 34 h112" stroke="#e7c98a" stroke-width="8"/><path d="M34 38 v84 M114 38 v84" stroke="#d6c39a" stroke-width="13"/><path d="M64 38 l8 30 l-10 24 l12 30" stroke="#fff3c4" stroke-width="6" fill="none"/><path d="M20 126 h108" stroke="#e7c98a" stroke-width="8"/>',
+ tunica:'<path d="M74 26 L128 124 H20 Z" fill="#c9a35f"/><path d="M74 26 L98 124 H74 Z" fill="#a9823f"/><path d="M30 108 a52 52 0 0 1 88 0" stroke="#ef4444" stroke-width="7" fill="none"/><path d="M40 110 a40 40 0 0 1 68 0" stroke="#f59e0b" stroke-width="7" fill="none"/><path d="M50 112 a28 28 0 0 1 48 0" stroke="#22c55e" stroke-width="7" fill="none"/>',
+ estrada:'<circle cx="74" cy="40" r="24" fill="#fff3c4"/><path d="M74 8 v10 M40 22 l7 8 M108 22 l-7 8" stroke="#ffe9a8" stroke-width="4" stroke-linecap="round"/><path d="M56 140 L70 66 h8 L92 140 Z" fill="#57534e"/><path d="M74 76 v12 M74 98 v14 M74 122 v14" stroke="#f5d67b" stroke-width="4"/>',
+ cidade:'<path d="M22 124 V70 h20 V48 h18 v76 M88 124 V56 h18 v-14 h20 v82" fill="#d9a93f"/><path d="M60 124 V84 a14 14 0 0 1 28 0 v40 Z" fill="#fff3c4"/><circle cx="74" cy="30" r="13" fill="#fff3c4"/><path d="M34 84 h6 M34 100 h6 M98 74 h6 M98 92 h6" stroke="#7c4a21" stroke-width="5"/>',
+ arca:'<path d="M18 74 a62 62 0 0 1 112 0" stroke="#ef4444" stroke-width="7" fill="none"/><path d="M28 76 a50 50 0 0 1 92 0" stroke="#f59e0b" stroke-width="7" fill="none"/><path d="M38 78 a38 38 0 0 1 72 0" stroke="#22c55e" stroke-width="7" fill="none"/><rect x="46" y="74" width="56" height="20" rx="4" fill="#8a5a33"/><path d="M30 96 h88 l-12 26 H44 Z" fill="#6d4525"/><path d="M14 132 q12-8 24 0 t24 0 t24 0 t24 0 t24 0" stroke="#7dd3fc" stroke-width="5" fill="none"/>',
+ trigo:'<path d="M44 132 V58 M74 132 V44 M104 132 V58" stroke="#e7c98a" stroke-width="5" stroke-linecap="round"/><path d="M44 58 q-16-6-14-24 q16 4 14 24 M44 74 q16-6 14-24 q-16 4-14 24 M74 44 q-16-6-14-24 q16 4 14 24 M74 62 q16-6 14-24 q-16 4-14 24 M104 58 q-16-6-14-24 q16 4 14 24 M104 74 q16-6 14-24 q-16 4-14 24" fill="#f5d67b"/><circle cx="122" cy="26" r="12" fill="#fff3c4"/>',
+ pomba:'<circle cx="74" cy="58" r="38" fill="rgba(255,243,196,.45)"/><path d="M40 92 Q30 58 62 48 Q58 30 78 24 Q76 42 90 50 Q112 44 116 62 Q96 66 88 82 Q66 104 40 92 Z" fill="#fff"/><circle cx="84" cy="44" r="3.5" fill="#334155"/><path d="M92 48 l14 4 l-13 6 Z" fill="#f59e0b"/><path d="M52 96 q10 10 26 8" stroke="#dbeafe" stroke-width="5" fill="none"/>',
+ chamas:'<path d="M40 118 Q22 88 40 58 Q44 78 54 84 Q58 62 48 40 Q76 66 66 98 Q60 120 40 118 Z" fill="#f97316"/><path d="M82 122 Q62 88 82 52 Q88 76 98 82 Q104 58 92 34 Q124 64 112 100 Q104 124 82 122 Z" fill="#ef4444"/><path d="M66 122 Q54 100 66 80 Q70 94 78 98 Q80 84 74 70 Q94 90 88 110 Q84 124 66 122 Z" fill="#fbbf24"/>',
+ barco:'<path d="M74 24 v62" stroke="#8a5a33" stroke-width="6"/><path d="M78 28 L112 82 H78 Z" fill="#fff7e0"/><path d="M70 40 L42 82 h28 Z" fill="#f5d67b"/><path d="M24 92 h100 l-14 28 H40 Z" fill="#6d4525"/><path d="M10 134 q12-8 24 0 t24 0 t24 0 t24 0 t24 0" stroke="#7dd3fc" stroke-width="5" fill="none"/>',
+ peixe:'<path d="M22 76 Q58 38 96 62 Q118 76 128 76 Q118 76 96 90 Q58 114 22 76 Z" fill="none" stroke="#f5d67b" stroke-width="7"/><circle cx="48" cy="70" r="5" fill="#f5d67b"/><path d="M30 116 q14-10 28 0 t28 0 t28 0" stroke="rgba(255,255,255,.5)" stroke-width="5" fill="none"/>',
+ livro:'<circle cx="74" cy="44" r="30" fill="rgba(255,243,196,.5)"/><path d="M74 62 Q52 48 26 54 V118 Q52 112 74 126 Q96 112 122 118 V54 Q96 48 74 62 Z" fill="#fff7e0"/><path d="M74 62 v64" stroke="#d9b978" stroke-width="5"/><path d="M38 72 q14-4 26 4 M38 90 q14-4 26 4 M84 76 q12-8 26-4 M84 94 q12-8 26-4" stroke="#b45309" stroke-width="4" fill="none"/>',
+ castelo:'<path d="M34 124 V58 h16 V44 h14 v14 h20 V44 h14 v14 h16 v66 Z" fill="#c7d2fe"/><path d="M74 44 V22 l22 7 l-22 7" fill="#ef4444"/><path d="M62 124 v-24 a12 12 0 0 1 24 0 v24 Z" fill="#312e81"/><circle cx="46" cy="78" r="5" fill="#f5d67b"/><circle cx="102" cy="78" r="5" fill="#f5d67b"/>',
+ correntes:'<circle cx="74" cy="46" r="30" fill="rgba(255,243,196,.5)"/><path d="M70 24 h8 v12 h12 v8 H78 v26 h-8 V44 H58 v-8 h12 Z" fill="#f5d67b"/><path d="M28 108 a14 14 0 1 1 20 12 M100 96 a14 14 0 1 1 20 12" stroke="#cbd5e1" stroke-width="7" fill="none"/><path d="M56 104 l14-10 M92 104 l-14-10" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round"/>',
+ harpa:'<path d="M48 24 Q104 30 96 78 Q90 112 58 126 L48 126 Z" fill="none" stroke="#f5d67b" stroke-width="8"/><path d="M60 40 V118 M72 44 V110 M84 52 V98" stroke="#fff3c4" stroke-width="4"/><circle cx="48" cy="24" r="8" fill="#d9a93f"/>',
+ fogocasa:'<path d="M28 82 L74 42 L120 82 L110 92 L74 60 L38 92 Z" fill="#7c2d12"/><rect x="44" y="88" width="60" height="40" fill="#9a3412"/><path d="M74 124 Q58 104 74 82 Q78 96 86 100 Q88 88 82 76 Q102 96 92 116 Q86 128 74 124 Z" fill="#f97316"/><path d="M74 120 Q66 108 74 96 Q82 108 74 120 Z" fill="#fbbf24"/>',
+ porta:'<rect x="46" y="22" width="56" height="108" rx="6" fill="#f5d67b"/><rect x="56" y="32" width="36" height="98" rx="4" fill="#fff3c4"/><circle cx="86" cy="82" r="4" fill="#b45309"/><path d="M30 140 h88" stroke="rgba(255,255,255,.55)" stroke-width="6" stroke-linecap="round"/>',
+ bola:'<path d="M14 124 h120 M74 124 V84 M44 124 a30 30 0 0 1 60 0" stroke="rgba(255,255,255,.7)" stroke-width="5" fill="none"/><circle cx="74" cy="52" r="26" fill="#fff"/><path d="M74 38 l12 10 l-5 15 H67 l-5-15 Z" fill="#1f2937"/><path d="M74 38 V26 M86 48 l12-4 M81 63 l8 10 M67 63 l-8 10 M62 48 l-12-4" stroke="#1f2937" stroke-width="4"/>',
+ nota:'<circle cx="112" cy="34" r="14" fill="#fff3c4"/><ellipse cx="52" cy="112" rx="17" ry="12" fill="#f5d67b" transform="rotate(-18 52 112)"/><ellipse cx="102" cy="100" rx="17" ry="12" fill="#f5d67b" transform="rotate(-18 102 100)"/><path d="M68 108 V36 L118 24 V96" stroke="#f5d67b" stroke-width="8" fill="none"/><path d="M68 36 L118 24 v18 L68 54 Z" fill="#d9a93f"/>',
+ quadro:'<rect x="22" y="30" width="104" height="76" rx="6" fill="#14532d"/><rect x="22" y="30" width="104" height="76" rx="6" fill="none" stroke="#a9743f" stroke-width="7"/><path d="M70 48 h8 v12 h12 v8 H78 v20 h-8 V68 H58 v-8 h12 Z" fill="#fff"/><path d="M40 122 l-8 16 M108 122 l8 16" stroke="#a9743f" stroke-width="6"/>',
+ igreja:'<path d="M44 128 V76 L74 52 L104 76 V128 Z" fill="#e7e5e4"/><path d="M70 30 h8 v12 h12 v8 H78 v14 h-8 V50 H58 v-8 h12 Z" fill="#f5d67b"/><path d="M62 128 v-26 a12 12 0 0 1 24 0 v26 Z" fill="#57534e"/><path d="M104 128 Q92 106 106 88 Q110 100 118 104 Q120 92 114 82 Q132 100 124 118 Q118 130 104 128 Z" fill="#f97316"/>',
+ cruzcidade:'<path d="M8 132 V78 h24 v54 M116 132 V70 h24 v62 M36 132 V96 h18 v36 M94 132 V96 h18 v36" fill="rgba(0,0,0,.5)"/><circle cx="74" cy="52" r="34" fill="rgba(255,243,196,.45)"/><path d="M69 20 h10 v18 h18 v10 H79 v44 h-10 V48 H51 V38 h18 Z" fill="#f5d67b"/><path d="M16 92 h6 M16 108 h6 M124 86 h6 M124 102 h6" stroke="#fde68a" stroke-width="5"/>',
+ gelo:'<circle cx="74" cy="44" r="22" fill="#fff3c4"/><path d="M8 104 h132 l-10 34 H20 Z" fill="#dbeafe"/><path d="M30 112 l22 10 l-12 10 M84 110 l18 12 l-20 8 M58 118 l14-8" stroke="#60a5fa" stroke-width="4" fill="none"/><path d="M118 104 l6-30 l8 30 M24 104 l6-24 l7 24" fill="#166534"/>',
+ arvore:'<circle cx="74" cy="52" r="38" fill="rgba(255,243,196,.4)"/><path d="M68 132 L72 84 h6 L82 132 Z" fill="#6d4525"/><path d="M74 88 Q50 72 40 48 M74 80 Q98 66 108 42" stroke="#6d4525" stroke-width="7" fill="none"/><circle cx="44" cy="44" r="20" fill="#22c55e"/><circle cx="104" cy="40" r="22" fill="#16a34a"/><circle cx="74" cy="30" r="24" fill="#4ade80"/>',
+ nuvens:'<circle cx="74" cy="34" r="20" fill="#fff3c4"/><path d="M30 86 a18 18 0 0 1 34-8 a22 22 0 0 1 42 4 a16 16 0 0 1 14 18 H38 a14 14 0 0 1-8-14 Z" fill="#fff"/><path d="M44 118 h60 M56 132 h44" stroke="rgba(255,255,255,.75)" stroke-width="7" stroke-linecap="round"/>',
+ carta:'<rect x="24" y="44" width="100" height="68" rx="8" fill="#fff7e0"/><path d="M26 50 L74 88 L122 50" stroke="#d9b978" stroke-width="6" fill="none"/><path d="M74 104 q-16-14-8-24 q6-7 14 0 q8-7 14 0 q8 10-8 24 l-12 8 Z" fill="#ef4444" transform="translate(-6 -4) scale(.92)"/>',
+ maos:'<circle cx="74" cy="44" r="28" fill="rgba(255,243,196,.5)"/><path d="M70 26 h8 v10 h10 v8 H78 v22 h-8 V44 H60 v-8 h10 Z" fill="#f5d67b"/><path d="M24 96 Q48 78 70 92 Q74 96 78 92 Q100 78 124 96 L116 122 Q92 106 74 114 Q56 106 32 122 Z" fill="#e7c98a"/>'
+};
+const CAPAS_CINEMA={
+ 'JESUS':['cruz','#2e6ea8','#0b2a4a'],
+ 'Os 3 Reis / The Chosen':['estrela','#0a2447','#16281a'],
+ 'Madalena':['tumulo','#f2b879','#5c3a4d'],
+ 'Abraão':['tenda','#1e3a5f','#0b1e33'],
+ 'Moisés':['mar','#155e75','#082f3a'],
+ 'José, o Pai de Jesus':['presepio','#334155','#111827'],
+ 'Davi':['funda','#7c5a2e','#3a2a12'],
+ 'Salomão':['templo','#8a6d1f','#3d2f08'],
+ 'Ester':['coroa','#7e22ce','#3b0764'],
+ 'Jacó':['escada','#1d4ed8','#172554'],
+ 'Jeremias':['pergaminho','#57534e','#1c1917'],
+ 'Sansão e Dalila (1996)':['colunas','#9a3412','#431407'],
+ 'José do Egito':['tunica','#b45309','#451a03'],
+ 'Paulo':['estrada','#0369a1','#082f49'],
+ 'O Apocalipse':['cidade','#713f12','#1c1005'],
+ 'A Arca de Noé':['arca','#2563eb','#172554'],
+ 'A História de Rute':['trigo','#a16207','#422006'],
+ 'O Evangelho Segundo João':['pomba','#0f766e','#042f2e'],
+ 'Atos dos Apóstolos':['chamas','#7c2d12','#2a0e04'],
+ 'Pedro: A Redenção':['barco','#155e75','#0c2d3a'],
+ 'The Chosen — Grátis':['peixe','#164e63','#082f3a'],
+ 'Jesus de Nazaré':['cruz','#7c4a21','#2b1a0e'],
+ 'Superbook':['livro','#2563eb','#1e3a8a'],
+ 'Jesus, Um Reino Sem Fronteiras':['castelo','#7c3aed','#2e1065'],
+ 'O Rei dos Reis (1927)':['coroa','#44403c','#0c0a09'],
+ 'Barrabás':['correntes','#3f3f46','#09090b'],
+ 'Sansão e Dalila (1949)':['colunas','#854d0e','#422006'],
+ 'David e Betsabá':['harpa','#6d28d9','#2e1065'],
+ 'À Prova de Fogo':['fogocasa','#9a3412','#2a0e04'],
+ 'Quarto de Guerra':['porta','#7e22ce','#2a0645'],
+ 'Desafiando Gigantes':['bola','#15803d','#052e16'],
+ 'Eu Só Posso Imaginar':['nota','#0369a1','#0c2d4d'],
+ 'Deus Não Está Morto 2':['quadro','#166534','#052e16'],
+ 'Deus Não Está Morto 3':['igreja','#57534e','#1c1917'],
+ 'Você Acredita?':['cruzcidade','#1e293b','#020617'],
+ 'Superação: O Milagre da Fé':['gelo','#38bdf8','#0c4a6e'],
+ 'Milagres do Paraíso':['arvore','#16a34a','#052e16'],
+ 'O Céu é de Verdade':['nuvens','#38bdf8','#1d4ed8'],
+ 'Cartas para Deus':['carta','#b45309','#451a03'],
+ 'O Poder da Graça':['maos','#0f766e','#022c22']
+};
+function capaIlustrada(filme){
+ const conf=CAPAS_CINEMA[filme.titulo]||['cruz','#14406e','#0a2447'];
+ const sem=document.createElement('span');
+ sem.className='capa-sem-foto capa-ilustrada';
+ sem.style.background='linear-gradient(180deg,'+conf[1]+' 0%,'+conf[2]+' 100%)';
+ const arte=document.createElement('span'); arte.className='capa-ilustracao';
+ arte.setAttribute('aria-hidden','true');
+ arte.innerHTML='<svg viewBox="0 0 148 150" preserveAspectRatio="xMidYMid slice">'
+  +(CAPAS_CINEMA_CENAS[conf[0]]||CAPAS_CINEMA_CENAS.cruz)
+  +'<path d="M0 124 Q40 106 78 118 T148 112 V150 H0 Z" fill="rgba(0,0,0,.38)"/></svg>';
+ const t=document.createElement('b'); t.textContent=filme.titulo;
+ sem.append(arte,t);
+ return sem;
 }
 function montarCorpoFilme(filme,c){
  const sin=document.createElement('p'); sin.className='filme-sinopse'; sin.textContent=filme.sinopse;
@@ -18120,17 +18907,8 @@ function gradeTemporadas(temporadas,fora){
 function renderizarFilmes(){
  const caixa=document.getElementById('filmes-conteudo'); if(!caixa||filmesRenderizado) return;
  filmesRenderizado=true;
- // Capa só carrega quando a fileira aparece na tela (A12 leve):
- // a imagem nasce sem src e ganha o endereço ao entrar na tela.
- const obsCapas=('IntersectionObserver' in window)?new IntersectionObserver(entradas=>{
-  entradas.forEach(en=>{
-   if(!en.isIntersecting) return;
-   en.target.querySelectorAll('img[data-capa]').forEach(img=>{
-    img.src=img.dataset.capa; delete img.dataset.capa;
-   });
-   obsCapas.unobserve(en.target);
-  });
- },{rootMargin:'120px'}):null;
+ // Capas ilustradas embutidas (SVG): nada carrega de fora,
+ // a fileira abre leve mesmo no celular fraco.
  FILMES_SECOES.forEach(secao=>{
   const h=document.createElement('h3'); h.className='filmes-fileira-titulo';
   h.textContent=secao.titulo;
@@ -18144,21 +18922,7 @@ function renderizarFilmes(){
    cartao.setAttribute('aria-label','Ver '+filme.titulo);
    cartao.setAttribute('aria-expanded','false');
    const capa=document.createElement('span'); capa.className='filme-capa';
-   const urlCapa=capaDoFilme(filme);
-   if(urlCapa){
-    const img=document.createElement('img');
-    img.alt='Capa de '+filme.titulo; img.loading='lazy'; img.decoding='async';
-    if(obsCapas) img.dataset.capa=urlCapa; else img.src=urlCapa;
-    img.onerror=()=>{ img.remove(); capa.appendChild(semFoto()); };
-    capa.appendChild(img);
-   }else capa.appendChild(semFoto());
-   function semFoto(){
-    const sem=document.createElement('span'); sem.className='capa-sem-foto';
-    const orn=document.createElement('span'); orn.className='orn'; orn.textContent='✦';
-    const t=document.createElement('b'); t.textContent=filme.titulo;
-    sem.append(orn,t);
-    return sem;
-   }
+   capa.appendChild(capaIlustrada(filme));
    if(filme.ano){
     const ano=document.createElement('span'); ano.className='capa-ano';
     ano.textContent=filme.ano; capa.appendChild(ano);
@@ -18187,7 +18951,6 @@ function renderizarFilmes(){
    fileira.appendChild(cartao);
   });
   caixa.append(h,fileira,detalhe);
-  if(obsCapas) obsCapas.observe(fileira);
  });
 }
 
@@ -19386,6 +20149,8 @@ document.addEventListener('visibilitychange',function(){
 <script src="jogo-davi.js"></script>
 <script src="jogo-golias.js"></script>
 <script src="jogo-arca.js"></script>
+<script src="jogo-egito.js"></script>
+<script src="notificacoes-push.js"></script>
 <script src="jogo-viuva.js"></script>
 <script src="jogo-memoria.js"></script>
 <script src="jogo-infiltrado.js"></script>
@@ -19393,7 +20158,10 @@ document.addEventListener('visibilitychange',function(){
 <script src="jogo-desenho.js"></script>
 <script src="jogo-stop.js"></script>
 <script src="jogo-uno.js"></script>
+<script src="enem-biblico.js"></script>
+<script src="biblia-365.js"></script>
 <script src="jogo-salve.js"></script>
+<script src="playerzinho.js"></script>
 <script>
 // Voltou pro app com jogo em andamento: reabre o jogo pausado onde
 // estava (David, 2026-12-26: bloquear a tela/trocar de app nao
@@ -19562,6 +20330,7 @@ document.addEventListener('visibilitychange',function(){
   ['.jd-tela',null,'fecharJogoDavi3D'],
   ['.jg-tela','golias','fecharJogoGolias'],
   ['.ja-tela','arca','fecharJogoArca'],
+  ['.je-tela','egito','fecharJogoEgito'],
   ['.jv-tela','viuva','fecharJogoViuva'],
   ['.jm-tela','memoria','fecharJogoMemoria'],
   ['.ji-tela','infiltrado','fecharJogoInfiltrado'],

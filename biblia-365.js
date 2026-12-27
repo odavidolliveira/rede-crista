@@ -1,0 +1,923 @@
+// ===== Bíblia em 365 dias + Diário-livro (pacote pendente, NÃO publicado) =====
+// Pedido do David (27/12/2026), esboço aprovado:
+// A) "Leia a Bíblia em 365 dias!" na aba Bíblia (pra baixo): gabarito
+//    com o texto do dia (plano determinístico pelos 66 livros,
+//    ~3-4 capítulos/dia), calendário completando (marcar dia lido),
+//    barra de progresso, prova final (quiz) -> certificado digital
+//    baixável/compartilhável (layout padrão igual ao do Enem:
+//    slogan e data sempre no mesmo lugar; antes de gerar, um
+//    bloco pede o nome e o certificado sai com ele) e botão da
+//    camisa 2027 (R$ 59,90 +
+//    frete, P/M/G/GG) liberado só com certificado, sem checkout
+//    agora ("em breve").
+// B) Diário dela: abre por cima da aba atual com efeito de livro
+//    (sobe e abre; fecha e desce), folhas virando, zoom, teclado
+//    removível (mostrar/esconder área de escrever), fita 🎀,
+//    caneta com brilho, marca-textos, tema na cor escolhida.
+//    Reusa o Diário existente (rc_diario/diarioNuvem via
+//    minhasEntradasDiario/adicionarAoDiario); só as decorações do
+//    livro (tema, fita, marca-texto, brilho) vão numa chave nova
+//    por conta: rc_diario_livro. Progresso dos 365: chave nova
+//    rc_biblia365, por conta (chaveProgresso), neste aparelho.
+//    NUNCA zera progresso/horas/cronômetros existentes.
+// Leve no A12: só transform/opacity, sem biblioteca externa,
+// sem imagem pesada (certificado desenhado em canvas na hora).
+(function () {
+  'use strict';
+
+  // ---------- lógica pura (testável em node, sem DOM) ----------
+  // Capítulos de cada livro, na ordem canônica (66 livros).
+  var CAPS = [50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22];
+  var TOTAL_CAPS = CAPS.reduce(function (a, b) { return a + b; }, 0); // 1189
+  var DIAS = 365;
+  // A prova (vestibular) só libera ao completar os 365 dias, ou
+  // para quem já tem certificado (refazer/ver). Sem atalho.
+  var PROVA_LIBERA_AO_COMPLETAR = true;
+  var PROVA_PERGUNTAS = 20, PROVA_NOTA_MINIMA = 14; // 70%
+
+  // Capítulo "plano" (0..1188) -> {livro, cap} (cap 0-based).
+  var ACUM = [];
+  CAPS.reduce(function (a, c) { ACUM.push(a); return a + c; }, 0);
+  function capituloDoIndice(idx) {
+    var livro = 0;
+    while (livro < 65 && ACUM[livro + 1] <= idx) livro++;
+    return { livro: livro, cap: idx - ACUM[livro] };
+  }
+  // Dia do plano (1..365) -> lista de {livro, cap}. Determinístico:
+  // fatia os 1189 capítulos em 365 partes iguais (3 ou 4 por dia).
+  function planoDoDia(dia) {
+    dia = Math.max(1, Math.min(DIAS, dia | 0));
+    var ini = Math.floor((dia - 1) * TOTAL_CAPS / DIAS);
+    var fim = Math.floor(dia * TOTAL_CAPS / DIAS);
+    var lista = [];
+    for (var i = ini; i < fim; i++) lista.push(capituloDoIndice(i));
+    return lista;
+  }
+  // Agrupa capítulos seguidos do mesmo livro: "Gênesis 1–3".
+  function resumirPlano(lista, nomes) {
+    var partes = [];
+    lista.forEach(function (c) {
+      var u = partes[partes.length - 1];
+      if (u && u.livro === c.livro && u.fim === c.cap - 1) u.fim = c.cap;
+      else partes.push({ livro: c.livro, ini: c.cap, fim: c.cap });
+    });
+    return partes.map(function (p) {
+      return nomes[p.livro] + ' ' + (p.ini + 1) +
+        (p.fim > p.ini ? '–' + (p.fim + 1) : '');
+    }).join(' · ');
+  }
+  function contarLidos(lidos) {
+    var n = 0;
+    for (var d = 1; d <= DIAS; d++) if (lidos && lidos[d]) n++;
+    return n;
+  }
+  function provaLiberada(estado) {
+    if (!estado) return false;
+    if (estado.certificado) return true;
+    return PROVA_LIBERA_AO_COMPLETAR && contarLidos(estado.lidos) >= DIAS;
+  }
+  // Dia atual do plano a partir da data de início (AAAA-MM-DD).
+  function diaAtual(inicio, hoje) {
+    if (!inicio) return 1;
+    var a = new Date(inicio + 'T12:00:00'), b = new Date(hoje);
+    b.setHours(12, 0, 0, 0);
+    var diff = Math.round((b - a) / 86400000) + 1;
+    return Math.max(1, Math.min(DIAS, diff));
+  }
+  function dataDoDia(inicio, dia) {
+    var d = new Date((inicio || '2027-01-01') + 'T12:00:00');
+    d.setDate(d.getDate() + (dia - 1));
+    return d;
+  }
+
+  var PERGUNTAS = [
+    ['Qual é o primeiro livro da Bíblia?', ['Êxodo', 'Gênesis', 'Salmos', 'Mateus'], 1],
+    ['Quem construiu a arca por ordem de Deus?', ['Abraão', 'Moisés', 'Noé', 'José'], 2],
+    ['Em que dia Deus descansou da criação?', ['Sexto', 'Primeiro', 'Sétimo', 'Terceiro'], 2],
+    ['Quem libertou o povo de Israel do Egito?', ['Josué', 'Moisés', 'Samuel', 'Elias'], 1],
+    ['Onde Moisés recebeu os Dez Mandamentos?', ['Monte Carmelo', 'Monte Sinai', 'Rio Jordão', 'Belém'], 1],
+    ['Quem venceu o gigante Golias?', ['Saul', 'Sansão', 'Davi', 'Gideão'], 2],
+    ['Quantos livros tem a Bíblia?', ['40', '73', '12', '66'], 3],
+    ['Quantos salmos tem o livro de Salmos?', ['100', '150', '66', '120'], 1],
+    ['Quem foi engolido por um grande peixe?', ['Jonas', 'Daniel', 'Jeremias', 'Amós'], 0],
+    ['Quem foi lançado na cova dos leões?', ['José', 'Ezequiel', 'Daniel', 'Isaías'], 2],
+    ['Onde ficava a força de Sansão?', ['Nos braços', 'No cabelo', 'Na voz', 'Nos olhos'], 1],
+    ['Em que cidade Jesus nasceu?', ['Nazaré', 'Jerusalém', 'Belém', 'Cafarnaum'], 2],
+    ['Qual foi o primeiro milagre de Jesus?', ['Curar um cego', 'Multiplicar pães', 'Andar sobre as águas', 'Transformar água em vinho'], 3],
+    ['Quantos apóstolos Jesus escolheu?', ['10', '12', '7', '70'], 1],
+    ['Quem negou Jesus três vezes?', ['João', 'Judas', 'Tomé', 'Pedro'], 3],
+    ['Qual é o último livro da Bíblia?', ['Judas', 'Apocalipse', 'Hebreus', 'Malaquias'], 1],
+    ['Como Paulo se chamava antes de se converter?', ['Barnabé', 'Silas', 'Saulo', 'Timóteo'], 2],
+    ['Qual é o maior mandamento?', ['Não matar', 'Guardar o sábado', 'Amar a Deus de todo o coração', 'Honrar pai e mãe'], 2],
+    ['Quem foi vendido pelos irmãos e levado ao Egito?', ['Benjamim', 'José', 'Judá', 'Rúben'], 1],
+    ['Em quantos dias Jesus ressuscitou?', ['No terceiro dia', 'No sétimo dia', 'No mesmo dia', 'Depois de 40 dias'], 0],
+    ['Quem escreveu a maioria das cartas do Novo Testamento?', ['Pedro', 'João', 'Tiago', 'Paulo'], 3],
+    ['Qual torre os homens tentaram construir até o céu?', ['Torre de Babel', 'Torre de Davi', 'Torre de Siloé', 'Torre de Hananel'], 0]
+  ];
+  // Sorteio determinístico por semente (mesma prova p/ mesma semente).
+  function selecionarPerguntas(semente, quantas) {
+    var idx = PERGUNTAS.map(function (_, i) { return i; });
+    var x = (semente >>> 0) || 1;
+    function rnd() { x = (x * 1103515245 + 12345) & 0x7fffffff; return x / 0x7fffffff; }
+    for (var i = idx.length - 1; i > 0; i--) {
+      var j = Math.floor(rnd() * (i + 1)), t = idx[i]; idx[i] = idx[j]; idx[j] = t;
+    }
+    return idx.slice(0, quantas || PROVA_PERGUNTAS).map(function (i) {
+      var p = PERGUNTAS[i];
+      return { pergunta: p[0], opcoes: p[1], certa: p[2] };
+    });
+  }
+  function corrigirProva(perguntas, respostas) {
+    var acertos = 0;
+    perguntas.forEach(function (p, i) { if (respostas[i] === p.certa) acertos++; });
+    return { acertos: acertos, total: perguntas.length,
+             passou: acertos >= PROVA_NOTA_MINIMA };
+  }
+
+  var PURA = { CAPS: CAPS, TOTAL_CAPS: TOTAL_CAPS, DIAS: DIAS,
+    PROVA_LIBERA_AO_COMPLETAR: PROVA_LIBERA_AO_COMPLETAR,
+    PROVA_PERGUNTAS: PROVA_PERGUNTAS, PROVA_NOTA_MINIMA: PROVA_NOTA_MINIMA,
+    planoDoDia: planoDoDia, resumirPlano: resumirPlano,
+    contarLidos: contarLidos, provaLiberada: provaLiberada,
+    diaAtual: diaAtual, dataDoDia: dataDoDia,
+    selecionarPerguntas: selecionarPerguntas, corrigirProva: corrigirProva };
+  if (typeof module !== 'undefined' && module.exports) module.exports = PURA;
+  if (typeof document === 'undefined') return;
+  if (window.RC_B365) return;
+
+  // ---------- armazenamento (chaves novas, por conta) ----------
+  var LS_365 = 'rc_biblia365', LS_LIVRO = 'rc_diario_livro';
+  function ler(chave, padrao) {
+    try {
+      if (typeof lerLS === 'function') return lerLS(chave, padrao);
+      var v = localStorage.getItem(chave);
+      return v ? JSON.parse(v) : padrao;
+    } catch (e) { return padrao; }
+  }
+  function gravar(chave, valor) {
+    try {
+      if (typeof gravarLS === 'function') return gravarLS(chave, valor);
+      localStorage.setItem(chave, JSON.stringify(valor)); return true;
+    } catch (e) { return false; }
+  }
+  function minhaChave() {
+    try { if (typeof chaveProgresso === 'function') return chaveProgresso(); }
+    catch (e) {}
+    return 'visitante';
+  }
+  function estado365() {
+    var tudo = ler(LS_365, {});
+    var e = tudo[minhaChave()] || {};
+    e.lidos = e.lidos || {};
+    return e;
+  }
+  function salvar365(e) {
+    var tudo = ler(LS_365, {});
+    tudo[minhaChave()] = e;
+    gravar(LS_365, tudo);
+  }
+  function decorLivro() {
+    var tudo = ler(LS_LIVRO, {});
+    return tudo[minhaChave()] || { tema: '', fita: '', marca: {}, brilho: {} };
+  }
+  function salvarDecor(d) {
+    var tudo = ler(LS_LIVRO, {});
+    tudo[minhaChave()] = d;
+    gravar(LS_LIVRO, tudo);
+  }
+  function nomeDaConta() {
+    try {
+      var c = typeof contaAtual === 'function' ? contaAtual() : null;
+      if (c) return c.nome || c.usuario || 'Leitor da Palavra';
+    } catch (e) {}
+    return 'Leitor da Palavra';
+  }
+  function nomesLivros() {
+    return (typeof LIVROS !== 'undefined' && LIVROS.length === 66) ? LIVROS
+      : CAPS.map(function (_, i) { return 'Livro ' + (i + 1); });
+  }
+  function hojeISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') +
+      '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function el(tag, classe, texto) {
+    var e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto != null) e.textContent = texto;
+    return e;
+  }
+
+  // ---------- CSS (variáveis de tema: azul/rosa/dark) ----------
+  var css = [
+    '.b365{background:var(--cartao);border:1px solid var(--borda);border-radius:18px;padding:16px 14px;margin:14px 0;color:var(--texto);box-shadow:0 4px 16px rgba(11,47,82,.10)}',
+    '.b365 h3{color:var(--titulo);font-size:19px;margin:0 0 4px}',
+    '.b365 .b365-sub{color:var(--texto-suave);font-size:13.5px;margin:0 0 10px;line-height:1.45}',
+    '.b365-barra{height:10px;border-radius:99px;background:var(--fundo-claro);overflow:hidden;margin:8px 0 4px}',
+    '.b365-barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--primaria),var(--destaque));transition:width .4s ease}',
+    '.b365-gabarito{background:var(--fundo-suave);border:1px solid var(--borda);border-radius:14px;padding:12px;margin:10px 0}',
+    '.b365-gabarito b{color:var(--titulo);font-size:16px;display:block}',
+    '.b365-caps{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}',
+    '.b365-caps button{background:var(--cartao);color:var(--primaria);border:1px solid var(--borda);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;min-height:40px}',
+    '.b365-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}',
+    '.b365-acoes button{border-radius:999px;padding:10px 18px;font-weight:800;font-size:14.5px;min-height:44px}',
+    '.b365-principal{background:var(--primaria);color:var(--sobre-primaria);border:0}',
+    '.b365-secundario{background:var(--fundo-suave);color:var(--primaria);border:1px solid var(--borda)}',
+    '.b365-acoes button:disabled{opacity:.45}',
+    '.b365-mes{color:var(--titulo);font-weight:800;font-size:13px;margin:12px 0 6px;text-transform:capitalize}',
+    '.b365-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}',
+    '.b365-dia{aspect-ratio:1;border-radius:9px;border:1px solid var(--borda);background:var(--fundo-suave);color:var(--texto-suave);font-size:12.5px;font-weight:700;padding:0;min-height:34px}',
+    '.b365-dia.lido{background:var(--primaria);color:var(--sobre-primaria);border-color:var(--primaria)}',
+    '.b365-dia.hoje{outline:2px solid var(--destaque);outline-offset:1px}',
+    '.b365-dia.sel{box-shadow:inset 0 0 0 2px var(--titulo)}',
+    '.b365-prova-q{background:var(--fundo-suave);border:1px solid var(--borda);border-radius:14px;padding:12px;margin:10px 0}',
+    '.b365-prova-q b{color:var(--titulo);display:block;margin-bottom:8px}',
+    '.b365-prova-q label{display:flex;gap:8px;align-items:center;padding:8px 6px;border-radius:10px;font-size:15px}',
+    '.b365-cert{width:100%;height:auto;border-radius:14px;border:1px solid var(--borda);margin:10px 0;display:block}',
+    '.b365-nome-cert{background:var(--fundo-suave);border:1px solid var(--borda);border-radius:14px;padding:12px;margin:10px 0}',
+    '.b365-nome-cert label{display:block;color:var(--titulo);font-weight:800;font-size:14.5px;margin-bottom:8px}',
+    '.b365-nome-linha{display:flex;flex-wrap:wrap;gap:8px}',
+    '.b365-nome-linha input{flex:1 1 220px;min-width:0;box-sizing:border-box;border:1px solid var(--borda);border-radius:999px;padding:10px 16px;background:var(--cartao);color:var(--texto);font:inherit;font-size:16px;min-height:44px}',
+    '.b365-nome-linha button{border-radius:999px;padding:10px 18px;font-weight:800;font-size:14.5px;min-height:44px}',
+    '.b365-nome-cert .b365-aviso{margin:8px 0 0}',
+    '.b365-tamanhos{display:flex;gap:8px;margin:8px 0}',
+    '.b365-tamanhos button{flex:1;padding:10px 0;border-radius:12px;border:1px solid var(--borda);background:var(--fundo-suave);color:var(--texto);font-weight:800;min-height:44px}',
+    '.b365-tamanhos button.sel{background:var(--primaria);color:var(--sobre-primaria);border-color:var(--primaria)}',
+    '.b365-aviso{color:var(--texto-suave);font-size:13px;line-height:1.45}',
+    // Diário-livro: sobe e abre por cima da aba atual.
+    '#rc-diario-livro{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;visibility:hidden}',
+    '#rc-diario-livro .dl-fundo{position:absolute;inset:0;background:rgba(10,20,35,.55);opacity:0;transition:opacity .35s ease}',
+    '#rc-diario-livro .dl-livro{position:relative;width:min(560px,100vw);height:min(94dvh,860px);display:flex;flex-direction:column;border-radius:22px 22px 0 0;padding:14px 14px 10px;box-sizing:border-box;background:var(--dl-capa);color:var(--dl-texto);transform:translateY(105%) scale(.96);transform-origin:50% 100%;transition:transform .45s cubic-bezier(.2,.9,.25,1);box-shadow:0 -12px 40px rgba(0,0,0,.35)}',
+    '#rc-diario-livro.aberto{visibility:visible}',
+    '#rc-diario-livro.aberto .dl-fundo{opacity:1}',
+    '#rc-diario-livro.aberto .dl-livro{transform:none}',
+    '#rc-diario-livro{--dl-capa:linear-gradient(160deg,#12568f,#0b2f52);--dl-pagina:#fffdf4;--dl-texto:#1c2c40;--dl-suave:#5a6b80;--dl-acento:#c9a227}',
+    '#rc-diario-livro[data-dl-tema="rosa"]{--dl-capa:linear-gradient(160deg,#e573a7,#6d1f4b);--dl-pagina:#fff7fa;--dl-texto:#40202f;--dl-suave:#8a5a70;--dl-acento:#c2185b}',
+    '#rc-diario-livro[data-dl-tema="dark"]{--dl-capa:linear-gradient(160deg,#24344a,#101c2a);--dl-pagina:#1d2a3b;--dl-texto:#eef4fb;--dl-suave:#b9c9da;--dl-acento:#e8c766}',
+    '#rc-diario-livro[data-dl-tema="dourado"]{--dl-capa:linear-gradient(160deg,#d9a84e,#8a5a1e);--dl-pagina:#fffaf0;--dl-texto:#3d2c10;--dl-suave:#7a6238;--dl-acento:#b07d1e}',
+    '.dl-topo{display:flex;align-items:center;gap:8px;color:#fff;padding:2px 2px 10px}',
+    '.dl-topo b{flex:1;font-size:17px}',
+    '.dl-topo button{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:17px;font-weight:800}',
+    '.dl-palco{flex:1;min-height:0;perspective:1200px;display:flex}',
+    '.dl-pagina{position:relative;flex:1;min-height:0;overflow:auto;background:var(--dl-pagina);color:var(--dl-texto);border-radius:6px 16px 16px 6px;padding:20px 18px 16px 26px;box-sizing:border-box;box-shadow:inset 14px 0 22px -14px rgba(0,0,0,.35);transform-origin:left center;transition:transform .32s ease,opacity .32s ease;line-height:1.65}',
+    '.dl-pagina.virando-prox{transform:rotateY(-72deg);opacity:.25}',
+    '.dl-pagina.virando-ant{transform:rotateY(38deg) translateX(-14px);opacity:.25}',
+    '.dl-pagina .dl-data{color:var(--dl-suave);font-size:.82em;font-weight:700;text-transform:capitalize}',
+    '.dl-pagina .dl-ref{color:var(--dl-acento);font-weight:800;margin:6px 0}',
+    '.dl-pagina .dl-texto{white-space:pre-wrap;word-break:break-word}',
+    '.dl-pagina .dl-texto.marca-amarelo{background:rgba(255,235,120,.75);border-radius:4px}',
+    '.dl-pagina .dl-texto.marca-rosa{background:rgba(255,170,205,.65);border-radius:4px}',
+    '.dl-pagina .dl-texto.marca-verde{background:rgba(150,235,170,.6);border-radius:4px}',
+    '.dl-pagina .dl-texto.marca-azul{background:rgba(150,205,255,.6);border-radius:4px}',
+    '.dl-pagina .dl-texto.brilho{text-shadow:0 0 6px rgba(255,215,90,.95),0 0 14px rgba(255,190,60,.55)}',
+    '.dl-fita{position:absolute;top:0;right:18px;font-size:26px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}',
+    '.dl-ferramentas{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 4px}',
+    '.dl-ferramentas button{border:0;border-radius:999px;padding:8px 12px;background:rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:700;min-height:38px}',
+    '.dl-ferramentas button.ativo{background:#fff;color:#173653}',
+    '.dl-cor{width:30px;height:30px;border-radius:50%!important;padding:0!important;border:2px solid rgba(255,255,255,.8)!important}',
+    '.dl-escrever{display:none;padding-top:8px}',
+    '.dl-escrever.aberta{display:block}',
+    '.dl-escrever textarea{width:100%;box-sizing:border-box;min-height:96px;border-radius:14px;border:0;padding:12px;font:inherit;font-size:16px;background:var(--dl-pagina);color:var(--dl-texto)}',
+    '.dl-escrever textarea.brilho{text-shadow:0 0 6px rgba(255,215,90,.9)}',
+    '.dl-nav{display:flex;align-items:center;gap:8px;padding-top:8px;color:#fff}',
+    '.dl-nav button{flex:none;border:0;border-radius:999px;padding:11px 18px;background:rgba(255,255,255,.18);color:#fff;font-weight:800;min-height:44px}',
+    '.dl-nav button:disabled{opacity:.35}',
+    '.dl-nav span{flex:1;text-align:center;font-size:13.5px;font-weight:700}'
+  ].join('\n');
+  var estilo = document.createElement('style');
+  estilo.textContent = css;
+  document.head.appendChild(estilo);
+
+  // ---------- A) Bíblia em 365 dias ----------
+  var diaSelecionado = null, provaAtual = null, tamanhoCamisa = '';
+  var editandoNomeCertificado = false;
+
+  async function abrirCapituloDoPlano(c) {
+    try {
+      if (typeof carregarBiblia === 'function') await carregarBiblia();
+      if (typeof abrirCapitulo === 'function') {
+        abrirCapitulo(c.livro, c.cap);
+        var alvo = document.getElementById('biblia-conteudo');
+        if (alvo && alvo.scrollIntoView)
+          alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+    } catch (e) {}
+    alert('Não consegui abrir o capítulo. Confira a internet e tente de novo.');
+  }
+
+  // LAYOUT PADRÃO dos certificados da Rede (365 dias e Enem
+  // bíblico): mesmo desenho e mesmas coordenadas nos dois —
+  // slogan sempre em y=590 e data sempre em y=680, sem um ficar
+  // embaixo e o outro em cima da linha. Só mudam a conquista,
+  // a narrativa, o detalhe, o slogan e o versículo.
+  function desenharCertificado(canvas, estado) {
+    var ctx = canvas.getContext('2d');
+    canvas.width = 1080; canvas.height = 760;
+    var g = ctx.createLinearGradient(0, 0, 1080, 760);
+    g.addColorStop(0, '#0b2f52'); g.addColorStop(1, '#12568f');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 760);
+    ctx.fillStyle = '#fffdf4'; ctx.fillRect(36, 36, 1008, 688);
+    ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 4;
+    ctx.strokeRect(56, 56, 968, 648);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#0b2f52';
+    ctx.font = '700 34px Georgia,serif';
+    ctx.fillText('📖 Rede Cristã', 540, 128);
+    ctx.font = '700 58px Georgia,serif';
+    ctx.fillText('Certificado', 540, 202);
+    ctx.font = '700 25px Georgia,serif'; ctx.fillStyle = '#8a5a1e';
+    ctx.fillText('BÍBLIA EM 365 DIAS', 540, 248);
+    ctx.font = '26px Georgia,serif'; ctx.fillStyle = '#40536b';
+    ctx.fillText('A Rede Cristã concede a', 540, 302);
+    var nome = (estado.certificado && estado.certificado.nome) || nomeDaConta();
+    var fonteNome = nome.length > 36 ? 36 : nome.length > 28 ? 42 : 52;
+    ctx.font = '700 ' + fonteNome + 'px Georgia,serif';
+    ctx.fillStyle = '#12568f';
+    ctx.fillText(nome, 540, 372, 920);
+    ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(280, 394); ctx.lineTo(800, 394); ctx.stroke();
+    ctx.font = '27px Georgia,serif'; ctx.fillStyle = '#40536b';
+    ctx.fillText('que, de janeiro a dezembro, caminhou dia após dia ' +
+      'pelas Escrituras', 540, 444, 920);
+    ctx.fillText('e leu a Bíblia inteira em 365 dias, guardando a ' +
+      'Palavra no coração.', 540, 486, 920);
+    ctx.fillText(estado.certificado && estado.certificado.nota != null
+      ? 'Prova final: ' + estado.certificado.nota + ' de ' +
+        PROVA_PERGUNTAS + ' acertos.'
+      : 'Leitura completa, de janeiro a dezembro.', 540, 534, 920);
+    ctx.font = '700 30px Georgia,serif'; ctx.fillStyle = '#8a5a1e';
+    ctx.fillText('365 dias com a Palavra', 540, 590, 920);
+    ctx.font = 'italic 24px Georgia,serif';
+    ctx.fillText('“Lâmpada para os meus pés é a tua palavra.” ' +
+      '(Salmos 119:105)', 540, 634, 920);
+    var quando = estado.certificado && estado.certificado.data
+      ? new Date(estado.certificado.data) : new Date();
+    ctx.font = '23px Georgia,serif'; ctx.fillStyle = '#40536b';
+    ctx.fillText(quando.toLocaleDateString('pt-BR'), 540, 680);
+  }
+
+  // Antes de gerar, um bloco pede o nome: o certificado sai
+  // exatamente com o nome preenchido aqui (vem pré-preenchido
+  // com o nome da conta, pra pessoa só conferir/corrigir).
+  function blocoNomeCertificado(estado) {
+    var certificado = estado.certificado || {};
+    var caixa = el('div', 'b365-nome-cert');
+    var rotulo = el('label', null, 'Nome para o certificado');
+    rotulo.htmlFor = 'b365-nome-certificado';
+    caixa.appendChild(rotulo);
+    var linha = el('div', 'b365-nome-linha');
+    var campo = document.createElement('input');
+    campo.id = 'b365-nome-certificado';
+    campo.type = 'text';
+    campo.maxLength = 60;
+    campo.autocomplete = 'name';
+    campo.placeholder = 'Digite seu nome completo';
+    var daConta = nomeDaConta();
+    campo.value = certificado.nome ||
+      (daConta !== 'Leitor da Palavra' ? daConta : '');
+    var gerar = el('button', 'b365-principal',
+      certificado.nomeConfirmado ? 'Atualizar certificado'
+        : 'Gerar certificado');
+    gerar.type = 'button';
+    function confirmar() {
+      var nome = campo.value.replace(/\s+/g, ' ').trim();
+      if (!nome) {
+        alert('Digite o nome que vai sair no certificado.');
+        campo.focus();
+        return;
+      }
+      var e = estado365();
+      e.certificado = e.certificado || {};
+      e.certificado.nome = nome;
+      e.certificado.nomeConfirmado = true;
+      if (!e.certificado.data)
+        e.certificado.data = new Date().toISOString();
+      salvar365(e);
+      editandoNomeCertificado = false;
+      renderizar365();
+    }
+    gerar.onclick = confirmar;
+    campo.onkeydown = function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); confirmar(); }
+    };
+    linha.append(campo, gerar);
+    caixa.appendChild(linha);
+    caixa.appendChild(el('p', 'b365-aviso',
+      'Confira a escrita: o certificado sai exatamente com o ' +
+      'nome preenchido aqui.'));
+    return caixa;
+  }
+
+  function blocoCertificado(estado) {
+    var caixa = el('div');
+    caixa.appendChild(el('h3', null, '🏆 Seu certificado'));
+    var confirmado = !!(estado.certificado &&
+      estado.certificado.nomeConfirmado);
+    if (!confirmado || editandoNomeCertificado)
+      caixa.appendChild(blocoNomeCertificado(estado));
+    if (!confirmado) {
+      caixa.appendChild(el('p', 'b365-aviso',
+        'Preencha o nome acima e toque em Gerar certificado.'));
+    } else if (!editandoNomeCertificado) {
+    var canvas = el('canvas', 'b365-cert');
+    canvas.setAttribute('aria-label', 'Certificado de leitura da Bíblia em 365 dias');
+    desenharCertificado(canvas, estado);
+    caixa.appendChild(canvas);
+    var acoes = el('div', 'b365-acoes');
+    var baixar = el('button', 'b365-principal', '⬇ Baixar certificado');
+    baixar.type = 'button';
+    baixar.onclick = function () {
+      var a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'certificado-biblia-365-dias.png';
+      a.click();
+    };
+    var compartilhar = el('button', 'b365-secundario', 'Compartilhar');
+    compartilhar.type = 'button';
+    compartilhar.onclick = function () {
+      canvas.toBlob(function (blob) {
+        var arquivo = blob && new File([blob], 'certificado-biblia-365-dias.png',
+          { type: 'image/png' });
+        if (arquivo && navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+          navigator.share({ files: [arquivo],
+            title: 'Li a Bíblia em 365 dias! 📖' }).catch(function () {});
+        } else baixar.click();
+      }, 'image/png');
+    };
+    var corrigir = el('button', 'b365-secundario', 'Corrigir nome');
+    corrigir.type = 'button';
+    corrigir.onclick = function () {
+      editandoNomeCertificado = true;
+      renderizar365();
+    };
+    acoes.append(baixar, compartilhar, corrigir);
+    caixa.appendChild(acoes);
+    }
+    // Camisa: só com certificado; sem checkout agora.
+    caixa.appendChild(el('h3', null, '👕 Camisa 2027'));
+    caixa.appendChild(el('p', 'b365-sub',
+      'Quem completou os 365 dias pode receber a camisa comemorativa.'));
+    var tamanhos = el('div', 'b365-tamanhos');
+    ['P', 'M', 'G', 'GG'].forEach(function (t) {
+      var b = el('button', tamanhoCamisa === t ? 'sel' : '', t);
+      b.type = 'button';
+      b.onclick = function () { tamanhoCamisa = t; renderizar365(); };
+      tamanhos.appendChild(b);
+    });
+    caixa.appendChild(tamanhos);
+    var camisa = el('button', 'b365-principal',
+      'Receber camisa 2027 — R$ 59,90 + frete');
+    camisa.type = 'button';
+    camisa.onclick = function () {
+      if (!tamanhoCamisa) return alert('Escolha o tamanho da camisa (P, M, G ou GG).');
+      var e = estado365();
+      e.camisa = { tamanho: tamanhoCamisa, pedidoEm: new Date().toISOString() };
+      salvar365(e);
+      alert('Tamanho ' + tamanhoCamisa + ' guardado! 🎉 A camisa 2027 está ' +
+        'em breve: a arte e o pagamento chegam depois, e avisamos você aqui.');
+      renderizar365();
+    };
+    var linha = el('div', 'b365-acoes'); linha.appendChild(camisa);
+    caixa.appendChild(linha);
+    if (estado.camisa)
+      caixa.appendChild(el('p', 'b365-aviso',
+        'Tamanho guardado: ' + estado.camisa.tamanho +
+        '. Pagamento e envio: em breve.'));
+    return caixa;
+  }
+
+  function blocoProva(estado) {
+    var caixa = el('div');
+    caixa.appendChild(el('h3', null, '🎓 Prova final'));
+    if (!provaLiberada(estado)) {
+      caixa.appendChild(el('p', 'b365-sub',
+        'A prova libera quando você completar os 365 dias de leitura (' +
+        contarLidos(estado.lidos) + '/365). Ao passar, você recebe o ' +
+        'certificado e libera a camisa 2027.'));
+      var trancada = el('button', 'b365-secundario', '🔒 Prova final (365 dias)');
+      trancada.type = 'button'; trancada.disabled = true;
+      var l = el('div', 'b365-acoes'); l.appendChild(trancada);
+      caixa.appendChild(l);
+      return caixa;
+    }
+    if (!provaAtual) {
+      caixa.appendChild(el('p', 'b365-sub',
+        'Você completou os 365 dias! 🎉 A prova tem ' + PROVA_PERGUNTAS +
+        ' perguntas; passando com ' + PROVA_NOTA_MINIMA + ' ou mais, ' +
+        'o certificado é seu.'));
+      var comecar = el('button', 'b365-principal', 'Começar a prova');
+      comecar.type = 'button';
+      comecar.onclick = function () {
+        provaAtual = selecionarPerguntas(Date.now() % 1000000007);
+        renderizar365();
+      };
+      var l2 = el('div', 'b365-acoes'); l2.appendChild(comecar);
+      caixa.appendChild(l2);
+      return caixa;
+    }
+    provaAtual.forEach(function (p, i) {
+      var q = el('div', 'b365-prova-q');
+      q.appendChild(el('b', null, (i + 1) + '. ' + p.pergunta));
+      p.opcoes.forEach(function (op, j) {
+        var rotulo = el('label');
+        var radio = document.createElement('input');
+        radio.type = 'radio'; radio.name = 'b365-q' + i; radio.value = j;
+        rotulo.append(radio, document.createTextNode(op));
+        q.appendChild(rotulo);
+      });
+      caixa.appendChild(q);
+    });
+    var entregar = el('button', 'b365-principal', 'Entregar a prova');
+    entregar.type = 'button';
+    entregar.onclick = function () {
+      var respostas = provaAtual.map(function (_, i) {
+        var m = caixa.querySelector('input[name="b365-q' + i + '"]:checked');
+        return m ? Number(m.value) : -1;
+      });
+      if (respostas.indexOf(-1) >= 0)
+        return alert('Responda todas as perguntas antes de entregar.');
+      var r = corrigirProva(provaAtual, respostas);
+      provaAtual = null;
+      if (r.passou) {
+        var e = estado365();
+        e.certificado = { nome: nomeDaConta(), nota: r.acertos,
+          data: new Date().toISOString() };
+        salvar365(e);
+        alert('Você passou! 🎉 ' + r.acertos + ' de ' + r.total +
+          ' acertos. Seu certificado está aqui embaixo.');
+      } else {
+        alert('Você acertou ' + r.acertos + ' de ' + r.total +
+          '. Precisa de ' + PROVA_NOTA_MINIMA + '. Respire, revise e tente de novo!');
+      }
+      renderizar365();
+    };
+    var l3 = el('div', 'b365-acoes'); l3.appendChild(entregar);
+    caixa.appendChild(l3);
+    return caixa;
+  }
+
+  function renderizar365() {
+    var caixa = document.getElementById('biblia-365');
+    if (!caixa) return;
+    var estado = estado365();
+    var nomes = nomesLivros();
+    var lidos = contarLidos(estado.lidos);
+    var hoje = estado.inicio ? diaAtual(estado.inicio, new Date()) : 1;
+    if (!diaSelecionado) diaSelecionado = hoje;
+    caixa.innerHTML = '';
+    var card = el('div', 'b365');
+    card.appendChild(el('h3', null, '📅 Leia a Bíblia em 365 dias!'));
+    card.appendChild(el('p', 'b365-sub',
+      'Os 66 livros em um ano, de 3 a 4 capítulos por dia. ' +
+      'Marque cada dia lido e complete o calendário.'));
+    var barra = el('div', 'b365-barra');
+    var dentro = el('i'); dentro.style.width = Math.round(lidos / DIAS * 100) + '%';
+    barra.appendChild(dentro);
+    card.appendChild(barra);
+    card.appendChild(el('p', 'b365-aviso',
+      lidos + ' de 365 dias lidos · ' + Math.round(lidos / DIAS * 100) + '%' +
+      (estado.inicio ? ' · hoje é o dia ' + hoje : '')));
+
+    if (!estado.inicio) {
+      var comecar = el('button', 'b365-principal', 'Começar hoje (dia 1)');
+      comecar.type = 'button';
+      comecar.onclick = function () {
+        var e = estado365(); e.inicio = hojeISO(); salvar365(e);
+        diaSelecionado = 1; renderizar365();
+      };
+      var l = el('div', 'b365-acoes'); l.appendChild(comecar);
+      card.appendChild(l);
+    }
+
+    // Gabarito do dia selecionado.
+    var plano = planoDoDia(diaSelecionado);
+    var gab = el('div', 'b365-gabarito');
+    var dataTxt = estado.inicio
+      ? dataDoDia(estado.inicio, diaSelecionado)
+          .toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' })
+      : '';
+    gab.appendChild(el('b', null, 'Dia ' + diaSelecionado +
+      (dataTxt ? ' · ' + dataTxt : '') + ' — texto do dia'));
+    gab.appendChild(el('p', 'b365-sub', resumirPlano(plano, nomes)));
+    var caps = el('div', 'b365-caps');
+    plano.forEach(function (c) {
+      var b = el('button', null, nomes[c.livro] + ' ' + (c.cap + 1));
+      b.type = 'button';
+      b.onclick = function () { abrirCapituloDoPlano(c); };
+      caps.appendChild(b);
+    });
+    gab.appendChild(caps);
+    var acoes = el('div', 'b365-acoes');
+    var abrir = el('button', 'b365-principal', '📖 Abrir o texto do dia');
+    abrir.type = 'button';
+    abrir.onclick = function () { abrirCapituloDoPlano(plano[0]); };
+    var marcar = el('button', 'b365-secundario',
+      estado.lidos[diaSelecionado] ? '✓ Dia lido (desmarcar)' : 'Marcar dia como lido');
+    marcar.type = 'button';
+    marcar.onclick = function () {
+      var e = estado365();
+      if (!e.inicio) e.inicio = hojeISO();
+      if (e.lidos[diaSelecionado]) delete e.lidos[diaSelecionado];
+      else e.lidos[diaSelecionado] = true;
+      salvar365(e); renderizar365();
+    };
+    acoes.append(abrir, marcar);
+    gab.appendChild(acoes);
+    card.appendChild(gab);
+
+    // Calendário completando, mês a mês a partir do início.
+    var inicio = estado.inicio || hojeISO();
+    var mesAtual = '';
+    var grade = null;
+    for (var dia = 1; dia <= DIAS; dia++) {
+      var d = dataDoDia(inicio, dia);
+      var mes = d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      if (mes !== mesAtual) {
+        mesAtual = mes;
+        card.appendChild(el('div', 'b365-mes', mes));
+        grade = el('div', 'b365-cal');
+        card.appendChild(grade);
+      }
+      (function (diaFixo, dataFixa) {
+        var b = el('button', 'b365-dia' +
+          (estado.lidos[diaFixo] ? ' lido' : '') +
+          (estado.inicio && diaFixo === hoje ? ' hoje' : '') +
+          (diaFixo === diaSelecionado ? ' sel' : ''),
+          String(dataFixa.getDate()));
+        b.type = 'button';
+        b.title = 'Dia ' + diaFixo + ' · ' +
+          resumirPlano(planoDoDia(diaFixo), nomes);
+        b.setAttribute('aria-label', b.title);
+        b.onclick = function () { diaSelecionado = diaFixo; renderizar365(); };
+        grade.appendChild(b);
+      })(dia, d);
+    }
+
+    card.appendChild(blocoProva(estado));
+    if (estado.certificado) card.appendChild(blocoCertificado(estado));
+    var diario = el('button', 'b365-secundario', '🎀 Abrir meu diário');
+    diario.type = 'button';
+    diario.onclick = function () { abrirDiarioLivro(); };
+    var ld = el('div', 'b365-acoes'); ld.appendChild(diario);
+    card.appendChild(ld);
+    caixa.appendChild(card);
+  }
+
+  // ---------- B) Diário-livro (por cima da aba atual) ----------
+  var livroEl = null, paginaAtual = 0, zoomDiario = 16, escrevendo = false;
+  var canetaBrilho = false;
+
+  function entradasDiario() {
+    try {
+      if (typeof minhasEntradasDiario === 'function')
+        return minhasEntradasDiario().slice().reverse(); // antiga -> nova
+    } catch (e) {}
+    return [];
+  }
+  // Páginas = entradas do diário existente + página de hoje (escrever).
+  function paginasDiario() {
+    var lista = entradasDiario().map(function (e) {
+      return { id: String(e.id), referencia: e.referencia || '',
+        texto: e.texto || '', nota: e.nota || '', criadoEm: e.criadoEm || '' };
+    });
+    lista.push({ id: 'hoje', referencia: '', texto: '', nota: '',
+      criadoEm: new Date().toISOString(), hoje: true });
+    return lista;
+  }
+
+  function montarLivro() {
+    if (livroEl) return livroEl;
+    livroEl = el('div'); livroEl.id = 'rc-diario-livro';
+    livroEl.setAttribute('role', 'dialog');
+    livroEl.setAttribute('aria-label', 'Meu diário');
+    var fundo = el('div', 'dl-fundo');
+    fundo.onclick = fecharDiarioLivro;
+    var livro = el('div', 'dl-livro');
+    var topo = el('div', 'dl-topo');
+    topo.appendChild(el('b', null, '🎀 Meu diário'));
+    var menos = el('button', null, 'A−'); menos.type = 'button';
+    menos.title = 'Diminuir a letra';
+    menos.onclick = function () { zoomDiario = Math.max(13, zoomDiario - 1); desenharPagina(); };
+    var mais = el('button', null, 'A+'); mais.type = 'button';
+    mais.title = 'Aumentar a letra';
+    mais.onclick = function () { zoomDiario = Math.min(24, zoomDiario + 1); desenharPagina(); };
+    var fechar = el('button', null, '✕'); fechar.type = 'button';
+    fechar.title = 'Fechar o diário';
+    fechar.onclick = fecharDiarioLivro;
+    topo.append(menos, mais, fechar);
+    var palco = el('div', 'dl-palco');
+    var pagina = el('div', 'dl-pagina'); pagina.id = 'dl-pagina';
+    palco.appendChild(pagina);
+    var ferramentas = el('div', 'dl-ferramentas'); ferramentas.id = 'dl-ferramentas';
+    var escrever = el('div', 'dl-escrever'); escrever.id = 'dl-escrever';
+    var area = document.createElement('textarea'); area.id = 'dl-area';
+    area.placeholder = 'O que Deus falou com você hoje?';
+    var guardar = el('button', null, 'Guardar nesta página');
+    guardar.type = 'button';
+    guardar.style.cssText = 'margin-top:8px;border:0;border-radius:999px;' +
+      'padding:11px 18px;background:#fff;color:#173653;font-weight:800;min-height:44px';
+    guardar.onclick = async function () {
+      var texto = area.value.trim();
+      if (!texto) return alert('Escreva alguma coisa antes de guardar.');
+      if (typeof adicionarAoDiario !== 'function')
+        return alert('Diário indisponível agora. Tente de novo.');
+      if (await adicionarAoDiario('', '', texto)) {
+        area.value = '';
+        try {
+          if (typeof carregarMarcacoesDiario === 'function')
+            await carregarMarcacoesDiario();
+        } catch (e) {}
+        paginaAtual = paginasDiario().length - 2; // página recém-guardada
+        desenharPagina();
+      }
+    };
+    escrever.append(area, guardar);
+    var nav = el('div', 'dl-nav');
+    var ant = el('button', null, '← Anterior'); ant.type = 'button';
+    ant.id = 'dl-ant'; ant.onclick = function () { virarPagina(-1); };
+    var contador = el('span'); contador.id = 'dl-contador';
+    var prox = el('button', null, 'Próxima →'); prox.type = 'button';
+    prox.id = 'dl-prox'; prox.onclick = function () { virarPagina(1); };
+    nav.append(ant, contador, prox);
+    livro.append(topo, palco, ferramentas, escrever, nav);
+    livroEl.append(fundo, livro);
+    document.body.appendChild(livroEl);
+    // Arrastar pro lado vira a folha.
+    var x0 = null;
+    pagina.addEventListener('touchstart', function (ev) {
+      x0 = ev.touches[0].clientX;
+    }, { passive: true });
+    pagina.addEventListener('touchend', function (ev) {
+      if (x0 == null) return;
+      var dx = ev.changedTouches[0].clientX - x0; x0 = null;
+      if (dx < -45) virarPagina(1);
+      else if (dx > 45) virarPagina(-1);
+    }, { passive: true });
+    return livroEl;
+  }
+
+  function temaPadraoDiario() {
+    var t = document.body.getAttribute('data-tema');
+    return t === 'feminino' ? 'rosa' : t === 'dark' ? 'dark' : 'azul';
+  }
+
+  function desenharFerramentas(pagina) {
+    var caixa = document.getElementById('dl-ferramentas');
+    if (!caixa) return;
+    caixa.innerHTML = '';
+    var decor = decorLivro();
+    var teclado = el('button', escrevendo ? 'ativo' : '',
+      escrevendo ? '⌨ Esconder teclado' : '⌨ Escrever');
+    teclado.type = 'button';
+    teclado.onclick = function () {
+      escrevendo = !escrevendo;
+      document.getElementById('dl-escrever')
+        .classList.toggle('aberta', escrevendo);
+      if (escrevendo) document.getElementById('dl-area').focus();
+      desenharPagina();
+    };
+    caixa.appendChild(teclado);
+    var fita = el('button', decor.fita === pagina.id ? 'ativo' : '', '🎀 Fita');
+    fita.type = 'button'; fita.title = 'Marcar esta página com a fita';
+    fita.onclick = function () {
+      var d = decorLivro();
+      d.fita = d.fita === pagina.id ? '' : pagina.id;
+      salvarDecor(d); desenharPagina();
+    };
+    caixa.appendChild(fita);
+    var brilho = el('button', canetaBrilho ? 'ativo' : '', '✨ Caneta com brilho');
+    brilho.type = 'button';
+    brilho.onclick = function () {
+      canetaBrilho = !canetaBrilho;
+      document.getElementById('dl-area')
+        .classList.toggle('brilho', canetaBrilho);
+      if (!pagina.hoje) {
+        var d = decorLivro();
+        if (canetaBrilho) d.brilho[pagina.id] = true;
+        else delete d.brilho[pagina.id];
+        salvarDecor(d);
+      }
+      desenharPagina();
+    };
+    caixa.appendChild(brilho);
+    // Marca-textos especiais.
+    [['amarelo', '#ffe978'], ['rosa', '#ffadd1'],
+     ['verde', '#96eba9'], ['azul', '#96cdff']].forEach(function (par) {
+      var b = el('button', 'dl-cor'); b.type = 'button';
+      b.style.background = par[1];
+      b.title = 'Marca-texto ' + par[0];
+      b.setAttribute('aria-label', b.title);
+      b.onclick = function () {
+        if (pagina.hoje) return alert('Guarde a página primeiro, depois marque.');
+        var d = decorLivro();
+        if (d.marca[pagina.id] === par[0]) delete d.marca[pagina.id];
+        else d.marca[pagina.id] = par[0];
+        salvarDecor(d); desenharPagina();
+      };
+      caixa.appendChild(b);
+    });
+    // Tema do diário na cor escolhida.
+    [['azul', 'Azul'], ['rosa', 'Rosa'], ['dark', 'Dark'],
+     ['dourado', 'Dourado']].forEach(function (par) {
+      var b = el('button', (decor.tema || temaPadraoDiario()) === par[0]
+        ? 'ativo' : '', par[1]);
+      b.type = 'button';
+      b.onclick = function () {
+        var d = decorLivro(); d.tema = par[0]; salvarDecor(d);
+        livroEl.setAttribute('data-dl-tema', par[0]);
+        desenharPagina();
+      };
+      caixa.appendChild(b);
+    });
+  }
+
+  function desenharPagina() {
+    var paginas = paginasDiario();
+    paginaAtual = Math.max(0, Math.min(paginas.length - 1, paginaAtual));
+    var pagina = paginas[paginaAtual];
+    var decor = decorLivro();
+    var caixa = document.getElementById('dl-pagina');
+    if (!caixa) return;
+    caixa.style.fontSize = zoomDiario + 'px';
+    caixa.innerHTML = '';
+    if (decor.fita === pagina.id)
+      caixa.appendChild(el('div', 'dl-fita', '🎀'));
+    var quando = pagina.criadoEm ? new Date(pagina.criadoEm) : null;
+    caixa.appendChild(el('div', 'dl-data', pagina.hoje
+      ? 'Hoje — página nova'
+      : (quando && !isNaN(quando)
+          ? quando.toLocaleDateString('pt-BR',
+              { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
+          : '')));
+    if (pagina.referencia)
+      caixa.appendChild(el('div', 'dl-ref', pagina.referencia));
+    var marca = decor.marca[pagina.id];
+    var brilha = !!decor.brilho[pagina.id] || (pagina.hoje && canetaBrilho);
+    var corpo = [pagina.texto ? '“' + pagina.texto + '”' : '', pagina.nota]
+      .filter(Boolean).join('\n\n');
+    var texto = el('div', 'dl-texto' +
+      (marca ? ' marca-' + marca : '') + (brilha ? ' brilho' : ''),
+      corpo || (pagina.hoje
+        ? 'Toque em “⌨ Escrever” e conte o que Deus falou com você hoje. ' +
+          'Suas anotações, esboços e devocionais ficam guardados aqui, ' +
+          'página por página.'
+        : ''));
+    caixa.appendChild(texto);
+    caixa.scrollTop = 0;
+    document.getElementById('dl-contador').textContent =
+      'Página ' + (paginaAtual + 1) + ' de ' + paginas.length;
+    document.getElementById('dl-ant').disabled = paginaAtual === 0;
+    document.getElementById('dl-prox').disabled =
+      paginaAtual === paginas.length - 1;
+    desenharFerramentas(pagina);
+  }
+
+  function virarPagina(sentido) {
+    var paginas = paginasDiario();
+    var destino = paginaAtual + sentido;
+    if (destino < 0 || destino >= paginas.length) return;
+    var caixa = document.getElementById('dl-pagina');
+    caixa.classList.add(sentido > 0 ? 'virando-prox' : 'virando-ant');
+    setTimeout(function () {
+      paginaAtual = destino;
+      desenharPagina();
+      caixa.classList.remove('virando-prox', 'virando-ant');
+    }, 170);
+  }
+
+  function abrirDiarioLivro() {
+    montarLivro();
+    var decor = decorLivro();
+    livroEl.setAttribute('data-dl-tema', decor.tema || temaPadraoDiario());
+    // Abre na página da fita; sem fita, na página de hoje.
+    var paginas = paginasDiario();
+    var idxFita = paginas.findIndex(function (p) { return p.id === decor.fita; });
+    paginaAtual = idxFita >= 0 ? idxFita : paginas.length - 1;
+    desenharPagina();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        livroEl.classList.add('aberto');
+      });
+    });
+    try {
+      if (typeof carregarMarcacoesDiario === 'function')
+        carregarMarcacoesDiario().then(function () {
+          if (livroEl.classList.contains('aberto')) desenharPagina();
+        });
+    } catch (e) {}
+  }
+  function fecharDiarioLivro() {
+    if (!livroEl) return;
+    escrevendo = false;
+    var esc = document.getElementById('dl-escrever');
+    if (esc) esc.classList.remove('aberta');
+    livroEl.classList.remove('aberto'); // desce e esconde
+  }
+
+  window.RC_B365 = { renderizar: renderizar365,
+    abrirDiario: abrirDiarioLivro, fecharDiario: fecharDiarioLivro,
+    pura: PURA };
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', renderizar365);
+  else renderizar365();
+})();

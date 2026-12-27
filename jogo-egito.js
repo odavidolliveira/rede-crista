@@ -1,0 +1,1768 @@
+// ===== Fugindo do Egito (2D leve, canvas, estilo Mario) =====
+// Jogo ditado pelo David (2026-12-26/27): Moisés anda, pula buraco
+// e espinhos, quebra tijolinhos, ouve a narração durante a fase e
+// vive a história de Êxodo até o Mar Vermelho. Sem biblioteca e sem
+// imagem pesada: tudo desenhado no canvas, leve no A12 (DPR 1).
+//
+// API (quem chama é o index.html, igual aos outros jogos):
+//   window.iniciarJogoEgito(container, callbacks)
+//     callbacks: faseInicial, restaurarEstado, obterProgresso(id),
+//       salvarProgresso(id,p), mostrarVersiculo(ref, elemento),
+//       avisarCriador(info), aoSair(), aoConcluir(id, progresso),
+//       obterSupabase(), obterUsuario().
+//   Retorna {fechar, estado}. window.JOGO_EGITO_DADOS expõe o card.
+//   Progresso id 'egito': {faseMaxima, concluiu, tentativas, pontos,
+//   pontosV3, eggs[]} — 1 fase = 1 ponto, rejogar conta de novo;
+//   easter egg = +3 uma vez (extra definido pelo David).
+(function(){
+'use strict';
+
+var JOGO_ID='egito';
+var TITULO='Fugindo do Egito';
+var DESCRICAO='Ande com Moisés estilo Mario: pule buracos e espinhos, quebre tijolinhos, ouça a Bíblia enquanto joga e atravesse o Mar Vermelho.';
+var FINAL_TITULO='Parabéns, você completou a fuga do Egito!';
+var FINAL_TEXTO='O povo atravessou o mar em seco, e as águas voltaram sobre os egípcios. Israel viu o grande poder do Senhor e creu nele e em Moisés, seu servo.';
+var FINAL_REF='Êxodo 14:31';
+
+// Etapas = capítulos; fases ficam dentro da etapa (David).
+var ETAPAS=[
+ {nome:'Etapa 1 — O chamado',ref:'Êxodo 2–3'},
+ {nome:'Etapa 2 — Os sinais de Deus',ref:'Êxodo 4–5'},
+ {nome:'Etapa 3 — As dez pragas',ref:'Êxodo 7–12'},
+ {nome:'Etapa 4 — A fuga',ref:'Êxodo 12–14'}
+];
+
+// objetivo: {x (fração da fase), falante, texto, ref, efeito, acao}
+// efeito: 'cesto','palacio','egipcio','cajado','sarça','cobra',
+//   'arao','anciao','farao','praga:<nome>','libera','carruagem','mar'
+// narracao: [fração, texto] falado durante a fase, sem parar o jogo.
+function F(etapa,titulo,ref,cenario,historia,objetivo,extra){
+ extra=extra||{};
+ return {etapa:etapa,titulo:titulo,ref:ref,cenario:cenario,
+  historia:historia,objetivo:objetivo,
+  personagem:extra.personagem||'moises',
+  cajado:!!extra.cajado,poder:!!extra.poder,
+  comprimento:extra.comprimento||22000,
+  hostil:!!extra.hostil,seguidores:extra.seguidores||0,
+  objetivos:extra.objetivos||[],narracao:extra.narracao||[],
+  egg:extra.egg||null};
+}
+var FASES=[
+ // ===== Etapa 1: Moisés sem poder nenhum =====
+ F(0,'Fase 1 — O cestinho no rio','Êxodo 2:2-3','rio',
+  'Faraó mandou matar os bebês hebreus. A mãe de Moisés escondeu o filho por três meses e, não podendo mais escondê-lo, pôs o menino num cesto e o deixou no rio Nilo, confiando em Deus.',
+  'Ande com a mãe de Moisés até a beira do rio.',
+  {personagem:'mae',comprimento:20000,egg:{id:'cestinho',x:.62,nome:'Cestinho de Moisés'},
+   narracao:[[.02,'O comunicado do Faraó chegou: todo menino hebreu devia morrer. Mas a mãe de Moisés escondeu o filho, porque viu que ele era formoso. Está escrito em Êxodo, capítulo 2.'],
+    [.45,'Ela preparou um cesto, vedou com betume e piche, pôs o menino dentro e o levou ao rio. A irmã dele ficou de longe, para saber o que aconteceria.']],
+   objetivos:[{x:.97,falante:'Narrador',ref:'Êxodo 2:3',efeito:'cesto',
+    texto:'Na beira do rio, a mãe põe o cesto na água e solta. O rio leva Moisés... e Deus guarda cada centímetro do caminho.'}]}),
+ F(0,'Fase 2 — Criado no palácio','Êxodo 2:5-10','palacio',
+  'A filha do Faraó desceu ao rio, viu o cesto, abriu e teve compaixão do menino que chorava. Moisés foi criado no palácio como filho dela — mas nunca esqueceu o povo dele.',
+  'Ande pelo palácio até crescer.',
+  {comprimento:20000,
+   narracao:[[.02,'A filha do Faraó achou o cesto entre os juncos. Abriu, viu o menino chorando e disse: este é dos filhos dos hebreus.'],
+    [.5,'Moisés cresceu no palácio, aprendendo tudo do Egito. Mas o coração dele era do povo de Deus.']],
+   objetivos:[{x:.97,falante:'Narrador',ref:'Êxodo 2:10',efeito:'palacio',
+    texto:'Moisés já é homem feito. Um dia, ele sai para ver os irmãos hebreus trabalhando debaixo do chicote...'}]}),
+ F(0,'Fase 3 — O egípcio e o hebreu','Êxodo 2:11-12','cidade',
+  'Moisés viu um egípcio ferindo um hebreu, um dos seus irmãos. Olhou para um lado e para o outro, feriu o egípcio e o escondeu na areia. No dia seguinte, o caso já era conhecido — e Faraó quis matá-lo.',
+  'Atravesse a cidade e defenda o hebreu: chegue perto e aperte Bater.',
+  {comprimento:24000,hostil:true,
+   narracao:[[.02,'Pule os buracos e os espinhos, quebre os tijolinhos e siga pela cidade. Moisés está indo ver os irmãos.'],
+    [.55,'Ali na frente: um egípcio maltratando um hebreu. Chegue perto e aperte o botão Bater.']],
+   objetivos:[{x:.9,falante:'Narrador',ref:'Êxodo 2:12',efeito:'egipcio',acao:'bater',
+    texto:'Moisés fere o egípcio e o esconde na areia. Mas Faraó soube de tudo e procurou matar Moisés. É hora de fugir!'}]}),
+ F(0,'Fase 4 — Fuga para Midiã','Êxodo 2:15','deserto',
+  'Moisés fugiu da presença de Faraó e foi morar na terra de Midiã. Sentou-se junto a um poço, longe de casa, longe do palácio — mas não longe de Deus.',
+  'Fuja pelo deserto até o poço de Midiã.',
+  {comprimento:24000,hostil:true,egg:{id:'arca',x:.5,nome:'Arca de Noé ao fundo'},
+   narracao:[[.02,'Moisés foge pelo deserto. Atrás dele, o Egito. Na frente, só areia — e o plano de Deus.'],
+    [.55,'Repare bem no fundo, uma única vez: uma arca antiga aparece ao longe. Easter egg!']],
+   objetivos:[{x:.97,falante:'Narrador',ref:'Êxodo 2:15',efeito:'cut',
+    texto:'Moisés chega a Midiã e senta junto ao poço. Ali ele defende as filhas do sacerdote Jetro e é recebido na casa dele.'}]}),
+ F(0,'Fase 5 — Pastor em Midiã','Êxodo 2:21-3:1','campo',
+  'Moisés casou com Zípora e virou pastor das ovelhas de Jetro. Um dia, guiando o rebanho para o outro lado do deserto, chegou ao monte Horebe — o monte de Deus.',
+  'Ande com as ovelhas até o monte Horebe.',
+  {comprimento:22000,
+   narracao:[[.02,'Agora Moisés é pastor. É aqui que ele ganha o cajado — e vai andar sempre com ele.'],
+    [.5,'Quarenta anos de deserto ensinaram Moisés a ouvir. Deus estava preparando o libertador.']],
+   objetivos:[{x:.35,falante:'Narrador',ref:'Êxodo 3:1',efeito:'cajado',
+    texto:'Moisés pega o cajado de pastor. Guarde bem esse cajado: Deus vai usá-lo para libertar um povo inteiro.'},
+    {x:.97,falante:'Narrador',ref:'Êxodo 3:1',efeito:'cut',
+    texto:'O rebanho chega ao monte Horebe. Ali na frente, algo estranho: uma sarça pegando fogo...'}]}),
+ F(0,'Fase 6 — A sarça ardente','Êxodo 3:2-5','sarça',
+  'O Anjo do Senhor apareceu a Moisés numa chama de fogo no meio de uma sarça. A sarça ardia, mas não se consumia. Deus chamou: Moisés, Moisés! E ele respondeu: Eis-me aqui.',
+  'Ande até a sarça que pega fogo e não queima.',
+  {cajado:true,comprimento:20000,egg:{id:'sarça',x:.7,nome:'Sarça ardente'},
+   narracao:[[.02,'A sarça está pegando fogo, mas não queima. Moisés se aproxima para ver essa grande visão.'],
+    [.55,'Deus chama do meio da sarça: tira as sandálias dos pés, porque o lugar em que estás é terra santa.']],
+   objetivos:[{x:.95,falante:'Deus',ref:'Êxodo 3:10',efeito:'sarça',
+    texto:'Vem, pois, agora, e eu te enviarei a Faraó, para que tires o meu povo do Egito. Etapa 1 concluída: o pastor virou chamado. O cajado continua na mão — e agora quem manda é Deus.'}]}),
+ // ===== Etapa 2: os poderes são de Deus =====
+ F(1,'Fase 7 — O cajado vira cobra','Êxodo 4:2-5','caverna',
+  'Moisés disse: mas eles não vão crer em mim. Deus perguntou: o que é isso na tua mão? Um cajado. Lança-o no chão — e o cajado virou cobra. Os poderes são de Deus; Moisés só obedece.',
+  'Aprenda o sinal: segure o joystick para baixo e aperte Pular.',
+  {cajado:true,poder:true,comprimento:20000,
+   narracao:[[.02,'Na caverna, Deus ensina o primeiro sinal. Segure o joystick para baixo e aperte Pular: Moisés joga o cajado para frente e ele vira cobra!'],
+    [.55,'A cobra assusta quem vem atacar Moisés, e o sujeito sai correndo para o outro lado.']],
+   objetivos:[{x:.5,falante:'Deus',ref:'Êxodo 4:3',efeito:'cobra',acao:'cobra',
+    texto:'Isso! O cajado virou cobra. Daqui para frente, quando alguém atacar Moisés, segure para baixo e aperte Pular.'},
+    {x:.97,falante:'Narrador',ref:'Êxodo 4:6-7',efeito:'cut',
+    texto:'Deus mostrou outro sinal: a mão de Moisés ficou leprosa e depois foi curada. E ainda prometeu: a água do rio viraria sangue. Sinais de Deus, não de Moisés.'}]}),
+ F(1,'Fase 8 — Volta ao Egito','Êxodo 4:18-23','deserto',
+  'Moisés pegou a família, montou no jumento e voltou para o Egito com o cajado de Deus na mão. No caminho, Deus ia falando o que dizer a Faraó: Israel é meu filho primogênito; deixa o meu filho ir.',
+  'Atravesse o deserto de volta ao Egito.',
+  {cajado:true,poder:true,comprimento:26000,hostil:true,
+   narracao:[[.02,'A volta é longa. Enquanto Moisés anda, Deus explica: Faraó vai endurecer o coração, mas o povo vai sair.'],
+    [.5,'Se alguém vier atacar, você já sabe: para baixo e Pular, e a cobra assusta o sujeito.']],
+   objetivos:[{x:.97,falante:'Narrador',ref:'Êxodo 4:23',efeito:'cut',
+    texto:'O Egito aparece no horizonte. Deus manda dizer a Faraó: deixa o meu povo ir, para que me sirva.'}]}),
+ F(1,'Fase 9 — Encontra Arão','Êxodo 4:27-28','cidade',
+  'Deus disse a Arão: vai ao encontro de Moisés no deserto. Arão foi, encontrou o irmão no monte de Deus e o beijou. Moisés contou tudo o que Deus tinha falado.',
+  'Ande até encontrar Arão.',
+  {cajado:true,poder:true,comprimento:22000,
+   narracao:[[.02,'Arão, irmão de Moisés, vem ao encontro dele. Deus já tinha preparado o ajudante.']],
+   objetivos:[{x:.6,falante:'Narrador',ref:'Êxodo 4:28',efeito:'arao',
+    texto:'Moisés conta tudo a Arão: as palavras de Deus e os sinais. Agora Arão segue com ele.'},
+    {x:.97,falante:'Narrador',ref:'Êxodo 4:29',efeito:'cut',
+    texto:'Os dois chegam ao Egito. Agora é juntar os anciãos de Israel.'}]}),
+ F(1,'Fase 10 — Reúne os anciãos','Êxodo 4:29-31','cidade',
+  'Moisés e Arão juntaram todos os anciãos dos filhos de Israel. Arão falou as palavras de Deus e Moisés fez os sinais diante do povo. O povo creu e se inclinou em adoração.',
+  'Junte os anciãos, um a um, seguindo a mãozinha de Deus.',
+  {cajado:true,poder:true,comprimento:24000,
+   narracao:[[.02,'Vai juntando os anciãos pelo caminho. A mãozinha de Deus aponta para onde ir.']],
+   objetivos:[{x:.3,falante:'Narrador',ref:'Êxodo 4:29',efeito:'anciao',
+    texto:'Primeiro ancião reunido. Continue: tem mais anciãos na frente.'},
+    {x:.55,falante:'Narrador',ref:'Êxodo 4:30',efeito:'anciao',
+     texto:'Arão fala as palavras que Deus disse a Moisés, e os sinais são feitos diante do povo.'},
+    {x:.8,falante:'Narrador',ref:'Êxodo 4:31',efeito:'anciao',
+     texto:'O povo creu! Ouvindo que Deus visitava os filhos de Israel, inclinaram-se e adoraram.'},
+    {x:.97,falante:'Narrador',ref:'Êxodo 5:1',efeito:'cut',
+     texto:'Todos reunidos. Agora Moisés e Arão vão ao castelo do Faraó.'}]}),
+ F(1,'Fase 11 — Porta do castelo','Êxodo 5:1','cidade',
+  'Depois disso, Moisés e Arão entraram e disseram a Faraó: assim diz o Senhor, Deus de Israel: deixa ir o meu povo, para que me celebre uma festa no deserto.',
+  'Ande até a porta do castelo do Faraó.',
+  {cajado:true,poder:true,comprimento:22000,seguidores:4,
+   narracao:[[.02,'Arão e os anciãos vêm atrás. O castelo do Faraó está logo ali na frente.']],
+   objetivos:[{x:.97,falante:'Narrador',ref:'Êxodo 5:1',efeito:'cut',
+    texto:'Chegaram ao castelo. Etapa 2 concluída: sinais aprendidos, povo reunido. Agora é diante do Faraó.'}]}),
+ // ===== Etapa 3: as dez pragas =====
+ F(2,'Fase 12 — Diante do Faraó','Êxodo 7:10-13','castelo',
+  'Moisés e Arão entraram diante de Faraó. Arão lançou o cajado no chão e ele virou cobra. Os magos do Egito fizeram o mesmo — mas a cobra de Arão engoliu as cobras deles. Mesmo assim, Faraó endureceu o coração.',
+  'Ande pelo castelo até o Faraó e faça o sinal da cobra.',
+  {cajado:true,poder:true,comprimento:22000,
+   narracao:[[.02,'Dentro do castelo, Moisés e Arão andam até o trono. Chegando perto do Faraó, faça o sinal: para baixo e Pular.']],
+   objetivos:[{x:.9,falante:'Faraó',ref:'Êxodo 7:13',efeito:'farao',acao:'cobra',
+    texto:'A cobra de Arão engoliu as dos magos! Mas Faraó endureceu o coração e mandou Moisés voltar. Saia do castelo: Deus vai falar no meio da cidade.'}]}),
+ F(2,'Fase 13 — Sangue e rãs','Êxodo 7:20; 8:6','cidade',
+  'Moisés avisou o Faraó, voltou à cidade, levantou o cajado sobre o rio e a água virou sangue. Depois vieram as rãs: subiram do rio e cobriram a terra do Egito, com o povo correndo.',
+  'Faça acontecer: cajado no rio, depois as rãs na cidade.',
+  {cajado:true,poder:true,comprimento:26000,egg:{id:'pomba',x:.45,nome:'Pomba branca'},
+   narracao:[[.02,'Primeira praga: Moisés estende o cajado sobre o Nilo e a água vira sangue. Os peixes morrem e o rio fede.'],
+    [.55,'Segunda praga: rãs por todo lado! Nas casas, nas camas, nos fornos. O povo corre sem saber para onde.']],
+   objetivos:[{x:.35,falante:'Narrador',ref:'Êxodo 7:20',efeito:'praga:sangue',
+    texto:'A água do rio virou sangue! Faraó chamou os magos, endureceu o coração e mandou Moisés voltar.'},
+    {x:.8,falante:'Narrador',ref:'Êxodo 8:6',efeito:'praga:ras',
+     texto:'As rãs cobriram o Egito! Faraó prometeu deixar o povo ir, mas quando as rãs morreram, voltou atrás.'}]}),
+ F(2,'Fase 14 — Piolhos e moscas','Êxodo 8:17; 8:24','cidade',
+  'Arão feriu o pó da terra com o cajado e o pó virou piolhos: todo mundo se coçando. Depois veio uma grande nuvem de moscas sobre o Egito inteiro — menos onde morava o povo de Deus.',
+  'Atravesse a cidade das pragas.',
+  {cajado:true,poder:true,comprimento:26000,
+   narracao:[[.02,'Terceira praga: piolhos em gente e animal. Todo mundo passa se coçando. Os magos disseram: isto é o dedo de Deus.'],
+    [.55,'Quarta praga: moscas em nuvem, enchendo as casas dos egípcios. Na terra de Gósen, onde Israel morava, nenhuma mosca.']],
+   objetivos:[{x:.35,falante:'Narrador',ref:'Êxodo 8:17',efeito:'praga:piolhos',
+    texto:'O pó virou piolhos! Até os magos reconheceram: é o dedo de Deus. Mas Faraó não ouviu.'},
+    {x:.8,falante:'Narrador',ref:'Êxodo 8:24',efeito:'praga:moscas',
+     texto:'A nuvem de moscas cobriu o Egito. Faraó negociou, mas não deixou o povo ir de verdade.'}]}),
+ F(2,'Fase 15 — Peste e feridas','Êxodo 9:6; 9:10','cidade',
+  'A mão do Senhor veio sobre o gado do Egito com uma peste gravíssima, e os animais apareceram doentes. Depois, Moisés lançou cinza para o céu e viraram feridas em homens e animais.',
+  'Atravesse a cidade das pragas.',
+  {cajado:true,poder:true,comprimento:26000,
+   narracao:[[.02,'Quinta praga: peste nos animais do Egito. Do gado de Israel, nem um morreu.'],
+    [.55,'Sexta praga: feridas e úlceras em todo mundo. Nem os magos conseguiam ficar de pé diante de Moisés.']],
+   objetivos:[{x:.35,falante:'Narrador',ref:'Êxodo 9:6',efeito:'praga:peste',
+    texto:'A peste caiu sobre os animais do Egito. Faraó mandou conferir: do gado de Israel, nenhum morreu. Mesmo assim, não deixou ir.'},
+    {x:.8,falante:'Narrador',ref:'Êxodo 9:10',efeito:'praga:feridas',
+     texto:'As feridas apareceram em homens e animais. O coração de Faraó continuou duro.'}]}),
+ F(2,'Fase 16 — Chuva de pedra e gafanhotos','Êxodo 9:23; 10:13','cidade',
+  'Moisés estendeu o cajado para o céu e veio chuva de pedra com fogo no meio, como nunca houve no Egito. Depois, um vento oriental trouxe gafanhotos que cobriram a terra e comeram tudo o que restava.',
+  'Atravesse a cidade das pragas.',
+  {cajado:true,poder:true,comprimento:26000,egg:{id:'cordeiro',x:.6,nome:'Cordeiro escondido'},
+   narracao:[[.02,'Sétima praga: chuva de pedra pesada, com trovões e fogo correndo pela terra. Quem ouviu o aviso recolheu gente e gado.'],
+    [.55,'Oitava praga: gafanhotos sem conta, cobrindo o sol e comendo toda a planta que a pedra tinha deixado.']],
+   objetivos:[{x:.35,falante:'Narrador',ref:'Êxodo 9:23',efeito:'praga:pedra',
+    texto:'A chuva de pedra destruiu o campo. Faraó confessou o pecado, mas quando a chuva parou, endureceu de novo.'},
+    {x:.8,falante:'Narrador',ref:'Êxodo 10:13',efeito:'praga:gafanhotos',
+     texto:'Os gafanhotos comeram tudo. Faraó pediu perdão, Deus mandou vento e levou os gafanhotos para o mar — e Faraó voltou atrás outra vez.'}]}),
+ F(2,'Fase 17 — Trevas e o primogênito','Êxodo 10:22; 12:29','cidade',
+  'Moisés estendeu a mão para o céu e houve trevas espessas por três dias; ninguém via ninguém. Na última noite, à meia-noite, morreu todo primogênito do Egito — e não havia casa sem um morto.',
+  'Atravesse a cidade na noite da última praga.',
+  {cajado:true,poder:true,comprimento:26000,
+   narracao:[[.02,'Nona praga: trevas que se podem apalpar, por três dias. Mas nas casas dos filhos de Israel havia luz.'],
+    [.55,'Décima praga, a última: à meia-noite, toda casa do Egito perdeu o primogênito. O choro foi grande naquela noite.']],
+   objetivos:[{x:.35,falante:'Narrador',ref:'Êxodo 10:22',efeito:'praga:trevas',
+    texto:'Trevas por três dias no Egito inteiro. Faraó ainda tentou negociar — e expulsou Moisés da presença dele.'},
+    {x:.85,falante:'Narrador',ref:'Êxodo 12:29',efeito:'praga:primogenito',
+     texto:'À meia-noite aconteceu a última praga. Faraó chamou Moisés e Arão de noite e disse: levantai-vos, saí do meio do meu povo!'}]}),
+ // ===== Etapa 4: a fuga =====
+ F(3,'Fase 18 — O povo sai do Egito','Êxodo 12:31-32','deserto',
+  'Faraó liberou o povo! Israel saiu do Egito às pressas, com a massa ainda sem fermentar. Moisés leva geral para o deserto, guiado pela coluna de nuvem de dia e de fogo à noite.',
+  'Leve o povo pelo deserto, seguindo a coluna.',
+  {cajado:true,poder:true,comprimento:26000,seguidores:8,
+   narracao:[[.02,'Faraó liberou! O povo saindo, Moisés levando geral para o deserto. A coluna de nuvem vai na frente, mostrando o caminho.'],
+    [.55,'Seiscentos mil homens a pé, fora as crianças. Deus não levou o povo pelo caminho curto: foi pelo deserto, rumo ao Mar Vermelho.']],
+   objetivos:[{x:.97,falante:'Narrador',ref:'Êxodo 13:21',efeito:'cut',
+    texto:'O povo acampa junto ao mar. Coluna de nuvem de dia, coluna de fogo à noite: Deus não sai da frente.'}]}),
+ F(3,'Fase 19 — Faraó volta atrás','Êxodo 14:5-9','deserto',
+  'Faraó voltou atrás: que fizemos, deixando Israel ir? Ele aparelhou as carruagens e perseguiu o povo com todo o exército. Israel levantou os olhos e viu os egípcios vindo — e teve muito medo.',
+  'Corra! O exército em carruagem vem atrás.',
+  {cajado:true,poder:true,comprimento:26000,seguidores:8,hostil:true,
+   narracao:[[.02,'Cutscene: Faraó voltou atrás e mandou o exército em carruagem atrás do povo. Corre, Moisés!'],
+    [.55,'O povo grita de medo, mas Moisés diz: não temais; estai quietos e vede o livramento do Senhor.']],
+   objetivos:[{x:.97,falante:'Moisés',ref:'Êxodo 14:13',efeito:'carruagem',
+    texto:'O Senhor pelejará por vós, e vós vos calareis. O mar está na frente, o exército atrás... e Deus manda marchar.'}]}),
+ F(3,'Fase 20 — O Mar Vermelho','Êxodo 14:21-22','mar',
+  'Moisés estendeu a mão sobre o mar, e o Senhor fez o mar se retirar com um forte vento oriental toda aquela noite. As águas foram divididas e Israel passou pelo meio do mar em seco, com as águas como muro à direita e à esquerda.',
+  'Atravesse o mar entre as paredes de água.',
+  {cajado:true,poder:true,comprimento:18000,seguidores:8,
+   egg:{id:'tabuas',x:.5,nome:'Tábuas da Lei escondidas'},
+   narracao:[[.02,'Moisés estende o cajado e o mar se abre! Parede de água inteira dos dois lados, peixes nadando dentro dela. Atravessa com o povo.'],
+    [.55,'O chão é seco no meio do mar. Atrás, as carruagens do Egito entram também... mas Deus está cuidando de tudo.']],
+   objetivos:[{x:.97,falante:'Narrador',ref:'Êxodo 14:28',efeito:'mar',
+    texto:'O povo subiu do outro lado, saindo das águas. Então o mar voltou e caiu sobre os egípcios, com cavalos e carruagens. Não ficou nem um deles.'}]})
+];
+
+var E=null;
+function el(tag,classe,texto){
+ var e=document.createElement(tag);
+ if(classe) e.className=classe;
+ if(texto!==undefined) e.textContent=texto;
+ return e;
+}
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+
+var CSS_JE=[
+'.je-tela{position:fixed;inset:0;z-index:999;overscroll-behavior:none;background:#0d2b4d;overflow:hidden;touch-action:none;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif}',
+'.je-tela button,.je-tela textarea{font-family:inherit;font-weight:600}',
+'.je-canvas{position:absolute;inset:0;display:block}',
+'.je-virar{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;text-align:center;background:#10283f;color:#fff;padding:24px;box-sizing:border-box}',
+'.je-topo{position:absolute;top:10px;right:12px;z-index:4;display:flex;align-items:center;gap:10px}',
+'.je-topo-btn{width:48px;height:48px;flex:none;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22);font-size:20px;line-height:1}',
+'.je-topo-btn.desligado{opacity:.35}',
+'.je-narracao{position:absolute;top:10px;left:12px;z-index:3;width:max-content;max-width:min(600px,calc(100vw - 200px));box-sizing:border-box;background:rgba(13,43,77,.82);color:#fff;border:1px solid rgba(255,217,77,.6);border-radius:18px;padding:7px 14px;font-size:13.5px;line-height:1.4;text-align:center;pointer-events:none}',
+'.je-joy{position:absolute;left:26px;bottom:26px;z-index:3;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);touch-action:none}',
+'.je-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.8);border:2px solid rgba(13,43,77,.55);transform:translate(-50%,-50%);pointer-events:none}',
+'.je-maozinha{position:absolute;left:64px;bottom:168px;z-index:3;width:56px;height:56px;border-radius:50%;background:rgba(255,217,77,.92);border:2px solid #a87b00;display:none;align-items:center;justify-content:center;font-size:30px;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.35)}',
+'.je-botoes{position:absolute;right:22px;bottom:30px;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:10px}',
+'.je-botoes button{border:2px solid rgba(255,255,255,.8);border-radius:999px;padding:14px 18px;font-size:14.5px;font-weight:bold;color:#fff;background:#1a73c9;cursor:pointer;touch-action:none}',
+'.je-botoes button:active{background:#0d5aa8}',
+'.je-dialogo{position:absolute;left:50%;top:74px;transform:translateX(-50%);z-index:6;width:min(560px,94vw);max-height:38vh;flex-direction:column;background:rgba(13,43,77,.92);color:#eef4fb;border:1px solid rgba(255,217,77,.55);border-radius:14px;padding:10px 14px;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.4)}',
+'.je-dialogo .je-falante{color:#ffd94d;font-weight:bold;font-size:12px;letter-spacing:1px;margin:0 0 3px;text-transform:uppercase}',
+'.je-dialogo .je-texto{font-size:clamp(13.5px,3.8vw,15px);line-height:1.45;margin:0;overflow:auto}',
+'.je-dialogo .je-ref{color:#b9c9da;font-size:12px;margin:4px 0 0}',
+'.je-painel{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(5,15,28,.55);padding:16px;box-sizing:border-box}',
+'.je-caixa{background:#fff;color:#1c2733;border-radius:22px;padding:20px 22px;max-width:660px;width:100%;max-height:94dvh;overflow:auto;touch-action:pan-y;box-shadow:0 14px 40px rgba(0,0,0,.28);box-sizing:border-box}',
+'.je-caixa h3{margin:4px 0 8px;font-size:20px;color:#14181f}',
+'.je-tag{letter-spacing:2px;font-size:11.5px;font-weight:bold;color:#a87b00;margin:0}',
+'.je-ref2{color:#5b6b7a;font-size:12.5px}',
+'.je-historia{font-size:15px;line-height:1.55}',
+'.je-objetivo{font-size:13px;color:#8a6500;font-weight:bold;line-height:1.5}',
+'.je-verso{font-family:Lora,Georgia,serif;background:#fdf6e0;border-left:4px solid #e8b93d;border-radius:8px;padding:12px 14px;margin:12px 0;line-height:1.65}',
+'.je-verso .ref{color:#8a6500;font-weight:bold;font-size:13px;margin:0 0 6px}',
+'.je-linha-botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}',
+'.je-linha-botoes button{flex:1;min-width:min(140px,100%);border:0;border-radius:12px;padding:15px 16px;font-size:15px;font-weight:bold;cursor:pointer;color:#fff}',
+'.je-azul{background:#1a73c9}.je-vermelho{background:#c92b3a}.je-amarelo{background:#e8b93d;color:#3a2c00!important}.je-preto{background:#111}.je-verde{background:#2e8a4f}',
+'.je-caixa textarea{width:100%;box-sizing:border-box;border:1px solid rgba(20,30,45,.25);border-radius:12px;padding:10px;font-size:16px;color:#1c2733;background:#fff}',
+'.je-mapa{position:absolute;inset:0;z-index:6;background:linear-gradient(180deg,#7ec3ee,#f6d98a);overflow:auto;touch-action:pan-y;padding:18px;box-sizing:border-box;text-align:center}',
+'.je-mapa h2{margin:2px 0 4px;color:#0d2b4d;font-size:26px}',
+'.je-mapa p{margin:0 0 12px;color:#274b73;font-size:13.5px}',
+'.je-trilha{display:flex;align-items:flex-start;justify-content:center;gap:0;flex-wrap:wrap;margin:10px auto;max-width:900px}',
+'.je-checkpoint{background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;width:150px;padding:4px}',
+'.je-checkpoint .bola{width:64px;height:64px;border-radius:50%;background:#fff;border:4px solid #a87b00;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 6px 18px rgba(0,0,0,.25)}',
+'.je-checkpoint.travado{opacity:.45;cursor:default}',
+'.je-checkpoint b{color:#0d2b4d;font-size:13px;line-height:1.25}',
+'.je-checkpoint span{color:#274b73;font-size:11.5px}',
+'.je-pontinhos{align-self:center;color:#0d2b4d;font-size:22px;letter-spacing:6px;padding-bottom:34px}',
+'.je-fases-mapa{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px auto;max-width:900px}',
+'.je-fases-mapa button{border:2px solid #a87b00;background:#fff;color:#0d2b4d;border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer}',
+'.je-fases-mapa button.travada{opacity:.45;cursor:default}',
+'.je-start{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(180deg,rgba(13,43,77,.88),rgba(13,43,77,.96));color:#fff;text-align:center;padding:20px;box-sizing:border-box}',
+'.je-start h2{margin:0;font-size:34px;color:#ffd94d}',
+'.je-start p{margin:0;max-width:560px;line-height:1.5;font-size:15px}',
+'.je-start button{border:0;border-radius:999px;background:#2e8a4f;color:#fff;font-size:22px;font-weight:bold;padding:18px 54px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}'
+].join('\n');
+function injetarCss(){
+ if(document.getElementById('jogo-egito-css')) return;
+ var style=document.createElement('style');
+ style.id='jogo-egito-css'; style.textContent=CSS_JE;
+ (document.head||document.body).appendChild(style);
+}
+
+// ===== Progresso (mesmo formato dos outros jogos) =====
+function obterProgresso(){
+ var p=null;
+ if(E.callbacks.obterProgresso){
+  try{ p=E.callbacks.obterProgresso(JOGO_ID); }catch(e){}
+ }else if(typeof dadosJogoBiblico==='function'){
+  try{ p=dadosJogoBiblico(JOGO_ID); }catch(e){}
+ }
+ p=p||{};
+ return {faseMaxima:p.faseMaxima||0,concluiu:p.concluiu||0,
+  tentativas:p.tentativas||0,pontos:p.pontos||0,pontosV3:1,
+  eggs:Array.isArray(p.eggs)?p.eggs.slice():[]};
+}
+function salvarProgresso(p){
+ E.progresso=p;
+ if(E.callbacks.salvarProgresso){
+  try{ E.callbacks.salvarProgresso(JOGO_ID,p); }catch(e){}
+ }else if(typeof salvarJogoBiblico==='function'){
+  try{ salvarJogoBiblico(JOGO_ID,p); }catch(e){}
+ }
+}
+function obterUsuario(){
+ if(E.callbacks.obterUsuario){
+  try{ return E.callbacks.obterUsuario(); }catch(e){ return null; }
+ }
+ if(typeof contaAtual==='function'){
+  try{ var c=contaAtual();
+   return c?{id:c.id||c.usuario,nome:c.nome||c.usuario,usuario:c.usuario}:null;
+  }catch(e){}
+ }
+ return null;
+}
+function obterSupabase(){
+ if(E.callbacks.obterSupabase){
+  try{ return E.callbacks.obterSupabase(); }catch(e){ return null; }
+ }
+ return (typeof sb!=='undefined')?sb:null;
+}
+function faseLiberada(i){
+ var p=E.progresso||obterProgresso();
+ return i<=(p.faseMaxima||0)||(p.concluiu||0)>0;
+}
+
+// ===== Voz do aparelho (mesma do jogo do Davi/Viúva) =====
+var vozToken=0,vozAtiva=false;
+function narradorLigado(){
+ try{ return localStorage.getItem('rc_narrador_jogos')!=='0'; }
+ catch(e){ return true; }
+}
+function falar(texto){
+ try{
+  if(!('speechSynthesis' in window)||!texto) return;
+  if(typeof alaridoLigado==='function'&&!alaridoLigado()) return;
+  if(!narradorLigado()) return;
+  var limpo=String(texto).replace(/\s*[—–]\s*/g,', ')
+   .replace(/\s+/g,' ').trim();
+  if(!limpo) return;
+  var frases=limpo.match(/[^.!?;]+[.!?;]*/g)||[limpo];
+  var partes=[];
+  frases.forEach(function(frase){
+   frase=frase.trim();
+   while(frase.length>90){
+    var corte=frase.lastIndexOf(',',90);
+    if(corte<35) corte=frase.lastIndexOf(' ',90);
+    if(corte<35) corte=90;
+    partes.push(frase.slice(0,corte+1).trim());
+    frase=frase.slice(corte+1).trim();
+   }
+   if(frase) partes.push(frase);
+  });
+  var meuToken=++vozToken; vozAtiva=true;
+  window.speechSynthesis.cancel();
+  setTimeout(function(){
+   if(meuToken!==vozToken) return;
+   try{
+    if(window.speechSynthesis.paused) window.speechSynthesis.resume();
+    var vozes=window.speechSynthesis.getVoices()||[];
+    var voz=null,i,pontos=-1;
+    for(i=0;i<vozes.length;i++){
+     if(!/^pt/i.test(vozes[i].lang||'')) continue;
+     var p=/^pt[-_]BR$/i.test(vozes[i].lang||'')?2:0;
+     if(/natural|google|microsoft|francisca|ant[oô]nio|luciana|daniel/i
+        .test(vozes[i].name||'')) p+=3;
+     if(p>pontos){ pontos=p; voz=vozes[i]; }
+    }
+    partes.forEach(function(parte,indice){
+     var u=new SpeechSynthesisUtterance(parte);
+     u.lang='pt-BR'; u.rate=0.88; u.pitch=1; u.volume=1;
+     if(voz) u.voice=voz;
+     if(indice===partes.length-1){
+      u.onend=u.onerror=function(){
+       if(meuToken===vozToken) vozAtiva=false;
+      };
+     }
+     window.speechSynthesis.speak(u);
+    });
+   }catch(e){ if(meuToken===vozToken) vozAtiva=false; }
+  },70);
+ }catch(e){}
+}
+function pararVoz(){
+ vozToken++;
+ if(!vozAtiva) return;
+ vozAtiva=false;
+ try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+ catch(e){}
+}
+function narrar(texto){
+ if(!E||!E.narracaoEl) return;
+ E.narracaoEl.textContent=texto;
+ E.narracaoEl.style.display='block';
+ E.narracaoAte=E.tempo+Math.max(4,texto.length/14);
+ falar(texto);
+}
+
+// ===== Sons leves no aparelho =====
+var audioCtx=null;
+function som(freq,dur,tipo){
+ try{
+  if(typeof alaridoLigado==='function'&&!alaridoLigado()) return;
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC) return;
+  if(!audioCtx) audioCtx=new AC();
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=tipo||'sine'; o.frequency.value=freq;
+  g.gain.setValueAtTime(.12,audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime+dur);
+ }catch(e){}
+}
+function musiquinhaIntro(){
+ [392,440,494,587].forEach(function(f,i){
+  setTimeout(function(){ som(f,.28,'triangle'); },i*180);
+ });
+}
+
+// ===== Montagem da tela =====
+var ICONE_MIC='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
+var ICONE_PLAY='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
+var ICONE_PAUSA='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>';
+
+function iniciarJogoEgito(container,callbacks){
+ callbacks=callbacks||{};
+ var alvo=typeof container==='string'?document.getElementById(container):container;
+ if(!alvo) return null;
+ if(E) fecharInterno(false);
+ injetarCss();
+ var antigo=document.getElementById('jogo-egito-tela');
+ if(antigo) antigo.remove();
+ E={callbacks:callbacks,container:alvo,modo:'mapa',modoAntesPause:'jogando',
+  fase:0,tempo:0,ultimoQuadro:0,raf:0,fechado:false,progresso:null,
+  jogador:{x:120,y:0,vy:0,dir:1,passo:0,noChao:true,agachado:false,
+   atacando:0,seguroX:120},
+  camX:0,objetivoIdx:0,narracaoIdx:0,pragasAtivas:{},seguidores:0,
+  blocos:[],buracos:[],espinhos:[],inimigos:[],cobra:null,animacao:null,
+  joy:{x:0,y:0,ativo:false,id:null},teclas:{},botoes:{},
+  ultimoMovimento:0,maozinhaAte:0,snapshotEm:0,
+  reduzido:!!(window.matchMedia&&
+   window.matchMedia('(prefers-reduced-motion: reduce)').matches),
+  ouvintes:[]};
+ E.progresso=obterProgresso();
+ var faseInicial=callbacks.faseInicial;
+ if(typeof faseInicial!=='number'||isNaN(faseInicial)){
+  faseInicial=E.progresso.concluiu>0?0:
+   Math.min(E.progresso.faseMaxima,FASES.length-1);
+ }
+ E.fase=clamp(Math.floor(faseInicial),0,FASES.length-1);
+ montarOverlay();
+ ligarEntradas();
+ try{
+  var prom=E.tela.requestFullscreen&&E.tela.requestFullscreen();
+  if(prom&&prom.catch) prom.catch(function(){});
+ }catch(e){}
+ setTimeout(function(){
+  try{ if(screen.orientation&&screen.orientation.lock)
+   screen.orientation.lock('landscape').catch(function(){}); }catch(e){}
+ },350);
+ redimensionar();
+ prepararFase(E.fase);
+ if(callbacks.restaurarEstado){
+  restaurarEstado(callbacks.restaurarEstado);
+ }else mostrarMapa();
+ E.ultimoQuadro=(window.performance&&performance.now)?performance.now():Date.now();
+ E.raf=requestAnimationFrame(quadro);
+ return {fechar:function(){ fecharInterno(true); },
+         estado:function(){ return E; }};
+}
+
+function montarOverlay(){
+ var tela=el('div','je-tela'); tela.id='jogo-egito-tela';
+ var canvas=document.createElement('canvas'); canvas.className='je-canvas';
+ var virar=el('div','je-virar','Vire o celular de lado — todos os jogos são deitados 📱');
+ var narracao=el('div','je-narracao'); narracao.style.display='none';
+ var topo=el('div','je-topo');
+ var mic=el('button','je-topo-btn'); mic.type='button';
+ mic.setAttribute('aria-label','Narrador ligado ou desligado');
+ mic.title='Narrador'; mic.innerHTML=ICONE_MIC;
+ if(!narradorLigado()) mic.classList.add('desligado');
+ mic.onclick=function(){
+  try{ localStorage.setItem('rc_narrador_jogos',narradorLigado()?'0':'1'); }
+  catch(e){}
+  mic.classList.toggle('desligado',!narradorLigado());
+  if(!narradorLigado()) pararVoz();
+ };
+ var play=el('button','je-topo-btn'); play.type='button';
+ play.setAttribute('aria-label','Pausar ou retomar o louvor');
+ play.title='Louvor: pausar ou retomar';
+ function pintarPlay(){
+  var est=null;
+  try{ est=window.RC_MIDIA?window.RC_MIDIA.estadoAtual():null; }catch(e){}
+  play.innerHTML=est&&est.tocando?ICONE_PAUSA:ICONE_PLAY;
+ }
+ pintarPlay();
+ play.onclick=function(){
+  try{ if(window.RC_MIDIA) window.RC_MIDIA.alternarPausa(); }catch(e){}
+  setTimeout(pintarPlay,350);
+ };
+ var pause=el('button','je-topo-btn','≡'); pause.type='button';
+ pause.setAttribute('aria-label','Pausar o jogo'); pause.title='Pausa';
+ pause.onclick=function(){
+  if(E.modo==='jogando'||E.modo==='cutscene') abrirPause();
+ };
+ topo.append(mic,play,pause);
+ var joy=el('div','je-joy'); var knob=el('div','je-knob');
+ joy.appendChild(knob);
+ var maozinha=el('div','je-maozinha','👆');
+ var botoes=el('div','je-botoes');
+ [['bater','Bater'],['pular','Pular'],['agachar','Agachar'],['correr','Correr']]
+ .forEach(function(par){
+  var b=el('button','',par[1]); b.type='button'; b.dataset.acao=par[0];
+  botoes.appendChild(b);
+ });
+ var dialogo=el('div','je-dialogo'); dialogo.style.display='none';
+ var painel=el('div','je-painel'); painel.style.display='none';
+ var mapa=el('div','je-mapa'); mapa.style.display='none';
+ var start=el('div','je-start'); start.style.display='none';
+ tela.append(canvas,virar,narracao,topo,joy,maozinha,botoes,dialogo,
+  painel,mapa,start);
+ E.container.appendChild(tela);
+ E.tela=tela; E.canvas=canvas; E.ctx=canvas.getContext('2d');
+ E.virar=virar; E.narracaoEl=narracao; E.joyEl=joy; E.knob=knob;
+ E.maozinhaEl=maozinha; E.botoesEl=botoes; E.dialogo=dialogo;
+ E.painel=painel; E.mapaEl=mapa; E.startEl=start; E.pauseBtn=pause;
+}
+function ouvir(alvo,tipo,fn,opcoes){
+ alvo.addEventListener(tipo,fn,opcoes);
+ E.ouvintes.push([alvo,tipo,fn,opcoes]);
+}
+function ligarEntradas(){
+ ouvir(window,'resize',redimensionar);
+ ouvir(document,'visibilitychange',function(){
+  if(document.hidden) salvarSnapshot();
+ });
+ ouvir(window,'pagehide',salvarSnapshot);
+ ouvir(document,'keydown',function(ev){
+  if(!E||E.fechado) return;
+  var k=ev.key.toLowerCase();
+  E.teclas[k]=true;
+  if(k===' '||k==='arrowup'||k==='w'){ ev.preventDefault(); acaoPular(); }
+  if(k==='e'||k==='j') acaoBater();
+  if(k==='escape'||k==='p'){
+   if(E.modo==='jogando'||E.modo==='cutscene') abrirPause();
+  }
+ });
+ ouvir(document,'keyup',function(ev){
+  if(E) E.teclas[ev.key.toLowerCase()]=false;
+ });
+ // Joystick analógico igual ao dos outros jogos: 132px, knob 58px.
+ var joy=E.joyEl;
+ function moverJoy(ev){
+  var r=joy.getBoundingClientRect();
+  var dx=ev.clientX-(r.left+r.width/2);
+  var dy=ev.clientY-(r.top+r.height/2);
+  var max=r.width/2-10;
+  var d=Math.hypot(dx,dy);
+  if(d>max){ dx=dx/d*max; dy=dy/d*max; }
+  E.joy.x=dx/max; E.joy.y=dy/max;
+  E.knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';
+ }
+ ouvir(joy,'pointerdown',function(ev){
+  ev.preventDefault();
+  E.joy.ativo=true; E.joy.id=ev.pointerId;
+  try{ joy.setPointerCapture(ev.pointerId); }catch(e){}
+  moverJoy(ev);
+ });
+ ouvir(joy,'pointermove',function(ev){
+  if(E.joy.ativo&&ev.pointerId===E.joy.id) moverJoy(ev);
+ });
+ function soltarJoy(ev){
+  if(ev.pointerId!==E.joy.id) return;
+  E.joy.ativo=false; E.joy.id=null; E.joy.x=0; E.joy.y=0;
+  E.knob.style.transform='translate(-50%,-50%)';
+ }
+ ouvir(joy,'pointerup',soltarJoy);
+ ouvir(joy,'pointercancel',soltarJoy);
+ Array.prototype.forEach.call(E.botoesEl.children,function(b){
+  var acao=b.dataset.acao;
+  ouvir(b,'pointerdown',function(ev){
+   ev.preventDefault();
+   E.botoes[acao]=true;
+   if(acao==='pular') acaoPular();
+   if(acao==='bater') acaoBater();
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(tipo){
+   ouvir(b,tipo,function(){ E.botoes[acao]=false; });
+  });
+ });
+}
+function redimensionar(){
+ if(!E||!E.canvas) return;
+ var coarse=window.matchMedia&&
+  window.matchMedia('(pointer:coarse)').matches;
+ var dpr=Math.min((coarse&&Math.min(window.innerWidth,window.innerHeight)<600)
+  ?1:1.5,window.devicePixelRatio||1);
+ E.largura=window.innerWidth; E.altura=window.innerHeight; E.dpr=dpr;
+ E.canvas.width=Math.round(E.largura*dpr);
+ E.canvas.height=Math.round(E.altura*dpr);
+ E.canvas.style.width=E.largura+'px';
+ E.canvas.style.height=E.altura+'px';
+ E.escala=E.altura/540;
+ E.visaoLargura=E.largura/E.escala;
+ if(E.virar) E.virar.style.display=
+  (E.altura>E.largura&&E.largura<900)?'flex':'none';
+}
+function definirModo(modo){
+ E.modo=modo;
+ var jogando=modo==='jogando'||modo==='cutscene';
+ E.joyEl.style.display=jogando?'block':'none';
+ E.botoesEl.style.display=jogando?'grid':'none';
+ if(!jogando) E.maozinhaEl.style.display='none';
+}
+
+// ===== Mapa de checkpoints + intro START =====
+function mostrarMapa(){
+ pararVoz();
+ definirModo('mapa');
+ E.dialogo.style.display='none'; E.painel.style.display='none';
+ E.startEl.style.display='none';
+ var mapa=E.mapaEl; mapa.innerHTML=''; mapa.style.display='block';
+ mapa.appendChild(el('h2','','🗺️ Fugindo do Egito'));
+ mapa.appendChild(el('p','',
+  'Clique num checkpoint para começar a jornada. Cada etapa tem suas fases — 1 fase = 1 ponto.'));
+ var trilha=el('div','je-trilha');
+ var icones=['🔥','🐍','🐸','🌊'];
+ ETAPAS.forEach(function(etapa,ei){
+  if(ei>0) trilha.appendChild(el('div','je-pontinhos','•••'));
+  var primeira=FASES.findIndex(function(f){ return f.etapa===ei; });
+  var liberado=faseLiberada(primeira);
+  var b=el('button','je-checkpoint'+(liberado?'':' travado'));
+  b.type='button';
+  var bola=el('div','bola',liberado?icones[ei]:'🔒');
+  b.append(bola,el('b','',etapa.nome),el('span','',etapa.ref));
+  if(liberado) b.onclick=function(){ mostrarStart(primeira); };
+  trilha.appendChild(b);
+ });
+ mapa.appendChild(trilha);
+ var fasesEl=el('div','je-fases-mapa');
+ FASES.forEach(function(f,i){
+  var liberada=faseLiberada(i);
+  var b=el('button',liberada?'':'travada',
+   (i+1)+'. '+f.titulo.replace(/^Fase \d+ — /,''));
+  b.type='button';
+  if(liberada) b.onclick=function(){ mostrarStart(i); };
+  fasesEl.appendChild(b);
+ });
+ mapa.appendChild(fasesEl);
+ var sair=el('button','','Sair');
+ sair.type='button';
+ sair.style.cssText='border:0;border-radius:999px;background:#111;color:#fff;padding:13px 34px;font-size:15px;cursor:pointer;margin-top:8px';
+ sair.onclick=function(){ fecharInterno(true); };
+ mapa.appendChild(sair);
+}
+function mostrarStart(fase){
+ E.fase=fase;
+ prepararFase(fase);
+ definirModo('start');
+ E.mapaEl.style.display='none';
+ var s=E.startEl; s.innerHTML=''; s.style.display='flex';
+ var f=FASES[fase];
+ s.appendChild(el('p','',ETAPAS[f.etapa].nome+' · '+f.ref));
+ s.appendChild(el('h2','',f.titulo));
+ s.appendChild(el('p','',f.historia));
+ s.appendChild(el('p','',f.objetivo));
+ var b=el('button','','▶ START'); b.type='button';
+ b.onclick=function(){
+  s.style.display='none';
+  musiquinhaIntro();
+  definirModo('jogando');
+  E.ultimoMovimento=E.tempo;
+  narrar(f.objetivo);
+  salvarSnapshot();
+ };
+ s.appendChild(b);
+ var voltar=el('button','','← Mapa'); voltar.type='button';
+ voltar.style.cssText='background:none;border:0;color:#b9c9da;font-size:14px;padding:6px;cursor:pointer;box-shadow:none';
+ voltar.onclick=mostrarMapa;
+ s.appendChild(voltar);
+}
+
+// ===== Preparação da fase (obstáculos determinísticos) =====
+function rngSemente(semente){
+ var s=semente%2147483647; if(s<=0) s+=2147483646;
+ return function(){ s=s*16807%2147483647; return (s-1)/2147483646; };
+}
+function prepararFase(fase){
+ var f=FASES[fase];
+ E.fase=fase;
+ E.jogador={x:120,y:0,vy:0,dir:1,passo:0,noChao:true,agachado:false,
+  atacando:0,seguroX:120};
+ E.camX=0; E.objetivoIdx=0; E.narracaoIdx=0;
+ E.pragasAtivas={}; E.seguidores=f.seguidores||0;
+ E.cobra=null; E.animacao=null; E.ultimoMovimento=E.tempo;
+ var rnd=rngSemente(1234+fase*777);
+ var protegidos=[0,600,f.comprimento-700,f.comprimento];
+ f.objetivos.forEach(function(o){
+  protegidos.push(o.x*f.comprimento-420,o.x*f.comprimento+420);
+ });
+ function livre(x,largura){
+  for(var i=0;i<protegidos.length;i+=2){
+   if(x+largura>protegidos[i]&&x<protegidos[i+1]) return false;
+  }
+  return true;
+ }
+ E.buracos=[]; E.espinhos=[]; E.blocos=[]; E.inimigos=[];
+ var semObstaculo=f.cenario==='mar'||f.personagem==='mae';
+ if(!semObstaculo){
+  var x=1600;
+  while(x<f.comprimento-1600){
+   var sorte=rnd();
+   if(sorte<.3){
+    var larg=150+rnd()*130;
+    if(livre(x,larg)) E.buracos.push({x:x,largura:larg});
+    x+=larg+900+rnd()*900;
+   }else if(sorte<.55){
+    var larg2=120+rnd()*160;
+    if(livre(x,larg2)) E.espinhos.push({x:x,largura:larg2});
+    x+=larg2+900+rnd()*900;
+   }else if(sorte<.85){
+    // Fileira de tijolinhos: quebrar pode revelar coisa escondida.
+    var n=3+Math.floor(rnd()*3),altura=150+rnd()*70;
+    for(var i=0;i<n;i++){
+     E.blocos.push({id:fase+'-'+E.blocos.length,x:x+i*56,y:altura,
+      quebrado:false,premio:rnd()<.22});
+    }
+    x+=n*56+800+rnd()*900;
+   }else x+=700+rnd()*700;
+  }
+ }
+ if(f.hostil){
+  var xi=2600;
+  while(xi<f.comprimento-1400){
+   if(livre(xi,60)) E.inimigos.push({x:xi,dir:-1,estado:'anda',
+    passo:rnd()*6,vel:42+rnd()*30});
+   xi+=2400+rnd()*1600;
+  }
+ }
+ E.eggFase=null;
+ if(f.egg&&E.progresso.eggs.indexOf(f.egg.id)<0){
+  E.eggFase={id:f.egg.id,nome:f.egg.nome,x:f.egg.x*f.comprimento,
+   coletado:false};
+ }
+}
+function chaoEm(x){
+ var f=FASES[E.fase];
+ if(x<0||x>f.comprimento+400) return false;
+ for(var i=0;i<E.buracos.length;i++){
+  var b=E.buracos[i];
+  if(x>b.x&&x<b.x+b.largura) return false;
+ }
+ return true;
+}
+function objetivoAtual(){
+ var f=FASES[E.fase];
+ var o=f.objetivos[E.objetivoIdx];
+ return o?f.objetivo+' (objetivo '+(E.objetivoIdx+1)+' de '+
+  f.objetivos.length+')':f.objetivo;
+}
+
+// ===== Ações =====
+function agachando(){
+ return E.botoes.agachar||E.teclas['arrowdown']||E.teclas['s']||
+  E.joy.y>.55;
+}
+function acaoPular(){
+ if(!E||E.modo!=='jogando') return;
+ var f=FASES[E.fase];
+ // Combo do David: joystick para baixo + Pular = cajado vira cobra.
+ if(agachando()&&f.poder){ lancarCobra(); return; }
+ if(E.jogador.noChao){
+  E.jogador.vy=-640; E.jogador.noChao=false;
+  som(520,.12,'square');
+ }
+}
+function acaoBater(){
+ if(!E||E.modo!=='jogando') return;
+ E.jogador.atacando=.32;
+ som(220,.08,'square');
+ var j=E.jogador;
+ E.inimigos.forEach(function(inimigo){
+  if(inimigo.estado==='anda'&&
+     Math.abs(inimigo.x-j.x)<95&&Math.sign(inimigo.x-j.x)===j.dir){
+   inimigo.estado='caiu'; som(160,.2,'triangle');
+  }
+ });
+ var o=FASES[E.fase].objetivos[E.objetivoIdx];
+ if(o&&o.acao==='bater'&&
+    Math.abs(o.x*FASES[E.fase].comprimento-j.x)<150){
+  dispararObjetivo(o);
+ }
+}
+function lancarCobra(){
+ var j=E.jogador;
+ E.cobra={x:j.x+j.dir*40,dir:j.dir,tempo:0};
+ som(880,.18,'sawtooth');
+ E.inimigos.forEach(function(inimigo){
+  if(inimigo.estado==='anda'&&Math.abs(inimigo.x-j.x)<520){
+   inimigo.estado='foge';
+   inimigo.dir=inimigo.x>=j.x?1:-1;
+  }
+ });
+ var o=FASES[E.fase].objetivos[E.objetivoIdx];
+ if(o&&o.acao==='cobra'&&
+    Math.abs(o.x*FASES[E.fase].comprimento-j.x)<320){
+  setTimeout(function(){ if(E&&E.modo==='jogando') dispararObjetivo(o); },450);
+ }
+}
+
+// ===== Objetivos / cutscenes =====
+function dispararObjetivo(o){
+ var f=FASES[E.fase];
+ E.objetivoIdx++;
+ var efeito=o.efeito||'cut';
+ if(efeito.indexOf('praga:')===0){
+  E.pragasAtivas[efeito.slice(6)]=E.tempo;
+  E.jogador.bracosAte=E.tempo+1.6;
+  som(180,.5,'triangle');
+ }
+ if(efeito==='cajado') f.cajado=true;
+ if(efeito==='arao') E.seguidores=Math.max(E.seguidores,1);
+ if(efeito==='anciao') E.seguidores++;
+ if(efeito==='egipcio') som(140,.35,'triangle');
+ if(efeito==='cesto'||efeito==='mar'||efeito==='carruagem'||
+    efeito==='sarça'){
+  E.animacao={tipo:efeito,tempo:0};
+ }
+ mostrarCutscene(o);
+ salvarSnapshot();
+}
+function mostrarCutscene(o){
+ definirModo('cutscene');
+ E.narracaoEl.style.display='none'; // um texto por vez na tela
+ var d=E.dialogo; d.innerHTML='';
+ d.appendChild(el('p','je-falante',o.falante||'Narrador'));
+ d.appendChild(el('p','je-texto',o.texto));
+ if(o.ref) d.appendChild(el('p','je-ref','Está escrito em '+o.ref));
+ var linha=el('div','je-linha-botoes');
+ var continuar=el('button','je-azul','Continuar');
+ continuar.type='button';
+ continuar.onclick=function(){
+  pararVoz(); // pulou a fala: a voz para junto (igual ao jogo do Davi)
+  d.style.display='none';
+  E.animacao=null;
+  definirModo('jogando');
+  E.ultimoMovimento=E.tempo;
+  E.maozinhaAte=E.tempo+3; // mãozinha aponta pra frente: go, go, go
+  salvarSnapshot();
+ };
+ linha.appendChild(continuar);
+ d.appendChild(linha);
+ d.style.display='flex';
+ falar(o.texto);
+}
+
+// ===== Atualização =====
+function atualizar(dt){
+ var f=FASES[E.fase],j=E.jogador;
+ if(E.narracaoEl.style.display!=='none'&&E.tempo>E.narracaoAte){
+  E.narracaoEl.style.display='none';
+ }
+ if(E.modo!=='jogando'){
+  if(E.animacao) E.animacao.tempo+=dt;
+  return;
+ }
+ var entrada=0;
+ if(E.joy.ativo&&Math.abs(E.joy.x)>.18) entrada=E.joy.x;
+ if(E.teclas['arrowleft']||E.teclas['a']) entrada=-1;
+ if(E.teclas['arrowright']||E.teclas['d']) entrada=1;
+ var correndo=E.botoes.correr||E.teclas['shift'];
+ j.agachado=agachando()&&j.noChao;
+ var velocidade=(correndo?270:175)*(j.agachado?.35:1);
+ if(entrada!==0){
+  j.x+=entrada*velocidade*dt;
+  j.dir=entrada>0?1:-1;
+  j.passo+=dt*(correndo?13:9);
+  E.ultimoMovimento=E.tempo;
+ }
+ j.x=clamp(j.x,30,f.comprimento+260);
+ // Gravidade e chão (buraco = cai e volta ao ponto seguro).
+ j.vy+=1500*dt; j.y+=j.vy*dt;
+ var alturaChao=0;
+ E.blocos.forEach(function(bloco){
+  if(bloco.quebrado) return;
+  if(j.x>bloco.x-24&&j.x<bloco.x+80){
+   var topo=bloco.y+52;
+   if(j.vy>=0&&j.y>=topo-26&&j.y<=topo+30) alturaChao=topo;
+   // Bateu a cabeça no tijolinho: quebra.
+   if(j.vy<0&&j.y+78>bloco.y&&j.y<bloco.y+52){
+    bloco.quebrado=true; j.vy=60;
+    som(300,.1,'square');
+    if(bloco.premio){
+     narrar('Achou uma coisa escondida no tijolinho! 🕊️');
+     som(990,.25,'sine');
+    }
+   }
+  }
+ });
+ if(alturaChao>0&&j.y<=alturaChao){
+  j.y=alturaChao; j.vy=0; j.noChao=true;
+ }else if(j.y<=0){
+  if(chaoEm(j.x)){ j.y=0; j.vy=0; j.noChao=true; j.seguroX=j.x; }
+  else if(j.y<-260){
+   j.x=j.seguroX; j.y=0; j.vy=0; j.noChao=true;
+   narrar('Caiu no buraco! Volta aqui e pula com calma.');
+  }else j.noChao=false;
+ }else j.noChao=false;
+ // Espinhos: volta ao ponto seguro, sem perder ponto.
+ if(j.noChao&&j.y===0){
+  for(var i=0;i<E.espinhos.length;i++){
+   var esp=E.espinhos[i];
+   if(j.x>esp.x+8&&j.x<esp.x+esp.largura-8){
+    j.x=Math.max(60,esp.x-90); j.seguroX=j.x;
+    narrar('Espinhos! Pule por cima deles.');
+    som(200,.15,'square');
+    break;
+   }
+  }
+ }
+ if(j.atacando>0) j.atacando-=dt;
+ // Inimigos vêm andando; pisar em cima também afasta.
+ E.inimigos.forEach(function(inimigo){
+  if(inimigo.estado==='caiu') return;
+  var dx=j.x-inimigo.x;
+  if(inimigo.estado==='foge'){
+   inimigo.x+=inimigo.dir*300*dt; inimigo.passo+=dt*14;
+   return;
+  }
+  if(Math.abs(dx)<620){
+   inimigo.dir=dx>0?1:-1;
+   inimigo.x+=inimigo.dir*inimigo.vel*dt;
+   inimigo.passo+=dt*8;
+  }
+  if(Math.abs(dx)<42&&j.y<50){
+   if(j.vy<0&&j.y>26){ // pisou em cima
+    inimigo.estado='caiu'; j.vy=420; som(700,.12,'square');
+   }else{
+    j.x=inimigo.x+(dx>=0?70:-70);
+    narrar('O egípcio te empurrou! Aperte Bater ou use a cobra.');
+   }
+  }
+ });
+ if(E.cobra){
+  E.cobra.tempo+=dt;
+  E.cobra.x+=E.cobra.dir*340*dt;
+  if(E.cobra.tempo>1.4) E.cobra=null;
+ }
+ // Narração durante a fase.
+ while(E.narracaoIdx<f.narracao.length&&
+       j.x>=f.narracao[E.narracaoIdx][0]*f.comprimento){
+  narrar(f.narracao[E.narracaoIdx][1]);
+  E.narracaoIdx++;
+ }
+ // Objetivo alcançado (os de ação esperam o botão e seguram o
+ // jogador ali perto, para ninguém passar e travar no fim).
+ var o=f.objetivos[E.objetivoIdx];
+ if(o&&o.acao) j.x=Math.min(j.x,o.x*f.comprimento+180);
+ if(o&&!o.acao&&j.x>=o.x*f.comprimento) dispararObjetivo(o);
+ // Easter egg escondido: +3 uma vez.
+ if(E.eggFase&&!E.eggFase.coletado&&
+    Math.abs(j.x-E.eggFase.x)<55){
+  E.eggFase.coletado=true;
+  var p=obterProgresso();
+  if(p.eggs.indexOf(E.eggFase.id)<0){
+   p.eggs.push(E.eggFase.id); p.pontos=(p.pontos||0)+3;
+   salvarProgresso(p);
+  }
+  narrar('🥚 Easter egg: '+E.eggFase.nome+'! +3 pontos.');
+  som(1175,.3,'sine');
+ }
+ // Mãozinha de Deus: a partir da sarça, aponta quando demora,
+ // se perde ou conclui objetivo (go, go, go), sem sair do mapa.
+ var temMaozinha=E.fase>=5;
+ var mostrarMao=temMaozinha&&
+  (E.tempo<E.maozinhaAte||E.tempo-E.ultimoMovimento>6);
+ if(mostrarMao){
+  var alvoX=o?o.x*f.comprimento:f.comprimento;
+  var paraDireita=alvoX>=j.x;
+  E.maozinhaEl.style.display='flex';
+  E.maozinhaEl.style.transform='rotate('+(paraDireita?90:-90)+'deg)';
+ }else E.maozinhaEl.style.display='none';
+ // Câmera segue, layout fixo.
+ var alvoCam=clamp(j.x-E.visaoLargura*.38,0,
+  Math.max(0,f.comprimento+400-E.visaoLargura));
+ E.camX+=(alvoCam-E.camX)*Math.min(1,dt*7);
+ // Fim da fase: bandeira depois do último objetivo.
+ if(j.x>=f.comprimento&&E.objetivoIdx>=f.objetivos.length){
+  completarFase();
+  return;
+ }
+ if(E.tempo-E.snapshotEm>2){ E.snapshotEm=E.tempo; salvarSnapshot(); }
+}
+function quadro(agora){
+ if(!E||E.fechado) return;
+ var dt=Math.min(.05,(agora-E.ultimoQuadro)/1000||0);
+ E.ultimoQuadro=agora; E.tempo+=dt;
+ atualizar(dt);
+ desenhar();
+ E.raf=requestAnimationFrame(quadro);
+}
+
+// ===== Snapshot: voltar exatamente onde estava =====
+function salvarSnapshot(){
+ if(!E||E.fechado) return;
+ if(E.modo!=='jogando'&&E.modo!=='cutscene') return;
+ try{
+  localStorage.setItem('rc_jogo_em_andamento',JSON.stringify({
+   jogo:JOGO_ID,fase:E.fase,salvoEm:Date.now(),
+   estado:{x:E.jogador.x,dir:E.jogador.dir,
+    objetivoIdx:E.objetivoIdx,narracaoIdx:E.narracaoIdx,
+    seguidores:E.seguidores,pragasAtivas:E.pragasAtivas,
+    blocosQuebrados:E.blocos.filter(function(b){ return b.quebrado; })
+     .map(function(b){ return b.id; }),
+    eggColetado:!!(E.eggFase&&E.eggFase.coletado)}
+  }));
+ }catch(e){}
+}
+function limparSnapshot(){
+ try{
+  var snap=JSON.parse(localStorage.getItem('rc_jogo_em_andamento')||'null');
+  if(snap&&snap.jogo===JOGO_ID)
+   localStorage.removeItem('rc_jogo_em_andamento');
+ }catch(e){}
+}
+function restaurarEstado(estado){
+ if(!estado||typeof estado!=='object'){ mostrarMapa(); return; }
+ if(isFinite(estado.x)) E.jogador.x=estado.x;
+ if(estado.dir) E.jogador.dir=estado.dir;
+ E.jogador.seguroX=E.jogador.x;
+ if(isFinite(estado.objetivoIdx)) E.objetivoIdx=estado.objetivoIdx;
+ if(isFinite(estado.narracaoIdx)) E.narracaoIdx=estado.narracaoIdx;
+ if(isFinite(estado.seguidores)) E.seguidores=estado.seguidores;
+ if(estado.pragasAtivas) E.pragasAtivas=estado.pragasAtivas;
+ if(Array.isArray(estado.blocosQuebrados)){
+  E.blocos.forEach(function(b){
+   if(estado.blocosQuebrados.indexOf(b.id)>=0) b.quebrado=true;
+  });
+ }
+ if(estado.eggColetado&&E.eggFase) E.eggFase.coletado=true;
+ E.camX=clamp(E.jogador.x-E.visaoLargura*.38,0,
+  Math.max(0,FASES[E.fase].comprimento-E.visaoLargura));
+ definirModo('jogando');
+ abrirPause(); // voltou: pausado, exatamente onde estava
+}
+
+// ===== Painéis / pause padrão / aviso ao criador =====
+function caixaPainel(){
+ var painel=E.painel; painel.innerHTML='';
+ var caixa=el('div','je-caixa');
+ painel.appendChild(caixa);
+ painel.style.display='flex';
+ return caixa;
+}
+function fecharPainel(){ E.painel.style.display='none'; }
+function linhaBotoes(caixa,botoes){
+ var linha=el('div','je-linha-botoes');
+ botoes.forEach(function(b){
+  var botao=el('button',b.classe||'je-azul',b.texto);
+  botao.type='button'; botao.onclick=b.fn;
+  linha.appendChild(botao);
+ });
+ caixa.appendChild(linha);
+ return linha;
+}
+function caixaVersiculo(caixa,ref){
+ var verso=el('div','je-verso');
+ verso.appendChild(el('p','ref','Está escrito em '+ref));
+ var corpo=el('div','','Carregando o versículo…');
+ verso.appendChild(corpo);
+ caixa.appendChild(verso);
+ var fnVerso=E.callbacks.mostrarVersiculo||
+  (typeof mostrarVersoDesafio==='function'?mostrarVersoDesafio:null);
+ if(!fnVerso){ corpo.textContent='Leia em '+ref+' na aba Bíblia.'; return; }
+ try{
+  var r=fnVerso(ref,corpo);
+  if(r&&r.catch) r.catch(function(){
+   if(corpo.textContent.indexOf('Carregando')===0)
+    corpo.textContent='Leia em '+ref+' na aba Bíblia.';
+  });
+ }catch(e){ corpo.textContent='Leia em '+ref+' na aba Bíblia.'; }
+}
+function mostrarPainelSimples(titulo,texto,botoes,ref){
+ definirModo('painel');
+ var caixa=caixaPainel();
+ caixa.appendChild(el('h3','',titulo));
+ caixa.appendChild(el('p','je-historia',texto));
+ if(ref) caixaVersiculo(caixa,ref);
+ linhaBotoes(caixa,botoes);
+}
+function botaoLouvorPause(reabrir){
+ var estado=null;
+ try{ estado=window.RC_MIDIA?window.RC_MIDIA.estadoAtual():null; }catch(e){}
+ return {texto:estado&&estado.tocando?'⏸️ Pausar o louvor':'🎵 Retomar o louvor',
+  classe:'je-azul',fn:function(){
+   try{ if(window.RC_MIDIA) window.RC_MIDIA.alternarPausa(); }catch(e){}
+   if(reabrir) reabrir();
+  }};
+}
+function voltarDoPause(){
+ fecharPainel();
+ definirModo(E.modoAntesPause==='cutscene'?'cutscene':'jogando');
+ E.ultimoMovimento=E.tempo;
+ if(E.modo==='cutscene'){
+  var o=FASES[E.fase].objetivos[E.objetivoIdx-1];
+  if(o) falar(o.texto);
+ }
+}
+function abrirPause(preservar){
+ pararVoz(); // pausou: a voz para; ao voltar, a fala é relida
+ if(!preservar) E.modoAntesPause=E.modo;
+ definirModo('pause');
+ var fase=FASES[E.fase];
+ var caixa=caixaPainel();
+ caixa.appendChild(el('p','je-tag',TITULO.toUpperCase()+' · PAUSA'));
+ caixa.appendChild(el('h3','',fase.titulo));
+ caixa.appendChild(el('p','je-ref2','Está escrito em '+fase.ref));
+ caixa.appendChild(el('p','je-historia',fase.historia));
+ caixa.appendChild(el('p','je-objetivo',objetivoAtual()));
+ linhaBotoes(caixa,[
+  {texto:'Continuar',classe:'je-azul',fn:voltarDoPause},
+  {texto:'Salvar',classe:'je-amarelo',fn:function(){
+    var p=obterProgresso();
+    p.faseMaxima=Math.max(p.faseMaxima,E.fase);
+    salvarProgresso(p); salvarSnapshot();
+    mostrarPainelSimples('Progresso guardado ✓',
+     'Sua jornada está guardada: você continua da '+
+     fase.titulo.toLowerCase()+', exatamente onde parou.',
+     [{texto:'Continuar',classe:'je-azul',fn:voltarDoPause}]);
+   }},
+  {texto:'Avise o criador',classe:'je-vermelho',fn:function(){
+    abrirAvisoCriador(function(){ abrirPause(true); });
+   }},
+  {texto:'Sair',classe:'je-preto',fn:function(){ fecharInterno(true); }}
+ ]);
+ linhaBotoes(caixa,[botaoLouvorPause(function(){ abrirPause(true); })]);
+}
+function abrirAvisoCriador(voltarFn){
+ definirModo('aviso');
+ var fase=FASES[E.fase];
+ var caixa=caixaPainel();
+ caixa.appendChild(el('h3','','Avise o criador'));
+ caixa.appendChild(el('p','je-ref2',
+  'Fase: '+TITULO+' — '+fase.titulo+' ('+fase.ref+')'));
+ caixa.appendChild(el('p','',
+  'Encontrou um problema nesta fase? Escreva aqui que o criador do jogo recebe.'));
+ var texto=document.createElement('textarea');
+ texto.id='je-aviso-texto'; texto.rows=4;
+ texto.placeholder='Digite o problema aqui...';
+ caixa.appendChild(texto);
+ var linha=el('div','je-linha-botoes');
+ var enviar=el('button','je-vermelho','Enviar aviso'); enviar.type='button';
+ enviar.onclick=function(){
+  var msg=texto.value.trim();
+  if(!msg){ texto.focus(); return; }
+  enviar.disabled=true; enviar.textContent='Enviando...';
+  enviarAvisoCriador(msg,function(ok){
+   mostrarPainelSimples(ok?'Aviso enviado ✓':'Aviso guardado',
+    ok?'Obrigado! O criador vai ver o problema nesta fase.'
+      :'Sem conexão com o banco agora: o aviso ficou guardado neste aparelho e sobe depois.',
+    [{texto:'Continuar',classe:'je-azul',fn:voltarFn}]);
+  });
+ };
+ var voltar=el('button','je-azul','Voltar'); voltar.type='button';
+ voltar.onclick=voltarFn;
+ linha.append(enviar,voltar);
+ caixa.appendChild(linha);
+ try{ texto.focus(); }catch(e){}
+}
+function enviarAvisoCriador(msg,cb){
+ var fase=FASES[E.fase];
+ var info={jogoId:JOGO_ID,jogoTitulo:TITULO,faseIndice:E.fase,
+  faseTitulo:fase.titulo,referencia:fase.ref,mensagem:msg};
+ if(E.callbacks.avisarCriador){
+  try{
+   var r=E.callbacks.avisarCriador(info);
+   if(r&&r.then) r.then(function(ok){ cb(ok!==false); },function(){ cb(false); });
+   else cb(r!==false);
+  }catch(e){ cb(false); }
+  return;
+ }
+ var conta=obterUsuario();
+ var registro={fase:TITULO+' — '+fase.titulo,referencia:fase.ref,
+  mensagem:msg,usuario:conta?(conta.usuario||conta.nome||''):'',
+  criado_em:new Date().toISOString()};
+ try{
+  var fila=JSON.parse(localStorage.getItem('rc_avisos_criador')||'[]');
+  fila.push(registro);
+  localStorage.setItem('rc_avisos_criador',JSON.stringify(fila));
+ }catch(e){}
+ var cliente=obterSupabase();
+ if(cliente&&conta&&conta.id){
+  cliente.from('avisos_criador').insert({usuario_id:conta.id,
+   fase:registro.fase,referencia:registro.referencia,mensagem:msg})
+   .then(function(resp){ cb(!resp.error); },function(){ cb(false); });
+ }else cb(false);
+}
+
+// ===== Conclusão de fase / final =====
+function completarFase(){
+ var ultima=E.fase>=FASES.length-1;
+ var p=obterProgresso();
+ p.tentativas=(p.tentativas||0)+1;
+ p.pontos=(p.pontos||0)+1; // 1 fase = 1 ponto, rejogar conta de novo
+ if(ultima){
+  p.concluiu=(p.concluiu||0)+1;
+  p.faseMaxima=FASES.length-1;
+  limparSnapshot();
+ }else{
+  p.faseMaxima=Math.max(p.faseMaxima||0,E.fase+1);
+  try{
+   localStorage.setItem('rc_jogo_em_andamento',JSON.stringify({
+    jogo:JOGO_ID,fase:E.fase+1,estado:null,salvoEm:Date.now()}));
+  }catch(e){}
+ }
+ salvarProgresso(p);
+ if(ultima&&E.callbacks.aoConcluir){
+  try{ E.callbacks.aoConcluir(JOGO_ID,p); }catch(e){}
+ }
+ som(784,.3,'triangle');
+ setTimeout(function(){ som(1047,.4,'triangle'); },200);
+ mostrarPainelFaseCompleta(ultima,p);
+}
+function mostrarPainelFaseCompleta(ultima,p){
+ var fase=FASES[E.fase];
+ pararVoz();
+ definirModo('painel');
+ var caixa=caixaPainel();
+ caixa.appendChild(el('p','je-tag',
+  TITULO.toUpperCase()+' · FASE '+(E.fase+1)+' DE '+FASES.length));
+ caixa.appendChild(el('h3','',ultima?FINAL_TITULO:'Você passou de fase!'));
+ caixa.appendChild(el('p','je-historia',ultima?FINAL_TEXTO:fase.historia));
+ caixa.appendChild(el('p','je-objetivo',
+  '+1 ponto · ⭐ '+p.pontos+' pontos'));
+ caixaVersiculo(caixa,ultima?FINAL_REF:fase.ref);
+ if(ultima){
+  falar(FINAL_TITULO+' '+FINAL_TEXTO);
+  linhaBotoes(caixa,[
+   {texto:'Jogar de novo',classe:'je-verde',fn:function(){
+     fecharPainel(); mostrarMapa();
+    }},
+   {texto:'Sair',classe:'je-preto',fn:function(){ fecharInterno(true); }}
+  ]);
+ }else{
+  linhaBotoes(caixa,[
+   {texto:'Próxima fase',classe:'je-verde',fn:function(){
+     fecharPainel(); mostrarStart(E.fase+1);
+    }},
+   {texto:'Mapa',classe:'je-azul',fn:function(){
+     fecharPainel(); mostrarMapa();
+    }},
+   {texto:'Sair',classe:'je-preto',fn:function(){ fecharInterno(true); }}
+  ]);
+ }
+}
+function fecharInterno(limpar){
+ if(!E||E.fechado) return;
+ E.fechado=true;
+ pararVoz();
+ if(E.raf) cancelAnimationFrame(E.raf);
+ E.ouvintes.forEach(function(o){
+  try{ o[0].removeEventListener(o[1],o[2],o[3]); }catch(e){}
+ });
+ if(limpar) limparSnapshot();
+ if(E.tela&&E.tela.parentNode) E.tela.remove();
+ var aoSair=E.callbacks&&E.callbacks.aoSair;
+ E=null;
+ if(aoSair){ try{ aoSair(); }catch(e){} }
+}
+
+// ===== Desenho 2D leve (tudo no canvas, sem imagem) =====
+var CHAO_Y=472;
+function sx(wx){ return wx-E.camX; }
+function desenhar(){
+ if(!E||!E.ctx) return;
+ var ctx=E.ctx;
+ ctx.setTransform(E.dpr*E.escala,0,0,E.dpr*E.escala,0,0);
+ var f=FASES[E.fase];
+ desenharFundo(ctx,f);
+ desenharChao(ctx,f);
+ desenharObjetos(ctx,f);
+ desenharNpcs(ctx,f);
+ desenharSeguidores(ctx,f);
+ desenharJogador(ctx,f);
+ desenharPragas(ctx,f);
+ if(E.animacao) desenharAnimacao(ctx,f);
+}
+function ret(ctx,x,y,l,a,cor){ ctx.fillStyle=cor; ctx.fillRect(x,y,l,a); }
+function circulo(ctx,x,y,r,cor){
+ ctx.fillStyle=cor; ctx.beginPath(); ctx.arc(x,y,r,0,6.2832); ctx.fill();
+}
+function desenharFundo(ctx,f){
+ var larg=E.visaoLargura;
+ var ceus={rio:['#8fd0f2','#e8f6ff'],palacio:['#f2d492','#fff3d6'],
+  cidade:['#8fd0f2','#f6e3ae'],deserto:['#a8dcf5','#fbe7b0'],
+  campo:['#8fd0f2','#e6f7d9'],'sarça':['#f5c98a','#fbe7b0'],
+  caverna:['#3a2c22','#5a4632'],castelo:['#e8cf9a','#f7ead0'],
+  mar:['#1a6fb8','#3fa7e0']};
+ var cores=ceus[f.cenario]||ceus.cidade;
+ var grad=ctx.createLinearGradient(0,0,0,540);
+ grad.addColorStop(0,cores[0]); grad.addColorStop(1,cores[1]);
+ ctx.fillStyle=grad; ctx.fillRect(0,0,larg,540);
+ if(f.cenario==='mar'){
+  // Parede de água inteira, de fora a fora, sem fresta (David):
+  // o fundo todo é água, com peixes nadando dentro dela.
+  ctx.fillStyle='rgba(10,80,150,.55)';
+  ctx.fillRect(0,0,larg,CHAO_Y);
+  ctx.fillStyle='rgba(255,255,255,.35)';
+  for(var i=0;i<14;i++){
+   var bx=((i*173-E.camX*.6)%(larg+80)+larg+80)%(larg+80)-40;
+   var by=(i*67+E.tempo*22)%CHAO_Y;
+   circulo(ctx,bx,CHAO_Y-by,3+(i%3)*2,'rgba(255,255,255,.35)');
+  }
+  for(var p=0;p<9;p++){
+   var px=((p*211-E.camX*.85+E.tempo*(18+p*4))%(larg+160)+larg+160)%(larg+160)-80;
+   var py=70+(p*47)%330+Math.sin(E.tempo*2+p)*8;
+   desenharPeixe(ctx,px,py,p%2?1:-1,
+    ['#ffb347','#ff7b7b','#ffe066','#7be0a3'][p%4]);
+  }
+  return;
+ }
+ if(f.cenario==='caverna'||f.cenario==='castelo'||f.cenario==='palacio'){
+  // Interior: colunas e tochas passando devagar (parallax leve).
+  var passo=260,desloc=-(E.camX*.35%passo);
+  for(var cx=desloc-passo;cx<larg+passo;cx+=passo){
+   ret(ctx,cx,60,44,CHAO_Y-60,f.cenario==='caverna'?'#4a3828':'#d9b96a');
+   ret(ctx,cx-8,48,60,20,f.cenario==='caverna'?'#5a4632':'#b8933d');
+   ret(ctx,cx-8,CHAO_Y-24,60,24,f.cenario==='caverna'?'#5a4632':'#b8933d');
+   if(f.cenario!=='caverna'){
+    circulo(ctx,cx+130,120+Math.sin(E.tempo*7+cx)*2,10,'#ff9f2e');
+    circulo(ctx,cx+130,126,6,'#ffd94d');
+   }
+  }
+  return;
+ }
+ // Céu aberto: sol, pirâmides/templos e cidade 2D ao fundo.
+ circulo(ctx,larg-110,74,34,'#ffd94d');
+ var passo2=520,desloc2=-(E.camX*.22%passo2);
+ for(var px2=desloc2-passo2;px2<larg+passo2;px2+=passo2){
+  ctx.fillStyle='rgba(217,185,106,.8)';
+  ctx.beginPath();
+  ctx.moveTo(px2,CHAO_Y); ctx.lineTo(px2+150,CHAO_Y-190);
+  ctx.lineTo(px2+300,CHAO_Y); ctx.closePath(); ctx.fill();
+  ret(ctx,px2+330,CHAO_Y-120,90,120,'rgba(201,162,90,.85)');
+  ret(ctx,px2+345,CHAO_Y-150,60,30,'rgba(168,123,0,.85)');
+ }
+ var passo3=300,desloc3=-(E.camX*.45%passo3);
+ for(var cx3=desloc3-passo3;cx3<larg+passo3;cx3+=passo3){
+  ret(ctx,cx3,CHAO_Y-86,120,86,'rgba(232,207,154,.95)');
+  ret(ctx,cx3+14,CHAO_Y-112,92,26,'rgba(201,162,90,.95)');
+  ret(ctx,cx3+48,CHAO_Y-52,26,52,'rgba(120,84,40,.9)');
+ }
+ if(f.cenario==='rio'){
+  ret(ctx,0,CHAO_Y-6,larg,10,'#3fa7e0');
+ }
+ // Coluna de nuvem/fogo guiando na fuga.
+ if(E.fase===17||E.fase===18){
+  var colX=sx(E.jogador.x+520);
+  ctx.fillStyle='rgba(255,255,255,.85)';
+  for(var n=0;n<5;n++) circulo(ctx,colX+Math.sin(n*2)*16,90+n*52,34-n*3,'rgba(255,255,255,.8)');
+  circulo(ctx,colX,330,16,'#ff9f2e');
+ }
+ // Arca de Noé ao fundo, uma única vez (easter egg da fase 4).
+ if(E.fase===3){
+  var arcaX=sx(.5*f.comprimento);
+  if(arcaX>-260&&arcaX<larg+60){
+   ctx.fillStyle='rgba(107,74,42,.75)';
+   ctx.beginPath();
+   ctx.moveTo(arcaX,CHAO_Y-70); ctx.lineTo(arcaX+190,CHAO_Y-70);
+   ctx.lineTo(arcaX+160,CHAO_Y-30); ctx.lineTo(arcaX+30,CHAO_Y-30);
+   ctx.closePath(); ctx.fill();
+   ret(ctx,arcaX+55,CHAO_Y-112,84,44,'rgba(138,90,51,.75)');
+  }
+ }
+}
+function desenharPeixe(ctx,x,y,dir,cor){
+ ctx.save(); ctx.translate(x,y); ctx.scale(dir,1);
+ ctx.fillStyle=cor;
+ ctx.beginPath(); ctx.ellipse(0,0,17,8,0,0,6.2832); ctx.fill();
+ ctx.beginPath(); ctx.moveTo(-15,0); ctx.lineTo(-26,-8);
+ ctx.lineTo(-26,8); ctx.closePath(); ctx.fill();
+ circulo(ctx,9,-2,2,'#123');
+ ctx.restore();
+}
+function desenharChao(ctx,f){
+ var larg=E.visaoLargura;
+ var inicio=Math.max(0,E.camX-60),fim=E.camX+larg+60;
+ // Segmentos de chão cortados pelos buracos; calçada/terra alternam.
+ var cortes=[[inicio,fim]];
+ E.buracos.forEach(function(b){
+  var novos=[];
+  cortes.forEach(function(seg){
+   if(b.x>seg[0]) novos.push([seg[0],Math.min(seg[1],b.x)]);
+   if(b.x+b.largura<seg[1]) novos.push([Math.max(seg[0],b.x+b.largura),seg[1]]);
+  });
+  cortes=novos;
+ });
+ cortes.forEach(function(seg){
+  for(var x=seg[0];x<seg[1];x+=160){
+   var bloco=Math.floor(x/160);
+   var calcada=f.cenario==='cidade'||f.cenario==='castelo'||
+    f.cenario==='palacio'||bloco%3===0;
+   ret(ctx,sx(x),CHAO_Y,Math.min(160,seg[1]-x),540-CHAO_Y,
+    f.cenario==='mar'?'#e8d9a8':calcada?'#c9b896':'#d9b96a');
+  }
+ });
+ ret(ctx,0,CHAO_Y,larg,5,'rgba(120,84,40,.55)');
+ // Espinhos.
+ E.espinhos.forEach(function(esp){
+  if(esp.x+esp.largura<inicio||esp.x>fim) return;
+  ctx.fillStyle='#5b6b7a';
+  for(var x=esp.x;x<esp.x+esp.largura;x+=22){
+   ctx.beginPath();
+   ctx.moveTo(sx(x),CHAO_Y); ctx.lineTo(sx(x+11),CHAO_Y-34);
+   ctx.lineTo(sx(x+22),CHAO_Y); ctx.closePath(); ctx.fill();
+  }
+ });
+}
+function desenharObjetos(ctx,f){
+ var inicio=E.camX-80,fim=E.camX+E.visaoLargura+80;
+ // Tijolinhos dourados.
+ E.blocos.forEach(function(bloco){
+  if(bloco.quebrado||bloco.x+56<inicio||bloco.x>fim) return;
+  var x=sx(bloco.x),y=CHAO_Y-bloco.y-52;
+  ret(ctx,x,y,52,52,'#e8b93d');
+  ret(ctx,x,y,52,8,'#a87b00'); ret(ctx,x,y+22,52,5,'#c9971f');
+  ret(ctx,x+24,y,5,52,'#c9971f');
+  ctx.fillStyle='#7a5a00'; ctx.font='bold 24px Arial';
+  ctx.textAlign='center'; ctx.fillText('?',x+26,y+37);
+ });
+ // Easter egg escondido, discreto.
+ if(E.eggFase&&!E.eggFase.coletado){
+  var ex=sx(E.eggFase.x);
+  if(ex>-60&&ex<E.visaoLargura+60){
+   var flutua=E.reduzido?0:Math.sin(E.tempo*3)*5;
+   ctx.font='30px Arial'; ctx.textAlign='center';
+   ctx.fillText('🥚',ex,CHAO_Y-54+flutua);
+  }
+ }
+ // Bandeira do fim da fase.
+ var fx=sx(f.comprimento);
+ if(fx>-80&&fx<E.visaoLargura+80){
+  ret(ctx,fx,CHAO_Y-150,6,150,'#7a5a2a');
+  ctx.fillStyle='#2e8a4f';
+  ctx.beginPath(); ctx.moveTo(fx+6,CHAO_Y-150);
+  ctx.lineTo(fx+66,CHAO_Y-132); ctx.lineTo(fx+6,CHAO_Y-114);
+  ctx.closePath(); ctx.fill();
+  ctx.font='26px Arial'; ctx.textAlign='center';
+  ctx.fillText('✝️',fx+30,CHAO_Y-160);
+ }
+ // Sarça pegando fogo.
+ if(f.cenario==='sarça'){
+  var sarX=sx(.95*f.comprimento);
+  if(sarX>-120&&sarX<E.visaoLargura+120){
+   ctx.strokeStyle='#4a3319'; ctx.lineWidth=7;
+   for(var g=-2;g<=2;g++){
+    ctx.beginPath(); ctx.moveTo(sarX,CHAO_Y);
+    ctx.quadraticCurveTo(sarX+g*22,CHAO_Y-70,sarX+g*38,CHAO_Y-118);
+    ctx.stroke();
+   }
+   for(var ch=0;ch<7;ch++){
+    var trem=E.reduzido?0:Math.sin(E.tempo*9+ch*2)*5;
+    circulo(ctx,sarX-42+ch*14,CHAO_Y-92-Math.abs(ch-3)*-9+trem,
+     17,'rgba(255,140,40,.85)');
+    circulo(ctx,sarX-42+ch*14,CHAO_Y-104+trem,10,'rgba(255,217,77,.9)');
+   }
+  }
+ }
+ // Rio no fim da fase 1.
+ if(f.cenario==='rio'){
+  var rioX=sx(.93*f.comprimento);
+  ret(ctx,rioX,CHAO_Y-4,E.visaoLargura,540-CHAO_Y+4,'#2e8fd0');
+  ctx.fillStyle='rgba(255,255,255,.5)';
+  for(var o=0;o<6;o++)
+   ret(ctx,rioX+20+o*70,CHAO_Y+16+(o%3)*16,42,4,'rgba(255,255,255,.5)');
+ }
+ // Cobra do poder.
+ if(E.cobra){
+  var cobraX=sx(E.cobra.x),cobraY=CHAO_Y-16;
+  ctx.strokeStyle='#2e8a4f'; ctx.lineWidth=9; ctx.lineCap='round';
+  ctx.beginPath();
+  for(var s=0;s<=4;s++){
+   var px=cobraX-E.cobra.dir*s*20;
+   var py=cobraY+Math.sin(E.tempo*14+s*1.6)*7;
+   if(s===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+  circulo(ctx,cobraX+E.cobra.dir*8,cobraY-8,9,'#2e8a4f');
+  ctx.fillStyle='#c92b3a';
+  ctx.fillRect(cobraX+E.cobra.dir*16,cobraY-10,12,3);
+ }
+}
+function desenharPessoa(ctx,x,yBase,dir,passo,roupa,pele,opcoes){
+ opcoes=opcoes||{};
+ var alt=opcoes.altura||78;
+ var balanco=opcoes.parado||E.reduzido?0:Math.sin(passo)*7;
+ var agachado=opcoes.agachado?16:0;
+ ctx.save(); ctx.translate(x,yBase); ctx.scale(dir,1);
+ // Pernas e chinelinho visível.
+ ctx.strokeStyle=pele; ctx.lineWidth=8; ctx.lineCap='round';
+ ctx.beginPath(); ctx.moveTo(0,-34+agachado);
+ ctx.lineTo(balanco,-4); ctx.stroke();
+ ctx.beginPath(); ctx.moveTo(0,-34+agachado);
+ ctx.lineTo(-balanco,-4); ctx.stroke();
+ ctx.fillStyle='#8a5a33';
+ ctx.fillRect(balanco-4,-6,20,5);
+ ctx.fillRect(-balanco-4,-6,20,5);
+ // Túnica.
+ ctx.fillStyle=roupa;
+ ctx.beginPath();
+ ctx.moveTo(-15,-6); ctx.lineTo(-11,-alt+22+agachado);
+ ctx.lineTo(13,-alt+22+agachado); ctx.lineTo(17,-6);
+ ctx.closePath(); ctx.fill();
+ ret(ctx,-13,-alt+38+agachado,28,7,'#a87b00');
+ // Braços.
+ ctx.strokeStyle=pele; ctx.lineWidth=7;
+ var bracoY=-alt+30+agachado;
+ if(opcoes.bracosCima){
+  ctx.beginPath(); ctx.moveTo(8,bracoY); ctx.lineTo(24,bracoY-34); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-8,bracoY); ctx.lineTo(-24,bracoY-34); ctx.stroke();
+ }else if(opcoes.atacando){
+  ctx.beginPath(); ctx.moveTo(8,bracoY); ctx.lineTo(38,bracoY+4); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-8,bracoY); ctx.lineTo(-18,bracoY+24); ctx.stroke();
+ }else{
+  ctx.beginPath(); ctx.moveTo(8,bracoY);
+  ctx.lineTo(16+balanco*.6,bracoY+26); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-8,bracoY);
+  ctx.lineTo(-16-balanco*.6,bracoY+26); ctx.stroke();
+ }
+ // Cabeça, cabelo/barba e cajado sempre na mão.
+ circulo(ctx,0,-alt+10+agachado,13,pele);
+ ctx.fillStyle=opcoes.cabelo||'#3a2a18';
+ ctx.beginPath(); ctx.arc(-2,-alt+6+agachado,13,3.4,6.1); ctx.fill();
+ if(opcoes.barba){
+  ctx.beginPath(); ctx.arc(5,-alt+16+agachado,9,.2,2.6); ctx.fill();
+ }
+ if(opcoes.cajado){
+  ctx.strokeStyle='#7a5a2a'; ctx.lineWidth=5;
+  ctx.beginPath();
+  ctx.moveTo(opcoes.atacando?44:24,-4);
+  ctx.lineTo(opcoes.atacando?58:20,-alt-16+agachado);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(opcoes.atacando?58:20,-alt-20+agachado,8,0,6.2832); ctx.stroke();
+ }
+ if(opcoes.bebe){
+  circulo(ctx,22,bracoY+16,9,'#f2c49b');
+  ret(ctx,10,bracoY+20,26,16,'#fff3d6');
+ }
+ if(opcoes.coroa){
+  ctx.fillStyle='#ffd94d';
+  ctx.beginPath();
+  ctx.moveTo(-13,-alt-2+agachado); ctx.lineTo(-13,-alt-18+agachado);
+  ctx.lineTo(-5,-alt-8+agachado); ctx.lineTo(2,-alt-20+agachado);
+  ctx.lineTo(9,-alt-8+agachado); ctx.lineTo(14,-alt-18+agachado);
+  ctx.lineTo(14,-alt-2+agachado); ctx.closePath(); ctx.fill();
+ }
+ ctx.restore();
+}
+function desenharJogador(ctx,f){
+ var j=E.jogador;
+ var x=sx(j.x),y=CHAO_Y-j.y;
+ if(f.personagem==='mae'){
+  desenharPessoa(ctx,x,y,j.dir,j.passo,'#7a4a7a','#c98a5a',
+   {bebe:true,cabelo:'#241610',agachado:j.agachado});
+ }else{
+  desenharPessoa(ctx,x,y,j.dir,j.passo,'#12568f','#c98a5a',
+   {cajado:f.cajado||E.fase>=4,barba:E.fase>=4,
+    atacando:j.atacando>0,agachado:j.agachado,
+    bracosCima:E.tempo<(j.bracosAte||0)});
+ }
+}
+function desenharSeguidores(ctx,f){
+ var j=E.jogador;
+ var total=Math.min(E.seguidores,10);
+ for(var i=0;i<total;i++){
+  var fx=j.x-(i+1)*64;
+  if(fx<40) continue;
+  var roupa=i===0&&E.fase>=8?'#2e7a4f':
+   ['#8a5a33','#7a4a7a','#a83a3a','#3a6b8a'][i%4];
+  desenharPessoa(ctx,sx(fx),CHAO_Y,1,j.passo-i*.7,roupa,'#c98a5a',
+   {altura:72,barba:i<4});
+ }
+}
+function desenharNpcs(ctx,f){
+ // Egípcios hostis.
+ E.inimigos.forEach(function(inimigo){
+  var x=sx(inimigo.x);
+  if(x<-90||x>E.visaoLargura+90) return;
+  if(inimigo.estado==='caiu'){
+   ctx.save(); ctx.translate(x,CHAO_Y-8); ctx.rotate(1.35);
+   desenharPessoa(ctx,0,0,1,0,'#a83a3a','#a86a42',{parado:true});
+   ctx.restore();
+  }else{
+   desenharPessoa(ctx,x,CHAO_Y,inimigo.dir,inimigo.passo,
+    '#a83a3a','#a86a42',{});
+  }
+ });
+ // NPC do objetivo atual: Arão, ancião, Faraó no trono, egípcio.
+ var o=f.objetivos[E.objetivoIdx];
+ if(o){
+  var ox=sx(o.x*f.comprimento);
+  if(ox>-140&&ox<E.visaoLargura+140){
+   if(o.efeito==='farao'){
+    ret(ctx,ox+16,CHAO_Y-132,74,132,'#a87b00');
+    ret(ctx,ox+8,CHAO_Y-148,90,24,'#ffd94d');
+    desenharPessoa(ctx,ox+52,CHAO_Y-34,-1,0,'#7a1f2b','#a86a42',
+     {parado:true,coroa:true,altura:84});
+   }else if(o.efeito==='anciao'||o.efeito==='arao'){
+    desenharPessoa(ctx,ox,CHAO_Y,-1,0,
+     o.efeito==='arao'?'#2e7a4f':'#6b4a2a','#c98a5a',
+     {parado:true,barba:true,cabelo:'#ddd'});
+    ctx.font='22px Arial'; ctx.textAlign='center';
+    ctx.fillText('❗',ox,CHAO_Y-104);
+   }else if(o.acao==='bater'){
+    desenharPessoa(ctx,ox,CHAO_Y,-1,E.tempo*6,'#a83a3a','#a86a42',{});
+    desenharPessoa(ctx,ox+64,CHAO_Y,-1,0,'#8a7a5a','#c98a5a',
+     {parado:true,agachado:true});
+    ctx.font='22px Arial'; ctx.textAlign='center';
+    ctx.fillText('❗',ox,CHAO_Y-104);
+   }
+  }
+ }
+ // Ovelhas no campo do pastor.
+ if(f.cenario==='campo'){
+  for(var i=0;i<6;i++){
+   var ovx=sx(900+i*2600+Math.sin(E.tempo+i)*30);
+   if(ovx<-70||ovx>E.visaoLargura+70) continue;
+   circulo(ctx,ovx,CHAO_Y-24,20,'#fff');
+   circulo(ctx,ovx+20,CHAO_Y-30,10,'#4a3319');
+   ret(ctx,ovx-12,CHAO_Y-14,5,14,'#4a3319');
+   ret(ctx,ovx+8,CHAO_Y-14,5,14,'#4a3319');
+  }
+ }
+}
+function desenharPragas(ctx,f){
+ var larg=E.visaoLargura,t=E.tempo;
+ Object.keys(E.pragasAtivas).forEach(function(nome){
+  var i,x,y;
+  if(nome==='sangue'){
+   ret(ctx,0,CHAO_Y-4,larg,540-CHAO_Y+4,'rgba(160,20,30,.75)');
+  }else if(nome==='ras'){
+   ctx.font='30px Arial'; ctx.textAlign='center';
+   for(i=0;i<10;i++){
+    x=((i*149-E.camX*.8)%(larg+80)+larg+80)%(larg+80)-40;
+    y=CHAO_Y-14-Math.abs(Math.sin(t*5+i))*36;
+    ctx.fillText('🐸',x,y);
+   }
+  }else if(nome==='piolhos'||nome==='moscas'||nome==='gafanhotos'){
+   ctx.font=nome==='gafanhotos'?'26px Arial':'15px Arial';
+   ctx.textAlign='center';
+   for(i=0;i<22;i++){
+    x=((i*97-E.camX*.7+t*(30+i*3))%(larg+60)+larg+60)%(larg+60)-30;
+    y=60+(i*53)%330+Math.sin(t*6+i)*16;
+    ctx.fillText(nome==='gafanhotos'?'🦗':'🪰',x,y);
+   }
+  }else if(nome==='peste'){
+   ctx.font='34px Arial'; ctx.textAlign='center';
+   for(i=0;i<5;i++){
+    x=((i*263-E.camX*.8)%(larg+120)+larg+120)%(larg+120)-60;
+    ctx.fillText('🐄',x,CHAO_Y-8);
+    ctx.fillText('💀',x+26,CHAO_Y-52);
+   }
+  }else if(nome==='feridas'){
+   ctx.font='24px Arial'; ctx.textAlign='center';
+   for(i=0;i<8;i++){
+    x=((i*181-E.camX*.8)%(larg+80)+larg+80)%(larg+80)-40;
+    ctx.fillText('🤕',x,CHAO_Y-64);
+   }
+  }else if(nome==='pedra'){
+   ctx.fillStyle='rgba(230,240,255,.9)';
+   for(i=0;i<36;i++){
+    x=((i*89-E.camX*.5+t*260)%(larg+60)+larg+60)%(larg+60)-30;
+    y=(i*71+t*520)%CHAO_Y;
+    circulo(ctx,x,y,5,'rgba(230,240,255,.9)');
+   }
+  }else if(nome==='trevas'){
+   ret(ctx,0,0,larg,540,'rgba(4,6,18,.78)');
+   var jx=sx(E.jogador.x);
+   var luz=ctx.createRadialGradient(jx,CHAO_Y-60,20,jx,CHAO_Y-60,190);
+   luz.addColorStop(0,'rgba(255,230,160,.5)');
+   luz.addColorStop(1,'rgba(255,230,160,0)');
+   ctx.fillStyle=luz; ctx.fillRect(0,0,larg,540);
+  }else if(nome==='primogenito'){
+   ret(ctx,0,0,larg,540,'rgba(20,10,40,.45)');
+   circulo(ctx,larg-120,80,30,'#f5f0dc');
+  }
+ });
+}
+function desenharAnimacao(ctx,f){
+ var a=E.animacao,t=a.tempo,larg=E.visaoLargura;
+ if(a.tipo==='cesto'){
+  var cx=sx(.97*f.comprimento)+Math.min(320,t*70);
+  ret(ctx,cx,CHAO_Y+22,58,26,'#b5651d');
+  ret(ctx,cx+4,CHAO_Y+14,50,12,'#d9a05a');
+  circulo(ctx,cx+29,CHAO_Y+12,10,'#f2c49b');
+ }else if(a.tipo==='carruagem'){
+  for(var i=0;i<3;i++){
+   var x=sx(E.jogador.x-620+i*170)+Math.min(420,t*150);
+   desenharCarruagem(ctx,x,CHAO_Y);
+  }
+ }else if(a.tipo==='mar'){
+  // Água voltando sobre os egípcios com cavalos.
+  var onda=Math.min(larg,t*260);
+  ret(ctx,0,0,onda,CHAO_Y,'rgba(20,110,190,.65)');
+  desenharCarruagem(ctx,onda-190,CHAO_Y-30);
+  desenharCarruagem(ctx,onda-360,CHAO_Y-70);
+  ctx.fillStyle='rgba(255,255,255,.8)';
+  for(var e=0;e<10;e++)
+   circulo(ctx,onda-20-e*36,60+e*38,14,'rgba(255,255,255,.55)');
+ }else if(a.tipo==='sarça'){
+  var jx=sx(E.jogador.x);
+  var luz=ctx.createRadialGradient(jx,CHAO_Y-90,10,jx,CHAO_Y-90,260);
+  luz.addColorStop(0,'rgba(255,220,130,.65)');
+  luz.addColorStop(1,'rgba(255,220,130,0)');
+  ctx.fillStyle=luz; ctx.fillRect(0,0,larg,540);
+ }
+}
+function desenharCarruagem(ctx,x,yBase){
+ ctx.fillStyle='#6b4a2a';
+ ctx.beginPath(); ctx.ellipse(x+52,yBase-44,34,18,0,0,6.2832); ctx.fill();
+ circulo(ctx,x+88,yBase-62,13,'#6b4a2a');
+ ret(ctx,x+76,yBase-72,26,10,'#4a3319');
+ ctx.strokeStyle='#4a3319'; ctx.lineWidth=6; ctx.lineCap='round';
+ [[34,-26,22,0],[48,-26,42,0],[66,-26,78,0],[78,-26,92,0]]
+ .forEach(function(p){
+  ctx.beginPath(); ctx.moveTo(x+p[0],yBase+p[1]);
+  ctx.lineTo(x+p[2],yBase+p[3]); ctx.stroke();
+ });
+ ret(ctx,x-52,yBase-58,56,38,'#a83a3a');
+ circulo(ctx,x-24,yBase-16,17,'#3a2a18');
+ circulo(ctx,x-24,yBase-16,7,'#d9b96a');
+ desenharPessoa(ctx,x-24,yBase-20,1,0,'#7a1f2b','#a86a42',
+  {parado:true,altura:66});
+}
+
+// ===== API pública =====
+window.iniciarJogoEgito=iniciarJogoEgito;
+window.fecharJogoEgito=function(){ fecharInterno(true); };
+window.JOGO_EGITO_DADOS={
+ id:JOGO_ID,titulo:TITULO,descricao:DESCRICAO,
+ etapas:ETAPAS,
+ fases:FASES.map(function(f){
+  return {titulo:f.titulo,ref:f.ref,etapa:f.etapa};
+ }),
+ iniciar:iniciarJogoEgito
+};
+})();
