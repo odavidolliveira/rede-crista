@@ -749,11 +749,40 @@ var CSS_JI=[
  '.ji-chat-linha{align-items:stretch}'
 ].join('\n');
 
+var CSS_LIMPO_SALA_PARTIDA=[
+'.ji-tela:has(.ji-inicio-limpo) .ji-topo,.ji-tela:has(.ji-sala-padrao-wrap) .ji-topo{display:none}',
+'.ji-tela:has(.ji-partida-limpa) .ji-subtitulo{display:none}',
+'.ji-inicio-limpo{background:transparent;box-shadow:none;color:#fff;width:min(100%,520px);max-width:520px;margin:0 auto;padding:8px 2px 14px;box-sizing:border-box}',
+'.ji-inicio-limpo h3{text-align:center;font-size:29px;margin:6px 0 2px;line-height:1.15}',
+'.ji-inicio-limpo .ji-slogan{text-align:center;opacity:.94;margin:0 8px 4px}',
+'.ji-inicio-topo-limpo{display:flex;justify-content:space-between;align-items:center}',
+'.ji-inicio-btn{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:21px;font-weight:900;cursor:pointer;line-height:1}',
+'.ji-inicio-limpo .ji-salas-padrao{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 12px}',
+'.ji-inicio-limpo .ji-sala-padrao{min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:20px;padding:14px 8px}',
+'.ji-inicio-limpo .ji-pesquisar-painel{background:rgba(255,255,255,.97);color:#173a5e;border-radius:18px;padding:14px;margin-top:12px;box-sizing:border-box}',
+'.ji-inicio-limpo .ji-jogar-grande{width:100%;padding:20px 16px;font-size:21px;border-radius:16px}',
+'.ji-sala-padrao-wrap{max-width:520px}',
+'.ji-tela .ji-corpo .ji-mesa-redonda{width:min(94vw,420px)}',
+'.ji-sala-info{text-align:center;margin:6px 0;font-size:13.5px;font-weight:800}',
+'.ji-sala-tamanho{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px 0 2px}',
+'.ji-sala-tamanho-rotulo{width:100%;text-align:center;font-size:13.5px;font-weight:900}',
+'.ji-sala-dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}',
+'.ji-sala-dupla button{padding:15px 8px;font-size:15.5px;border-radius:14px}',
+'.ji-iniciar-grande{position:sticky;bottom:8px;z-index:3}',
+'.ji-chat-sala{padding:10px 12px;margin-top:12px}',
+'.ji-chat-sala-msgs{max-height:96px}',
+'.ji-partida-limpa{width:min(100%,520px);margin-left:auto;margin-right:auto;box-sizing:border-box}',
+'.ji-partida-limpa .ji-aviso{text-align:center;min-height:20px;margin:4px 0;font-weight:800}',
+'.ji-partida-limpa .ji-jogadores{max-width:520px}',
+'.ji-partida-limpa .ji-chat{max-width:520px;max-height:22dvh;overflow:auto}',
+'.ji-partida-limpa .ji-partida-padrao{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;margin:10px auto}',
+'.ji-partida-limpa .ji-falar-grande,.ji-partida-limpa .ji-votar-grande{padding:18px 10px;font-size:18px;border-radius:16px}'
+];
 function injetarCss(){
  if(document.getElementById('jogo-infiltrado-css')) return;
  var style=document.createElement('style');
  style.id='jogo-infiltrado-css';
- style.textContent=CSS_JI;
+ style.textContent=CSS_JI+'\n'+CSS_LIMPO_SALA_PARTIDA.join('\n');
  (document.head||document.body).appendChild(style);
 }
 
@@ -2044,7 +2073,8 @@ function entrarNaSalaInterno(codigo,host,opcoes){
  canal.on('broadcast',{event:'lobby'},function(msg){
   var p=msg&&msg.payload;
   if(E!==sessao||E.multi.host||!p) return;
-  if(p.tamanhoSala) E.tamanhoSala=p.tamanhoSala;
+  if(p.de&&E.multi.hostId&&p.de!==E.multi.hostId) return;
+  if(p.tamanhoSala) E.tamanhoSala=Math.max(3,Math.min(8,p.tamanhoSala));
   if(typeof p.completarBots==='boolean') E.completarBots=p.completarBots;
   if(E.modo==='lobby') desenhar();
  });
@@ -2118,7 +2148,8 @@ function anunciarPresenca(){
  }catch(e){}
 }
 function enviarLobby(){
- enviarMulti('lobby',{tamanhoSala:E.tamanhoSala,
+ if(!E.multi.host) return;
+ enviarMulti('lobby',{de:E.multi.meuId,tamanhoSala:E.tamanhoSala,
   completarBots:E.completarBots});
  anunciarPresenca();
  anunciarSalaAberta();
@@ -2907,7 +2938,7 @@ function atualizarChatSalaPadrao(){
  var msgs=chatSalaPadrao().slice(-8);
  if(!msgs.length) caixa.appendChild(el('div',
   'ji-chat-sala-vazio',
-  'Converse com todo mundo da sala 💬'));
+  'Sem mensagens ainda.'));
  msgs.forEach(function(msg){
   var balao=el('div','ji-chat-sala-msg'+
    (msg.de===E.multi.meuId?' minha':''));
@@ -2922,7 +2953,7 @@ function atualizarChatSalaPadrao(){
 function desenharChatSalaPadrao(caixa){
  chatSalaPadrao();
  var cartao=el('div','ji-chat-sala');
- cartao.appendChild(el('h4','','💬 Chat da sala'));
+ /*limpo: chat da sala sem titulo*/
  var msgs=el('div','ji-chat-sala-msgs');
  msgs.id='ji-chat-sala-msgs';
  cartao.appendChild(msgs);
@@ -3006,7 +3037,7 @@ function desenharAssentosLobby(corpo){
    botao.appendChild(el('div','ji-nome',
     ocupante?ocupante.nome+(meu?' (você)':'')+
      (ocupante.host?' 👑':'')+(ocupante.voz?' 🎙️':''):
-    fechado?'fechado':'sentar'));
+    fechado?'fechado':'aguardando'));
    botao.dataset.assento=String(numero);
    botao.appendChild(el('span','ji-assento-status'+
     (ocupante?' pronto':fechado?' fechado':''),
@@ -3212,7 +3243,21 @@ function desenharInicio(corpo){
  // deixava o corpo vazio na primeira entrada.
  try{ garantirObservadoresSalas(); }catch(e){}
  try{ garantirDiretorioSalas(); }catch(e){}
- var cartao=el('div','ji-cartao ji-inicio');
+ var cartao=el('div','ji-cartao ji-inicio ji-inicio-limpo');
+ var topoInicio=el('div','ji-inicio-topo-limpo');
+ var voltarInicio=el('button','ji-inicio-btn','‹');
+ voltarInicio.type='button';
+ voltarInicio.setAttribute('aria-label','Voltar');
+ voltarInicio.onclick=function(){
+  if(typeof sairDoJogo==='function') sairDoJogo();
+  else fecharInterno(true); };
+ var configInicio=el('button','ji-inicio-btn','⚙️');
+ configInicio.type='button';
+ configInicio.setAttribute('aria-label',
+  'Configuração: microfone, louvor, regras e sair');
+ configInicio.onclick=function(){ abrirMenu(); };
+ topoInicio.append(voltarInicio,configInicio);
+ cartao.appendChild(topoInicio);
  cartao.appendChild(el('h3','','🕵️ '+TITULO));
  cartao.appendChild(el('p','ji-slogan',SLOGAN));
  // Explicacao/regras ficam no menu (Regras): aqui os botoes
@@ -3291,11 +3336,11 @@ function desenharInicio(corpo){
  linhaCodigo.appendChild(bCodigo);
  painel.appendChild(linhaCodigo);
  if(E.callbacks.convidarAmigos) linhaBotoes(painel,[
-  {texto:'👥 Convidar amigos online',classe:'ji-azul',
+  {texto:'👥 Convidar amigos',classe:'ji-azul',
    fn:function(){ E.callbacks.convidarAmigos(); }}
  ]);
  painel.appendChild(el('p','ji-bots-rotulo',
-  '🤖 Jogar com bots: quantos jogadores?'));
+  'Jogar com bots — quantos?'));
  var chips=el('div','ji-chips');
  [3,4,5,6,7,8].forEach(function(n){
   var chip=el('button','ji-chip'+(E.totalSolo===n?' ativo':''),
@@ -3322,7 +3367,7 @@ function desenharLobby(corpo){
   caixa.appendChild(el('p','ji-sala-info',E.avisoSala));
  if(!E.multi.padrao&&E.multi.codigo){
   caixa.appendChild(el('p','ji-sala-info',
-   'Passe este código para quem vai jogar com você:'));
+   'Código da sala:'));
   caixa.appendChild(el('div','ji-sala-codigo',
    E.multi.codigo));
  }
@@ -3330,27 +3375,21 @@ function desenharLobby(corpo){
  var lotada=!E.multi.sentado&&
   sentados.length>=E.tamanhoSala;
  caixa.appendChild(el('p','ji-sala-info',
-  'Sentados ('+sentados.length+' de '+E.tamanhoSala+')'+
-  (E.multi.presenca.length?' · na sala: '+
-   E.multi.presenca.map(function(pessoa){
-    return pessoa.nome+(pessoa.host?' 👑':'')+
-     (pessoa.voz?' 🎙️':'')+
-     (pessoa.sentado?' 🪑'+pessoa.assento:' 👀');
-   }).join(' · '):' · conectando...')));
+  sentados.length+' de '+E.tamanhoSala+' sentados'+
+  (E.multi.presenca.length?'':' · conectando...')));
  if(lotada)
   caixa.appendChild(el('p','ji-sala-info',
-   '👀 Sala lotada: você está acompanhando em tempo real. '+
-   'Se um assento liberar, toque para sentar.'));
- else if(!E.multi.sentado)
-  caixa.appendChild(el('p','ji-sala-info',
-   'Toque num lugar vazio para sentar 🪑'));
+   'Sala lotada — aguardando um lugar.'));
+ /*limpo: o lugar vazio ja diz + sentar*/
  if(E.multi.host){
   var tamanho=el('div','ji-sala-tamanho');
+  tamanho.appendChild(el('span','ji-sala-tamanho-rotulo','Quantos participantes?'));
   [3,4,5,6,7,8].forEach(function(n){
    var chip=el('button','ji-chip'+
     (E.tamanhoSala===n?' ativo':''),n+' jogadores');
    chip.type='button';
    chip.onclick=function(){
+    if(!E.multi.host) return;
     E.tamanhoSala=n; enviarLobby(); desenhar(); };
    tamanho.appendChild(chip);
   });
@@ -3386,10 +3425,7 @@ function desenharLobby(corpo){
  iniciar.onclick=function(){ comecarPartidaSala(); };
  caixa.appendChild(iniciar);
  desenharChatSalaPadrao(caixa);
- var sair=el('button','ji-sala-sair','Sair da sala');
- sair.type='button';
- sair.onclick=function(){ sairSalaPadrao(); };
- caixa.appendChild(sair);
+ /*limpo: sair pelo voltar do topo da sala*/
  corpo.appendChild(caixa);
 }
 
@@ -3404,7 +3440,7 @@ function desenharPartida(corpo){
   return;
  }
  if(publica.fase==='fim') return desenharFim(corpo,publica);
- corpo.className='ji-corpo ji-fase-'+publica.fase;
+ corpo.className='ji-corpo ji-partida-limpa ji-fase-'+publica.fase;
  // Sacrifício revelou: palavra do infiltrado em vermelho em cima,
  // permanente até o fim da partida — só cidadãos veem.
  if(publica.palavraInfiltradoRevelada&&publica.palavraInfiltrado&&
@@ -3417,7 +3453,7 @@ function desenharPartida(corpo){
  cresce.appendChild(el('p','ji-tag',
   '🕊️ Sua palavra · '+publica.tema));
  if(publica.fase==='sorteio'){
-  cresce.appendChild(el('div','ji-sorteando','🎲📜🎲'));
+  cresce.appendChild(el('div','ji-sorteando','...'));
   cresce.appendChild(el('p','ji-papel','Sorteando palavras...'));
  }else if(E.segredo){
   cresce.appendChild(el('div','ji-palavra',E.segredo.palavra));
@@ -3456,17 +3492,17 @@ function desenharPartida(corpo){
   cartao.appendChild(el('p','ji-objetivo',
    turnoId===E.multi.meuId?
     (E.voz.ligado?
-     '🎤 Sua vez — microfone aberto. Descreva sem falar a palavra.':
-     '🎤 Sua vez: toque no 💬 para escrever, ou ative o microfone no ☰.'):
-    '🎤 Vez de '+(daVez?daVez.nome:'...')+' — só ele fala.'));
+     '🎤 Sua vez — descreva sem falar a palavra.':
+     '🎤 Sua vez — fale ou escreva no chat.'):
+    '🎤 Vez de '+(daVez?daVez.nome:'...')+'...'));
  }else if(publica.fase==='chamada'){
   cartao.appendChild(el('div','ji-aviso-curto',
    'Deus inicia a votação'));
   cartao.appendChild(el('p','ji-objetivo',
-   'Toque na foto de quem é o infiltrado.'));
+   'Toque em quem é o infiltrado.'));
  }else if(publica.fase==='votacao'){
   cartao.appendChild(el('p','ji-objetivo',
-   vivoEu?'🗳️ Toque na foto do infiltrado! (10s)':
+   vivoEu?'🗳️ Toque no infiltrado! (10s)':
     '🗳️ Votação...'));
  }else if(publica.fase==='computando'){
   cartao.appendChild(el('div','ji-aviso-curto',

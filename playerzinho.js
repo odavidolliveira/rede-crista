@@ -21,7 +21,7 @@
     '.jsalve-tela,.je-tela';
 
   var css = [
-    '#rc-playerzinho{position:fixed;left:12px;bottom:96px;z-index:70;',
+    '#rc-playerzinho{position:fixed;left:12px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:70;',
     'width:min(calc(100vw - 84px),340px);height:48px;',
     'pointer-events:none;opacity:0;transform:translateY(10px) scale(.85);',
     'transform-origin:left center;visibility:hidden;',
