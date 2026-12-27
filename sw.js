@@ -1,7 +1,7 @@
 // Rede Cristã — service worker leve.
 // Estratégia: rede primeiro para a página e os arquivos do site, para nunca
 // prender ninguém numa versão velha; o cache só entra quando está offline.
-const CACHE = 'rede-crista-v73';
+const CACHE = 'rede-crista-v74';
 const ESSENCIAL = [
   './',
   './index.html',
@@ -20,7 +20,12 @@ const ESSENCIAL = [
   './jogo-desenho.js',
   './jogo-stop.js',
   './jogo-uno.js',
- './jogo-salve.js'
+ './jogo-salve.js',
+ './playerzinho.js',
+  './jogo-egito.js',
+  './notificacoes-push.js',
+  './biblia-365.js',
+  './enem-biblico.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -95,6 +100,47 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
+// Push de verdade: chega com o app fechado, enviado pela função
+// "enviar-push" do Supabase (devocional 6h, versículo 12h e
+// mensagem nova do chat estilo WhatsApp). Sem isto, notificação
+// só aparecia quando a pessoa abria o app.
+self.addEventListener('push', (event) => {
+  let dados = {};
+  try { dados = event.data ? event.data.json() : {}; } catch (e) {
+    dados = { corpo: event.data ? event.data.text() : '' };
+  }
+  const titulo = dados.titulo || 'Rede Cristã';
+  const opcoes = {
+    body: dados.corpo || '',
+    icon: './icone.svg',
+    badge: './icone.svg',
+    tag: dados.tag || 'rede-crista',
+    renotify: true,
+    vibrate: [120, 60, 120],
+    data: { url: dados.url || './#notificacoes' }
+  };
+  event.waitUntil(self.registration.showNotification(titulo, opcoes));
+});
+
+// Se o navegador trocar a inscrição sozinho, reinscreve com a
+// mesma chave e avisa a página para guardar a nova no Supabase.
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil((async () => {
+    try {
+      const chave = event.oldSubscription && event.oldSubscription.options
+        ? event.oldSubscription.options.applicationServerKey : null;
+      if (chave) {
+        await self.registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: chave
+        });
+      }
+      const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      janelas.forEach((janela) => janela.postMessage({ tipo: 'push-inscricao-trocou' }));
+    } catch (e) { /* a próxima abertura do app reinscreve */ }
+  })());
+});
+
 // Toque nas notificações (devocional das 6h, versículo do meio-dia,
 // comunicados das datas e avisos novos como mensagem do chat): foca o app se
 // já estiver aberto (e pede para abrir o destino certo) ou abre
@@ -105,6 +151,7 @@ self.addEventListener('notificationclick', (event) => {
   const destino = new URL(urlDestino, self.location.href).href;
   const tipo = urlDestino.includes('#versiculo') ? 'abrir-versiculo'
     : (urlDestino.includes('#natal')||urlDestino.includes('#comunicado')||urlDestino.includes('#sistema')) ? 'abrir-comunicado'
+    : urlDestino.includes('#conversas') ? 'abrir-conversas'
     : urlDestino.includes('#notificacoes') ? 'abrir-notificacoes' : 'abrir-devocional';
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((janelas) => {
