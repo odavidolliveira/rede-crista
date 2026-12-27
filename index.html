@@ -1317,6 +1317,108 @@ nav button .emoji-nav.egg-globo-gira{display:inline-block;animation:egg-globo-gi
 </head>
 <body>
 <script>
+// ===== Contas separadas no mesmo aparelho (v1.71) =====
+// David, 2026-12-26: tudo que ele conquistava na conta gatito
+// aparecia na conta do criador, porque o progresso guardado neste
+// aparelho nao era separado por conta. Correcao: as chaves pessoais
+// "planas" (eggs, Arca, marcacoes, diario, trechos, snapshot do
+// jogo, convites, midia...) passam a morar numa gaveta por conta
+// (chave::id-da-conta; visitante tem a dele). As chaves que ja eram
+// separadas por dentro (desafio/pontos, tempos, cursos, pasta,
+// capa...) continuam como estao, mas a identidade da conta e lida
+// ja na abertura, do token da sessao, para nada cair na gaveta do
+// visitante enquanto o perfil ainda carrega. Trocar de conta
+// recarrega a pagina: nenhum estado da conta anterior fica na
+// memoria para vazar para a proxima. Migracao: o que ja estava
+// guardado sem gaveta fica com a conta logada na primeira abertura
+// apos atualizar; nada e apagado nem zerado.
+(function(){
+ var bruto=window.localStorage;
+ if(!bruto) return;
+ var get=bruto.getItem.bind(bruto), set=bruto.setItem.bind(bruto),
+     del=bruto.removeItem.bind(bruto), chaveN=bruto.key.bind(bruto);
+ function identidade(){
+  try{
+   var partes={};
+   for(var i=0;i<bruto.length;i++){
+    var k=chaveN(i);
+    var m=k&&k.match(/^sb-.*-auth-token(?:\.(\d+))?$/);
+    if(m) partes[m[1]||'0']=get(k)||'';
+   }
+   var texto=Object.keys(partes).sort().map(function(n){return partes[n];}).join('');
+   if(texto){
+    if(texto.indexOf('base64-')===0){
+     try{ texto=atob(texto.slice(7).replace(/-/g,'+').replace(/_/g,'/')); }catch(e){}
+    }
+    var dados=JSON.parse(texto);
+    var usuario=(dados&&(dados.user||(dados.currentSession&&dados.currentSession.user)))||null;
+    if(usuario&&usuario.id) return String(usuario.id);
+   }
+  }catch(e){}
+  try{
+   var local=JSON.parse(get('rc_sessao')||'null');
+   if(local) return String(local);
+  }catch(e){}
+  return 'visitante';
+ }
+ var conta=identidade();
+ window.RC_CONTA_ID=conta;
+ var PESSOAIS={};
+ ['rc_easter_eggs','rc_arca_animais','rc_egg_campainha','rc_egg_meia_noite',
+  'rc_egg_sino_domingo','rc_jogo_em_andamento','rc_marcacoes','rc_diario',
+  'rc_trechos_marcados','rc_convites_jogo','rc_avisos_criador',
+  'rc_midia_estado_v1'].forEach(function(k){ PESSOAIS[k]=1; });
+ function pessoal(k){
+  return typeof k==='string'&&(PESSOAIS[k]||k.indexOf('rc_spam_')===0);
+ }
+ function gaveta(k){ return k+'::'+conta; }
+ // Migracao unica: chave plana antiga vai para a gaveta da conta
+ // logada nesta primeira abertura (ou do visitante, se deslogado).
+ try{
+  if(!get('rc_contas_separadas_v71')){
+   var antigas=[];
+   for(var i=0;i<bruto.length;i++){ var k=chaveN(i); if(pessoal(k)) antigas.push(k); }
+   antigas.forEach(function(k){
+    if(get(gaveta(k))===null) set(gaveta(k),get(k));
+    del(k);
+   });
+   set('rc_contas_separadas_v71',conta);
+  }
+ }catch(e){}
+ // O desvio vai no prototipo: atribuir metodo direto no objeto
+ // Storage so grava um item com esse nome, nao substitui o metodo.
+ // Vale para localStorage e sessionStorage (flags de egg da sessao
+ // tambem sao por conta: trocar de conta nao segura o egg da outra).
+ try{
+  var proto=window.Storage&&window.Storage.prototype;
+  if(proto&&!proto.__rcContasSeparadas){
+   var pget=proto.getItem, pset=proto.setItem, pdel=proto.removeItem;
+   proto.getItem=function(k){ return pget.call(this,pessoal(k)?gaveta(k):k); };
+   proto.setItem=function(k,v){ return pset.call(this,pessoal(k)?gaveta(k):k,v); };
+   proto.removeItem=function(k){ return pdel.call(this,pessoal(k)?gaveta(k):k); };
+   proto.__rcContasSeparadas=1;
+  }
+ }catch(e){}
+ // Chamado quando a sessao muda: se a conta e outra, recarrega para
+ // a pagina inteira nascer na gaveta certa. Devolve true se vai
+ // recarregar. Trava anti-loop: se recarregar e continuar diferente
+ // (token ilegivel), adota a conta nova sem recarregar de novo.
+ window.RC_TROCOU_CONTA=function(novoId){
+  novoId=novoId?String(novoId):'visitante';
+  if(novoId===conta) return false;
+  try{
+   var marca=novoId+'|'+conta;
+   if(sessionStorage.getItem('rc_recarregou_conta')===marca){
+    conta=novoId; window.RC_CONTA_ID=novoId; return false;
+   }
+   sessionStorage.setItem('rc_recarregou_conta',marca);
+  }catch(e){}
+  location.reload();
+  return true;
+ };
+})();
+</script>
+<script>
 // Sem login de YouTube/Spotify na Rede (decisão do criador em
 // 2026-12-26: o público não podia usar). Limpa só os tokens que
 // versões anteriores possam ter guardado neste aparelho; pastas,
@@ -3453,7 +3555,13 @@ const LS_CURSOS='rc_cursos_progresso';
 let cursoAberto=null, aulaAberta=null;
 let cursosGiroIndice=1, cursosGiroDetalhe=null; // + no meio; detalhe: devocional | notificacao
 let progressoNuvemCarregado=false;
-function chaveProgresso(){ const c=contaAtual(); return c?c.id:'visitante'; }
+function chaveProgresso(){
+ const c=contaAtual(); if(c) return c.id;
+ // Perfil ainda carregando: a sessao guardada ja diz de quem e o
+ // progresso; sem isso ele caia na gaveta do visitante e depois
+ // vazava para a proxima conta que entrasse neste aparelho.
+ return (window.RC_CONTA_ID&&window.RC_CONTA_ID!=='visitante')?window.RC_CONTA_ID:'visitante';
+}
 function progressoCursos(){ const tudo=lerLS(LS_CURSOS,{}); return tudo[chaveProgresso()]||{}; }
 function salvarProgressoCursos(prog){
  const tudo=lerLS(LS_CURSOS,{}); tudo[chaveProgresso()]=prog; gravarLS(LS_CURSOS,tudo);
@@ -3577,10 +3685,10 @@ function mesclarSincronizacao(local,nuvem){
  return junto;
 }
 function sincLerContaEVisitante(chaveLS){
+ // So a conta atual: o que o visitante fez neste aparelho fica na
+ // gaveta dele e nao sobe para a conta de quem entrar depois.
  const tudo=lerLS(chaveLS,{});
- const daConta=sincObjeto(tudo[chaveProgresso()]);
- const doVisitante=chaveProgresso()==='visitante'?{}:sincObjeto(tudo['visitante']);
- return {...doVisitante,...daConta};
+ return sincObjeto(tudo[chaveProgresso()]);
 }
 function coletarSincronizacaoLocal(){
  let tema='masculino',temaEm=0,chatEstiloEm=0,jogoVolumes=null,jogoVolumesEm=0;
@@ -3592,8 +3700,7 @@ function coletarSincronizacaoLocal(){
   jogoVolumesEm=Number(localStorage.getItem('rc_jogo_volumes_em'))||0;
  }catch(e){}
  const devTudo=lerLS(LS_DEVOCIONAL,{});
- const devocionalLidos=[...new Set([...(Array.isArray(devTudo['visitante'])?devTudo['visitante']:[]),
-  ...(Array.isArray(devTudo[chaveProgresso()])?devTudo[chaveProgresso()]:[])])];
+ const devocionalLidos=[...(Array.isArray(devTudo[chaveProgresso()])?devTudo[chaveProgresso()]:[])];
  const dados={
   quizCurso:sincLerContaEVisitante(LS_QUIZ_CURSO),
   livrosProgresso:sincLerContaEVisitante('rc_livros_progresso'),
@@ -3617,7 +3724,6 @@ function coletarSincronizacaoLocal(){
  try{
   const bv=lerLS('rc_boas_vindas_alarido',{});
   const termosEm=Math.max(Number((bv[chaveProgresso()]||{}).termosAceitosEm)||0,
-   Number((bv['visitante']||{}).termosAceitosEm)||0,
    Number(lerLS('rc_termos_aceitos_pendente',0))||0);
   if(termosEm>0) dados.termosAceitosEm=termosEm;
  }catch(e){}
@@ -6221,9 +6327,9 @@ async function criarConta(){
  lista.push(conta);
  if(!gravarLS(LS_CONTAS,lista)) return alert('Não consegui salvar neste aparelho (armazenamento cheio?).');
  gravarLS(LS_SESSAO,conta.id);
- atualizarTela();
  await aposCriarConta();
  alert('Conta criada neste aparelho. Bem-vindo(a), '+nome+'!');
+ location.reload(); // nasce na gaveta da conta nova
 }
 async function entrar(){
  if(MODO_NUVEM) return entrarNuvem();
@@ -6234,11 +6340,11 @@ async function entrar(){
  if(await hashSenha(senha,conta.salt)!==conta.senhaHash) return alert('Senha incorreta.');
  gravarLS(LS_SESSAO,conta.id);
  document.getElementById('login-senha').value='';
- atualizarTela();
+ location.reload(); // nasce na gaveta da conta que entrou
 }
 async function sair(){
  if(MODO_NUVEM){ try{ await salvarTemposNuvem(); }catch(e){} await sb.auth.signOut(); perfilNuvem=null; amizades=[]; notificacoes=[]; bloqueiosNuvem=[]; conversasApagadasNuvem=[]; perfilPublico=null; filtroFeed='todos'; try{ pararPresencaConvites(); }catch(e){} atualizarTela(); return; }
- localStorage.removeItem(LS_SESSAO); notificacoes=[]; atualizarTela();
+ localStorage.removeItem(LS_SESSAO); location.reload(); // volta para a gaveta do visitante
 }
 async function excluirConta(){
  if(MODO_NUVEM) return excluirContaNuvem();
@@ -6249,7 +6355,7 @@ async function excluirConta(){
  gravarLS(LS_CURSOS_USUARIOS,cursosLocais().filter(c=>c.autorId!==conta.id));
  gravarLS(LS_AMIZADES,amizadesLocais().filter(a=>a.solicitanteId!==conta.id&&a.destinatarioId!==conta.id));
  localStorage.removeItem(LS_SESSAO);
- atualizarTela();
+ location.reload();
 }
 function fotoParaDataURL(arquivo){
  return new Promise((resolve,reject)=>{
@@ -7799,6 +7905,7 @@ async function iniciarNuvem(){
  if(typeof supabase==='undefined'){ alert('Não consegui carregar o serviço de contas. Confira a internet.'); abrirCriarContaPeloLink(true); return; }
  sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
  const {data}=await sb.auth.getSession();
+ if(window.RC_TROCOU_CONTA&&RC_TROCOU_CONTA(data.session&&data.session.user?data.session.user.id:null)) return;
  await carregarPerfilNuvem(data.session?data.session.user:null);
  await carregarPostsNuvem();
  await carregarCursosNuvem();
@@ -7807,6 +7914,11 @@ async function iniciarNuvem(){
  if(modoRecuperacaoSenha) mostrarFormularioNovaSenha();
  sb.auth.onAuthStateChange(async(evento,session)=>{
   if(evento==='PASSWORD_RECOVERY') modoRecuperacaoSenha=true;
+  // Entrou/saiu/trocou de conta: recarrega para nenhum progresso da
+  // conta anterior ficar na memoria e vazar para a proxima. Na
+  // recuperacao de senha nao recarrega (quebraria o fluxo).
+  if(evento!=='PASSWORD_RECOVERY'&&!modoRecuperacaoSenha&&window.RC_TROCOU_CONTA&&
+     RC_TROCOU_CONTA(session&&session.user?session.user.id:null)) return;
   await carregarPerfilNuvem(session?session.user:null);
   await carregarPostsNuvem(); await carregarCursosNuvem(); atualizarTela();
   if(modoRecuperacaoSenha) mostrarFormularioNovaSenha();
@@ -14635,9 +14747,13 @@ function erroTemposSemEstrutura(error){
   ||/tempos|somar_tempos/.test(error.message||'')));
 }
 function mesclarVisitanteNosTempos(){
- // Tempo contado antes de entrar na conta não se perde: vira incremento
- // pendente da conta e soma no total dela (não é maior-valor).
+ // Migracao unica da v1.71: tempo que versoes antigas contaram na
+ // gaveta do visitante (inclusive enquanto o perfil carregava) entra
+ // uma vez na primeira conta que abrir apos atualizar, para nenhuma
+ // hora se perder. Depois disso, visitante e conta nao se misturam.
+ try{ if(localStorage.getItem('rc_tempos_visitante_v71')) return; }catch(e){}
  const c=contaAtual(); if(!c) return;
+ try{ localStorage.setItem('rc_tempos_visitante_v71',c.id); }catch(e){}
  const tudo=lerLS(LS_TEMPOS,{}), pendTudo=lerLS(LS_TEMPOS_PENDENTES,{});
  if(!tudo['visitante']&&!pendTudo['visitante']) return;
  const pendVisitante=pendentesComoDelta(estadoPendentes('visitante'));
@@ -17209,7 +17325,7 @@ let livroAberto=null, livroPaginas=[], livroPaginaAtual=0, trechoSelecionado=nul
 let autorAberto=null, livroVeioDeAutor=null;
 let autoresBibliotecaAberto=false;
 const livrosCache={};
-function chaveLeitor(){ const c=contaAtual(); return c?c.id:'visitante'; }
+function chaveLeitor(){ return chaveProgresso(); }
 function progressoLivros(){ const t=lerLS(LS_LIVROS_PROG,{}); return t[chaveLeitor()]||{}; }
 function salvarProgressoLivro(id,pagina,total){
  const t=lerLS(LS_LIVROS_PROG,{}); const meu=t[chaveLeitor()]||{};
