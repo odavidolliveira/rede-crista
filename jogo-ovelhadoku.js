@@ -265,15 +265,15 @@ function gerarPuzzle(n){
 
 // ===== CSS =====
 var CSS_JO=[
-'.jo-tela{position:fixed;inset:0;z-index:999;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif;background:linear-gradient(180deg,#fdf6ec,#f7ead9 55%,#eef3df);color:#5b4632;padding:10px 12px 14px;box-sizing:border-box}',
+'.jo-tela{position:fixed;inset:0;z-index:999;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif;background:linear-gradient(180deg,#e9f5ee,#d7ecdf 55%,#c3e2d2);color:#23483a;padding:10px 12px 14px;box-sizing:border-box}',
 '.jo-tela button,.jo-tela textarea{font-family:inherit;font-weight:600;touch-action:manipulation}',
 '.jo-slogan{margin:2px 0 0;font-size:clamp(17px,5vw,23px);font-weight:800;color:#7a5a36;text-align:center;line-height:1.15}',
 '.jo-slogan .jo-pastor{display:block;font-size:13px;font-weight:600;color:#9a7c55;margin-top:2px}',
 '.jo-hud{width:min(560px,100%);display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}',
-'.jo-hud .jo-num{display:flex;align-items:baseline;gap:5px;background:rgba(255,251,243,.85);border:1px solid #ecdcc2;border-radius:999px;padding:5px 12px}',
+'.jo-hud .jo-num{display:flex;align-items:center;justify-content:center;gap:5px;min-height:48px;box-sizing:border-box;background:rgba(255,251,243,.85);border:1px solid #ecdcc2;border-radius:999px;padding:5px 12px}',
 '.jo-hud .jo-num small{font-size:11.5px;color:#9a7c55;font-weight:700}',
 '.jo-hud .jo-num b{font-size:16px;color:#6b4a2a;line-height:1.1}',
-'.jo-vidas{display:flex;gap:2px;font-size:21px;line-height:1;justify-content:center}',
+'.jo-vidas{display:flex;gap:2px;font-size:21px;line-height:1;justify-content:center;align-items:center;min-height:48px;min-width:72px}',
 // Progresso visual do nivel (pedido do David): uma carinha para cada
 // cor da grade no topo - apagada ate achar a ovelha daquela cor,
 // acende colorida quando acha. Nao confundir com as 3 vidinhas.
@@ -306,14 +306,14 @@ var CSS_JO=[
 '.jo-casa .jo-espiada{font-size:clamp(20px,7.2vw,40px);display:inline-block;opacity:.92;filter:drop-shadow(0 0 8px rgba(255,217,77,1))}',
 '.jo-poder.armado{outline:4px solid #ffd94d;background:#fff3c9}',
 '@keyframes jo-treme{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}55%{transform:translateX(4px)}80%{transform:translateX(-2px)}}',
-'.jo-acoes{width:min(560px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start;margin-top:6px;box-sizing:border-box}',
+'.jo-acoes{width:min(560px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch;margin-top:6px;box-sizing:border-box}',
 '.jo-acoes button{border:0;border-radius:999px;padding:12px 20px;font-size:14.5px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 rgba(122,90,54,.3)}',
-'.jo-poder{position:relative;justify-self:center;width:62px;height:62px;border-radius:50%!important;background:#fffdf7;color:#7a5a36;font-size:29px!important;padding:0!important;display:flex;align-items:center;justify-content:center}',
+'.jo-poder{position:relative;width:100%;height:62px;border-radius:999px!important;background:#fffdf7;color:#7a5a36;font-size:24px!important;line-height:1;padding:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-sizing:border-box}',
 '.jo-poder:disabled{opacity:.42;cursor:default}',
 '.jo-poder .jo-badge{position:absolute;top:-5px;right:-5px;background:#e23b3b;color:#fff;border-radius:999px;min-width:23px;height:23px;padding:0 5px;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;box-sizing:border-box}',
-'.jo-poder small{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;color:#9a7c55;white-space:nowrap}',
-'.jo-acoes{padding-bottom:22px}',
-'.jo-limpar{background:#fff;color:#7a5a36;width:100%;height:62px;padding:0 8px!important;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box}',
+'.jo-poder small{font-size:11px;line-height:1.1;font-weight:800;color:#9a7c55;white-space:nowrap}',
+'.jo-acoes{padding-bottom:4px}',
+'.jo-limpar{background:#fff;color:#7a5a36;width:100%;height:62px;padding:0 6px!important;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box}',
 '.jo-fala{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:6;width:max-content;max-width:min(620px,92vw);box-sizing:border-box;overflow-wrap:break-word;line-height:1.4;background:rgba(255,248,230,.97);color:#4a3319;border-radius:22px;padding:9px 18px;font-weight:bold;font-size:14.5px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.28);pointer-events:none}',
 '.jo-painel{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(60,42,22,.5);padding:16px;box-sizing:border-box}',
 '.jo-caixa{background:rgba(43,32,20,.97);color:#f7ead9;border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:20px 22px;max-width:660px;width:100%;max-height:94%;max-height:94dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 18px 50px rgba(0,0,0,.5);box-sizing:border-box}',
@@ -324,8 +324,9 @@ var CSS_JO=[
 '.jo-objetivo{font-size:13px;color:#ffd94d;font-weight:bold;line-height:1.5}',
 '.jo-verso-box{font-family:Lora,Georgia,serif;background:rgba(255,255,255,.07);border-left:4px solid #ffd94d;border-radius:8px;padding:12px 14px;margin:12px 0;line-height:1.65}',
 '.jo-verso-box .ref{color:#ffd94d;font-weight:bold;font-size:13px;margin:0 0 6px}',
-'.jo-linha-botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;flex:none}',
-'.jo-linha-botoes button{flex:1;min-width:min(140px,100%);overflow-wrap:break-word;white-space:normal;border:0;border-radius:12px;padding:15px 16px;font-size:15px;font-weight:bold;cursor:pointer;color:#fff}',
+'.jo-linha-botoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;flex:none}',
+'.jo-linha-botoes button{width:100%;min-width:0;min-height:52px;overflow-wrap:break-word;white-space:normal;border:0;border-radius:12px;padding:12px 10px;font-size:15px;font-weight:bold;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box}',
+'.jo-linha-botoes button:only-child{grid-column:1/-1}',
 '.jo-azul{background:#1a73c9}.jo-vermelho{background:#c92b3a}.jo-amarelo{background:#e8b93d;color:#3a2c00!important}.jo-preto{background:#111}.jo-verde{background:#2e8a4f}',
 '.jo-caixa textarea{width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font-size:16px}',
 '.jo-painel-cena{background:transparent;align-items:flex-start;padding:8px;pointer-events:none}',
@@ -357,8 +358,8 @@ var CSS_JO=[
 '.jo-caixa-cena .jo-objetivo{font-size:13px;line-height:1.4;margin:5px 0}',
 '.jo-caixa-cena .jo-verso-box{padding:7px 10px;margin:7px 0;font-size:13px;line-height:1.45}',
 '.jo-caixa-cena .jo-verso-box .ref{font-size:11.5px;margin:0 0 3px}',
-'.jo-caixa-cena .jo-linha-botoes{margin-top:8px;justify-content:flex-end;flex:none}',
-'.jo-caixa-cena .jo-linha-botoes button{flex:none;min-width:0;padding:9px 18px;font-size:15px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
+'.jo-caixa-cena .jo-linha-botoes{margin-top:8px;flex:none}',
+'.jo-caixa-cena .jo-linha-botoes button{min-height:48px;padding:10px 12px;font-size:15px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
 '@media (max-width:420px){.jo-regra{font-size:10.5px;padding:6px}.jo-regra .jo-mini{display:none}.jo-vidas{font-size:24px;min-width:82px}.jo-hud .jo-num{min-width:62px}}',
 '@media (prefers-reduced-motion: reduce){.jo-casa.achada .jo-carinha,.jo-casa.treme,.jo-vida.saindo{animation:none}}'
 ].join('\n');
@@ -1039,8 +1040,10 @@ function prepararNivel(nivel,estadoRestaurado){
  }
  montarGrade();
  pintarHud();
- if(E.restaurado) mostrarVoltou();
- else mostrarIntro();
+ // Entrada direta pra jogar (David, 27/12/2026): nada de painel
+ // de regras/versiculo ao entrar no nivel - muita coisa pra ler.
+ // Regras e referencia continuam na pausa.
+ comecarPartida();
 }
 function montarGrade(){
  var grade=document.getElementById('jo-grade');
@@ -1353,43 +1356,6 @@ function comecarPartida(){
  tocarMusica();
  salvarSnapshot();
 }
-function mostrarIntro(){
- E.modo='painel';
- var caixa=caixaPainel(true);
- var texto=caixaCenaTexto(caixa);
- texto.appendChild(el('p','jo-tag',
-  TITULO.toUpperCase()+' · NÍVEL '+E.nivel+' DE '+NIVEL_MAXIMO));
- texto.appendChild(el('h3','',SLOGAN+' 🐑'));
- texto.appendChild(el('p','jo-ref2','Está escrito em Lucas 15:4-6'));
- texto.appendChild(el('p','jo-historia',
-  'São '+E.n+' ovelhas perdidas escondidas na grade '+E.n+'x'+E.n+
-  '. Toque 1 vez num quadrado para marcar ou desmarcar X. Toque 2 vezes seguidas no mesmo quadrado para tentar pôr a ovelha — só perde vida se tentar assim e errar.'));
- texto.appendChild(el('p','jo-objetivo',
-  '1 ovelha por cor · 1 por linha e coluna · nenhuma encostando na outra. '+
-  'Você tem 3 vidas 🐑🐑🐑. Poderes embaixo: 💡 dica, 🦁 leão e 🐑 vida — a cada 10 níveis ganha 3 de cada.'));
- caixaVersiculo(texto,'Lucas 15:4-6');
- linhaBotoes(caixa,[
-  {texto:'Continuar',classe:'jo-azul',fn:function(){ comecarPartida(); }},
-  botaoAviso(function(){ mostrarIntro(); }),
-  {texto:'Sair',classe:'jo-preto',fn:function(){ fecharInterno(true); }}
- ]);
-}
-function mostrarVoltou(){
- E.modo='pause';
- E.modoAntesPause='jogando';
- var caixa=caixaPainel();
- caixa.appendChild(el('p','jo-tag',TITULO.toUpperCase()+' · NÍVEL '+E.nivel));
- caixa.appendChild(el('h3','','Você voltou! 🐑'));
- caixa.appendChild(el('p','jo-historia',
-  'Continue exatamente onde estava: '+E.achadas+' de '+E.n+
-  ' ovelhas achadas, '+E.vidas+' vidas e '+formatarTempo(E.segundos)+
-  ' de tempo.'));
- linhaBotoes(caixa,[
-  {texto:'Continuar',classe:'jo-azul',fn:function(){ comecarPartida(); }},
-  botaoAviso(function(){ mostrarVoltou(); }),
-  {texto:'Sair',classe:'jo-preto',fn:function(){ fecharInterno(true); }}
- ]);
-}
 function continuarDoPause(){
  fecharPainel();
  E.modo='jogando';
@@ -1433,6 +1399,7 @@ function abrirPause(preservar){
   ' · Tempo: '+formatarTempo(E.segundos)));
  linhaBotoes(caixa,[
   {texto:'Continuar',classe:'jo-azul',fn:function(){ continuarDoPause(); }},
+  botaoLouvorPause('jo-azul',function(){ abrirPause(true); }),
   {texto:'Salvar',classe:'jo-amarelo',fn:function(){
     var p=obterProgresso();
     p.faseMaxima=Math.max(p.faseMaxima,E.nivel-1);
@@ -1444,7 +1411,6 @@ function abrirPause(preservar){
      [{texto:'Continuar',classe:'jo-azul',fn:function(){
         continuarDoPause();
       }}]);
- linhaBotoes(caixa,[botaoLouvorPause('jo-azul',function(){ abrirPause(true); })]);
    }},
   botaoAviso(function(){ abrirPause(true); }),
   {texto:'Sair',classe:'jo-preto',fn:function(){ fecharInterno(true); }}

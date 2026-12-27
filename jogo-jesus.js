@@ -887,7 +887,13 @@ function renderizarCardJesus(){
  var rotulo=(p0.faseMaxima>0&&!p0.concluiu?'Continuar a jornada':'Entrar');
  // jogos girando: a capa mora no palco das capas, nao mais aqui;
  // se ele ja existe em qualquer lugar da aba, nao duplica
- var existente=document.querySelector('#jogos .jogo-tile[data-jogo="jesus"]');
+ // Prefere a capa que ja esta no palco do carrossel; a que
+ // espera escondida nesta caixa nao pode virar segunda capa
+ // (David, 27/12/2026: Ministerio duplicado, 8 de 15).
+ var existente=document.querySelector(
+  '#jogos-conteudo .jogo-tile[data-jogo="jesus"],'+
+  '#jogos-manutencao-conteudo .jogo-tile[data-jogo="jesus"]')||
+  document.querySelector('#jogos .jogo-tile[data-jogo="jesus"]');
  if(caixa.dataset.rotulo===rotulo&&existente) return;
  caixa.dataset.rotulo=rotulo;
  caixa.innerHTML='';
