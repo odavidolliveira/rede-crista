@@ -684,7 +684,7 @@ function mostrarStart(fase){
  s.appendChild(el('h2','',f.titulo));
  s.appendChild(el('p','',f.historia));
  s.appendChild(el('p','',f.objetivo));
- var b=el('button','','▶ START'); b.type='button';
+ var b=el('button','','▶ Jogar'); b.type='button';
  b.onclick=function(){
   s.style.display='none';
   musiquinhaIntro();

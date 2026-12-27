@@ -3390,6 +3390,8 @@ function desenharLobby(corpo){
    chip.type='button';
    chip.onclick=function(){
     if(!E.multi.host) return;
+    var maiorAssento=sentadosDaSala().reduce(function(m,x){return Math.max(m,x.assento||0);},0);
+    if(n<maiorAssento) return;
     E.tamanhoSala=n; enviarLobby(); desenhar(); };
    tamanho.appendChild(chip);
   });

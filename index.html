@@ -1834,6 +1834,158 @@ body[data-tema="dark"] #rc-playerzinho .rcp-fundo{background:radial-gradient(cir
 .filme-preto .play-grande{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(200,0,0,.92);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;z-index:2}
 @media (prefers-reduced-motion:reduce){.filmes-fileira{scroll-behavior:auto}}
 </style>
+
+<style id="rc-esboco-v78">
+/* ===== Menu inferior: tema certo + deslizando (todas as abas) =====
+   Bug do print: menu branco no dark (fundo fixo claro vencia). */
+@media (max-width:767px){
+ nav{background:rgba(255,255,255,.98);overflow-x:auto;overflow-y:hidden;
+  justify-content:flex-start;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ nav::-webkit-scrollbar{display:none}
+ nav button{flex:0 0 auto;min-width:62px}
+ body[data-tema="feminino"] nav{background:rgba(255,250,252,.98);
+  border-top:1px solid #f3c2d8;box-shadow:0 -6px 20px rgba(161,18,78,.14)}
+ body[data-tema="feminino"] nav button{color:#a06a82}
+ body[data-tema="dark"] nav{background:rgba(13,26,42,.98);
+  border-top:1px solid #26374d;box-shadow:0 -6px 20px rgba(0,0,0,.45)}
+ body[data-tema="dark"] nav button{color:#8fa8c0}
+ body[data-tema="dark"] nav button.active{color:#e8c766}
+}
+/* ===== Perfil igual ao esboco aprovado (3 cores) ===== */
+.card.perfil-proprio,.card.perfil-visita{padding:0;overflow:hidden;
+ border-radius:22px;margin:0 0 14px;background:var(--cartao)}
+.perfil-capa,.perfil-visita-capa{height:172px;position:relative;overflow:hidden}
+/* Arte da capa padrao: ceu, nuvens/estrelas e brilho dourado.
+   So quando a pessoa nao trocou a capa (sem foto propria). */
+.perfil-capa:not([style*="url"]),.perfil-visita-capa:not([style*="url"]){
+ background:
+  radial-gradient(ellipse 70% 42% at 82% 108%,rgba(255,255,255,.85),rgba(255,255,255,0) 62%),
+  radial-gradient(ellipse 55% 34% at 12% 112%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),
+  radial-gradient(circle at 88% 18%,rgba(245,214,123,.9) 0 2px,rgba(245,214,123,0) 3px),
+  radial-gradient(circle at 76% 34%,rgba(255,255,255,.9) 0 1.6px,rgba(255,255,255,0) 2.6px),
+  radial-gradient(circle at 64% 14%,rgba(255,255,255,.8) 0 1.4px,rgba(255,255,255,0) 2.4px),
+  radial-gradient(circle at 30% 22%,rgba(255,255,255,.55) 0 1.3px,rgba(255,255,255,0) 2.3px),
+  linear-gradient(180deg,#0a2c57 0%,#14508f 52%,#7db3dd 100%)}
+body[data-tema="feminino"] .perfil-capa:not([style*="url"]),
+body[data-tema="feminino"] .perfil-visita-capa:not([style*="url"]){
+ background:
+  radial-gradient(ellipse 70% 42% at 82% 108%,rgba(255,255,255,.9),rgba(255,255,255,0) 62%),
+  radial-gradient(ellipse 55% 34% at 12% 112%,rgba(255,240,246,.7),rgba(255,240,246,0) 60%),
+  radial-gradient(circle at 88% 18%,rgba(255,215,140,.95) 0 2px,rgba(255,215,140,0) 3px),
+  radial-gradient(circle at 76% 34%,rgba(255,255,255,.95) 0 1.6px,rgba(255,255,255,0) 2.6px),
+  radial-gradient(circle at 64% 14%,rgba(255,255,255,.85) 0 1.4px,rgba(255,255,255,0) 2.4px),
+  linear-gradient(180deg,#c2185b 0%,#ec6ea4 52%,#fbd3e3 100%)}
+body[data-tema="dark"] .perfil-capa:not([style*="url"]),
+body[data-tema="dark"] .perfil-visita-capa:not([style*="url"]){
+ background:
+  radial-gradient(ellipse 70% 42% at 82% 108%,rgba(23,54,88,.9),rgba(23,54,88,0) 62%),
+  radial-gradient(circle at 88% 18%,rgba(245,214,123,.95) 0 2px,rgba(245,214,123,0) 3px),
+  radial-gradient(circle at 76% 34%,rgba(255,255,255,.95) 0 1.6px,rgba(255,255,255,0) 2.6px),
+  radial-gradient(circle at 64% 14%,rgba(255,255,255,.85) 0 1.4px,rgba(255,255,255,0) 2.4px),
+  radial-gradient(circle at 30% 22%,rgba(255,255,255,.6) 0 1.3px,rgba(255,255,255,0) 2.3px),
+  radial-gradient(circle at 18% 40%,rgba(232,199,102,.8) 0 1.5px,rgba(232,199,102,0) 2.5px),
+  linear-gradient(180deg,#050f1f 0%,#0d2440 55%,#173658 100%)}
+.perfil-capa-logo{top:10px;left:14px;font-size:12.5px}
+.perfil-capa-logo svg{width:20px;height:20px}
+.perfil-capa-versiculo{left:16px;right:16px;bottom:auto;top:44px;
+ text-align:center;font-size:16.5px;line-height:1.45}
+.perfil-capa-versiculo b{font-size:12px;margin-top:4px}
+.perfil-capa .btn-trocar-capa{position:absolute;right:12px;bottom:12px;
+ width:40px;height:40px;border-radius:50%;padding:0;display:flex;
+ align-items:center;justify-content:center;background:rgba(255,255,255,.92);
+ color:#123a5e;box-shadow:0 3px 10px rgba(0,0,0,.3);z-index:3}
+.perfil-capa .btn-trocar-capa svg{width:20px;height:20px}
+.perfil-corpo,.perfil-visita-corpo{padding:0 18px 18px}
+.perfil-corpo>#perfil-avatar,.perfil-visita-corpo>.avatar{
+ width:92px;height:92px;font-size:34px;margin-top:-46px;position:relative;z-index:4}
+.perfil-nome-linha{margin-top:10px}
+#perfil-nome,.perfil-visita-nome h3{font-size:21px;color:var(--titulo);margin:0}
+#perfil-usuario,.perfil-visita-arrob{margin:2px 0 0;font-size:13.5px}
+#perfil-bio,.perfil-visita-bio{margin:6px 0 0;font-size:13.5px;line-height:1.45}
+#perfil-arca{margin:6px 0 0;font-size:12.5px;color:var(--texto-suave)}
+/* Contadores sem cartao, com divisoria, como no esboco */
+.perfil-proprio .perfil-numeros,.perfil-visita-numeros{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:16px 0 4px;text-align:center}
+.perfil-proprio button.perfil-numero,.perfil-visita-numero{
+ background:transparent!important;border:0!important;border-radius:0;
+ padding:4px 2px;min-width:0}
+.perfil-proprio button.perfil-numero+button.perfil-numero,
+.perfil-visita-numero+.perfil-visita-numero{border-left:1px solid var(--borda)!important}
+.perfil-proprio .perfil-numero b,.perfil-visita-numero b{
+ display:block;font-size:17px;color:var(--titulo);line-height:1.15}
+.perfil-proprio .perfil-numero span,.perfil-visita-numero span{
+ display:block;font-size:11.5px;color:var(--texto-suave);margin-top:2px}
+.perfil-acoes{display:flex;gap:10px;margin-top:14px}
+.perfil-acoes button{flex:1 1 0;border-radius:999px;padding:11px 10px;
+ font-size:14.5px;font-weight:800;display:inline-flex;align-items:center;
+ justify-content:center;gap:7px;min-height:46px}
+.perfil-acoes button.secundario{background:transparent;border:1.5px solid var(--borda);
+ color:var(--titulo)}
+body[data-tema="dark"] .perfil-acoes button.secundario{color:#eef4fb}
+/* Conquistas com medalhas */
+.rc-medalhas{margin-top:18px}
+.rc-medalhas-topo{display:flex;align-items:center;justify-content:space-between}
+.rc-medalhas-topo b{font-size:15.5px;color:var(--titulo)}
+.rc-medalhas-topo button{background:none;border:0;color:var(--primaria);
+ font-size:13px;font-weight:700;padding:6px 2px;min-height:36px;cursor:pointer}
+.rc-medalhas-fila{display:flex;justify-content:space-between;gap:4px;margin-top:8px}
+.rc-medalha{flex:1;text-align:center;background:none;border:0;padding:2px 0;cursor:pointer;
+ font-family:var(--fonte-app)}
+.rc-medalha i{display:flex;align-items:center;justify-content:center;width:46px;height:46px;
+ margin:0 auto;border-radius:50%;font-style:normal;font-size:21px;
+ background:radial-gradient(circle at 34% 28%,#fff6da,#f3d98b 58%,#d9a93f);
+ box-shadow:0 3px 9px rgba(160,110,20,.35),inset 0 -3px 6px rgba(140,95,10,.35)}
+.rc-medalha span{display:block;margin-top:5px;font-size:10px;line-height:1.25;
+ color:var(--texto-suave);font-weight:600}
+/* Paineis: Diario em cartao do tema + lista com icone, como no esboco */
+.perfil-paineis{display:flex;flex-direction:column;gap:0;margin-top:14px}
+.perfil-paineis button{display:flex;align-items:center;gap:12px;width:100%;
+ background:transparent;border:0;border-bottom:1px solid var(--borda-suave,var(--borda));
+ color:var(--titulo);font-weight:700;font-size:14.5px;border-radius:0;
+ padding:11px 2px;cursor:pointer;text-align:left;min-height:58px}
+.perfil-paineis button .rc-painel-icone{flex:none;width:36px;height:36px;border-radius:10px;
+ display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
+.perfil-paineis button .rc-painel-texto{flex:1;min-width:0}
+.perfil-paineis button .rc-painel-texto small{display:block;font-size:11.5px;
+ font-weight:500;color:var(--texto-suave);margin-top:1px}
+.perfil-paineis button .rc-painel-seta{color:var(--texto-suave);font-size:18px;flex:none}
+.perfil-paineis button.rc-painel-diario{border:0;border-radius:16px;min-height:70px;
+ padding:13px 16px;margin-bottom:8px;color:#fff;
+ background:linear-gradient(120deg,var(--primaria-escura),var(--primaria) 60%,var(--destaque));
+ box-shadow:0 6px 16px rgba(11,47,82,.25)}
+.perfil-paineis button.rc-painel-diario .rc-painel-texto small{color:rgba(255,255,255,.88)}
+.perfil-paineis button.rc-painel-diario .rc-painel-seta{color:#fff}
+.perfil-paineis button.rc-painel-diario .rc-painel-icone{background:rgba(255,255,255,.2)}
+/* Complete seu perfil fora da frente: vai pro fim do perfil */
+#completar-perfil .completar-perfil{margin-top:14px}
+/* ===== Telas limpas como nos esbocos (geral) ===== */
+main h2{font-size:20px}
+.card{border-radius:18px}
+#inicio>h2,#biblia>h2{display:flex;align-items:center;gap:10px}
+.jogos-giro-entrar{border-radius:999px}
+.jogos-giro-abas button{border-radius:999px}
+/* Playerzinho do esboco: recolhido circulo, expandido pilula
+   anterior/pause/proximo/recolher (sem o botao principal). */
+#rc-playerzinho.aberto .rcp-principal{display:none}
+#rc-playerzinho .rcp-fundo{background:radial-gradient(circle at 32% 26%,#7cc0f5 0%,#2e86d6 45%,#0b3f73 100%)}
+body[data-tema="feminino"] #rc-playerzinho .rcp-fundo{background:radial-gradient(circle at 32% 26%,#ffb3d1 0%,#f27bab 45%,#a1124e 100%)}
+body[data-tema="dark"] #rc-playerzinho .rcp-fundo{background:radial-gradient(circle at 32% 26%,#4a5a70 0%,#1d2c40 55%,#0a1420 100%)}
+/* Biblia 365 / Enem: cartao principal no tema, como no esboco */
+.b365-principal,.enem-principal{border-radius:20px}
+.b365-barra,.enem-barra{border-radius:999px;overflow:hidden}
+/* Rosa claro como nos esbocos (nao rosa saturado na pagina toda) */
+body[data-tema="feminino"]{background:#fdf0f6}
+body[data-tema="feminino"]::before{background:linear-gradient(180deg,#fff7fa 0%,#fdf0f6 45%,#fbe3ee 100%)}
+body[data-tema="feminino"] .busca-topo{background:#fff7fa}
+body[data-tema="feminino"] .versiculo-dia{background:radial-gradient(circle at 85% 0,rgba(245,214,123,.35),transparent 45%),linear-gradient(135deg,#c2185b,#6d1f4b)}
+#biblia>h2{display:flex;align-items:center;gap:10px}
+body[data-tema="dark"] .enem-gabarito .ok{color:#7ee2a0}
+body[data-tema="dark"] .enem-gabarito .erro{color:#ffb4ab}
+body[data-tema="dark"] .caixa-selo,body[data-tema="dark"] .selo-autoria{background:#2c2a18}
+/* No celular so o playerzinho do esboco (sem player duplicado) */
+@media (max-width:767px){#player-louvor{display:none!important}}
+@media (prefers-reduced-motion:reduce){nav{scroll-behavior:auto}}
+</style>
 </head>
 <body>
 <script>
@@ -20856,6 +21008,82 @@ document.addEventListener('visibilitychange',function(){
  if(document.readyState==='loading')
   document.addEventListener('DOMContentLoaded',iniciar);
  else iniciar();
+})();
+</script>
+
+<script id="rc-esboco-v78-js">
+(function(){
+ 'use strict';
+ if(window.__rcEsbocoV78) return; window.__rcEsbocoV78=true;
+ var ICONES=[['#d9a93f','🏆'],['#12568f','📖'],['#2e86d6','👥'],
+             ['#c2185b','🖼️'],['#6d4fc2','🎓'],['#e7548c','🎵']];
+ var SUBS=['','Continue sua leitura devocional de hoje','Seus amigos na Rede',
+           'Suas publicações no perfil','Cursos em andamento','Louvores salvos'];
+ function organizar(){
+  // "Complete seu perfil" sai da frente de todas as abas e vai
+  // para o fim do perfil (nada some, so muda de lugar).
+  var completar=document.getElementById('completar-perfil');
+  var logado=document.getElementById('perfil-logado');
+  if(completar&&logado&&completar.parentNode!==logado)
+   logado.appendChild(completar);
+  var paineis=document.querySelector('.perfil-paineis');
+  if(!paineis||paineis.dataset.rcEsboco) return;
+  paineis.dataset.rcEsboco='1';
+  var botoes=[].slice.call(paineis.querySelectorAll('button'));
+  // Editar -> Editar perfil (esboco)
+  var editar=document.querySelector('.perfil-acoes button');
+  if(editar&&/^\s*Editar\s*$/.test(editar.textContent.replace(/^\s+/,'')))
+   editar.childNodes.forEach(function(n){
+    if(n.nodeType===3&&n.textContent.trim()==='Editar')
+     n.textContent='Editar perfil';});
+  // Medalhas de Conquistas antes da lista; o botao Conquistas
+  // vira o "Ver tudo" e as medalhas abrem o mesmo painel.
+  if(botoes[0]){
+   var caixa=document.createElement('div'); caixa.className='rc-medalhas';
+   var topo=document.createElement('div'); topo.className='rc-medalhas-topo';
+   var titulo=document.createElement('b'); titulo.textContent='Conquistas';
+   var ver=document.createElement('button'); ver.type='button';
+   ver.textContent='Ver tudo ›';
+   ver.onclick=function(){ botoes[0].click(); };
+   topo.append(titulo,ver); caixa.appendChild(topo);
+   var fila=document.createElement('div'); fila.className='rc-medalhas-fila';
+   [['🏆','Primeira publicação'],['🔥','7 dias de fé'],
+    ['📖','Leitor devocional'],['❤️','Intercessor'],['⭐','100 pontos']]
+   .forEach(function(m){
+    var b=document.createElement('button'); b.type='button';
+    b.className='rc-medalha';
+    b.setAttribute('aria-label','Conquistas: '+m[1]);
+    var i=document.createElement('i'); i.textContent=m[0];
+    i.setAttribute('aria-hidden','true');
+    var s=document.createElement('span'); s.textContent=m[1];
+    b.append(i,s); b.onclick=function(){ botoes[0].click(); };
+    fila.appendChild(b);
+   });
+   caixa.appendChild(fila);
+   paineis.parentNode.insertBefore(caixa,paineis);
+   botoes[0].style.display='none';
+  }
+  botoes.forEach(function(btn,idx){
+   var rotulo=btn.querySelector('span');
+   var seta=btn.querySelectorAll('span')[1];
+   if(!rotulo) return;
+   var icone=document.createElement('span');
+   icone.className='rc-painel-icone'; icone.setAttribute('aria-hidden','true');
+   icone.style.background=(ICONES[idx]||ICONES[0])[0];
+   icone.textContent=(ICONES[idx]||ICONES[0])[1];
+   rotulo.className='rc-painel-texto';
+   if(SUBS[idx]){
+    var sub=document.createElement('small'); sub.textContent=SUBS[idx];
+    rotulo.appendChild(sub);
+   }
+   if(seta) seta.className='rc-painel-seta';
+   btn.insertBefore(icone,btn.firstChild);
+   if(idx===1) btn.classList.add('rc-painel-diario');
+  });
+ }
+ if(document.readyState==='loading')
+  document.addEventListener('DOMContentLoaded',organizar);
+ else organizar();
 })();
 </script>
 </body>

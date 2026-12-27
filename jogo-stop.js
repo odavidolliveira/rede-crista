@@ -2571,6 +2571,8 @@ function desenharLobby(corpo){
    chip.type='button';
    chip.onclick=function(){
     if(!E.multi.host) return;
+    var maiorAssento=sentadosDaSala().reduce(function(m,x){return Math.max(m,x.assento||0);},0);
+    if(n<maiorAssento) return;
     E.tamanhoSala=n; enviarLobby(); desenhar(); };
    tamanho.appendChild(chip);
   });
@@ -3155,7 +3157,7 @@ function iniciarJogoStop(container,callbacks){
  E={
   raiz:container,callbacks:callbacks,corpo:null,
   modo:'verificando',pausado:false,
-  totalSolo:4,tamanhoSala:6,completarBots:true,
+  totalSolo:4,tamanhoSala:10,completarBots:true,
   partida:null,publica:null,publicaRecebidaEm:0,
   avisoSala:'',aviso:'',minhasRespostas:['','','','','','','',''],
   campoFoco:null,tecladoAberto:false,campoTocou:false,

@@ -1933,7 +1933,7 @@ function atualizarDiretorioSalas(){
   if(!p.codigo||salaPadraoPorCodigo(p.codigo)) return;
   salas.push({codigo:String(p.codigo),
    anfitriao:p.anfitriao||'Jogador',
-   tamanhoSala:p.tamanhoSala||8,
+   tamanhoSala:p.tamanhoSala||10,
    dentro:p.dentro||1,
    fase:p.fase||'lobby'});
  });
@@ -3156,6 +3156,8 @@ function desenharLobby(corpo){
    chip.type='button';
    chip.onclick=function(){
     if(!E.multi.host) return;
+    var maiorAssento=sentadosDaSala().reduce(function(m,x){return Math.max(m,x.assento||0);},0);
+    if(n<maiorAssento) return;
     E.tamanhoSala=n; enviarLobby(); desenhar(); };
    tamanho.appendChild(chip);
   });
