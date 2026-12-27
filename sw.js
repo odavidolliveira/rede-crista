@@ -2,6 +2,11 @@
 // Estratégia: rede primeiro para a página e os arquivos do site, para nunca
 // prender ninguém numa versão velha; o cache só entra quando está offline.
 const CACHE = 'rede-crista-v82';
+// Jogos (jogo-*.js) e capas-jogos.js NAO entram no essencial:
+// eles carregam sob demanda (ver carregarJogoSobDemanda no
+// index.html) e o fetch abaixo guarda cada um no cache depois
+// da primeira abertura, entao o jogo aberto uma vez continua
+// funcionando offline sem pesar a instalacao/abertura do app.
 const ESSENCIAL = [
   './',
   './index.html',
@@ -9,21 +14,7 @@ const ESSENCIAL = [
   './icone.svg',
   './icone-maskable.svg',
   './devocionais.js',
-  './jogo-jesus.js',
-  './jogo-davi.js',
-  './jogo-golias.js',
-  './jogo-arca.js',
-  './jogo-viuva.js',
-  './jogo-memoria.js',
-  './jogo-infiltrado.js',
-  './jogo-ovelhadoku.js',
-  './jogo-desenho.js',
-  './jogo-stop.js',
-  './jogo-uno.js',
- './jogo-salve.js',
  './playerzinho.js',
-  './capas-jogos.js',
-  './jogo-egito.js',
   './notificacoes-push.js',
   './biblia-365.js',
   './enem-biblico.js',

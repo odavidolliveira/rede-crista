@@ -4305,7 +4305,6 @@ async function usuarioJaExiste(usuario){
 }
 
 </script>
-<script src="capas-jogos.js"></script>
 <script>
 const ABAS_MENU=['inicio','igreja','biblia','livros','filmes','louvor','cursos','desafio','jogos','conversas','circulo','perfil'];
 function abrir(id,botao){
@@ -4349,7 +4348,8 @@ if(id==='biblia'){ try{ if(!document.querySelector('#biblia-conteudo .testamento
 if(id==='louvor'){ try{ renderizarLouvor(); renderizarPastaLouvores(); renderizarPastaRede(); carregarPastaNuvem().then(()=>renderizarPastaLouvores()); carregarLouvores().then(()=>renderizarLouvor()); carregarBiblioteca().then(()=>renderizarPastaRede()); }catch(e){} }
 if(id==='livros'){ try{ renderizarLivros(); }catch(e){} }
 if(id==='filmes'){ try{ renderizarFilmes(); }catch(e){} }
-if(id==='jogos'){ try{ if(typeof renderizarCardJesus==='function') renderizarCardJesus(); }catch(e){} try{ if(typeof renderizarJogoDavi==='function') renderizarJogoDavi(); }catch(e){} }
+if(id==='jogos'){ try{ if(typeof carregarCapasJogos==='function') carregarCapasJogos(); }catch(e){} try{ if(typeof renderizarCardJesus==='function') renderizarCardJesus(); }catch(e){} try{ if(typeof renderizarJogoDavi==='function') renderizarJogoDavi(); }catch(e){} }
+if(id==='perfil'){ try{ const contaPerfil=(typeof contaAtual==='function')?contaAtual():null; if(contaPerfil&&contaPerfil.usuario==='odavidolliveira'&&typeof preCarregarJogo==='function') preCarregarJogo('jesus'); }catch(e){} }
 try{ if(typeof sincronizarAoAbrirAba==='function') sincronizarAoAbrirAba(id); }catch(e){}
 if(id==='conversas'){ try{ renderizarConversas(); }catch(e){} try{ carregarBloqueios(); }catch(e){} try{ carregarConversasApagadas().then(()=>renderizarConversas()); }catch(e){} try{ carregarMensagens().then(()=>renderizarConversas()); }catch(e){} }
 // Botao voltar do celular: registra a aba na pilha interna.
@@ -13609,7 +13609,157 @@ function limparSnapshotJogo(id){
   try{ localStorage.removeItem('rc_jogo_em_andamento'); }catch(e){}
  }
 }
+// ===== Jogos sob demanda (fluidez, sem mudar nenhum jogo) =====
+// Antes, as 13 tags jogo-*.js + capas-jogos.js carregavam na
+// abertura do app: ~2,5 MB baixados e interpretados antes da
+// primeira tela, mesmo para quem so ia ler a Biblia. Agora cada
+// arquivo so entra quando o jogo e aberto (ou pre-carregado em
+// segundo plano na tela do jogo, para o Jogar ser instantaneo).
+// Nenhum jogo foi editado: o arquivo e o mesmo, os callbacks sao
+// os mesmos e o progresso/snapshot nao mudam. Depois da primeira
+// abertura, o service worker guarda o arquivo no cache (rede
+// primeiro), entao o jogo continua abrindo offline.
+const ARQUIVOS_JOGOS={
+ jesus:['jogo-jesus.js','abrirJogoJesus'],
+ escolhe:['jogo-davi.js','iniciarJogoDavi3D'],
+ davi:['jogo-davi.js','iniciarJogoDavi3D'],
+ golias:['jogo-golias.js','iniciarJogoGolias'],
+ arca:['jogo-arca.js','iniciarJogoArca'],
+ egito:['jogo-egito.js','iniciarJogoEgito'],
+ viuva:['jogo-viuva.js','iniciarJogoViuva'],
+ memoria:['jogo-memoria.js','iniciarJogoMemoria'],
+ infiltrado:['jogo-infiltrado.js','iniciarJogoInfiltrado'],
+ ovelhadoku:['jogo-ovelhadoku.js','iniciarJogoOvelhaDoku'],
+ desenho:['jogo-desenho.js','iniciarJogoDesenho'],
+ stop:['jogo-stop.js','iniciarJogoStop'],
+ uno:['jogo-uno.js','iniciarJogoUno'],
+ salve:['jogo-salve.js','iniciarJogoSalve']
+};
+const promessasArquivosJogos={};
+let aberturaJogoPendente=0;
+function jogoJaCarregado(id){
+ const info=ARQUIVOS_JOGOS[id];
+ return !!(info&&typeof window[info[1]]==='function');
+}
+function carregarArquivoSobDemanda(arquivo){
+ if(promessasArquivosJogos[arquivo])
+  return promessasArquivosJogos[arquivo];
+ promessasArquivosJogos[arquivo]=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src=arquivo; script.async=true;
+  script.onload=()=>resolve();
+  script.onerror=()=>{
+   // Sem internet e sem cache: libera para tentar de novo.
+   delete promessasArquivosJogos[arquivo];
+   script.remove();
+   reject(new Error('Nao carregou '+arquivo));
+  };
+  document.body.appendChild(script);
+ });
+ return promessasArquivosJogos[arquivo];
+}
+function carregarJogoSobDemanda(id){
+ if(jogoJaCarregado(id)) return Promise.resolve();
+ const info=ARQUIVOS_JOGOS[id];
+ if(!info) return Promise.reject(new Error('Jogo desconhecido: '+id));
+ return carregarArquivoSobDemanda(info[0]).then(()=>{
+  if(!jogoJaCarregado(id))
+   throw new Error('Jogo nao registrou '+info[1]);
+ });
+}
+window.carregarJogoSobDemanda=carregarJogoSobDemanda;
+function preCarregarJogo(id){
+ // Segundo plano, sem travar a tela: quando a pessoa apertar
+ // Jogar, o arquivo ja esta interpretado.
+ const carregar=()=>{ carregarJogoSobDemanda(id).catch(()=>{}); };
+ if(window.requestIdleCallback)
+  requestIdleCallback(carregar,{timeout:1500});
+ else setTimeout(carregar,350);
+}
+function carregarCapasJogos(){
+ if(window.CAPAS_JOGOS_IMG) return Promise.resolve();
+ return carregarArquivoSobDemanda('capas-jogos.js').then(()=>{
+  // As capas de foto trocam as cenas SVG da grade (a assinatura
+  // da grade ja inclui a quantidade de capas, entao ela se
+  // refaz sozinha). Fora da aba Jogos, nao mexe em nada.
+  const aba=document.getElementById('jogos');
+  if(aba&&aba.classList.contains('active')&&!telaJogoAberta){
+   try{ renderizarJogoDavi(); }catch(e){}
+   try{
+    if(typeof renderizarCardJesus==='function')
+     renderizarCardJesus();
+   }catch(e){}
+  }
+ }).catch(()=>{});
+}
+function mostrarCarregandoJogo(){
+ try{ fecharTelaJogo(false); }catch(e){}
+ const caixa=document.getElementById('jogos-conteudo');
+ if(!caixa) return;
+ caixa.classList.remove('grade-jogos');
+ caixa.innerHTML='';
+ const aviso=document.createElement('p');
+ aviso.className='prog';
+ aviso.style.textAlign='center';
+ aviso.style.padding='42px 16px';
+ aviso.textContent='Carregando o jogo… 🙏';
+ caixa.appendChild(aviso);
+}
+function mostrarErroCarregarJogo(id,tentarDeNovo){
+ const caixa=document.getElementById('jogos-conteudo');
+ if(!caixa) return;
+ caixa.classList.remove('grade-jogos');
+ caixa.innerHTML='';
+ const aviso=document.createElement('p');
+ aviso.className='prog';
+ aviso.style.textAlign='center';
+ aviso.style.padding='42px 16px 12px';
+ aviso.textContent='Não consegui carregar o jogo. Confira a internet e tente de novo 🙏';
+ const tentar=document.createElement('button');
+ tentar.type='button'; tentar.className='jogo-entrar';
+ tentar.textContent='Tentar de novo';
+ tentar.onclick=tentarDeNovo;
+ const voltar=document.createElement('button');
+ voltar.type='button'; voltar.className='jogo-entrar';
+ voltar.textContent='Voltar para os jogos';
+ voltar.onclick=()=>{
+  try{ renderizarJogoDavi(); }catch(e){}
+ };
+ caixa.append(aviso,tentar,voltar);
+}
+// Capas em segundo plano logo depois da abertura: quem for para
+// a aba Jogos ja encontra as fotos, sem pesar a primeira tela.
+// Para o criador, o Ministerio de Jesus tambem pre-carrega,
+// porque os Avisos do criador moram naquele arquivo.
+(function(){
+ const preparar=()=>{
+  carregarCapasJogos();
+  try{
+   const conta=(typeof contaAtual==='function')?contaAtual():null;
+   if(conta&&conta.usuario==='odavidolliveira')
+    preCarregarJogo('jesus');
+  }catch(e){}
+ };
+ if(window.requestIdleCallback)
+  requestIdleCallback(preparar,{timeout:4000});
+ else setTimeout(preparar,2500);
+})();
 function abrirJogoDavi3D(id,fase,opcoes){
+ // Sob demanda: arquivo do jogo ainda nao entrou, carrega e
+ // chama de novo com os mesmos argumentos (sala, fase, convite).
+ if(ARQUIVOS_JOGOS[id]&&!jogoJaCarregado(id)){
+  const abertura=++aberturaJogoPendente;
+  mostrarCarregandoJogo();
+  carregarJogoSobDemanda(id).then(()=>{
+   if(abertura===aberturaJogoPendente)
+    abrirJogoDavi3D(id,fase,opcoes);
+  }).catch(()=>{
+   if(abertura===aberturaJogoPendente)
+    mostrarErroCarregarJogo(id,()=>abrirJogoDavi3D(id,fase,opcoes));
+  });
+  return;
+ }
+ aberturaJogoPendente++;
  // O Salao de Jogos assina os canais *-salas-abertas; cada jogo
  // multiplayer usa o mesmo canal para o diretorio de salas, e o
  // Supabase devolve o canal ja assinado (registrar presence de
@@ -14008,8 +14158,19 @@ function iniciarJogoDireto(id,reiniciar){
  const p=dadosJogoBiblico(id);
  fecharTelaJogo(false);
  if(id==='jesus'){
-  if(typeof abrirJogoJesus==='function')
+  if(typeof abrirJogoJesus==='function'){
    abrirJogoJesus(reiniciar?0:(p.concluiu>0?0:Math.min(p.faseMaxima,32)));
+  }else{
+   const abertura=++aberturaJogoPendente;
+   mostrarCarregandoJogo();
+   carregarJogoSobDemanda('jesus').then(()=>{
+    if(abertura===aberturaJogoPendente)
+     iniciarJogoDireto(id,reiniciar);
+   }).catch(()=>{
+    if(abertura===aberturaJogoPendente)
+     mostrarErroCarregarJogo(id,()=>iniciarJogoDireto(id,reiniciar));
+   });
+  }
   return;
  }
  const jogo=JOGOS_BIBLICOS[id];
@@ -14198,6 +14359,9 @@ function abrirIntroStartJogo(id,reiniciar){
 }
 window.abrirIntroStartJogo=abrirIntroStartJogo;
 function abrirTelaJogo(id){
+ // Pre-carrega o arquivo em segundo plano enquanto a pessoa le
+ // a tela do jogo: apertar Jogar abre na hora.
+ try{ preCarregarJogo(id); }catch(e){}
  pararMusicaStartJogo(true);
  const meta=TELAS_JOGOS[id]; if(!meta) return;
  carregarBloqueioJogos(false);
@@ -14678,6 +14842,34 @@ function renderizarJogoDavi(){
   card.append(aviso,entrar);
   caixa.appendChild(card);
  });
+ // Ministerio de Jesus sob demanda: sem o arquivo carregado,
+ // a grade monta o card dele aqui (mesma estrutura do
+ // renderizarCardJesus). Quando jogo-jesus.js entrar, ele
+ // troca este card no mesmo lugar, sem mudar o giro.
+ if(!caixa.querySelector('.jogo-tile[data-jogo="jesus"]')){
+  const cardJesus=document.createElement('article');
+  cardJesus.className='jogo-tile cor-jesus';
+  cardJesus.dataset.jogo='jesus'; cardJesus.dataset.secao='3d';
+  cardJesus.setAttribute('aria-label','Ministério de Jesus');
+  const seloJesus=document.createElement('span');
+  seloJesus.className='jogo-selo popular';
+  seloJesus.textContent='🔥 Popular';
+  cardJesus.appendChild(seloJesus);
+  const arteJesus=document.createElement('div');
+  arteJesus.className='jogo-cena';
+  arteJesus.setAttribute('aria-hidden','true');
+  arteJesus.appendChild(arteCapaJogo('jesus'));
+  const tituloJesus=document.createElement('h3');
+  tituloJesus.textContent='Ministério de Jesus';
+  const pJesus=contaGrade?dadosJogoBiblico('jesus'):null;
+  const entrarJesus=document.createElement('button');
+  entrarJesus.type='button'; entrarJesus.className='jogo-entrar';
+  entrarJesus.innerHTML='<span class="play-tri" aria-hidden="true"></span>'+
+   ((pJesus&&pJesus.faseMaxima>0&&!pJesus.concluiu)
+    ?'Continuar a jornada':'Entrar');
+  cardJesus.append(arteJesus,tituloJesus,entrarJesus);
+  caixa.prepend(cardJesus);
+ }
  // Salão de Jogos embaixo dos jogos (David): acabou a grade,
  // vem o título e os cards das salas. Na tela de um jogo, some
  // junto com a grade (mostrarBibliotecaJogos).
@@ -21444,22 +21636,13 @@ document.addEventListener('visibilitychange',function(){
 });
 })();
 </script>
-<script src="jogo-jesus.js"></script>
-<script src="jogo-davi.js"></script>
-<script src="jogo-golias.js"></script>
-<script src="jogo-arca.js"></script>
-<script src="jogo-egito.js"></script>
+<!-- Jogos (jogo-*.js) e capas-jogos.js carregam sob demanda:
+     ver carregarJogoSobDemanda. Nao voltar com as tags aqui,
+     senao a abertura do app volta a baixar/interpretar ~2,5 MB
+     de jogo antes da primeira tela (fluidez no A12). -->
 <script src="notificacoes-push.js"></script>
-<script src="jogo-viuva.js"></script>
-<script src="jogo-memoria.js"></script>
-<script src="jogo-infiltrado.js"></script>
-<script src="jogo-ovelhadoku.js"></script>
-<script src="jogo-desenho.js"></script>
-<script src="jogo-stop.js"></script>
-<script src="jogo-uno.js"></script>
 <script src="enem-biblico.js"></script>
 <script src="biblia-365.js"></script>
-<script src="jogo-salve.js"></script>
 
 <script>
 /* RC-PERFIL-MENU v1: perfil limpo + respiro do menu.
@@ -21630,6 +21813,11 @@ document.addEventListener('visibilitychange',function(){
     if(snap.jogo==='jesus'){
      if(typeof abrirJogoJesus==='function')
       abrirJogoJesus(snap.fase||0,snap.estado||null);
+     else if(typeof carregarJogoSobDemanda==='function')
+      carregarJogoSobDemanda('jesus').then(function(){
+       if(typeof abrirJogoJesus==='function')
+        abrirJogoJesus(snap.fase||0,snap.estado||null);
+      }).catch(function(){});
     }else if(typeof abrirJogoDavi3D==='function'){
      var idApp=snap.jogo==='davi'?'escolhe':snap.jogo==='saul'?'davi':snap.jogo;
      abrirJogoDavi3D(idApp,snap.fase||0);
