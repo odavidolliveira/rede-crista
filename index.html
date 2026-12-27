@@ -4305,6 +4305,10 @@ async function usuarioJaExiste(usuario){
 }
 
 </script>
+<!-- Capas dos jogos na abertura (pedido do David, 27/12/2026):
+     ao entrar na aba Jogos, a capa de foto bonita de hoje ja
+     esta la, sem esperar carregar nem trocar de desenho. -->
+<script src="capas-jogos.js"></script>
 <script>
 const ABAS_MENU=['inicio','igreja','biblia','livros','filmes','louvor','cursos','desafio','jogos','conversas','circulo','perfil'];
 function abrir(id,botao){
@@ -13610,8 +13614,8 @@ function limparSnapshotJogo(id){
  }
 }
 // ===== Jogos sob demanda (fluidez, sem mudar nenhum jogo) =====
-// Antes, as 13 tags jogo-*.js + capas-jogos.js carregavam na
-// abertura do app: ~2,5 MB baixados e interpretados antes da
+// Antes, as 13 tags jogo-*.js carregavam na abertura do app:
+// ~1,9 MB baixados e interpretados antes da
 // primeira tela, mesmo para quem so ia ler a Biblia. Agora cada
 // arquivo so entra quando o jogo e aberto (ou pre-carregado em
 // segundo plano na tela do jogo, para o Jogar ser instantaneo).
@@ -13727,9 +13731,10 @@ function mostrarErroCarregarJogo(id,tentarDeNovo){
  };
  caixa.append(aviso,tentar,voltar);
 }
-// Capas em segundo plano logo depois da abertura: quem for para
-// a aba Jogos ja encontra as fotos, sem pesar a primeira tela.
-// Para o criador, o Ministerio de Jesus tambem pre-carrega,
+// As capas ja vem na abertura (tag capas-jogos.js): ao entrar
+// na aba Jogos a foto bonita de hoje ja esta na grade. A chamada
+// abaixo e so rede de seguranca se um dia a tag sair. Para o
+// criador, o Ministerio de Jesus tambem pre-carrega,
 // porque os Avisos do criador moram naquele arquivo.
 (function(){
  const preparar=()=>{
@@ -21636,10 +21641,11 @@ document.addEventListener('visibilitychange',function(){
 });
 })();
 </script>
-<!-- Jogos (jogo-*.js) e capas-jogos.js carregam sob demanda:
-     ver carregarJogoSobDemanda. Nao voltar com as tags aqui,
-     senao a abertura do app volta a baixar/interpretar ~2,5 MB
-     de jogo antes da primeira tela (fluidez no A12). -->
+<!-- Jogos (jogo-*.js) carregam sob demanda: ver
+     carregarJogoSobDemanda. Nao voltar com as tags aqui, senao
+     a abertura do app volta a baixar/interpretar ~1,9 MB de
+     jogo antes da primeira tela (fluidez no A12). As capas
+     (capas-jogos.js) ficam na abertura, de proposito. -->
 <script src="notificacoes-push.js"></script>
 <script src="enem-biblico.js"></script>
 <script src="biblia-365.js"></script>
