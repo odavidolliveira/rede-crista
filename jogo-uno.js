@@ -572,9 +572,87 @@ var CSS_UNO=[
 '.juno-cartas-grade .juno-carta{width:58px;height:86px}',
 '.juno-cartas-grade button.juno-carta{cursor:pointer}',
 '.juno-cor-opcao{border:3px solid #fff;border-radius:16px;padding:16px 8px;font-size:15px;font-weight:900;cursor:pointer;color:#fff}',
-'@keyframes juno-pop{0%{transform:scale(1)}100%{transform:scale(1.06)}}'
+'@keyframes juno-pop{0%{transform:scale(1)}100%{transform:scale(1.06)}}',
+
+'.juno-centro{background:radial-gradient(ellipse at 50% 42%,#1d6fb8 0,#124a82 55%,#0b2f52 100%);border:2px solid rgba(246,196,83,.55);border-radius:26px;box-shadow:inset 0 0 0 4px rgba(11,47,82,.55),inset 0 10px 26px rgba(0,0,0,.35);margin:2px 0;padding:10px 6px}',
+'.juno-mesa-wrap{padding:20px}',
+'.juno-mesa-wrap .juno-carta{width:86px;height:122px;animation:juno-carta-mesa .35s ease}',
+'@keyframes juno-carta-mesa{0%{transform:scale(1.22) rotate(-4deg)}100%{transform:scale(1) rotate(0)}}',
+'.juno-brilho-azul .juno-carta{box-shadow:0 0 26px 6px rgba(33,150,243,.85),0 8px 16px rgba(0,0,0,.4)}',
+'.juno-brilho-vermelha .juno-carta{box-shadow:0 0 26px 6px rgba(239,83,80,.85),0 8px 16px rgba(0,0,0,.4)}',
+'.juno-brilho-amarela .juno-carta{box-shadow:0 0 26px 6px rgba(255,202,40,.9),0 8px 16px rgba(0,0,0,.4)}',
+'.juno-brilho-rosa .juno-carta{box-shadow:0 0 26px 6px rgba(240,98,146,.85),0 8px 16px rgba(0,0,0,.4)}',
+'.juno-oponente.vez .juno-avatar{box-shadow:0 0 0 3px #f6c453,0 0 18px 4px rgba(246,196,83,.8);animation:juno-anel 1s ease-in-out infinite alternate}',
+'@keyframes juno-anel{0%{transform:scale(1)}100%{transform:scale(1.09)}}',
+'.juno-proximo{display:block;font-size:11px;font-weight:900;color:#ffd54f;min-height:14px}',
+'.juno-leque{display:flex;justify-content:center;height:20px;margin-top:2px}',
+'.juno-leque i{display:block;width:13px;height:19px;margin-left:-6px;border-radius:3px;border:1.5px solid #c9a227;background:linear-gradient(180deg,#092d54,#1763a6);transform-origin:50% 100%}',
+'.juno-leque i:first-child{margin-left:0}',
+'.juno-mao{padding:26px 10px 12px;min-height:132px}',
+'.juno-mao .juno-carta{width:64px;height:94px}',
+'.juno-mao .juno-carta.jogavel{transform:translateY(-10px) rotate(var(--juno-giro,0deg))}',
+'.juno-mao .juno-carta.levantada{transform:translateY(-28px) rotate(0deg) scale(1.07);box-shadow:0 16px 24px rgba(0,0,0,.5),0 0 0 4px #ffd54f,0 0 22px 4px rgba(246,196,83,.75);z-index:40!important}',
+'.juno-aviso.destaque{background:#c92b3a;color:#fff;border-radius:12px;padding:7px 10px;animation:juno-pop .4s ease}',
+'.juno-efeito-caixa{min-width:min(280px,86vw)}',
+'.juno-efeito-avatar{width:58px;height:58px;margin:0 auto 2px;border-radius:50%;background:linear-gradient(160deg,#fff,#dbeafe);border:3px solid #f6c453;display:flex;align-items:center;justify-content:center;font-size:30px}',
+'.juno-efeito-troca-cor .juno-efeito-icone,.juno-efeito-troca-cor-compra4 .juno-efeito-icone{animation:juno-voa 1.6s ease-in-out}',
+'@keyframes juno-voa{0%{transform:translate(-46px,16px) rotate(-10deg)}55%{transform:translate(20px,-22px) rotate(8deg)}100%{transform:translate(0,0)}}',
+'.juno-efeito-troca-maos .juno-efeito-icone,.juno-efeito-volta-sentido .juno-efeito-icone{animation:juno-gira-icone 1.4s ease-in-out}',
+'@keyframes juno-gira-icone{0%{transform:rotate(0) scale(.8)}100%{transform:rotate(360deg) scale(1)}}',
+'.juno-efeito-satanas .juno-efeito-caixa{background:linear-gradient(160deg,#4a148c,#7b1fa2);color:#fff;border-color:#ce93d8}',
+'.juno-efeito-satanas .juno-efeito-quem,.juno-efeito-satanas .juno-efeito-texto{color:#fff}',
+'.juno-efeito-satanas .juno-efeito-icone,.juno-efeito-cobra .juno-efeito-icone{animation:juno-treme .45s ease-in-out 3}',
+'@keyframes juno-treme{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px) rotate(-5deg)}75%{transform:translateX(7px) rotate(5deg)}}',
+'.juno-efeito-rede .juno-efeito-icone,.juno-efeito-espia .juno-efeito-icone,.juno-efeito-vida .juno-efeito-icone,.juno-efeito-dar-carta .juno-efeito-icone,.juno-efeito-dar-do-monte .juno-efeito-icone,.juno-efeito-versiculo .juno-efeito-icone{animation:juno-pulsa-icone 1.5s ease-in-out}',
+'@keyframes juno-pulsa-icone{0%{transform:scale(.6)}45%{transform:scale(1.3)}100%{transform:scale(1)}}',
+'.juno-efeito-grito .juno-efeito-caixa{background:linear-gradient(160deg,#fff8e1,#ffd54f)}',
+'.juno-efeito-grito .juno-efeito-icone{animation:juno-pulsa-icone 1.2s ease-in-out}',
+'.juno-podio{text-align:center;margin:4px 0 2px}',
+'.juno-podio .juno-avatar{width:78px;height:78px;font-size:42px;border:4px solid #f6c453;box-shadow:0 0 22px 5px rgba(246,196,83,.75);animation:juno-pop .5s ease}',
+'.juno-podio-nome{font-size:19px;font-weight:900;color:#123a6d;margin-top:5px}',
+
 
 ];
+
+// Sons leves gerados no aparelho (sem arquivo). Se o som
+// estiver desligado nas configuracoes, nao toca nada.
+function somDesligadoUno(){
+ try{
+  if(window.RC_SOM_DESLIGADO) return true;
+  var chaves=['rc_som','rc_sons','som','sons','alarido'];
+  for(var i=0;i<chaves.length;i++){
+   var v=localStorage.getItem(chaves[i]);
+   if(v==='off'||v==='0'||v==='desligado'||v==='false') return true;
+  }
+ }catch(e){}
+ return false;
+}
+function tocarSomUno(tipo){
+ if(somDesligadoUno()) return;
+ try{
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC) return;
+  if(!E) return;
+  if(!E.audioUno) E.audioUno=new AC();
+  var ctx=E.audioUno;
+  if(ctx.state==='suspended') ctx.resume();
+  var notas={carta:[520],poder:[660,880],grito:[784,988,1175],
+   vitoria:[523,659,784,1047],penalidade:[330,262]}[tipo]||[520];
+  notas.forEach(function(freq,i){
+   var osc=ctx.createOscillator(), ganho=ctx.createGain();
+   var t=ctx.currentTime+i*0.11;
+   osc.type='sine'; osc.frequency.value=freq;
+   ganho.gain.setValueAtTime(0.0001,t);
+   ganho.gain.exponentialRampToValueAtTime(0.12,t+0.02);
+   ganho.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
+   osc.connect(ganho); ganho.connect(ctx.destination);
+   osc.start(t); osc.stop(t+0.18);
+  });
+  if(navigator.vibrate&&(tipo==='poder'||tipo==='grito'))
+   navigator.vibrate(35);
+ }catch(e){}
+}
+
 function injetarCss(){
  if(document.getElementById('juno-css')) return;
  var style=document.createElement('style');
@@ -1144,10 +1222,12 @@ function finalizarJogada(jogador,avanco,avisoExtra,nomeEspecial){
  salvarSnapshot();
  return true;
 }
-function marcarEfeito(jogador,emoji,texto){
+function marcarEfeito(jogador,emoji,texto,tipo){
  if(!E.partida||!texto) return;
  E.partida.efeitoVisual={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),
-  emoji:emoji||'✨',quem:(jogador?jogador.emoji+' '+jogador.nome:''),texto:texto};
+  emoji:emoji||'✨',tipo:tipo||'poder',
+  quemEmoji:jogador?jogador.emoji:'',
+  quem:(jogador?jogador.emoji+' '+jogador.nome:''),texto:texto};
 }
 function jogarCarta(jogadorId,cartaId,corEscolhida,alvoId,cartaDadaId){
  var p=E.partida;
@@ -1195,7 +1275,7 @@ function jogarCarta(jogadorId,cartaId,corEscolhida,alvoId,cartaDadaId){
   avisoExtra=ctx.avisoExtra||'';
  }
  if(esp) marcarEfeito(jogador,esp.emoji,
-  avisoExtra||(jogador.nome+' jogou '+esp.nome+'!'));
+  avisoExtra||(jogador.nome+' jogou '+esp.nome+'!'),esp.efeito);
  var nome=esp?(esp.emoji+' '+esp.nome):
   (corPorId(carta.cor).emoji+' '+carta.valor);
  if(pendente){
@@ -1232,7 +1312,7 @@ function decidirVida(jogadorId,decisao){
   p.monte=embaralhar(p.monte);
   avisoExtra='♥ '+jogador.nome+' devolveu a carta removida no monte.';
  }
- marcarEfeito(jogador,'♥',avisoExtra);
+ marcarEfeito(jogador,'♥',avisoExtra,'vida');
  return finalizarJogada(jogador,p.pendenteAvanco||1,
   avisoExtra,p.pendenteNomeEspecial);
 }
@@ -1309,6 +1389,7 @@ function gritarJesus(jogadorId){
  p.pendenteGrito=listaPendenteGrito(p).filter(
   function(item){ return item.id!==jogador.id; });
  p.aviso=jogador.nome+' gritou JESUS! ✝️';
+ marcarEfeito(jogador,'✝️',jogador.nome+' gritou JESUS!','grito');
  if(jogador.id===E.multi.meuId){
   var prog=obterProgresso();
   prog.gritos=(prog.gritos||0)+1;
@@ -3048,6 +3129,9 @@ function desenharPartida(corpo){
    ordem.push(publica.jogadores[
     (idxEu+k)%publica.jogadores.length]);
  }else ordem=publica.jogadores.slice();
+ var proximoJogador=publica.jogadores[
+  ((publica.vez+publica.sentido)%publica.jogadores.length+
+   publica.jogadores.length)%publica.jogadores.length];
  ordem.forEach(function(j){
   var item=el('div','juno-oponente'+
    (vezJogador&&j.id===vezJogador.id?' vez':''));
@@ -3058,6 +3142,17 @@ function desenharPartida(corpo){
    (E.voz.falando[j.id]?' 🎙️':'')));
   item.appendChild(el('span','juno-cartas-count',
    '🃏 '+j.cartas+(j.cartas===1&&j.gritou?' · JESUS! ✝️':'')));
+  var leque=el('div','juno-leque');
+  var mini=Math.min(j.cartas||0,6);
+  for(var mi=0;mi<mini;mi++){
+   var versoMini=document.createElement('i');
+   versoMini.style.transform='rotate('+((mi-(mini-1)/2)*9)+'deg)';
+   leque.appendChild(versoMini);
+  }
+  item.appendChild(leque);
+  item.appendChild(el('span','juno-proximo',
+   proximoJogador&&j.id===proximoJogador.id&&
+   !(vezJogador&&j.id===vezJogador.id)?'➤ próximo':''));
   oponentes.appendChild(item);
  });
  caixa.appendChild(oponentes);
@@ -3073,7 +3168,7 @@ function desenharPartida(corpo){
  monte.onclick=function(){ acaoMinha('comprar'); };
  centro.appendChild(monte);
  if(publica.topo){
-  var mesaWrap=el('div','juno-mesa-wrap');
+  var mesaWrap=el('div','juno-mesa-wrap juno-brilho-'+publica.corAtual);
   var sent=el('div','juno-sentido'+(publica.sentido>0?'':' invertido'),
    publica.sentido>0?'↻':'↺');
   sent.id='juno-sentido';
@@ -3095,14 +3190,16 @@ function desenharPartida(corpo){
   corAtual?corAtual.nome:''));
  centro.appendChild(corCaixa);
  caixa.appendChild(centro);
- var aviso=el('div','juno-aviso',publica.aviso||'');
+ var aviso=el('div','juno-aviso'+
+  ((publica.aviso||'').indexOf('esqueceu de gritar')>=0?
+   ' destaque':''),publica.aviso||'');
  aviso.id='juno-aviso-partida';
  caixa.appendChild(aviso);
  if(eu){
   var vezTexto=el('div','juno-aviso',
    minhaVez?(publica.comprouNaVez?
     'Jogue a carta comprada ou passe a vez.':
-    'Sua vez — toque numa carta destacada ou compre no monte.'):
+    'Sua vez — toque numa carta pra levantar, toque de novo pra jogar.'):
    'Vez de '+(vezJogador?vezJogador.nome:'')+'...');
   caixa.appendChild(vezTexto);
  }
@@ -3110,10 +3207,14 @@ function desenharPartida(corpo){
  var mao=el('div','juno-mao');
  mao.id='juno-minha-mao';
  var partidaFake={descarte:[publica.topo],corAtual:publica.corAtual};
+ if(!minhaVez||aguardando) E.cartaLevantada=null;
+ if(E.cartaLevantada&&!minhaMao.some(function(c){
+   return c.id===E.cartaLevantada; })) E.cartaLevantada=null;
  minhaMao.forEach(function(carta,indiceMao){
   var jogavel=minhaVez&&!aguardando&&podeJogar(carta,partidaFake)&&
    (!publica.comprouNaVez||publica.comprouNaVez===carta.id);
-  var elm=elementoCarta(carta,jogavel?'jogavel':'');
+  var elm=elementoCarta(carta,(jogavel?'jogavel':'')+
+   (jogavel&&E.cartaLevantada===carta.id?' levantada':''));
   elm.dataset.cartaId=carta.id;
   var meio=(minhaMao.length-1)/2;
   elm.style.setProperty('--juno-giro',
@@ -3121,6 +3222,11 @@ function desenharPartida(corpo){
   elm.style.zIndex=String(indiceMao+1);
   elm.disabled=!jogavel;
   elm.onclick=function(){
+   if(E.cartaLevantada!==carta.id){
+    E.cartaLevantada=carta.id; tocarSomUno('carta'); desenhar();
+    return;
+   }
+   E.cartaLevantada=null;
    var esp=carta.especial?ESPECIAIS[carta.especial]:null;
    if(esp&&esp.escolheCor) abrirEscolhaCor(carta);
    else if(esp&&esp.efeito==='dar-carta'&&minhaMao.length<=2)
@@ -3139,6 +3245,21 @@ function desenharPartida(corpo){
  jesus.type='button'; jesus.id='juno-jesus-btn';
  jesus.disabled=!podeGritar;
  jesus.onclick=function(){ acaoMinha('gritar'); };
+ if(E.gritoTimer){ clearInterval(E.gritoTimer); E.gritoTimer=null; }
+ if(podeGritar){
+  var pendenteEu=listaPendenteGrito(publica).filter(function(item){
+   return item.id===E.multi.meuId; })[0];
+  var atualizarGrito=function(){
+   if(!document.body.contains(jesus)){
+    clearInterval(E.gritoTimer); E.gritoTimer=null; return;
+   }
+   var resta=pendenteEu&&pendenteEu.ate?
+    Math.max(0,Math.ceil((pendenteEu.ate-Date.now())/1000)):8;
+   jesus.textContent='JESUS! ✝️ '+resta+'s';
+  };
+  atualizarGrito();
+  E.gritoTimer=setInterval(atualizarGrito,250);
+ }
  acoes.appendChild(jesus);
  if(minhaVez&&publica.comprouNaVez){
   var passar=el('button','juno-acao-btn','Passar a vez');
@@ -3155,11 +3276,18 @@ function desenharPartida(corpo){
  corpo.appendChild(caixa);
  // efeito de poder: aparece 1x por jogada especial (id novo),
  // tambem pra quem recebe o estado no multiplayer
+ if(publica.topo&&E.ultimoTopoUno&&
+    E.ultimoTopoUno!==publica.topo.id) tocarSomUno('carta');
+ if(publica.topo) E.ultimoTopoUno=publica.topo.id;
  var ef=publica.efeitoVisual;
  if(ef&&ef.id&&E.efeitoVisto!==ef.id){
   E.efeitoVisto=ef.id;
-  var ov=el('div','juno-efeito'); ov.id='juno-efeito-poder';
+  tocarSomUno(ef.tipo==='grito'?'grito':'poder');
+  var ov=el('div','juno-efeito juno-efeito-'+(ef.tipo||'poder'));
+  ov.id='juno-efeito-poder';
   var cx=el('div','juno-efeito-caixa');
+  if(ef.quemEmoji)
+   cx.appendChild(el('div','juno-efeito-avatar',ef.quemEmoji));
   cx.appendChild(el('div','juno-efeito-icone',ef.emoji||'✨'));
   if(ef.quem) cx.appendChild(el('div','juno-efeito-quem',ef.quem));
   cx.appendChild(el('div','juno-efeito-texto',ef.texto||''));
@@ -3178,6 +3306,15 @@ function desenharFim(corpo,publica){
  cartao.appendChild(el('h3','',euCampeao?
   '🏆 Você venceu o Uno de Jesus! +1 ponto ⭐':
   '🏆 Campeão: '+(campeao?campeao.nome:'')));
+ if(E.somFimUno!==publica.id){
+  E.somFimUno=publica.id; tocarSomUno('vitoria');
+ }
+ var podio=el('div','juno-podio');
+ podio.appendChild(el('div','juno-avatar',
+  campeao?campeao.emoji:'🏆'));
+ podio.appendChild(el('div','juno-podio-nome',
+  '🏆 '+(campeao?campeao.nome:'')));
+ cartao.appendChild(podio);
  cartao.appendChild(el('p','juno-texto',
   '“Tudo posso naquele que me fortalece.” — Filipenses 4:13'));
  if(E.avaliacao.aviso)
