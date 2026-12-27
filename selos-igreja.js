@@ -1,17 +1,26 @@
-// ===== Selos de pastor/ovelha + cruz da igreja (pacote) =====
-// Pedidos do David (27/12/2026), itens 25 a 27:
-// 25. Abrir a Igreja Rede Cristã e tocar a cruz da capa ganha
-//    o egg "Cruz da igreja" (+3 pontos uma única vez, pelo
-//    mesmo caminho dos outros eggs: RC_ACHOU_EGG/achou).
-// 26. Criar igreja ganha selo de pastor no perfil e junto ao
-//    nome sempre que postar (mesmo visual do selo do criador).
-// 27. Botão "Ovelha" dentro da igreja: ganha selo de ovelha,
-//    aparece ao postar e a igreja fica fixada no topo do
-//    carrossel (e abre direto na primeira visita à aba).
-// Sem o SQL rodado, os selos ficam neste aparelho, guardados
-// POR CONTA (não mistura contas no mesmo celular). Com a
-// tabela igreja_membros (sql-igreja.sql), pastor/ovelha
-// sincronizam e o selo dos outros aparece também.
+// ===== Selos de pastor/ovelha + cruz da igreja (pacote v81) =====
+// Base v1.80 + pedidos do David (27/12/2026), itens 5 e 8:
+// 5. A Igreja Rede Cristã é do sistema: ela NÃO dá selo de
+//    pastor pra ninguém (o perfil de criador continua igual).
+//    O egg da cruz nela continua funcionando.
+// 8. Ovelha de UMA igreja só, aprovação instantânea; clicar
+//    de novo (ou Sair) deixa de ser ovelha; botão Ovelhas lista
+//    quem são. Os botões ficam em igreja.js; aqui fica a regra,
+//    o registro por conta e a sincronização com a nuvem.
+// Selo de pastor: ser um dos 4 pastores de uma igreja (não só
+// quem criou). Sem o SQL, selos/ovelhas ficam neste aparelho,
+// guardados POR CONTA. Com igreja_membros (sql-igreja-v81.sql),
+// sincronizam e o selo/lista dos outros aparece também.
+// Acumulado depois (27/12/2026, sem publicar): até 3 selos
+// lado a lado no perfil/post/comentário — Criador + Pastor(a)
+// + Ovelha, um não esconde o outro; nome de pastor azul e de
+// pastora rosa, pelo campo masculino/feminino do editar
+// perfil (aplicar-selos-genero-v81.py). O nome do criador
+// continua amarelo/dourado como está, mesmo se ele também for
+// pastor/ovelha. O gênero fica guardado POR CONTA neste
+// aparelho (não mistura contas no mesmo celular); sem coluna
+// nova na nuvem, a cor rosa dos outros só aparece neste
+// aparelho — ver o comentário do patch do gênero.
 // Não toca em progresso, horas nem cronômetros.
 (function () {
   'use strict';
@@ -26,13 +35,23 @@
     // Mesmo formato do selo do criador (.selo-criador), cores do tema.
     '.selo-pastor,.selo-ovelha{display:inline-block;border-radius:20px;padding:2px 9px;font-size:11.5px;font-weight:800;margin:2px 4px 2px 6px;vertical-align:middle;white-space:nowrap}',
     '.selo-pastor{background:linear-gradient(180deg,var(--primaria),var(--primaria-escura));color:var(--sobre-primaria);border:1px solid var(--primaria-escura)}',
+    '.selo-pastora{background:linear-gradient(180deg,#f48fb1,#c2185b);color:#fff;border:1px solid #ad1457}',
     '.selo-ovelha{background:var(--fundo-claro);color:var(--primaria-escura);border:1px solid var(--borda)}',
     'body[data-tema="dark"] .selo-ovelha{color:var(--texto)}',
-    '.rc-ovelha{width:100%;min-height:52px;margin:0 0 6px;border-radius:999px;border:1.5px solid var(--primaria);background:var(--fundo-claro);color:var(--primaria-escura);font-size:16px;font-weight:800;cursor:pointer;font-family:var(--fonte-app)}',
-    'body[data-tema="dark"] .rc-ovelha{color:var(--texto)}',
-    '.rc-ovelha.ativa{background:var(--primaria);color:var(--sobre-primaria);cursor:default}',
-    '.rc-ovelha-dica{margin:0 0 12px;text-align:center;color:var(--texto-suave);font-size:12.5px}',
-    '.rc-minha-igreja{display:inline-block;margin-top:6px;background:var(--primaria);color:var(--sobre-primaria);border-radius:20px;padding:2px 9px;font-size:11.5px;font-weight:800}',
+    // Nome de pastor azul, de pastora rosa. O criador NÃO entra
+    // aqui: o amarelo/dourado dele (.nome-criador) continua.
+    '.nome-pastor{color:#1565c0!important;font-weight:700}',
+    '.link-autor.nome-pastor:hover{color:#0d47a1!important}',
+    'body[data-tema="dark"] .nome-pastor{color:#64b5f6!important}',
+    'body[data-tema="dark"] .link-autor.nome-pastor:hover{color:#90caf9!important}',
+    '.nome-pastora{color:#c2185b!important;font-weight:700}',
+    '.link-autor.nome-pastora:hover{color:#880e4f!important}',
+    'body[data-tema="dark"] .nome-pastora{color:#f48fb1!important}',
+    'body[data-tema="dark"] .link-autor.nome-pastora:hover{color:#f8bbd0!important}',
+    // Até 3 selos lado a lado no perfil: quebra de linha em vez
+    // de esconder um selo atrás do outro no celular estreito.
+    '#perfil-selo-criador{flex-wrap:wrap;align-items:center;row-gap:2px}',
+    '.perfil-visita-nome .selo-criador,.perfil-visita-nome .selo-moderador{margin:2px 0}',
     '.rc-capa-caixa{position:relative}',
     '.rc-capa-caixa .ig-capa{width:100%}',
     // Ponto da cruz na capa ilustrada da Igreja Rede Cristã
@@ -71,6 +90,20 @@
     } catch (e) {}
     return [];
   }
+  function ehSistemaRef(igrejaId, igrejaNome, criadorUsuario) {
+    if (String(igrejaId || '') === 'rede-crista') return true;
+    return String(igrejaNome || '').trim().toLowerCase() ===
+      'igreja rede cristã' &&
+      normUsuario(criadorUsuario) === 'odavidolliveira';
+  }
+  function ehCriadorPessoa(pessoa) {
+    var u = typeof pessoa === 'string' ? pessoa : (pessoa && pessoa.usuario);
+    return normUsuario(u) === 'odavidolliveira';
+  }
+  function generoValido(valor) {
+    valor = String(valor || '').trim().toLowerCase();
+    return (valor === 'masculino' || valor === 'feminino') ? valor : '';
+  }
   function mesmaPessoa(registro, pessoa) {
     if (!registro || !pessoa) return false;
     if (registro.id && pessoa.id && String(registro.id) === String(pessoa.id)) return true;
@@ -81,28 +114,49 @@
   // aparelho + cache da nuvem + pastor derivado das igrejas
   // conhecidas (criador da igreja = pastor dela).
   function selosDe(pessoa) {
-    var achado = { pastor: null, ovelha: null };
+    var achado = { pastor: null, ovelha: null, genero: '' };
     if (!pessoa) return achado;
     if (typeof pessoa === 'string') pessoa = { usuario: pessoa };
+    // Se um dia o perfil público trouxer o gênero da nuvem,
+    // ele vale; hoje quem manda é o registro por conta daqui.
+    achado.genero = generoValido(pessoa.genero);
     var reg = lerRegistro();
+    var saidaOvelha = '';
     Object.keys(reg.contas).forEach(function (chave) {
       var c = reg.contas[chave];
       if (mesmaPessoa(c, pessoa)) {
-        if (c.pastor) achado.pastor = c.pastor;
+        if (c.pastor && !ehSistemaRef(c.pastor.igrejaId, c.pastor.igrejaNome))
+          achado.pastor = c.pastor;
         if (c.ovelha) achado.ovelha = c.ovelha;
+        if (c.ovelhaSaidaEm) saidaOvelha = c.ovelhaSaidaEm;
+        if (generoValido(c.genero)) achado.genero = generoValido(c.genero);
       }
     });
     reg.nuvem.forEach(function (m) {
-      if (mesmaPessoa({ id: m.usuario_id, usuario: m.usuario }, pessoa) &&
-          (m.papel === 'pastor' || m.papel === 'ovelha') && !achado[m.papel]) {
-        achado[m.papel] = { igrejaId: m.igreja_id, igrejaNome: m.igreja_nome };
+      if (!mesmaPessoa({ id: m.usuario_id, usuario: m.usuario }, pessoa)) return;
+      // Coluna genero em igreja_membros, se um dia existir.
+      if (generoValido(m.genero)) achado.genero = generoValido(m.genero);
+      if (m.papel === 'pastor' && !achado.pastor &&
+          !ehSistemaRef(m.igreja_id, m.igreja_nome, m.usuario)) {
+        achado.pastor = { igrejaId: m.igreja_id, igrejaNome: m.igreja_nome };
+      }
+      // Saiu neste aparelho e a nuvem ainda não apagou: não volta.
+      if (m.papel === 'ovelha' && !achado.ovelha &&
+          !(saidaOvelha && m.criado_em && saidaOvelha > m.criado_em)) {
+        achado.ovelha = { igrejaId: m.igreja_id, igrejaNome: m.igreja_nome };
       }
     });
     igrejasLocais().forEach(function (igreja) {
-      if (mesmaPessoa(
-            { id: igreja.criador_id, usuario: igreja.criador_usuario }, pessoa)) {
+      if (ehSistemaRef(igreja.id, igreja.nome, igreja.criador_usuario)) return;
+      var pastores = (igreja.responsaveis || []).filter(Boolean);
+      if (!pastores.length && (igreja.criador_id || igreja.criador_usuario))
+        pastores = [{ id: igreja.criador_id, usuario: igreja.criador_usuario }];
+      if (pastores.some(function (r) { return mesmaPessoa(r, pessoa); }))
         achado.pastor = { igrejaId: igreja.id, igrejaNome: igreja.nome };
-      }
+      pastores.forEach(function (r) {
+        if (mesmaPessoa(r, pessoa) && generoValido(r.genero))
+          achado.genero = generoValido(r.genero);
+      });
     });
     // Comentário da igreja só mostra o nome: só usa se houver
     // uma única pessoa conhecida com esse nome e com selo.
@@ -115,14 +169,19 @@
       reg.nuvem.forEach(function (m) {
         if (m.nome === pessoa.nome &&
             !candidatos.some(function (c) { return mesmaPessoa(c, m); })) {
-          var entrada = { pastor: null, ovelha: null };
+          var entrada = { pastor: null, ovelha: null,
+            genero: generoValido(m.genero) };
           entrada[m.papel] = { igrejaId: m.igreja_id, igrejaNome: m.igreja_nome };
           candidatos.push(entrada);
         }
       });
       if (candidatos.length === 1) {
-        achado.pastor = candidatos[0].pastor || null;
+        var pastor = candidatos[0].pastor;
+        achado.pastor = pastor &&
+          !ehSistemaRef(pastor.igrejaId, pastor.igrejaNome) ? pastor : null;
         achado.ovelha = candidatos[0].ovelha || null;
+        if (generoValido(candidatos[0].genero))
+          achado.genero = generoValido(candidatos[0].genero);
       }
     }
     return achado;
@@ -131,17 +190,67 @@
     var s = selosDe(pessoa);
     return !!(s.pastor || s.ovelha);
   }
-  function criarSelo(tipo, igrejaNome) {
+  function generoDe(pessoa) {
+    if (!pessoa) return '';
+    return selosDe(pessoa).genero || '';
+  }
+  // Cor do nome: pastor azul, pastora rosa. Criador continua
+  // amarelo/dourado e moderador continua vermelho — essas
+  // cores já vêm do index e não são sobrescritas aqui. Sem
+  // gênero preenchido, vale Pastor/azul (como já era).
+  function colorirNome(el, pessoa) {
+    if (!el || !pessoa) return el;
+    if (typeof pessoa === 'string') pessoa = { usuario: pessoa };
+    el.classList.remove('nome-pastor', 'nome-pastora');
+    if (ehCriadorPessoa(pessoa) ||
+        el.classList.contains('nome-criador') ||
+        el.classList.contains('nome-moderador')) return el;
+    var s = selosDe(pessoa);
+    if (s.pastor) {
+      el.classList.add(s.genero === 'feminino'
+        ? 'nome-pastora' : 'nome-pastor');
+    }
+    return el;
+  }
+  function criarSelo(tipo, igrejaNome, genero) {
     var selo = document.createElement('span');
-    selo.className = 'rc-selo-igreja selo-' + tipo;
-    selo.textContent = tipo === 'pastor' ? '⛪ Pastor' : '🐑 Ovelha';
-    selo.title = (tipo === 'pastor' ? 'Pastor(a)' : 'Ovelha') +
+    if (tipo === 'criador') {
+      // Mesmo selo que o index põe no perfil; aqui ele entra
+      // também no post/comentário, sem duplicar onde já existe.
+      selo.className = 'rc-selo-igreja selo-criador';
+      selo.textContent = '👑 Criador';
+      selo.title = 'Criador da Rede Cristã';
+      return selo;
+    }
+    var pastora = tipo === 'pastor' && genero === 'feminino';
+    selo.className = 'rc-selo-igreja selo-' + tipo +
+      (pastora ? ' selo-pastora' : '');
+    selo.textContent = tipo === 'pastor'
+      ? (pastora ? '⛪ Pastora' : '⛪ Pastor') : '🐑 Ovelha';
+    selo.title = (tipo === 'pastor'
+      ? (pastora ? 'Pastora' : 'Pastor') : 'Ovelha') +
       (igrejaNome ? ' · ' + igrejaNome : '');
     return selo;
   }
-  // Coloca os selos junto ao nome. `apos` é o elemento do nome;
-  // sem ele, entra no fim do contêiner (perfil). Repetir com o
-  // mesmo resultado não mexe no DOM (evita laço do observer).
+  // Onde está o nome de verdade: no perfil visitado, `apos` é
+  // o selo que o index já pôs (o nome é o h3); no próprio
+  // perfil o contêiner é só a linha dos selos e o nome fica
+  // fora dela, em #perfil-nome.
+  function elementoNome(container, apos) {
+    if (apos && !apos.classList.contains('selo-criador') &&
+        !apos.classList.contains('selo-moderador') &&
+        !apos.classList.contains('rc-selo-igreja')) return apos;
+    if (container.id === 'perfil-selo-criador')
+      return document.getElementById('perfil-nome');
+    return container.querySelector('h3, .link-autor, b');
+  }
+  // Coloca até 3 selos lado a lado junto ao nome, nesta ordem:
+  // Criador, Pastor(a), Ovelha — um não esconde o outro. Se o
+  // index já pôs Criador/Moderador no contêiner (perfil), esse
+  // conta como um dos 3 e não duplica. `apos` é o elemento do
+  // nome (ou do selo já posto); sem ele, entra no fim do
+  // contêiner (próprio perfil). Repetir com o mesmo resultado
+  // não mexe no DOM (evita laço do observer).
   function anexar(container, pessoa, apos) {
     if (!container || !pessoa) return;
     if (typeof pessoa === 'string') pessoa = { usuario: pessoa };
@@ -149,26 +258,40 @@
     container.dataset.rcSelosId = pessoa.id || '';
     container.dataset.rcSelosUsuario = pessoa.usuario || '';
     container.dataset.rcSelosNome = pessoa.nome || '';
+    container.dataset.rcSelosGenero = generoValido(pessoa.genero);
     if (apos) apos.dataset.rcSelosApos = '1';
     var s = selosDe(pessoa);
-    var assinatura = (s.pastor ? 'P:' + (s.pastor.igrejaNome || '') : '') +
+    var criador = ehCriadorPessoa(pessoa);
+    colorirNome(elementoNome(container, apos), pessoa);
+    var assinatura = (criador ? 'C' : '') + '|' +
+      (s.pastor ? 'P:' + (s.pastor.igrejaNome || '') + ':' + s.genero : '') +
       '|' + (s.ovelha ? 'O:' + (s.ovelha.igrejaNome || '') : '');
     if (container.dataset.rcSelosAssinatura === assinatura &&
-        container.querySelector('.rc-selo-igreja, [data-rc-selos-vazio]')) return;
+        container.querySelector('.rc-selo-igreja, [data-rc-selos-vazio]') &&
+        (!criador || container.querySelector('.selo-criador'))) return;
     container.dataset.rcSelosAssinatura = assinatura;
     Array.prototype.forEach.call(
       container.querySelectorAll('.rc-selo-igreja, [data-rc-selos-vazio]'),
       function (el) { el.remove(); });
+    // Selo que o index já pôs (Criador/Moderador) fica e conta.
+    var jaTem = container.querySelectorAll(
+      '.selo-criador, .selo-moderador').length;
+    var lista = [];
+    if (criador && !container.querySelector('.selo-criador'))
+      lista.push(['criador', null]);
+    if (s.pastor) lista.push(['pastor', s.pastor]);
+    if (s.ovelha) lista.push(['ovelha', s.ovelha]);
+    lista = lista.slice(0, Math.max(0, 3 - jaTem));
     var referencia = apos || null;
-    [['pastor', s.pastor], ['ovelha', s.ovelha]].forEach(function (par) {
-      if (!par[1]) return;
-      var selo = criarSelo(par[0], par[1].igrejaNome);
+    lista.forEach(function (par) {
+      var selo = criarSelo(par[0],
+        par[1] ? par[1].igrejaNome : '', s.genero);
       if (referencia && referencia.parentNode === container) {
         container.insertBefore(selo, referencia.nextSibling);
         referencia = selo;
       } else container.appendChild(selo);
     });
-    if (!s.pastor && !s.ovelha) {
+    if (!lista.length && !jaTem) {
       var vazio = document.createElement('span');
       vazio.dataset.rcSelosVazio = '1';
       vazio.style.display = 'none';
@@ -203,6 +326,69 @@
       }, { onConflict: 'usuario_id,papel' }).then(function () {}, function () {});
     } catch (e) {}
   }
+  // Gênero na nuvem, se um dia existir coluna: tenta gravar em
+  // perfis.genero e igreja_membros.genero, cada um separado —
+  // sem a coluna o banco recusa só essa gravação e nada quebra
+  // (o que vale hoje é o registro por conta neste aparelho).
+  function tentarGeneroNuvem(valor) {
+    var banco = nuvem(), c = conta();
+    if (!banco || !c || !c.id) return;
+    try {
+      banco.from('perfis').update({ genero: valor }).eq('id', c.id)
+        .then(function () {}, function () {});
+    } catch (e) {}
+    try {
+      banco.from('igreja_membros').update({ genero: valor })
+        .eq('usuario_id', c.id).then(function () {}, function () {});
+    } catch (e) {}
+  }
+  // Campo masculino/feminino do editar perfil: guarda SÓ na
+  // conta logada (chave id/@ dela), sem tocar nas outras
+  // contas do mesmo aparelho nem nos selos que ela já tem.
+  function definirGenero(valor) {
+    var c = conta();
+    if (!c) return false;
+    valor = generoValido(valor);
+    var reg = lerRegistro();
+    var chave = c.id ? 'id:' + c.id : '@' + normUsuario(c.usuario);
+    var entrada = reg.contas[chave] ||
+      { id: c.id || '', usuario: c.usuario || '', nome: c.nome || '',
+        pastor: null, ovelha: null };
+    entrada.id = c.id || entrada.id;
+    entrada.usuario = c.usuario || entrada.usuario;
+    entrada.nome = c.nome || entrada.nome;
+    entrada.foto = c.foto || entrada.foto || '';
+    entrada.genero = valor;
+    reg.contas[chave] = entrada;
+    gravarRegistro(reg);
+    try { c.genero = valor; } catch (e) {}
+    tentarGeneroNuvem(valor);
+    atualizarTudo();
+    return true;
+  }
+  // Se o perfil da nuvem um dia trouxer genero (select * do
+  // próprio perfil), ele entra no registro da conta logada.
+  function sincronizarGeneroConta() {
+    var c = conta();
+    if (!c || !generoValido(c.genero)) return;
+    if (generoDe(c) === generoValido(c.genero)) return;
+    var reg = lerRegistro();
+    var chave = c.id ? 'id:' + c.id : '@' + normUsuario(c.usuario);
+    var entrada = reg.contas[chave] ||
+      { id: c.id || '', usuario: c.usuario || '', nome: c.nome || '',
+        pastor: null, ovelha: null };
+    entrada.genero = generoValido(c.genero);
+    reg.contas[chave] = entrada;
+    gravarRegistro(reg);
+  }
+  // Deixa o campo do editar perfil mostrando o gênero da
+  // conta logada (trocar de conta não mostra o da anterior).
+  function sincronizarCampoGenero() {
+    var campo = document.getElementById('ed-genero');
+    var c = conta();
+    if (!campo || !c || document.activeElement === campo) return;
+    campo.value = generoDe(c);
+  }
   function carregarNuvem() {
     var banco = nuvem();
     if (!banco || nuvemOk || tentativasNuvem >= 3) return;
@@ -221,6 +407,9 @@
   function conceder(tipo, igreja, silencioso) {
     var c = conta();
     if (!c || !igreja) return false;
+    if (tipo === 'pastor' &&
+        ehSistemaRef(igreja.id, igreja.nome, igreja.criador_usuario))
+      return false; // item 5: igreja do sistema não dá selo de pastor
     var reg = lerRegistro();
     var chave = c.id ? 'id:' + c.id : '@' + normUsuario(c.usuario);
     var entrada = reg.contas[chave] ||
@@ -229,6 +418,8 @@
     entrada.id = c.id || entrada.id;
     entrada.usuario = c.usuario || entrada.usuario;
     entrada.nome = c.nome || entrada.nome;
+    entrada.foto = c.foto || entrada.foto || '';
+    if (tipo === 'ovelha') delete entrada.ovelhaSaidaEm;
     var antes = entrada[tipo];
     // Já tem este selo desta igreja: não regrava nem redesenha
     // (senão o observer da aba Igreja entra em laço).
@@ -240,27 +431,132 @@
     reg.contas[chave] = entrada;
     gravarRegistro(reg);
     enviarNuvem(tipo, igreja);
+    // Virou pastor(a) depois de preencher o gênero: se um dia
+    // houver coluna na nuvem, ela recebe o valor agora também.
+    if (tipo === 'pastor' && generoValido(entrada.genero))
+      tentarGeneroNuvem(generoValido(entrada.genero));
     if (!silencioso) {
       avisoSelo(tipo === 'pastor'
-        ? '⛪ Selo de pastor ganho! Ele aparece no seu perfil e nas suas publicações.'
+        ? '⛪ Selo de ' +
+          (entrada.genero === 'feminino' ? 'pastora' : 'pastor') +
+          ' ganho! Ele aparece no seu perfil e nas suas publicações.'
         : '🐑 Agora você é ovelha da ' + igreja.nome +
-          '! Selo no perfil e igreja fixada pra você.');
+          '! Selo no perfil. Pra sair, aperte Ovelha de novo ou Sair.');
     }
     atualizarTudo();
     return true;
   }
-  // Criou igreja (neste aparelho ou na nuvem) = pastor dela.
+  function apagarOvelhaNuvem() {
+    var banco = nuvem(), c = conta();
+    if (!banco || !c || !c.id) return;
+    try {
+      banco.from('igreja_membros').delete()
+        .eq('usuario_id', c.id).eq('papel', 'ovelha')
+        .then(function () {}, function () {});
+    } catch (e) {}
+  }
+  // Item 8: deixar de ser ovelha (botão Sair ou clicar de novo).
+  function sairOvelha(igreja, silencioso) {
+    var c = conta();
+    if (!c) return false;
+    var atual = selosDe(c).ovelha;
+    if (!atual) return false;
+    if (!silencioso && !confirm('Deixar de ser ovelha da ' +
+        atual.igrejaNome + '?')) return false;
+    var reg = lerRegistro();
+    var chave = c.id ? 'id:' + c.id : '@' + normUsuario(c.usuario);
+    var entrada = reg.contas[chave] ||
+      { id: c.id || '', usuario: c.usuario || '', nome: c.nome || '',
+        pastor: null, ovelha: null };
+    entrada.ovelha = null;
+    entrada.ovelhaSaidaEm = new Date().toISOString();
+    reg.contas[chave] = entrada;
+    reg.nuvem = reg.nuvem.filter(function (m) {
+      return !(m.papel === 'ovelha' &&
+        mesmaPessoa({ id: m.usuario_id, usuario: m.usuario }, c));
+    });
+    gravarRegistro(reg);
+    apagarOvelhaNuvem();
+    if (!silencioso)
+      avisoSelo('Você deixou de ser ovelha da ' + atual.igrejaNome + '.');
+    atualizarTudo();
+    return true;
+  }
+  // Item 8: botão Ovelha reversível, uma igreja só, na hora.
+  function alternarOvelha(igreja) {
+    var c = conta();
+    if (!c || !igreja) return false;
+    var atual = selosDe(c).ovelha;
+    if (atual && String(atual.igrejaId) === String(igreja.id))
+      return sairOvelha(igreja, false);
+    if (atual && !confirm('Você já é ovelha da ' + atual.igrejaNome +
+        '. Quer passar a ser ovelha da ' + igreja.nome + '?')) return false;
+    return conceder('ovelha', igreja, false);
+  }
+  function estadoOvelha(igreja) {
+    var c = conta();
+    if (!c || !igreja) return { souOvelha: false, souPastor: false };
+    var selos = selosDe(c);
+    return {
+      souOvelha: !!(selos.ovelha &&
+        String(selos.ovelha.igrejaId) === String(igreja.id)),
+      souPastor: !!(selos.pastor &&
+        String(selos.pastor.igrejaId) === String(igreja.id))
+    };
+  }
+  // Item 8: quem são as ovelhas (neste aparelho + nuvem).
+  function ovelhasDe(igrejaId) {
+    var reg = lerRegistro(), lista = [], c = conta();
+    function juntar(pessoa) {
+      if (lista.some(function (x) { return mesmaPessoa(x, pessoa); })) return;
+      lista.push({ id: pessoa.id || '', usuario: pessoa.usuario || '',
+        nome: pessoa.nome || pessoa.usuario || 'Ovelha',
+        foto: pessoa.foto || '',
+        eu: !!(c && mesmaPessoa(pessoa, c)) });
+    }
+    Object.keys(reg.contas).forEach(function (chave) {
+      var entrada = reg.contas[chave];
+      if (entrada.ovelha &&
+          String(entrada.ovelha.igrejaId) === String(igrejaId))
+        juntar(entrada);
+    });
+    reg.nuvem.forEach(function (m) {
+      if (m.papel === 'ovelha' && String(m.igreja_id) === String(igrejaId)) {
+        // A própria saída ainda não apagada na nuvem não se lista.
+        if (c && mesmaPessoa({ id: m.usuario_id, usuario: m.usuario }, c) &&
+            !selosDe(c).ovelha) return;
+        juntar({ id: m.usuario_id, usuario: m.usuario, nome: m.nome });
+      }
+    });
+    lista.sort(function (a, b) {
+      return (b.eu - a.eu) || a.nome.localeCompare(b.nome, 'pt-BR');
+    });
+    return lista;
+  }
+  // Ser um dos 4 pastores de uma igreja = pastor dela.
   // Roda ao abrir e a cada desenho da aba Igreja, então o selo
   // nasce logo depois de criar, sem precisar sair e voltar.
   function sincronizarPastor() {
     var c = conta();
     if (!c) { primeiraSyncPastor = false; return; }
+    // Selo de pastor guardado da igreja do sistema sai (item 5).
+    var reg = lerRegistro();
+    var mudouRegistro = false;
+    Object.keys(reg.contas).forEach(function (chave) {
+      var entrada = reg.contas[chave];
+      if (entrada.pastor &&
+          ehSistemaRef(entrada.pastor.igrejaId, entrada.pastor.igrejaNome)) {
+        entrada.pastor = null;
+        mudouRegistro = true;
+      }
+    });
+    if (mudouRegistro) gravarRegistro(reg);
     var minha = null;
     igrejasLocais().forEach(function (igreja) {
-      if (mesmaPessoa(
-            { id: igreja.criador_id, usuario: igreja.criador_usuario }, c)) {
-        minha = igreja; // a última criada é a do selo
-      }
+      if (ehSistemaRef(igreja.id, igreja.nome, igreja.criador_usuario)) return;
+      var pastores = (igreja.responsaveis || []).filter(Boolean);
+      if (pastores.some(function (r) { return mesmaPessoa(r, c); }))
+        minha = igreja; // a última igreja em que é pastor é a do selo
     });
     if (minha) {
       var atual = selosDe(c).pastor;
@@ -288,13 +584,23 @@
         anexar(container, {
           id: container.dataset.rcSelosId,
           usuario: container.dataset.rcSelosUsuario,
-          nome: container.dataset.rcSelosNome
+          nome: container.dataset.rcSelosNome,
+          genero: container.dataset.rcSelosGenero || ''
         }, container.querySelector('[data-rc-selos-apos]'));
       });
     var seloPerfil = document.getElementById('perfil-selo-criador');
-    if (seloPerfil && seloPerfil.querySelector('.rc-selo-igreja')) {
+    if (seloPerfil && seloPerfil.querySelector(
+        '.rc-selo-igreja, .selo-criador, .selo-moderador')) {
       seloPerfil.style.display = 'inline-flex';
     }
+    // Próprio perfil: nome/@ na cor de pastor(a), salvo o
+    // criador, que continua amarelo/dourado.
+    var c = conta();
+    if (c) {
+      colorirNome(document.getElementById('perfil-nome'), c);
+      colorirNome(document.getElementById('perfil-usuario'), c);
+    }
+    sincronizarCampoGenero();
     decorarIgreja();
   }
   function igrejaDoDetalhe(caixa) {
@@ -315,29 +621,13 @@
     decorando = true;
     try {
       sincronizarPastor();
-      var minha = minhaIgreja();
-      // Minha igreja fixada no topo do carrossel, com selinho.
-      var carrossel = caixa.querySelector('.ig-carrossel');
-      if (carrossel && minha) {
-        Array.prototype.forEach.call(
-          carrossel.querySelectorAll('.ig-card'), function (card) {
-            var nome = card.querySelector('.ig-card-texto b');
-            if (!nome || nome.textContent.trim() !== minha.nome) return;
-            if (!card.querySelector('.rc-minha-igreja')) {
-              var badge = document.createElement('span');
-              badge.className = 'rc-minha-igreja';
-              badge.textContent = '🐑 Minha igreja';
-              card.querySelector('.ig-card-texto').appendChild(badge);
-            }
-            if (carrossel.firstElementChild !== card) {
-              carrossel.insertBefore(card, carrossel.firstElementChild);
-            }
-          });
-      }
+      // Item 8: nada de "Minha igreja" no card do carrossel nem
+      // igreja fixada no topo — isso fica no botão Ovelhas
+      // (igreja.js). Aqui só o egg da cruz e os selos nos posts.
       var igreja = igrejaDoDetalhe(caixa);
       var corpo = caixa.querySelector('.ig-detalhe-corpo');
       if (igreja && corpo) {
-        // Egg da cruz, só na igreja do criador.
+        // Egg da cruz, só na Igreja Rede Cristã (do sistema).
         var capa = caixa.querySelector('.ig-detalhe > .ig-capa');
         if (capa && igreja.nome === 'Igreja Rede Cristã' &&
             !caixa.querySelector('.rc-cruz-egg')) {
@@ -362,50 +652,6 @@
             }
           };
           caixaCapa.appendChild(cruz);
-        }
-        // Botão especial Ovelha, antes de Feed/Comunicados.
-        // Reaproveita o botão já desenhado e só atualiza o
-        // estado (depois de virar ovelha ele vira confirmação).
-        {
-          var botaoExistente = corpo.querySelector('.rc-ovelha');
-          var c = conta();
-          var s = c ? selosDe(c) : { pastor: null, ovelha: null };
-          var souPastor = !!(s.pastor &&
-            String(s.pastor.igrejaId) === String(igreja.id));
-          var souOvelha = !!(s.ovelha &&
-            String(s.ovelha.igrejaId) === String(igreja.id));
-          var botao = botaoExistente || document.createElement('button');
-          botao.type = 'button';
-          botao.className = 'rc-ovelha' + (souPastor || souOvelha ? ' ativa' : '');
-          botao.textContent = souPastor
-            ? '⛪ Você é pastor(a) desta igreja'
-            : souOvelha
-              ? '🐑 Você é ovelha desta igreja ✓'
-              : '🐑 Sou ovelha desta igreja';
-          botao.disabled = souPastor || souOvelha;
-          botao.onclick = function () {
-            if (!conta()) {
-              alert('Entre na sua conta (aba Perfil) para ser ovelha desta igreja.');
-              if (typeof irParaAba === 'function') irParaAba('perfil');
-              return;
-            }
-            var atual = selosDe(conta()).ovelha;
-            if (atual && String(atual.igrejaId) !== String(igreja.id) &&
-                !confirm('Você já é ovelha da ' + atual.igrejaNome +
-                  '. Quer passar a ser ovelha da ' + igreja.nome + '?')) return;
-            conceder('ovelha', igreja, false);
-          };
-          var dica = corpo.querySelector('.rc-ovelha-dica') ||
-            document.createElement('p');
-          dica.className = 'rc-ovelha-dica';
-          dica.textContent = souPastor || souOvelha
-            ? 'Seu selo aparece no perfil e junto ao seu nome ao postar.'
-            : 'Ganha o selo de ovelha no perfil e esta igreja fica fixada pra você.';
-          if (!botaoExistente) {
-            var botoes = corpo.querySelector('.ig-botoes');
-            if (botoes) { corpo.insertBefore(botao, botoes); corpo.insertBefore(dica, botoes); }
-            else { corpo.appendChild(botao); corpo.appendChild(dica); }
-          }
         }
       }
       // Selos junto ao nome nos posts e comentários da igreja.
@@ -454,9 +700,10 @@
     estilo.id = 'rc-selos-css';
     estilo.textContent = css;
     document.head.appendChild(estilo);
+    sincronizarGeneroConta();
     sincronizarPastor();
     carregarNuvem();
-    decorarIgreja();
+    atualizarTudo();
     var caixa = document.getElementById('igreja-conteudo');
     if (caixa && typeof MutationObserver === 'function') {
       var agendado = false;
@@ -480,9 +727,15 @@
 
   window.RC_SELOS = {
     anexar: anexar, temSelo: temSelo, selosDe: selosDe,
+    generoDe: generoDe, definirGenero: definirGenero,
+    colorirNome: colorirNome,
+    alternarOvelha: alternarOvelha, sairOvelha: sairOvelha,
+    estadoOvelha: estadoOvelha, ovelhasDe: ovelhasDe,
     atualizar: atualizarTudo, decorarIgreja: decorarIgreja,
     estado: function () {
+      var c = conta();
       return { nuvem: nuvemOk, minhaIgreja: minhaIgreja(),
+        genero: c ? generoDe(c) : '',
         contas: Object.keys(lerRegistro().contas).length };
     }
   };

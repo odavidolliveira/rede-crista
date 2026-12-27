@@ -2414,6 +2414,7 @@ function alternarCabecalho(){
 <div id="continuar-lendo"></div>
 <div id="biblia-conteudo"><p class="muted">Toque em um livro para começar a ler.</p></div>
 <p class="muted">Toque num versículo para marcar o versículo inteiro. Toque duas vezes — ou segure e arraste — para selecionar só um trecho.</p>
+<div id="biblia-365"></div>
 <div class="card" id="card-diaria">
 <div class="diaria-topo"><span class="estrela-diaria" id="estrela-diaria" aria-hidden="true">★</span><div><b>Sua diária na Palavra</b><p class="muted" style="margin:4px 0">Use a Bíblia por 5 minutos para validar sua diária.</p></div></div>
 <div class="barra-diaria"><div id="barra-diaria"></div></div>
@@ -2421,7 +2422,7 @@ function alternarCabecalho(){
 <p class="muted" id="diaria-sequencia"></p>
 <p class="diaria-celebracao" id="diaria-celebracao" style="display:none"></p>
 </div>
-<div id="biblia-365"></div>
+
 <p class="muted">Almeida Corrigida e Fiel (ACF) — 66 livros. Texto bíblico: direitos dos respectivos detentores. Dados em JSON: projeto thiagobodruk/bible (GitHub).</p>
 </section>
 
@@ -2467,11 +2468,6 @@ function alternarCabecalho(){
 <button type="button" class="jogos-giro-seta" id="jogos-giro-prox" aria-label="Próximo jogo">›</button>
 </div>
 <div class="jogos-giro-contador" id="jogos-giro-contador"></div>
-<div class="jogos-giro-abas" id="jogos-giro-abas" role="tablist" aria-label="Tipo de jogo">
-<button type="button" role="tab" data-aba-jogos="3d" class="ativa" onclick="selecionarAbaJogosGiro('3d')">🎮 3D</button>
-<button type="button" role="tab" data-aba-jogos="animados" onclick="selecionarAbaJogosGiro('animados')">✨ Animados</button>
-<button type="button" role="tab" data-aba-jogos="salao" onclick="selecionarAbaJogosGiro('salao')">🏟️ Salão</button>
-</div>
 <div id="jogos-salao-wrap"></div>
 </section>
 
@@ -2713,13 +2709,24 @@ function alternarCabecalho(){
 <div class="card perfil-proprio">
 <div class="perfil-capa" id="perfil-capa">
 <div class="perfil-capa-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#f5d67b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.5-1.6-4-2.4-8-2.4v14c4 0 6.5.8 8 2.4 1.5-1.6 4-2.4 8-2.4v-14c-4 0-6.5.8-8 2.4z"/><path d="M12 6v14"/><path d="M12 8.2v4M10.2 10h3.6" stroke="#fff"/></svg>Rede Cristã</div>
-<div class="perfil-capa-versiculo">“Eis quão bom e quão suave é que os irmãos vivam em união!”<b>Salmos 133:1</b></div>
+<div class="perfil-capa-versiculo" id="perfil-capa-versiculo">“Eis quão bom e quão suave é que os irmãos vivam em união!”<b>Salmos 133:1</b></div>
 <button type="button" class="btn-trocar-capa" onclick="abrirOpcoesCapaPerfil(event)" title="Mudar a capa do perfil" aria-label="Mudar a capa do perfil" aria-haspopup="menu" aria-expanded="false" id="btn-trocar-capa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
 <div class="menu-capa" id="menu-capa" role="menu" style="display:none">
 <button type="button" role="menuitem" onclick="escolherCapaPerfil()">Abrir galeria</button>
+<button type="button" role="menuitem" id="btn-ajeitar-capa" style="display:none" onclick="ajeitarCapaAtual()">Ajeitar capa</button>
+<button type="button" role="menuitem" id="btn-versiculo-capa" onclick="alternarVersiculoCapa()">Tirar versículo da capa</button>
 <button type="button" role="menuitem" class="remover-capa" id="btn-remover-capa" onclick="removerCapaPeloMenu()">Remover capa</button>
 </div>
 <input id="ed-capa" type="file" accept="image/*" style="display:none" onchange="trocarCapaPerfil(this)">
+</div>
+<div class="ajuste-capa" id="ajuste-capa" style="display:none">
+<div class="ajuste-capa-previa" id="ajuste-capa-previa"><img id="ajuste-capa-img" alt="Prévia da capa" draggable="false"><div class="perfil-capa-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#f5d67b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.5-1.6-4-2.4-8-2.4v14c4 0 6.5.8 8 2.4 1.5-1.6 4-2.4 8-2.4v-14c-4 0-6.5.8-8 2.4z"/><path d="M12 6v14"/><path d="M12 8.2v4M10.2 10h3.6" stroke="#fff"/></svg>Rede Cristã</div><div class="perfil-capa-versiculo" id="ajuste-capa-versiculo">“Eis quão bom e quão suave é que os irmãos vivam em união!”<b>Salmos 133:1</b></div></div>
+<p class="ajuste-capa-dica">Arraste a foto ou use as barrinhas para ajeitar. O selinho Rede Cristã fica sempre no cantinho; o versículo é opcional.</p>
+<label class="ajuste-capa-linha">Zoom<input type="range" id="ajuste-capa-zoom" min="100" max="250" step="1" value="100" oninput="mexerAjusteCapa()"></label>
+<label class="ajuste-capa-linha">Para os lados<input type="range" id="ajuste-capa-x" min="0" max="100" step="1" value="50" oninput="mexerAjusteCapa()"></label>
+<label class="ajuste-capa-linha">Para cima/baixo<input type="range" id="ajuste-capa-y" min="0" max="100" step="1" value="50" oninput="mexerAjusteCapa()"></label>
+<label class="ajuste-capa-check"><input type="checkbox" id="ajuste-capa-mostrar-versiculo" checked onchange="mexerAjusteCapa()"> Mostrar o versículo na capa</label>
+<div class="ajuste-capa-botoes"><button type="button" class="secundario" onclick="cancelarAjusteCapa()">Cancelar</button><button type="button" id="btn-salvar-ajuste-capa" onclick="salvarAjusteCapa()">Salvar capa</button></div>
 </div>
 <div class="perfil-corpo">
 <div class="avatar" id="perfil-avatar"></div>
@@ -2745,12 +2752,19 @@ function alternarCabecalho(){
 </div>
 <div class="perfil-paineis">
 <button type="button" aria-expanded="false" onclick="rcAlternarPainelPerfil('card-segredos',this,'abrirConquistasPerfil')"><span>Conquistas</span><span>›</span></button>
-<button type="button" aria-expanded="false" onclick="rcAlternarPainelPerfil('card-diario',this,'abrirDiarioPerfil')"><span>Diário</span><span>›</span></button>
+<button type="button" class="rc-diario-destaque" id="btn-painel-diario" aria-expanded="false" aria-controls="card-diario" onclick="rcAlternarPainelPerfil('card-diario',this,'abrirDiarioPerfil')"><span>Diário</span><span>›</span></button>
 <button type="button" aria-expanded="false" onclick="rcAlternarPainelPerfil('card-circulo-perfil',this)"><span>Meu círculo</span><span>›</span></button>
 <button type="button" aria-expanded="false" onclick="rcAlternarPainelPerfil('card-minhas-publicacoes',this,'abrirPublicacoesPerfil')"><span>Minhas publicações</span><span>›</span></button>
 <button type="button" aria-expanded="false" onclick="rcAlternarPainelPerfil('card-cursos-perfil',this,'abrirCursosPerfil')"><span>Meus cursos</span><span>›</span></button>
 <button type="button" aria-expanded="false" onclick="rcAlternarPainelPerfil('card-meus-louvores',this,'abrirLouvoresPerfil')"><span>Meus louvores</span><span>›</span></button>
 </div>
+<div class="card" id="card-diario" style="display:none">
+<h3>Este é seu diário</h3>
+<p class="muted">Seu devocional guardado: versículos, notas e o que Deus falou com você. É privado — só você vê.</p>
+<div class="acoes"><button type="button" onclick="if(window.RC_B365)RC_B365.abrirDiario()">🎀 Abrir meu diário</button></div>
+<div id="diario-conteudo"></div>
+</div>
+
 </div>
 </div>
 
@@ -2798,19 +2812,19 @@ function alternarCabecalho(){
 <div class="acoes"><button class="secundario" onclick="irParaAba('cursos')">Ver todos os cursos</button></div>
 </div>
 
-<div class="card" id="card-diario" style="display:none">
-<h3>Este é seu diário</h3>
-<p class="muted">Seu devocional guardado: versículos, notas e o que Deus falou com você. É privado — só você vê.</p>
-<div class="acoes"><button type="button" onclick="if(window.RC_B365)RC_B365.abrirDiario()">🎀 Abrir meu diário</button></div>
-<div id="diario-conteudo"></div>
-</div>
-
 <div class="card" id="card-editar-perfil" style="display:none">
 <h3>Editar perfil</h3>
 <label>Nome</label>
 <input id="ed-nome">
 <label>@usuário</label>
 <input id="ed-usuario">
+<label>Masculino ou feminino</label>
+<select id="ed-genero">
+<option value="">Não informado</option>
+<option value="masculino">Masculino</option>
+<option value="feminino">Feminino</option>
+</select>
+<p class="muted" style="margin:2px 0 8px">Serve para a cor do nome: pastor azul, pastora rosa. O nome do criador continua dourado.</p>
 <label>Bio</label>
 <textarea id="ed-bio" placeholder="Fale um pouco de você e da sua fé"></textarea>
 <label>Foto de perfil</label>
@@ -3861,6 +3875,7 @@ function colorirNomeAutor(el,pessoa){
  if(!el) return el;
  el.classList.toggle('nome-criador',ehUsuarioCriador(pessoa));
  el.classList.toggle('nome-moderador',ehUsuarioModerador(pessoa));
+ if(window.RC_SELOS&&RC_SELOS.colorirNome)RC_SELOS.colorirNome(el,pessoa);
  return el;
 }
 async function carregarModeradores(){
@@ -4690,7 +4705,7 @@ setInterval(()=>{
 function caixaAnotacao(chave,tituloPublicacao){
  const caixa=document.createElement('div'); caixa.style.marginTop='14px';
  const rotulo=document.createElement('label'); rotulo.textContent='O que você entendeu / aprendeu?';
- const area=document.createElement('textarea');
+ const area=document.createElement('textarea'); area.className='anotacao-area';
  area.placeholder='Escreva com suas palavras o que Deus falou com você aqui...';
  area.value=anotacoes()[chave]||'';
  area.rows=4;
@@ -4701,7 +4716,7 @@ function caixaAnotacao(chave,tituloPublicacao){
   clearTimeout(timer);
   timer=setTimeout(()=>{ salvarAnotacao(chave,area.value); status.textContent='Salvo ✓'; },600);
  };
- const acoes=document.createElement('div'); acoes.className='acoes';
+ const acoes=document.createElement('div'); acoes.className='acoes anotacao-acoes';
  const salvar=document.createElement('button'); salvar.className='secundario'; salvar.textContent='Salvar anotação';
  salvar.onclick=()=>{ salvarAnotacao(chave,area.value); status.textContent='Salvo ✓'; };
  const publicarBtn=document.createElement('button'); publicarBtn.textContent='Publicar na Comunidade';
@@ -5178,7 +5193,7 @@ function renderizarCursos(){
   // Nao remontar se ja esta montado: remontar fecharia um curso em
   // video tocando aqui dentro quando a lista da comunidade atualiza.
   if(video){ video.style.display=''; if(!video.firstChild&&typeof renderizarCursosYoutube==='function') renderizarCursosYoutube(video); }
-  if(comunidade) comunidade.style.display='';
+  if(comunidade) comunidade.style.display='none'; // v81: sem lista empilhada da comunidade na vitrine
   if(ext){ ext.style.display=''; if(!ext.firstChild&&typeof renderizarCursosExternos==='function') renderizarCursosExternos(ext); }
  }
  renderizarDevocional();
@@ -5188,6 +5203,7 @@ function renderizarCursos(){
  if(aulaAberta!==null&&cursoAberto!==null) return renderizarAula(caixa,prog);
  if(cursoAberto!==null) return renderizarCurso(caixa,prog);
  renderizarCursosGiro(caixa);
+ return; // v81: vitrine é só introdução + card + (cursos-desafios.js); comunidade não empilha embaixo
  if(!comunidade) return;
  comunidade.innerHTML='';
  const hOutros=document.createElement('h3'); hOutros.className='filmes-secao';
@@ -5312,7 +5328,7 @@ function renderizarAula(caixa,prog){
  card.appendChild(caixaAnotacao('aula:'+curso.id+':'+aulaAberta,
   curso.titulo+' — Aula '+(aulaAberta+1)+': '+aula.titulo+(aula.ref?' ('+aula.ref+')':'')));
  const feitas=prog[curso.id]||[], jaFeita=feitas.includes(aulaAberta);
- const acoes=document.createElement('div'); acoes.className='acoes';
+ const acoes=document.createElement('div'); acoes.className='acoes aula-acoes';
  const concluir=document.createElement('button');
  concluir.textContent=jaFeita?'✓ Aula concluída · concluir de novo vale +10':'Marcar aula como concluída (+10 pontos)';
  concluir.onclick=()=>{
@@ -7198,32 +7214,49 @@ function aplicarCapaPerfil(){
  const reg=capaPerfilGuardada();
  const foto=reg&&reg.foto&&/^data:image\//.test(reg.foto)?reg.foto:'';
  capa.style.backgroundImage=foto?'url("'+foto+'")':'';
+ // v81: versículo opcional por conta; selinho fica sempre.
+ const versiculo=document.getElementById('perfil-capa-versiculo');
+ if(versiculo) versiculo.style.display=(reg&&reg.semVersiculo)?'none':'';
+ const selinho=capa.querySelector('.perfil-capa-logo');
+ if(selinho) selinho.style.display='';
 }
 function capaParaDataURL(arquivo){
+ // v81: devolve a foto-fonte pro ajuste (posição/zoom); o
+ // recorte final 960x360 acontece no Salvar capa.
  return new Promise((resolve,reject)=>{
   const img=new Image(), url=URL.createObjectURL(arquivo);
   img.onload=()=>{
    if(typeof analisarFotoImpropria==='function'&&analisarFotoImpropria(img).impropria){
     URL.revokeObjectURL(url); reject(new Error('foto-impropria')); return;
    }
-   const larg=960, alt=360, escala=Math.max(larg/img.width,alt/img.height);
-   const cv=document.createElement('canvas'); cv.width=larg; cv.height=alt;
-   const dw=img.width*escala, dh=img.height*escala;
-   cv.getContext('2d').drawImage(img,(larg-dw)/2,(alt-dh)/2,dw,dh);
-   URL.revokeObjectURL(url); resolve(cv.toDataURL('image/jpeg',0.78));
+   const escala=Math.min(1,1280/Math.max(img.width,img.height));
+   const cv=document.createElement('canvas');
+   cv.width=Math.max(1,Math.round(img.width*escala));
+   cv.height=Math.max(1,Math.round(img.height*escala));
+   cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+   URL.revokeObjectURL(url); resolve(cv.toDataURL('image/jpeg',0.82));
   };
   img.onerror=reject; img.src=url;
  });
 }
-async function guardarCapaPerfil(foto){
- const reg={foto:foto||'',em:Date.now()};
+async function guardarCapaPerfil(foto,opcoes){
+ // v81: opcoes.semVersiculo/ajuste opcionais; foto null/undefined
+ // mantém a foto atual. O registro inteiro (foto+escolha) viaja
+ // no blob de sincronização que já existe, sem SQL novo.
+ const antes=capaPerfilGuardada()||{};
+ const reg={...antes,
+  foto:(foto===undefined||foto===null)?(antes.foto||''):foto,
+  em:Date.now()};
+ if(opcoes&&opcoes.semVersiculo!==undefined) reg.semVersiculo=!!opcoes.semVersiculo;
+ if(opcoes&&opcoes.ajuste) reg.ajuste=opcoes.ajuste;
  if(!gravarCapaPerfilLocal(reg)) return false;
+ const fotoMudou=reg.foto!==(antes.foto||'');
  if(!MODO_NUVEM){
   const conta=contaLogada();
-  if(conta){ conta.capa=foto||''; gravarLS(LS_CONTAS,contas().map(c=>c.id===conta.id?conta:c)); }
+  if(conta){ conta.capa=reg.foto; conta.capaSemVersiculo=!!reg.semVersiculo; gravarLS(LS_CONTAS,contas().map(c=>c.id===conta.id?conta:c)); }
  }else if(perfilNuvem){
-  perfilNuvem.capa=foto||'';
-  try{ await sb.from('perfis').update({capa:foto||''}).eq('id',perfilNuvem.id); }catch(e){}
+  perfilNuvem.capa=reg.foto; perfilNuvem.capaSemVersiculo=!!reg.semVersiculo;
+  if(fotoMudou){ try{ await sb.from('perfis').update({capa:reg.foto}).eq('id',perfilNuvem.id); }catch(e){} }
   try{ agendarSincronizacao(); }catch(e){}
  }
  aplicarCapaPerfil();
@@ -7232,8 +7265,8 @@ async function guardarCapaPerfil(foto){
 async function trocarCapaPerfil(campo){
  const arquivo=campo&&campo.files&&campo.files[0]; if(!arquivo) return;
  try{
-  const foto=await capaParaDataURL(arquivo);
-  if(!await guardarCapaPerfil(foto)) alert('Não consegui guardar a capa (armazenamento cheio). Tente uma foto menor.');
+  const fonte=await capaParaDataURL(arquivo);
+  abrirAjusteCapa(fonte); // v81: ajeitar antes de postar
  }catch(e){
   alert(e&&e.message==='foto-impropria'?'Essa foto foi barrada pelo filtro da Rede Cristã: ela parece mostrar corpo exposto/nudez, e foto assim não entra aqui. Se foi engano, escolha outra foto.':'Não consegui ler essa foto.');
  }
@@ -7257,6 +7290,11 @@ function abrirOpcoesCapaPerfil(ev){
   const temCapa=!!(reg&&reg.foto&&/^data:image\//.test(reg.foto));
   const remover=document.getElementById('btn-remover-capa');
   if(remover) remover.style.display=temCapa?'block':'none';
+  const ajeitar=document.getElementById('btn-ajeitar-capa');
+  if(ajeitar) ajeitar.style.display=temCapa?'block':'none';
+  const btnVersiculo=document.getElementById('btn-versiculo-capa');
+  if(btnVersiculo) btnVersiculo.textContent=(reg&&reg.semVersiculo)
+   ?'Mostrar versículo na capa':'Tirar versículo da capa';
  }
  menu.style.display=abrir?'flex':'none';
  const btn=document.getElementById('btn-trocar-capa');
@@ -7277,6 +7315,125 @@ document.addEventListener('click',function(ev){
  if(ev.target&&ev.target.closest&&ev.target.closest('#menu-capa,#btn-trocar-capa')) return;
  fecharOpcoesCapaPerfil();
 });
+// ===== v81: ajeitar a capa + versículo opcional =====
+// Prévia leve: só transform na imagem e três barrinhas; sem
+// animação nem biblioteca. Salvar assa posição/zoom no recorte
+// 960x360, então quem visita vê a capa já ajeitada.
+let ajusteCapaAtual=null;
+function abrirAjusteCapa(fonte){
+ const painel=document.getElementById('ajuste-capa');
+ const previa=document.getElementById('ajuste-capa-previa');
+ const imgEl=document.getElementById('ajuste-capa-img');
+ if(!painel||!previa||!imgEl) return;
+ const img=new Image();
+ img.onload=()=>{
+  ajusteCapaAtual={img,fonte,dw:0,dh:0,dx:0,dy:0};
+  document.getElementById('ajuste-capa-zoom').value='100';
+  document.getElementById('ajuste-capa-x').value='50';
+  document.getElementById('ajuste-capa-y').value='50';
+  const reg=capaPerfilGuardada();
+  document.getElementById('ajuste-capa-mostrar-versiculo').checked=!(reg&&reg.semVersiculo);
+  imgEl.src=fonte;
+  painel.style.display='block';
+  prepararArrastoAjusteCapa(previa);
+  mexerAjusteCapa();
+  try{ painel.scrollIntoView({block:'nearest'}); }catch(e){}
+ };
+ img.onerror=()=>alert('Não consegui ler essa foto.');
+ img.src=fonte;
+}
+function valoresAjusteCapa(){
+ const zoom=Math.min(250,Math.max(100,Number(document.getElementById('ajuste-capa-zoom').value)||100));
+ const x=Math.min(100,Math.max(0,Number(document.getElementById('ajuste-capa-x').value)||0));
+ const y=Math.min(100,Math.max(0,Number(document.getElementById('ajuste-capa-y').value)||0));
+ return {zoom,x,y};
+}
+function mexerAjusteCapa(){
+ const previa=document.getElementById('ajuste-capa-previa');
+ const imgEl=document.getElementById('ajuste-capa-img');
+ const versiculo=document.getElementById('ajuste-capa-versiculo');
+ const mostrar=document.getElementById('ajuste-capa-mostrar-versiculo');
+ if(versiculo&&mostrar) versiculo.style.display=mostrar.checked?'':'none';
+ if(!ajusteCapaAtual||!previa||!imgEl) return;
+ const W=previa.clientWidth, H=previa.clientHeight;
+ if(!W||!H) return;
+ const {zoom,x,y}=valoresAjusteCapa();
+ const img=ajusteCapaAtual.img;
+ const escala=Math.max(W/img.width,H/img.height)*(zoom/100);
+ const dw=img.width*escala, dh=img.height*escala;
+ const dx=(W-dw)*(x/100), dy=(H-dh)*(y/100);
+ ajusteCapaAtual.dw=dw; ajusteCapaAtual.dh=dh;
+ ajusteCapaAtual.dx=dx; ajusteCapaAtual.dy=dy;
+ imgEl.style.width=dw+'px'; imgEl.style.height=dh+'px';
+ imgEl.style.transform='translate('+dx+'px,'+dy+'px)';
+}
+function prepararArrastoAjusteCapa(previa){
+ if(previa.dataset.arrastoPronto==='1') return;
+ previa.dataset.arrastoPronto='1';
+ let arrasto=null;
+ previa.addEventListener('pointerdown',function(ev){
+  if(!ajusteCapaAtual) return;
+  arrasto={px:ev.clientX,py:ev.clientY,dx:ajusteCapaAtual.dx,dy:ajusteCapaAtual.dy};
+  try{ previa.setPointerCapture(ev.pointerId); }catch(e){}
+ });
+ previa.addEventListener('pointermove',function(ev){
+  if(!arrasto||!ajusteCapaAtual) return;
+  const W=previa.clientWidth, H=previa.clientHeight;
+  const dw=ajusteCapaAtual.dw, dh=ajusteCapaAtual.dh;
+  const dx=Math.min(0,Math.max(W-dw,arrasto.dx+(ev.clientX-arrasto.px)));
+  const dy=Math.min(0,Math.max(H-dh,arrasto.dy+(ev.clientY-arrasto.py)));
+  if(dw>W) document.getElementById('ajuste-capa-x').value=String(Math.round(dx/(W-dw)*100));
+  if(dh>H) document.getElementById('ajuste-capa-y').value=String(Math.round(dy/(H-dh)*100));
+  mexerAjusteCapa();
+ });
+ const fim=()=>{ arrasto=null; };
+ previa.addEventListener('pointerup',fim);
+ previa.addEventListener('pointercancel',fim);
+}
+function fecharAjusteCapa(){
+ const painel=document.getElementById('ajuste-capa');
+ if(painel) painel.style.display='none';
+ ajusteCapaAtual=null;
+}
+function cancelarAjusteCapa(){ fecharAjusteCapa(); }
+async function salvarAjusteCapa(){
+ if(!ajusteCapaAtual) return;
+ const {zoom,x,y}=valoresAjusteCapa();
+ const img=ajusteCapaAtual.img;
+ const larg=960, alt=360;
+ const escala=Math.max(larg/img.width,alt/img.height)*(zoom/100);
+ const dw=img.width*escala, dh=img.height*escala;
+ const cv=document.createElement('canvas'); cv.width=larg; cv.height=alt;
+ cv.getContext('2d').drawImage(img,(larg-dw)*(x/100),(alt-dh)*(y/100),dw,dh);
+ const foto=cv.toDataURL('image/jpeg',0.78);
+ const mostrar=document.getElementById('ajuste-capa-mostrar-versiculo');
+ const ok=await guardarCapaPerfil(foto,{
+  semVersiculo:!(mostrar&&mostrar.checked),
+  ajuste:{zoom,x,y}});
+ if(!ok){ alert('Não consegui guardar a capa (armazenamento cheio). Tente uma foto menor.'); return; }
+ fecharAjusteCapa();
+}
+function ajeitarCapaAtual(){
+ fecharOpcoesCapaPerfil();
+ const reg=capaPerfilGuardada();
+ if(reg&&reg.foto&&/^data:image\//.test(reg.foto)) abrirAjusteCapa(reg.foto);
+}
+async function alternarVersiculoCapa(){
+ fecharOpcoesCapaPerfil();
+ const reg=capaPerfilGuardada();
+ await guardarCapaPerfil(null,{semVersiculo:!(reg&&reg.semVersiculo)});
+}
+function capaSemVersiculoPessoa(pessoa){
+ // Escolha daquela pessoa: campo da conta (modo local/nuvem
+ // própria) ou a gaveta dela neste aparelho. Sem SQL, a
+ // visita na nuvem ainda não recebe esse campo de outra conta.
+ if(!pessoa) return false;
+ if(pessoa.capaSemVersiculo!==undefined) return !!pessoa.capaSemVersiculo;
+ try{
+  const reg=lerLS(LS_CAPA_PERFIL,{})[pessoa.id];
+  return !!(reg&&reg.semVersiculo);
+ }catch(e){ return false; }
+}
 let capaPublicaOk=null;
 async function buscarCapaPessoa(pessoa,capaEl){
  if(!MODO_NUVEM||!sb||!pessoa||!pessoa.id||capaPublicaOk===false) return;
@@ -7317,6 +7474,7 @@ async function salvarPerfil(){
  const lista=contas().map(c=>c.id===conta.id?conta:c);
  if(!gravarLS(LS_CONTAS,lista)) return alert('Não consegui salvar (foto grande demais ou armazenamento cheio). Tente uma foto menor.');
  document.getElementById('ed-foto').value='';
+ if(window.RC_SELOS&&RC_SELOS.definirGenero)RC_SELOS.definirGenero(document.getElementById('ed-genero').value);
  atualizarTela();
  alert('Perfil salvo neste aparelho.');
 }
@@ -8428,6 +8586,8 @@ function atualizarTela(){
   document.getElementById('ed-nome').value=conta.nome;
   document.getElementById('ed-usuario').value=conta.usuario;
   document.getElementById('ed-bio').value=conta.bio||'';
+  const elGenero=document.getElementById('ed-genero');
+  if(elGenero)elGenero.value=(window.RC_SELOS&&RC_SELOS.generoDe)?RC_SELOS.generoDe(conta):(conta.genero||'');
   try{ aplicarCapaPerfil(); atualizarLinhaArcaPerfil(); }catch(e){}
   document.getElementById('total').textContent=MODO_NUVEM?postsNuvem.filter(p=>p.autor_id===conta.id).length:lerLS(LS_POSTS,[]).filter(p=>p.autorId===conta.id).length;
  }
@@ -8688,6 +8848,7 @@ async function salvarPerfilNuvem(){
  const {data,error}=await sb.from('perfis').update(dados).eq('id',perfilNuvem.id).select().single();
  if(error) return alert('Não consegui salvar: '+error.message);
  perfilNuvem={...data,email:perfilNuvem.email};
+ if(window.RC_SELOS&&RC_SELOS.definirGenero)RC_SELOS.definirGenero(document.getElementById('ed-genero').value);
  document.getElementById('ed-foto').value='';
  await carregarPostsNuvem(); atualizarTela();
  alert('Perfil salvo na nuvem.');
@@ -9204,6 +9365,7 @@ function renderizarPerfilPublico(caixa){
  const capa=document.createElement('div'); capa.className='perfil-visita-capa';
  capa.innerHTML='<div class="perfil-capa-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#f5d67b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.5-1.6-4-2.4-8-2.4v14c4 0 6.5.8 8 2.4 1.5-1.6 4-2.4 8-2.4v-14c-4 0-6.5.8-8 2.4z"/><path d="M12 6v14"/><path d="M12 8.2v4M10.2 10h3.6" stroke="#fff"/></svg>Rede Cristã</div>'
   +'<div class="perfil-capa-versiculo">“Eis quão bom e quão suave é que os irmãos vivam em união!”<b>Salmos 133:1</b></div>';
+ try{ if(capaSemVersiculoPessoa(pessoa)){ const v=capa.querySelector('.perfil-capa-versiculo'); if(v) v.style.display='none'; } }catch(e){}
  if(pessoa.capa&&/^data:image\//.test(pessoa.capa)) capa.style.backgroundImage='url("'+pessoa.capa+'")';
  else try{ buscarCapaPessoa(pessoa,capa); }catch(e){}
  const corpo=document.createElement('div'); corpo.className='perfil-visita-corpo';
@@ -10122,6 +10284,10 @@ function renderizarConversas(manterTexto){
  const caixa=document.getElementById('conversas-conteudo'); if(!caixa) return;
  iniciarPollingChat();
  const textoDigitado=manterTexto?(document.getElementById('chat-texto')||{}).value:'';
+ const rolagemAntigaChat=caixa.querySelector('.chat-mensagens');
+ const chatRolagemNoFim=!rolagemAntigaChat||
+  rolagemAntigaChat.scrollHeight-rolagemAntigaChat.scrollTop-
+   rolagemAntigaChat.clientHeight<80;
  caixa.innerHTML='';
  const conta=contaAtual();
  if(!conta){
@@ -10147,6 +10313,7 @@ function renderizarConversas(manterTexto){
   caixa.appendChild(voltar);
   const cab=document.createElement('div'); cab.className='card';
   cab.appendChild(linhaPessoa(pessoa,false));
+  cab.classList.add('chat-cabecalho');
   const bloqueado=estaBloqueado(conversaAberta);
   const acoesChat=document.createElement('div'); acoesChat.className='acoes-chat-icones';
   if(bloqueado){
@@ -10154,21 +10321,32 @@ function renderizarConversas(manterTexto){
    rotBloq.textContent='Bloqueado por você';
    acoesChat.appendChild(rotBloq);
   }
-  const btnBloquear=document.createElement('button');
-  btnBloquear.className=bloqueado?'secundario':'perigo';
-  btnBloquear.textContent=bloqueado?'✅':'🚫';
-  btnBloquear.title=bloqueado?'Desbloquear':'Bloquear';
-  btnBloquear.setAttribute('aria-label',btnBloquear.title);
+  const btnLapis=document.createElement('button'); btnLapis.type='button';
+  btnLapis.className='btn-lapis-chat'; btnLapis.textContent='✏️';
+  btnLapis.title='Opções da conversa';
+  btnLapis.setAttribute('aria-label','Opções da conversa: tema, bloquear e apagar');
+  btnLapis.setAttribute('aria-expanded','false');
+  const menuLapis=document.createElement('div');
+  menuLapis.className='chat-menu-lapis'; menuLapis.style.display='none';
+  btnLapis.onclick=()=>{
+   const abrirMenu=menuLapis.style.display==='none';
+   menuLapis.style.display=abrirMenu?'flex':'none';
+   btnLapis.setAttribute('aria-expanded',abrirMenu?'true':'false');
+  };
+  const btnTemaChat=document.createElement('button'); btnTemaChat.type='button';
+  btnTemaChat.className='chat-menu-item';
+  btnTemaChat.textContent='🎨 Tema da conversa';
+  btnTemaChat.onclick=()=>{ chatPainel=chatPainel==='editar'?'':'editar'; renderizarConversas(true); };
+  const btnBloquear=document.createElement('button'); btnBloquear.type='button';
+  btnBloquear.className='chat-menu-item'+(bloqueado?'':' perigo');
+  btnBloquear.textContent=bloqueado?'✅ Desbloquear':'🚫 Bloquear';
   btnBloquear.onclick=()=>alternarBloqueio(pessoa);
-  const btnEditarChat=document.createElement('button'); btnEditarChat.className='secundario';
-  btnEditarChat.textContent='🎨';
-  btnEditarChat.title='Editar chat';
-  btnEditarChat.setAttribute('aria-label','Editar chat');
-  btnEditarChat.onclick=()=>{ chatPainel=chatPainel==='editar'?'':'editar'; renderizarConversas(true); };
-  acoesChat.appendChild(btnEditarChat);
-  acoesChat.appendChild(btnBloquear);
-  acoesChat.appendChild(botaoLixeira(pessoa,false));
+  const btnApagarChat=botaoLixeira(pessoa,true);
+  btnApagarChat.classList.add('chat-menu-item');
+  menuLapis.append(btnTemaChat,btnBloquear,btnApagarChat);
+  acoesChat.appendChild(btnLapis);
   cab.appendChild(acoesChat);
+  cab.appendChild(menuLapis);
   if(MODO_NUVEM&&bloqueiosSemTabela){
    const avisoBloq=document.createElement('p'); avisoBloq.className='muted';
    avisoBloq.textContent='O bloqueio ainda está sendo ligado: por enquanto ele vale só neste aparelho. Este recurso ainda está sendo ligado.';
@@ -10185,13 +10363,15 @@ function renderizarConversas(manterTexto){
   if(estiloAtualChat.fundo!=='padrao') chat.dataset.fundo=estiloAtualChat.fundo;
   if(estiloAtualChat.bolha!=='padrao') chat.dataset.bolha=estiloAtualChat.bolha;
   if(chatPainel==='editar') chat.appendChild(painelEditarChat());
+  const rolagem=document.createElement('div'); rolagem.className='chat-mensagens';
+  rolagem.setAttribute('aria-label','Mensagens da conversa');
   const msgs=minhasMensagens().filter(m=>
    (m.remetente_id===conta.id&&m.destinatario_id===conversaAberta)||
    (m.remetente_id===conversaAberta&&m.destinatario_id===conta.id));
   if(!msgs.length){
    const vazio=document.createElement('p'); vazio.className='muted';
    vazio.textContent='Nenhuma mensagem ainda. Diga um olá, com a paz do Senhor.';
-   chat.appendChild(vazio);
+   rolagem.appendChild(vazio);
   }
   msgs.forEach(m=>{
    const balao=document.createElement('div');
@@ -10203,15 +10383,17 @@ function renderizarConversas(manterTexto){
    const hora=document.createElement('span'); hora.className='hora';
    hora.textContent=new Date(m.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
     +(m.remetente_id===conta.id?(m.lida?' · lida':' · enviada'):'');
-   balao.append(t,hora); chat.appendChild(balao);
+   balao.append(t,hora); rolagem.appendChild(balao);
   });
   if(bloqueado){
    const aviso=document.createElement('p'); aviso.className='muted';
    aviso.textContent='Você bloqueou esta pessoa: ela não consegue te mandar mensagem e você também não envia. O histórico acima fica guardado. Toque em Desbloquear para voltar a conversar.';
-   chat.appendChild(aviso);
+   rolagem.appendChild(aviso);
+   chat.appendChild(rolagem);
    caixa.appendChild(chat);
-   return;
-  }
+   requestAnimationFrame(()=>{ if(chatRolagemNoFim) rolagem.scrollTop=rolagem.scrollHeight; });
+  } else {
+  chat.appendChild(rolagem);
   const limite=estadoLimiteMensagem(conversaAberta);
   if(!limite.noCirculo) chat.appendChild(avisoLimiteMensagem(pessoa,limite));
   const envio=document.createElement('div'); envio.className='chat-envio';
@@ -10240,16 +10422,19 @@ function renderizarConversas(manterTexto){
   if(!limite.travado&&chatPainel==='emoji') chat.appendChild(painelEmojisChat(area));
   if(!limite.travado&&chatPainel==='compartilhar') chat.appendChild(painelCompartilharChat());
   caixa.appendChild(chat);
-  return;
+  requestAnimationFrame(()=>{ if(chatRolagemNoFim) rolagem.scrollTop=rolagem.scrollHeight; });
+  }
  }
- // Lista de conversas: uma por pessoa, última mensagem primeiro
+ // Lista de conversas: uma por pessoa, última mensagem primeiro.
+ // Fica EM CIMA sempre (estilo WhatsApp): com conversa aberta,
+ // ela entra embaixo da lista, sem a lista sumir.
  const porPessoa={};
  minhasMensagens().forEach(m=>{
   const outro=m.remetente_id===conta.id?m.destinatario_id:m.remetente_id;
   if(!porPessoa[outro]||m.criado_em>porPessoa[outro].criado_em) porPessoa[outro]=m;
  });
  const ids=Object.keys(porPessoa).sort((a,b)=>porPessoa[b].criado_em.localeCompare(porPessoa[a].criado_em));
- if(!ids.length){
+ if(!ids.length&&!conversaAberta){
   const card=document.createElement('div'); card.className='card';
   const p=document.createElement('p'); p.className='muted';
   p.textContent='Nenhuma conversa ainda. Encontre uma pessoa no seu círculo, dentro do Perfil, e toque em Conversar.';
@@ -10263,10 +10448,12 @@ function renderizarConversas(manterTexto){
   pPend.textContent='📁 '+previaMensagemChat(compartilhamentoPendente)+' — toque numa conversa para enviar para essa pessoa.';
   avisoPend.appendChild(pPend); caixa.appendChild(avisoPend);
  }
+ if(ids.length){
  const card=document.createElement('div'); card.className='card';
  ids.forEach(id=>{
   const pessoa=pessoaConhecida(id), ultima=porPessoa[id], nl=naoLidasDe(id);
-  const item=document.createElement('div'); item.className='conversa-item';
+  const item=document.createElement('div'); item.className='conversa-item'+(id===conversaAberta?' ativa':'');
+  if(id===conversaAberta) item.setAttribute('aria-current','true');
   const linha=document.createElement('button'); linha.className='conversa-linha';
   linha.appendChild(montarAvatar(pessoa,true));
   const quem=document.createElement('div'); quem.className='quem';
@@ -10287,7 +10474,10 @@ function renderizarConversas(manterTexto){
   item.append(linha,botaoLixeira(pessoa,false));
   card.appendChild(item);
  });
- caixa.appendChild(card);
+ if(conversaAberta&&caixa.firstChild)
+  caixa.insertBefore(card,caixa.firstChild);
+ else caixa.appendChild(card);
+ }
 }
 
 // ===== Notificações (sininho) =====
@@ -10636,6 +10826,7 @@ const JOGOS_CONVIDAVEIS={arca:'De dois em dois',infiltrado:'Cidadão ou Infiltra
 const LS_CONVITES_JOGO='rc_convites_jogo';
 const CONVITE_JOGO_VALIDADE=90000;
 let canalPresenca=null, donoPresenca=null, presencaConectada=false;
+let presencaIniciadaEm=0, presencaOuvinteVisibilidade=false;
 let pessoasOnline={}, convitesEnviados={}, conviteAguardandoSala=null;
 let modalConvite=null, popupConvite=null, popupConviteTimer=null;
 function gerarCodigoConvite(){
@@ -10680,16 +10871,41 @@ function removerConviteJogo(id){
 function atualizarOnlineJogos(){
  const el=document.getElementById('online-jogos'); if(!el) return;
  const conta=contaAtual();
- if(!conta){ el.textContent=''; return; }
- const n=Object.keys(pessoasOnline).length;
- el.textContent=n?('🟢 '+n+' online'):'🟢 só você online';
+ if(!conta){ el.textContent=''; el.removeAttribute('title'); return; }
+ const outros=Object.values(pessoasOnline)
+  .sort((a,b)=>String(a.nome||'').localeCompare(String(b.nome||''),'pt-BR'));
+ const total=outros.length+1; // você + todo mundo
+ const meuNome=(conta.nome||conta.usuario||'Você').split(' ')[0];
+ const nomes=[meuNome+' (você)'].concat(
+  outros.map(p=>(p.nome||p.usuario||'Membro').split(' ')[0]));
+ el.textContent='🟢 '+total+' online: '+
+  nomes.slice(0,4).join(', ')+
+  (nomes.length>4?' e mais '+(nomes.length-4):'')+
+  (presencaConectada?'':' · conectando…');
+ el.title='Online agora: '+nomes.join(', ');
 }
+
 function iniciarPresencaConvites(){
  const conta=contaAtual();
  if(!MODO_NUVEM||!sb||!conta||!conta.id) return;
- if(canalPresenca&&donoPresenca===conta.id) return;
+ if(canalPresenca&&donoPresenca===conta.id&&
+    (presencaConectada||Date.now()-presencaIniciadaEm<15000)) return;
  pararPresencaConvites();
  donoPresenca=conta.id;
+ presencaIniciadaEm=Date.now();
+ if(!presencaOuvinteVisibilidade){
+  presencaOuvinteVisibilidade=true;
+  document.addEventListener('visibilitychange',()=>{
+   if(document.visibilityState!=='visible') return;
+   const c=contaAtual(); if(!c) return;
+   if(!canalPresenca||!presencaConectada||donoPresenca!==c.id){
+    iniciarPresencaConvites(); return;
+   }
+   try{ canalPresenca.track({id:String(c.id),nome:c.nome||'',
+    usuario:c.usuario||'',em:Date.now()}); }catch(e){}
+   atualizarOnlineJogos();
+  });
+ }
  let canal;
  try{
   canal=sb.channel('rede-presenca-convites',{
@@ -10705,7 +10921,7 @@ function iniciarPresencaConvites(){
    const entradas=estado[chave]||[];
    if(!entradas.length) return;
    const p=entradas[entradas.length-1];
-   const id=String(p.id||chave);
+   const id=String(chave);
    if(id===String(conta.id)) return;
    if(typeof estaBloqueado==='function'&&estaBloqueado(id)) return;
    mapa[id]={id,nome:p.nome||'Membro da comunidade',usuario:p.usuario||''};
@@ -13202,7 +13418,7 @@ function textoProgressoTelaJogo(id){
 // grade somem juntos e voltam juntos no Voltar.
 let rolagemBibliotecaJogos=null;
 function mostrarBibliotecaJogos(mostrar){
- ['jogos-titulo','jogos-apresentacao','jogos-secao-3d','jogo-jesus-conteudo','jogos-conteudo','jogos-giro-info','jogos-giro-controles','jogos-giro-contador','jogos-giro-abas','jogos-salao-wrap'].forEach(idEl=>{
+ ['jogos-titulo','jogos-apresentacao','jogos-secao-3d','jogo-jesus-conteudo','jogos-conteudo','jogos-giro-info','jogos-giro-controles','jogos-giro-contador','jogos-salao-wrap'].forEach(idEl=>{
   const e=document.getElementById(idEl); if(e) e.hidden=!mostrar;
  });
 }
@@ -17570,7 +17786,7 @@ function renderizarPastaRede(){
   const p=document.createElement('p'); p.className='muted';
   p.textContent='Nada em avaliação agora. Adicione um louvor e chame o colegiado para votar.';
   card.appendChild(p);
- }else{ const carE=document.createElement('div'); carE.className='louvor-carrossel'; avaliacao.forEach(item=>carE.appendChild(linhaBiblioteca(item,null))); card.appendChild(carE); }
+ }else{ const carE=document.createElement('div'); carE.className='louvor-carrossel louvor-avaliacao'; avaliacao.forEach(item=>carE.appendChild(linhaBiblioteca(item,null))); card.appendChild(carE); }
  caixa.appendChild(card);
 }
 carregarLouvores().then(()=>{ try{ renderizarLouvor(); }catch(e){} });
@@ -20687,7 +20903,7 @@ document.addEventListener('visibilitychange',function(){
   if(aviso&&detalhes&&aviso.parentNode!==detalhes) detalhes.appendChild(aviso);
   var fugir=document.querySelector('.perfil-acoes button[onclick="sair()"]');
   if(fugir&&termos&&fugir.parentNode!==termos){
-   fugir.className='rc-sair-discreto'; fugir.textContent='Sair da conta';
+   fugir.className='rc-sair-discreto'; fugir.textContent='Fugir 🏃';
    termos.appendChild(fugir);
   }
   var editar=document.getElementById('card-editar-perfil');
@@ -20725,22 +20941,100 @@ document.addEventListener('visibilitychange',function(){
 // celular fraco ela demora mais que os 6s antigos e o jogo nunca
 // reabria; sem conta ou sem snapshot, nao faz nada. Se a pessoa
 // ja abriu outra coisa na mao, nao arranca ela de la.
+// v81: snapshot validado antes de restaurar (sala quebrada,
+// morta ou de outra conta nao reabre; ver aplicar-biblia-chat).
 (function(){
+ var CHAVE='rc_jogo_em_andamento';
+ var JOGOS_SNAP={jesus:1,davi:1,saul:1,escolhe:1,golias:1,arca:1,
+  egito:1,viuva:1,memoria:1,ovelhadoku:1,infiltrado:1,desenho:1,
+  stop:1,uno:1,salve:1};
+ // Carimba o dono em todo snapshot gravado daqui pra frente,
+ // sem mudar o formato que cada jogo grava.
+ try{
+  if(!window.__rcSnapshotDono){
+   window.__rcSnapshotDono=true;
+   var gravarOriginal=localStorage.setItem.bind(localStorage);
+   localStorage.setItem=function(chave,valor){
+    try{
+     if(chave===CHAVE&&typeof contaAtual==='function'){
+      var c=contaAtual();
+      if(c&&c.id){
+       var obj=JSON.parse(valor);
+       if(obj&&obj.jogo&&String(obj.donoId||'')!==String(c.id)){
+        obj.donoId=String(c.id);
+        valor=JSON.stringify(obj);
+       }
+      }
+     }
+    }catch(e){}
+    return gravarOriginal(chave,valor);
+   };
+  }
+ }catch(e){}
+ function snapshotValido(snap){
+  if(!snap||typeof snap!=='object'||!JOGOS_SNAP[snap.jogo])
+   return false;
+  var salvoEm=Number(snap.salvoEm)||0;
+  var idade=Date.now()-salvoEm;
+  if(!salvoEm||idade<-10*60*1000||idade>7*24*60*60*1000)
+   return false;
+  if(snap.fase!=null&&
+     (typeof snap.fase!=='number'||!isFinite(snap.fase)||snap.fase<0))
+   return false;
+  var estado=snap.estado;
+  if(estado==null) return true; // avanço de fase (jesus/egito)
+  if(typeof estado!=='object') return false;
+  var partida=estado.partida, publica=estado.publica;
+  if(partida&&partida.fase==='fim') return false;
+  if(publica&&publica.fase==='fim'&&!partida) return false;
+  if(partida&&partida.jogadores!=null&&
+     (!Array.isArray(partida.jogadores)||!partida.jogadores.length))
+   return false;
+  if(publica&&publica.jogadores!=null&&
+     (!Array.isArray(publica.jogadores)||!publica.jogadores.length))
+   return false;
+  if(estado.sala){
+   // Sala multiplayer: sem partida/pública, com código
+   // estranho ou parada há +12h, ela está morta — não
+   // restaura sala quebrada (o progresso salvo fica).
+   if(!partida&&!publica) return false;
+   if(!/^[A-Za-z0-9-]{3,16}$/.test(String(estado.sala.codigo||'')))
+    return false;
+   if(idade>12*60*60*1000) return false;
+  }
+  return true;
+ }
  var snap=null;
- try{ snap=JSON.parse(localStorage.getItem('rc_jogo_em_andamento')||'null'); }catch(e){}
+ try{ snap=JSON.parse(localStorage.getItem(CHAVE)||'null'); }catch(e){}
  if(!snap||!snap.jogo) return;
- if(Date.now()-(snap.salvoEm||0)>7*24*60*60*1000) return;
+ if(!snapshotValido(snap)){
+  try{ localStorage.removeItem(CHAVE); }catch(e){}
+  return;
+ }
+ function abaAtiva(){
+  var ativa=document.querySelector('section.page.active');
+  return ativa?ativa.id:'';
+ }
  var tentativas=0;
  var timer=setInterval(function(){
   tentativas++;
   var conta=(typeof contaAtual==='function')?contaAtual():null;
   if(!conta){ if(tentativas>200) clearInterval(timer); return; }
   clearInterval(timer);
+  // Snapshot de outra conta neste aparelho: não restaura
+  // nesta conta (e não apaga: pode ser da outra mesmo).
+  if(snap.donoId&&String(snap.donoId)!==String(conta.id)) return;
+  // A pessoa já foi pra outra aba enquanto a conta carregava:
+  // não arranca ela de lá pra sala do jogo.
+  var aba=abaAtiva();
+  if(aba&&aba!=='inicio'&&aba!=='jogos') return;
   if(document.querySelector('.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela')) return; // ja tem jogo aberto
   var telaJogo=document.getElementById('jogo-tela-conteudo');
   if(telaJogo&&!telaJogo.hidden&&telaJogo.children.length) return;
   try{ if(typeof irParaAba==='function') irParaAba('jogos'); }catch(e){}
   setTimeout(function(){
+   var aba2=abaAtiva();
+   if(aba2&&aba2!=='jogos') return;
    try{
     if(snap.jogo==='jesus'){
      if(typeof abrirJogoJesus==='function')
@@ -20753,6 +21047,7 @@ document.addEventListener('visibilitychange',function(){
   },350);
  },300);
 })();
+
 </script>
 <script>
 // Sugestao de login/senha salvo do Android so nos campos de
@@ -21271,8 +21566,69 @@ window.abrirPastasPublicasLouvor=function(){
  if(caixa&&caixa.scrollIntoView) caixa.scrollIntoView({behavior:'smooth',block:'start'});
 };
 </script>
+<style id="rc-jogos-cursos-v81">
+/* v81 (David, 27/12/2026): anotação sem ajuste de tamanho e
+   botões Salvar/Publicar e Concluir/Próxima com larguras iguais. */
+.anotacao-area{resize:none}
+.anotacao-acoes,.aula-acoes{display:flex;gap:8px;flex-wrap:nowrap;align-items:stretch}
+.anotacao-acoes button,.aula-acoes button{flex:1 1 0;min-width:0;min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;padding:8px 10px}
+/* v81: Louvor "Em avaliação" — cards da mesma altura, play e
+   Curtir/Reprovar alinhados embaixo, botões da mesma altura. */
+.louvor-avaliacao{align-items:stretch}
+.louvor-avaliacao .louvor-capa-card{display:flex;flex-direction:column}
+.louvor-avaliacao .louvor-capa-card::after{content:'';order:3;flex:1 1 auto;min-height:8px}
+.louvor-avaliacao .louvor-capa-card .btn-play-louvor{order:4;margin-top:0}
+.louvor-avaliacao .louvor-capa-card .acoes-capa{order:5}
+.louvor-avaliacao .louvor-capa-card .acoes-capa button{height:56px;min-height:56px;display:flex;align-items:center;justify-content:center;line-height:1.15}
+</style>
 <script src="cursos-desafios.js"></script>
 <script src="tema-icones.js"></script>
 <script src="selos-igreja.js"></script>
+<style id="biblia-chat-v81-css">
+/* v81 Bíblia/Chat/Online: RedeChat com lista em cima, conversa
+   com rolagem própria limitada e lápis recolhível; Diário com
+   destaque no perfil. Só variáveis de tema (azul/rosa/dark). */
+#conversas-conteudo .conversa-item.ativa{background:var(--fundo-suave);border-radius:14px}
+.chat-cabecalho{position:relative}
+.btn-lapis-chat{flex:none;width:38px;height:38px;padding:0;border-radius:50%;background:var(--fundo-suave);color:var(--primaria);font-size:17px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.chat-menu-lapis{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.chat-menu-lapis .chat-menu-item{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;background:var(--fundo-suave);color:var(--titulo);border:1px solid var(--borda);border-radius:12px;padding:12px 14px;font:inherit;font-weight:700;font-size:14.5px;text-align:left;cursor:pointer;min-height:48px}
+.chat-menu-lapis .chat-menu-item.perigo,.chat-menu-lapis .btn-lixeira.chat-menu-item{background:#fdecec;color:#b3261e}
+.chat-mensagens{max-height:min(52dvh,480px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 2px 6px;clear:both}
+.perfil-paineis button.rc-diario-destaque{box-shadow:0 6px 16px rgba(11,47,82,.25),inset 0 0 0 2px var(--destaque)}
+#card-diario{border:1.5px solid var(--primaria)}
+</style>
+<style id="rc-capa-versiculo-v81">
+/* v81 (David, 27/12/2026): selinho Rede Cristã + Bíblia fica
+   em todas as capas; versículo opcional; ajuste leve da capa. */
+.perfil-capa .perfil-capa-logo,.perfil-visita-capa .perfil-capa-logo{display:flex!important;z-index:2}
+.perfil-capa .menu-capa{bottom:auto;top:6px;min-width:215px;max-height:162px;overflow:auto}
+.perfil-capa .menu-capa button{padding:9px 12px}
+.ajuste-capa{padding:12px 14px 14px;background:var(--cartao)}
+.ajuste-capa-previa{position:relative;overflow:hidden;aspect-ratio:8/3;border-radius:14px;background:linear-gradient(120deg,#0b3b6e,#1763a6 55%,#b8860b);touch-action:none;cursor:grab}
+.ajuste-capa-previa img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-select:none;pointer-events:none}
+.ajuste-capa-previa .perfil-capa-logo,.ajuste-capa-previa .perfil-capa-versiculo{pointer-events:none}
+.ajuste-capa-dica{margin:10px 0 4px;font-size:13px;color:var(--texto-suave,var(--texto))}
+.ajuste-capa-linha{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;margin-top:8px}
+.ajuste-capa-linha input[type="range"]{flex:1;min-width:0;height:32px}
+.ajuste-capa-check{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;margin-top:10px;min-height:40px}
+.ajuste-capa-check input{width:20px;height:20px;flex:none}
+.ajuste-capa-botoes{display:flex;gap:8px;margin-top:10px}
+.ajuste-capa-botoes button{flex:1 1 0;min-width:0;min-height:48px}
+</style>
+<style id="biblia-chat-v81-css">
+/* v81 Bíblia/Chat/Online: RedeChat com lista em cima, conversa
+   com rolagem própria limitada e lápis recolhível; Diário com
+   destaque no perfil. Só variáveis de tema (azul/rosa/dark). */
+#conversas-conteudo .conversa-item.ativa{background:var(--fundo-suave);border-radius:14px}
+.chat-cabecalho{position:relative}
+.btn-lapis-chat{flex:none;width:38px;height:38px;padding:0;border-radius:50%;background:var(--fundo-suave);color:var(--primaria);font-size:17px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.chat-menu-lapis{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.chat-menu-lapis .chat-menu-item{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;background:var(--fundo-suave);color:var(--titulo);border:1px solid var(--borda);border-radius:12px;padding:12px 14px;font:inherit;font-weight:700;font-size:14.5px;text-align:left;cursor:pointer;min-height:48px}
+.chat-menu-lapis .chat-menu-item.perigo,.chat-menu-lapis .btn-lixeira.chat-menu-item{background:#fdecec;color:#b3261e}
+.chat-mensagens{max-height:min(52dvh,480px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 2px 6px;clear:both}
+.perfil-paineis button.rc-diario-destaque{box-shadow:0 6px 16px rgba(11,47,82,.25),inset 0 0 0 2px var(--destaque)}
+#card-diario{border:1.5px solid var(--primaria)}
+</style>
 </body>
 </html>

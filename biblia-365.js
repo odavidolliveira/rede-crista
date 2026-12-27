@@ -244,6 +244,16 @@
     '.b365-dia.fora{display:flex;align-items:center;justify-content:center;color:var(--texto-suave);opacity:.35;cursor:default}',
     '.b365-dia-vazio{min-height:36px}',
     '.b365-cal-legenda{display:flex;gap:18px;justify-content:center;color:var(--texto-suave);font-size:12px;font-weight:700;margin-top:10px}',
+    '.b365-cal-carrossel{overflow:hidden;touch-action:pan-y}',
+    '.b365-cal-painel.b365-vem-direita{animation:b365VemDireita .28s ease}',
+    '.b365-cal-painel.b365-vem-esquerda{animation:b365VemEsquerda .28s ease}',
+    '@keyframes b365VemDireita{from{transform:translateX(46px);opacity:.25}to{transform:none;opacity:1}}',
+    '@keyframes b365VemEsquerda{from{transform:translateX(-46px);opacity:.25}to{transform:none;opacity:1}}',
+    '.b365-cal-contador{color:var(--texto-suave);font-size:12px;font-weight:700;text-align:center;margin-top:2px}',
+    '.b365-cal-pontos{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:9px}',
+    '.b365-cal-ponto{width:22px;height:22px;border:0;border-radius:50%;background:transparent;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}',
+    '.b365-cal-ponto i{width:7px;height:7px;border-radius:50%;background:var(--borda);display:block}',
+    '.b365-cal-ponto.ativo i{background:var(--primaria);width:9px;height:9px}',
     '.b365-leg-sinal{color:var(--primaria);font-style:normal}',
     '.b365-prova-q{background:var(--fundo-suave);border:1px solid var(--borda);border-radius:14px;padding:12px;margin:10px 0}',
     '.b365-prova-q b{color:var(--titulo);display:block;margin-bottom:8px}',
@@ -305,7 +315,8 @@
 
   // ---------- A) Bíblia em 365 dias ----------
   var diaSelecionado = null, provaAtual = null, tamanhoCamisa = '';
-  var mesAberto365 = null; // mês aberto do calendário (-2 = nenhum)
+  var mesAberto365 = null; // mês do carrossel (null = mês de hoje)
+  var mesDirecao365 = 0; // 1 = veio da direita, -1 = da esquerda
   var editandoNomeCertificado = false;
 
   async function abrirCapituloDoPlano(c) {
@@ -641,9 +652,11 @@
     gab.appendChild(acoes);
     card.appendChild(gab);
 
-    // Calendário recolhido mês a mês (esboço aprovado): tocar
-    // no mês desce o calendário dele, setas pra frente e pra
-    // trás, ponto embaixo do dia lido, círculo no dia de hoje.
+    // Calendário em CARROSSEL mês a mês (v81): um mês por
+    // vez, setas ‹ › e passe o dedo pra trocar de mês, ponto
+    // embaixo do dia lido, círculo no dia de hoje. Tocar num
+    // dia escolhe o texto dele SEM fechar o calendário nem
+    // trocar de mês; o progresso (lidos/inicio) não muda.
     var inicio = estado.inicio || hojeISO();
     var meses = [];
     for (var dia = 1; dia <= DIAS; dia++) {
@@ -657,8 +670,8 @@
       }
       ultimo.dias[d.getDate()] = dia;
     }
-    if (mesAberto365 == null || mesAberto365 >= meses.length ||
-        mesAberto365 === -1) {
+    if (mesAberto365 == null || mesAberto365 < 0 ||
+        mesAberto365 >= meses.length) {
       var ref = dataDoDia(inicio, estado.inicio ? hoje : diaSelecionado);
       var chaveRef = ref.getFullYear() * 12 + ref.getMonth();
       mesAberto365 = 0;
@@ -667,94 +680,129 @@
       });
     }
     card.appendChild(el('div', 'b365-cal-titulo', '📅 Calendário'));
-    card.appendChild(el('p', 'b365-sub', 'Toque no mês para abrir.'));
-    meses.forEach(function (m, idx) {
-      var totalMes = new Date(m.ano, m.mes + 1, 0).getDate();
-      if (idx !== mesAberto365) {
-        var fechado = el('button', 'b365-mes-fechado');
-        fechado.type = 'button';
-        fechado.setAttribute('aria-expanded', 'false');
-        fechado.append(el('span', null, '📅 ' + m.nome),
-          el('span', 'b365-mes-qtd', totalMes + ' dias ⌄'));
-        fechado.onclick = function () {
-          mesAberto365 = idx; renderizar365();
-        };
-        card.appendChild(fechado);
-        return;
-      }
-      var painel = el('div', 'b365-cal-painel');
-      var topo = el('div', 'b365-cal-topo');
-      var ant = el('button', 'b365-cal-seta', '‹');
-      ant.type = 'button';
-      ant.title = 'Mês anterior';
-      ant.setAttribute('aria-label', 'Mês anterior');
-      ant.disabled = idx === 0;
-      ant.onclick = function () {
-        mesAberto365 = idx - 1; renderizar365();
-      };
-      var tituloMes = el('button', 'b365-cal-mes');
-      tituloMes.type = 'button';
-      tituloMes.setAttribute('aria-expanded', 'true');
-      tituloMes.title = 'Recolher o calendário';
-      tituloMes.append(el('b', null, m.nome),
-        el('span', null, String(m.ano)));
-      tituloMes.onclick = function () {
-        mesAberto365 = -2; renderizar365();
-      };
-      var prox = el('button', 'b365-cal-seta', '›');
-      prox.type = 'button';
-      prox.title = 'Próximo mês';
-      prox.setAttribute('aria-label', 'Próximo mês');
-      prox.disabled = idx === meses.length - 1;
-      prox.onclick = function () {
-        mesAberto365 = idx + 1; renderizar365();
-      };
-      topo.append(ant, tituloMes, prox);
-      painel.appendChild(topo);
-      var semana = el('div', 'b365-cal-semana');
-      ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].forEach(function (s) {
-        semana.appendChild(el('span', null, s));
-      });
-      painel.appendChild(semana);
-      var grade = el('div', 'b365-cal');
-      var desloc = new Date(m.ano, m.mes, 1).getDay();
-      for (var v = 0; v < desloc; v++)
-        grade.appendChild(el('span', 'b365-dia-vazio'));
-      for (var diaMes = 1; diaMes <= totalMes; diaMes++) {
-        (function (diaMesFixo) {
-          var diaPlano = m.dias[diaMesFixo];
-          if (!diaPlano) {
-            grade.appendChild(el('span', 'b365-dia fora',
-              String(diaMesFixo)));
-            return;
-          }
-          var b = el('button', 'b365-dia' +
-            (estado.lidos[diaPlano] ? ' lido' : '') +
-            (estado.inicio && diaPlano === hoje ? ' hoje' : '') +
-            (diaPlano === diaSelecionado ? ' sel' : ''),
-            String(diaMesFixo));
-          b.type = 'button';
-          b.title = 'Dia ' + diaPlano + ' · ' +
-            resumirPlano(planoDoDia(diaPlano), nomes);
-          b.setAttribute('aria-label', b.title);
-          b.onclick = function () {
-            diaSelecionado = diaPlano; renderizar365();
-          };
-          grade.appendChild(b);
-        })(diaMes);
-      }
-      painel.appendChild(grade);
-      var legenda = el('div', 'b365-cal-legenda');
-      var legLido = el('span');
-      legLido.append(el('i', 'b365-leg-sinal', '●'),
-        document.createTextNode(' Dia com leitura'));
-      var legHoje = el('span');
-      legHoje.append(el('i', 'b365-leg-sinal', '○'),
-        document.createTextNode(' Hoje'));
-      legenda.append(legLido, legHoje);
-      painel.appendChild(legenda);
-      card.appendChild(painel);
+    card.appendChild(el('p', 'b365-sub',
+      'Passe o dedo ou use as setas para trocar de mês. ' +
+      'Toque num dia para ver o texto dele.'));
+    var idx = mesAberto365;
+    var m = meses[idx];
+    var totalMes = new Date(m.ano, m.mes + 1, 0).getDate();
+    function irMes(novoIdx) {
+      if (novoIdx < 0 || novoIdx >= meses.length || novoIdx === idx) return;
+      mesDirecao365 = novoIdx > idx ? 1 : -1;
+      mesAberto365 = novoIdx;
+      var y = window.scrollY || 0;
+      renderizar365();
+      try { window.scrollTo(0, y); } catch (e) {}
+    }
+    var carrossel = el('div', 'b365-cal-carrossel');
+    var painel = el('div', 'b365-cal-painel' +
+      (mesDirecao365 > 0 ? ' b365-vem-direita' :
+       mesDirecao365 < 0 ? ' b365-vem-esquerda' : ''));
+    mesDirecao365 = 0;
+    var topo = el('div', 'b365-cal-topo');
+    var ant = el('button', 'b365-cal-seta', '‹');
+    ant.type = 'button';
+    ant.title = 'Mês anterior';
+    ant.setAttribute('aria-label', 'Mês anterior');
+    ant.disabled = idx === 0;
+    ant.onclick = function () { irMes(idx - 1); };
+    var tituloMes = el('div', 'b365-cal-mes');
+    tituloMes.append(el('b', null, m.nome),
+      el('span', null, String(m.ano)));
+    var prox = el('button', 'b365-cal-seta', '›');
+    prox.type = 'button';
+    prox.title = 'Próximo mês';
+    prox.setAttribute('aria-label', 'Próximo mês');
+    prox.disabled = idx === meses.length - 1;
+    prox.onclick = function () { irMes(idx + 1); };
+    topo.append(ant, tituloMes, prox);
+    painel.appendChild(topo);
+    painel.appendChild(el('div', 'b365-cal-contador',
+      'Mês ' + (idx + 1) + ' de ' + meses.length));
+    var semana = el('div', 'b365-cal-semana');
+    ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].forEach(function (s) {
+      semana.appendChild(el('span', null, s));
     });
+    painel.appendChild(semana);
+    var grade = el('div', 'b365-cal');
+    var desloc = new Date(m.ano, m.mes, 1).getDay();
+    for (var v = 0; v < desloc; v++)
+      grade.appendChild(el('span', 'b365-dia-vazio'));
+    for (var diaMes = 1; diaMes <= totalMes; diaMes++) {
+      (function (diaMesFixo) {
+        var diaPlano = m.dias[diaMesFixo];
+        if (!diaPlano) {
+          grade.appendChild(el('span', 'b365-dia fora',
+            String(diaMesFixo)));
+          return;
+        }
+        var b = el('button', 'b365-dia' +
+          (estado.lidos[diaPlano] ? ' lido' : '') +
+          (estado.inicio && diaPlano === hoje ? ' hoje' : '') +
+          (diaPlano === diaSelecionado ? ' sel' : ''),
+          String(diaMesFixo));
+        b.type = 'button';
+        b.title = 'Dia ' + diaPlano + ' · ' +
+          resumirPlano(planoDoDia(diaPlano), nomes);
+        b.setAttribute('aria-label', b.title);
+        b.onclick = function () {
+          // Escolhe o texto e fica no mesmo mês, sem fechar.
+          diaSelecionado = diaPlano;
+          mesAberto365 = idx;
+          var y = window.scrollY || 0;
+          renderizar365();
+          try { window.scrollTo(0, y); } catch (e) {}
+        };
+        grade.appendChild(b);
+      })(diaMes);
+    }
+    painel.appendChild(grade);
+    var legenda = el('div', 'b365-cal-legenda');
+    var legLido = el('span');
+    legLido.append(el('i', 'b365-leg-sinal', '●'),
+      document.createTextNode(' Dia lido'));
+    var legHoje = el('span');
+    legHoje.append(el('i', 'b365-leg-sinal', '○'),
+      document.createTextNode(' Hoje'));
+    legenda.append(legLido, legHoje);
+    painel.appendChild(legenda);
+    var pontos = el('div', 'b365-cal-pontos');
+    meses.forEach(function (mm, i) {
+      var ponto = el('button', 'b365-cal-ponto' +
+        (i === idx ? ' ativo' : ''));
+      ponto.type = 'button';
+      ponto.title = mm.nome + ' de ' + mm.ano;
+      ponto.setAttribute('aria-label', 'Ir para ' + ponto.title);
+      ponto.appendChild(el('i'));
+      ponto.onclick = function () { irMes(i); };
+      pontos.appendChild(ponto);
+    });
+    painel.appendChild(pontos);
+    // Passe o dedo: arrastar pro lado troca de mês; o clique
+    // que o navegador dispara no fim do arrasto é ignorado
+    // pra não escolher um dia sem querer.
+    var toqueX = null, toqueY = null, arrastouEm = 0;
+    painel.addEventListener('touchstart', function (ev) {
+      var t = ev.changedTouches && ev.changedTouches[0];
+      toqueX = t ? t.clientX : null;
+      toqueY = t ? t.clientY : null;
+    }, { passive: true });
+    painel.addEventListener('touchend', function (ev) {
+      var t = ev.changedTouches && ev.changedTouches[0];
+      if (!t || toqueX == null) return;
+      var dx = t.clientX - toqueX, dy = t.clientY - toqueY;
+      toqueX = toqueY = null;
+      if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      arrastouEm = Date.now();
+      irMes(idx + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    painel.addEventListener('click', function (ev) {
+      if (Date.now() - arrastouEm < 400) {
+        ev.preventDefault(); ev.stopPropagation();
+      }
+    }, true);
+    carrossel.appendChild(painel);
+    card.appendChild(carrossel);
 
     card.appendChild(blocoProva(estado));
     if (estado.certificado) card.appendChild(blocoCertificado(estado));

@@ -1,11 +1,19 @@
-// ===== Cursos e Desafios — design novo (pacote acumulado) =====
-// Pedido do David (27/12/2026), esboço aprovado:
-// - Cursos no mesmo design da aba Igreja: carrossel com capa
-//   ilustrada, clicar abre embaixo, botão Criar curso. O 1º
-//   curso é o e-book do criador explicando a Rede (entra no
-//   CURSOS pelo patch aplicar-cursos-desafios.py).
-// - Desafios no design de jogos: capa no meio, nome/descrição,
-//   setas ‹ ›, botão Entrar e contador, passe o dedo pra girar.
+// ===== Cursos e Desafios — pacote v81 (acumulado, SEM publicar) =====
+// Pedidos do David (27/12/2026), itens 12 e 13 do pacote:
+// - Cursos: carrossel igual ao de jogos/livros SÓ com o curso de
+//   introdução "Conheça a Rede Cristã" e um card com + (criar
+//   curso). Tocar no card do curso abre o curso; tocar no + abre
+//   o editor. Sem os botões grandes Acessar curso/Criar curso
+//   embaixo do card. Os outros cursos oficiais (Introdução à
+//   Bíblia, Vida de Jesus, Salmos e Oração) e a lista empilhada
+//   "Cursos da comunidade" saem da vitrine (o patch esconde a
+//   lista) — dados, progresso, pontos e certificado continuam
+//   intactos, nada é apagado. "Cursos em vídeo" e "Cursos
+//   gratuitos de fora" continuam como estão (outras caixas).
+// - Desafios: embaixo do carrossel só aparece o desafio
+//   selecionado/clicado (Enem bíblico, Mestre da Palavra,
+//   Leitura 365 ou Compartilhar o app), nunca todos empilhados.
+//   As funções continuam as mesmas; só a exibição muda.
 // Não toca em progresso, pontos, horas nem cronômetros: só troca
 // a vitrine e chama as funções que já existem.
 (function () {
@@ -14,24 +22,22 @@
   window.RC_CURSOS_DESAFIOS = true;
 
   var css = [
-    /* Cursos: carrossel igual ao da Igreja (.ig-*) */
+    /* Cursos: carrossel igual ao de jogos/livros */
     '.cd-carrossel-caixa{position:relative}',
     '.cd-carrossel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}',
     '.cd-carrossel::-webkit-scrollbar{display:none}',
     '.cd-card{flex:0 0 min(62vw,230px);scroll-snap-align:center;background:var(--cartao);border:2px solid var(--borda);border-radius:20px;overflow:hidden;padding:0;text-align:left;cursor:pointer;font-family:var(--fonte-app);box-shadow:0 6px 18px rgba(0,0,0,.14)}',
     '.cd-card.selecionado{border-color:var(--destaque);box-shadow:0 0 0 2px var(--destaque),0 10px 24px rgba(0,0,0,.2)}',
     '.cd-card img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}',
-    '.cd-card-texto{padding:10px 12px 12px}',
+    '.cd-card-texto{padding:10px 12px 12px;display:block}',
     '.cd-card-texto b{display:block;color:var(--titulo);font-size:16px;line-height:1.25}',
     '.cd-card-texto span{display:block;color:var(--texto-suave);font-size:12.5px;margin-top:3px}',
+    /* Card + (criar curso): mesmo tamanho do card do curso */
+    '.cd-card-mais{border-style:dashed;display:flex;flex-direction:column}',
+    '.cd-mais-area{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;background:var(--fundo-suave)}',
+    '.cd-mais-circulo{width:76px;height:76px;border-radius:50%;background:var(--primaria);color:var(--sobre-primaria);display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:900;line-height:1;box-shadow:0 6px 16px rgba(0,0,0,.18)}',
     '.cd-seta{position:absolute;top:38%;z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid var(--borda);background:var(--cartao);color:var(--titulo);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}',
     '.cd-seta.esq{left:-4px}.cd-seta.dir{right:-4px}',
-    '.cd-criar{width:100%;min-height:52px;border:0;border-radius:999px;background:var(--primaria);color:var(--sobre-primaria);font-size:16px;font-weight:800;cursor:pointer;font-family:var(--fonte-app);box-shadow:0 6px 16px rgba(0,0,0,.18)}',
-    '.cd-detalhe{margin-top:16px;background:var(--cartao);border:1px solid var(--borda);border-radius:22px;overflow:hidden}',
-    '.cd-detalhe-corpo{padding:14px}',
-    '.cd-detalhe-corpo h3{margin:0;color:var(--titulo);font-size:20px}',
-    '.cd-detalhe-corpo p{color:var(--texto);line-height:1.5}',
-    '.cd-detalhe .cd-acessar{width:100%;min-height:50px;border:0;border-radius:999px;background:var(--primaria);color:var(--sobre-primaria);font-size:15.5px;font-weight:800;cursor:pointer;font-family:var(--fonte-app)}',
     '.cd-suaves{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}',
     '.cd-suaves button{flex:1;min-height:44px;border-radius:999px;border:1.5px solid var(--borda);background:transparent;color:var(--titulo);font-size:13.5px;font-weight:800;cursor:pointer;font-family:var(--fonte-app);padding:6px 10px}',
     /* Desafios: vitrine igual à biblioteca de jogos */
@@ -71,98 +77,87 @@
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
 
-  var CAPAS_CURSOS = {
-    'rede-crista-ebook': ['✝️', '#123f6e', '#2e86d6'],
-    'introducao': ['📖', '#3b2f63', '#7c5cd6'],
-    'vida-jesus': ['🕊️', '#6e3a12', '#d68a2e'],
-    'salmos-oracao': ['🎵', '#123f2e', '#2ea36b']
-  };
-  function capaCurso(curso) {
-    var c = CAPAS_CURSOS[curso.id] || ['🎓', '#123f6e', '#2e86d6'];
-    return capa(c[0], c[1], c[2]);
-  }
-
-  // ---------- Cursos: carrossel estilo Igreja ----------
-  var cursoSelecionado = 0, montandoCursos = false;
+  // ---------- Cursos: introdução + card + (criar) ----------
+  var montandoCursos = false;
 
   function montarCarrosselCursos(caixa) {
     if (montandoCursos || typeof todosCursos !== 'function') return;
     var giro = caixa.querySelector('.cursos-giro');
     if (!giro || caixa.querySelector('.cd-carrossel-caixa')) return;
     var cursos = todosCursos();
-    if (!cursos.length) return;
+    // Só o curso de introdução entra na vitrine; o índice dele em
+    // todosCursos() é o que cursoAberto espera (progresso intacto).
+    var indiceIntro = -1;
+    for (var i = 0; i < cursos.length; i++) {
+      if (cursos[i].id === 'rede-crista-ebook') { indiceIntro = i; break; }
+    }
+    if (indiceIntro < 0) return; // sem o e-book, não mexe no giro
+    var curso = cursos[indiceIntro];
     var prog = {};
     try { prog = progressoCursos() || {}; } catch (e) {}
-    cursoSelecionado = Math.max(0, Math.min(cursos.length - 1, cursoSelecionado));
+    var feitas = (prog[curso.id] || []).length, total = curso.aulas.length;
+    var sub = 'E-book do criador · ' + total + ' aulas';
+    if (total && feitas >= total) sub += ' · Concluído ✓';
+    else if (feitas) sub += ' · ' + feitas + '/' + total;
 
     montandoCursos = true;
     try {
       var controlesGiro = caixa.querySelector('.circulo-giro-controles');
       var wrap = el('div', 'cd-carrossel-caixa');
       var car = el('div', 'cd-carrossel');
-      car.setAttribute('aria-label', 'Cursos: passe o dedo para ver mais');
-      var detalhe = el('div', 'cd-detalhe');
-      var cards = cursos.map(function (curso, i) {
-        var feitas = (prog[curso.id] || []).length, total = curso.aulas.length;
-        var sub = curso.id === 'rede-crista-ebook'
-          ? 'E-book do criador · ' + total + ' aulas'
-          : curso.oficial
-            ? 'Escola Bíblica · ' + total + ' aulas'
-            : 'por ' + (curso.autorUsuario ? '@' + curso.autorUsuario : (curso.autorNome || 'comunidade')) + ' · ' + total + ' aulas';
-        if (total && feitas >= total) sub += ' · Concluído ✓';
-        else if (feitas) sub += ' · ' + feitas + '/' + total;
-        var card = el('button', 'cd-card' + (i === cursoSelecionado ? ' selecionado' : ''));
-        card.type = 'button';
-        card.setAttribute('aria-label', 'Curso ' + curso.titulo);
-        var img = el('img'); img.src = capaCurso(curso); img.alt = 'Capa de ' + curso.titulo;
-        img.loading = 'lazy';
-        var texto = el('span', 'cd-card-texto');
-        texto.append(el('b', '', curso.titulo), el('span', '', sub));
-        card.append(img, texto);
-        card.onclick = function () { selecionar(i, true); };
-        car.appendChild(card);
-        return card;
-      });
-      var esq = el('button', 'cd-seta esq', '‹'); esq.type = 'button';
-      esq.setAttribute('aria-label', 'Curso anterior');
-      var dir = el('button', 'cd-seta dir', '›'); dir.type = 'button';
-      dir.setAttribute('aria-label', 'Próximo curso');
-      esq.onclick = function () { selecionar(cursoSelecionado - 1, true); };
-      dir.onclick = function () { selecionar(cursoSelecionado + 1, true); };
-      wrap.append(car, esq, dir);
+      car.setAttribute('aria-label', 'Cursos: toque no curso para abrir ou no + para criar um curso');
 
-      function mostrarDetalhe() {
-        var curso = cursos[cursoSelecionado];
-        var feitas = (prog[curso.id] || []).length, total = curso.aulas.length;
-        detalhe.innerHTML = '';
-        var corpo = el('div', 'cd-detalhe-corpo');
-        corpo.appendChild(el('h3', '', curso.titulo));
-        if (curso.descricao) corpo.appendChild(el('p', '', curso.descricao));
-        var info = el('p', 'muted',
-          total && feitas >= total ? 'Curso concluído ✓ · ' + total + ' aulas'
-            : feitas ? feitas + ' de ' + total + ' aulas concluídas'
-            : total + ' aulas · certificado no fim');
-        corpo.appendChild(info);
-        var acessar = el('button', 'cd-acessar',
-          feitas && feitas < total ? 'Continuar curso' : 'Acessar curso');
-        acessar.type = 'button';
-        acessar.onclick = function () {
-          cursoAberto = cursoSelecionado; aulaAberta = null;
-          renderizarCursos();
-        };
-        corpo.appendChild(acessar);
-        detalhe.appendChild(corpo);
-      }
+      // Card do curso: tocar abre o curso (sem botão Acessar).
+      var cardCurso = el('button', 'cd-card selecionado');
+      cardCurso.type = 'button';
+      cardCurso.setAttribute('aria-label', 'Abrir o curso ' + curso.titulo);
+      var img = el('img');
+      img.src = capa('✝️', '#123f6e', '#2e86d6');
+      img.alt = 'Capa de ' + curso.titulo;
+      img.loading = 'lazy';
+      var textoCurso = el('span', 'cd-card-texto');
+      textoCurso.append(el('b', '', curso.titulo), el('span', '', sub));
+      cardCurso.append(img, textoCurso);
+      cardCurso.onclick = function () {
+        cursoAberto = indiceIntro; aulaAberta = null;
+        renderizarCursos();
+      };
+
+      // Card +: tocar cria um curso (sem botão Criar duplicado).
+      var cardMais = el('button', 'cd-card cd-card-mais');
+      cardMais.type = 'button';
+      cardMais.setAttribute('aria-label', 'Criar um curso');
+      var areaMais = el('span', 'cd-mais-area');
+      var circulo = el('span', 'cd-mais-circulo', '+');
+      circulo.setAttribute('aria-hidden', 'true');
+      areaMais.appendChild(circulo);
+      var textoMais = el('span', 'cd-card-texto');
+      textoMais.append(el('b', '', 'Criar curso'),
+        el('span', '', 'Publique um curso · ensine também'));
+      cardMais.append(areaMais, textoMais);
+      cardMais.onclick = function () { acaoCursosGiro(1); };
+
+      var cards = [cardCurso, cardMais];
+      cards.forEach(function (c) { car.appendChild(c); });
+
+      var selecionado = 0;
       function selecionar(i, rolar) {
-        cursoSelecionado = Math.max(0, Math.min(cursos.length - 1, i));
+        selecionado = Math.max(0, Math.min(cards.length - 1, i));
         cards.forEach(function (c, j) {
-          c.classList.toggle('selecionado', j === cursoSelecionado);
+          c.classList.toggle('selecionado', j === selecionado);
         });
-        mostrarDetalhe();
-        if (rolar && cards[cursoSelecionado]) {
-          cards[cursoSelecionado].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        if (rolar && cards[selecionado]) {
+          cards[selecionado].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
         }
       }
+      var esq = el('button', 'cd-seta esq', '‹'); esq.type = 'button';
+      esq.setAttribute('aria-label', 'Card anterior');
+      var dir = el('button', 'cd-seta dir', '›'); dir.type = 'button';
+      dir.setAttribute('aria-label', 'Próximo card');
+      esq.onclick = function () { selecionar(selecionado - 1, true); };
+      dir.onclick = function () { selecionar(selecionado + 1, true); };
+      wrap.append(car, esq, dir);
+
       var rolagemPendente = null;
       car.addEventListener('scroll', function () {
         if (rolagemPendente) return;
@@ -173,13 +168,11 @@
             var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - centro);
             if (d < dist) { dist = d; melhor = j; }
           });
-          if (melhor !== cursoSelecionado) selecionar(melhor, false);
+          if (melhor !== selecionado) selecionar(melhor, false);
         }, 90);
       }, { passive: true });
 
-      var criar = el('button', 'cd-criar', 'Criar curso');
-      criar.type = 'button';
-      criar.onclick = function () { acaoCursosGiro(1); };
+      // Devocional de hoje e das 6h continuam, em botões suaves.
       var suaves = el('div', 'cd-suaves');
       var devHoje = null;
       try { devHoje = DEVOCIONAIS[indiceDevocional(new Date())]; } catch (e) {}
@@ -193,12 +186,7 @@
 
       giro.replaceWith(wrap);
       if (controlesGiro) controlesGiro.remove();
-      wrap.after(detalhe, criar, suaves);
-      mostrarDetalhe();
-      if (cards[cursoSelecionado] && cursoSelecionado > 0) {
-        car.scrollLeft = cards[cursoSelecionado].offsetLeft -
-          (car.clientWidth - cards[cursoSelecionado].offsetWidth) / 2;
-      }
+      wrap.after(suaves);
     } finally {
       montandoCursos = false;
     }
@@ -212,7 +200,7 @@
       .observe(caixa, { childList: true });
   }
 
-  // ---------- Desafios: vitrine estilo biblioteca de jogos ----------
+  // ---------- Desafios: só o selecionado embaixo ----------
   var DESAFIOS = [
     { nome: 'Enem bíblico', simbolo: '🎓', cor1: '#123f6e', cor2: '#2e86d6',
       desc: '66 provas, uma por livro da Bíblia, 30 perguntas cada.',
@@ -266,6 +254,14 @@
     controles.append(ant, entrarBtn, prox);
     var contador = el('div', 'jogos-giro-contador');
 
+    // Embaixo do carrossel só o desafio selecionado aparece; os
+    // outros ficam escondidos (função, pontos e progresso iguais).
+    function mostrarSelecionado() {
+      DESAFIOS.forEach(function (d, i) {
+        var alvo = document.getElementById(d.alvo);
+        if (alvo) alvo.style.display = i === indice ? '' : 'none';
+      });
+    }
     function desenhar(frac) {
       var f = frac || 0;
       cards.forEach(function (card, i) {
@@ -285,12 +281,14 @@
       ant.disabled = indice <= 0; ant.style.opacity = ant.disabled ? .35 : 1;
       prox.disabled = indice >= DESAFIOS.length - 1;
       prox.style.opacity = prox.disabled ? .35 : 1;
+      mostrarSelecionado();
     }
     function girarPara(novo) {
       indice = Math.max(0, Math.min(DESAFIOS.length - 1, novo));
       desenhar(0);
     }
     function entrar() {
+      mostrarSelecionado();
       var alvo = document.getElementById(DESAFIOS[indice].alvo);
       if (alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
