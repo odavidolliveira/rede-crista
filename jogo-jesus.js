@@ -885,7 +885,7 @@ function renderizarCardJesus(){
  // mudou e o card esta la, fica como esta.
  var p0=progressoJesus();
  var rotulo=(p0.faseMaxima>0&&!p0.concluiu?'Continuar a jornada':'Entrar');
- // vitrine PS4: o card mora na fileira da grade, nao mais aqui;
+ // jogos girando: a capa mora no palco das capas, nao mais aqui;
  // se ele ja existe em qualquer lugar da aba, nao duplica
  var existente=document.querySelector('#jogos .jogo-tile[data-jogo="jesus"]');
  if(caixa.dataset.rotulo===rotulo&&existente) return;
@@ -911,8 +911,11 @@ function renderizarCardJesus(){
  // botao Jogar da tela dele.
  card.appendChild(entrar);
  if(existente&&existente.parentNode){
-  // troca no mesmo lugar da fileira, mantendo a selecao PS4
-  if(existente.classList.contains('selecionado')) card.classList.add('selecionado');
+  // troca no mesmo lugar do palco, mantendo posicao do giro
+  card.style.cssText=existente.style.cssText;
+  ['selecionado','meio','fora-tela'].forEach(function(c){
+   if(existente.classList.contains(c)) card.classList.add(c);
+  });
   existente.parentNode.replaceChild(card,existente);
  }else caixa.appendChild(card);
 }
@@ -6226,6 +6229,13 @@ window.abrirJogoJesus=abrirJogoJesus;
 window.renderizarCardJesus=renderizarCardJesus;
 window.renderizarAvisosCriador=renderizarAvisosCriador;
 renderizarCardJesus();
+// capa do Ministerio entra no palco dos jogos girando na hora,
+// mesmo se a grade renderizou antes deste script carregar
+try{
+ var caixaGiro=document.getElementById('jogos-conteudo');
+ if(caixaGiro&&caixaGiro.querySelector('.jogo-tile')&&
+    typeof montarJogosGirando==='function') montarJogosGirando(caixaGiro);
+}catch(e){}
 renderizarAvisosCriador();
 setInterval(function(){ renderizarCardJesus(); renderizarAvisosCriador(); },8000);
 })();
