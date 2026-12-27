@@ -1233,7 +1233,8 @@ function garantirObservadoresSalas(){
     'jsalve-sala-padrao-'+sala.codigo+'-dentro');
    if(alvo) alvo.textContent=textoDentroSala(obs.total);
   };
-  canal.on('presence',{event:'sync'},atualizar);
+  try{ canal.on('presence',{event:'sync'},atualizar); }
+  catch(e){ atualizar(); } // canal ja assinado: so le o estado
   try{
    canal.subscribe(function(status){
     if(E!==sessao) return;
@@ -1269,9 +1270,34 @@ function garantirDiretorioSalas(){
     presence:{key:String(usuario.id)}}});
  }catch(e){ return E.diretorio; }
  E.diretorio.canal=canal;
- canal.on('presence',{event:'sync'},function(){
-  if(E===sessao) atualizarDiretorioSalas();
- });
+ // O Salao de Jogos (aba Jogos) ja assina este mesmo canal de
+ // salas abertas, e o Supabase devolve o canal ja assinado:
+ // registrar presence de novo lanca erro. Era esse erro, sem
+ // protecao, que matava a montagem da tela e deixava o corpo
+ // vazio na primeira entrada (sair e entrar de novo funcionava
+ // porque a saida removia o canal compartilhado).
+ try{
+  canal.on('presence',{event:'sync'},function(){
+   if(E===sessao) atualizarDiretorioSalas();
+  });
+ }catch(e){
+  // Canal compartilhado ja assinado: reaproveita como esta.
+  var espera=0;
+  var conferir=function(){
+   if(E!==sessao||!E.diretorio||E.diretorio.canal!==canal) return;
+   if(canal.state==='joined'){
+    E.diretorio.conectado=true;
+    atualizarDiretorioSalas(); anunciarSalaAberta();
+    // Sem o sync proprio, confere a presence de tempos em tempos.
+    E.diretorio.timer=setInterval(function(){
+     if(E===sessao) atualizarDiretorioSalas();
+    },4000);
+    if(E.timers) E.timers.push(E.diretorio.timer);
+   }else if(++espera<20) setTimeout(conferir,500);
+  };
+  conferir();
+  return E.diretorio;
+ }
  try{
   canal.subscribe(function(status){
    if(E!==sessao) return;
@@ -1343,6 +1369,7 @@ function pararDiretorioSalas(){
  if(!E||!E.diretorio) return;
  retirarSalaAberta();
  var canal=E.diretorio.canal;
+ if(E.diretorio.timer) clearInterval(E.diretorio.timer);
  E.diretorio={canal:null,conectado:false,salas:[],anunciando:false};
  if(!canal) return;
  var cliente=obterSupabase();
@@ -2299,8 +2326,10 @@ function desenhar(){
  desenharPartida(corpo);
 }
 function desenharInicio(corpo){
- garantirObservadoresSalas();
- garantirDiretorioSalas();
+ // Rede/canal nunca pode derrubar a tela: sem isso, um erro aqui
+ // deixava o corpo vazio na primeira entrada.
+ try{ garantirObservadoresSalas(); }catch(e){}
+ try{ garantirDiretorioSalas(); }catch(e){}
  var cartao=el('div','jsalve-cartao');
  cartao.appendChild(el('p','jsalve-tag','JOGO ANIMADO · MULTIPLAYER'));
  cartao.appendChild(el('h3','','🐑 '+TITULO));

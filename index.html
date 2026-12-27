@@ -82,7 +82,19 @@ body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela
 body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela) header,
 body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela) #seletor-tema,
 body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela) #cronometro-app,
-body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela) #player-louvor{display:none!important}
+body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela) #player-louvor{display:none!important}
+/* Jogo aberto cobre tudo: nada da biblioteca/Salao aparece nem
+   rola atras (print do David: Salao vazando embaixo do jogo). */
+html:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela){overflow:hidden;overscroll-behavior:none}
+body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela) #jogos-titulo,
+body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela) #jogos-apresentacao,
+body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela) #jogos-secao-3d,
+body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela) #jogo-jesus-conteudo,
+body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela) #jogos-giro-info,
+body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela) #jogos-giro-controles,
+body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela) #jogos-giro-contador,
+body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela) #jogos-giro-abas,
+body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela) #jogos-salao-wrap{display:none!important}
 @media (min-width:768px){
 nav{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--borda);justify-content:center;gap:10px;padding:10px 14px;box-shadow:0 2px 8px rgba(23,105,170,.12)}
 nav button{font-size:16px;padding:12px 26px;border-radius:10px;cursor:pointer}
@@ -11999,6 +12011,13 @@ function limparSnapshotJogo(id){
  }
 }
 function abrirJogoDavi3D(id,fase,opcoes){
+ // O Salao de Jogos assina os canais *-salas-abertas; cada jogo
+ // multiplayer usa o mesmo canal para o diretorio de salas, e o
+ // Supabase devolve o canal ja assinado (registrar presence de
+ // novo lanca erro e a tela abria vazia na primeira entrada).
+ // Solta os canais do Salao ao entrar: o jogo cria os dele, e ao
+ // voltar para a biblioteca o Salao assina de novo.
+ try{ pararSalaoJogos(); }catch(e){}
  if(typeof fecharTelaJogo==='function') fecharTelaJogo(false);
  const cx=document.getElementById('jogos-conteudo'); if(cx) cx.classList.remove('grade-jogos');
  let restaurarEstado=null;
@@ -12233,7 +12252,7 @@ const TELAS_JOGOS={
   'Na sala com amigos, o microfone fica dentro do pause.']},
  stop:{secao:'✨ Jogos animados',multiplayer:true,
   como:['A roleta gira sozinha no início de cada rodada, sorteia a letra e sai da tela. A letra fica no topo.','Preencha correndo os 8 temas da Bíblia com uma palavra só, sem espaço, começando com a letra sorteada.','Quem terminar aperta STOP! e trava todo mundo. O juiz confere tema por tema.'],
-  regras:['De 2 a 10 jogadores. Na mesa, um vê o outro; começou a partida, cada um só vê a própria tela. Sente num assento da sala para jogar.','São 8 temas sempre: 👤 Nome bíblico, 📍 Local, 🕐 Tempo, 📖 Livro da Bíblia, 🐑 Animal, 🏺 Objeto, 🍇 Alimento ou planta e ❤️ Virtude ou sentimento.','Uma palavra só por tema, sem espaço. O filtro barra ofensa.','As respostas aparecem tema por tema e o juiz checa em 7 segundos: valeu ✅, repetiu ou não valeu ❌.','Acerto sozinho = 1 ponto. Dois ou mais com a mesma resposta = 0,5 ponto para cada um. Os pontos somam no seu total de jogador.','Quem apertar STOP primeiro 3 vezes na partida ganha +1 ponto extra.','São 5 rodadas. Se ninguém der STOP, a rodada trava sozinha em 90 segundos.','Nos três pontinhos ⋮: 🎤 microfone da sala, 🎵 áudio do louvor, 📖 regras e 🚪 sair.','No fim da partida, dê 👍 para quem jogou bem ou 🚫 denuncie quem desrespeitou, escrevendo o motivo: a denúncia vai para a moderação e o criador avaliarem no painel. Clicar no nome de um jogador no chat também abre a opção de denunciar.',
+  regras:['De 2 a 10 jogadores. Na mesa, um vê o outro; começou a partida, cada um só vê a própria tela. Sente num assento da sala para jogar.','São 8 temas sempre: 👤 Nome bíblico, 📍 Local, 🕐 Tempo, 📖 Livro da Bíblia, 🐑 Animal, 🏺 Objeto, 🍇 Alimento ou planta e ❤️ Virtude ou sentimento.','Uma palavra só por tema, sem espaço. O filtro barra ofensa.','As respostas aparecem tema por tema e o juiz fica 25 segundos em cada um, para todo mundo ver: valeu ✅, repetiu ou não valeu ❌. Quem já leu aperta Próximo e avança na hora, para todos juntos.','Acerto sozinho = 1 ponto. Dois ou mais com a mesma resposta = 0,5 ponto para cada um. Os pontos somam no seu total de jogador.','Quem apertar STOP primeiro 3 vezes na partida ganha +1 ponto extra.','São 5 rodadas. Se ninguém der STOP, a rodada trava sozinha em 90 segundos.','Nos três pontinhos ⋮: 🎤 microfone da sala, 🎵 áudio do louvor, 📖 regras e 🚪 sair.','No fim da partida, dê 👍 para quem jogou bem ou 🚫 denuncie quem desrespeitou, escrevendo o motivo: a denúncia vai para a moderação e o criador avaliarem no painel. Clicar no nome de um jogador no chat também abre a opção de denunciar.',
   'Com 10 denúncias de pessoas diferentes, o jogador fica bloqueado por 24 horas nos jogos multiplayer e o perfil mostra o bloqueio. Jogos de 1 jogador continuam liberados.']},
  uno:{secao:'✨ Jogos animados',multiplayer:true,
   como:['Cada jogador recebe 6 cartas. Na sua vez, jogue uma carta da mesma cor ou do mesmo número da carta da mesa.','Sem carta para jogar? Compre 1 do monte — se servir, pode jogar a comprada.','Ficou com 1 carta? Você tem 8 segundos para apertar o botão JESUS! — o robô espera esse tempo.'],
@@ -12697,9 +12716,15 @@ function garantirSalaoJogos(){
      presence:{key:'salao-'+String(conta.id)}}});
   }catch(e){ return; }
   salaoCanais[jogoId]=canal;
-  canal.on('presence',{event:'sync'},()=>{
+  try{
+   canal.on('presence',{event:'sync'},()=>{
+    atualizarSalasSalao(jogoId);
+   });
+  }catch(e){
+   // Canal ja assinado pelo jogo: so le o estado atual, sem
+   // derrubar a biblioteca.
    atualizarSalasSalao(jogoId);
-  });
+  }
   try{ canal.subscribe(()=>atualizarSalasSalao(jogoId)); }catch(e){}
  });
 }
@@ -13175,7 +13200,12 @@ document.addEventListener('pointercancel',()=>{ toqueBiblioteca=null; },true);
 document.addEventListener('pointerup',e=>{
  const toque=toqueBiblioteca; toqueBiblioteca=null;
  if(!toque) return;
- if(jogoDoToqueBiblioteca(e)!==toque.id) return;
+ // O arrasto das capas girando captura o ponteiro para a caixa,
+ // entao o soltar pode vir com alvo na caixa (sem jogo): vale o
+ // jogo onde o dedo desceu. Rolar/arrastar ja cancelou o toque
+ // no pointermove, e o clique pos-arrasto segue segurado abaixo.
+ const idSolto=jogoDoToqueBiblioteca(e);
+ if(idSolto&&idSolto!==toque.id) return;
  cliqueBibliotecaSegurado={id:toque.id,em:Date.now()};
  if(Date.now()<arrastouJogosAte) return;
  if(toque.id!==jogoSelecionadoGiro){ selecionarJogoGiro(toque.id); return; }

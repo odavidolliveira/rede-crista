@@ -2770,6 +2770,21 @@ function anunciarSalaAbertaArca(){
      presence:{key:String(usuario.id)}}});
   }catch(e){ return; }
   E.diretorioSalas={canal:canal,conectado:false};
+  if(canal.state==='joined'||canal.state==='joining'){
+   // O Salao de Jogos ja assinou este canal: reaproveita, porque
+   // assinar de novo nunca chama o callback de conectado.
+   var esperaArca=0;
+   var conferirArca=function(){
+    if(E!==sessao||!E.diretorioSalas||
+       E.diretorioSalas.canal!==canal) return;
+    if(canal.state==='joined'){
+     E.diretorioSalas.conectado=true;
+     anunciarSalaAbertaArca();
+    }else if(++esperaArca<20) setTimeout(conferirArca,500);
+   };
+   conferirArca();
+   return;
+  }
   try{
    canal.subscribe(function(status){
     if(E!==sessao) return;

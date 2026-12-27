@@ -512,7 +512,17 @@ var CSS_UNO=[
 '.juno-oponente .juno-avatar{width:42px;height:42px;font-size:20px}',
 '.juno-oponente .juno-nome{color:#fff}',
 '.juno-cartas-count{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:800;margin-top:2px}',
-'.juno-centro{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:22px}',
+'.juno-centro{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:14px;position:relative}',
+'.juno-mesa-wrap{position:relative;flex:none;padding:16px}',
+'.juno-sentido{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:118px;line-height:1;color:#ffd54f;opacity:.95;text-shadow:0 2px 8px rgba(0,0,0,.55);pointer-events:none;animation:juno-gira 7s linear infinite}',
+'.juno-sentido.invertido{animation-direction:reverse;color:#7ee2a8}',
+'@keyframes juno-gira{to{transform:rotate(360deg)}}',
+'.juno-efeito{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(4,18,38,.45);animation:juno-efeito-fade 2s ease forwards}',
+'.juno-efeito-caixa{background:linear-gradient(160deg,#fff8e1,#ffe1a8);color:#123a6d;border:3px solid #f6c453;border-radius:22px;padding:16px 20px;max-width:86vw;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.5);animation:juno-pop .35s ease}',
+'.juno-efeito-icone{font-size:56px;line-height:1.1}',
+'.juno-efeito-quem{font-size:17px;font-weight:900;margin-top:4px}',
+'.juno-efeito-texto{font-size:15px;font-weight:800;line-height:1.35;margin-top:2px}',
+'@keyframes juno-efeito-fade{0%,78%{opacity:1}100%{opacity:0;visibility:hidden}}',
 '.juno-carta{position:relative;width:72px;height:104px;flex:none;border-radius:12px;border:4px solid #fff;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;box-shadow:0 6px 14px rgba(0,0,0,.35);padding:4px;cursor:default;overflow:hidden;opacity:1;background-color:#1565c0}',
 '.juno-carta:disabled{opacity:1}',
 '.juno-carta .juno-carta-valor{font-size:34px;line-height:1;text-shadow:0 2px 3px rgba(0,0,0,.35)}',
@@ -1014,6 +1024,7 @@ function estadoPublico(){
  p.jogadores.forEach(function(j){ maos[j.id]=j.mao; });
  return {id:p.id,fase:p.fase,corAtual:p.corAtual,vez:p.vez,
   sentido:p.sentido,vencedorId:p.vencedorId,aviso:p.aviso,
+  efeitoVisual:p.efeitoVisual||null,
   topo:topoDescarte(p),monteCount:p.monte.length,
   ultimaCartaId:p.ultimaCartaId,comprouNaVez:p.comprouNaVez,
   pendenteGrito:p.pendenteGrito,pendenteVida:p.pendenteVida||null,
@@ -1133,6 +1144,11 @@ function finalizarJogada(jogador,avanco,avisoExtra,nomeEspecial){
  salvarSnapshot();
  return true;
 }
+function marcarEfeito(jogador,emoji,texto){
+ if(!E.partida||!texto) return;
+ E.partida.efeitoVisual={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),
+  emoji:emoji||'✨',quem:(jogador?jogador.emoji+' '+jogador.nome:''),texto:texto};
+}
 function jogarCarta(jogadorId,cartaId,corEscolhida,alvoId,cartaDadaId){
  var p=E.partida;
  if(!p||p.fase!=='jogando') return false;
@@ -1178,6 +1194,8 @@ function jogarCarta(jogadorId,cartaId,corEscolhida,alvoId,cartaDadaId){
   pendente=resultado.pendente||null;
   avisoExtra=ctx.avisoExtra||'';
  }
+ if(esp) marcarEfeito(jogador,esp.emoji,
+  avisoExtra||(jogador.nome+' jogou '+esp.nome+'!'));
  var nome=esp?(esp.emoji+' '+esp.nome):
   (corPorId(carta.cor).emoji+' '+carta.valor);
  if(pendente){
@@ -1214,6 +1232,7 @@ function decidirVida(jogadorId,decisao){
   p.monte=embaralhar(p.monte);
   avisoExtra='♥ '+jogador.nome+' devolveu a carta removida no monte.';
  }
+ marcarEfeito(jogador,'♥',avisoExtra);
  return finalizarJogada(jogador,p.pendenteAvanco||1,
   avisoExtra,p.pendenteNomeEspecial);
 }
@@ -1474,7 +1493,8 @@ function garantirObservadoresSalas(){
     'juno-sala-padrao-'+sala.codigo+'-dentro');
    if(alvo) alvo.textContent=textoDentroSala(obs.total);
   };
-  canal.on('presence',{event:'sync'},atualizar);
+  try{ canal.on('presence',{event:'sync'},atualizar); }
+  catch(e){ atualizar(); } // canal ja assinado: so le o estado
   try{
    canal.subscribe(function(status){
     if(E!==sessao) return;
@@ -1510,9 +1530,34 @@ function garantirDiretorioSalas(){
     presence:{key:String(usuario.id)}}});
  }catch(e){ return E.diretorio; }
  E.diretorio.canal=canal;
- canal.on('presence',{event:'sync'},function(){
-  if(E===sessao) atualizarDiretorioSalas();
- });
+ // O Salao de Jogos (aba Jogos) ja assina este mesmo canal de
+ // salas abertas, e o Supabase devolve o canal ja assinado:
+ // registrar presence de novo lanca erro. Era esse erro, sem
+ // protecao, que matava a montagem da tela e deixava o corpo
+ // vazio na primeira entrada (sair e entrar de novo funcionava
+ // porque a saida removia o canal compartilhado).
+ try{
+  canal.on('presence',{event:'sync'},function(){
+   if(E===sessao) atualizarDiretorioSalas();
+  });
+ }catch(e){
+  // Canal compartilhado ja assinado: reaproveita como esta.
+  var espera=0;
+  var conferir=function(){
+   if(E!==sessao||!E.diretorio||E.diretorio.canal!==canal) return;
+   if(canal.state==='joined'){
+    E.diretorio.conectado=true;
+    atualizarDiretorioSalas(); anunciarSalaAberta();
+    // Sem o sync proprio, confere a presence de tempos em tempos.
+    E.diretorio.timer=setInterval(function(){
+     if(E===sessao) atualizarDiretorioSalas();
+    },4000);
+    if(E.timers) E.timers.push(E.diretorio.timer);
+   }else if(++espera<20) setTimeout(conferir,500);
+  };
+  conferir();
+  return E.diretorio;
+ }
  try{
   canal.subscribe(function(status){
    if(E!==sessao) return;
@@ -1584,6 +1629,7 @@ function pararDiretorioSalas(){
  if(!E||!E.diretorio) return;
  retirarSalaAberta();
  var canal=E.diretorio.canal;
+ if(E.diretorio.timer) clearInterval(E.diretorio.timer);
  E.diretorio={canal:null,conectado:false,salas:[],anunciando:false};
  if(!canal) return;
  var cliente=obterSupabase();
@@ -2565,8 +2611,10 @@ function desenhar(){
  desenharPartida(corpo);
 }
 function desenharInicio(corpo){
- garantirObservadoresSalas();
- garantirDiretorioSalas();
+ // Rede/canal nunca pode derrubar a tela: sem isso, um erro aqui
+ // deixava o corpo vazio na primeira entrada.
+ try{ garantirObservadoresSalas(); }catch(e){}
+ try{ garantirDiretorioSalas(); }catch(e){}
  var cartao=el('div','juno-cartao');
  cartao.appendChild(el('p','juno-tag','JOGO ANIMADO · MULTIPLAYER'));
  cartao.appendChild(el('h3','','🃏 '+TITULO));
@@ -2983,8 +3031,6 @@ function desenharPartida(corpo){
  var prog=obterProgresso();
  linhaTopo.appendChild(el('span','juno-pill',
   '⭐ '+(prog.pontos||0)+' pontos'));
- linhaTopo.appendChild(el('span','juno-pill',
-  publica.sentido>0?'↻ sentido':'↺ sentido'));
  if(eu) linhaTopo.appendChild(el('span','juno-pill',
   '🃏 você: '+minhaMao.length));
  var menu=el('button','juno-menu-btn','⋮');
@@ -3027,10 +3073,18 @@ function desenharPartida(corpo){
  monte.onclick=function(){ acaoMinha('comprar'); };
  centro.appendChild(monte);
  if(publica.topo){
+  var mesaWrap=el('div','juno-mesa-wrap');
+  var sent=el('div','juno-sentido'+(publica.sentido>0?'':' invertido'),
+   publica.sentido>0?'↻':'↺');
+  sent.id='juno-sentido';
+  sent.setAttribute('aria-label',publica.sentido>0?
+   'Sentido da mesa: horário':'Sentido da mesa: anti-horário');
+  mesaWrap.appendChild(sent);
   var topoElm=elementoCarta(publica.topo);
   topoElm.disabled=true;
   topoElm.id='juno-carta-mesa';
-  centro.appendChild(topoElm);
+  mesaWrap.appendChild(topoElm);
+  centro.appendChild(mesaWrap);
  }
  var corAtual=corPorId(publica.corAtual);
  var corCaixa=el('div','juno-cor-atual');
@@ -3099,6 +3153,20 @@ function desenharPartida(corpo){
  acoes.appendChild(chat);
  caixa.appendChild(acoes);
  corpo.appendChild(caixa);
+ // efeito de poder: aparece 1x por jogada especial (id novo),
+ // tambem pra quem recebe o estado no multiplayer
+ var ef=publica.efeitoVisual;
+ if(ef&&ef.id&&E.efeitoVisto!==ef.id){
+  E.efeitoVisto=ef.id;
+  var ov=el('div','juno-efeito'); ov.id='juno-efeito-poder';
+  var cx=el('div','juno-efeito-caixa');
+  cx.appendChild(el('div','juno-efeito-icone',ef.emoji||'✨'));
+  if(ef.quem) cx.appendChild(el('div','juno-efeito-quem',ef.quem));
+  cx.appendChild(el('div','juno-efeito-texto',ef.texto||''));
+  ov.appendChild(cx);
+  corpo.appendChild(ov);
+  setTimeout(function(){ if(ov.parentNode) ov.parentNode.removeChild(ov); },2100);
+ }
 }
 function desenharFim(corpo,publica){
  registrarProgressoFim();

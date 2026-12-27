@@ -391,7 +391,42 @@ var CSS_JD=[
  '.jdes-partida .jdes-jogadores,.jdes-partida .jdes-acertaram{background:rgba(255,255,255,.92);border-radius:14px;padding:5px 8px;box-sizing:border-box;box-shadow:0 6px 16px rgba(90,45,0,.25)}',
  '.jdes-partida .jdes-acertaram:empty{display:none;background:none;box-shadow:none}',
  '.jdes-partida .jdes-nome{color:#5c3405;text-shadow:none;max-width:84px}',
- '.jdes-partida .jdes-jogador{min-width:60px}'
+ '.jdes-partida .jdes-jogador{min-width:60px}',
+ // v1.72 (prints do David): partida limpa e fixa. Sem titulo
+ // grande, quem acertou so fotinha, lousa inteira sem cortar,
+ // dica com espaco reservado (nao encolhe a tela) e botoes
+ // menores. height:auto: inset:0 ja estica a tela toda; o
+ // 100dvh deixava uma faixa embaixo onde o Salao aparecia.
+ '.jdes-tela{height:auto}',
+ '.jdes-em-partida .jdes-titulo{display:none}',
+ '.jdes-em-partida .jdes-topo{padding:6px 10px 2px;justify-content:space-between}',
+ '.jdes-em-partida .jdes-voltar,.jdes-em-partida .jdes-menu-btn{width:40px;height:40px;font-size:20px}',
+ '.jdes-partida{gap:5px}',
+ '.jdes-partida .jdes-cartao{padding:7px 11px}',
+ '.jdes-partida .jdes-tag{font-size:10.5px}',
+ '.jdes-partida .jdes-cartao h3{font-size:15px;display:inline;margin-left:6px}',
+ '.jdes-partida .jdes-mascara{font-size:clamp(18px,5.2vw,24px);margin:1px 0 0}',
+ '.jdes-partida .jdes-dica-espaco{min-height:42px;display:flex;align-items:center;box-sizing:border-box}',
+ '.jdes-partida .jdes-dica-espaco:empty{border-color:transparent;background:transparent}',
+ '.jdes-partida .jdes-acertaram,.jdes-partida .jdes-jogadores{min-height:46px;align-items:center;justify-content:center;overflow-x:auto;overflow-y:hidden}',
+ '.jdes-partida .jdes-acertaram:empty{display:flex}',
+ '.jdes-partida .jdes-acertou-carinha .jdes-avatar,.jdes-partida .jdes-jogadores .jdes-avatar{width:34px;height:34px;font-size:18px}',
+ '.jdes-partida .jdes-jogador{min-width:40px}',
+ '.jdes-partida .jdes-quadro{flex:1 1 auto;min-height:0;container-type:size}',
+ '.jdes-partida .jdes-canvas{width:min(100%,50dvh);max-width:100%;max-height:100%;aspect-ratio:4/3}',
+ '.jdes-partida .jdes-canvas{width:min(100cqw,133.33cqh)}',
+ '.jdes-partida.jdes-desenhando .jdes-canvas{width:min(100%,46dvh)}',
+ '.jdes-partida.jdes-desenhando .jdes-canvas{width:min(100cqw,133.33cqh)}',
+ '.jdes-teclado-aberto .jdes-partida .jdes-canvas{width:min(100cqw,133.33cqh)}',
+ '.jdes-partida .jdes-chat{flex:1 1 40px;min-height:36px}',
+ '.jdes-partida .jdes-msg{font-size:12.5px;padding:5px 9px}',
+ '.jdes-partida .jdes-palpite{height:46px;padding:10px 14px}',
+ '.jdes-partida .jdes-palpite-linha button{min-width:88px;height:46px;padding:10px 14px;font-size:15px}',
+ '.jdes-partida .jdes-linha-botoes button{min-height:44px;padding:9px 12px;font-size:14px}',
+ '.jdes-partida .jdes-ferramentas{padding:7px}',
+ '.jdes-partida .jdes-cor{width:34px;height:34px}',
+ '.jdes-partida .jdes-pincel{min-height:40px;padding:7px 11px;font-size:13px}',
+ '.jdes-palavra-fixa{padding:5px 10px;font-size:clamp(17px,5vw,22px)}'
 ].join('\n');
 
 function injetarCss(){
@@ -1703,7 +1738,8 @@ function garantirObservadoresSalas(){
     'jdes-sala-padrao-'+sala.codigo+'-dentro');
    if(alvo) alvo.textContent=textoDentroSala(obs.total);
   };
-  canal.on('presence',{event:'sync'},atualizar);
+  try{ canal.on('presence',{event:'sync'},atualizar); }
+  catch(e){ atualizar(); } // canal ja assinado: so le o estado
   try{
    canal.subscribe(function(status){
     if(E!==sessao) return;
@@ -1743,9 +1779,34 @@ function garantirDiretorioSalas(){
     presence:{key:String(usuario.id)}}});
  }catch(e){ return E.diretorio; }
  E.diretorio.canal=canal;
- canal.on('presence',{event:'sync'},function(){
-  if(E===sessao) atualizarDiretorioSalas();
- });
+ // O Salao de Jogos (aba Jogos) ja assina este mesmo canal de
+ // salas abertas, e o Supabase devolve o canal ja assinado:
+ // registrar presence de novo lanca erro. Era esse erro, sem
+ // protecao, que matava a montagem da tela e deixava o corpo
+ // vazio na primeira entrada (sair e entrar de novo funcionava
+ // porque a saida removia o canal compartilhado).
+ try{
+  canal.on('presence',{event:'sync'},function(){
+   if(E===sessao) atualizarDiretorioSalas();
+  });
+ }catch(e){
+  // Canal compartilhado ja assinado: reaproveita como esta.
+  var espera=0;
+  var conferir=function(){
+   if(E!==sessao||!E.diretorio||E.diretorio.canal!==canal) return;
+   if(canal.state==='joined'){
+    E.diretorio.conectado=true;
+    atualizarDiretorioSalas(); anunciarSalaAberta();
+    // Sem o sync proprio, confere a presence de tempos em tempos.
+    E.diretorio.timer=setInterval(function(){
+     if(E===sessao) atualizarDiretorioSalas();
+    },4000);
+    if(E.timers) E.timers.push(E.diretorio.timer);
+   }else if(++espera<20) setTimeout(conferir,500);
+  };
+  conferir();
+  return E.diretorio;
+ }
  try{
   canal.subscribe(function(status){
    if(E!==sessao) return;
@@ -1817,6 +1878,7 @@ function pararDiretorioSalas(){
  if(!E||!E.diretorio) return;
  retirarSalaAberta();
  var canal=E.diretorio.canal;
+ if(E.diretorio.timer) clearInterval(E.diretorio.timer);
  E.diretorio={canal:null,conectado:false,salas:[],anunciando:false};
  if(!canal) return;
  var cliente=obterSupabase();
@@ -2641,6 +2703,8 @@ function atualizarBotaoMusicaDesenho(){
 }
 function desenhar(){
  if(!E||!E.corpo) return;
+ if(E.tela) E.tela.classList.toggle('jdes-em-partida',
+  E.modo==='partida'&&!!E.publica&&E.publica.fase!=='fim');
  var corpo=E.corpo;
  var focoPalpite=document.activeElement&&
   document.activeElement.id==='jdes-palpite';
@@ -2664,8 +2728,10 @@ function desenhar(){
  }
 }
 function desenharInicio(corpo){
- garantirObservadoresSalas();
- garantirDiretorioSalas();
+ // Rede/canal nunca pode derrubar a tela: sem isso, um erro aqui
+ // deixava o corpo vazio na primeira entrada.
+ try{ garantirObservadoresSalas(); }catch(e){}
+ try{ garantirDiretorioSalas(); }catch(e){}
  var cartao=el('div','jdes-cartao jdes-inicio');
  cartao.appendChild(el('p','jdes-tag','JOGO ANIMADO · MULTIPLAYER'));
  cartao.appendChild(el('h3','','🎨 '+TITULO));
@@ -2886,15 +2952,14 @@ function desenharJogadores(corpo,publica){
    (publica.acertaram&&publica.acertaram[j.id]!==undefined?
     ' acertou':''));
   caixa.setAttribute('data-jdes-jogador',j.id);
+  // So a fotinha (David, v1.72): sem nome, numero nem pontos
+  // ocupando a tela da partida. Nome fica no title/aria.
   var avatar=el('div','jdes-avatar',j.emoji);
-  avatar.appendChild(el('span','jdes-num',String(j.numero||'')));
+  avatar.title=j.nome+(j.id===E.multi.meuId?' (você)':'');
+  caixa.setAttribute('aria-label',avatar.title);
+  if(publica.acertaram&&publica.acertaram[j.id]!==undefined)
+   avatar.appendChild(el('span','jdes-acertou-check','✅'));
   caixa.appendChild(avatar);
-  caixa.appendChild(el('div','jdes-nome',
-   j.nome+(j.id===E.multi.meuId?' (você)':'')+(j.bot?' 🤖':'')));
-  caixa.appendChild(el('span','jdes-pontos',
-   (publica.acertaram&&publica.acertaram[j.id]!==undefined?
-    '✅ ':'')+
-   (j.id===publica.desenhistaId?'🎨 ':'')+(j.pontos||0)+' pts'));
   faixa.appendChild(caixa);
  });
  corpo.appendChild(faixa);
@@ -2911,12 +2976,10 @@ function desenharAcertaram(corpo,publica){
   var caixa=el('div','jdes-acertou-carinha');
   caixa.setAttribute('data-jdes-acertou',j.id);
   var avatar=el('div','jdes-avatar',j.emoji);
+  avatar.title=j.nome+(j.id===E.multi.meuId?' (você)':'');
+  caixa.setAttribute('aria-label',avatar.title+' acertou');
   avatar.appendChild(el('span','jdes-acertou-check','✅'));
   caixa.appendChild(avatar);
-  caixa.appendChild(el('div','jdes-nome',
-   j.nome+(j.id===E.multi.meuId?' (você)':'')));
-  caixa.appendChild(el('span','jdes-pontos',
-   '+'+publica.acertaram[j.id]+' pts'));
   faixa.appendChild(caixa);
  });
  corpo.appendChild(faixa);
@@ -3172,15 +3235,13 @@ function desenharPartida(corpo){
   }
  }else if(publica.fase==='revelacao'){
   cartao.appendChild(el('h3','','✨ Era: '+publica.palavra));
-  if(publica.dica)
-   cartao.appendChild(el('p','jdes-dica','📖 '+publica.dica.trecho+
-    ' — '+publica.dica.ref));
-  var ganhos=publica.jogadores.filter(function(j){
-   return publica.ganhosTurno&&publica.ganhosTurno[j.id]; })
-   .map(function(j){
-    return j.emoji+' '+j.nome+' +'+publica.ganhosTurno[j.id]; });
-  cartao.appendChild(el('p','jdes-objetivo',ganhos.length?
-   'Pontos da rodada: '+ganhos.join(' · '):
+  var dicaRev=el('p','jdes-dica jdes-dica-espaco',publica.dica?
+   '📖 '+publica.dica.trecho+' — '+publica.dica.ref:'');
+  cartao.appendChild(dicaRev);
+  var nGanhos=publica.jogadores.filter(function(j){
+   return publica.ganhosTurno&&publica.ganhosTurno[j.id]; }).length;
+  cartao.appendChild(el('p','jdes-objetivo',nGanhos?
+   '🎉 '+nGanhos+(nGanhos===1?' acertou':' acertaram')+'!':
    'Ninguém acertou desta vez. 🙏'));
  }else if(souDesenhista){
   // Palavra FIXA no topo durante toda a rodada (nao e aviso que
@@ -3202,19 +3263,17 @@ function desenharPartida(corpo){
    palavraDesenhar?palavraDesenhar.toUpperCase():'...'));
   cartao.appendChild(caixaPalavra);
  }else{
-  cartao.appendChild(el('h3','','👀 Que desenho é esse?'));
   if(jaAcertei&&!souDesenhista)
-   cartao.appendChild(el('p','jdes-objetivo',
-    '✅ Você acertou! Agora é só assistir e torcer. 🎉'));
+   cartao.appendChild(el('span','jdes-objetivo',' ✅ Você acertou! 🎉'));
   var mascara=el('div','jdes-mascara',publica.mascara||'');
   mascara.id='jdes-mascara';
   if(publica.mascara) cartao.appendChild(mascara);
-  if(publica.dica){
-   var dica=el('p','jdes-dica','📖 '+publica.dica.trecho+
-    ' — '+publica.dica.ref);
-   dica.id='jdes-dica-versiculo';
-   cartao.appendChild(dica);
-  }
+  // Espaco da dica sempre reservado: quando a dica chega, a
+  // lousa nao encolhe nem a tela muda de tamanho (David).
+  var dica=el('p','jdes-dica jdes-dica-espaco',publica.dica?
+   '📖 '+publica.dica.trecho+' — '+publica.dica.ref:'');
+  dica.id='jdes-dica-versiculo';
+  cartao.appendChild(dica);
  }
  corpo.appendChild(cartao);
  // Quem acertou: fileira de carinhas com ✅ acima da lousa
@@ -3238,14 +3297,14 @@ function desenharPartida(corpo){
   var dicas=el('div','jdes-linha-botoes');
   var bFormacao=el('button','jdes-azul',
    publica.dicaFormacao?'💡 Formação liberada ✓':
-   '💡 Liberar formação da palavra');
+   '💡 Formação');
   bFormacao.type='button';
   bFormacao.disabled=!!publica.dicaFormacao;
   bFormacao.onclick=function(){
    acaoMinha('dica',{dica:'formacao'}); };
   var bVersiculo=el('button','jdes-amarelo',
    publica.dicaVersiculoLiberada?'📖 Versículo liberado ✓':
-   '📖 Liberar versículo');
+   '📖 Versículo');
   bVersiculo.type='button';
   bVersiculo.disabled=!!publica.dicaVersiculoLiberada;
   bVersiculo.onclick=function(){
@@ -3642,6 +3701,7 @@ function iniciarJogoDesenho(container,callbacks){
  E.corpo=corpo;
  var avisoVoz=el('div','jdes-aviso-voz');
  avisoVoz.id='jdes-voz-aviso'; avisoVoz.style.display='none';
+ E.tela=tela;
  tela.append(topo,corpo,avisoVoz);
  container.appendChild(tela);
  E.timer=setInterval(tick,250);

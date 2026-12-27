@@ -27,9 +27,10 @@ var DESCRICAO='A roleta sorteia a letra: preencha os 8 temas da Bíblia correndo
 var FINAL_REF='Colossenses 3:23';
 var SLOGAN='Preencha os 8 temas com a letra sorteada e aperte STOP antes de todo mundo! 🛑';
 var TOTAL_RODADAS=5, TEMPO_RODADA=90, TEMPO_ROLETA=2.2;
-// O juiz mostra a contagem de 7 por tema, acelerada (~2,8s por
-// tema) para a partida continuar rapida, como David pediu.
-var TEMPO_JUIZ_TEMA=2.8, TEMPO_COLETA=2.5;
+// O juiz fica 25 segundos em cada tema, para dar tempo de ver
+// as respostas de todo mundo (David, 2026-12-26). Quem ja leu
+// aperta o botao Proximo e avanca na hora, para todos juntos.
+var TEMPO_JUIZ_TEMA=25, TEMPO_COLETA=2.5;
 
 var TEMAS=[
  {id:'nome',emoji:'👤',nome:'Nome bíblico'},
@@ -998,9 +999,8 @@ function atualizarTempoTela(){
  }
  var conta=document.getElementById('jstop-juiz-conta-num');
  if(conta&&E.publica&&E.publica.fase==='juiz'){
-  var fracao=Math.max(0,(prazoPublica()-Date.now())/
-   (TEMPO_JUIZ_TEMA*1000));
-  var numero=Math.max(0,Math.ceil(fracao*7));
+  var numero=Math.min(TEMPO_JUIZ_TEMA,Math.max(0,Math.ceil(
+   (prazoPublica()-Date.now())/1000)));
   if(conta.textContent!==String(numero))
    conta.textContent=String(numero);
  }
@@ -1056,7 +1056,8 @@ function garantirObservadoresSalas(){
     'jstop-sala-padrao-'+sala.codigo+'-dentro');
    if(alvo) alvo.textContent=textoDentroSala(obs.total);
   };
-  canal.on('presence',{event:'sync'},atualizar);
+  try{ canal.on('presence',{event:'sync'},atualizar); }
+  catch(e){ atualizar(); } // canal ja assinado: so le o estado
   try{
    canal.subscribe(function(status){
     if(E!==sessao) return;
@@ -1092,9 +1093,34 @@ function garantirDiretorioSalas(){
     presence:{key:String(usuario.id)}}});
  }catch(e){ return E.diretorio; }
  E.diretorio.canal=canal;
- canal.on('presence',{event:'sync'},function(){
-  if(E===sessao) atualizarDiretorioSalas();
- });
+ // O Salao de Jogos (aba Jogos) ja assina este mesmo canal de
+ // salas abertas, e o Supabase devolve o canal ja assinado:
+ // registrar presence de novo lanca erro. Era esse erro, sem
+ // protecao, que matava a montagem da tela e deixava o corpo
+ // vazio na primeira entrada (sair e entrar de novo funcionava
+ // porque a saida removia o canal compartilhado).
+ try{
+  canal.on('presence',{event:'sync'},function(){
+   if(E===sessao) atualizarDiretorioSalas();
+  });
+ }catch(e){
+  // Canal compartilhado ja assinado: reaproveita como esta.
+  var espera=0;
+  var conferir=function(){
+   if(E!==sessao||!E.diretorio||E.diretorio.canal!==canal) return;
+   if(canal.state==='joined'){
+    E.diretorio.conectado=true;
+    atualizarDiretorioSalas(); anunciarSalaAberta();
+    // Sem o sync proprio, confere a presence de tempos em tempos.
+    E.diretorio.timer=setInterval(function(){
+     if(E===sessao) atualizarDiretorioSalas();
+    },4000);
+    if(E.timers) E.timers.push(E.diretorio.timer);
+   }else if(++espera<20) setTimeout(conferir,500);
+  };
+  conferir();
+  return E.diretorio;
+ }
  try{
   canal.subscribe(function(status){
    if(E!==sessao) return;
@@ -1166,6 +1192,7 @@ function pararDiretorioSalas(){
  if(!E||!E.diretorio) return;
  retirarSalaAberta();
  var canal=E.diretorio.canal;
+ if(E.diretorio.timer) clearInterval(E.diretorio.timer);
  E.diretorio={canal:null,conectado:false,salas:[],anunciando:false};
  if(!canal) return;
  var cliente=obterSupabase();
@@ -2128,8 +2155,10 @@ var REGRAS_STOP=[
  'Preencha correndo: uma palavra só por tema, sem espaço, '+
   'começando com a letra sorteada. O filtro barra ofensa.',
  'Quem terminar aperta STOP! e trava todo mundo.',
- 'As respostas aparecem tema por tema e o juiz checa em 7 '+
-  'segundos: valeu ✅, repetiu ou não valeu ❌.',
+ 'As respostas aparecem tema por tema e o juiz fica 25 '+
+  'segundos em cada um, para todo mundo ver: valeu ✅, '+
+  'repetiu ou não valeu ❌. Quem já leu aperta Próximo e '+
+  'avança na hora, para todos juntos.',
  'Acerto sozinho = 1 ponto. Dois ou mais com a mesma '+
   'resposta = 0,5 ponto para cada um.',
  'Quem apertar STOP primeiro 3 vezes na partida ganha '+
@@ -2162,8 +2191,10 @@ function desenhar(){
  desenharPartida(corpo);
 }
 function desenharInicio(corpo){
- garantirObservadoresSalas();
- garantirDiretorioSalas();
+ // Rede/canal nunca pode derrubar a tela: sem isso, um erro aqui
+ // deixava o corpo vazio na primeira entrada.
+ try{ garantirObservadoresSalas(); }catch(e){}
+ try{ garantirDiretorioSalas(); }catch(e){}
  var cartao=el('div','jstop-cartao');
  cartao.appendChild(el('p','jstop-tag',
   'JOGO ANIMADO · MULTIPLAYER'));
@@ -2615,10 +2646,11 @@ function desenharJuiz(caixa,publica){
   '⚖️ '+tema.emoji+' '+tema.nome+' · letra '+publica.letra));
  var conta=el('div','jstop-juiz-conta');
  conta.appendChild(document.createTextNode(
-  'O juiz está conferindo... '));
- var numero=el('span','','7');
+  'Veja as respostas · próximo tema em '));
+ var numero=el('span','',String(TEMPO_JUIZ_TEMA));
  numero.id='jstop-juiz-conta-num';
  conta.appendChild(numero);
+ conta.appendChild(document.createTextNode('s'));
  juiz.appendChild(conta);
  if(publica.stopPorNome)
   juiz.appendChild(el('div','jstop-juiz-conta',
