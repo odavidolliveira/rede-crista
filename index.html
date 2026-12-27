@@ -1824,6 +1824,11 @@ body[data-tema="dark"] #rc-playerzinho .rcp-fundo{background:radial-gradient(cir
 .filme-capa .capa-sem-foto b.capa-titulo-longo{font-size:12.5px}
 .filme-capa .capa-ano{position:absolute;top:8px;right:8px;left:auto;bottom:auto;background:rgba(0,0,0,.65);color:#fff;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 7px;box-shadow:0 2px 6px rgba(0,0,0,.35);z-index:2}
 .filme-cartao-titulo{margin-top:6px;font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* rc-cinema-alinhamento-v82: capas alinhadas pelo topo, titulo
+   de 1 ou 2 linhas nao desloca a imagem */
+.filmes-fileira{align-items:flex-start}
+.filme-cartao{align-self:flex-start;vertical-align:top}
+.filme-cartao-titulo{min-height:2.6em}
 /* Fachada do player: a capa ilustrada do próprio filme, sem
    thumbnail de fora; play redondo no meio. */
 .filme-fachada-arte{position:absolute;inset:0;display:block;overflow:hidden}
@@ -2601,6 +2606,14 @@ function alternarCabecalho(){
 <input id="cad-email" name="email" type="email" autocomplete="email" placeholder="voce@email.com">
 <label>Senha (mínimo 6 caracteres)</label>
 <input id="cad-senha" name="new-password" type="password" autocomplete="new-password" placeholder="Crie uma senha">
+<label>Data de nascimento</label>
+<div class="rc-nasc-linha"><select id="cad-nasc-dia" autocomplete="bday-day" aria-label="Dia de nascimento"><option value="">Dia</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option></select><select id="cad-nasc-mes" autocomplete="bday-month" aria-label="Mês de nascimento"><option value="">Mês</option><option value="1">janeiro</option><option value="2">fevereiro</option><option value="3">março</option><option value="4">abril</option><option value="5">maio</option><option value="6">junho</option><option value="7">julho</option><option value="8">agosto</option><option value="9">setembro</option><option value="10">outubro</option><option value="11">novembro</option><option value="12">dezembro</option></select><input id="cad-nasc-ano" type="number" inputmode="numeric" autocomplete="bday-year" placeholder="Ano" aria-label="Ano de nascimento" min="1900" max="2100"></div>
+<label>Gênero</label>
+<select id="cad-genero">
+<option value="">Selecione</option>
+<option value="masculino">Masculino</option>
+<option value="feminino">Feminino</option>
+</select>
 <div class="termos-cadastro">
 <label class="caixa-selo" for="cad-termos"><input type="checkbox" id="cad-termos" onchange="atualizarBotaoCriarConta()"><span><b>Concordo com os termos e permissões, incluindo as novas atualizações</b><span>Sem concordar, não dá para criar a conta.</span></span></label>
 <details><summary>Ler os termos</summary><p id="texto-termos-cadastro"></p></details>
@@ -2751,8 +2764,8 @@ function alternarCabecalho(){
 <button class="btn-engrenagem" id="btn-sino-perfil" onclick="irParaAba('notificacoes')" title="Notificações" aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg></button>
 </div>
 <div class="perfil-paineis">
-<button type="button" aria-expanded="false" onclick="rcAlternarPainelPerfil('card-segredos',this,'abrirConquistasPerfil')"><span>Conquistas</span><span>›</span></button>
 <button type="button" class="rc-diario-destaque" id="btn-painel-diario" aria-expanded="false" aria-controls="card-diario" onclick="rcAlternarPainelPerfil('card-diario',this,'abrirDiarioPerfil')"><span>Diário</span><span>›</span></button>
+<button type="button" aria-expanded="false" onclick="rcAlternarPainelPerfil('card-segredos',this,'abrirConquistasPerfil')"><span>Conquistas</span><span>›</span></button>
 <button type="button" aria-expanded="false" onclick="rcAlternarPainelPerfil('card-circulo-perfil',this)"><span>Meu círculo</span><span>›</span></button>
 <button type="button" aria-expanded="false" onclick="rcAlternarPainelPerfil('card-minhas-publicacoes',this,'abrirPublicacoesPerfil')"><span>Minhas publicações</span><span>›</span></button>
 <button type="button" aria-expanded="false" onclick="rcAlternarPainelPerfil('card-cursos-perfil',this,'abrirCursosPerfil')"><span>Meus cursos</span><span>›</span></button>
@@ -2818,6 +2831,8 @@ function alternarCabecalho(){
 <input id="ed-nome">
 <label>@usuário</label>
 <input id="ed-usuario">
+<label>Data de nascimento</label>
+<div class="rc-nasc-linha"><select id="ed-nasc-dia" autocomplete="bday-day" aria-label="Dia de nascimento"><option value="">Dia</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option></select><select id="ed-nasc-mes" autocomplete="bday-month" aria-label="Mês de nascimento"><option value="">Mês</option><option value="1">janeiro</option><option value="2">fevereiro</option><option value="3">março</option><option value="4">abril</option><option value="5">maio</option><option value="6">junho</option><option value="7">julho</option><option value="8">agosto</option><option value="9">setembro</option><option value="10">outubro</option><option value="11">novembro</option><option value="12">dezembro</option></select><input id="ed-nasc-ano" type="number" inputmode="numeric" autocomplete="bday-year" placeholder="Ano" aria-label="Ano de nascimento" min="1900" max="2100"></div>
 <label>Masculino ou feminino</label>
 <select id="ed-genero">
 <option value="">Não informado</option>
@@ -4290,6 +4305,7 @@ async function usuarioJaExiste(usuario){
 }
 
 </script>
+<script src="capas-jogos.js"></script>
 <script>
 const ABAS_MENU=['inicio','igreja','biblia','livros','filmes','louvor','cursos','desafio','jogos','conversas','circulo','perfil'];
 function abrir(id,botao){
@@ -5912,12 +5928,15 @@ function estadoCompletarPerfil(){
  try{ post=todosPosts().some(p=>p.autorId===conta.id&&!p.removida); }catch(e){}
  const foto=!!(conta.foto&&String(conta.foto).trim());
  const amigos=Math.min(5,amigosIds.size);
- const feitos=(foto?1:0)+(amigos>=5?1:0)+(post?1:0);
+ let cadastro=false;
+ try{ const cad=rcCadastroDaConta(conta);
+  cadastro=!!(cad.data_nascimento&&cad.genero); }catch(e){}
+ const feitos=(foto?1:0)+(amigos>=5?1:0)+(post?1:0)+(cadastro?1:0);
  const criadoEm=conta.criado_em||conta.criadoEm||null;
  const idadeDias=criadoEm?(Date.now()-new Date(criadoEm).getTime())/86400000:null;
- return {conta,foto,amigos,amigosIds,criador,post,feitos,
-  completo:feitos>=3,
-  percentual:Math.round(((foto?1:0)+amigos/5+(post?1:0))/3*100),
+ return {conta,foto,amigos,amigosIds,criador,post,cadastro,feitos,
+  completo:feitos>=4,
+  percentual:Math.round(((foto?1:0)+amigos/5+(post?1:0)+(cadastro?1:0))/4*100),
   nova:idadeDias!==null&&idadeDias<14};
 }
 function persistirConquistaPerfil(estado){
@@ -5927,9 +5946,11 @@ function persistirConquistaPerfil(estado){
   const atual=(dadosDesafio()||{}).perfilCompleto||{};
   const snap={foto:estado.foto?1:0,criador:estado.criador?1:0,
    amigos:estado.amigos,post:estado.post?1:0,
+   cadastro:estado.cadastro?1:0,
    completoEm:estado.completo?Date.now():0};
   if(snap.foto>(atual.foto||0)||snap.criador>(atual.criador||0)
    ||snap.amigos>(atual.amigos||0)||snap.post>(atual.post||0)
+   ||snap.cadastro>(atual.cadastro||0)
    ||(snap.completoEm&&!atual.completoEm))
    salvarDadosDesafio({perfilCompleto:snap});
  }catch(e){}
@@ -5985,7 +6006,7 @@ function renderizarCompletarPerfil(){
  // Sem mudança, não recria o cartão: recriar DOM à toa faz a tela
  // tremer/pular no celular (altura colapsa e volta).
  const listaSug=sugestoesCompletarPerfil.contaId===conta.id?sugestoesCompletarPerfil.lista:null;
- const assinaturaCompletar=[conta.id,estado.foto,estado.amigos,estado.criador,estado.post,
+ const assinaturaCompletar=[conta.id,estado.foto,estado.amigos,estado.criador,estado.post,estado.cadastro,
   estado.completo,estado.nova,registro.recolhido,registro.celebradoEm,
   [...estado.amigosIds].sort().join(','),
   listaSug?JSON.stringify(listaSug.map(x=>[x.id,x.nome,x.usuario,(x.foto||'').length])):'carregando'].join('|');
@@ -5997,7 +6018,7 @@ function renderizarCompletarPerfil(){
   if(registro.celebradoEm) return; // já celebrou: cartão some
   const h=document.createElement('h3'); h.textContent='🎉 Perfil completo!';
   const p=document.createElement('p');
-  p.textContent='Foto, primeiros amigos e primeira publicação: você completou seu perfil. Isso virou conquista na página do perfil do seu álbum 📖';
+  p.textContent='Foto, primeiros amigos, primeira publicação, data de nascimento e gênero: você completou seu perfil. Isso virou conquista na página do perfil do seu álbum 📖';
   const acoes=document.createElement('div'); acoes.className='acoes';
   const ver=document.createElement('button'); ver.type='button';
   ver.textContent='Ver no álbum';
@@ -6016,13 +6037,15 @@ function renderizarCompletarPerfil(){
   acoes.append(ver,entendi);
   card.append(h,p,acoes); caixa.appendChild(card); return;
  }
- const recolhido=registro.recolhido!==undefined?!!registro.recolhido:!estado.nova;
+ // Sem data de nascimento/gênero o cartão nasce aberto (a
+ // pessoa entra na lista), mesmo em conta antiga.
+ const recolhido=registro.recolhido!==undefined?!!registro.recolhido:(!estado.nova&&estado.cadastro);
  const cab=document.createElement('div'); cab.className='cabecalho';
  const tituloCaixa=document.createElement('div');
  const h=document.createElement('h3');
  h.textContent=estado.nova?'👋 Complete seu perfil':'Complete seu perfil quando quiser';
  const resumo=document.createElement('p'); resumo.className='muted'; resumo.style.margin='0';
- resumo.textContent=estado.feitos+' de 3 passos · '+estado.percentual+'%';
+ resumo.textContent=estado.feitos+' de 4 passos · '+estado.percentual+'%';
  tituloCaixa.append(h,resumo);
  const alternar=document.createElement('button'); alternar.type='button';
  alternar.className='recolher'; alternar.textContent=recolhido?'Expandir':'Recolher';
@@ -6124,6 +6147,25 @@ function renderizarCompletarPerfil(){
   btn.textContent='Fazer primeira publicação';
   btn.onclick=()=>{ irParaAba('inicio'); abrirCompositor('comunidade'); };
   corpoPost.appendChild(btn);
+ }
+ // 4) Data de nascimento e gênero (cadastro estilo Google)
+ const corpoCadastro=passo('🎂','Preencha sua data de nascimento e gênero',
+  estado.cadastro?'Seu cadastro está completo.':'Assim a Rede sabe seu aniversário e trata você do jeito certo (pastor/pastora). Só você vê sua data.',
+  estado.cadastro);
+ if(!estado.cadastro){
+  const btn=document.createElement('button'); btn.type='button';
+  btn.textContent='Preencher agora';
+  btn.onclick=()=>{
+   irParaAba('perfil');
+   const editar=document.getElementById('card-editar-perfil');
+   if(editar&&editar.style.display==='none') alternarEditarPerfil();
+   let falta='ed-nasc-dia';
+   try{ const cad=rcCadastroDaConta(conta);
+    if(cad.data_nascimento&&!cad.genero) falta='ed-genero'; }catch(e){}
+   const campo=document.getElementById(falta);
+   if(campo){ campo.scrollIntoView({behavior:'smooth',block:'center'}); campo.focus(); }
+  };
+  corpoCadastro.appendChild(btn);
  }
  const rodape=document.createElement('p'); rodape.className='muted';
  rodape.textContent='Completar o perfil também é conquista: entra na página do perfil do seu álbum 📖';
@@ -7082,6 +7124,149 @@ function alternarForm(criar){
   if(email) email.focus();
  }
 }
+// ===== v82: cadastro (data de nascimento + gênero) =====
+// No criar conta, estilo Google: dia/mês/ano + masculino/feminino,
+// obrigatórios para conta nova. Conta antiga sem o dado entra no
+// passo novo do "Complete seu perfil" e preenche em Editar perfil
+// quando quiser - nenhuma data é inventada para ninguém.
+// Guardado POR CONTA neste aparelho (rc_cadastro_perfil, chave =
+// id da conta, como o resto do progresso) e tentado nas colunas
+// perfis.data_nascimento/genero se elas existirem (SQL separado
+// sql-cadastro-v82.sql). Sem o SQL, a tentativa falha em silêncio
+// e o cadastro segue valendo neste aparelho. A data de nascimento
+// NÃO vai para a view pública: ninguém vê a dos outros.
+function rcCadastroGeneroValido(v){ return v==='masculino'||v==='feminino'?v:''; }
+function rcCadastroDataValida(iso){
+ iso=String(iso||'').slice(0,10);
+ const m=iso.match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return '';
+ const ano=+m[1],mes=+m[2],dia=+m[3];
+ if(ano<1900||mes<1||mes>12||dia<1||dia>31) return '';
+ const d=new Date(Date.UTC(ano,mes-1,dia));
+ if(d.getUTCFullYear()!==ano||d.getUTCMonth()!==mes-1||d.getUTCDate()!==dia) return '';
+ const hoje=new Date();
+ const hojeIso=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0');
+ return iso<=hojeIso?iso:'';
+}
+function rcCadastroGuardado(contaId){
+ try{
+  const tudo=lerLS('rc_cadastro_perfil',{});
+  const reg=contaId?tudo[contaId]:null;
+  return reg&&typeof reg==='object'?reg:{};
+ }catch(e){ return {}; }
+}
+function rcCadastroDaConta(conta){
+ if(!conta) return {data_nascimento:'',genero:''};
+ const reg=rcCadastroGuardado(conta.id);
+ let generoSelos='';
+ try{ if(window.RC_SELOS&&RC_SELOS.generoDe) generoSelos=RC_SELOS.generoDe(conta); }catch(e){}
+ return {
+  data_nascimento:rcCadastroDataValida(
+   reg.data_nascimento!==undefined?reg.data_nascimento:conta.data_nascimento),
+  genero:reg.genero!==undefined?rcCadastroGeneroValido(reg.genero)
+   :rcCadastroGeneroValido(conta.genero||generoSelos)
+ };
+}
+function rcCadastroSalvar(contaId,dados){
+ if(!contaId||!dados) return false;
+ try{
+  const tudo=lerLS('rc_cadastro_perfil',{});
+  tudo[contaId]={data_nascimento:rcCadastroDataValida(dados.data_nascimento),
+   genero:rcCadastroGeneroValido(dados.genero),em:Date.now()};
+  gravarLS('rc_cadastro_perfil',tudo);
+  const conta=contaAtual();
+  if(conta&&conta.id===contaId){
+   conta.data_nascimento=tudo[contaId].data_nascimento;
+   conta.genero=tudo[contaId].genero;
+  }
+  return true;
+ }catch(e){ return false; }
+}
+function rcCadastroTentarColunas(contaId,dados){
+ // Só depois do SQL as colunas existem; sem elas, falha em
+ // silêncio e o dado segue guardado por conta neste aparelho.
+ try{
+  if(!contaId||!dados||!MODO_NUVEM||!sb) return;
+  const valores={data_nascimento:rcCadastroDataValida(dados.data_nascimento)||null,
+   genero:rcCadastroGeneroValido(dados.genero)||null};
+  sb.from('perfis').update(valores).eq('id',contaId).then(function(resp){
+   if(resp&&resp.error){
+    // Talvez só a coluna genero exista: tenta só ela.
+    try{ sb.from('perfis').update({genero:valores.genero}).eq('id',contaId)
+     .then(function(){},function(){}); }catch(e){}
+   }
+  },function(){});
+ }catch(e){}
+}
+function rcCadastroLerNascimento(prefixo){
+ const dia=document.getElementById(prefixo+'-nasc-dia');
+ const mes=document.getElementById(prefixo+'-nasc-mes');
+ const ano=document.getElementById(prefixo+'-nasc-ano');
+ if(!dia||!mes||!ano) return {estado:'vazio',iso:''};
+ const d=String(dia.value||'').trim(),m=String(mes.value||'').trim(),
+       a=String(ano.value||'').trim();
+ if(!d&&!m&&!a) return {estado:'vazio',iso:''};
+ if(!d||!m||!/^\d{4}$/.test(a)) return {estado:'invalido',iso:''};
+ const iso=rcCadastroDataValida(
+  a+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'));
+ return iso?{estado:'ok',iso}:{estado:'invalido',iso:''};
+}
+function rcCadastroValidarCriacao(){
+ const nasc=rcCadastroLerNascimento('cad');
+ if(nasc.estado!=='ok'){
+  alert('Preencha sua data de nascimento (dia, mês e ano) para criar a conta.');
+  const f=document.getElementById('cad-nasc-dia'); if(f) f.focus();
+  return null;
+ }
+ const campoGenero=document.getElementById('cad-genero');
+ const genero=rcCadastroGeneroValido(campoGenero?campoGenero.value:'');
+ if(!genero){
+  alert('Selecione o gênero (masculino ou feminino) para criar a conta.');
+  if(campoGenero) campoGenero.focus();
+  return null;
+ }
+ return {data_nascimento:nasc.iso,genero};
+}
+function rcCadastroDoEditar(){
+ const nasc=rcCadastroLerNascimento('ed');
+ if(nasc.estado==='invalido'){
+  alert('Confira a data de nascimento: preencha dia, mês e ano de uma data válida, ou deixe os três vazios.');
+  const f=document.getElementById('ed-nasc-dia'); if(f) f.focus();
+  return null;
+ }
+ const campoGenero=document.getElementById('ed-genero');
+ return {data_nascimento:nasc.iso,
+  genero:rcCadastroGeneroValido(campoGenero?campoGenero.value:'')};
+}
+function rcCadastroPreencherEditar(conta){
+ const cad=rcCadastroDaConta(conta);
+ const partes=cad.data_nascimento?cad.data_nascimento.split('-'):['','',''];
+ const dia=document.getElementById('ed-nasc-dia'),
+       mes=document.getElementById('ed-nasc-mes'),
+       ano=document.getElementById('ed-nasc-ano');
+ if(dia) dia.value=partes[2]?String(Number(partes[2])):'';
+ if(mes) mes.value=partes[1]?String(Number(partes[1])):'';
+ if(ano) ano.value=partes[0]||'';
+ const campoGenero=document.getElementById('ed-genero');
+ if(campoGenero&&cad.genero) campoGenero.value=cad.genero;
+}
+function rcCadastroSincronizarMeta(user){
+ // Conta criada com confirmação por e-mail: o cadastro viajou
+ // nos metadados do signUp e entra na conta no primeiro login.
+ if(!user||!user.id) return;
+ const meta=user.user_metadata||{};
+ const atual=rcCadastroDaConta(perfilNuvem||{id:user.id});
+ const daMeta={data_nascimento:rcCadastroDataValida(meta.data_nascimento),
+  genero:rcCadastroGeneroValido(meta.genero)};
+ const junto={data_nascimento:atual.data_nascimento||daMeta.data_nascimento,
+  genero:atual.genero||daMeta.genero};
+ if(!junto.data_nascimento&&!junto.genero) return;
+ const reg=rcCadastroGuardado(user.id);
+ if(reg.data_nascimento===junto.data_nascimento&&reg.genero===junto.genero) return;
+ rcCadastroSalvar(user.id,junto);
+ if((daMeta.data_nascimento&&!atual.data_nascimento)
+  ||(daMeta.genero&&!atual.genero))
+  rcCadastroTentarColunas(user.id,junto);
+}
 // Termos obrigatórios para criar conta (padrão de site): sem
 // marcar a caixinha, o botão fica desabilitado e a criação é
 // barrada com aviso. Login de conta existente não é bloqueado.
@@ -7128,6 +7313,7 @@ async function aposCriarConta(){
 async function criarConta(){
  if(!exigirTermosCadastro()) return;
  if(MODO_NUVEM) return criarContaNuvem();
+ const cadastro=rcCadastroValidarCriacao(); if(!cadastro) return;
  const nome=document.getElementById('cad-nome').value.trim();
  const usuario=document.getElementById('cad-usuario').value.trim().toLowerCase().replace(/^@/,'');
  const email=document.getElementById('cad-email').value.trim().toLowerCase();
@@ -7141,10 +7327,11 @@ async function criarConta(){
  if(lista.some(c=>c.usuario===usuario)) return alert('Esse @usuário já existe neste aparelho.');
  if(lista.some(c=>c.email===email)) return alert('Esse e-mail já tem conta neste aparelho. Entre com ele.');
  const salt=novoSalt();
- const conta={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),nome,usuario,email,bio:'',foto:'',salt,senhaHash:await hashSenha(senha,salt),criadoEm:new Date().toISOString()};
+ const conta={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),nome,usuario,email,bio:'',foto:'',salt,senhaHash:await hashSenha(senha,salt),criadoEm:new Date().toISOString(),data_nascimento:cadastro.data_nascimento,genero:cadastro.genero};
  lista.push(conta);
  if(!gravarLS(LS_CONTAS,lista)) return alert('Não consegui salvar neste aparelho (armazenamento cheio?).');
  gravarLS(LS_SESSAO,conta.id);
+ rcCadastroSalvar(conta.id,cadastro);
  await aposCriarConta();
  alert('Conta criada neste aparelho. Bem-vindo(a), '+nome+'!');
  location.reload(); // nasce na gaveta da conta nova
@@ -7468,12 +7655,15 @@ async function salvarPerfil(){
  if(bloquearPalavrao(nome+' '+usuario+' '+(typeof bio!=='undefined'?bio:''),'o nome ou a bio')) return;
  if(!usuarioValido(usuario)) return alert('@usuário: use de 3 a 20 letras minúsculas, números, ponto ou underline.');
  if(contas().some(c=>c.id!==conta.id&&c.usuario===usuario)) return alert('Esse @usuário já existe neste aparelho.');
+ const cadastro=rcCadastroDoEditar(); if(!cadastro) return;
  conta.nome=nome; conta.usuario=usuario; conta.bio=bio;
+ conta.data_nascimento=cadastro.data_nascimento; conta.genero=cadastro.genero;
  const arquivo=document.getElementById('ed-foto').files[0];
  if(arquivo){ try{ conta.foto=await fotoParaDataURL(arquivo); }catch(e){ return alert(e&&e.message==='foto-impropria'?'Essa foto foi barrada pelo filtro da Rede Cristã: ela parece mostrar corpo exposto/nudez, e foto assim não entra aqui. Se foi engano (praia, bebê, close de rosto), escolha outra foto. O filtro é automático e pode errar.':'Não consegui ler essa foto.'); } }
  const lista=contas().map(c=>c.id===conta.id?conta:c);
  if(!gravarLS(LS_CONTAS,lista)) return alert('Não consegui salvar (foto grande demais ou armazenamento cheio). Tente uma foto menor.');
  document.getElementById('ed-foto').value='';
+ rcCadastroSalvar(conta.id,cadastro);
  if(window.RC_SELOS&&RC_SELOS.definirGenero)RC_SELOS.definirGenero(document.getElementById('ed-genero').value);
  atualizarTela();
  alert('Perfil salvo neste aparelho.');
@@ -8225,7 +8415,7 @@ function elementoPost(post){
  const el=document.createElement('div'); el.className='post'; el.dataset.postId=post.id;
  const cab=document.createElement('div'); cab.className='cabecalho';
  cab.appendChild(montarAvatar(autor,true));
- const quem=document.createElement('div');
+ const quem=document.createElement('div'); quem.className='post-quem';
  const nome=document.createElement('button'); nome.className='link-autor';
  nome.textContent=autor?autor.nome:'Conta removida'; colorirNomeAutor(nome,autor);
  if(autor&&post.autorId) nome.onclick=()=>abrirPerfilPublico(post.autorId,autor);
@@ -8588,6 +8778,7 @@ function atualizarTela(){
   document.getElementById('ed-bio').value=conta.bio||'';
   const elGenero=document.getElementById('ed-genero');
   if(elGenero)elGenero.value=(window.RC_SELOS&&RC_SELOS.generoDe)?RC_SELOS.generoDe(conta):(conta.genero||'');
+  try{ rcCadastroPreencherEditar(conta); }catch(e){}
   try{ aplicarCapaPerfil(); atualizarLinhaArcaPerfil(); }catch(e){}
   document.getElementById('total').textContent=MODO_NUVEM?postsNuvem.filter(p=>p.autor_id===conta.id).length:lerLS(LS_POSTS,[]).filter(p=>p.autorId===conta.id).length;
  }
@@ -8639,6 +8830,7 @@ async function carregarPerfilNuvem(user){
   data={id:user.id,nome:meta.nome||'Sem nome',usuario:meta.usuario||('user'+user.id.slice(0,8)),bio:'',foto:''};
  }
  perfilNuvem={...data,email:user.email};
+ try{ rcCadastroSincronizarMeta(user); }catch(e){}
  try{ registrarAtividade(); }catch(e){}
  carregarProgressoNuvem();
  carregarAmizades();
@@ -8740,6 +8932,7 @@ async function carregarPostsNuvem(){
 }
 async function criarContaNuvem(){
  if(!exigirTermosCadastro()) return;
+ const cadastro=rcCadastroValidarCriacao(); if(!cadastro) return;
  const nome=document.getElementById('cad-nome').value.trim();
  const usuario=document.getElementById('cad-usuario').value.trim().toLowerCase().replace(/^@/,'');
  const email=document.getElementById('cad-email').value.trim().toLowerCase();
@@ -8750,10 +8943,13 @@ async function criarContaNuvem(){
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return alert('E-mail inválido.');
  if(senha.length<6) return alert('A senha precisa de pelo menos 6 caracteres.');
  if(await usuarioJaExiste(usuario)) return alert('Esse @usuário já existe. Escolha outro.');
- const {data,error}=await sb.auth.signUp({email,password:senha,options:{data:{nome,usuario},emailRedirectTo:'https://odavidolliveira.github.io/rede-crista/'}});
+ const {data,error}=await sb.auth.signUp({email,password:senha,options:{data:{nome,usuario,data_nascimento:cadastro.data_nascimento,genero:cadastro.genero},emailRedirectTo:'https://odavidolliveira.github.io/rede-crista/'}});
  if(error) return alert('Não consegui criar a conta: '+error.message);
+ if(data.user) rcCadastroSalvar(data.user.id,cadastro);
  if(!data.session){ await aposCriarConta(); alert('Conta criada! Confirme pelo link que chegou no seu e-mail e depois entre aqui.'); alternarForm(false); return; }
  await carregarPerfilNuvem(data.user);
+ rcCadastroTentarColunas(data.user.id,cadastro);
+ try{ if(window.RC_SELOS&&RC_SELOS.definirGenero) RC_SELOS.definirGenero(cadastro.genero); }catch(e){}
  await carregarPostsNuvem(); atualizarTela();
  await aposCriarConta();
  alert('Conta criada na nuvem. Bem-vindo(a), '+nome+'! Você entra com seu e-mail ou @'+usuario+' e senha, de qualquer aparelho.');
@@ -8842,12 +9038,17 @@ async function salvarPerfilNuvem(){
  }
  // Só manda a foto quando a pessoa escolheu uma nova: salvar nome/bio
  // nunca apaga a foto guardada (remover foto tem botão próprio).
+ const cadastro=rcCadastroDoEditar(); if(!cadastro) return;
  const dados={nome,usuario,bio};
  const arquivo=document.getElementById('ed-foto').files[0];
  if(arquivo){ try{ dados.foto=await fotoParaDataURL(arquivo); }catch(e){ return alert(e&&e.message==='foto-impropria'?'Essa foto foi barrada pelo filtro da Rede Cristã: ela parece mostrar corpo exposto/nudez, e foto assim não entra aqui. Se foi engano (praia, bebê, close de rosto), escolha outra foto. O filtro é automático e pode errar.':'Não consegui ler essa foto.'); } }
  const {data,error}=await sb.from('perfis').update(dados).eq('id',perfilNuvem.id).select().single();
  if(error) return alert('Não consegui salvar: '+error.message);
  perfilNuvem={...data,email:perfilNuvem.email};
+ perfilNuvem.data_nascimento=cadastro.data_nascimento;
+ perfilNuvem.genero=cadastro.genero;
+ rcCadastroSalvar(perfilNuvem.id,cadastro);
+ rcCadastroTentarColunas(perfilNuvem.id,cadastro);
  if(window.RC_SELOS&&RC_SELOS.definirGenero)RC_SELOS.definirGenero(document.getElementById('ed-genero').value);
  document.getElementById('ed-foto').value='';
  await carregarPostsNuvem(); atualizarTela();
@@ -10121,11 +10322,22 @@ function lerCompartilhadoChat(texto){
  const partes=m[2].split('|').map(x=>{ try{ return decodeURIComponent(x); }catch(e){ return x; } });
  return {tipo:m[1],id:partes[0]||'',titulo:partes[1]||'',subtitulo:partes[2]||''};
 }
+function lerMidiaChat(texto){
+ const m=String(texto||'').trim().match(/^\[\[RC:(foto|audio)\|([^\]|]+)(?:\|(\d+))?\]\]$/);
+ if(!m) return null;
+ return {tipo:m[1],id:m[2],duracao:m[3]?parseInt(m[3],10):0};
+}
 function previaMensagemChat(texto){
+ const midia=lerMidiaChat(texto);
+ if(midia) return midia.tipo==='foto'?'📷 Foto':'🎤 Áudio'+(midia.duracao?' ('+formatarDuracaoChat(midia.duracao)+')':'');
  const c=lerCompartilhadoChat(texto);
  if(!c) return texto;
  const icone=c.tipo==='louvor'?'🎵':(c.tipo==='curso'?'🎓':'📖');
  return icone+' '+c.titulo;
+}
+function formatarDuracaoChat(seg){
+ seg=Math.max(0,Math.round(seg||0));
+ return Math.floor(seg/60)+':'+String(seg%60).padStart(2,'0');
 }
 async function abrirCompartilhadoChat(c){
  if(c.tipo==='louvor'){
@@ -10280,16 +10492,231 @@ function painelEditarChat(){
  painel.appendChild(nota);
  return painel;
 }
+/* v82 RedeChat WhatsApp */
+// ===== RedeChat estilo WhatsApp (David, 27/12/2026) =====
+// Lista com busca pelo nome; clicar abre a conversa em tela
+// cheia no tamanho do celular, cabecalho voltar+nome+tres
+// pontinhos, mensagens em espaco fixo com rolagem e caixa de
+// texto embaixo (emoji, +, camera, microfone/enviar). O
+// teclado encolhe a tela do chat (visualViewport), empurrando
+// a conversa pra cima igual ao WhatsApp.
+let buscaRedeChat='';
+let chatMidiasCache={};
+let gravacaoChat=null;
+const LS_CHAT_MIDIAS='rc_chat_midias';
+function normRedeChat(s){
+ return String(s||'').toLowerCase().normalize('NFD')
+  .replace(/[\u0300-\u036f]/g,'').trim();
+}
+function ajustarAlturaChatAberto(){
+ const aberto=document.querySelector('.rc-chat-aberto');
+ if(!aberto) return;
+ if(window.visualViewport){
+  aberto.style.height=window.visualViewport.height+'px';
+  aberto.style.top=window.visualViewport.offsetTop+'px';
+  aberto.style.bottom='auto';
+ }
+ const rolagem=aberto.querySelector('.rc-chat-mensagens');
+ if(rolagem&&rolagem.dataset.noFim!=='0')
+  rolagem.scrollTop=rolagem.scrollHeight;
+}
+function ligarTecladoChat(){
+ if(window.__rcChatTeclado) return;
+ window.__rcChatTeclado=true;
+ if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',ajustarAlturaChatAberto);
+  window.visualViewport.addEventListener('scroll',ajustarAlturaChatAberto);
+ }
+ window.addEventListener('resize',ajustarAlturaChatAberto);
+}
+// Foto/audio da conversa: guardados fora do texto da mensagem
+// (tabela mensagens_midias na nuvem; aparelho na conta local),
+// a mensagem leva so o marcador. So baixa ao abrir a conversa.
+async function enviarMidiaChat(tipo,dados,duracao){
+ const conta=contaAtual(); if(!conta||!conversaAberta) return false;
+ if(estaBloqueado(conversaAberta)){
+  alert('Você bloqueou esta pessoa. Desbloqueie para voltar a trocar mensagens.');
+  return false;
+ }
+ if(estadoLimiteMensagem(conversaAberta).travado){
+  alert('Você já enviou sua mensagem. Para continuar conversando, vocês precisam estar no círculo um do outro: peça para entrar no círculo e aguarde o aceite.');
+  renderizarConversas(true);
+  return false;
+ }
+ let id='';
+ if(MODO_NUVEM){
+  const {data,error}=await sb.from('mensagens_midias')
+   .insert({remetente_id:conta.id,destinatario_id:conversaAberta,tipo,dados})
+   .select('id').single();
+  if(error||!data){
+   alert('Foto e áudio no chat ainda estão sendo ligados. Em breve funciona; por enquanto mande texto.');
+   return false;
+  }
+  id=data.id;
+ }else{
+  id=Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+  const guardadas=lerLS(LS_CHAT_MIDIAS,{});
+  guardadas[id]={tipo,dados,remetente_id:conta.id,destinatario_id:conversaAberta};
+  if(!gravarLS(LS_CHAT_MIDIAS,guardadas)){
+   alert('Não consegui guardar neste aparelho: sem espaço. Apague fotos/áudios antigos e tente de novo.');
+   return false;
+  }
+ }
+ chatMidiasCache[id]={tipo,dados};
+ const marcador='[[RC:'+tipo+'|'+id+(tipo==='audio'&&duracao?'|'+Math.round(duracao):'')+']]';
+ return enviarMensagem(marcador);
+}
+async function carregarMidiasChat(ids){
+ const faltam=[...new Set(ids)].filter(id=>id&&!chatMidiasCache[id]);
+ if(faltam.length){
+  if(MODO_NUVEM){
+   const {data,error}=await sb.from('mensagens_midias')
+    .select('id,tipo,dados').in('id',faltam);
+   if(!error&&data) data.forEach(m=>{ chatMidiasCache[m.id]={tipo:m.tipo,dados:m.dados}; });
+  }else{
+   const guardadas=lerLS(LS_CHAT_MIDIAS,{});
+   faltam.forEach(id=>{ if(guardadas[id]) chatMidiasCache[id]=guardadas[id]; });
+  }
+ }
+ document.querySelectorAll('.rc-chat-midia[data-midia-id]').forEach(el=>{
+  const midia=chatMidiasCache[el.dataset.midiaId];
+  if(!midia||el.dataset.pronta) return;
+  el.dataset.pronta='1'; el.innerHTML='';
+  if(midia.tipo==='foto'){
+   const img=document.createElement('img');
+   img.className='rc-chat-foto'; img.src=midia.dados; img.alt='Foto da conversa';
+   img.onclick=()=>img.classList.toggle('ampliada');
+   el.appendChild(img);
+  }else{
+   const audio=document.createElement('audio');
+   audio.className='rc-chat-audio'; audio.controls=true;
+   audio.preload='metadata'; audio.src=midia.dados;
+   el.appendChild(audio);
+  }
+  const rolagem=document.querySelector('.rc-chat-mensagens');
+  if(rolagem&&rolagem.dataset.noFim!=='0') rolagem.scrollTop=rolagem.scrollHeight;
+ });
+}
+function fotoChatParaDataURL(arquivo){
+ return new Promise((resolve,reject)=>{
+  const img=new Image(), url=URL.createObjectURL(arquivo);
+  img.onload=()=>{
+   let lado=720, qualidade=.72, foto='';
+   for(let tentativa=0;tentativa<4;tentativa++){
+    const escala=Math.min(1,lado/Math.max(img.width,img.height));
+    const cv=document.createElement('canvas');
+    cv.width=Math.max(1,Math.round(img.width*escala));
+    cv.height=Math.max(1,Math.round(img.height*escala));
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    foto=cv.toDataURL('image/jpeg',qualidade);
+    if(foto.length<=650000) break;
+    lado=Math.round(lado*.75); qualidade=Math.max(.5,qualidade-.08);
+   }
+   URL.revokeObjectURL(url); resolve(foto);
+  };
+  img.onerror=reject; img.src=url;
+ });
+}
+async function escolherFotoChat(input){
+ const arquivo=input.files&&input.files[0];
+ input.value='';
+ if(!arquivo) return;
+ let foto='';
+ try{ foto=await fotoChatParaDataURL(arquivo); }
+ catch(e){ alert('Não consegui ler essa foto.'); return; }
+ if(typeof analisarFotoImpropria==='function'){
+  const analise=await new Promise(res=>{
+   const im=new Image(); im.onload=()=>res(analisarFotoImpropria(im));
+   im.onerror=()=>res({impropria:false}); im.src=foto;
+  });
+  if(analise.impropria){
+   alert('Essa foto foi barrada pelo filtro da Rede Cristã: ela parece mostrar corpo exposto/nudez, e foto assim não entra aqui. Se foi engano (praia, bebê, close de rosto), escolha outra foto. O filtro é automático e pode errar.');
+   return;
+  }
+ }
+ await enviarMidiaChat('foto',foto,0);
+}
+async function comecarGravacaoChat(){
+ if(gravacaoChat) return;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){
+  alert('Este aparelho/navegador não grava áudio aqui. Tente pelo Chrome atualizado.');
+  return;
+ }
+ let stream;
+ try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+ catch(e){
+  alert('Não consegui usar o microfone. Permita o microfone para a Rede Cristã nas configurações do navegador e tente de novo.');
+  return;
+ }
+ const tipos=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
+ const mime=tipos.find(t=>{ try{ return MediaRecorder.isTypeSupported(t); }catch(e){ return false; } })||'';
+ let recorder;
+ try{ recorder=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000}); }
+ catch(e){ recorder=new MediaRecorder(stream); }
+ gravacaoChat={recorder,stream,pedacos:[],inicio:Date.now(),paraId:conversaAberta,cancelada:false,timer:null};
+ recorder.ondataavailable=e=>{ if(e.data&&e.data.size) gravacaoChat.pedacos.push(e.data); };
+ recorder.onstop=async()=>{
+  const grav=gravacaoChat; gravacaoChat=null;
+  if(grav.timer) clearInterval(grav.timer);
+  grav.stream.getTracks().forEach(t=>t.stop());
+  const duracao=(Date.now()-grav.inicio)/1000;
+  if(grav.cancelada||duracao<.6){ renderizarConversas(true); return; }
+  const blob=new Blob(grav.pedacos,{type:recorder.mimeType||mime||'audio/webm'});
+  if(blob.size>900000){
+   alert('Esse áudio ficou grande demais. Grave um trecho menor (até 1 minuto e meio).');
+   renderizarConversas(true); return;
+  }
+  const dados=await new Promise((resolve,reject)=>{
+   const leitor=new FileReader();
+   leitor.onload=()=>resolve(leitor.result);
+   leitor.onerror=reject; leitor.readAsDataURL(blob);
+  }).catch(()=>null);
+  if(!dados){ alert('Não consegui preparar esse áudio.'); renderizarConversas(true); return; }
+  if(conversaAberta!==grav.paraId) conversaAberta=grav.paraId;
+  await enviarMidiaChat('audio',dados,duracao);
+ };
+ gravacaoChat.timer=setInterval(()=>{
+  if(!gravacaoChat) return;
+  const seg=(Date.now()-gravacaoChat.inicio)/1000;
+  const el=document.getElementById('rc-grav-tempo');
+  if(el) el.textContent=formatarDuracaoChat(seg);
+  if(seg>=90) pararGravacaoChat(false);
+ },250);
+ recorder.start();
+ renderizarConversas(true);
+}
+function pararGravacaoChat(cancelar){
+ if(!gravacaoChat) return;
+ gravacaoChat.cancelada=!!cancelar;
+ try{ gravacaoChat.recorder.stop(); }
+ catch(e){
+  if(gravacaoChat.timer) clearInterval(gravacaoChat.timer);
+  gravacaoChat.stream.getTracks().forEach(t=>t.stop());
+  gravacaoChat=null; renderizarConversas(true);
+ }
+}
 function renderizarConversas(manterTexto){
  const caixa=document.getElementById('conversas-conteudo'); if(!caixa) return;
  iniciarPollingChat();
+ ligarTecladoChat();
+ // Audio tocando nao pode ser cortado pelo redesenho de 5s:
+ // segura este redesenho, o proximo polling tenta de novo.
+ if(manterTexto&&conversaAberta){
+  const tocando=[...caixa.querySelectorAll('.rc-chat-audio')]
+   .some(a=>!a.paused&&!a.ended);
+  if(tocando) return;
+ }
  const textoDigitado=manterTexto?(document.getElementById('chat-texto')||{}).value:'';
- const rolagemAntigaChat=caixa.querySelector('.chat-mensagens');
+ const focoAntes=document.activeElement&&document.activeElement.id;
+ const selAntes=focoAntes==='chat-texto'?document.activeElement.selectionStart:null;
+ const rolagemAntigaChat=caixa.querySelector('.rc-chat-mensagens,.chat-mensagens');
  const chatRolagemNoFim=!rolagemAntigaChat||
   rolagemAntigaChat.scrollHeight-rolagemAntigaChat.scrollTop-
    rolagemAntigaChat.clientHeight<80;
+ const rolagemPosicao=rolagemAntigaChat?rolagemAntigaChat.scrollTop:0;
  caixa.innerHTML='';
  const conta=contaAtual();
+ document.body.style.overflow=(conta&&conversaAberta)?'hidden':'';
  if(!conta){
   const card=document.createElement('div'); card.className='card';
   const h=document.createElement('h3'); h.textContent='Para conversar, você precisa de uma conta';
@@ -10307,134 +10734,44 @@ function renderizarConversas(manterTexto){
   card.append(h,p); caixa.appendChild(card);
  }
  if(conversaAberta){
-  const pessoa=pessoaConhecida(conversaAberta);
-  const voltar=document.createElement('button'); voltar.className='secundario'; voltar.textContent='← Conversas';
-  voltar.onclick=()=>{ conversaAberta=null; renderizarConversas(); };
-  caixa.appendChild(voltar);
-  const cab=document.createElement('div'); cab.className='card';
-  cab.appendChild(linhaPessoa(pessoa,false));
-  cab.classList.add('chat-cabecalho');
-  const bloqueado=estaBloqueado(conversaAberta);
-  const acoesChat=document.createElement('div'); acoesChat.className='acoes-chat-icones';
-  if(bloqueado){
-   const rotBloq=document.createElement('span'); rotBloq.className='estado-circulo';
-   rotBloq.textContent='Bloqueado por você';
-   acoesChat.appendChild(rotBloq);
-  }
-  const btnLapis=document.createElement('button'); btnLapis.type='button';
-  btnLapis.className='btn-lapis-chat'; btnLapis.textContent='✏️';
-  btnLapis.title='Opções da conversa';
-  btnLapis.setAttribute('aria-label','Opções da conversa: tema, bloquear e apagar');
-  btnLapis.setAttribute('aria-expanded','false');
-  const menuLapis=document.createElement('div');
-  menuLapis.className='chat-menu-lapis'; menuLapis.style.display='none';
-  btnLapis.onclick=()=>{
-   const abrirMenu=menuLapis.style.display==='none';
-   menuLapis.style.display=abrirMenu?'flex':'none';
-   btnLapis.setAttribute('aria-expanded',abrirMenu?'true':'false');
-  };
-  const btnTemaChat=document.createElement('button'); btnTemaChat.type='button';
-  btnTemaChat.className='chat-menu-item';
-  btnTemaChat.textContent='🎨 Tema da conversa';
-  btnTemaChat.onclick=()=>{ chatPainel=chatPainel==='editar'?'':'editar'; renderizarConversas(true); };
-  const btnBloquear=document.createElement('button'); btnBloquear.type='button';
-  btnBloquear.className='chat-menu-item'+(bloqueado?'':' perigo');
-  btnBloquear.textContent=bloqueado?'✅ Desbloquear':'🚫 Bloquear';
-  btnBloquear.onclick=()=>alternarBloqueio(pessoa);
-  const btnApagarChat=botaoLixeira(pessoa,true);
-  btnApagarChat.classList.add('chat-menu-item');
-  menuLapis.append(btnTemaChat,btnBloquear,btnApagarChat);
-  acoesChat.appendChild(btnLapis);
-  cab.appendChild(acoesChat);
-  cab.appendChild(menuLapis);
-  if(MODO_NUVEM&&bloqueiosSemTabela){
-   const avisoBloq=document.createElement('p'); avisoBloq.className='muted';
-   avisoBloq.textContent='O bloqueio ainda está sendo ligado: por enquanto ele vale só neste aparelho. Este recurso ainda está sendo ligado.';
-   cab.appendChild(avisoBloq);
-  }
-  if(MODO_NUVEM&&conversasApagadasSemTabela){
-   const avisoApagar=document.createElement('p'); avisoApagar.className='muted';
-   avisoApagar.textContent='Apagar conversa ainda está sendo ligado: por enquanto apagar vale só neste aparelho. Este recurso ainda está sendo ligado.';
-   cab.appendChild(avisoApagar);
-  }
-  caixa.appendChild(cab);
-  const chat=document.createElement('div'); chat.className='card chat-caixa';
-  const estiloAtualChat=estiloChat();
-  if(estiloAtualChat.fundo!=='padrao') chat.dataset.fundo=estiloAtualChat.fundo;
-  if(estiloAtualChat.bolha!=='padrao') chat.dataset.bolha=estiloAtualChat.bolha;
-  if(chatPainel==='editar') chat.appendChild(painelEditarChat());
-  const rolagem=document.createElement('div'); rolagem.className='chat-mensagens';
-  rolagem.setAttribute('aria-label','Mensagens da conversa');
-  const msgs=minhasMensagens().filter(m=>
-   (m.remetente_id===conta.id&&m.destinatario_id===conversaAberta)||
-   (m.remetente_id===conversaAberta&&m.destinatario_id===conta.id));
-  if(!msgs.length){
-   const vazio=document.createElement('p'); vazio.className='muted';
-   vazio.textContent='Nenhuma mensagem ainda. Diga um olá, com a paz do Senhor.';
-   rolagem.appendChild(vazio);
-  }
-  msgs.forEach(m=>{
-   const balao=document.createElement('div');
-   balao.className='balao '+(m.remetente_id===conta.id?'enviada':'recebida');
-   const compartilhado=lerCompartilhadoChat(m.texto);
-   const t=document.createElement('span');
-   if(compartilhado) t.appendChild(cartaoCompartilhadoChat(compartilhado));
-   else t.textContent=m.texto;
-   const hora=document.createElement('span'); hora.className='hora';
-   hora.textContent=new Date(m.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
-    +(m.remetente_id===conta.id?(m.lida?' · lida':' · enviada'):'');
-   balao.append(t,hora); rolagem.appendChild(balao);
-  });
-  if(bloqueado){
-   const aviso=document.createElement('p'); aviso.className='muted';
-   aviso.textContent='Você bloqueou esta pessoa: ela não consegue te mandar mensagem e você também não envia. O histórico acima fica guardado. Toque em Desbloquear para voltar a conversar.';
-   rolagem.appendChild(aviso);
-   chat.appendChild(rolagem);
-   caixa.appendChild(chat);
-   requestAnimationFrame(()=>{ if(chatRolagemNoFim) rolagem.scrollTop=rolagem.scrollHeight; });
-  } else {
-  chat.appendChild(rolagem);
-  const limite=estadoLimiteMensagem(conversaAberta);
-  if(!limite.noCirculo) chat.appendChild(avisoLimiteMensagem(pessoa,limite));
-  const envio=document.createElement('div'); envio.className='chat-envio';
-  const area=document.createElement('textarea'); area.id='chat-texto'; area.rows=2;
-  area.placeholder=limite.travado?'Entre no círculo para continuar a conversa':'Escreva sua mensagem...';
-  area.value=limite.travado?'':(textoDigitado||'');
-  area.disabled=limite.travado;
-  const enviar=document.createElement('button'); enviar.textContent='Enviar';
-  enviar.disabled=limite.travado;
-  enviar.onclick=async()=>{ if(await enviarMensagem(area.value)) area.value=''; };
-  area.onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); enviar.onclick(); } };
-  const btnEmoji=document.createElement('button'); btnEmoji.type='button';
-  btnEmoji.className='btn-chat-ferramenta'; btnEmoji.textContent='🙏';
-  btnEmoji.title='Emojis cristãos'; btnEmoji.setAttribute('aria-label','Emojis cristãos');
-  btnEmoji.disabled=limite.travado;
-  btnEmoji.onclick=()=>{ chatPainel=chatPainel==='emoji'?'':'emoji'; renderizarConversas(true); };
-  const btnCompartilhar=document.createElement('button'); btnCompartilhar.type='button';
-  btnCompartilhar.className='btn-chat-ferramenta'; btnCompartilhar.textContent='＋';
-  btnCompartilhar.title='Compartilhar louvor, curso ou livro';
-  btnCompartilhar.setAttribute('aria-label','Compartilhar louvor, curso ou livro');
-  btnCompartilhar.disabled=limite.travado;
-  btnCompartilhar.onclick=()=>{ chatPainel=chatPainel==='compartilhar'?'':'compartilhar';
-   if(chatPainel==='compartilhar'){ carregarPastaNuvem(); carregarCursosNuvem(); }
-   renderizarConversas(true); };
-  envio.append(btnEmoji,btnCompartilhar,area,enviar); chat.appendChild(envio);
-  if(!limite.travado&&chatPainel==='emoji') chat.appendChild(painelEmojisChat(area));
-  if(!limite.travado&&chatPainel==='compartilhar') chat.appendChild(painelCompartilharChat());
-  caixa.appendChild(chat);
-  requestAnimationFrame(()=>{ if(chatRolagemNoFim) rolagem.scrollTop=rolagem.scrollHeight; });
+  renderizarConversaAberta(caixa,conta,textoDigitado,chatRolagemNoFim,rolagemPosicao);
+ }else{
+  renderizarListaConversas(caixa,conta);
+ }
+ if(focoAntes&&(focoAntes==='chat-texto'||focoAntes==='rc-busca-chat')){
+  const campo=document.getElementById(focoAntes);
+  if(campo){
+   campo.focus();
+   if(selAntes!=null&&campo.setSelectionRange){
+    try{ campo.setSelectionRange(selAntes,selAntes); }catch(e){}
+   }
   }
  }
- // Lista de conversas: uma por pessoa, última mensagem primeiro.
- // Fica EM CIMA sempre (estilo WhatsApp): com conversa aberta,
- // ela entra embaixo da lista, sem a lista sumir.
+}
+function renderizarListaConversas(caixa,conta){
+ // Barra de procura pelo nome/@ (estilo WhatsApp).
+ const buscaCaixa=document.createElement('label'); buscaCaixa.className='rc-chat-busca';
+ const lupa=document.createElement('span'); lupa.textContent='🔍';
+ const busca=document.createElement('input');
+ busca.id='rc-busca-chat'; busca.type='search';
+ busca.placeholder='Procurar pelo nome';
+ busca.setAttribute('aria-label','Procurar conversa pelo nome');
+ busca.value=buscaRedeChat;
+ buscaCaixa.append(lupa,busca);
+ caixa.appendChild(buscaCaixa);
+ if(compartilhamentoPendente){
+  const avisoPend=document.createElement('div'); avisoPend.className='card';
+  const pPend=document.createElement('p'); pPend.style.margin='0';
+  pPend.textContent='📁 '+previaMensagemChat(compartilhamentoPendente)+' — toque numa conversa para enviar para essa pessoa.';
+  avisoPend.appendChild(pPend); caixa.appendChild(avisoPend);
+ }
  const porPessoa={};
  minhasMensagens().forEach(m=>{
   const outro=m.remetente_id===conta.id?m.destinatario_id:m.remetente_id;
   if(!porPessoa[outro]||m.criado_em>porPessoa[outro].criado_em) porPessoa[outro]=m;
  });
  const ids=Object.keys(porPessoa).sort((a,b)=>porPessoa[b].criado_em.localeCompare(porPessoa[a].criado_em));
- if(!ids.length&&!conversaAberta){
+ if(!ids.length){
   const card=document.createElement('div'); card.className='card';
   const p=document.createElement('p'); p.className='muted';
   p.textContent='Nenhuma conversa ainda. Encontre uma pessoa no seu círculo, dentro do Perfil, e toque em Conversar.';
@@ -10442,18 +10779,11 @@ function renderizarConversas(manterTexto){
   btn.onclick=()=>irParaAba('circulo');
   card.append(p,btn); caixa.appendChild(card); return;
  }
- if(compartilhamentoPendente){
-  const avisoPend=document.createElement('div'); avisoPend.className='card';
-  const pPend=document.createElement('p'); pPend.style.margin='0';
-  pPend.textContent='📁 '+previaMensagemChat(compartilhamentoPendente)+' — toque numa conversa para enviar para essa pessoa.';
-  avisoPend.appendChild(pPend); caixa.appendChild(avisoPend);
- }
- if(ids.length){
  const card=document.createElement('div'); card.className='card';
  ids.forEach(id=>{
   const pessoa=pessoaConhecida(id), ultima=porPessoa[id], nl=naoLidasDe(id);
-  const item=document.createElement('div'); item.className='conversa-item'+(id===conversaAberta?' ativa':'');
-  if(id===conversaAberta) item.setAttribute('aria-current','true');
+  const item=document.createElement('div'); item.className='conversa-item';
+  item.dataset.busca=normRedeChat((pessoa.nome||'')+' '+(pessoa.usuario||''));
   const linha=document.createElement('button'); linha.className='conversa-linha';
   linha.appendChild(montarAvatar(pessoa,true));
   const quem=document.createElement('div'); quem.className='quem';
@@ -10474,10 +10804,222 @@ function renderizarConversas(manterTexto){
   item.append(linha,botaoLixeira(pessoa,false));
   card.appendChild(item);
  });
- if(conversaAberta&&caixa.firstChild)
-  caixa.insertBefore(card,caixa.firstChild);
- else caixa.appendChild(card);
+ const vazioBusca=document.createElement('p');
+ vazioBusca.className='muted'; vazioBusca.style.display='none';
+ vazioBusca.textContent='Nenhuma conversa com esse nome.';
+ card.appendChild(vazioBusca);
+ caixa.appendChild(card);
+ function filtrarLista(){
+  buscaRedeChat=busca.value;
+  const termo=normRedeChat(busca.value).replace(/^@/,'');
+  let visiveis=0;
+  card.querySelectorAll('.conversa-item').forEach(item=>{
+   const mostra=!termo||item.dataset.busca.includes(termo);
+   item.style.display=mostra?'':'none';
+   if(mostra) visiveis++;
+  });
+  vazioBusca.style.display=visiveis?'none':'block';
  }
+ busca.addEventListener('input',filtrarLista);
+ filtrarLista();
+}
+function renderizarConversaAberta(caixa,conta,textoDigitado,chatRolagemNoFim,rolagemPosicao){
+ const pessoa=pessoaConhecida(conversaAberta);
+ const bloqueado=estaBloqueado(conversaAberta);
+ const aberto=document.createElement('div'); aberto.className='rc-chat-aberto';
+ // Cabecalho: voltar, foto, nome/@, tres pontinhos.
+ const topo=document.createElement('div'); topo.className='rc-chat-topo';
+ const voltar=document.createElement('button'); voltar.type='button';
+ voltar.className='rc-chat-voltar'; voltar.textContent='←';
+ voltar.setAttribute('aria-label','Voltar para as conversas');
+ voltar.onclick=()=>{
+  if(gravacaoChat) pararGravacaoChat(true);
+  chatPainel=''; conversaAberta=null; renderizarConversas();
+ };
+ const quem=document.createElement('button'); quem.type='button';
+ quem.className='rc-chat-quem';
+ const nomeTopo=document.createElement('b'); nomeTopo.textContent=pessoa.nome;
+ const subTopo=document.createElement('span');
+ subTopo.textContent=bloqueado?'Bloqueado por você':(pessoa.usuario?'@'+pessoa.usuario:'');
+ quem.append(nomeTopo,subTopo);
+ quem.onclick=()=>abrirPerfilPublico(pessoa.id,pessoa);
+ const pontinhos=document.createElement('button'); pontinhos.type='button';
+ pontinhos.className='rc-chat-pontinhos'; pontinhos.textContent='⋮';
+ pontinhos.setAttribute('aria-label','Opções da conversa: tema, bloquear e apagar');
+ pontinhos.setAttribute('aria-expanded','false');
+ const menu=document.createElement('div');
+ menu.className='rc-chat-menu'; menu.style.display='none';
+ pontinhos.onclick=()=>{
+  const abrirMenu=menu.style.display==='none';
+  menu.style.display=abrirMenu?'flex':'none';
+  pontinhos.setAttribute('aria-expanded',abrirMenu?'true':'false');
+ };
+ const btnTemaChat=document.createElement('button'); btnTemaChat.type='button';
+ btnTemaChat.className='chat-menu-item';
+ btnTemaChat.textContent='🎨 Tema da conversa';
+ btnTemaChat.onclick=()=>{ chatPainel=chatPainel==='editar'?'':'editar'; renderizarConversas(true); };
+ const btnBloquear=document.createElement('button'); btnBloquear.type='button';
+ btnBloquear.className='chat-menu-item'+(bloqueado?'':' perigo');
+ btnBloquear.textContent=bloqueado?'✅ Desbloquear':'🚫 Bloquear';
+ btnBloquear.onclick=()=>alternarBloqueio(pessoa);
+ const btnApagarChat=botaoLixeira(pessoa,true);
+ btnApagarChat.classList.add('chat-menu-item');
+ menu.append(btnTemaChat,btnBloquear,btnApagarChat);
+ topo.append(voltar,montarAvatar(pessoa,true),quem,pontinhos,menu);
+ aberto.appendChild(topo);
+ // Mensagens: espaco fixo com rolagem propria.
+ const rolagem=document.createElement('div'); rolagem.className='rc-chat-mensagens chat-mensagens';
+ rolagem.setAttribute('aria-label','Mensagens da conversa');
+ rolagem.dataset.noFim=chatRolagemNoFim?'1':'0';
+ rolagem.addEventListener('scroll',()=>{
+  rolagem.dataset.noFim=
+   rolagem.scrollHeight-rolagem.scrollTop-rolagem.clientHeight<80?'1':'0';
+ },{passive:true});
+ const estiloAtualChat=estiloChat();
+ if(estiloAtualChat.fundo!=='padrao') rolagem.dataset.fundo=estiloAtualChat.fundo;
+ if(estiloAtualChat.bolha!=='padrao') rolagem.dataset.bolha=estiloAtualChat.bolha;
+ const msgs=minhasMensagens().filter(m=>
+  (m.remetente_id===conta.id&&m.destinatario_id===conversaAberta)||
+  (m.remetente_id===conversaAberta&&m.destinatario_id===conta.id));
+ if(!msgs.length){
+  const vazio=document.createElement('p'); vazio.className='muted';
+  vazio.textContent='Nenhuma mensagem ainda. Diga um olá, com a paz do Senhor.';
+  rolagem.appendChild(vazio);
+ }
+ const midiasParaBaixar=[];
+ msgs.forEach(m=>{
+  const balao=document.createElement('div');
+  balao.className='balao '+(m.remetente_id===conta.id?'enviada':'recebida');
+  const midia=lerMidiaChat(m.texto);
+  const compartilhado=midia?null:lerCompartilhadoChat(m.texto);
+  const t=document.createElement('span');
+  if(midia){
+   const espera=document.createElement('span');
+   espera.className='rc-chat-midia rc-chat-midia-espera';
+   espera.dataset.midiaId=midia.id;
+   espera.textContent=midia.tipo==='foto'?'📷 Carregando foto…':'🎤 Carregando áudio…';
+   t.appendChild(espera);
+   midiasParaBaixar.push(midia.id);
+  }else if(compartilhado) t.appendChild(cartaoCompartilhadoChat(compartilhado));
+  else t.textContent=m.texto;
+  const hora=document.createElement('span'); hora.className='hora';
+  hora.textContent=new Date(m.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
+   +(m.remetente_id===conta.id?(m.lida?' · lida':' · enviada'):'');
+  balao.append(t,hora); rolagem.appendChild(balao);
+ });
+ aberto.appendChild(rolagem);
+ const limite=estadoLimiteMensagem(conversaAberta);
+ if(!bloqueado&&!limite.noCirculo){
+  const aviso=avisoLimiteMensagem(pessoa,limite);
+  aviso.classList.add('rc-chat-aviso');
+  aberto.appendChild(aviso);
+ }
+ if(chatPainel==='editar'){
+  const painelCaixa=document.createElement('div'); painelCaixa.className='rc-chat-painel';
+  painelCaixa.appendChild(painelEditarChat());
+  aberto.appendChild(painelCaixa);
+ }
+ if(bloqueado){
+  const barra=document.createElement('div'); barra.className='rc-chat-bloqueado';
+  const textoBarra=document.createElement('span');
+  textoBarra.textContent='Você bloqueou esta pessoa. O histórico fica guardado.';
+  const btnDesbloquear=document.createElement('button');
+  btnDesbloquear.textContent='Desbloquear';
+  btnDesbloquear.onclick=()=>alternarBloqueio(pessoa);
+  barra.append(textoBarra,btnDesbloquear);
+  aberto.appendChild(barra);
+ }else if(gravacaoChat&&gravacaoChat.paraId===conversaAberta){
+  const compositor=document.createElement('div'); compositor.className='rc-chat-compositor';
+  const barra=document.createElement('div'); barra.className='rc-chat-gravando';
+  const ponto=document.createElement('span'); ponto.className='rc-chat-grav-ponto';
+  const tempo=document.createElement('span');
+  tempo.className='rc-chat-grav-tempo'; tempo.id='rc-grav-tempo';
+  tempo.textContent=formatarDuracaoChat((Date.now()-gravacaoChat.inicio)/1000);
+  const cancelar=document.createElement('button'); cancelar.type='button';
+  cancelar.className='rc-chat-grav-cancelar'; cancelar.textContent='Cancelar';
+  cancelar.onclick=()=>pararGravacaoChat(true);
+  barra.append(ponto,tempo,cancelar);
+  const enviarAudio=document.createElement('button'); enviarAudio.type='button';
+  enviarAudio.className='rc-chat-redondo'; enviarAudio.textContent='➤';
+  enviarAudio.setAttribute('aria-label','Enviar áudio');
+  enviarAudio.onclick=()=>pararGravacaoChat(false);
+  compositor.append(barra,enviarAudio);
+  aberto.appendChild(compositor);
+ }else{
+  const compositor=document.createElement('div'); compositor.className='rc-chat-compositor';
+  const pilula=document.createElement('div'); pilula.className='rc-chat-pilula';
+  const area=document.createElement('textarea'); area.id='chat-texto'; area.rows=1;
+  area.placeholder=limite.travado?'Entre no círculo para continuar':'Mensagem';
+  area.value=limite.travado?'':(textoDigitado||'');
+  area.disabled=limite.travado;
+  const redondo=document.createElement('button'); redondo.type='button';
+  redondo.className='rc-chat-redondo';
+  redondo.disabled=limite.travado;
+  function atualizarRedondo(){
+   const temTexto=area.value.trim().length>0;
+   redondo.textContent=temTexto?'➤':'🎤';
+   redondo.setAttribute('aria-label',temTexto?'Enviar mensagem':'Gravar áudio');
+   area.style.height='auto';
+   area.style.height=Math.min(120,area.scrollHeight)+'px';
+  }
+  redondo.onclick=async()=>{
+   if(area.value.trim()){
+    if(await enviarMensagem(area.value)) area.value='';
+   }else{
+    await comecarGravacaoChat();
+   }
+  };
+  area.addEventListener('input',atualizarRedondo);
+  area.onkeydown=e=>{
+   if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); redondo.onclick(); }
+  };
+  area.addEventListener('focus',()=>{
+   setTimeout(ajustarAlturaChatAberto,250);
+  });
+  const btnEmoji=document.createElement('button'); btnEmoji.type='button';
+  btnEmoji.className='rc-chat-ferramenta'; btnEmoji.textContent='🙏';
+  btnEmoji.title='Emojis cristãos'; btnEmoji.setAttribute('aria-label','Emojis cristãos');
+  btnEmoji.disabled=limite.travado;
+  btnEmoji.onclick=()=>{ chatPainel=chatPainel==='emoji'?'':'emoji'; renderizarConversas(true); };
+  const btnCompartilhar=document.createElement('button'); btnCompartilhar.type='button';
+  btnCompartilhar.className='rc-chat-ferramenta'; btnCompartilhar.textContent='＋';
+  btnCompartilhar.title='Compartilhar louvor, curso ou livro';
+  btnCompartilhar.setAttribute('aria-label','Compartilhar louvor, curso ou livro');
+  btnCompartilhar.disabled=limite.travado;
+  btnCompartilhar.onclick=()=>{ chatPainel=chatPainel==='compartilhar'?'':'compartilhar';
+   if(chatPainel==='compartilhar'){ carregarPastaNuvem(); carregarCursosNuvem(); }
+   renderizarConversas(true); };
+  const inputFoto=document.createElement('input');
+  inputFoto.type='file'; inputFoto.accept='image/*';
+  inputFoto.setAttribute('capture','environment');
+  inputFoto.style.display='none';
+  inputFoto.onchange=()=>escolherFotoChat(inputFoto);
+  const btnCamera=document.createElement('button'); btnCamera.type='button';
+  btnCamera.className='rc-chat-ferramenta'; btnCamera.textContent='📷';
+  btnCamera.title='Enviar foto'; btnCamera.setAttribute('aria-label','Enviar foto');
+  btnCamera.disabled=limite.travado;
+  btnCamera.onclick=()=>inputFoto.click();
+  pilula.append(btnEmoji,area,btnCompartilhar,btnCamera,inputFoto);
+  compositor.append(pilula,redondo);
+  aberto.appendChild(compositor);
+  if(!limite.travado&&chatPainel==='emoji'){
+   const painelCaixa=document.createElement('div'); painelCaixa.className='rc-chat-painel';
+   painelCaixa.appendChild(painelEmojisChat(area));
+   aberto.insertBefore(painelCaixa,compositor);
+  }
+  if(!limite.travado&&chatPainel==='compartilhar'){
+   const painelCaixa=document.createElement('div'); painelCaixa.className='rc-chat-painel';
+   painelCaixa.appendChild(painelCompartilharChat());
+   aberto.insertBefore(painelCaixa,compositor);
+  }
+  requestAnimationFrame(atualizarRedondo);
+ }
+ caixa.appendChild(aberto);
+ requestAnimationFrame(()=>{
+  ajustarAlturaChatAberto();
+  rolagem.scrollTop=chatRolagemNoFim?rolagem.scrollHeight:rolagemPosicao;
+ });
+ if(midiasParaBaixar.length) carregarMidiasChat(midiasParaBaixar);
 }
 
 // ===== Notificações (sininho) =====
@@ -12007,12 +12549,14 @@ function paginasAlbum(dados,proprio,completo){
   const criador=Math.max(guardado.criador||0,vivo&&vivo.criador?1:0);
   const amigos=Math.max(guardado.amigos||0,vivo?vivo.amigos:0);
   const post=Math.max(guardado.post||0,vivo&&vivo.post?1:0);
+  const cadastroAlb=Math.max(guardado.cadastro||0,vivo&&vivo.cadastro?1:0);
   paginas.push({emoji:'👤',titulo:'Perfil',secoes:[{titulo:'Completar o perfil',itens:[
    {emoji:'📸',nome:'Foto de perfil',tem:foto>0},
    {emoji:'👑',nome:'Primeiro amigo: o criador',tem:criador>0},
    {emoji:'👥',nome:'5 primeiros amigos ('+Math.min(5,amigos)+'/5)',tem:amigos>=5},
    {emoji:'✍️',nome:'Primeira publicação',tem:post>0},
-   {emoji:'🏆',nome:'Perfil completo',tem:!!guardado.completoEm||(foto>0&&amigos>=5&&post>0)}
+   {emoji:'🎂',nome:'Data de nascimento e gênero',tem:cadastroAlb>0},
+   {emoji:'🏆',nome:'Perfil completo',tem:!!guardado.completoEm||(foto>0&&amigos>=5&&post>0&&cadastroAlb>0)}
   ]}]});
  }
  const jj=jogos.jesus||{};
@@ -14073,6 +14617,7 @@ function renderizarJogoDavi(){
  // grade fica como está e o primeiro toque abre.
  const contaGrade=contaAtual();
  const assinaturaGrade=[
+  'capas:'+(window.CAPAS_JOGOS_IMG?Object.keys(window.CAPAS_JOGOS_IMG).length:0),
   contaGrade?(contaGrade.id||contaGrade.usuario):'visitante',
   bloqueadoMultiplayer()?Math.ceil((bloqueioJogos.bloqueadoAte-Date.now())/60000):0
  ].concat(Object.keys(JOGOS_BIBLICOS).map(id=>{
@@ -14192,8 +14737,8 @@ function desenharJogosGirando(frac){
    return;
   }
   capa.dataset.foraGiro='';
-  const x=d*62, giro=Math.max(-52,Math.min(52,d*-40));
-  const escala=Math.max(.62,1-ad*.13);
+  const x=d*80, giro=Math.max(-48,Math.min(48,d*-36));
+  const escala=Math.max(.58,1-ad*.15);
   capa.style.transform='translateX('+x+'%) translateZ('+(-ad*95)+'px) rotateY('+giro+'deg) scale('+escala+')';
   capa.style.zIndex=String(50-Math.round(ad*10));
   capa.style.opacity=String(Math.max(.35,1-ad*.24));
@@ -14871,7 +15416,11 @@ function renderizarContinuarLendo(){
  const CAPS=[50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22];
  const total=CAPS[destino.livro]||1;
  const cap=Math.min(destino.cap,total-1);
- const pct=p?Math.max(1,Math.min(100,Math.round(((cap+1)/total)*100))):0;
+ // v82: a posicao e guardada ao ABRIR o capitulo, sem marca
+ // de capitulo concluido - abrir o ultimo capitulo (ou um
+ // livro de 1 capitulo) nao e "100% lido". Mostra a posicao
+ // no livro com teto de 99%, sem apagar a posicao guardada.
+ const pct=p?Math.max(1,Math.min(99,Math.round(((cap+1)/total)*100))):0;
  const topo=document.createElement('div'); topo.className='cl-topo';
  const titulo=document.createElement('b'); titulo.textContent='Continue lendo';
  const verTudo=document.createElement('button'); verTudo.type='button';
@@ -14894,7 +15443,7 @@ function renderizarContinuarLendo(){
  const dentro=document.createElement('i'); dentro.style.width=pct+'%';
  barra.appendChild(dentro);
  const rotulo=document.createElement('span'); rotulo.className='cl-pct';
- rotulo.textContent=p?pct+'% lido':'Toque para come\u00e7ar';
+ rotulo.textContent=p?pct+'% do livro':'Toque para come\u00e7ar';
  progresso.append(barra,rotulo);
  const rede=document.createElement('span'); rede.className='cl-rede';
  rede.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.6 2h2.8v6.2H19v2.8h-5.6V22h-2.8V11H5V8.2h5.6z"/></svg>Rede Cristã';
@@ -19496,12 +20045,53 @@ const CAPAS_CINEMA={
  'Cartas para Deus':['cartasDeus','#b45309','#451a03'],
  'O Poder da Graça':['poderGraca','#0f766e','#022c22']
 };
+/* v82 capas originais Cinema */
+// ===== Capas originais dos 40 filmes (David, 27/12/2026) =====
+// capas-cinema.js (264x396, embutidas) so carrega ao abrir a
+// aba Cinema, pra nao pesar a abertura no A12. A fileira nasce
+// com o desenho e troca pra capa original quando o arquivo
+// chega; sem ele (offline na primeira vez), fica o desenho.
+let capasCinemaCarregando=false;
+function imgCapaCinema(titulo){
+ const img=document.createElement('img');
+ img.src=window.CAPAS_CINEMA_IMG[titulo];
+ img.alt='Capa de '+titulo;
+ img.loading='lazy'; img.decoding='async';
+ return img;
+}
+function temCapaCinema(titulo){
+ return !!(window.CAPAS_CINEMA_IMG&&window.CAPAS_CINEMA_IMG[titulo]);
+}
+function trocarCapasCinema(){
+ const titulos=[];
+ FILMES_SECOES.forEach(secao=>secao.itens.forEach(f=>titulos.push(f.titulo)));
+ document.querySelectorAll('#filmes-conteudo .filme-cartao .filme-capa')
+  .forEach((capa,i)=>{
+   if(!temCapaCinema(titulos[i])) return;
+   const velha=capa.querySelector('.capa-sem-foto');
+   if(velha) velha.replaceWith(imgCapaCinema(titulos[i]));
+  });
+}
+function carregarCapasCinema(){
+ if(window.CAPAS_CINEMA_IMG||capasCinemaCarregando) return;
+ capasCinemaCarregando=true;
+ const s=document.createElement('script');
+ s.src='capas-cinema.js';
+ s.onload=()=>trocarCapasCinema();
+ s.onerror=()=>{ capasCinemaCarregando=false; };
+ document.head.appendChild(s);
+}
 function arteCapaCinema(titulo){
  // Arte da capa (e da fachada do player): cena do titulo sobre o
  // degrade dele. Titulo sem capa propria (episodio de temporada)
  // ganha fundo limpo com o nome, sem simbolo de outro filme.
  const conf=CAPAS_CINEMA[titulo];
  const arte=document.createElement('span');
+ if(temCapaCinema(titulo)){
+  arte.appendChild(imgCapaCinema(titulo));
+  return arte;
+ }
+ carregarCapasCinema();
  arte.style.background='linear-gradient(180deg,'
   +(conf?conf[1]:'#14406e')+' 0%,'+(conf?conf[2]:'#0a2447')+' 100%)';
  if(conf&&CAPAS_CINEMA_CENAS[conf[0]]){
@@ -19515,6 +20105,7 @@ function arteCapaCinema(titulo){
  return arte;
 }
 function capaIlustrada(filme){
+ if(temCapaCinema(filme.titulo)) return imgCapaCinema(filme.titulo);
  const conf=CAPAS_CINEMA[filme.titulo];
  const sem=document.createElement('span');
  sem.className='capa-sem-foto capa-ilustrada';
@@ -19599,6 +20190,7 @@ function gradeTemporadas(temporadas,fora){
  return caixa;
 }
 function renderizarFilmes(){
+ carregarCapasCinema();
  const caixa=document.getElementById('filmes-conteudo'); if(!caixa||filmesRenderizado) return;
  filmesRenderizado=true;
  // Capas ilustradas embutidas (SVG): nada carrega de fora,
@@ -20852,7 +21444,6 @@ document.addEventListener('visibilitychange',function(){
 });
 })();
 </script>
-<script src="capas-jogos.js"></script>
 <script src="jogo-jesus.js"></script>
 <script src="jogo-davi.js"></script>
 <script src="jogo-golias.js"></script>
@@ -21454,9 +22045,11 @@ document.addEventListener('visibilitychange',function(){
 (function(){
  'use strict';
  if(window.__rcEsbocoV78) return; window.__rcEsbocoV78=true;
- var ICONES=[['#d9a93f','🏆'],['#12568f','📖'],['#2e86d6','👥'],
+ // v82: Diario e o primeiro botao do perfil; icone,
+ // subtitulo e destaque acompanham a nova ordem.
+ var ICONES=[['#12568f','📖'],['#d9a93f','🏆'],['#2e86d6','👥'],
              ['#c2185b','🖼️'],['#6d4fc2','🎓'],['#e7548c','🎵']];
- var SUBS=['','Continue sua leitura devocional de hoje','Seus amigos na Rede',
+ var SUBS=['Continue sua leitura devocional de hoje','','Seus amigos na Rede',
            'Suas publicações no perfil','Cursos em andamento','Louvores salvos'];
  function organizar(){
   // "Complete seu perfil" sai da frente de todas as abas e vai
@@ -21492,7 +22085,7 @@ document.addEventListener('visibilitychange',function(){
    }
    if(seta) seta.className='rc-painel-seta';
    btn.insertBefore(icone,btn.firstChild);
-   if(idx===1) btn.classList.add('rc-painel-diario');
+   if(idx===0) btn.classList.add('rc-painel-diario');
   });
  }
  if(document.readyState==='loading')
@@ -21629,6 +22222,632 @@ window.abrirPastasPublicasLouvor=function(){
 .chat-mensagens{max-height:min(52dvh,480px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 2px 6px;clear:both}
 .perfil-paineis button.rc-diario-destaque{box-shadow:0 6px 16px rgba(11,47,82,.25),inset 0 0 0 2px var(--destaque)}
 #card-diario{border:1.5px solid var(--primaria)}
+</style>
+<style id="rc-perfil-cadastro-v82">
+/* v82: cadastro, capa do perfil, selo na postagem.
+   So variaveis/estrutura existentes; sem animacao nova. */
+/* Data de nascimento estilo Google: dia/mes/ano numa linha. */
+.rc-nasc-linha{display:flex;gap:8px}
+.rc-nasc-linha select,.rc-nasc-linha input{flex:1 1 0;min-width:0;width:auto;margin:6px 0}
+/* Capa do perfil: mesma proporcao no PC e no celular.
+   A foto salva e um recorte 960x360 (8/3) e a previa de ajuste
+   ja e 8/3; com altura fixa de 172px o PC (largura ~722px)
+   cortava a capa numa faixa 4,2:1 e o celular (~332px) em
+   1,9:1 - outra foto. aspect-ratio mantem o enquadramento
+   ajeitado igual nos dois; o versiculo fica no meio da capa
+   (posicao relativa igual), selinho no canto como sempre. */
+.perfil-capa,.perfil-visita-capa{height:auto;aspect-ratio:8/3;background-size:cover;background-position:center}
+.perfil-capa .perfil-capa-versiculo,.perfil-visita-capa .perfil-capa-versiculo,.ajuste-capa-previa .perfil-capa-versiculo{top:50%;bottom:auto;transform:translateY(-50%)}
+/* Selo na postagem: pequeno, ao lado do nome, na MESMA linha
+   (ate 3 selos). Quem encolhe e o nome (reticencias), nunca o
+   selo cair para baixo empurrando o @. flex-basis 0 + teto no
+   tamanho do nome: nome curto, selo colado; nome longo, nome
+   encolhe e o selo fica na linha. */
+.post .cabecalho .post-quem{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:1px}
+.post-quem .link-autor,.comentario .corpo .link-autor{flex:1 1 0;min-width:0;max-width:max-content;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.post-quem>.muted{flex:1 1 100%;min-width:0}
+.comentario .corpo{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:1px}
+.comentario .corpo>p,.comentario .corpo>.tag,.comentario .corpo>.editar-caixa{flex:1 1 100%;min-width:0}
+.perfil-nome-linha,.perfil-visita-nome{flex-wrap:nowrap;column-gap:6px}
+.perfil-nome-linha h3,.perfil-visita-nome h3{flex:1 1 0;min-width:0;max-width:max-content;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#perfil-selo-criador{flex:none;flex-wrap:nowrap!important;column-gap:4px}
+.post-quem .selo-criador,.post-quem .selo-moderador,.post-quem .selo-pastor,.post-quem .selo-pastora,.post-quem .selo-ovelha,
+.comentario .corpo .selo-criador,.comentario .corpo .selo-moderador,.comentario .corpo .selo-pastor,.comentario .corpo .selo-pastora,.comentario .corpo .selo-ovelha,
+.perfil-nome-linha .selo-criador,.perfil-nome-linha .selo-moderador,.perfil-nome-linha .selo-pastor,.perfil-nome-linha .selo-pastora,.perfil-nome-linha .selo-ovelha,
+.perfil-visita-nome .selo-criador,.perfil-visita-nome .selo-moderador,.perfil-visita-nome .selo-pastor,.perfil-visita-nome .selo-pastora,.perfil-visita-nome .selo-ovelha{flex:none;font-size:10px;line-height:1.5;padding:1px 7px;margin:0;white-space:nowrap}
+</style>
+<style id="rc-v82-jogos-chat-css">
+/* v82 item 2: capas ilustradas inteiras, sem corte e sem
+   faixa do degrade atras (fundo neutro no card do giro). */
+#jogos-conteudo.grade-jogos .jogo-tile{background:#141b2d;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#jogos-conteudo.grade-jogos .jogo-cena{background:transparent;overflow:hidden}
+#jogos-conteudo.grade-jogos .capa-jogo-img{object-fit:contain!important;width:100%;height:100%;max-width:100%;max-height:100%;-webkit-user-drag:none;user-select:none}
+.jogo-entrada-solo .capa-jogo-img,.jogo-start-heroi .capa-jogo-img{object-fit:contain!important}
+/* v82 item 6: lapis do RedeChat menor, em cima a direita do
+   card da conversa (nao mais grande embaixo do nome). */
+.chat-cabecalho{position:relative;padding-right:52px}
+.chat-cabecalho .acoes-chat-icones{position:absolute;top:10px;right:12px;margin:0;gap:6px;align-items:center}
+.chat-cabecalho .acoes-chat-icones .btn-lapis-chat{width:30px;height:30px;min-width:30px;padding:0;border-radius:50%;font-size:13px;line-height:1}
+.chat-cabecalho .acoes-chat-icones .estado-circulo{font-size:11.5px}
+.chat-cabecalho .chat-menu-lapis{margin-right:-36px}
+</style>
+<style id="rc-privacidade-v82-css">
+/* v82 privacidade/banimento: tela do banido + secao do criador.
+   So variaveis de tema, leve para o A12. */
+.rc-banido-tela{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:var(--fundo,#0b2f52);color:var(--texto,#fff);text-align:center}
+.rc-banido-cartao{max-width:420px;width:100%;background:var(--cartao,#123a5f);border:1px solid var(--borda,rgba(255,255,255,.25));border-radius:18px;padding:28px 22px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.rc-banido-cartao h2{margin:0 0 10px;font-size:24px;line-height:1.25;color:var(--titulo,#fff)}
+.rc-banido-cartao p{margin:0 0 18px;line-height:1.5;color:var(--texto-suave,var(--texto,#fff))}
+.rc-banido-cartao button{width:100%;min-height:50px;border-radius:999px;font-size:16px;font-weight:800;cursor:pointer}
+.rc-banir-campo{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid var(--borda);background:var(--fundo-suave);color:var(--texto);font:inherit;margin-top:10px}
+#rc-btn-banir-visita{width:100%;margin-top:12px;min-height:48px;border-radius:999px;font-weight:800}
+</style>
+<script id="rc-privacidade-v82-js">
+/* ===== v82 item 10: privacidade e banimento (NAO PUBLICADO) =====
+   Conversa privada: so os dois envolvidos veem pelo app - nem
+   criador nem moderador. Perfil dos outros: ninguem edita, nem
+   o criador; o criador so pode banir/desbanir. Banido ve
+   "O criador baniu você do sistema" e nao usa a rede com aquela
+   conta. Nada do banido e apagado (perfil, posts, progresso).
+   Limite honesto: o dono do projeto Supabase tem acesso tecnico
+   ao banco pelo painel dele; o app nao mostra conversa alheia,
+   mas sem criptografia de ponta a ponta nao ha como esconder
+   do dono do banco. Fechamento no banco: sql-privacidade-v82. */
+(function(){
+'use strict';
+var LS_BANIDOS='rc_banidos_v82';
+var MENSAGEM_BANIDO='O criador baniu você do sistema';
+var banidosCache=null;        /* null = ainda nao leu da nuvem */
+var banidosSemTabela=false;
+var banidosUltimaCarga=0;
+var banCarregando=null;
+var banChecando=null;
+var banidoConfirmadoId=null;
+var banUltimaChecagem={id:null,em:0};
+var banCampoValor=''; /* @ digitado sobrevive ao redesenho do painel */
+
+function contaSegura(){ try{ return typeof contaAtual==='function'?contaAtual():null; }catch(e){ return null; } }
+function souCriador(){ try{ return typeof ehCriador==='function'&&ehCriador(); }catch(e){ return false; } }
+function alvoEhCriador(pessoa){ try{ return typeof ehUsuarioCriador==='function'&&ehUsuarioCriador(pessoa); }catch(e){ return false; } }
+function usuarioNorm(u){ return String(u||'').trim().toLowerCase().replace(/^@/,''); }
+
+function banidosLocais(){
+ try{ var l=typeof lerLS==='function'?lerLS(LS_BANIDOS,[]):[]; return Array.isArray(l)?l:[]; }
+ catch(e){ return []; }
+}
+function gravarBanidosLocais(lista){
+ try{ if(typeof gravarLS==='function') gravarLS(LS_BANIDOS,lista); }catch(e){}
+}
+function registroBanido(pessoa){
+ return {id:pessoa.id,usuario:usuarioNorm(pessoa.usuario),nome:pessoa.nome||'',
+  banidoEm:new Date().toISOString()};
+}
+function mesmoBanido(reg,pessoa){
+ if(!reg||!pessoa) return false;
+ var idPessoa=pessoa.id||pessoa.usuario_id;
+ if(reg.id&&idPessoa&&String(reg.id)===String(idPessoa)) return true;
+ var u=usuarioNorm(pessoa.usuario);
+ return !!(u&&reg.usuario&&usuarioNorm(reg.usuario)===u);
+}
+function listaBanidos(){
+ var lista=(banidosCache||[]).slice();
+ /* Local so conta quando a nuvem ainda nao respondeu ou a tabela
+    nao existe; com a tabela no ar, a nuvem e a verdade (desbanir
+    de outro aparelho nao fica preso no registro velho daqui). */
+ if(typeof MODO_NUVEM==='undefined'||!MODO_NUVEM||banidosSemTabela||banidosCache===null){
+  banidosLocais().forEach(function(reg){
+   if(!lista.some(function(x){ return mesmoBanido(x,reg); })) lista.push(reg);
+  });
+ }
+ return lista;
+}
+function estaBanidoPessoa(pessoa){
+ if(!pessoa||alvoEhCriador(pessoa)) return false;
+ return listaBanidos().some(function(reg){ return mesmoBanido(reg,pessoa); });
+}
+function contaBanidaLocal(conta){
+ if(!conta||alvoEhCriador(conta)) return false;
+ return banidosLocais().some(function(reg){ return mesmoBanido(reg,conta); });
+}
+function euEstouBanido(){
+ var conta=contaSegura();
+ if(!conta||alvoEhCriador(conta)) return false;
+ return banidoConfirmadoId===conta.id||estaBanidoPessoa(conta);
+}
+function tabelaBanidosFaltando(error){
+ if(!error) return false;
+ var m=(error.message||'')+' '+(error.code||'');
+ return /banidos/.test(m)&&(/does not exist|schema cache|42P01|PGRST205|not find/i.test(m));
+}
+
+/* Le a lista da nuvem (criador ve todos; cada um ve o proprio
+   registro pela RLS do SQL). Banimentos feitos neste aparelho
+   enquanto a tabela nao existia sobem sozinhos, igual bloqueios. */
+function carregarBanidos(forcar){
+ if(typeof MODO_NUVEM==='undefined'||!MODO_NUVEM||typeof sb==='undefined'||!sb)
+  return Promise.resolve(listaBanidos());
+ if(banCarregando) return banCarregando;
+ if(!forcar&&banidosCache!==null&&Date.now()-banidosUltimaCarga<15000)
+  return Promise.resolve(listaBanidos());
+ banCarregando=(async function(){
+  try{
+   var r=await sb.from('banidos').select('usuario_id,usuario,nome,banido_em')
+    .order('banido_em',{ascending:false});
+   if(r.error){
+    banidosSemTabela=tabelaBanidosFaltando(r.error);
+    if(banidosSemTabela) banidosCache=null;
+   }else{
+    banidosSemTabela=false;
+    banidosCache=(r.data||[]).map(function(x){
+     return {id:x.usuario_id,usuario:usuarioNorm(x.usuario),nome:x.nome||'',banidoEm:x.banido_em};
+    });
+    banidosUltimaCarga=Date.now();
+    var locais=banidosLocais();
+    if(locais.length&&souCriador()){
+     var restantes=[];
+     for(var i=0;i<locais.length;i++){
+      var reg=locais[i];
+      if(banidosCache.some(function(x){ return mesmoBanido(x,reg); })) continue;
+      var ins=await sb.from('banidos').insert({usuario_id:reg.id,usuario:reg.usuario,
+       nome:reg.nome,banido_por:contaSegura()?contaSegura().id:null});
+      if(ins.error) restantes.push(reg);
+      else banidosCache.push(reg);
+     }
+     gravarBanidosLocais(restantes);
+    }
+   }
+  }catch(e){ /* sem rede: segue com o que tem, sem quebrar */ }
+  return listaBanidos();
+ })();
+ banCarregando.then(function(){ banCarregando=null; },function(){ banCarregando=null; });
+ return banCarregando;
+}
+
+/* ===== Tela do banido ===== */
+function mostrarTelaBanido(){
+ var tela=document.getElementById('rc-banido-tela');
+ if(!tela){
+  tela=document.createElement('div');
+  tela.id='rc-banido-tela'; tela.className='rc-banido-tela';
+  tela.setAttribute('role','alertdialog');
+  tela.setAttribute('aria-label',MENSAGEM_BANIDO);
+  var cartao=document.createElement('div'); cartao.className='rc-banido-cartao';
+  var h=document.createElement('h2'); h.textContent=MENSAGEM_BANIDO;
+  var p=document.createElement('p');
+  p.textContent='Você não pode usar a Rede Cristã com esta conta. '+
+   'Seus dados e seu progresso não foram apagados.';
+  var btn=document.createElement('button'); btn.type='button';
+  btn.textContent='Sair da conta';
+  btn.onclick=function(){
+   /* Nao desloga sozinho ao detectar: deslogar recarrega a pagina
+      e a mensagem sumiria antes de a pessoa ler. */
+   banidoConfirmadoId=null; banUltimaChecagem={id:null,em:0};
+   esconderTelaBanido();
+   if(typeof sair==='function') sair();
+  };
+  cartao.append(h,p,btn); tela.appendChild(cartao);
+  document.body.appendChild(tela);
+  setTimeout(function(){ try{ btn.focus(); }catch(e){} },50);
+ }
+ tela.style.display='flex';
+ try{ document.body.style.overflow='hidden'; }catch(e){}
+}
+function esconderTelaBanido(){
+ var tela=document.getElementById('rc-banido-tela');
+ if(tela) tela.style.display='none';
+ try{ document.body.style.overflow=''; }catch(e){}
+}
+function barrarSeBanido(){
+ if(!euEstouBanido()) return false;
+ mostrarTelaBanido();
+ return true;
+}
+
+/* Confere se a conta logada esta banida. Na nuvem pergunta so
+   pelo proprio id (RLS deixa cada um ver o proprio registro);
+   sem tabela, vale o fallback local deste aparelho. Recheck no
+   maximo a cada 60s nas trocas de tela: banimento no meio da
+   sessao pega na proxima atualizacao, sem pesar no A12. */
+function verificarBanimento(forcar){
+ var conta=contaSegura();
+ if(!conta){ esconderTelaBanido(); return Promise.resolve(false); }
+ if(alvoEhCriador(conta)) return Promise.resolve(false);
+ if(!forcar&&banUltimaChecagem.id===conta.id&&Date.now()-banUltimaChecagem.em<60000)
+  return Promise.resolve(euEstouBanido());
+ if(banChecando) return banChecando;
+ banChecando=(async function(){
+  var banido=false;
+  try{
+   if(typeof MODO_NUVEM!=='undefined'&&MODO_NUVEM&&typeof sb!=='undefined'&&sb){
+    var r=await sb.from('banidos').select('usuario_id').eq('usuario_id',conta.id).maybeSingle();
+    if(r.error){
+     if(tabelaBanidosFaltando(r.error)) banidosSemTabela=true;
+     banido=contaBanidaLocal(conta);
+    }else banido=!!r.data;
+   }else banido=contaBanidaLocal(conta);
+  }catch(e){ banido=contaBanidaLocal(conta); }
+  banUltimaChecagem={id:conta.id,em:Date.now()};
+  if(banido){ banidoConfirmadoId=conta.id; mostrarTelaBanido(); }
+  else{
+   if(banidoConfirmadoId===conta.id) banidoConfirmadoId=null;
+   esconderTelaBanido();
+  }
+  return banido;
+ })();
+ banChecando.then(function(){ banChecando=null; },function(){ banChecando=null; });
+ return banChecando;
+}
+
+/* ===== Banir / desbanir (so o criador) ===== */
+async function banirPessoa(pessoa){
+ if(!souCriador()) return false;
+ if(!pessoa||!pessoa.id) return false;
+ if(alvoEhCriador(pessoa)){ alert('O criador não pode ser banido. 👑'); return false; }
+ var conta=contaSegura();
+ if(conta&&pessoa.id===conta.id){ alert('Você não pode banir a si mesmo.'); return false; }
+ var rotulo=(pessoa.nome?pessoa.nome+' ':'')+'(@'+usuarioNorm(pessoa.usuario)+')';
+ if(!confirm('Banir '+rotulo+'?\n\nAo tentar entrar, a pessoa vai ver: "'+
+   MENSAGEM_BANIDO+'" e não vai conseguir usar a rede.\n\n'+
+   'Nada é apagado: perfil, publicações, mensagens e progresso ficam '+
+   'guardados. Você pode desbanir depois.')) return false;
+ var reg=registroBanido(pessoa);
+ if(typeof MODO_NUVEM!=='undefined'&&MODO_NUVEM&&typeof sb!=='undefined'&&sb&&!banidosSemTabela){
+  var resp=await sb.from('banidos').insert({usuario_id:reg.id,usuario:reg.usuario,
+   nome:reg.nome,banido_por:conta?conta.id:null});
+  if(resp.error&&!tabelaBanidosFaltando(resp.error)){
+   alert('Não consegui banir: '+resp.error.message); return false;
+  }
+  if(resp.error) banidosSemTabela=true;
+  else{
+   banidosCache=(banidosCache||[]).filter(function(x){ return !mesmoBanido(x,reg); });
+   banidosCache.unshift(reg); banidosUltimaCarga=Date.now();
+   gravarBanidosLocais(banidosLocais().filter(function(x){ return !mesmoBanido(x,reg); }));
+   alert(rotulo+' foi banido(a) do sistema. Para voltar, é só desbanir no seu painel.');
+   return true;
+  }
+ }
+ /* Fallback local: sem tabela no banco (ou conta local), vale
+    neste aparelho e sobe sozinho quando o SQL for rodado. */
+ var lista=banidosLocais().filter(function(x){ return !mesmoBanido(x,reg); });
+ lista.push(reg); gravarBanidosLocais(lista);
+ alert(rotulo+' foi banido(a) neste aparelho. Para o banimento valer em '+
+  'qualquer aparelho, falta rodar o SQL de privacidade/banimento no Supabase.');
+ return true;
+}
+async function desbanirPessoa(registro){
+ if(!souCriador()||!registro) return false;
+ var id=registro.id||registro.usuario_id;
+ var rotulo=(registro.nome?registro.nome+' ':'')+'(@'+usuarioNorm(registro.usuario)+')';
+ if(!confirm('Desbanir '+rotulo+'?\n\nA pessoa volta a poder entrar e usar '+
+   'a rede. Dados e progresso continuam como estavam.')) return false;
+ if(typeof MODO_NUVEM!=='undefined'&&MODO_NUVEM&&typeof sb!=='undefined'&&sb&&!banidosSemTabela&&id){
+  var resp=await sb.from('banidos').delete().eq('usuario_id',id).select('usuario_id');
+  if(resp.error&&!tabelaBanidosFaltando(resp.error)){
+   alert('Não consegui desbanir: '+resp.error.message); return false;
+  }
+  if(resp.error) banidosSemTabela=true;
+  else if(!resp.data||!resp.data.length){
+   alert('Não encontrei esse banimento no banco (pode já ter sido desbanido).');
+   await carregarBanidos(true);
+   return false;
+  }
+ }
+ if(banidosCache) banidosCache=banidosCache.filter(function(x){ return !mesmoBanido(x,registro); });
+ gravarBanidosLocais(banidosLocais().filter(function(x){ return !mesmoBanido(x,registro); }));
+ banidosUltimaCarga=Date.now();
+ alert(rotulo+' foi desbanido(a) e já pode voltar. 🙏');
+ return true;
+}
+
+/* ===== Painel do criador: secao Banir conta ===== */
+function preencherListaBanidos(caixaLista){
+ if(!caixaLista) return;
+ carregarBanidos().then(function(){
+  if(!caixaLista.isConnected) return;
+  caixaLista.innerHTML='';
+  if(typeof MODO_NUVEM!=='undefined'&&MODO_NUVEM&&banidosSemTabela){
+   var aviso=document.createElement('p'); aviso.className='muted';
+   aviso.textContent='O banimento ainda está sendo ligado no banco: por '+
+    'enquanto vale só neste aparelho. Rodando o SQL de privacidade/' +
+    'banimento, passa a valer em qualquer aparelho e os banidos daqui sobem sozinhos.';
+   caixaLista.appendChild(aviso);
+  }
+  var lista=listaBanidos();
+  if(!lista.length){
+   var vazio=document.createElement('p'); vazio.className='muted';
+   vazio.textContent='Ninguém banido. 🙏';
+   caixaLista.appendChild(vazio); return;
+  }
+  lista.forEach(function(reg){
+   var linha=document.createElement('div'); linha.className='comentario';
+   var corpo=document.createElement('div'); corpo.className='corpo';
+   var nome=document.createElement('b');
+   nome.textContent=(reg.nome?reg.nome+' ':'')+'@'+usuarioNorm(reg.usuario);
+   corpo.appendChild(nome);
+   var btn=document.createElement('button'); btn.className='secundario';
+   btn.textContent='Desbanir';
+   btn.onclick=async function(){
+    if(await desbanirPessoa(reg)){ preencherListaBanidos(caixaLista); atualizarBotaoBanirVisita(); }
+   };
+   linha.append(corpo,btn); caixaLista.appendChild(linha);
+  });
+ });
+}
+function secaoBanidosPainel(){
+ var card=document.createElement('div');
+ card.className='card'; card.id='rc-banidos-painel';
+ var h=document.createElement('h3'); h.textContent='🚫 Banir conta';
+ var p=document.createElement('p'); p.className='muted';
+ p.textContent='Só você pode banir e desbanir. Conversa privada é só dos '+
+  'dois envolvidos: nem você nem moderador leem pelo app. Perfil dos '+
+  'outros ninguém edita, nem você — o seu poder aqui é só banir. O '+
+  'banido vê "'+MENSAGEM_BANIDO+'" ao tentar entrar e não usa a rede; '+
+  'nada dele é apagado.';
+ card.append(h,p);
+ var campo=document.createElement('input');
+ campo.type='text'; campo.className='rc-banir-campo';
+ campo.placeholder='@ da pessoa para banir';
+ campo.setAttribute('aria-label','@ da pessoa para banir');
+ campo.value=banCampoValor;
+ campo.oninput=function(){ banCampoValor=campo.value; };
+ var acoes=document.createElement('div'); acoes.className='acoes';
+ var btn=document.createElement('button'); btn.className='perigo';
+ btn.textContent='Banir pelo @';
+ var lista=document.createElement('div'); lista.id='rc-banidos-lista';
+ var carregando=document.createElement('p'); carregando.className='muted';
+ carregando.textContent='Carregando banidos...';
+ lista.appendChild(carregando);
+ btn.onclick=async function(){
+  var alvo=usuarioNorm(campo.value);
+  if(!alvo) return alert('Escreva o @ da pessoa.');
+  if(alvo==='odavidolliveira') return alert('O criador não pode ser banido. 👑');
+  var pessoa=null;
+  if(typeof MODO_NUVEM!=='undefined'&&MODO_NUVEM&&typeof sb!=='undefined'&&sb){
+   var q=await sb.from('perfis_publicos').select('id,nome,usuario').eq('usuario',alvo).maybeSingle();
+   if(q.error) q=await sb.from('perfis').select('id,nome,usuario').eq('usuario',alvo).maybeSingle();
+   pessoa=q.data||null;
+  }else if(typeof contas==='function'){
+   pessoa=contas().find(function(c){ return usuarioNorm(c.usuario)===alvo; })||null;
+  }
+  if(!pessoa) return alert('Não achei ninguém com @'+alvo+'. Confira o @.');
+  await carregarBanidos(true);
+  if(estaBanidoPessoa(pessoa)) return alert('@'+alvo+' já está banido(a).');
+  if(await banirPessoa(pessoa)){ campo.value=''; banCampoValor=''; preencherListaBanidos(lista); atualizarBotaoBanirVisita(); }
+ };
+ acoes.appendChild(btn);
+ card.append(campo,acoes,lista);
+ preencherListaBanidos(lista);
+ return card;
+}
+
+/* ===== Botao Banir/Desbanir no perfil de visita (so criador) ===== */
+function atualizarBotaoBanirVisita(){
+ var btn=document.getElementById('rc-btn-banir-visita');
+ if(!btn) return;
+ var pessoa=null;
+ try{ pessoa=typeof perfilPublico!=='undefined'?perfilPublico:null; }catch(e){}
+ if(!pessoa||!souCriador()){ btn.remove(); return; }
+ var banido=estaBanidoPessoa(pessoa);
+ btn.textContent=banido?'Desbanir conta':'🚫 Banir conta';
+ btn.className=banido?'secundario':'perigo';
+ btn.id='rc-btn-banir-visita';
+}
+
+/* ===== Encaixes nas funcoes que ja existem =====
+   Mesmo padrao ja usado no app (ex.: abrirPerfilPublico):
+   guarda a original e troca a global. */
+
+/* Privacidade da conversa: mesmo se o banco devolver mensagem
+   de terceiros (RLS errada), ela nao entra na tela nem na
+   contagem - so remetente/destinatario = conta logada. */
+function soMinhas(lista){
+ var conta=contaSegura();
+ if(!conta||!Array.isArray(lista)) return lista;
+ return lista.filter(function(m){
+  return m&&(m.remetente_id===conta.id||m.destinatario_id===conta.id);
+ });
+}
+if(typeof minhasMensagens==='function'){
+ var minhasMensagensOriginal=minhasMensagens;
+ minhasMensagens=function(){ return soMinhas(minhasMensagensOriginal.apply(this,arguments)); };
+}
+if(typeof mensagensBrutas==='function'){
+ var mensagensBrutasOriginal=mensagensBrutas;
+ mensagensBrutas=function(){ return soMinhas(mensagensBrutasOriginal.apply(this,arguments)); };
+}
+if(typeof carregarMensagens==='function'){
+ var carregarMensagensOriginal=carregarMensagens;
+ carregarMensagens=async function(){
+  var r=await carregarMensagensOriginal.apply(this,arguments);
+  try{
+   if(typeof mensagensNuvem!=='undefined'&&Array.isArray(mensagensNuvem))
+    mensagensNuvem=soMinhas(mensagensNuvem);
+  }catch(e){}
+  return r;
+ };
+}
+
+/* Banido nao usa a rede: barra as acoes principais mesmo se a
+   tela cheia for contornada. Editar perfil so existe para a
+   propria conta (auditoria v82); aqui so barra o banido. */
+['publicar','publicarDoPerfil','comentar','salvarPerfil','salvarPerfilNuvem',
+ 'removerFoto','alternarEditarPerfil','abrirConversa'].forEach(function(nome){
+ try{
+  if(typeof window[nome]==='function'){
+   var original=window[nome];
+   window[nome]=function(){
+    if(barrarSeBanido()) return false;
+    return original.apply(this,arguments);
+   };
+  }
+ }catch(e){}
+});
+if(typeof enviarMensagem==='function'){
+ var enviarMensagemOriginal=enviarMensagem;
+ enviarMensagem=function(){
+  if(barrarSeBanido()) return Promise.resolve(false);
+  return enviarMensagemOriginal.apply(this,arguments);
+ };
+}
+
+/* Ao entrar/restaurar sessao e a cada troca de tela, confere. */
+if(typeof carregarPerfilNuvem==='function'){
+ var carregarPerfilNuvemOriginal=carregarPerfilNuvem;
+ carregarPerfilNuvem=async function(){
+  var r=await carregarPerfilNuvemOriginal.apply(this,arguments);
+  try{ verificarBanimento(true); }catch(e){}
+  return r;
+ };
+}
+if(typeof entrarNuvem==='function'){
+ var entrarNuvemOriginal=entrarNuvem;
+ entrarNuvem=async function(){
+  var r=await entrarNuvemOriginal.apply(this,arguments);
+  try{ verificarBanimento(true); }catch(e){}
+  return r;
+ };
+}
+if(typeof atualizarTela==='function'){
+ var atualizarTelaOriginal=atualizarTela;
+ atualizarTela=function(){
+  var r=atualizarTelaOriginal.apply(this,arguments);
+  try{ verificarBanimento(false); }catch(e){}
+  return r;
+ };
+}
+if(typeof sair==='function'){
+ var sairOriginal=sair;
+ sair=function(){
+  banidoConfirmadoId=null; banUltimaChecagem={id:null,em:0};
+  esconderTelaBanido();
+  return sairOriginal.apply(this,arguments);
+ };
+}
+
+/* Painel de moderacao do criador ganha a secao Banir conta.
+   Moderador nao ve (original ja separa; aqui so criador). */
+if(typeof renderizarModeracaoCriador==='function'){
+ var renderizarModeracaoCriadorOriginal=renderizarModeracaoCriador;
+ renderizarModeracaoCriador=async function(){
+  var r=await renderizarModeracaoCriadorOriginal.apply(this,arguments);
+  try{
+   if(souCriador()){
+    var caixa=document.getElementById('moderacao-criador');
+    if(caixa){
+     var antiga=document.getElementById('rc-banidos-painel');
+     if(antiga) antiga.remove();
+     caixa.appendChild(secaoBanidosPainel());
+    }
+   }
+  }catch(e){}
+  return r;
+ };
+}
+
+/* Perfil de visita: so leitura para todo mundo; para o criador,
+   um unico botao a mais - Banir/Desbanir. Nada de editar. */
+if(typeof renderizarPerfilPublico==='function'){
+ var renderizarPerfilPublicoOriginal=renderizarPerfilPublico;
+ renderizarPerfilPublico=function(caixa){
+  var r=renderizarPerfilPublicoOriginal.apply(this,arguments);
+  try{
+   var pessoa=typeof perfilPublico!=='undefined'?perfilPublico:null;
+   var conta=contaSegura();
+   if(souCriador()&&pessoa&&pessoa.id&&!alvoEhCriador(pessoa)&&
+      (!conta||pessoa.id!==conta.id)&&caixa){
+    var corpo=caixa.querySelector('.perfil-visita-corpo')||caixa;
+    var btn=document.createElement('button');
+    btn.type='button'; btn.id='rc-btn-banir-visita';
+    btn.onclick=async function(){
+     await carregarBanidos(true);
+     var atual=null;
+     try{ atual=typeof perfilPublico!=='undefined'?perfilPublico:null; }catch(e){}
+     if(!atual||atual.id!==pessoa.id) return;
+     var reg=listaBanidos().find(function(x){ return mesmoBanido(x,pessoa); });
+     if(reg){ if(await desbanirPessoa(reg)) atualizarBotaoBanirVisita(); }
+     else if(await banirPessoa(pessoa)) atualizarBotaoBanirVisita();
+    };
+    corpo.appendChild(btn);
+    atualizarBotaoBanirVisita();
+    carregarBanidos().then(atualizarBotaoBanirVisita);
+   }
+  }catch(e){}
+  return r;
+ };
+}
+
+window.RC_PRIVACIDADE_V82={
+ verificarBanimento:verificarBanimento,
+ carregarBanidos:carregarBanidos,
+ listaBanidos:listaBanidos,
+ banirPessoa:banirPessoa,
+ desbanirPessoa:desbanirPessoa,
+ euEstouBanido:euEstouBanido
+};
+/* Sessao ja restaurada antes deste script: confere sem pressa. */
+setTimeout(function(){ verificarBanimento(true); },800);
+setTimeout(function(){ verificarBanimento(false); },2500);
+})();
+</script>
+<style id="rc-v82-redechat-css">
+/* v82 item 11: RedeChat igual WhatsApp. Lista com busca;
+   conversa em tela cheia no tamanho do celular, mensagens
+   com rolagem propria e compositor embaixo. So variaveis de
+   tema (azul/rosa/dark acompanham sozinhos). */
+.rc-chat-busca{display:flex;align-items:center;gap:8px;background:var(--cartao);border:1px solid var(--borda);border-radius:999px;padding:4px 14px;margin:10px 0}
+.rc-chat-busca span{flex:none;font-size:16px}
+.rc-chat-busca input{flex:1;min-width:0;border:0;background:transparent;color:var(--texto);font:inherit;font-size:15px;padding:9px 0;outline:none}
+#conversas-conteudo .conversa-item .btn-lixeira{margin-right:2px}
+.rc-chat-aberto{position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;background:var(--fundo-suave);color:var(--texto)}
+.rc-chat-topo{flex:none;display:flex;align-items:center;gap:8px;background:var(--primaria-escura);color:var(--sobre-primaria);padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;box-shadow:0 2px 10px rgba(0,0,0,.25);position:relative}
+.rc-chat-voltar{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--sobre-primaria);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.rc-chat-topo .avatar.pequeno{width:42px;height:42px;flex:none;background:var(--primaria);color:var(--sobre-primaria)}
+.rc-chat-quem{flex:1;min-width:0;background:none;border:0;text-align:left;color:inherit;font:inherit;padding:2px 0;cursor:pointer}
+.rc-chat-quem b{display:block;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-chat-quem span{display:block;font-size:12.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-chat-pontinhos{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--sobre-primaria);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.rc-chat-menu{position:absolute;top:calc(56px + env(safe-area-inset-top,0px));right:10px;z-index:5;display:flex;flex-direction:column;min-width:230px;background:var(--cartao);border:1px solid var(--borda);border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.28);overflow:hidden;padding:6px}
+.rc-chat-menu .chat-menu-item{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;background:transparent;color:var(--titulo);border:0;border-radius:10px;padding:13px 12px;font:inherit;font-weight:700;font-size:15px;text-align:left;cursor:pointer;min-height:48px}
+.rc-chat-menu .chat-menu-item.perigo,.rc-chat-menu .btn-lixeira.chat-menu-item{background:transparent;color:#b3261e}
+.rc-chat-mensagens{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;padding:12px 12px 6px;clear:both}
+.rc-chat-mensagens .balao{float:none;align-self:flex-start;max-width:84%;margin:4px 0;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.rc-chat-mensagens .balao.enviada{align-self:flex-end}
+.rc-chat-mensagens[data-fundo="azul"]{background:linear-gradient(160deg,#dceeff,#f4faff)}
+.rc-chat-mensagens[data-fundo="rosa"]{background:linear-gradient(160deg,#ffe3ef,#fff7fa)}
+.rc-chat-mensagens[data-fundo="verde"]{background:linear-gradient(160deg,#dcf3e2,#f6fff8)}
+.rc-chat-mensagens[data-fundo="papel"]{background:linear-gradient(160deg,#f7ecd2,#fffaf0)}
+.rc-chat-mensagens[data-fundo="noite"]{background:linear-gradient(160deg,#16263c,#24344a);color:#eef4fb}
+.rc-chat-mensagens[data-bolha="azul"] .balao.enviada{background:#1668b4;color:#fff}
+.rc-chat-mensagens[data-bolha="rosa"] .balao.enviada{background:#c2185b;color:#fff}
+.rc-chat-mensagens[data-bolha="verde"] .balao.enviada{background:#1e7d46;color:#fff}
+.rc-chat-mensagens[data-bolha="roxo"] .balao.enviada{background:#6a3fb5;color:#fff}
+.rc-chat-mensagens[data-bolha="dourado"] .balao.enviada{background:#b8860b;color:#fff}
+.rc-chat-foto{display:block;max-width:100%;max-height:320px;border-radius:12px;cursor:pointer}
+.rc-chat-foto.ampliada{max-height:none}
+.rc-chat-audio{display:block;width:230px;max-width:100%;height:40px}
+.rc-chat-midia-espera{font-size:13.5px;opacity:.85}
+.rc-chat-painel{flex:none;max-height:46%;overflow-y:auto;margin:0 10px}
+.rc-chat-painel .chat-painel{margin-top:0}
+.rc-chat-aviso{flex:none;margin:0 10px}
+.rc-chat-compositor{flex:none;display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+.rc-chat-pilula{flex:1;min-width:0;display:flex;align-items:flex-end;gap:2px;background:var(--cartao);border:1px solid var(--borda);border-radius:26px;padding:4px 6px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.rc-chat-pilula textarea{flex:1;min-width:0;border:0;background:transparent;color:var(--texto);font:inherit;font-size:16px;line-height:1.35;padding:9px 4px;resize:none;outline:none;max-height:120px}
+.rc-chat-ferramenta{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--primaria);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.rc-chat-ferramenta:disabled{opacity:.4}
+.rc-chat-redondo{flex:none;width:52px;height:52px;border:0;border-radius:50%;background:var(--primaria);color:var(--sobre-primaria);font-size:23px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+.rc-chat-redondo:disabled{opacity:.45}
+.rc-chat-gravando{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:var(--cartao);border:1px solid var(--borda);border-radius:26px;padding:8px 14px;min-height:52px;box-sizing:border-box}
+.rc-chat-grav-ponto{flex:none;width:12px;height:12px;border-radius:50%;background:#d32f2f;animation:rcChatPisca 1s infinite}
+@keyframes rcChatPisca{50%{opacity:.25}}
+.rc-chat-grav-tempo{font-weight:800;font-size:16px;color:var(--titulo)}
+.rc-chat-grav-cancelar{margin-left:auto;border:0;background:transparent;color:#b3261e;font:inherit;font-weight:800;font-size:15px;cursor:pointer;padding:10px 6px}
+.rc-chat-bloqueado{flex:none;display:flex;align-items:center;gap:10px;margin:0 10px calc(10px + env(safe-area-inset-bottom,0px));background:var(--cartao);border:1px solid var(--borda);border-radius:16px;padding:12px 14px;font-size:14px}
+.rc-chat-bloqueado button{flex:none}
+</style>
+<style id="rc-v82-cinema-css">
+/* v82 item 12: capa original na fachada do player, inteira
+   no quadro 2:3, igual ao card da fileira. */
+.filme-fachada-arte img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 </style>
 </body>
 </html>

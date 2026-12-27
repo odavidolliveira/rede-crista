@@ -18,17 +18,26 @@
 // 17. Barra de procurar igreja pelo nome ou @ do pastor.
 // Nuvem: tabelas igrejas/igreja_publicacoes (sql-igreja-v81.sql).
 // Sem as tabelas ainda, guarda neste aparelho.
+// v82 (27/12/2026, sem publicar):
+// 7. Anúncio clicável: tocar abre o card com o texto completo
+//    e passar pro lado (ou nas setas) vê os outros anúncios.
+// 8. Só a conta criador edita a igreja de exemplo, pra teste;
+//    ela continua exemplo, 4 pastores vazios, sem ovelha.
+// 9. Pastor/moderador consegue sair da igreja (Sair habilitado
+//    pra pastor também; selo cai em selos-igreja.js).
 // Não toca em progresso, horas nem cronômetros.
 (function () {
   'use strict';
   if (window.RC_IGREJA) return;
 
   var LS = 'rc_igrejas_v1';
+  var LS_REMOVIDOS_EXEMPLO = 'rc_igreja_exemplo_removidos_v1';
   var igrejas = [], posts = [], selecionadaId = 'rede-crista';
   var painel = null; // 'feed' | 'anuncios' | 'ovelhas' | 'formulario' | null
   var editandoId = null, compositorAberto = false;
   var buscaIgreja = ''; // item 17: procurar pelo nome ou @ do pastor
   var comentariosAbertos = {};
+  var anuncioAberto = null; // item 7: {igrejaId, indice} ou null
   var nuvem = false, carregou = false, carregando = false;
   var capaPendente = '', fotoPostPendente = '', fotoComunicadoPendente = '';
 
@@ -121,6 +130,24 @@
     '.ig-comunicado div{padding:11px 12px}',
     '.ig-comunicado b{color:var(--titulo);display:block}',
     '.ig-comunicado p{color:var(--texto);font-size:14px;line-height:1.45;white-space:pre-wrap}',
+    // Item 7 (v82): anúncio clicável — prévia curta no
+    // carrossel, toque abre o card com o texto completo.
+    '.ig-comunicado{cursor:pointer;text-align:left;font-family:var(--fonte-app)}',
+    '.ig-comunicado p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}',
+    '.ig-comunicado .ig-abrir{display:block;margin-top:8px;color:var(--primaria);font-size:12.5px;font-weight:800}',
+    '.ig-anuncio-fundo{position:fixed;inset:0;z-index:90;background:rgba(4,18,36,.72);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}',
+    '.ig-anuncio-card{background:var(--cartao);border:2px solid var(--destaque);border-radius:20px;max-width:440px;width:100%;max-height:86dvh;overflow-y:auto;box-sizing:border-box}',
+    '.ig-anuncio-card img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;border-radius:18px 18px 0 0}',
+    '.ig-anuncio-corpo{padding:14px 16px 16px}',
+    '.ig-anuncio-corpo b{color:var(--titulo);font-size:19px;display:block;line-height:1.3}',
+    '.ig-anuncio-corpo p{color:var(--texto);font-size:15.5px;line-height:1.6;white-space:pre-wrap;margin:10px 0 0}',
+    '.ig-anuncio-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 0}',
+    '.ig-anuncio-conta{color:var(--texto-suave);font-size:12.5px;font-weight:800}',
+    '.ig-anuncio-fechar{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--borda);background:var(--fundo-suave);color:var(--titulo);font-size:17px;cursor:pointer}',
+    '.ig-anuncio-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px 14px}',
+    '.ig-anuncio-nav button{min-height:46px;min-width:46px;border-radius:999px;border:1.5px solid var(--primaria);background:transparent;color:var(--primaria);font-size:20px;font-weight:900;cursor:pointer;font-family:var(--fonte-app);padding:6px 16px}',
+    '.ig-anuncio-nav button:disabled{opacity:.35;cursor:default}',
+    '.ig-anuncio-dica{color:var(--texto-suave);font-size:12px;text-align:center}',
     '.ig-adicionar{flex:0 0 92px;scroll-snap-align:start;border:2px dashed var(--primaria);border-radius:18px;background:transparent;color:var(--primaria);cursor:pointer;font-family:var(--fonte-app);font-weight:800}',
     '.ig-adicionar i{display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin:18px auto 8px;border-radius:50%;border:2px solid var(--primaria);font-style:normal;font-size:30px;line-height:1}',
     '.ig-form label{display:block;color:var(--titulo);font-weight:700;font-size:13.5px;margin:13px 0 6px}',
@@ -361,6 +388,21 @@
     } catch (e) {}
     return seed();
   }
+  // Item 8 (v82): post/anúncio de exemplo que o criador
+  // remover no teste não volta sozinho ao recarregar.
+  function removidosExemplo() {
+    try {
+      var d = JSON.parse(localStorage.getItem(LS_REMOVIDOS_EXEMPLO) || '[]');
+      return Array.isArray(d) ? d : [];
+    } catch (e) { return []; }
+  }
+  function marcarRemovidoExemplo(id) {
+    if (String(id || '').indexOf('ig-seed') !== 0) return;
+    var lista = removidosExemplo();
+    if (lista.indexOf(id) < 0) lista.push(id);
+    try { localStorage.setItem(LS_REMOVIDOS_EXEMPLO, JSON.stringify(lista)); }
+    catch (e) {}
+  }
   function gravarLocal() {
     // Cópia neste aparelho também com nuvem: a Igreja Rede
     // Cristã de exemplo e o que for local não somem ao atualizar.
@@ -377,6 +419,18 @@
       // só o desenho padrão antigo (SVG) dá lugar à capa nova.
       if (i.capa && String(i.capa).indexOf('data:image/svg+xml') !== 0)
         sistema.capa = i.capa;
+      // Item 8 (v82): edição de teste do criador fica guardada
+      // neste aparelho; continua exemplo, 4 pastores vazios,
+      // sem criador destacado e sem ovelha.
+      if (i.nome) sistema.nome = i.nome;
+      if (i.ministerio) sistema.ministerio = i.ministerio;
+      if (i.endereco) sistema.endereco = i.endereco;
+      if (i.cidade) sistema.cidade = i.cidade;
+      if (i.distancia_km != null && i.distancia_km !== '')
+        sistema.distancia_km = String(i.distancia_km);
+      sistema.responsaveis = [null, null, null, null];
+      sistema.criador_id = ''; sistema.criador_usuario = '';
+      sistema.exemplo = true; sistema.sistema = true;
       return sistema;
     }
     var resp = Array.isArray(i.responsaveis) ? i.responsaveis.slice(0, 4) : [];
@@ -387,8 +441,12 @@
         foto: r.foto || '',
         titulo: TITULOS.indexOf(r.titulo) >= 0 ? r.titulo : '' };
     });
-    if (!resp[0]) resp[0] = { id: i.criador_id || '', nome: i.criador_nome || 'Criador',
-      usuario: i.criador_usuario || '', foto: '', titulo: '' };
+    // Só igreja antiga, sem lista de pastores, ganha o criador
+    // no 1º lugar. Lista com lugar vazio fica vazia: pastor
+    // que saiu da igreja (v82) não volta sozinho.
+    if (!Array.isArray(i.responsaveis) && !resp[0])
+      resp[0] = { id: i.criador_id || '', nome: i.criador_nome || 'Criador',
+        usuario: i.criador_usuario || '', foto: '', titulo: '' };
     return { id: i.id, nome: i.nome || 'Igreja', capa: i.capa || capaPadrao(),
       criador_id: i.criador_id || '', criador_usuario: i.criador_usuario || '',
       responsaveis: resp, exemplo: !!i.exemplo, sistema: false,
@@ -454,6 +512,17 @@
       return r && ((r.id && c.id && r.id === c.id) || mesmoUsuario(r.usuario, c.usuario));
     });
   }
+  // Item 8 (v82): só a conta criador mexe na igreja de
+  // exemplo (editar pra teste, anunciar, remover) — sem virar
+  // pastor dela e sem dar ovelha pra ninguém.
+  function ehCriadorConta() {
+    var c = conta();
+    return !!c && mesmoUsuario(c.usuario, 'odavidolliveira');
+  }
+  function podeGerenciar(igreja) {
+    if (ehResponsavel(igreja)) return true;
+    return ehSistema(igreja) && ehCriadorConta();
+  }
   function exigirConta(acao) {
     if (conta()) return true;
     alert('Entre na sua conta (aba Perfil) para ' + acao + '.');
@@ -488,6 +557,13 @@
     var local = lerLocal();
     igrejas = local.igrejas.map(normalizarIgreja);
     posts = local.posts.map(normalizarPost);
+    // Item 8 (v82): edição/anúncios de teste do criador na
+    // igreja de exemplo moram neste aparelho e não somem
+    // quando a nuvem recarrega as igrejas de verdade.
+    var sistemaLocal = igrejas.find(ehSistema) || null;
+    var postsExemploLocais = posts.filter(function (p) {
+      return p.igreja_id === 'rede-crista';
+    });
     try {
       if (typeof MODO_NUVEM !== 'undefined' && MODO_NUVEM &&
           typeof sb !== 'undefined' && sb) {
@@ -511,11 +587,20 @@
         !(semAcento(i.nome) === 'igreja rede crista' &&
           mesmoUsuario(i.criador_usuario, 'odavidolliveira'));
     });
-    var sistema = igrejas.find(ehSistema) || igrejaSistema();
+    var sistema = sistemaLocal || igrejas.find(ehSistema) || igrejaSistema();
     igrejas = [sistema].concat(igrejas.filter(function (i) {
       return !ehSistema(i);
     }));
+    postsExemploLocais.forEach(function (p) {
+      if (!posts.find(function (x) { return x.id === p.id; }))
+        posts.push(p);
+    });
+    var removidos = removidosExemplo();
+    posts = posts.filter(function (p) {
+      return removidos.indexOf(p.id) < 0;
+    });
     postsSistema().forEach(function (exemplo) {
+      if (removidos.indexOf(exemplo.id) >= 0) return;
       if (!posts.find(function (p) { return p.id === exemplo.id; }))
         posts.push(normalizarPost(exemplo));
     });
@@ -655,6 +740,7 @@
       card.append(img, texto);
       card.onclick = function () {
         selecionadaId = igreja.id; painel = null; compositorAberto = false;
+        anuncioAberto = null;
         renderizar();
         var det = document.getElementById('ig-detalhe');
         if (det) det.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -751,8 +837,10 @@
         'toque no card de + no fim do carrossel para criar a sua igreja.'));
     }
 
-    if (ehResponsavel(igreja)) {
-      var editar = el('button', 'ig-editar', 'Editar igreja');
+    if (podeGerenciar(igreja)) {
+      var editar = el('button', 'ig-editar',
+        ehSistema(igreja) ? 'Editar igreja de exemplo (teste do criador)'
+          : 'Editar igreja');
       editar.type = 'button';
       editar.onclick = function () { abrirFormulario(igreja); };
       corpo.appendChild(editar);
@@ -772,7 +860,7 @@
         b.setAttribute('aria-expanded', painel === par[0] ? 'true' : 'false');
         b.onclick = function () {
           painel = painel === par[0] ? null : par[0];
-          compositorAberto = false; renderizar();
+          compositorAberto = false; anuncioAberto = null; renderizar();
         };
         botoes.appendChild(b);
       });
@@ -808,9 +896,14 @@
     };
     var botaoSair = el('button', 'sair', 'Sair');
     botaoSair.type = 'button';
-    botaoSair.disabled = !estado.souOvelha;
-    botaoSair.title = 'Deixar de ser ovelha desta igreja';
+    // Item 9 (v82): pastor (e moderador pastor/ovelha) também
+    // consegue sair — antes o Sair ficava apagado pra pastor.
+    botaoSair.disabled = !(estado.souOvelha || estado.souPastor);
+    botaoSair.title = estado.souPastor
+      ? 'Deixar de ser pastor(a) desta igreja'
+      : 'Deixar de ser ovelha desta igreja';
     botaoSair.onclick = function () {
+      if (estado.souPastor) { sairComoPastor(igreja); return; }
       if (window.RC_SELOS && RC_SELOS.sairOvelha)
         RC_SELOS.sairOvelha(igreja);
       renderizar();
@@ -824,6 +917,31 @@
     if (painel === 'formulario') corpo.appendChild(formularioIgreja());
     det.appendChild(corpo);
     caixa.appendChild(det);
+  }
+  // Item 9 (v82): sair como pastor — tira o nome da lista
+  // dos 4 pastores, salva (aparelho + nuvem) e derruba o selo.
+  async function sairComoPastor(igreja) {
+    var c = conta(); if (!c) return;
+    if (!confirm('Deixar de ser pastor(a) da ' + igreja.nome +
+        '? Você sai da lista de pastores dela.')) return;
+    igreja.responsaveis = igreja.responsaveis.map(function (r) {
+      return r && ((r.id && c.id && r.id === c.id) ||
+        mesmoUsuario(r.usuario, c.usuario)) ? null : r;
+    });
+    try {
+      if (nuvem) {
+        var salva = await salvarIgrejaNuvem(igreja);
+        var pos = igrejas.findIndex(function (i) { return i.id === igreja.id; });
+        if (pos >= 0) igrejas[pos] = salva;
+      }
+    } catch (e) {
+      alert('Saí neste aparelho, mas não consegui avisar a nuvem agora.');
+    }
+    gravarLocal();
+    if (window.RC_SELOS && RC_SELOS.sairPastor)
+      RC_SELOS.sairPastor(igreja, true);
+    renderizar();
+    if (window.RC_SELOS && RC_SELOS.atualizar) RC_SELOS.atualizar();
   }
   // Item 8: quem são as ovelhas desta igreja.
   function gavetaOvelhas(igreja) {
@@ -865,7 +983,7 @@
   function botaoRecolher() {
     var b = el('button', 'ig-recolher', '↑'); b.type = 'button';
     b.title = 'Recolher'; b.setAttribute('aria-label', 'Recolher');
-    b.onclick = function () { painel = null; compositorAberto = false; renderizar(); };
+    b.onclick = function () { painel = null; compositorAberto = false; anuncioAberto = null; renderizar(); };
     return b;
   }
   function gavetaFeed(igreja) {
@@ -975,7 +1093,7 @@
       } catch (e) {}
     };
     acoes.append(amem, comentar, compartilhar);
-    if (ehResponsavel(igreja)) {
+    if (podeGerenciar(igreja)) {
       var remover = el('button', 'remover', 'Remover'); remover.type = 'button';
       remover.onclick = async function () {
         if (!confirm('Remover esta publicação da igreja?')) return;
@@ -983,7 +1101,8 @@
           if (nuvem && !String(post.id).startsWith('local-') &&
               !String(post.id).startsWith('ig-seed'))
             await sb.from('igreja_publicacoes').delete().eq('id', post.id);
-          posts = posts.filter(function (p) { return p.id !== post.id; });
+          marcarRemovidoExemplo(post.id);
+            posts = posts.filter(function (p) { return p.id !== post.id; });
           gravarLocal(); renderizar();
         } catch (e) { alert('Não consegui remover agora.'); }
       };
@@ -1027,10 +1146,82 @@
       } else gravarLocal();
     } catch (e) { alert('Não consegui salvar agora.'); }
   }
+  // Item 7 (v82): anúncio clicável. No carrossel fica a
+  // prévia (foto, título, começo do texto); tocar abre o card
+  // com o texto completo e passar pro lado (dedo ou setas)
+  // vê os outros anúncios, um por vez.
+  function leitorAnuncios(igreja, lista) {
+    if (!anuncioAberto || anuncioAberto.igrejaId !== igreja.id ||
+        !lista.length) return null;
+    var indice = Math.max(0, Math.min(lista.length - 1, anuncioAberto.indice));
+    anuncioAberto.indice = indice;
+    var post = lista[indice];
+    var fundo = el('div', 'ig-anuncio-fundo');
+    fundo.setAttribute('role', 'dialog');
+    fundo.setAttribute('aria-label', post.titulo || 'Anúncio');
+    var card = el('div', 'ig-anuncio-card');
+    var topo = el('div', 'ig-anuncio-topo');
+    topo.appendChild(el('span', 'ig-anuncio-conta',
+      'Anúncio ' + (indice + 1) + ' de ' + lista.length));
+    var fechar = el('button', 'ig-anuncio-fechar', '✕');
+    fechar.type = 'button';
+    fechar.setAttribute('aria-label', 'Fechar anúncio');
+    fechar.onclick = function () { anuncioAberto = null; renderizar(); };
+    topo.appendChild(fechar);
+    card.appendChild(topo);
+    if (post.foto) {
+      var img = el('img'); img.src = post.foto;
+      img.alt = post.titulo || 'Anúncio'; img.loading = 'lazy';
+      card.appendChild(img);
+    }
+    var corpo = el('div', 'ig-anuncio-corpo');
+    corpo.append(el('b', '', post.titulo || 'Anúncio'),
+      el('p', '', post.texto || ''));
+    card.appendChild(corpo);
+    var nav = el('div', 'ig-anuncio-nav');
+    var ant = el('button', '', '‹'); ant.type = 'button';
+    ant.setAttribute('aria-label', 'Anúncio anterior');
+    ant.disabled = indice <= 0;
+    ant.onclick = function () {
+      anuncioAberto.indice = indice - 1; renderizar();
+    };
+    var dica = el('span', 'ig-anuncio-dica',
+      lista.length > 1 ? 'passe pro lado pra ver os outros' : '');
+    var prox = el('button', '', '›'); prox.type = 'button';
+    prox.setAttribute('aria-label', 'Próximo anúncio');
+    prox.disabled = indice >= lista.length - 1;
+    prox.onclick = function () {
+      anuncioAberto.indice = indice + 1; renderizar();
+    };
+    nav.append(ant, dica, prox);
+    card.appendChild(nav);
+    // Passar pro lado com o dedo: arrasto horizontal troca de
+    // anúncio; rolagem vertical do texto continua normal.
+    var toqueX = null, toqueY = null;
+    card.addEventListener('touchstart', function (ev) {
+      var t = ev.changedTouches[0];
+      toqueX = t.clientX; toqueY = t.clientY;
+    }, { passive: true });
+    card.addEventListener('touchend', function (ev) {
+      if (toqueX == null) return;
+      var t = ev.changedTouches[0];
+      var dx = t.clientX - toqueX, dy = t.clientY - toqueY;
+      toqueX = null;
+      if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy)) return;
+      var novo = indice + (dx < 0 ? 1 : -1);
+      if (novo < 0 || novo >= lista.length) return;
+      anuncioAberto.indice = novo; renderizar();
+    }, { passive: true });
+    fundo.onclick = function (ev) {
+      if (ev.target === fundo) { anuncioAberto = null; renderizar(); }
+    };
+    fundo.appendChild(card);
+    return fundo;
+  }
   function gavetaComunicados(igreja) {
     var gaveta = el('div', 'ig-gaveta');
     var fileira = el('div', 'ig-comunicados');
-    if (ehResponsavel(igreja)) {
+    if (podeGerenciar(igreja)) {
       var add = el('button', 'ig-adicionar'); add.type = 'button';
       add.append(el('i', '', '+'), el('span', '', 'Adicionar'));
       add.onclick = function () {
@@ -1039,35 +1230,66 @@
       };
       fileira.appendChild(add);
     }
-    posts.filter(function (p) {
+    var lista = posts.filter(function (p) {
       return p.igreja_id === igreja.id && p.tipo === 'comunicado';
-    }).forEach(function (post) {
+    });
+    lista.forEach(function (post, indice) {
       var card = el('article', 'ig-comunicado');
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label',
+        'Abrir anúncio: ' + (post.titulo || 'Anúncio'));
       if (post.foto) {
         var img = el('img'); img.src = post.foto; img.alt = post.titulo || 'Anúncio';
         img.loading = 'lazy'; card.appendChild(img);
       }
       var corpo = el('div');
-      corpo.append(el('b', '', post.titulo || 'Anúncio'), el('p', '', post.texto));
-      if (ehResponsavel(igreja)) {
+      corpo.append(el('b', '', post.titulo || 'Anúncio'), el('p', '', post.texto),
+        el('span', 'ig-abrir', 'Toque para abrir e ler tudo ›'));
+      if (podeGerenciar(igreja)) {
         var remover = el('button', '', 'Remover'); remover.type = 'button';
         remover.style.cssText = 'border:0;background:none;color:#b3261e;font-weight:800;cursor:pointer;padding:4px 0';
-        remover.onclick = async function () {
+        remover.onclick = async function (ev) {
+          ev.stopPropagation();
           if (!confirm('Remover este anúncio?')) return;
           try {
             if (nuvem && !String(post.id).startsWith('local-') &&
                 !String(post.id).startsWith('ig-seed'))
               await sb.from('igreja_publicacoes').delete().eq('id', post.id);
+            marcarRemovidoExemplo(post.id);
             posts = posts.filter(function (p) { return p.id !== post.id; });
+            anuncioAberto = null;
             gravarLocal(); renderizar();
           } catch (e) { alert('Não consegui remover agora.'); }
         };
         corpo.appendChild(remover);
       }
-      card.appendChild(corpo); fileira.appendChild(card);
+      card.appendChild(corpo);
+      // Arrastar o carrossel pro lado não abre sem querer.
+      var desceuX = null;
+      card.addEventListener('pointerdown', function (ev) {
+        desceuX = ev.clientX;
+      });
+      card.onclick = function (ev) {
+        if (desceuX != null && Math.abs(ev.clientX - desceuX) > 12) return;
+        anuncioAberto = { igrejaId: igreja.id, indice: indice };
+        renderizar();
+      };
+      card.onkeydown = function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          anuncioAberto = { igrejaId: igreja.id, indice: indice };
+          renderizar();
+        }
+      };
+      fileira.appendChild(card);
     });
     gaveta.appendChild(fileira);
-    if (ehResponsavel(igreja)) {
+    if (!lista.length)
+      gaveta.appendChild(el('p', 'ig-vazio', 'Ainda não tem anúncio aqui.'));
+    var leitor = leitorAnuncios(igreja, lista);
+    if (leitor) gaveta.appendChild(leitor);
+    if (podeGerenciar(igreja)) {
       var form = el('div', 'ig-form'); form.id = 'ig-comunicado-form';
       form.style.display = 'none';
       form.appendChild(el('label', '', 'Novo anúncio'));
@@ -1107,7 +1329,9 @@
       gaveta.appendChild(form);
     } else {
       gaveta.appendChild(el('p', 'ig-vazio',
-        'Só os pastores da igreja postam nos Anúncios.'));
+        ehSistema(igreja)
+          ? 'Esta é a igreja de exemplo: toque num anúncio para abrir e ler tudo.'
+          : 'Só os pastores da igreja postam nos Anúncios.'));
     }
     gaveta.appendChild(botaoRecolher());
     return gaveta;
@@ -1130,13 +1354,23 @@
     var editando = editandoId
       ? igrejas.find(function (i) { return i.id === editandoId; }) : null;
     // Só os pastores (os 4 responsáveis) editam a igreja.
-    if (editando && !ehResponsavel(editando)) {
-      return el('p', 'ig-vazio',
-        'Só os pastores desta igreja podem editar o perfil dela.');
+    // Item 8 (v82): na de exemplo, só a conta criador, pra teste.
+    if (editando && !podeGerenciar(editando)) {
+      return el('p', 'ig-vazio', ehSistema(editando)
+        ? 'Esta é a igreja de exemplo do sistema. Só a conta criador edita ela, pra teste.'
+        : 'Só os pastores desta igreja podem editar o perfil dela.');
     }
+    var ehExemplo = !!(editando && ehSistema(editando));
     var form = el('div', 'ig-gaveta ig-form');
     form.id = 'ig-formulario';
-    form.appendChild(el('h3', '', editando ? 'Editar igreja' : 'Criar igreja digital'));
+    form.appendChild(el('h3', '', ehExemplo
+      ? 'Editar igreja de exemplo (teste do criador)'
+      : editando ? 'Editar igreja' : 'Criar igreja digital'));
+    if (ehExemplo)
+      form.appendChild(el('p', 'ig-vazio',
+        'Ela continua sendo a igreja de exemplo: 4 pastores ' +
+        'vazios, sem ovelha e sem selo pra ninguém. A edição ' +
+        'fica guardada neste aparelho, pra teste.'));
     function campo(rotulo, valor, dica, maximo) {
       form.appendChild(el('label', '', rotulo));
       var input = el('input');
@@ -1176,9 +1410,14 @@
     escolher.onclick = function () { arquivo.click(); };
     form.append(previa, arquivo, escolher);
     form.appendChild(el('label', '', 'Pastores da igreja (até 4)'));
+    var c = conta();
+    if (ehExemplo) {
+      // Item 8 (v82): exemplo não ganha pastor, nem o criador.
+      form.appendChild(el('p', 'ig-vazio',
+        'Os 4 lugares de pastor ficam vazios na igreja de exemplo.'));
+    } else {
     form.appendChild(el('p', 'ig-vazio',
       'Só os pastores cadastrados aqui editam a igreja e postam nos Anúncios.'));
-    var c = conta();
     var primeiro = editando && editando.responsaveis[0]
       ? editando.responsaveis[0]
       : { nome: c ? c.nome : '', usuario: c ? c.usuario : '', titulo: 'Local' };
@@ -1201,6 +1440,7 @@
       form.appendChild(caixaResp);
       campos.push([campoNome, campoUsuario, campoTitulo]);
     }
+    }
     var acoes = el('div', 'ig-acoes');
     var salvar = el('button', '', editando ? 'Salvar igreja' : 'Criar igreja');
     salvar.type = 'button';
@@ -1209,6 +1449,24 @@
       var km = distancia.value.trim().replace(/\s*km$/i, '').trim();
       if (km && !/^\d+([.,]\d+)?$/.test(km))
         return alert('Na distância, escreva só o número em km. Ex.: 2,5');
+      if (ehExemplo) {
+        // Item 8 (v82): salva só neste aparelho, continua
+        // exemplo, 4 pastores vazios, sem ovelha/selo.
+        var exemploEditada = normalizarIgreja({
+          id: 'rede-crista', nome: nome.value.trim(),
+          capa: capaPendente || editando.capa,
+          ministerio: ministerio.value.trim(),
+          endereco: endereco.value.trim(), cidade: cidade.value.trim(),
+          distancia_km: km, exemplo: true, sistema: true,
+          responsaveis: [null, null, null, null]
+        });
+        var posEx = igrejas.findIndex(ehSistema);
+        if (posEx >= 0) igrejas[posEx] = exemploEditada;
+        else igrejas.unshift(exemploEditada);
+        selecionadaId = 'rede-crista'; painel = null; editandoId = null;
+        gravarLocal(); renderizar();
+        return;
+      }
       var responsaveis = [Object.assign({},
         editando && editando.responsaveis[0]
           ? editando.responsaveis[0]
@@ -1275,7 +1533,8 @@
   window.RC_IGREJA = { carregar: carregar, renderizar: renderizar,
     _teste: { filtrarIgrejas: filtrarIgrejas, ordemCarrossel: ordemCarrossel,
       normalizarIgreja: normalizarIgreja, pastorLocal: pastorLocal,
-      ehSistema: ehSistema, TITULOS: TITULOS },
+      ehSistema: ehSistema, podeGerenciar: podeGerenciar,
+      ehCriadorConta: ehCriadorConta, TITULOS: TITULOS },
     estado: function () { return { igrejas: igrejas.length, posts: posts.length,
       nuvem: nuvem, selecionadaId: selecionadaId }; } };
 })();

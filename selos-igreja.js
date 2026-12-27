@@ -21,6 +21,11 @@
 // aparelho (não mistura contas no mesmo celular); sem coluna
 // nova na nuvem, a cor rosa dos outros só aparece neste
 // aparelho — ver o comentário do patch do gênero.
+// v82 (27/12/2026, sem publicar): a igreja de exemplo NÃO tem
+// ovelha — limpeza derruba vínculo/selo de ovelha dela de
+// qualquer conta (Gatito ficou ovelha dela no teste, antes de
+// fechar a regra) e pastor/moderador consegue sair da igreja
+// (sairPastor + Sair habilitado em igreja.js).
 // Não toca em progresso, horas nem cronômetros.
 (function () {
   'use strict';
@@ -96,6 +101,44 @@
       'igreja rede cristã' &&
       normUsuario(criadorUsuario) === 'odavidolliveira';
   }
+  // Igreja de exemplo (v82): id do sistema ou o nome dela.
+  // No teste ela existiu também como cópia em nome do criador
+  // (outro id), por isso o nome conta aqui: ninguém é ovelha
+  // da igreja de exemplo, de qualquer conta.
+  function ehExemploRef(igrejaId, igrejaNome) {
+    if (String(igrejaId || '') === 'rede-crista') return true;
+    var nome = String(igrejaNome || '').trim().toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return nome === 'igreja rede crista';
+  }
+  // Limpeza v82: derruba o vínculo/selo de ovelha da igreja de
+  // exemplo de TODAS as contas guardadas neste aparelho e do
+  // cache da nuvem. A linha da conta logada também apaga na
+  // nuvem; a dos outros some da tela aqui e apaga de vez
+  // quando a pessoa entrar (ou pelo SQL de limpeza do pacote).
+  function limparOvelhaExemplo() {
+    var reg = lerRegistro(), mudou = false, minhaCaiu = false;
+    var c = conta();
+    Object.keys(reg.contas).forEach(function (chave) {
+      var entrada = reg.contas[chave];
+      if (entrada.ovelha &&
+          ehExemploRef(entrada.ovelha.igrejaId, entrada.ovelha.igrejaNome)) {
+        entrada.ovelha = null;
+        entrada.ovelhaSaidaEm = new Date().toISOString();
+        mudou = true;
+        if (c && mesmaPessoa(entrada, c)) minhaCaiu = true;
+      }
+    });
+    var antes = reg.nuvem.length;
+    reg.nuvem = reg.nuvem.filter(function (m) {
+      return !(m.papel === 'ovelha' &&
+        ehExemploRef(m.igreja_id, m.igreja_nome));
+    });
+    if (reg.nuvem.length !== antes) mudou = true;
+    if (mudou) gravarRegistro(reg);
+    if (minhaCaiu) apagarOvelhaNuvem();
+    return mudou;
+  }
   function ehCriadorPessoa(pessoa) {
     var u = typeof pessoa === 'string' ? pessoa : (pessoa && pessoa.usuario);
     return normUsuario(u) === 'odavidolliveira';
@@ -121,14 +164,18 @@
     // ele vale; hoje quem manda é o registro por conta daqui.
     achado.genero = generoValido(pessoa.genero);
     var reg = lerRegistro();
-    var saidaOvelha = '';
+    var saidaOvelha = '', saidaPastorIgreja = '';
     Object.keys(reg.contas).forEach(function (chave) {
       var c = reg.contas[chave];
       if (mesmaPessoa(c, pessoa)) {
         if (c.pastor && !ehSistemaRef(c.pastor.igrejaId, c.pastor.igrejaNome))
           achado.pastor = c.pastor;
-        if (c.ovelha) achado.ovelha = c.ovelha;
+        if (c.ovelha &&
+            !ehExemploRef(c.ovelha.igrejaId, c.ovelha.igrejaNome))
+          achado.ovelha = c.ovelha;
         if (c.ovelhaSaidaEm) saidaOvelha = c.ovelhaSaidaEm;
+        if (c.pastorSaidaIgrejaId)
+          saidaPastorIgreja = String(c.pastorSaidaIgrejaId);
         if (generoValido(c.genero)) achado.genero = generoValido(c.genero);
       }
     });
@@ -137,11 +184,13 @@
       // Coluna genero em igreja_membros, se um dia existir.
       if (generoValido(m.genero)) achado.genero = generoValido(m.genero);
       if (m.papel === 'pastor' && !achado.pastor &&
+          String(m.igreja_id) !== saidaPastorIgreja &&
           !ehSistemaRef(m.igreja_id, m.igreja_nome, m.usuario)) {
         achado.pastor = { igrejaId: m.igreja_id, igrejaNome: m.igreja_nome };
       }
       // Saiu neste aparelho e a nuvem ainda não apagou: não volta.
       if (m.papel === 'ovelha' && !achado.ovelha &&
+          !ehExemploRef(m.igreja_id, m.igreja_nome) &&
           !(saidaOvelha && m.criado_em && saidaOvelha > m.criado_em)) {
         achado.ovelha = { igrejaId: m.igreja_id, igrejaNome: m.igreja_nome };
       }
@@ -151,7 +200,8 @@
       var pastores = (igreja.responsaveis || []).filter(Boolean);
       if (!pastores.length && (igreja.criador_id || igreja.criador_usuario))
         pastores = [{ id: igreja.criador_id, usuario: igreja.criador_usuario }];
-      if (pastores.some(function (r) { return mesmaPessoa(r, pessoa); }))
+      if (String(igreja.id) !== saidaPastorIgreja &&
+          pastores.some(function (r) { return mesmaPessoa(r, pessoa); }))
         achado.pastor = { igrejaId: igreja.id, igrejaNome: igreja.nome };
       pastores.forEach(function (r) {
         if (mesmaPessoa(r, pessoa) && generoValido(r.genero))
@@ -179,7 +229,9 @@
         var pastor = candidatos[0].pastor;
         achado.pastor = pastor &&
           !ehSistemaRef(pastor.igrejaId, pastor.igrejaNome) ? pastor : null;
-        achado.ovelha = candidatos[0].ovelha || null;
+        var ov = candidatos[0].ovelha;
+        achado.ovelha = ov &&
+          !ehExemploRef(ov.igrejaId, ov.igrejaNome) ? ov : null;
         if (generoValido(candidatos[0].genero))
           achado.genero = generoValido(candidatos[0].genero);
       }
@@ -400,6 +452,7 @@
         var reg = lerRegistro();
         reg.nuvem = (r.data || []).slice(0, 500);
         gravarRegistro(reg);
+        limparOvelhaExemplo(); // v82: exemplo não tem ovelha
         atualizarTudo();
       }, function () {});
     } catch (e) {}
@@ -410,6 +463,8 @@
     if (tipo === 'pastor' &&
         ehSistemaRef(igreja.id, igreja.nome, igreja.criador_usuario))
       return false; // item 5: igreja do sistema não dá selo de pastor
+    if (tipo === 'ovelha' && ehExemploRef(igreja.id, igreja.nome))
+      return false; // v82: igreja de exemplo não tem ovelha
     var reg = lerRegistro();
     var chave = c.id ? 'id:' + c.id : '@' + normUsuario(c.usuario);
     var entrada = reg.contas[chave] ||
@@ -420,6 +475,11 @@
     entrada.nome = c.nome || entrada.nome;
     entrada.foto = c.foto || entrada.foto || '';
     if (tipo === 'ovelha') delete entrada.ovelhaSaidaEm;
+    if (tipo === 'pastor' &&
+        String(entrada.pastorSaidaIgrejaId || '') === String(igreja.id)) {
+      delete entrada.pastorSaidaIgrejaId;
+      delete entrada.pastorSaidaEm;
+    }
     var antes = entrada[tipo];
     // Já tem este selo desta igreja: não regrava nem redesenha
     // (senão o observer da aba Igreja entra em laço).
@@ -482,10 +542,52 @@
     atualizarTudo();
     return true;
   }
+  function apagarPastorNuvem() {
+    var banco = nuvem(), c = conta();
+    if (!banco || !c || !c.id) return;
+    try {
+      banco.from('igreja_membros').delete()
+        .eq('usuario_id', c.id).eq('papel', 'pastor')
+        .then(function () {}, function () {});
+    } catch (e) {}
+  }
+  // v82: pastor (e moderador que é pastor/ovelha) consegue
+  // SAIR da igreja. Quem tira o nome da lista dos 4 pastores
+  // é o igreja.js (antes de chamar aqui); aqui cai o selo, a
+  // linha da nuvem e fica a marca da saída pra sincronização
+  // não devolver o selo sozinha.
+  function sairPastor(igreja, silencioso) {
+    var c = conta();
+    if (!c || !igreja) return false;
+    var atual = selosDe(c).pastor;
+    if (!silencioso && !confirm('Deixar de ser pastor(a) da ' +
+        igreja.nome + '? Você sai da lista de pastores dela.'))
+      return false;
+    var reg = lerRegistro();
+    var chave = c.id ? 'id:' + c.id : '@' + normUsuario(c.usuario);
+    var entrada = reg.contas[chave] ||
+      { id: c.id || '', usuario: c.usuario || '', nome: c.nome || '',
+        pastor: null, ovelha: null };
+    entrada.pastor = null;
+    entrada.pastorSaidaIgrejaId = String(igreja.id);
+    entrada.pastorSaidaEm = new Date().toISOString();
+    reg.contas[chave] = entrada;
+    reg.nuvem = reg.nuvem.filter(function (m) {
+      return !(m.papel === 'pastor' &&
+        mesmaPessoa({ id: m.usuario_id, usuario: m.usuario }, c));
+    });
+    gravarRegistro(reg);
+    apagarPastorNuvem();
+    if (!silencioso)
+      avisoSelo('Você deixou de ser pastor(a) da ' + igreja.nome + '.');
+    atualizarTudo();
+    return true;
+  }
   // Item 8: botão Ovelha reversível, uma igreja só, na hora.
   function alternarOvelha(igreja) {
     var c = conta();
     if (!c || !igreja) return false;
+    if (ehExemploRef(igreja.id, igreja.nome)) return false; // v82
     var atual = selosDe(c).ovelha;
     if (atual && String(atual.igrejaId) === String(igreja.id))
       return sairOvelha(igreja, false);
@@ -506,6 +608,7 @@
   }
   // Item 8: quem são as ovelhas (neste aparelho + nuvem).
   function ovelhasDe(igrejaId) {
+    if (ehExemploRef(igrejaId, '')) return []; // v82: sem ovelha
     var reg = lerRegistro(), lista = [], c = conta();
     function juntar(pessoa) {
       if (lista.some(function (x) { return mesmaPessoa(x, pessoa); })) return;
@@ -517,11 +620,14 @@
     Object.keys(reg.contas).forEach(function (chave) {
       var entrada = reg.contas[chave];
       if (entrada.ovelha &&
+          !ehExemploRef(entrada.ovelha.igrejaId, entrada.ovelha.igrejaNome) &&
           String(entrada.ovelha.igrejaId) === String(igrejaId))
         juntar(entrada);
     });
     reg.nuvem.forEach(function (m) {
-      if (m.papel === 'ovelha' && String(m.igreja_id) === String(igrejaId)) {
+      if (m.papel === 'ovelha' &&
+          !ehExemploRef(m.igreja_id, m.igreja_nome) &&
+          String(m.igreja_id) === String(igrejaId)) {
         // A própria saída ainda não apagada na nuvem não se lista.
         if (c && mesmaPessoa({ id: m.usuario_id, usuario: m.usuario }, c) &&
             !selosDe(c).ovelha) return;
@@ -537,6 +643,7 @@
   // Roda ao abrir e a cada desenho da aba Igreja, então o selo
   // nasce logo depois de criar, sem precisar sair e voltar.
   function sincronizarPastor() {
+    limparOvelhaExemplo(); // v82: exemplo não tem ovelha
     var c = conta();
     if (!c) { primeiraSyncPastor = false; return; }
     // Selo de pastor guardado da igreja do sistema sai (item 5).
@@ -552,8 +659,15 @@
     });
     if (mudouRegistro) gravarRegistro(reg);
     var minha = null;
+    var regSaida = lerRegistro(), saidaIgrejaId = '';
+    Object.keys(regSaida.contas).forEach(function (chave) {
+      var e = regSaida.contas[chave];
+      if (mesmaPessoa(e, c) && e.pastorSaidaIgrejaId)
+        saidaIgrejaId = String(e.pastorSaidaIgrejaId);
+    });
     igrejasLocais().forEach(function (igreja) {
       if (ehSistemaRef(igreja.id, igreja.nome, igreja.criador_usuario)) return;
+      if (String(igreja.id) === saidaIgrejaId) return; // saiu dela (v82)
       var pastores = (igreja.responsaveis || []).filter(Boolean);
       if (pastores.some(function (r) { return mesmaPessoa(r, c); }))
         minha = igreja; // a última igreja em que é pastor é a do selo
@@ -701,6 +815,7 @@
     estilo.textContent = css;
     document.head.appendChild(estilo);
     sincronizarGeneroConta();
+    limparOvelhaExemplo(); // v82: derruba ovelha do exemplo
     sincronizarPastor();
     carregarNuvem();
     atualizarTudo();
@@ -730,6 +845,9 @@
     generoDe: generoDe, definirGenero: definirGenero,
     colorirNome: colorirNome,
     alternarOvelha: alternarOvelha, sairOvelha: sairOvelha,
+    sairPastor: sairPastor, limparOvelhaExemplo: limparOvelhaExemplo,
+    _teste: { ehExemploRef: ehExemploRef, selosDe: selosDe,
+      limparOvelhaExemplo: limparOvelhaExemplo },
     estadoOvelha: estadoOvelha, ovelhasDe: ovelhasDe,
     atualizar: atualizarTudo, decorarIgreja: decorarIgreja,
     estado: function () {

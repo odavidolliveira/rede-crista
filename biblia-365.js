@@ -68,7 +68,10 @@
   }
   function contarLidos(lidos) {
     var n = 0;
-    for (var d = 1; d <= DIAS; d++) if (lidos && lidos[d]) n++;
+    // v82: so marca verdadeira conta. Dado gravado errado
+    // (texto/numero no lugar do true) nao vira dia lido nem
+    // 100% - e nada e apagado, so o calculo fica honesto.
+    for (var d = 1; d <= DIAS; d++) if (lidos && lidos[d] === true) n++;
     return n;
   }
   function provaLiberada(estado) {
