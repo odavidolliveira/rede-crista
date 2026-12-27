@@ -682,6 +682,14 @@ var CSS_UNO=[
 '.juno-podio{text-align:center;margin:4px 0 2px}',
 '.juno-podio .juno-avatar{width:78px;height:78px;font-size:42px;border:4px solid #f6c453;box-shadow:0 0 12px 3px rgba(246,196,83,.7);animation:juno-pop .5s ease}',
 '.juno-podio-nome{font-size:19px;font-weight:900;color:#123a6d;margin-top:5px}',
+// v1.76: cartas ilustradas do esboco aprovado (SVG leve):
+// azul peixe, vermelha coracao, amarela anjo, rosa ovelha,
+// Pomba branca sem numero. Numero nos cantos, arte no centro.
+'.juno-carta-arte{position:relative;z-index:2;width:46px;height:46px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}',
+'.juno-mao .juno-carta-arte{width:40px;height:40px}',
+'.juno-carta-canto-baixo{position:absolute;bottom:3px;right:6px;font-size:12px;font-weight:900;z-index:3;transform:rotate(180deg)}',
+'.juno-especial .juno-carta-arte{width:42px;height:42px}',
+'.juno-verso-rede{white-space:normal;width:92%;font-size:10px}'
 
 
 ];
@@ -3072,6 +3080,39 @@ function desenharLobby(corpo){
  corpo.appendChild(caixa);
 }
 
+// Arte ilustrada das cartas (esboco aprovado pelo David):
+// peixe de um rabo so, ovelha sem asa, pomba branca.
+function arteCarta(tipo){
+ var svg={
+ peixe:'<path d="M6 32 Q24 14 42 32 Q24 50 6 32Z" fill="#bfe3ff" stroke="#1565c0" stroke-width="3"/><path d="M8 32 L2 20 L2 44Z" fill="#64b5f6" stroke="#1565c0" stroke-width="3" stroke-linejoin="round"/><circle cx="36" cy="28" r="3.4" fill="#123a6d"/><path d="M24 24 Q28 32 24 40" fill="none" stroke="#1565c0" stroke-width="2.6"/>',
+ coracao:'<path d="M32 54 C10 38 6 26 12 17 C18 8 30 10 32 19 C34 10 46 8 52 17 C58 26 54 38 32 54Z" fill="#e53935" stroke="#8e1414" stroke-width="3" stroke-linejoin="round"/><ellipse cx="22" cy="21" rx="5" ry="3.4" fill="rgba(255,255,255,.55)" transform="rotate(-24 22 21)"/>',
+ anjo:'<ellipse cx="14" cy="34" rx="10" ry="6" fill="#fff" stroke="#c9a227" stroke-width="2.4" transform="rotate(-32 14 34)"/><ellipse cx="50" cy="34" rx="10" ry="6" fill="#fff" stroke="#c9a227" stroke-width="2.4" transform="rotate(32 50 34)"/><path d="M32 34 L20 58 L44 58Z" fill="#fff" stroke="#c9a227" stroke-width="2.6" stroke-linejoin="round"/><circle cx="32" cy="26" r="10" fill="#ffd9b3" stroke="#c98a4b" stroke-width="2.4"/><path d="M22 24 Q24 13 32 13 Q40 13 42 24 Q36 18 32 18 Q28 18 22 24Z" fill="#8a5a2b"/><ellipse cx="32" cy="9" rx="9" ry="3.4" fill="none" stroke="#f2b705" stroke-width="3"/><circle cx="28.5" cy="26" r="1.6" fill="#333"/><circle cx="35.5" cy="26" r="1.6" fill="#333"/><path d="M28 31 Q32 34 36 31" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"/>',
+ ovelha:'<rect x="20" y="44" width="5" height="12" rx="2" fill="#8a6a4a"/><rect x="39" y="44" width="5" height="12" rx="2" fill="#8a6a4a"/><circle cx="22" cy="34" r="11" fill="#fff" stroke="#d8c9b8" stroke-width="2.4"/><circle cx="34" cy="28" r="13" fill="#fff" stroke="#d8c9b8" stroke-width="2.4"/><circle cx="44" cy="36" r="10" fill="#fff" stroke="#d8c9b8" stroke-width="2.4"/><ellipse cx="47" cy="30" rx="8" ry="9" fill="#f3d9c2" stroke="#c98a4b" stroke-width="2.4"/><ellipse cx="39" cy="26" rx="5" ry="3" fill="#f3d9c2" stroke="#c98a4b" stroke-width="2" transform="rotate(-30 39 26)"/><circle cx="45" cy="29" r="1.7" fill="#333"/><circle cx="51" cy="29" r="1.7" fill="#333"/><path d="M45 35 Q48 37 51 35" fill="none" stroke="#333" stroke-width="1.8" stroke-linecap="round"/><circle cx="47" cy="20" r="6" fill="#fff" stroke="#d8c9b8" stroke-width="2.2"/>',
+ pomba:'<path d="M14 42 Q30 50 44 40 L56 34 L47 31 Q48 20 38 16 Q30 26 20 28 Q12 34 14 42Z" fill="#fff" stroke="#7aa7c7" stroke-width="2.8" stroke-linejoin="round"/><path d="M26 34 Q22 18 34 8 Q36 22 34 34Z" fill="#eef6fd" stroke="#7aa7c7" stroke-width="2.6" stroke-linejoin="round"/><circle cx="45" cy="27" r="1.8" fill="#333"/><path d="M52 32 L60 30 L53 37Z" fill="#f2a81d"/><path d="M14 42 L5 48 M17 45 L9 53" stroke="#7aa7c7" stroke-width="3" stroke-linecap="round"/><path d="M56 30 Q60 24 62 20" fill="none" stroke="#2e8a4f" stroke-width="2.4"/><ellipse cx="60" cy="23" rx="4" ry="2.2" fill="#43a047" transform="rotate(-40 60 23)"/>',
+ corvo:'<path d="M16 44 Q30 52 44 42 L56 36 L46 32 Q46 20 34 16 Q26 26 18 30 Q12 38 16 44Z" fill="#263238" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/><path d="M28 36 Q24 20 36 10 Q38 24 36 36Z" fill="#37474f" stroke="#000" stroke-width="2.4" stroke-linejoin="round"/><circle cx="43" cy="27" r="2" fill="#ffd54f"/><path d="M52 34 L61 32 L53 39Z" fill="#f2a81d"/><path d="M16 44 L6 50 M20 47 L12 55" stroke="#263238" stroke-width="3.4" stroke-linecap="round"/>',
+ cobra:'<path d="M12 50 Q30 38 22 28 Q16 20 28 16 Q42 12 44 22" fill="none" stroke="#2e8a4f" stroke-width="8" stroke-linecap="round"/><circle cx="46" cy="22" r="8" fill="#43a047" stroke="#1b5e20" stroke-width="2.6"/><circle cx="44" cy="20" r="1.7" fill="#fff"/><path d="M53 24 L61 22 M61 22 L58 18 M61 22 L58 26" stroke="#e53935" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+ presente:'<rect x="12" y="26" width="40" height="30" rx="4" fill="#f06292" stroke="#ad1457" stroke-width="3"/><rect x="9" y="18" width="46" height="11" rx="4" fill="#ec407a" stroke="#ad1457" stroke-width="3"/><rect x="28" y="18" width="8" height="38" fill="#ffd54f"/><circle cx="24" cy="13" r="6" fill="none" stroke="#f2b705" stroke-width="3.4"/><circle cx="40" cy="13" r="6" fill="none" stroke="#f2b705" stroke-width="3.4"/>',
+ vida:'<path d="M32 54 C10 38 6 26 12 17 C18 8 30 10 32 19 C34 10 46 8 52 17 C58 26 54 38 32 54Z" fill="#e53935" stroke="#8e1414" stroke-width="3" stroke-linejoin="round"/><path d="M18 32 L27 32 L31 24 L36 40 L40 32 L47 32" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>',
+ dar:'<path d="M32 50 C16 38 12 29 17 22 C21 16 30 18 32 24 C34 18 43 16 47 22 C52 29 48 38 32 50Z" fill="#f48fb1" stroke="#ad1457" stroke-width="3" stroke-linejoin="round"/><path d="M10 52 Q22 44 32 52 Q42 44 54 52 L54 59 L10 59Z" fill="#ffd9b3" stroke="#c98a4b" stroke-width="2.6" stroke-linejoin="round"/>',
+ espia:'<path d="M4 32 Q32 8 60 32 Q32 56 4 32Z" fill="#fff" stroke="#5c3405" stroke-width="3"/><circle cx="32" cy="32" r="11" fill="#8a5a2b"/><circle cx="32" cy="32" r="5" fill="#222"/><circle cx="35" cy="28" r="2.4" fill="#fff"/>',
+ rede:'<path d="M8 14 Q32 30 56 14 L50 44 Q32 56 14 44Z" fill="rgba(191,227,255,.65)" stroke="#1565c0" stroke-width="2.8" stroke-linejoin="round"/><path d="M18 20 L22 48 M32 24 L32 52 M46 20 L42 48 M12 30 Q32 42 52 30" fill="none" stroke="#1565c0" stroke-width="2"/><path d="M20 38 Q30 30 40 38 Q30 46 20 38Z" fill="#64b5f6" stroke="#1565c0" stroke-width="2.4"/><circle cx="36" cy="36" r="1.8" fill="#123a6d"/>',
+ volta:'<path d="M20 14 L8 26 L20 38" fill="none" stroke="#1565c0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 26 L38 26 Q52 26 52 40 Q52 54 38 54 L24 54" fill="none" stroke="#1565c0" stroke-width="7" stroke-linecap="round"/>',
+ troca:'<path d="M14 22 L44 22 M38 13 L47 22 L38 31" fill="none" stroke="#ad1457" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 44 L20 44 M26 35 L17 44 L26 53" fill="none" stroke="#1565c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>',
+ livro:'<path d="M32 16 Q20 8 8 12 L8 52 Q20 48 32 56 Q44 48 56 52 L56 12 Q44 8 32 16Z" fill="#fff8e1" stroke="#8a6a1f" stroke-width="3" stroke-linejoin="round"/><path d="M32 16 L32 56" stroke="#8a6a1f" stroke-width="2.6"/><path d="M14 22 Q22 19 27 22 M14 31 Q22 28 27 31 M37 22 Q42 19 50 22 M37 31 Q42 28 50 31" fill="none" stroke="#b7791f" stroke-width="2.4" stroke-linecap="round"/><path d="M32 26 L32 40 M26 31 L38 31" stroke="#c9a227" stroke-width="3.4" stroke-linecap="round"/>',
+ satanas:'<path d="M18 16 Q12 4 22 8 Q20 14 24 18 M46 16 Q52 4 42 8 Q44 14 40 18" fill="#4a148c"/><circle cx="32" cy="34" r="19" fill="#c62828" stroke="#6a0f0f" stroke-width="3"/><circle cx="25" cy="31" r="2.6" fill="#fff"/><circle cx="39" cy="31" r="2.6" fill="#fff"/><path d="M22 43 Q32 37 42 43" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
+ };
+ var corpo=svg[tipo]||svg.peixe;
+ return '<svg class="juno-carta-arte" viewBox="0 0 64 64" aria-hidden="true">'+corpo+'</svg>';
+}
+function tipoArteCarta(carta){
+ if(!carta.especial)
+  return {azul:'peixe',vermelha:'coracao',amarela:'anjo',rosa:'ovelha'}[carta.cor]||'peixe';
+ return {pomba:'pomba',preta:'corvo',rosa:'troca','rosa-monte':'presente',
+  vermelha:'vida','vermelha-dar':'dar',amarela:'cobra',
+  'amarela-espia':'espia',azul:'rede','azul-volta':'volta',
+  versiculo:'livro',satanas:'satanas'}[carta.especial]||'pomba';
+}
+
 function elementoCarta(carta,extraClasse){
  var esp=carta.especial?ESPECIAIS[carta.especial]:null;
  var corInfo=corPorId(carta.cor);
@@ -3082,19 +3123,22 @@ function elementoCarta(carta,extraClasse){
   (extraClasse?' '+extraClasse:''));
  elm.type='button';
  if(esp){
-  // Camada visual do poder: moldura dourada + brilho, icone
-  // grande e nome do efeito em faixa, legivel na mao.
+  // Camada visual do poder: moldura dourada + brilho, arte
+  // ilustrada grande e nome do efeito em faixa, legivel na mao.
+  // Pomba branca sem numero, como o David aprovou.
   elm.appendChild(el('span','juno-especial-camada'));
-  elm.appendChild(el('span',
-   'juno-carta-canto juno-canto-especial',esp.emoji));
-  elm.appendChild(el('span','juno-especial-icone',esp.emoji));
+  var arteEsp=el('span','juno-especial-icone');
+  arteEsp.innerHTML=arteCarta(tipoArteCarta(carta));
+  elm.appendChild(arteEsp);
   elm.appendChild(el('span','juno-especial-nome',
    esp.curto||esp.nome));
  }else{
   elm.appendChild(el('span','juno-carta-oval'));
   elm.appendChild(el('span','juno-carta-canto',valor));
-  elm.appendChild(el('span','juno-carta-valor',valor));
-  elm.appendChild(el('span','juno-carta-simbolo',simbolo));
+  var arteNum=el('span','juno-carta-simbolo');
+  arteNum.innerHTML=arteCarta(tipoArteCarta(carta));
+  elm.appendChild(arteNum);
+  elm.appendChild(el('span','juno-carta-canto-baixo',valor));
  }
  elm.setAttribute('aria-label',
   (esp?esp.nome+' — '+esp.descricao:

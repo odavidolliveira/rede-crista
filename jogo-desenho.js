@@ -490,7 +490,14 @@ var CSS_JD=[
  '.jdes-partida .jdes-ferramentas{padding:7px}',
  '.jdes-partida .jdes-cor{width:34px;height:34px}',
  '.jdes-partida .jdes-pincel{min-height:40px;padding:7px 11px;font-size:13px}',
- '.jdes-palavra-fixa{padding:5px 10px;font-size:clamp(17px,5vw,22px)}'
+ '.jdes-palavra-fixa{padding:5px 10px;font-size:clamp(17px,5vw,22px)}',
+// v1.76: lousa desenhava nada (canvas sem a classe/touch-action)
+// e teclado empurrava a lousa: com teclado, some o resto e a
+// lousa fica inteira acima dele, acompanhando o desenhista.
+'.jdes-canvas{touch-action:none}',
+'.jdes-teclado-aberto .jdes-partida .jdes-chat,.jdes-teclado-aberto .jdes-partida .jdes-jogadores,.jdes-teclado-aberto .jdes-partida .jdes-acertaram,.jdes-teclado-aberto .jdes-partida .jdes-dica-espaco,.jdes-teclado-aberto .jdes-partida .jdes-partida-padrao,.jdes-teclado-aberto .jdes-partida .jdes-linha-botoes{display:none}',
+'.jdes-teclado-aberto .jdes-partida .jdes-quadro{flex:1 1 auto;min-height:0}',
+'.jdes-teclado-aberto .jdes-partida .jdes-canvas{width:min(100cqw,133.33cqh);max-height:100%}'
 ].join('\n');
 
 function injetarCss(){
@@ -3504,7 +3511,7 @@ function desenharPartida(corpo){
  // Lousa ao vivo
  var quadro=el('div','jdes-quadro');
  var canvas=document.createElement('canvas');
- canvas.id='jdes-canvas';
+ canvas.id='jdes-canvas'; canvas.className='jdes-canvas';
  canvas.width=1000; canvas.height=750;
  canvas.setAttribute('aria-label',souDesenhista?
   'Quadro para desenhar':'Desenho ao vivo');
@@ -3822,6 +3829,10 @@ function enviarAvisoCriador(texto,cb){
 // ===== Entrada e saída =====
 function fecharInterno(){
  if(!E) return;
+ if(E.ajustarAltura&&window.visualViewport){
+  window.visualViewport.removeEventListener('resize',E.ajustarAltura);
+  window.visualViewport.removeEventListener('scroll',E.ajustarAltura);
+ }
  desligarVoltarOndeEstava();
  if(E.timer) clearInterval(E.timer);
  (E.timers||[]).forEach(function(t){ clearTimeout(t); });
@@ -3925,6 +3936,18 @@ function iniciarJogoDesenho(container,callbacks){
  avisoVoz.id='jdes-voz-aviso'; avisoVoz.style.display='none';
  E.tela=tela;
  tela.append(topo,corpo,avisoVoz);
+ // Teclado aberto nao empurra a lousa pra fora: a tela do jogo
+ // acompanha a altura visivel do aparelho (visualViewport).
+ E.ajustarAltura=function(){
+  if(!E||E.tela!==tela||!window.visualViewport) return;
+  tela.style.height=window.visualViewport.height+'px';
+  tela.style.top=window.visualViewport.offsetTop+'px';
+ };
+ if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',E.ajustarAltura);
+  window.visualViewport.addEventListener('scroll',E.ajustarAltura);
+  E.ajustarAltura();
+ }
  container.appendChild(tela);
  E.timer=setInterval(tick,250);
  ligarVoltarOndeEstava();

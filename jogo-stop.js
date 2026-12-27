@@ -363,6 +363,16 @@ var CSS_STOP=[
 '.jstop-like{background:#2e8a4f}.jstop-denunciar{background:#c92b3a}',
 '.jstop-like:disabled,.jstop-denunciar:disabled{opacity:.55;cursor:default}',
 '.jstop-bloqueio-tempo{font-size:34px;font-weight:900;text-align:center;color:#c92b3a;margin:10px 0}',
+// v1.76: STOP nunca na frente das caixas (print do David):
+// grade com 4 fileiras que encolhem, botao com altura fixa.
+'.jstop-partida{height:100%;overflow:hidden}',
+'.jstop-grade{grid-template-rows:repeat(4,minmax(0,1fr));align-content:stretch;overflow:hidden}',
+'.jstop-campo{min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center}',
+'.jstop-baixo{height:auto;flex:none}',
+'.jstop-stop-btn{flex:none;min-height:62px;padding:12px;font-size:30px}',
+'.jstop-letra-grande{width:66px;height:66px;font-size:38px;border-width:4px}',
+'.jstop-aviso{min-height:16px;padding:0 4px}',
+'@media (max-height:640px){.jstop-letra-grande{width:54px;height:54px;font-size:32px}.jstop-stop-btn{min-height:52px;font-size:26px}.jstop-chat-btn{padding:9px}}',
 // Chat em grupo: janela branca ocupando a tela, teclado embaixo.
 '.jstop-chat-janela{position:fixed;inset:0;z-index:1001;background:#fff;color:#173a5e;display:flex;flex-direction:column;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif}',
 '.jstop-chat-topo{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #e3ebf5;flex:none}',
