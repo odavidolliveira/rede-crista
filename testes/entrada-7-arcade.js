@@ -586,12 +586,13 @@ async function main() {
     console.log('\n' + jogo.nome);
     const antes = sb.stats();
     await tocarCapa(jogo.id);
-    const tela = await esperar(() => d.querySelector(jogo.tela),
+    let tela = await esperar(() => d.querySelector(jogo.tela),
       jogo.id + ': intro de salas abre');
     ok(!!tela && visivel(tela), jogo.id + ': intro visivel pela capa');
     ok(!!botaoTexto(tela, 'Belém') && !!botaoTexto(tela, 'Nazaré'),
       jogo.id + ': salas padrao Belem/Nazare');
-    ok(!!botaoTexto(tela, 'Jogar', true) && !!botaoTexto(tela, 'Baixar'),
+    ok(!!botaoTexto(tela, jogo.id === 'salve' ? 'Jogar sozinho' : 'Jogar', true) &&
+       !!botaoTexto(tela, 'Baixar'),
       jogo.id + ': Jogar e Baixar na intro');
     if (jogo.id === 'infiltrado' || jogo.id === 'uno') {
       const btnItens = botaoTexto(tela, 'Itens', true);
@@ -614,6 +615,26 @@ async function main() {
       await dormir(150);
       ok(!!botaoTexto(tela, 'Belém') && !!botaoTexto(tela, 'Itens', true),
         jogo.id + ': fechar itens volta pra intro');
+    }
+    if (jogo.id === 'salve') {
+      ok(texto(tela).includes('Sozinho ou com bots') &&
+         !!botaoTexto(tela, '1', true) && !!botaoTexto(tela, '4', true),
+        'salve: escolha sozinho/com bots visivel na intro');
+      botaoTexto(tela, '1', true).click();
+      await dormir(120);
+      botaoTexto(tela, 'Jogar sozinho', true).click();
+      await esperar(() => jogo.partida.test(texto(tela)) &&
+        !/Sozinho ou com bots/.test(texto(tela)),
+        'salve: Jogar sozinho entra na partida sem sala', 8000);
+      ok(jogo.partida.test(texto(tela)),
+        'salve: partida solo na tela, sem cair na sala');
+      await sairPeloMenu(tela, jogo.id);
+      await tocarCapa(jogo.id);
+      tela = await esperar(() => d.querySelector(jogo.tela),
+        'salve: reentra na intro depois do solo');
+      ok(!!botaoTexto(tela, 'Jogar sozinho', true) &&
+         !!botaoTexto(tela, 'Belém'),
+        'salve: reentrada mantem sozinho e sala pra escolher');
     }
     const belem = botaoTexto(tela, 'Belém');
     belem.click();

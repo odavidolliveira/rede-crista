@@ -5,13 +5,17 @@
 // - recolhido é um botão só; clicou, expande da esquerda pra
 //   direita até chegar nas cores, com nota musical (clicar de
 //   novo recolhe), anterior, pause, próximo e o canguru de
-//   pular anúncio do YouTube (David, 28/12/2026);
+//   pular anúncio do YouTube (David, 28/12/2026): sem cor
+//   com cronômetro em cima (5s, 4s...) enquanto o anúncio
+//   não libera pular; zerou, cronômetro sai, canguru acende
+//   a cor e clicar pula. Anúncio que não pula fica sem cor
+//   contando o tempo restante;
 // - só aparece navegando nas abas com algo tocando (louvor, filme
 //   etc., pelo RC_MIDIA); pausou e recolheu, some, por não estar
 //   ativo;
 // - abrir vídeo em tela maior (fullscreen) ou jogo (outra
 //   interface) some, mesmo ativo.
-// Leve no A12: só transform/opacity, conferência a cada 700ms,
+// Leve no A12: só transform/opacity, conferência a cada 350ms,
 // nenhum arquivo pesado. Não toca em progresso/horas/cronômetros.
 (function () {
   'use strict';
@@ -60,9 +64,18 @@
     '#rc-playerzinho.visivel.aberto .rcp-pause{transition-delay:.1s}',
     '#rc-playerzinho.visivel.aberto .rcp-proxima{transition-delay:.15s}',
     '#rc-playerzinho.visivel.aberto .rcp-canguru{transition-delay:.2s}',
-    '#rc-playerzinho .rcp-canguru span{font-size:27px;line-height:1;pointer-events:none;',
-    'filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}',
-    '#rc-playerzinho .rcp-canguru.pulando span{animation:rcp-pulo .45s ease}',
+    '#rc-playerzinho .rcp-canguru{position:relative}',
+    '#rc-playerzinho .rcp-canguru .rcp-bicho{font-size:27px;line-height:1;pointer-events:none;',
+    'filter:grayscale(1);opacity:.55;transition:filter .25s ease,opacity .25s ease}',
+    '#rc-playerzinho .rcp-canguru.liberado .rcp-bicho{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));opacity:1}',
+    '#rc-playerzinho.visivel.aberto .rcp-canguru:disabled{opacity:1}',
+    '#rc-playerzinho .rcp-canguru .rcp-cronometro{position:absolute;top:-7px;left:50%;',
+    'transform:translateX(-50%);min-width:24px;padding:1px 5px;border-radius:999px;',
+    'background:rgba(4,24,48,.92);border:1px solid rgba(255,255,255,.75);',
+    'color:#fff;font-size:11px;font-weight:800;line-height:1.25;text-align:center;',
+    'pointer-events:none;opacity:0;transition:opacity .2s ease}',
+    '#rc-playerzinho .rcp-canguru.esperando .rcp-cronometro{opacity:1}',
+    '#rc-playerzinho .rcp-canguru.pulando .rcp-bicho{animation:rcp-pulo .45s ease}',
     '@keyframes rcp-pulo{0%{transform:none}40%{transform:translateY(-9px) rotate(-8deg)}100%{transform:none}}',
     '#rc-playerzinho .rcp-pause svg{width:28px;height:28px}'
   ].join('');
@@ -73,11 +86,12 @@
     proxima: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',
     pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
-    canguru: '<span aria-hidden="true">🦘</span>'
+    canguru: '<span class="rcp-bicho" aria-hidden="true">🦘</span>' +
+      '<span class="rcp-cronometro" aria-hidden="true"></span>'
   };
 
   var raiz = null, btnPrincipal = null, btnAnterior = null,
-    btnPause = null, btnProxima = null, btnCanguru = null;
+    btnPause = null, btnProxima = null, btnCanguru = null, elCronometro = null;
   var aberto = false, ultimoEstado = null, assinatura = '';
 
   function midia() { return window.RC_MIDIA || null; }
@@ -121,6 +135,7 @@
     btnPause = raiz.querySelector('.rcp-pause');
     btnProxima = raiz.querySelector('.rcp-proxima');
     btnCanguru = raiz.querySelector('.rcp-canguru');
+    elCronometro = raiz.querySelector('.rcp-cronometro');
 
     btnPrincipal.addEventListener('click', function () { alternar(!aberto); });
     btnCanguru.addEventListener('click', function () {
@@ -167,10 +182,14 @@
     var mostrar = !!e && (tocando || aberto) && navegandoNasAbas() &&
       !emJogo() && !emTelaCheia();
     if (!e && aberto) alternar(false);
+    var anuncio = e && e.anuncio ? e.anuncio : null;
     var nova = [mostrar ? 1 : 0, aberto ? 1 : 0, tocando ? 1 : 0,
       e ? e.chave : '', e && e.podeAnterior ? 1 : 0,
       e && e.podeProxima ? 1 : 0,
-      e && e.podePularAnuncio ? 1 : 0].join('|');
+      e && e.podePularAnuncio ? 1 : 0,
+      anuncio && anuncio.emAnuncio ? 1 : 0,
+      anuncio && anuncio.podePular ? 1 : 0,
+      anuncio ? anuncio.esperaSegundos : 0].join('|');
     if (!forcado && nova === assinatura) return;
     assinatura = nova;
     raiz.classList.toggle('visivel', mostrar);
@@ -184,13 +203,30 @@
     btnPause.setAttribute('aria-label', tocando ? 'Pausar' : 'Tocar');
     btnAnterior.disabled = !(e && e.podeAnterior);
     btnProxima.disabled = !(e && e.podeProxima);
-    btnCanguru.disabled = !(e && e.podePularAnuncio);
+    // Canguru: liberado acende a cor e clica; esperando fica
+    // sem cor com o cronômetro em cima; sem anúncio (ou fora
+    // do YouTube) fica sem cor e apagado, sem fingir clique.
+    var liberado = !!(anuncio && anuncio.emAnuncio && anuncio.podePular);
+    var esperando = !!(anuncio && anuncio.emAnuncio && !anuncio.podePular);
+    btnCanguru.disabled = !liberado;
+    btnCanguru.classList.toggle('liberado', liberado);
+    btnCanguru.classList.toggle('esperando', esperando);
+    if (elCronometro)
+      elCronometro.textContent = esperando ? anuncio.esperaSegundos + 's' : '';
+    var rotuloCanguru = liberado ? 'Pular anúncio'
+      : esperando
+        ? (anuncio.semPular
+            ? 'Anúncio sem pular, faltam ' + anuncio.esperaSegundos + ' segundos'
+            : 'Pular anúncio em ' + anuncio.esperaSegundos + ' segundos')
+        : 'Pular anúncio';
+    btnCanguru.title = rotuloCanguru;
+    btnCanguru.setAttribute('aria-label', rotuloCanguru);
   }
 
   function iniciar() {
     montar();
     conferir(true);
-    setInterval(function () { conferir(false); }, 700);
+    setInterval(function () { conferir(false); }, 350);
     document.addEventListener('fullscreenchange', function () { conferir(true); });
     document.addEventListener('webkitfullscreenchange', function () { conferir(true); });
     document.addEventListener('visibilitychange', function () { conferir(true); });

@@ -573,13 +573,7 @@ function iniciarJogoGolias(container,callbacks){
    'O jogo em 3D precisa de internet na primeira abertura para baixar o motor do jogo. Conecte-se e tente de novo — depois ele fica guardado no aparelho.');
  });
  // Tela cheia + deitada ainda na cadeia do clique (padrao Davi/Jesus).
- try{
-  var prom=E.tela.requestFullscreen&&E.tela.requestFullscreen();
-  if(prom&&prom.catch) prom.catch(function(){});
- }catch(e){}
- setTimeout(function(){
-  try{ if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }catch(e){}
- },350);
+ tentarDeitado();
  redimensionar();
  E.raf=requestAnimationFrame(quadro);
  return {fechar:function(){ fecharInterno(true); },
@@ -704,7 +698,8 @@ function montarOverlay(){
  cut.append(barraCima,barraBaixo,balao,cutBotoes);
  tela.appendChild(cut);
  var virar=el('div','jg-virar'); virar.id='jg-virar';
- virar.innerHTML='<div><p style="font-size:44px;margin:0">📱↻</p><b>Vire o celular de lado</b><p>O jogo é em tela cheia, deitado, estilo Minecraft.</p></div>';
+ virar.innerHTML='<div><button type="button" style="font:inherit;font-weight:800;font-size:19px;color:#10283f;background:linear-gradient(180deg,#ffe27a,#f5c542);border:0;border-radius:999px;padding:16px 26px;box-shadow:0 8px 24px rgba(0,0,0,.35)">Toque para voltar deitado</button><p style="margin:14px 0 0">Este jogo joga com o celular de lado.</p></div>';
+ virar.onclick=function(){ tentarDeitado(); };
  tela.appendChild(virar);
  var painel=el('div','jg-painel'); painel.id='jg-painel'; painel.style.display='none';
  tela.appendChild(painel);
@@ -914,6 +909,7 @@ function ligarControles(){
  ouvir(window,'resize',redimensionar);
  ouvir(document,'visibilitychange',function(){
   if(document.hidden){ salvarSnapshot(); pararVozCutscene(); }
+  else setTimeout(redimensionar,120);
  });
  ouvir(window,'pagehide',function(){ salvarSnapshot(); });
  ouvir(document,'keydown',teclaBaixo);
@@ -975,6 +971,27 @@ function pularDavi(){
  if(E&&E.modo==='jogando'&&E.noChao&&!E.girando&&!E.comArmadura){
   E.vy=10; E.noChao=false;
  }
+}
+// SEGREDO (David, 28/12/2026): sair e voltar restaura o jogo
+// SEM toque, e o Chrome so aceita tela cheia + travar deitado
+// com gesto do usuario (ativacao transitoria). Sem gesto, o
+// requestFullscreen e recusado, o lock nao pega e a tela fica
+// em pe com o aviso de virar. Por isso o aviso e um BOTAO:
+// o toque nele e o gesto que libera fullscreen e, na promessa
+// dele (nunca em setTimeout solto), o lock landscape.
+function tentarDeitado(){
+ var tela=document.getElementById('jogo-golias-tela');
+ function travar(){
+  try{ if(screen.orientation&&screen.orientation.lock)
+   screen.orientation.lock('landscape').catch(function(){}); }catch(e){}
+  setTimeout(redimensionar,180); setTimeout(redimensionar,650);
+ }
+ try{
+  var prom=!document.fullscreenElement&&tela&&
+   tela.requestFullscreen&&tela.requestFullscreen();
+  if(prom&&prom.then) prom.then(travar).catch(function(){});
+  else travar();
+ }catch(e){}
 }
 function redimensionar(){
  if(!E) return;

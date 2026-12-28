@@ -1020,7 +1020,8 @@ function montarOverlay(){
   +'<button type="button" id="jj-pular">Pular</button>';
  tela.appendChild(botoes);
  var virar=el('div','jj-virar'); virar.id='jj-virar';
- virar.innerHTML='<div><p style="font-size:44px;margin:0">📱↻</p><b>Vire o celular de lado</b><p>O jogo é em tela cheia, deitado, estilo Minecraft.</p></div>';
+ virar.innerHTML='<div><button type="button" style="font:inherit;font-weight:800;font-size:19px;color:#10283f;background:linear-gradient(180deg,#ffe27a,#f5c542);border:0;border-radius:999px;padding:16px 26px;box-shadow:0 8px 24px rgba(0,0,0,.35)">Toque para voltar deitado</button><p style="margin:14px 0 0">Este jogo joga com o celular de lado.</p></div>';
+ virar.onclick=function(){ tentarDeitado(); };
  tela.appendChild(virar);
  var painel=el('div','jj-painel'); painel.id='jj-painel'; painel.style.display='none';
  tela.appendChild(painel);
@@ -1122,6 +1123,7 @@ function limparSnapshotJesus(){
 function aoEsconderSnapshot(){
  if(document.hidden||document.visibilityState==='hidden')
   salvarSnapshotJesus(true);
+ else setTimeout(redimensionar,120);
 }
 function aoSairDaPaginaSnapshot(){ salvarSnapshotJesus(true); }
 function ligarOuvintesSnapshot(){
@@ -1291,13 +1293,7 @@ function abrirJogoJesus(missaoInicial,estadoRestaurar){
    [{texto:'Voltar',classe:'jj-azul',fn:function(){ fecharJogoJesus(false,{manterSnapshot:true}); }}]);
  });
  var tela=document.getElementById('jogo-jesus-tela');
- try{
-  var prom=tela.requestFullscreen&&tela.requestFullscreen();
-  if(prom&&prom.catch) prom.catch(function(){});
- }catch(e){}
- setTimeout(function(){
-  try{ if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }catch(e){}
- },350);
+ tentarDeitado();
  redimensionar();
  requestAnimationFrame(function(t){ quadro(t,minhaSessao); });
 }
@@ -1491,6 +1487,27 @@ function vigiarFpsJesus(agora,dtMs){
 function raioAmbienteJesus(padrao){
  if(QUALIDADE_JESUS.nivel>=2) return Math.round(padrao*0.58);
  return qualidadeFraca()?Math.round(padrao*0.72):padrao;
+}
+// SEGREDO (David, 28/12/2026): sair e voltar restaura o jogo
+// SEM toque, e o Chrome so aceita tela cheia + travar deitado
+// com gesto do usuario (ativacao transitoria). Sem gesto, o
+// requestFullscreen e recusado, o lock nao pega e a tela fica
+// em pe com o aviso de virar. Por isso o aviso e um BOTAO:
+// o toque nele e o gesto que libera fullscreen e, na promessa
+// dele (nunca em setTimeout solto), o lock landscape.
+function tentarDeitado(){
+ var tela=document.getElementById('jogo-jesus-tela');
+ function travar(){
+  try{ if(screen.orientation&&screen.orientation.lock)
+   screen.orientation.lock('landscape').catch(function(){}); }catch(e){}
+  setTimeout(redimensionar,180); setTimeout(redimensionar,650);
+ }
+ try{
+  var prom=!document.fullscreenElement&&tela&&
+   tela.requestFullscreen&&tela.requestFullscreen();
+  if(prom&&prom.then) prom.then(travar).catch(function(){});
+  else travar();
+ }catch(e){}
 }
 function redimensionar(){
  if(J) J._renderPausado=false;

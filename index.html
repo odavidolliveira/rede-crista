@@ -3552,6 +3552,11 @@ function criarYoutube(container,opcoes){
  const chave=opcoes.chave||('youtube-'+(opcoes.videoId||opcoes.playlistId||Math.random().toString(36).slice(2)));
  let player=null, frameFallback=null, pronto=false, destruido=false, tentativas=0;
  let videoEsperado=opcoes.videoId||'';
+ // Canguru com cronometro (David, 28/12/2026): anuncio pulavel
+ // libera pular apos 5s; bumper (ate 6s) nao pula; se o salto
+ // pro fim nao pegar, o anuncio e dos que nao pulam e o
+ // cronometro passa a contar o tempo restante, sem acender.
+ let anuncioId='', anuncioPuloFalhou=false, anuncioTentativasPulo=0;
  let entrada=null;
  function dadosAtuais(){
   const d=(entrada&&entrada.descritor.dados)||{};
@@ -3691,13 +3696,39 @@ function criarYoutube(container,opcoes){
    else comandoFallback('seekTo',[numero(tempo),true]);
   },
   // Canguru do playerzinho (David, 28/12/2026): anuncio do
-  // YouTube roda com outro video_id; pular e ir pro fim dele
-  // (e acelerar), sem tocar no louvor quando nao ha anuncio.
-  pularAnuncio:function(){
-   if(!player||!player.getVideoData) return false;
+  // YouTube roda com outro video_id. Sem cor com cronometro
+  // em cima (5s, 4s...) enquanto nao pode pular; zerou, o
+  // cronometro sai, o canguru acende a cor e clicar pula
+  // (acelera e busca o fim do anuncio). Anuncio que nao pula
+  // (bumper de ate 6s ou salto que o player nao aceita) fica
+  // sem cor contando o tempo restante. Sem anuncio, nao toca
+  // no louvor.
+  estadoAnuncio:function(){
+   if(!player||!player.getVideoData) return null;
    let atual='';
    try{ const dv=player.getVideoData(); atual=dv&&dv.video_id||''; }catch(e){}
-   if(!videoEsperado||!atual||atual===videoEsperado) return false;
+   if(!videoEsperado||!atual||atual===videoEsperado){
+    anuncioId=''; anuncioPuloFalhou=false; anuncioTentativasPulo=0;
+    return {emAnuncio:false,podePular:false,esperaSegundos:0,restanteSegundos:0};
+   }
+   if(atual!==anuncioId){
+    anuncioId=atual; anuncioPuloFalhou=false; anuncioTentativasPulo=0;
+   }
+   let tempo=0,dur=0;
+   try{ tempo=player.getCurrentTime?numero(player.getCurrentTime()):0; }catch(e){}
+   try{ dur=player.getDuration?numero(player.getDuration()):0; }catch(e){}
+   const restante=dur>0?Math.max(0,Math.ceil(dur-tempo)):0;
+   const bumper=dur>0&&dur<=6.5;
+   const podePular=!bumper&&!anuncioPuloFalhou&&tempo>=5;
+   const espera=podePular?0:(bumper||anuncioPuloFalhou?restante:Math.max(1,Math.ceil(5-tempo)));
+   return {emAnuncio:true,podePular:podePular,esperaSegundos:espera,
+    restanteSegundos:restante,semPular:bumper||anuncioPuloFalhou};
+  },
+  pularAnuncio:function(){
+   const est=controles.estadoAnuncio();
+   if(!est||!est.emAnuncio||!est.podePular) return false;
+   const idDoAnuncio=anuncioId;
+   anuncioTentativasPulo++;
    try{
     const taxas=player.getAvailablePlaybackRates?player.getAvailablePlaybackRates():null;
     if(taxas&&taxas.length&&player.setPlaybackRate)
@@ -3708,6 +3739,18 @@ function criarYoutube(container,opcoes){
     if(dur>0&&player.seekTo) player.seekTo(dur,true);
    }catch(e){}
    try{ if(player.playVideo) player.playVideo(); }catch(e){}
+   // Se o salto nao pegar (anuncio dos que nao pulam), tenta
+   // de novo uma vez; persistindo, volta sem cor contando o
+   // restante, em vez de fingir que pulou.
+   setTimeout(function(){
+    if(destruido||anuncioId!==idDoAnuncio||anuncioPuloFalhou) return;
+    const depois=controles.estadoAnuncio();
+    if(!depois||!depois.emAnuncio) return;
+    if(depois.restanteSegundos>1){
+     if(anuncioTentativasPulo<2) controles.pularAnuncio();
+     else anuncioPuloFalhou=true;
+    }
+   },900);
    return true;
   },
   getTempo:function(){
@@ -3749,6 +3792,7 @@ function criarYoutube(container,opcoes){
    .forEach(k=>{ opcoes[k]=novas[k]||null; });
   const d=entrada.descritor;
   d.videoId=novas.videoId||''; videoEsperado=d.videoId; d.titulo=novas.titulo||'Vídeo';
+  anuncioId=''; anuncioPuloFalhou=false; anuncioTentativasPulo=0;
   d.autor=novas.autor||''; d.tempo=numero(novas.inicio); d.duracao=0;
   d.tocando=novas.autoplay!==false;
   d.dados=Object.assign({},novas.dados||{});
@@ -4090,6 +4134,10 @@ window.RC_MIDIA={
   d.podeAnterior=!!e.opcoes.aoAnterior;
   d.podeProxima=!!e.opcoes.aoProxima;
   d.podePularAnuncio=!!e.controles.pularAnuncio;
+  d.anuncio=null;
+  if(e.controles.estadoAnuncio){
+   try{ d.anuncio=e.controles.estadoAnuncio(); }catch(err){}
+  }
   return d;
  },
  entrada:function(chave){ return entradas.get(chave)||null; }
@@ -4556,7 +4604,7 @@ async function usuarioJaExiste(usuario){
 <!-- Capas dos jogos na abertura (pedido do David, 27/12/2026):
      ao entrar na aba Jogos, a capa de foto bonita de hoje ja
      esta la, sem esperar carregar nem trocar de desenho. -->
-<script src="capas-jogos.js?v=99"></script>
+<script src="capas-jogos.js?v=107"></script>
 <script>
 const ABAS_MENU=['inicio','igreja','biblia','livros','filmes','louvor','cursos','desafio','jogos','conversas','circulo','perfil'];
 function abrir(id,botao){
@@ -23214,7 +23262,7 @@ document.addEventListener('visibilitychange',function(){
  else organizar();
 })();
 </script>
-<script src="playerzinho.js?v=99"></script>
+<script src="playerzinho.js?v=104"></script>
 <script>
 // Voltou pro app com jogo em andamento: reabre o jogo pausado onde
 // estava (David, 2026-12-26: bloquear a tela/trocar de app nao

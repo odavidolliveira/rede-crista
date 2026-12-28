@@ -372,6 +372,7 @@ function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
 var CSS_JD=[
 '.jd-tela{position:fixed;inset:0;z-index:999;overscroll-behavior:none;background:#79b5dd;overflow:hidden;touch-action:none;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif}',
 '.jd-tela button,.jd-tela textarea{font-family:inherit;font-weight:600}',
+'.jd-virar{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;text-align:center;background:#10283f;color:#fff;padding:24px;box-sizing:border-box}',
 '.jd-3d{position:absolute;inset:0}.jd-3d canvas{display:block}',
 '.jd-hud{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px 10px;box-sizing:border-box;padding:10px 12px;pointer-events:none;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.65)}',
 '.jd-hud-esq{display:flex;flex-direction:column;gap:2px;max-width:78%;min-width:0;overflow-wrap:break-word;opacity:1;transition:opacity .8s ease}',
@@ -754,13 +755,7 @@ function iniciarJogoDavi3D(idJogo,container,callbacks){
   mostrarErro('Sem internet para baixar o 3D',
    'O jogo em 3D precisa de internet na primeira abertura para baixar o motor do jogo. Conecte-se e tente de novo — depois ele fica guardado no aparelho.');
  });
- try{
-  var prom=E.tela.requestFullscreen&&E.tela.requestFullscreen();
-  if(prom&&prom.catch) prom.catch(function(){});
- }catch(e){}
- setTimeout(function(){
-  try{ if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }catch(e){}
- },350);
+ tentarDeitado();
  redimensionar();
  E.raf=requestAnimationFrame(quadro);
  return {fechar:function(){ fecharInterno(true); },
@@ -889,6 +884,10 @@ function montarOverlay(){
   }
  });
  tela.appendChild(legenda);
+ var virar=el('div','jd-virar'); virar.id='jd-virar';
+ virar.innerHTML='<div><button type="button" style="font:inherit;font-weight:800;font-size:19px;color:#10283f;background:linear-gradient(180deg,#ffe27a,#f5c542);border:0;border-radius:999px;padding:16px 26px;box-shadow:0 8px 24px rgba(0,0,0,.35)">Toque para voltar deitado</button><p style="margin:14px 0 0">Este jogo joga com o celular de lado.</p></div>';
+ virar.onclick=function(){ tentarDeitado(); };
+ tela.appendChild(virar);
  var painel=el('div','jd-painel'); painel.id='jd-painel'; painel.style.display='none';
  tela.appendChild(painel);
  E.container.appendChild(tela);
@@ -959,6 +958,7 @@ function ligarControles(){
  ouvir(window,'resize',redimensionar);
  ouvir(document,'visibilitychange',function(){
   if(document.hidden){ salvarSnapshot(); pararVozCutscene(); }
+  else setTimeout(redimensionar,120);
  });
  ouvir(window,'pagehide',function(){ salvarSnapshot(); });
  ouvir(document,'keydown',teclaBaixo);
@@ -1028,7 +1028,31 @@ function desviarDavi(){
  E.desvio={tempo:0,dur:0.34,dirX:-cos*sinal,dirZ:sen*sinal,sinal:sinal};
  E.desvioRecarga=0.85;
 }
+// SEGREDO (David, 28/12/2026): sair e voltar restaura o jogo
+// SEM toque, e o Chrome so aceita tela cheia + travar deitado
+// com gesto do usuario (ativacao transitoria). Sem gesto, o
+// requestFullscreen e recusado, o lock nao pega e a tela fica
+// em pe com o aviso de virar. Por isso o aviso e um BOTAO:
+// o toque nele e o gesto que libera fullscreen e, na promessa
+// dele (nunca em setTimeout solto), o lock landscape.
+function tentarDeitado(){
+ var tela=document.getElementById('jogo-davi-tela');
+ function travar(){
+  try{ if(screen.orientation&&screen.orientation.lock)
+   screen.orientation.lock('landscape').catch(function(){}); }catch(e){}
+  setTimeout(redimensionar,180); setTimeout(redimensionar,650);
+ }
+ try{
+  var prom=!document.fullscreenElement&&tela&&
+   tela.requestFullscreen&&tela.requestFullscreen();
+  if(prom&&prom.then) prom.then(travar).catch(function(){});
+  else travar();
+ }catch(e){}
+}
 function redimensionar(){
+ var virar=document.getElementById('jd-virar');
+ if(virar) virar.style.display=
+  (window.innerHeight>window.innerWidth&&window.innerWidth<900)?'flex':'none';
  if(!E||!E.renderer) return;
  E._modoRenderizado=null; // redesenha o fundo pausado no tamanho novo
  var w=window.innerWidth,h=window.innerHeight;
