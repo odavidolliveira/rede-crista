@@ -14,9 +14,6 @@ const ESSENCIAL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icone-192.png',
-  './icone-512.png',
-  './icone-maskable-512.png',
   './icone-192.svg',
   './icone-512.svg',
   './icone-maskable-512.svg',
@@ -183,8 +180,8 @@ self.addEventListener('push', (event) => {
   const titulo = dados.titulo || 'Rede Cristã';
   const opcoes = {
     body: dados.corpo || '',
-    icon: './icone-192.png',
-    badge: './icone-192.png',
+    icon: './icone-192.svg',
+    badge: './icone-192.svg',
     tag: dados.tag || 'rede-crista',
     renotify: true,
     vibrate: [120, 60, 120],
