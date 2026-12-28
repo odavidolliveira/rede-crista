@@ -14378,8 +14378,12 @@ window.addEventListener('pagehide',()=>{
 // 28/12/2026): 2D leve em canvas, sem Three.js, DPR 1 no
 // celular; capa/intro/Jogar/Baixar/Menu Cristao conferidos
 // no teste da capa em testes/entrada-7-arcade.js.
+// David, 28/12/2026: Fugindo do Egito (Moises) e A Viuva e o
+// Azeite tambem entram em Manutencao (bugados no teste dele):
+// congelados pro publico, criador entra pra testar. Preferencia
+// da matriz: jogo com bug congela em Manutencao ate corrigir.
 const JOGOS_EM_ATUALIZACAO={escolhe:1,golias:1,davi:1,jesus:1,
- arca:1};
+ arca:1,egito:1,viuva:1};
 window.RC_JOGOS_EM_ATUALIZACAO=JOGOS_EM_ATUALIZACAO;
 // Acesso interno do criador (David, 28/12/2026): jogo em
 // Manutencao continua congelado pro publico, mas a conta do
@@ -16242,8 +16246,8 @@ function renderizarJogoDavi(){
 // verde Entrar. Tocar no do meio abre a tela do jogo; tocar no
 // do lado traz pro meio. A selecao nao refaz as capas (so troca
 // transform/info), entao o primeiro toque nunca se perde.
-let selecaoJogosGiro={aprendendo:'egito',arcade:'infiltrado',manutencao:'jesus'};
-let jogoSelecionadoGiro='egito', abaJogosGiro='aprendendo', arrastouJogosAte=0;
+let selecaoJogosGiro={aprendendo:'memoria',arcade:'infiltrado',manutencao:'jesus'};
+let jogoSelecionadoGiro='memoria', abaJogosGiro='aprendendo', arrastouJogosAte=0;
 let giroJogosInicializado={};
 const DESCRICOES_JOGOS_GIRO={
  jesus:'Ande com Jesus pelos 3 anos do ministério dele, do batismo no Jordão à Santa Ceia.',
