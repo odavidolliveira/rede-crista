@@ -12,12 +12,17 @@ ele e não quebre o que já está certo nele.
 
 ## Estado atual (atualizar a cada pacote)
 
-- **Publicado: v1.3 oficial** (28/12/2026). Histórico completo em
+- **Publicado: v1.4 oficial** (28/12/2026). Histórico completo em
   "Versão oficial" abaixo. Número do SW/cache é interno, nunca é
   nome de versão.
-- **Segurado local, sem publicar**: nada no momento da v1.3.
-  Correções novas seguram e sobem junto quando o David mandar —
-  aí viram a próxima versão oficial.
+- **Nada segurado local** depois da v1.4: correção do HUD antigo
+  do Jesus (arquivo de jogo com query de versão e match exato no
+  SW, pra chegar na primeira abertura), logo inteiro, sem lápis,
+  fala menor, Louvor sem play, cronômetro mais pequeno, design
+  mais bonito, câmera mais distante com profundidade e **só
+  1 Jesus jogando** (física/câmera nele; na foto são três, um de
+  cada lado, mas secundário não anda com ele nem é controlado)
+  subiram juntos na v1.4. SW interno `rede-crista-v134`.
 - **Jogos: 19 no total — 12 ativos e 7 em Manutenção.**
   - Ativos: Casais da Arca, OvelhaDoku, Pedras da Fé, Quem Sou Eu
     Bíblico, Mapa Bíblico, Cartas Bíblicas, Siga o Profeta
@@ -931,6 +936,11 @@ sem passar em todos os itens, não sobe; segura local e junta.
    cache da versão atual vale, baixado só offline sem cópia atual
    e a rede atualiza a cópia baixada; scripts locais com `?v=`
    da versão pra não misturar arquivo antigo com index novo.
+   Arquivo de jogo sob demanda também vai com `?v=` =
+   `VERSAO_ARQUIVOS_JOGOS` (número do cache do SW, subir junto
+   a cada pacote) e o SW casa a URL exata, sem `ignoreSearch`:
+   sem isso a primeira abertura depois de atualizar servia o
+   jogo velho do cache (HUD antigo do Jesus, David 28/12/2026).
 10. **Simulação antes de subir**: entrada simulada de cada jogo
     tocado (intro → Belém/Nazaré → lobby sentado → iniciar →
     partida; solo: intro → partida → pause), incluindo canal já
@@ -1014,6 +1024,11 @@ desabilitados, igual antes.
   dos meninos corrigidos, joystick fluido nunca preso, matriz
   top com Modelo — sistemas e Tela gamer — personagem
   controlado.
+- **v1.4 — 28/12/2026**: Jesus sem HUD antigo do cache, logo
+  inteiro, sem lápis, fala menor, Louvor sem play, cronômetro
+  mais pequeno, design mais bonito, câmera distante com
+  profundidade e só 1 Jesus jogando (na foto são três, um de
+  cada lado; secundário parado no mundo, não controlado).
 - Próxima: pacote segurado novo — só quando o David mandar
   subir junto.
 
@@ -1439,8 +1454,8 @@ lacuna, moeda) nasce copiando esta formação do Siga o Profeta
   `pointercancel`, `lostpointercapture`, `blur`, pause e sair;
   joystick analógico 132/58 com botões do tamanho dele (caixa 132×132), zona morta 0,12 reescalada.
 - Jesus fiel ao esboço preparado: card de missão menor (não
-  gigante), moedas espalhadas pela região, personagens grandes
-  de costas (Jesus ~1/3 da tela, Maria/João ao lado), casas de
+  gigante), moedas espalhadas pela região, só Jesus de costas,
+  distante e de corpo inteiro (câmera mais distante), casas de
   pedra/telha à esquerda, árvore grande, monte arredondado com
   trilha, lago com barcos à direita, caminho de terra no meio,
   Ensinar grande azul (desabilitado sem apagar pra cinza).
@@ -1711,10 +1726,12 @@ desenho e escrita iguais jogando.
    abaixo dentro da mesma pílula, pino dourado pequeno +
    objetivo ("Suba ao monte e aperte Ensinar").
 4. **Topo da foto, nesta ordem** — pílulas azul-marinho com
-   borda dourada no topo direito: **cronômetro** (relógio branco
-   com aro dourado + 0:00 contando o tempo da missão), **moedas**
-   (moeda dourada com cruz + total, só o total) e pílula branca
-   **microfone + ▶ Louvor**.
+   borda dourada no topo direito: **cronômetro mais pequeno**
+   (relógio branco com aro dourado + 0:00 contando o tempo da
+   missão; menor que as outras pílulas — David, 28/12/2026),
+   **moedas** (moeda dourada com cruz + total, só o total) e
+   pílula branca **microfone + Louvor** (sem play, só a
+   palavra Louvor).
 5. **Joystick da foto** — círculo grande transparente à
    esquerda, 132×132, aro branco suave com brilho interno e
    knob claro 58 no centro; lado dos botões do mesmo tamanho
@@ -1723,12 +1740,12 @@ desenho e escrita iguais jogando.
    (barras azul-marinho, **sem borda dourada**) no topo
    esquerdo, antes da descrição da missão, abrindo o Menu
    Cristão, sem botão duplicado.
-7. **Fala da foto** — pílula escura arredondada logo acima
-   do joystick: nome em azul claro ("Maria:") + fala em
-   branco ("vamos juntos!"), sem borda dourada. Fica **15
-   segundos**, some e fica só o **lápis pequeno** desenhado
-   (sem emoji); tocar no lápis abre pra escrever e a
-   mensagem fica 15s também.
+7. **Fala da foto** — pílula escura arredondada **menor/
+   pequena** logo acima do joystick (joystick no lugar, sem
+   mexer): nome em azul claro + fala em branco, sem borda
+   dourada. Fica **15 segundos** e some, **sem lápis** e sem
+   caixa de escrever. Sem fala fixa da Maria: só Jesus na
+   tela (David, 28/12/2026).
 8. Logo "Ministério de Jesus / REDE CRISTÃ" com pomba
    desenhada no topo centro, igual à foto.
 9. **Visual completo da foto "Fabricando"** (David,
@@ -1740,10 +1757,30 @@ desenho e escrita iguais jogando.
    madeira, caminho de terra central, lago à direita com
    barcos de vela, **pier de madeira e vasos de barro**,
    moedas douradas **com cruz** espalhadas, flores no
-   primeiro plano e **nomes Maria/João** sobre os seguidores
-   (Maria de vestido azul claro e véu azul), Jesus de costas
-   no centro. Temas noite/deserto mantêm o clima próprio sem
+   primeiro plano. **Só 1 personagem: Jesus distante, de
+   corpo inteiro, de costas no centro** (sem Maria/João
+   seguidores), câmera mais distante mostrando mais cenário. Temas noite/deserto mantêm o clima próprio sem
    cruz no monte.
+10. **Design mais bonito + câmera mais distante** (David,
+    28/12/2026, conceito certo): sol com brilho e passarinhos,
+    nuvens com sombra, montanhas em camadas com luz na
+    encosta, monte com degradê/textura, chão com faixas de
+    perspectiva e tufos, lago com degradê/margem de areia/
+    brilho cintilante na água, caminho com degradê e
+    pedrinhas na beira, casas de pedra com janela acesa e
+    porta em arco, árvore com copa em camadas, barco com
+    reflexo e vela sombreada, túnica com degradê e vinheta
+    suave nas bordas. Tudo canvas leve DPR 1, sem baixar
+    imagem/motor. Câmera distante: Jesus menor (~1/4 da
+    altura), corpo inteiro, mais mundo na tela; HUD intacto.
+    **Profundidade estilo Assassin's Creed**: camadas longe
+    (nuvens/montanhas/monte) mexem pouco ao andar, lago e
+    vila mexem médio, tufos/flores do primeiro plano mexem
+    mais; **secundários parados no mundo, não andam com
+    Jesus** — ficam no lugar deles e a câmera passa por eles
+    (alvo da missão idem); **só 1 Jesus jogando** — física e
+    câmera nele. Na foto são três, um de cada lado dele, mas
+    secundário não anda com Jesus nem é controlado.
 
 **Manutenção — Viúva e Moisés (Egito)**: David mandou colocar
 **A Viúva e o Azeite** e **Fugindo do Egito** em Manutenção
@@ -1774,10 +1811,11 @@ copiando daqui, sem inventar outra tela.
 - **Topo esquerdo:** botão menu/pause branco puro ❚❚ +
   descrição da missão em pílula escura (título + objetivo).
 - **Topo centro:** logo do jogo / REDE CRISTÃ.
-- **Topo direito, nesta ordem:** cronômetro, moedas (só o
-  total) e microfone + Louvor em pílula branca.
+- **Topo direito, nesta ordem:** cronômetro **mais pequeno**,
+  moedas (só o total) e microfone + Louvor em pílula branca
+  (sem play, só a palavra Louvor).
 - **Embaixo à esquerda:** fala do personagem em pílula escura
-  (15s, some e fica só o lápis pequeno sem emoji) e, abaixo
+  **menor/pequena** (15s e some, **sem lápis**) e, abaixo
   dela, o **joystick** transparente 132×132, knob 58,
   analógico, fluido e nunca preso.
 - **Embaixo à direita:** **3 a 4 botões** ocupando o mesmo
@@ -1805,6 +1843,8 @@ copiando daqui, sem inventar outra tela.
 - Mapa por missão/região pequena montada ao entrar e desmontada
   ao sair (leve no A12, canvas 2D DPR 1, sem baixar motor);
   cenário desenhado fiel à foto aprovada, moedas espalhadas.
+  No Jesus: só 1 personagem, distante e de corpo inteiro,
+  câmera mais distante e design bonito (item 10 do HUD).
 - Vozes: narrador voz suave + voz de cada personagem (mulher,
   profeta, criança, credor, homem comum); narração só do texto
   bíblico, egg sem narração.

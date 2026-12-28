@@ -4,7 +4,7 @@
 // troca de versao, senao o download some a cada atualizacao.
 // Estratégia: rede primeiro para a página e os arquivos do site, para nunca
 // prender ninguém numa versão velha; o cache só entra quando está offline.
-const CACHE = 'rede-crista-v131';
+const CACHE = 'rede-crista-v134';
 // Jogos (jogo-*.js) NAO entram no essencial: eles carregam
 // sob demanda (ver carregarJogoSobDemanda no
 // index.html) e o fetch abaixo guarda cada um no cache depois
@@ -118,8 +118,12 @@ self.addEventListener('fetch', (event) => {
     // a copia baixada pra ela nao ficar velha.
     event.respondWith((async () => {
       const cacheAtual = await caches.open(CACHE);
-      const guardado = await cacheAtual.match(req,
-        { ignoreSearch: true });
+      // Match EXATO (sem ignoreSearch): o loader pede
+      // jogo-*.js?v=<versao do cache>; com ignoreSearch a
+      // copia velha guardada sem query respondia na primeira
+      // abertura depois de atualizar e o David via o HUD
+      // antigo do Jesus com botoes espalhados (28/12/2026).
+      const guardado = await cacheAtual.match(req);
       const daRede = fetch(req).then(async (resposta) => {
         if (resposta && resposta.ok) {
           try {
