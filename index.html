@@ -509,11 +509,10 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 /* Dois carrosseis (David, 27/12/2026): Arcade com os jogos
    ativos e Em manutencao com os de joystick pesados embaixo,
    mesmo palco girando e mesmas capas. Salao recolhido depois. */
-.jogos-carrossel-titulo{display:flex;align-items:baseline;gap:8px;margin:18px 2px 0;color:var(--titulo)}
-.jogos-carrossel-titulo h3{font-size:19px;margin:0}
+.jogos-carrossel-titulo{display:flex;align-items:center;margin:22px 2px 0;color:var(--titulo)}
+.jogos-carrossel-titulo h3{font-size:19px;margin:0;white-space:nowrap;line-height:1.2}
 .jogos-carrossel-titulo span{font-size:12px;font-weight:700;color:var(--texto-suave)}
-.jogos-carrossel-titulo::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,#d9a93f,transparent)}
-#jogos-arcade-titulo{margin-top:10px}
+#jogos-arcade-titulo{margin-top:26px}
 
 @media (prefers-reduced-motion:reduce){.jogos-palco.grade-jogos .jogo-tile{transition:none}}
 /* display:grid acima venceria o atributo hidden (a grade continuava
@@ -2512,11 +2511,11 @@ function alternarCabecalho(){
 
 <section id="jogos" class="page">
 <h2 id="jogos-titulo"><span class="jogos-titulo-icone" aria-hidden="true">🎮</span>Biblioteca de jogos</h2>
-<p class="muted" id="jogos-apresentacao"><span id="online-jogos"></span> <span id="pontos-jogos"></span></p>
+<p class="muted" id="jogos-apresentacao"><span id="online-jogos"></span></p>
 <div id="jogo-tela-conteudo" hidden></div>
 <h3 class="jogos-secao" id="jogos-secao-3d" hidden>🎮 Jogos em 3D</h3>
 <div id="jogo-jesus-conteudo"></div>
-<div class="jogos-carrossel-titulo" id="jogos-arcade-titulo"><h3>Arcade</h3><span>prontos para jogar</span></div>
+<div class="jogos-carrossel-titulo" id="jogos-arcade-titulo"><h3>Arcade</h3></div>
 <div id="jogos-conteudo" class="jogos-palco" role="listbox" aria-label="Arcade: passe o dedo para girar"></div>
 <div class="jogos-giro-info" id="jogos-giro-info"><b id="jogos-giro-nome"></b><span class="muted jogos-giro-desc" id="jogos-giro-desc"></span></div>
 <div class="jogos-giro-controles" id="jogos-giro-controles">
@@ -2525,7 +2524,7 @@ function alternarCabecalho(){
 <button type="button" class="jogos-giro-seta" id="jogos-giro-prox" aria-label="Próximo jogo do Arcade">›</button>
 </div>
 <div class="jogos-giro-contador" id="jogos-giro-contador"></div>
-<div class="jogos-carrossel-titulo" id="jogos-manutencao-titulo"><h3>Em manutenção</h3><span>voltam quando estiverem leves</span></div>
+<div class="jogos-carrossel-titulo" id="jogos-manutencao-titulo"><h3>Em manutenção</h3></div>
 <div id="jogos-manutencao-conteudo" class="jogos-palco" role="listbox" aria-label="Em manutenção: passe o dedo para girar"></div>
 <div class="jogos-giro-info" id="jogos-giro-info-manutencao"><b id="jogos-giro-nome-manutencao"></b><span class="muted jogos-giro-desc" id="jogos-giro-desc-manutencao"></span></div>
 <div class="jogos-giro-controles" id="jogos-giro-controles-manutencao">
