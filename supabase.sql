@@ -1777,3 +1777,66 @@ returns jsonb language sql stable security definer set search_path = public as $
 $$;
 grant execute on function public.contar_avaliacao_criador()
   to anon, authenticated;
+
+-- RedeChat: foto e audio da conversa + editar/apagar a propria
+-- mensagem (David, 27/12/2026). A midia fica fora do texto
+-- (data URI comprimida no aparelho: foto <=720px, audio curto
+-- em opus 24kbps); a mensagem leva so o marcador [[RC:...]].
+-- So quem participa da conversa ve a midia; so quem enviou
+-- cria/apaga. Rodar este bloco uma vez no SQL Editor liga
+-- foto/audio de verdade (sem ele o app avisa que falta ligar).
+create table if not exists public.mensagens_midias (
+  id uuid primary key default gen_random_uuid(),
+  remetente_id uuid not null references public.perfis(id) on delete cascade,
+  destinatario_id uuid not null references public.perfis(id) on delete cascade,
+  tipo text not null check (tipo in ('foto','audio')),
+  dados text not null check (char_length(dados) <= 1500000),
+  criado_em timestamptz default now(),
+  check (remetente_id <> destinatario_id));
+alter table public.mensagens_midias enable row level security;
+drop policy if exists "ver midia da minha conversa" on public.mensagens_midias;
+create policy "ver midia da minha conversa" on public.mensagens_midias
+  for select using (auth.uid() in (remetente_id, destinatario_id));
+drop policy if exists "enviar midia da conversa" on public.mensagens_midias;
+create policy "enviar midia da conversa" on public.mensagens_midias
+  for insert with check (auth.uid() = remetente_id
+    and public.sem_bloqueio_entre(remetente_id, destinatario_id));
+drop policy if exists "apagar minha midia" on public.mensagens_midias;
+create policy "apagar minha midia" on public.mensagens_midias
+  for delete using (auth.uid() = remetente_id);
+
+-- Editar/apagar a propria mensagem: remetente edita o texto
+-- (editada_em marca) e apaga; destinatario continua so
+-- marcando lida. O gatilho impede trocar remetente,
+-- destinatario ou lida ao editar.
+alter table public.mensagens
+  add column if not exists editada_em timestamptz;
+drop policy if exists "editar minha mensagem" on public.mensagens;
+create policy "editar minha mensagem" on public.mensagens
+  for update using (auth.uid() = remetente_id)
+  with check (auth.uid() = remetente_id);
+drop policy if exists "apagar minha mensagem" on public.mensagens;
+create policy "apagar minha mensagem" on public.mensagens
+  for delete using (auth.uid() = remetente_id);
+create or replace function public.proteger_edicao_mensagem()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if auth.uid() = old.remetente_id and auth.uid() <> old.destinatario_id then
+    new.remetente_id := old.remetente_id;
+    new.destinatario_id := old.destinatario_id;
+    new.lida := old.lida;
+    new.criado_em := old.criado_em;
+  end if;
+  if auth.uid() = old.destinatario_id and auth.uid() <> old.remetente_id then
+    new.texto := old.texto;
+    new.editada_em := old.editada_em;
+    new.remetente_id := old.remetente_id;
+    new.destinatario_id := old.destinatario_id;
+    new.criado_em := old.criado_em;
+  end if;
+  return new;
+end $$;
+drop trigger if exists proteger_edicao_mensagem on public.mensagens;
+create trigger proteger_edicao_mensagem
+  before update on public.mensagens
+  for each row execute function public.proteger_edicao_mensagem();

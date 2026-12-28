@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Padrao da Rede Crista (interface, sala, mesa, pause, layout): ver PADRAO-REDE-CRISTA.md na raiz do repo antes de mexer. -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -12,10 +13,9 @@
    azul-marinho e arte nova ja no CSS critico do head, antes das
    fontes e do CSS grande; nada claro nem elemento antigo antes. */
 html{background:#0a1f3d}
-#splash-entrada{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;background:#0a1f3d url('tela-entrar.svg') center/cover no-repeat;color:#fff;transition:opacity .35s ease}
+#splash-entrada{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;background:#0a1f3d url('tela-entrar.svg') center/cover no-repeat;color:#fff}
 #splash-entrada.sai{opacity:0;pointer-events:none}
 @media (min-width:601px){#splash-entrada{background-image:url('tela-entrar-pc.svg');background-size:cover}}
-#splash-entrada .splash-carregando{position:absolute;bottom:44px;left:0;right:0;color:#9db8dd;font-family:Poppins,Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:2px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -146,25 +146,25 @@ main h2{color:var(--titulo);text-shadow:0 1px 0 rgba(255,255,255,.35)}
 .biblia-busca button{flex:none;height:44px;border-radius:999px;padding:0 18px;font-size:14px;font-weight:800}
 .versiculo-dia{position:relative;border-radius:20px;padding:20px 18px 14px;margin:12px 0;text-align:center;color:#fff;background:radial-gradient(circle at 85% 0,rgba(245,214,123,.35),transparent 45%),linear-gradient(135deg,#1a4f8a,#0a2447);background-size:cover;background-position:center;border:1px solid rgba(245,214,123,.55);box-shadow:0 8px 24px rgba(10,36,71,.28);text-shadow:0 1px 8px rgba(0,0,0,.65)}
 .versiculo-dia-credito{display:block;text-align:right;font-size:9px;color:rgba(255,255,255,.75);margin-top:6px}
-.versiculo-dia small{display:block;letter-spacing:3px;color:#f5d67b;font-weight:700;font-size:11px}
-.versiculo-dia p{font-family:var(--fonte-leitura);font-size:19px;line-height:1.5;margin:10px 0}
-.versiculo-dia b{color:#f5d67b}
+.versiculo-dia small{display:block;letter-spacing:3px;color:#f5d67b;font-weight:700;font-size:11px;text-align:center}
+.versiculo-dia p{font-family:var(--fonte-leitura);font-size:19px;line-height:1.5;margin:10px auto;text-align:center}
+.versiculo-dia b{display:block;color:#f5d67b;text-align:center}
 .versiculo-dia-acoes{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
 .btn-versiculo-dia{width:46px;height:46px;flex:none;border-radius:50%;background:#fff;color:#123a5e;display:grid;place-items:center;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 .btn-versiculo-dia svg{width:21px;height:21px}
 /* cartao continue lendo do esboco (David, 27/12/2026): secao
    com Ver tudo a direita, foto a esquerda, barra e % lido.
    Cores pelas variaveis: vale nas 3 versoes de tema. */
-.cl-topo{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 8px}
+.cl-topo{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 6px}
 .cl-topo b{font-size:17px;color:var(--titulo)}
 .cl-ver-tudo{background:none;color:var(--primaria);font-size:14px;font-weight:700;padding:6px 2px;min-height:36px}
-.btn-continuar-lendo{width:100%;display:flex;align-items:center;gap:14px;background:var(--cartao);color:var(--texto);border:1px solid var(--borda);border-radius:18px;padding:12px;margin:0 0 12px;text-align:left;box-shadow:0 4px 16px rgba(11,47,82,.10)}
+.btn-continuar-lendo{width:100%;display:flex;align-items:flex-start;gap:12px;background:var(--cartao);color:var(--texto);border:1px solid var(--borda);border-radius:18px;padding:10px;margin:0 0 10px;text-align:left;box-shadow:0 4px 16px rgba(11,47,82,.10)}
 .btn-continuar-lendo .cl-foto{flex:none;width:86px;height:72px;border-radius:12px;overflow:hidden;display:block}
 .btn-continuar-lendo .cl-foto svg{width:100%;height:100%;display:block}
 .btn-continuar-lendo .cl-info{flex:1;min-width:0;display:block}
 .btn-continuar-lendo .cl-livro{display:block;font-size:17px;color:var(--titulo)}
 .btn-continuar-lendo .cl-cap{display:block;color:var(--texto-suave);font-size:13px;font-weight:400;margin-top:2px}
-.btn-continuar-lendo .cl-progresso{display:flex;align-items:center;gap:10px;margin-top:10px}
+.btn-continuar-lendo .cl-progresso{display:flex;align-items:center;gap:10px;margin-top:8px}
 .btn-continuar-lendo .cl-barra{flex:1;height:7px;border-radius:99px;background:var(--fundo-claro);overflow:hidden;display:block}
 .btn-continuar-lendo .cl-barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--primaria),var(--destaque))}
 .btn-continuar-lendo .cl-pct{flex:none;color:var(--texto-suave);font-size:12px;font-weight:700}
@@ -836,12 +836,13 @@ body[data-tema="dark"] #cabecalho-app .btn-sininho{background:rgba(255,255,255,.
 body[data-tema="feminino"] .ola-fem{display:inline}
 body[data-tema="feminino"] .ola-masc{display:none}
 .frase-topo{margin:0;color:var(--texto-suave);font-size:14.5px}
-.busca-topo{display:flex;align-items:center;gap:9px;margin:14px 0 4px;background:#ffffff;border:1px solid var(--borda);border-radius:999px;padding:0 16px;min-height:48px;box-shadow:0 3px 12px rgba(11,47,82,.08)}
+.busca-topo{display:flex;align-items:center;gap:7px;margin:14px 0 4px;background:#ffffff;border:1px solid var(--borda);border-radius:999px;padding:0 6px 0 16px;min-height:48px;box-shadow:0 3px 12px rgba(11,47,82,.08)}
 body[data-tema="dark"] .busca-topo{background:#16253a}
 .busca-topo svg{width:19px;height:19px;flex:none;color:var(--primaria)}
 .busca-topo input{flex:1;min-width:0;border:none;background:none;outline:none;font-family:var(--fonte-app);font-size:15px;color:var(--texto);padding:12px 0}
-#cabecalho-app .verso-cab{color:var(--texto-suave);margin:14px 0 0;max-width:none}
-#cabecalho-app .acoes-app-topo{justify-content:flex-start;margin-top:12px}
+.busca-topo button{flex:none;min-height:34px;height:34px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:800;line-height:1}
+#cabecalho-app .verso-cab{color:var(--texto-suave);margin:14px auto 0;max-width:none;text-align:center}
+#cabecalho-app .acoes-app-topo{justify-content:center;margin-top:12px}
 #cabecalho-app .btn-compartilhar-app{background:rgba(255,255,255,.55);color:var(--titulo);border:1px solid var(--borda)}
 body[data-tema="dark"] #cabecalho-app .btn-compartilhar-app{background:rgba(255,255,255,.10);color:#eef4fb}
 @media (max-width:400px){
@@ -1575,18 +1576,20 @@ nav button .emoji-nav.egg-globo-gira{display:inline-block;animation:egg-globo-gi
    com icone no quadrado da cor do tema, botoes menores
    harmoniosos e album compacto, igual ao esboco. Cores so
    pelas variaveis: azul/rosa/dark acompanham sozinhos. */
-#circulo>h2,#perfil>h2{display:flex;align-items:center;gap:10px;font-size:23px;color:var(--titulo);margin:2px 0 8px}
+#circulo>h2,#perfil>h2{display:flex;align-items:center;gap:10px;font-size:23px;color:var(--titulo);margin:2px 0 14px}
+.circulo-busca{margin:2px 0 20px}
 #circulo>h2 .aba-titulo-icone,#perfil>h2 .aba-titulo-icone{flex:none;width:42px;height:42px;border-radius:12px;background:var(--primaria);color:var(--sobre-primaria);display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
 .circulo-busca input{height:40px;font-size:14px}
 .circulo-busca button{height:40px;padding:0 18px;font-size:14px}
-.circulo-giro{height:202px}
-.circulo-giro-card{height:182px;border-radius:18px;background:linear-gradient(160deg,var(--primaria),var(--primaria-escura));border-color:rgba(255,255,255,.35)}
+.circulo-giro{height:202px;margin-top:4px}
+.circulo-giro-card{height:182px;border-radius:18px;background:radial-gradient(120% 90% at 50% 0%,rgba(212,175,55,.20),transparent 55%),linear-gradient(165deg,#123a63 0%,#0a1f3d 62%,#07162c 100%);border:1px solid rgba(212,175,55,.45);box-shadow:0 14px 30px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.14)}
 .circulo-giro-card.meio{border-color:var(--destaque)}
 .circulo-giro-card .avatar{width:64px;height:64px;font-size:25px}
-.circulo-giro-nome{font-size:15px;color:var(--destaque)}
-.circulo-giro-arrob{font-size:12.5px;color:rgba(255,255,255,.85)}
-.circulo-giro-seta{width:38px;height:38px;font-size:19px;background:var(--fundo-suave);box-shadow:0 2px 8px rgba(0,0,0,.12)}
-.circulo-conversar{padding:10px;font-size:15px;background:var(--primaria);color:var(--sobre-primaria);box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.circulo-giro-nome{font-size:15px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.circulo-giro-arrob{font-size:12.5px;color:rgba(255,255,255,.82)}
+.circulo-giro-seta{width:34px;height:34px;font-size:18px;background:var(--fundo-suave);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.circulo-giro-contador{min-width:52px}
+.circulo-conversar{min-height:34px;padding:7px 16px;font-size:14.5px;font-weight:800;background:var(--primaria);color:var(--sobre-primaria);box-shadow:0 2px 8px rgba(0,0,0,.16);margin-top:8px}
 .circulo-recolhida-barra{border-radius:16px;padding:11px 14px;font-size:14.5px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .perfil-capa,.perfil-visita-capa{background:linear-gradient(120deg,var(--primaria-escura),var(--primaria) 55%,var(--destaque))}
 .perfil-corpo>#perfil-avatar{width:80px;height:80px;font-size:31px;margin-top:-36px}
@@ -2063,19 +2066,16 @@ body[data-tema="dark"] #cabecalho-app .acoes-app-topo .btn-compartilhar-app{colo
    cache essencial; fundo azul-marinho combinando enquanto a
    arte entra, sem elementos antigos piscando antes. Some assim
    que o app fica pronto, sem timer segurando ninguem. */
-#splash-entrada{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;background:#0a1f3d url('tela-entrar.svg') center/cover no-repeat;color:#fff;transition:opacity .35s ease}
+#splash-entrada{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;background:#0a1f3d url('tela-entrar.svg') center/cover no-repeat;color:#fff}
 #splash-entrada.sai{opacity:0;pointer-events:none}
 /* PC/tela larga: arte larga propria (tela-entrar-pc.svg, mesmo
    emblema/titulo/slogan da arte aprovada, nuvens nas bordas),
    cover sem esticar. Celular: arte vertical como aprovada. */
 @media (min-width:601px){#splash-entrada{background-image:url('tela-entrar-pc.svg');background-size:cover}}
-#splash-entrada .splash-carregando{position:absolute;bottom:44px;left:0;right:0;color:#9db8dd;font-family:Poppins,Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:2px}
 </style>
 </head>
 <body>
-<div id="splash-entrada" role="status" aria-label="Rede Cristã carregando">
-<div class="splash-carregando" aria-hidden="true">CARREGANDO</div>
-</div>
+<div id="splash-entrada" role="status" aria-label="Rede Cristã carregando"></div>
 <script>
 (function(){
  var splash=document.getElementById('splash-entrada');
@@ -2270,6 +2270,7 @@ document.addEventListener('click',function(e){
 <form class="busca-topo" onsubmit="return buscarDoTopo(event)">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
 <input id="busca-topo" type="search" placeholder="Buscar na Bíblia, devocionais..." autocomplete="off" aria-label="Buscar na Bíblia, devocionais">
+<button type="submit" aria-label="Pesquisar na Bíblia">Pesquisar</button>
 </form>
 <p class="verso-cab">“Vinde a mim, todos os que estais cansados e oprimidos, e eu vos aliviarei.” — Mateus 11:28</p>
 <div class="acoes-app-topo">
@@ -2550,7 +2551,6 @@ function alternarCabecalho(){
 <div id="jogo-jesus-conteudo"></div>
 <div class="jogos-carrossel-titulo" id="jogos-arcade-titulo"><h3>Arcade</h3></div>
 <div id="jogos-conteudo" class="jogos-palco" role="listbox" aria-label="Arcade: passe o dedo para girar"></div>
-<div class="jogos-giro-info" id="jogos-giro-info"><b id="jogos-giro-nome"></b><span class="muted jogos-giro-desc" id="jogos-giro-desc"></span></div>
 <div class="jogos-giro-controles" id="jogos-giro-controles">
 <button type="button" class="jogos-giro-seta" id="jogos-giro-ant" aria-label="Jogo anterior do Arcade">‹</button>
 <button type="button" class="jogos-giro-entrar" id="jogos-giro-entrar"><span class="play-tri" aria-hidden="true"></span>Entrar</button>
@@ -2559,7 +2559,6 @@ function alternarCabecalho(){
 <div class="jogos-giro-contador" id="jogos-giro-contador"></div>
 <div class="jogos-carrossel-titulo" id="jogos-manutencao-titulo"><h3>Em manutenção</h3></div>
 <div id="jogos-manutencao-conteudo" class="jogos-palco" role="listbox" aria-label="Em manutenção: passe o dedo para girar"></div>
-<div class="jogos-giro-info" id="jogos-giro-info-manutencao"><b id="jogos-giro-nome-manutencao"></b><span class="muted jogos-giro-desc" id="jogos-giro-desc-manutencao"></span></div>
 <div class="jogos-giro-controles" id="jogos-giro-controles-manutencao">
 <button type="button" class="jogos-giro-seta" id="jogos-giro-ant-manutencao" aria-label="Jogo anterior em manutenção">‹</button>
 <button type="button" class="jogos-giro-entrar" id="jogos-giro-entrar-manutencao"><span class="play-tri" aria-hidden="true"></span>Em manutenção</button>
@@ -4115,7 +4114,8 @@ async function carregarBloqueioJogos(forcar){
  atualizarSeloBloqueioPerfil();
  if(estavaBloqueado!==bloqueadoMultiplayer()){
   try{ renderizarJogoDavi(); }catch(e){}
-  try{ if(telaJogoAberta) abrirTelaJogo(telaJogoAberta); }catch(e){}
+  // Nao reabre a tela do jogo por cima da intro/lobby/partida
+  // (etapa anterior piscando); o jogo confere o bloqueio nele.
  }
  return bloqueadoMultiplayer();
 }
@@ -4442,7 +4442,7 @@ const sininho=document.getElementById('btn-notificacoes');
 if(sininho) sininho.classList.toggle('ativo',id==='notificacoes');
 if(id==='circulo') renderizarCirculo();
 if(id==='notificacoes'){ renderizarPainelAlarido(); renderizarNotificacoes(); carregarNotificacoes().then(()=>renderizarNotificacoes()); }
-if(id==='biblia'){ try{ if(!document.querySelector('#biblia-conteudo .testamentos-biblia')&&!document.querySelector('#biblia-conteudo .verso')) mostrarLivros(); }catch(e){} try{ renderizarVersiculoDiaBiblia(); }catch(e){} try{ renderizarContinuarLendo(); }catch(e){} try{ renderizarDiaria(); }catch(e){} try{ if(window.RC_B365) RC_B365.renderizar(); }catch(e){} carregarMarcacoesDiario().then(()=>{ if(BIBLIA&&document.querySelector('#biblia-conteudo .verso')) reabrirCapituloAtual(); }); }
+if(id==='biblia'){ try{ if(!document.querySelector('#biblia-conteudo .verso')){ testamentoAberto=null; mostrarLivros(); } }catch(e){} try{ renderizarVersiculoDiaBiblia(); }catch(e){} try{ renderizarContinuarLendo(); }catch(e){} try{ renderizarDiaria(); }catch(e){} try{ if(window.RC_B365) RC_B365.renderizar(); }catch(e){} carregarMarcacoesDiario().then(()=>{ if(BIBLIA&&document.querySelector('#biblia-conteudo .verso')) reabrirCapituloAtual(); }); }
 if(id==='louvor'){ try{ renderizarLouvor(); renderizarPastaLouvores(); renderizarPastaRede(); carregarPastaNuvem().then(()=>renderizarPastaLouvores()); carregarLouvores().then(()=>renderizarLouvor()); carregarBiblioteca().then(()=>renderizarPastaRede()); }catch(e){} }
 if(id==='livros'){ try{ renderizarLivros(); }catch(e){} }
 if(id==='filmes'){ try{ renderizarFilmes(); }catch(e){} }
@@ -8524,6 +8524,14 @@ function elementoPost(post){
   cab.appendChild(botoesAutor('publicação',
    ()=>{ editandoPosts.add(post.id); atualizarFeedECirculo(); },
    ()=>apagarPost(post)));
+ }else{
+  /* Post alheio, visao do moderador: "Improprio" no canto
+     superior direito, no lugar da lixeira do post proprio,
+     fora da fileira de acoes. Regra de quem ve e a mesma de
+     sempre (botaoAvaliarImproprio: so moderador, nunca no
+     proprio post; criador decide na pasta). */
+  const btnImpTopo=botaoAvaliarImproprio('post',post.id,post.autorId);
+  if(btnImpTopo){ btnImpTopo.classList.add('btn-improprio-topo'); cab.appendChild(btnImpTopo); }
  }
  const selos=document.createElement('div');
  const selo=document.createElement('span'); selo.className='selo-tipo';
@@ -8579,8 +8587,6 @@ function elementoPost(post){
   btnDen.title='Denunciar esta publicação';
   btnDen.onclick=()=>denunciarPost(post);
   acoes.appendChild(btnDen);
-  const btnImp=botaoAvaliarImproprio('post',post.id,post.autorId);
-  if(btnImp) acoes.appendChild(btnImp);
  }
  if(post.tipo==='oracao'){
   const btn=document.createElement('button'); btn.className='btn-orando'+(post.orando?' ativo':'');
@@ -9942,7 +9948,7 @@ function renderizarCirculo(){
   prox.textContent='›'; prox.setAttribute('aria-label','Próxima pessoa');
   controles.append(ant,contador,prox);
   const conversar=document.createElement('button'); conversar.type='button';
-  conversar.className='circulo-conversar'; conversar.textContent='💬 Conversar';
+  conversar.className='circulo-conversar'; conversar.textContent='Conversar';
   function desenharCirculoGiro(frac){
    const f=frac||0;
    cartoes.forEach((cartao,i)=>{
@@ -9958,7 +9964,7 @@ function renderizarCirculo(){
    });
    if(f) return;
    circuloGiroSelecionado=pessoasCirculo[indice].id;
-   contador.textContent=(indice+1)+' de '+pessoasCirculo.length+' · passe o dedo';
+   contador.textContent=(indice+1)+' de '+pessoasCirculo.length;
    ant.disabled=indice<=0; ant.style.opacity=ant.disabled?.35:1;
    prox.disabled=indice>=pessoasCirculo.length-1; prox.style.opacity=prox.disabled?.35:1;
    conversar.setAttribute('aria-label','Conversar com '+(pessoasCirculo[indice].nome||'esta pessoa'));
@@ -10599,6 +10605,39 @@ function painelEditarChat(){
 // teclado encolhe a tela do chat (visualViewport), empurrando
 // a conversa pra cima igual ao WhatsApp.
 let buscaRedeChat='';
+let editandoMensagemChat=null; // {id,texto} editando a propria mensagem
+const LS_CHAT_FIXADAS='rc_chat_fixadas';
+function primeiroNomeChat(pessoa){
+ const nome=String((pessoa&&pessoa.nome)||'Pessoa').trim();
+ return nome.split(/\s+/)[0]||nome;
+}
+function cargoChat(pessoa){
+ if(ehUsuarioCriador(pessoa)) return 'Criador';
+ if(ehUsuarioModerador(pessoa)) return 'Moderador';
+ try{
+  const selos=window.RC_SELOS&&RC_SELOS.selosDe?RC_SELOS.selosDe(pessoa):null;
+  if(selos&&selos.pastor) return selos.genero==='feminino'?'Pastora':'Pastor';
+ }catch(e){}
+ return '';
+}
+function chatTelaLarga(){
+ return !!(window.matchMedia&&window.matchMedia('(min-width:900px)').matches);
+}
+function conversasFixadas(){
+ const conta=contaAtual(); if(!conta) return [];
+ const mapa=lerLS(LS_CHAT_FIXADAS,{});
+ return Array.isArray(mapa[conta.id])?mapa[conta.id].map(String):[];
+}
+function alternarFixarConversa(pessoa){
+ const conta=contaAtual(); if(!conta||!pessoa) return;
+ const mapa=lerLS(LS_CHAT_FIXADAS,{});
+ const lista=Array.isArray(mapa[conta.id])?mapa[conta.id].map(String):[];
+ const id=String(pessoa.id);
+ mapa[conta.id]=lista.includes(id)?lista.filter(x=>x!==id):[id,...lista];
+ gravarLS(LS_CHAT_FIXADAS,mapa);
+ avisoTela(lista.includes(id)?'Conversa desafixada.':'Conversa fixada no topo.');
+ renderizarConversas(true);
+}
 let chatMidiasCache={};
 let gravacaoChat=null;
 const LS_CHAT_MIDIAS='rc_chat_midias';
@@ -10609,6 +10648,10 @@ function normRedeChat(s){
 function ajustarAlturaChatAberto(){
  const aberto=document.querySelector('.rc-chat-aberto');
  if(!aberto) return;
+ if(chatTelaLarga()){
+  aberto.style.height=''; aberto.style.top=''; aberto.style.bottom='';
+  return;
+ }
  if(window.visualViewport){
   aberto.style.height=window.visualViewport.height+'px';
   aberto.style.top=window.visualViewport.offsetTop+'px';
@@ -10626,6 +10669,11 @@ function ligarTecladoChat(){
   window.visualViewport.addEventListener('scroll',ajustarAlturaChatAberto);
  }
  window.addEventListener('resize',ajustarAlturaChatAberto);
+ let eraLarga=chatTelaLarga();
+ window.addEventListener('resize',()=>{
+  const larga=chatTelaLarga();
+  if(larga!==eraLarga){ eraLarga=larga; renderizarConversas(true); }
+ });
 }
 // Foto/audio da conversa: guardados fora do texto da mensagem
 // (tabela mensagens_midias na nuvem; aparelho na conta local),
@@ -10647,7 +10695,12 @@ async function enviarMidiaChat(tipo,dados,duracao){
    .insert({remetente_id:conta.id,destinatario_id:conversaAberta,tipo,dados})
    .select('id').single();
   if(error||!data){
-   avisoTela('Foto e áudio no chat ainda estão sendo ligados. Em breve funciona; por enquanto mande texto.');
+   const faltaTabela=/mensagens_midias/.test((error&&error.message)||'')&&
+    /does not exist|schema cache|42P01|PGRST205|not find/i.test(((error&&error.message)||'')+' '+((error&&error.code)||''));
+   avisoTela(faltaTabela
+    ? textoBastidor('Foto e áudio ainda estão sendo ligados no banco. Por enquanto mande texto.',
+      'Falta rodar o bloco novo do supabase.sql (tabela mensagens_midias) no SQL Editor do Supabase. Depois foto e áudio ligam sem atualizar o app.')
+    : 'Não consegui enviar '+(tipo==='foto'?'a foto':'o áudio')+': '+((error&&error.message)||'tente de novo.'));
    return false;
   }
   id=data.id;
@@ -10793,6 +10846,55 @@ function pararGravacaoChat(cancelar){
   gravacaoChat=null; renderizarConversas(true);
  }
 }
+async function salvarEdicaoMensagemChat(novoTexto){
+ const edicao=editandoMensagemChat; if(!edicao) return false;
+ novoTexto=(novoTexto||'').trim(); if(!novoTexto) return false;
+ if(bloquearPalavrao(novoTexto,'a mensagem')) return false;
+ const conta=contaAtual(); if(!conta) return false;
+ if(MODO_NUVEM){
+  const {data,error}=await sb.from('mensagens')
+   .update({texto:novoTexto,editada_em:new Date().toISOString()})
+   .eq('id',edicao.id).eq('remetente_id',conta.id).select('id');
+  if(error||!data||!data.length){
+   avisoTela(textoBastidor('Editar mensagem ainda está sendo ligado no banco.',
+    'Falta rodar o bloco novo do supabase.sql (editar/apagar mensagem).'+(error?' '+error.message:'')));
+   return false;
+  }
+  await carregarMensagens();
+ }else{
+  const lista=mensagensLocais().map(m=>m.id===edicao.id?{...m,texto:novoTexto,editada_em:new Date().toISOString()}:m);
+  if(!gravarLS(LS_MENSAGENS,lista)){ avisoTela('Não consegui salvar neste aparelho.'); return false; }
+ }
+ editandoMensagemChat=null;
+ renderizarConversas();
+ return true;
+}
+async function apagarMensagemChat(mensagem){
+ const conta=contaAtual(); if(!conta||!mensagem||mensagem.remetente_id!==conta.id) return;
+ if(!confirm('Apagar esta mensagem para você e para a outra pessoa?')) return;
+ const midia=lerMidiaChat(mensagem.texto);
+ if(MODO_NUVEM){
+  const {data,error}=await sb.from('mensagens').delete()
+   .eq('id',mensagem.id).eq('remetente_id',conta.id).select('id');
+  if(error||!data||!data.length){
+   avisoTela(textoBastidor('Apagar mensagem ainda está sendo ligado no banco.',
+    'Falta rodar o bloco novo do supabase.sql (editar/apagar mensagem).'+(error?' '+error.message:'')));
+   return;
+  }
+  if(midia) await sb.from('mensagens_midias').delete()
+   .eq('id',midia.id).eq('remetente_id',conta.id);
+  delete chatMidiasCache[midia&&midia.id];
+  await carregarMensagens();
+ }else{
+  gravarLS(LS_MENSAGENS,mensagensLocais().filter(m=>m.id!==mensagem.id));
+  if(midia){
+   const guardadas=lerLS(LS_CHAT_MIDIAS,{}); delete guardadas[midia.id];
+   gravarLS(LS_CHAT_MIDIAS,guardadas); delete chatMidiasCache[midia.id];
+  }
+ }
+ if(editandoMensagemChat&&editandoMensagemChat.id===mensagem.id) editandoMensagemChat=null;
+ renderizarConversas();
+}
 function renderizarConversas(manterTexto){
  const caixa=document.getElementById('conversas-conteudo'); if(!caixa) return;
  iniciarPollingChat();
@@ -10814,7 +10916,7 @@ function renderizarConversas(manterTexto){
  const rolagemPosicao=rolagemAntigaChat?rolagemAntigaChat.scrollTop:0;
  caixa.innerHTML='';
  const conta=contaAtual();
- document.body.style.overflow=(conta&&conversaAberta)?'hidden':'';
+ document.body.style.overflow=(conta&&conversaAberta&&!chatTelaLarga())?'hidden':'';
  if(!conta){
   const card=document.createElement('div'); card.className='card';
   const h=document.createElement('h3'); h.textContent='Para conversar, você precisa de uma conta';
@@ -10831,7 +10933,29 @@ function renderizarConversas(manterTexto){
   p.textContent='Este recurso ainda está sendo ligado. Em breve esta aba funciona normalmente.';
   card.append(h,p); caixa.appendChild(card);
  }
- if(conversaAberta){
+ if(chatTelaLarga()){
+  // PC igual WhatsApp Web: perfis/conversas a esquerda com
+  // procura, conversa a direita. Sem torre de botoes e sem
+  // botoes/menu no topo da lista.
+  const layout=document.createElement('div'); layout.className='rc-chat-layout';
+  const esquerda=document.createElement('div'); esquerda.className='rc-chat-lista-pc';
+  const tituloLista=document.createElement('h3'); tituloLista.className='rc-chat-lista-titulo';
+  tituloLista.textContent='RedeChat';
+  esquerda.appendChild(tituloLista);
+  renderizarListaConversas(esquerda,conta);
+  const direita=document.createElement('div'); direita.className='rc-chat-direita-pc';
+  if(conversaAberta){
+   renderizarConversaAberta(direita,conta,textoDigitado,chatRolagemNoFim,rolagemPosicao);
+  }else{
+   const vazio=document.createElement('div'); vazio.className='rc-chat-vazio-pc';
+   const h=document.createElement('h3'); h.textContent='RedeChat';
+   const p=document.createElement('p'); p.className='muted';
+   p.textContent='Escolha uma conversa ao lado para abrir aqui.';
+   vazio.append(h,p); direita.appendChild(vazio);
+  }
+  layout.append(esquerda,direita);
+  caixa.appendChild(layout);
+ }else if(conversaAberta){
   renderizarConversaAberta(caixa,conta,textoDigitado,chatRolagemNoFim,rolagemPosicao);
  }else{
   renderizarListaConversas(caixa,conta);
@@ -10868,7 +10992,12 @@ function renderizarListaConversas(caixa,conta){
   const outro=m.remetente_id===conta.id?m.destinatario_id:m.remetente_id;
   if(!porPessoa[outro]||m.criado_em>porPessoa[outro].criado_em) porPessoa[outro]=m;
  });
- const ids=Object.keys(porPessoa).sort((a,b)=>porPessoa[b].criado_em.localeCompare(porPessoa[a].criado_em));
+ const fixadas=conversasFixadas();
+ const ids=Object.keys(porPessoa).sort((a,b)=>{
+  const fa=fixadas.indexOf(String(a)), fb=fixadas.indexOf(String(b));
+  if(fa>=0||fb>=0) return (fa<0?999:fa)-(fb<0?999:fb);
+  return porPessoa[b].criado_em.localeCompare(porPessoa[a].criado_em);
+ });
  if(!ids.length){
   const card=document.createElement('div'); card.className='card';
   const p=document.createElement('p'); p.className='muted';
@@ -10880,12 +11009,15 @@ function renderizarListaConversas(caixa,conta){
  const card=document.createElement('div'); card.className='card';
  ids.forEach(id=>{
   const pessoa=pessoaConhecida(id), ultima=porPessoa[id], nl=naoLidasDe(id);
-  const item=document.createElement('div'); item.className='conversa-item';
+  const item=document.createElement('div');
+  item.className='conversa-item'+(conversaAberta===id?' ativa':'');
   item.dataset.busca=normRedeChat((pessoa.nome||'')+' '+(pessoa.usuario||''));
   const linha=document.createElement('button'); linha.className='conversa-linha';
   linha.appendChild(montarAvatar(pessoa,true));
   const quem=document.createElement('div'); quem.className='quem';
-  const nome=document.createElement('b'); nome.textContent=pessoa.nome; colorirNomeAutor(nome,pessoa);
+  const nome=document.createElement('b');
+  nome.textContent=primeiroNomeChat(pessoa); nome.title=pessoa.nome||'';
+  colorirNomeAutor(nome,pessoa);
   const prev=document.createElement('div'); prev.className='muted ultima';
   prev.textContent=(estaBloqueado(id)?'Bloqueado · ':'')+(ultima.remetente_id===conta.id?'Você: ':'')+previaMensagemChat(ultima.texto);
   quem.append(nome); quem.appendChild(prev); linha.appendChild(quem);
@@ -10896,9 +11028,32 @@ function renderizarListaConversas(caixa,conta){
    ? quando.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
    : quando.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
   meta.appendChild(hora);
+  if(fixadas.includes(String(id))){
+   const alfinete=document.createElement('span');
+   alfinete.className='rc-chat-fixada'; alfinete.textContent='📌';
+   alfinete.title='Conversa fixada'; meta.appendChild(alfinete);
+  }
   if(nl){ linha.classList.add('tem-nao-lidas'); const selo=document.createElement('span'); selo.className='nao-lidas'; selo.textContent=nl; meta.appendChild(selo); }
   linha.appendChild(meta);
-  linha.onclick=()=>abrirConversa(pessoa);
+  let pressionou=false, timerPressao=null;
+  const mostrarFixar=()=>{
+   pressionou=true;
+   document.querySelectorAll('.rc-chat-menu-fixar').forEach(m=>m.remove());
+   const menuFixar=document.createElement('div'); menuFixar.className='rc-chat-menu-fixar';
+   const btnFixar=document.createElement('button'); btnFixar.type='button';
+   btnFixar.textContent=fixadas.includes(String(id))?'📌 Desfixar conversa':'📌 Fixar conversa';
+   btnFixar.onclick=e=>{ e.stopPropagation(); menuFixar.remove(); alternarFixarConversa(pessoa); };
+   menuFixar.appendChild(btnFixar); item.appendChild(menuFixar);
+   setTimeout(()=>document.addEventListener('click',()=>menuFixar.remove(),{once:true}),0);
+  };
+  linha.addEventListener('pointerdown',()=>{
+   pressionou=false;
+   timerPressao=setTimeout(mostrarFixar,550);
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>
+   linha.addEventListener(ev,()=>{ if(timerPressao) clearTimeout(timerPressao); }));
+  linha.addEventListener('contextmenu',e=>{ e.preventDefault(); mostrarFixar(); });
+  linha.onclick=()=>{ if(pressionou){ pressionou=false; return; } abrirConversa(pessoa); };
   item.append(linha,botaoLixeira(pessoa,false));
   card.appendChild(item);
  });
@@ -10936,14 +11091,18 @@ function renderizarConversaAberta(caixa,conta,textoDigitado,chatRolagemNoFim,rol
  };
  const quem=document.createElement('button'); quem.type='button';
  quem.className='rc-chat-quem';
- const nomeTopo=document.createElement('b'); nomeTopo.textContent=pessoa.nome;
+ const nomeTopo=document.createElement('b');
+ nomeTopo.textContent=primeiroNomeChat(pessoa); nomeTopo.title=pessoa.nome||'';
+ colorirNomeAutor(nomeTopo,pessoa);
  const subTopo=document.createElement('span');
- subTopo.textContent=bloqueado?'Bloqueado por você':(pessoa.usuario?'@'+pessoa.usuario:'');
+ const cargo=cargoChat(pessoa);
+ subTopo.textContent=bloqueado?'Bloqueado por você'
+  :[cargo,pessoa.usuario?'@'+pessoa.usuario:''].filter(Boolean).join(' · ');
  quem.append(nomeTopo,subTopo);
  quem.onclick=()=>abrirPerfilPublico(pessoa.id,pessoa);
  const pontinhos=document.createElement('button'); pontinhos.type='button';
  pontinhos.className='rc-chat-pontinhos'; pontinhos.textContent='⋮';
- pontinhos.setAttribute('aria-label','Opções da conversa: tema, bloquear e apagar');
+ pontinhos.setAttribute('aria-label','Menu da conversa: editar, apagar, bloquear e tema');
  pontinhos.setAttribute('aria-expanded','false');
  const menu=document.createElement('div');
  menu.className='rc-chat-menu'; menu.style.display='none';
@@ -11002,8 +11161,39 @@ function renderizarConversaAberta(caixa,conta,textoDigitado,chatRolagemNoFim,rol
   else t.textContent=m.texto;
   const hora=document.createElement('span'); hora.className='hora';
   hora.textContent=new Date(m.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
+   +(m.editada_em?' · editada':'')
    +(m.remetente_id===conta.id?(m.lida?' · lida':' · enviada'):'');
-  balao.append(t,hora); rolagem.appendChild(balao);
+  balao.append(t,hora);
+  if(m.remetente_id===conta.id){
+   const btnMsg=document.createElement('button'); btnMsg.type='button';
+   btnMsg.className='rc-chat-msg-menu'; btnMsg.textContent='⋮';
+   btnMsg.setAttribute('aria-label','Opções da mensagem: editar e apagar');
+   btnMsg.onclick=e=>{
+    e.stopPropagation();
+    document.querySelectorAll('.rc-chat-menu-msg').forEach(x=>x.remove());
+    const menuMsg=document.createElement('div'); menuMsg.className='rc-chat-menu-msg';
+    if(!midia&&!compartilhado){
+     const btnEditar=document.createElement('button'); btnEditar.type='button';
+     btnEditar.textContent='✏️ Editar';
+     btnEditar.onclick=()=>{
+      menuMsg.remove();
+      editandoMensagemChat={id:m.id,texto:m.texto};
+      renderizarConversas(true);
+      const campo=document.getElementById('chat-texto');
+      if(campo){ campo.focus(); campo.setSelectionRange(campo.value.length,campo.value.length); }
+     };
+     menuMsg.appendChild(btnEditar);
+    }
+    const btnApagarMsg=document.createElement('button'); btnApagarMsg.type='button';
+    btnApagarMsg.className='perigo'; btnApagarMsg.textContent='🗑️ Apagar';
+    btnApagarMsg.onclick=()=>{ menuMsg.remove(); apagarMensagemChat(m); };
+    menuMsg.appendChild(btnApagarMsg);
+    balao.appendChild(menuMsg);
+    setTimeout(()=>document.addEventListener('click',()=>menuMsg.remove(),{once:true}),0);
+   };
+   balao.appendChild(btnMsg);
+  }
+  rolagem.appendChild(balao);
  });
  aberto.appendChild(rolagem);
  const limite=estadoLimiteMensagem(conversaAberta);
@@ -11048,7 +11238,7 @@ function renderizarConversaAberta(caixa,conta,textoDigitado,chatRolagemNoFim,rol
   const pilula=document.createElement('div'); pilula.className='rc-chat-pilula';
   const area=document.createElement('textarea'); area.id='chat-texto'; area.rows=1;
   area.placeholder=limite.travado?'Entre no círculo para continuar':'Mensagem';
-  area.value=limite.travado?'':(textoDigitado||'');
+  area.value=limite.travado?'':(editandoMensagemChat?editandoMensagemChat.texto:(textoDigitado||''));
   area.disabled=limite.travado;
   const redondo=document.createElement('button'); redondo.type='button';
   redondo.className='rc-chat-redondo';
@@ -11061,7 +11251,9 @@ function renderizarConversaAberta(caixa,conta,textoDigitado,chatRolagemNoFim,rol
    area.style.height=Math.min(120,area.scrollHeight)+'px';
   }
   redondo.onclick=async()=>{
-   if(area.value.trim()){
+   if(editandoMensagemChat){
+    if(await salvarEdicaoMensagemChat(area.value)) area.value='';
+   }else if(area.value.trim()){
     if(await enviarMensagem(area.value)) area.value='';
    }else{
     await comecarGravacaoChat();
@@ -11089,16 +11281,24 @@ function renderizarConversaAberta(caixa,conta,textoDigitado,chatRolagemNoFim,rol
    renderizarConversas(true); };
   const inputFoto=document.createElement('input');
   inputFoto.type='file'; inputFoto.accept='image/*';
-  inputFoto.setAttribute('capture','environment');
   inputFoto.style.display='none';
   inputFoto.onchange=()=>escolherFotoChat(inputFoto);
   const btnCamera=document.createElement('button'); btnCamera.type='button';
   btnCamera.className='rc-chat-ferramenta'; btnCamera.textContent='📷';
-  btnCamera.title='Enviar foto'; btnCamera.setAttribute('aria-label','Enviar foto');
+  btnCamera.title='Enviar foto da câmera ou da galeria'; btnCamera.setAttribute('aria-label','Enviar foto da câmera ou da galeria');
   btnCamera.disabled=limite.travado;
   btnCamera.onclick=()=>inputFoto.click();
   pilula.append(btnEmoji,area,btnCompartilhar,btnCamera,inputFoto);
   compositor.append(pilula,redondo);
+  if(editandoMensagemChat){
+   const faixaEditar=document.createElement('div'); faixaEditar.className='rc-chat-editando';
+   const rotEditar=document.createElement('span'); rotEditar.textContent='Editando mensagem';
+   const btnCancelarEditar=document.createElement('button'); btnCancelarEditar.type='button';
+   btnCancelarEditar.textContent='Cancelar';
+   btnCancelarEditar.onclick=()=>{ editandoMensagemChat=null; renderizarConversas(true); };
+   faixaEditar.append(rotEditar,btnCancelarEditar);
+   aberto.appendChild(faixaEditar);
+  }
   aberto.appendChild(compositor);
   if(!limite.travado&&chatPainel==='emoji'){
    const painelCaixa=document.createElement('div'); painelCaixa.className='rc-chat-painel';
@@ -11468,6 +11668,9 @@ const CONVITE_JOGO_VALIDADE=90000;
 let canalPresenca=null, donoPresenca=null, presencaConectada=false;
 let presencaIniciadaEm=0, presencaOuvinteVisibilidade=false;
 let pessoasOnline={}, convitesEnviados={}, conviteAguardandoSala=null;
+// Aba Igreja usa a mesma presença pra ordenar Ovelhas
+// (você primeiro, online antes de offline).
+window.RC_PESSOAS_ONLINE=()=>pessoasOnline;
 let modalConvite=null, popupConvite=null, popupConviteTimer=null;
 function gerarCodigoConvite(){
  const letras='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let codigo='';
@@ -11570,6 +11773,7 @@ function iniciarPresencaConvites(){
   });
   pessoasOnline=mapa;
   atualizarOnlineJogos();
+  window.dispatchEvent(new CustomEvent('rc-presenca-online'));
   if(modalConvite) desenharListaConvite();
  });
  canal.on('broadcast',{event:'convite-jogo'},msg=>{
@@ -11598,6 +11802,7 @@ function pararPresencaConvites(){
  const canal=canalPresenca;
  canalPresenca=null; donoPresenca=null; presencaConectada=false;
  pessoasOnline={};
+ window.dispatchEvent(new CustomEvent('rc-presenca-online'));
  if(canal){
   try{ if(canal.untrack) canal.untrack(); }catch(e){}
   try{
@@ -13718,6 +13923,66 @@ function limparSnapshotJogo(id){
   try{ localStorage.removeItem('rc_jogo_em_andamento'); }catch(e){}
  }
 }
+// Jogo aberto ao trocar de app (David, 27/12/2026): no A12 o
+// Android pode matar/recarregar a pagina enquanto a pessoa esta
+// em outro app. Sem este marcador, a volta caia na aba Jogos
+// (a aba era restaurada, o jogo nao). O marcador guarda qual
+// jogo estava aberto (intro/lobby/partida) e a sala, se houver;
+// sair de verdade para a biblioteca limpa. Na reabertura, o app
+// volta para a intro desse jogo (Continuar retoma o snapshot/
+// sala; sala escolhida volta como "Entrar na sala"), nunca
+// direto na mesa nem na grade.
+const CHAVE_JOGO_ABERTO='rc_jogo_aberto';
+let jogoAbertoNestaPagina=false;
+function jogoAbertoNaTela(){
+ return !!document.querySelector(
+  '.jj-tela,.jd-tela,.jg-tela,.ja-tela,.je-tela,.jv-tela,'+
+  '.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,'+
+  '.juno-tela,.jsalve-tela');
+}
+function lerJogoAberto(){
+ try{
+  const aberto=JSON.parse(localStorage.getItem(
+   CHAVE_JOGO_ABERTO)||'null');
+  if(!aberto||!aberto.id) return null;
+  if(Date.now()-(aberto.em||0)>12*60*60*1000) return null;
+  return aberto;
+ }catch(e){ return null; }
+}
+function marcarJogoAberto(id,sala){
+ if(!id) return;
+ jogoAbertoNestaPagina=true;
+ try{
+  const anterior=lerJogoAberto();
+  const conta=(typeof contaAtual==='function')?contaAtual():null;
+  localStorage.setItem(CHAVE_JOGO_ABERTO,JSON.stringify({
+   id:id,em:Date.now(),
+   donoId:conta&&conta.id?String(conta.id):
+    (anterior&&anterior.id===id?anterior.donoId||'':''),
+   sala:sala!==undefined?sala:
+    (anterior&&anterior.id===id?anterior.sala||null:null)}));
+ }catch(e){}
+}
+function limparJogoAberto(id){
+ try{
+  const aberto=lerJogoAberto();
+  if(!id||(aberto&&aberto.id===id))
+   localStorage.removeItem(CHAVE_JOGO_ABERTO);
+ }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState!=='hidden') return;
+ const aberto=lerJogoAberto();
+ if(aberto&&(jogoAbertoNaTela()||
+    (typeof telaJogoAberta!=='undefined'&&telaJogoAberta)))
+  marcarJogoAberto(aberto.id);
+});
+window.addEventListener('pagehide',()=>{
+ const aberto=lerJogoAberto();
+ if(aberto&&(jogoAbertoNaTela()||
+    (typeof telaJogoAberta!=='undefined'&&telaJogoAberta)))
+  marcarJogoAberto(aberto.id);
+});
 // ===== Jogos sob demanda (fluidez, sem mudar nenhum jogo) =====
 // Antes, as 13 tags jogo-*.js carregavam na abertura do app:
 // ~1,9 MB baixados e interpretados antes da
@@ -13880,12 +14145,13 @@ function carregarCapasJogos(){
  }).catch(()=>{});
 }
 function mostrarCarregandoJogo(){
- try{ fecharTelaJogo(false); }catch(e){}
+ try{ fecharTelaJogo(false,true); }catch(e){}
  const caixa=document.getElementById('jogos-conteudo');
  if(!caixa) return;
  try{ mostrarBibliotecaJogos(false); caixa.hidden=false;
   window.scrollTo(0,0); }catch(e){}
  caixa.classList.remove('grade-jogos');
+ caixa.dataset.estadoJogo='carregando';
  caixa.innerHTML='';
  const aviso=document.createElement('p');
  aviso.className='prog';
@@ -13900,11 +14166,13 @@ function mostrarCarregandoJogo(){
  caixa.appendChild(aviso);
 }
 function mostrarErroCarregarJogo(id,tentarDeNovo,motivo){
+ try{ fecharTelaJogo(false,true); }catch(e){}
  const caixa=document.getElementById('jogos-conteudo');
  if(!caixa) return;
  try{ mostrarBibliotecaJogos(false); caixa.hidden=false;
   window.scrollTo(0,0); }catch(e){}
  caixa.classList.remove('grade-jogos');
+ caixa.dataset.estadoJogo='erro';
  caixa.innerHTML='';
  const aviso=document.createElement('p');
  aviso.className='prog';
@@ -13920,6 +14188,7 @@ function mostrarErroCarregarJogo(id,tentarDeNovo,motivo){
  voltar.type='button'; voltar.className='jogo-entrar';
  voltar.textContent='Voltar para os jogos';
  voltar.onclick=()=>{
+  caixa.dataset.estadoJogo='';
   try{ renderizarJogoDavi(); }catch(e){}
  };
  caixa.append(aviso,tentar,voltar);
@@ -13943,6 +14212,8 @@ function mostrarErroCarregarJogo(id,tentarDeNovo,motivo){
  else setTimeout(preparar,2500);
 })();
 function abrirJogoDavi3D(id,fase,opcoes){
+ marcarJogoAberto(id,
+  opcoes&&(opcoes.sala||opcoes.salaPendente)||undefined);
  // Suspenso (Em manutencao): nunca entra direto na partida.
  // Os solo mostram a intro do index; arca mostra a intro de
  // salas do proprio arquivo, sem sala de convite/salao.
@@ -13972,8 +14243,8 @@ function abrirJogoDavi3D(id,fase,opcoes){
  // Solta os canais do Salao ao entrar: o jogo cria os dele, e ao
  // voltar para a biblioteca o Salao assina de novo.
  try{ pararSalaoJogos(); }catch(e){}
- if(typeof fecharTelaJogo==='function') fecharTelaJogo(false);
- const cx=document.getElementById('jogos-conteudo'); if(cx) cx.classList.remove('grade-jogos');
+ if(typeof fecharTelaJogo==='function') fecharTelaJogo(false,true);
+ const cx=document.getElementById('jogos-conteudo'); if(cx){ cx.classList.remove('grade-jogos'); cx.dataset.estadoJogo=''; }
  let restaurarEstado=null;
  if(opcoes&&opcoes.sala) restaurarEstado=null;
  else if(opcoes&&opcoes.reiniciar) limparSnapshotJogo(id);
@@ -13994,8 +14265,10 @@ function abrirJogoDavi3D(id,fase,opcoes){
    obterSupabase:function(){ return (typeof sb!=='undefined')?sb:null; },
    obterUsuario:function(){ const c=contaAtual(); return c?{id:c.id||c.usuario,nome:c.nome||c.usuario,usuario:c.usuario}:null; },
    salaConvite:(opcoes&&opcoes.sala)||null,
+   salaPendente:(opcoes&&opcoes.salaPendente)||null,
    convidarAmigos:function(codigo,naSala){ abrirConviteJogo('arca',{codigo:codigo,naSala:naSala}); },
-   aoEntrarSala:function(codigo){ aoEntrarSalaConvite('arca',codigo); },
+   aoEntrarSala:function(codigo,host){ marcarJogoAberto('arca',{codigo:codigo,host:!!host}); aoEntrarSalaConvite('arca',codigo); },
+   aoSairSala:function(){ marcarJogoAberto('arca',null); },
    aoSair:renderizarJogoDavi
   });
   return;
@@ -14065,8 +14338,10 @@ function abrirJogoDavi3D(id,fase,opcoes){
    obterSupabase:function(){ return (typeof sb!=='undefined')?sb:null; },
    obterUsuario:function(){ const c=contaAtual(); return c?{id:c.id||c.usuario,nome:c.nome||c.usuario,usuario:c.usuario}:null; },
    salaConvite:(opcoes&&opcoes.sala)||null,
+   salaPendente:(opcoes&&opcoes.salaPendente)||null,
    convidarAmigos:function(codigo,naSala){ abrirConviteJogo('infiltrado',{codigo:codigo,naSala:naSala}); },
-   aoEntrarSala:function(codigo){ aoEntrarSalaConvite('infiltrado',codigo); },
+   aoEntrarSala:function(codigo,host){ marcarJogoAberto('infiltrado',{codigo:codigo,host:!!host}); aoEntrarSalaConvite('infiltrado',codigo); },
+   aoSairSala:function(){ marcarJogoAberto('infiltrado',null); },
    aoSair:renderizarJogoDavi
   });
   return;
@@ -14096,8 +14371,10 @@ function abrirJogoDavi3D(id,fase,opcoes){
    obterSupabase:function(){ return (typeof sb!=='undefined')?sb:null; },
    obterUsuario:function(){ const c=contaAtual(); return c?{id:c.id||c.usuario,nome:c.nome||c.usuario,usuario:c.usuario}:null; },
    salaConvite:(opcoes&&opcoes.sala)||null,
+   salaPendente:(opcoes&&opcoes.salaPendente)||null,
    convidarAmigos:function(codigo,naSala){ abrirConviteJogo('desenho',{codigo:codigo,naSala:naSala}); },
-   aoEntrarSala:function(codigo){ aoEntrarSalaConvite('desenho',codigo); },
+   aoEntrarSala:function(codigo,host){ marcarJogoAberto('desenho',{codigo:codigo,host:!!host}); aoEntrarSalaConvite('desenho',codigo); },
+   aoSairSala:function(){ marcarJogoAberto('desenho',null); },
    aoSair:renderizarJogoDavi
   });
   return;
@@ -14113,8 +14390,10 @@ function abrirJogoDavi3D(id,fase,opcoes){
    obterSupabase:function(){ return (typeof sb!=='undefined')?sb:null; },
    obterUsuario:function(){ const c=contaAtual(); return c?{id:c.id||c.usuario,nome:c.nome||c.usuario,usuario:c.usuario}:null; },
    salaConvite:(opcoes&&opcoes.sala)||null,
+   salaPendente:(opcoes&&opcoes.salaPendente)||null,
    convidarAmigos:function(codigo,naSala){ abrirConviteJogo('stop',{codigo:codigo,naSala:naSala}); },
-   aoEntrarSala:function(codigo){ aoEntrarSalaConvite('stop',codigo); },
+   aoEntrarSala:function(codigo,host){ marcarJogoAberto('stop',{codigo:codigo,host:!!host}); aoEntrarSalaConvite('stop',codigo); },
+   aoSairSala:function(){ marcarJogoAberto('stop',null); },
    aoSair:renderizarJogoDavi
   });
   return;
@@ -14130,8 +14409,10 @@ function abrirJogoDavi3D(id,fase,opcoes){
    obterSupabase:function(){ return (typeof sb!=='undefined')?sb:null; },
    obterUsuario:function(){ const c=contaAtual(); return c?{id:c.id||c.usuario,nome:c.nome||c.usuario,usuario:c.usuario}:null; },
    salaConvite:(opcoes&&opcoes.sala)||null,
+   salaPendente:(opcoes&&opcoes.salaPendente)||null,
    convidarAmigos:function(codigo,naSala){ abrirConviteJogo('uno',{codigo:codigo,naSala:naSala}); },
-   aoEntrarSala:function(codigo){ aoEntrarSalaConvite('uno',codigo); },
+   aoEntrarSala:function(codigo,host){ marcarJogoAberto('uno',{codigo:codigo,host:!!host}); aoEntrarSalaConvite('uno',codigo); },
+   aoSairSala:function(){ marcarJogoAberto('uno',null); },
    aoSair:renderizarJogoDavi
   });
   return;
@@ -14147,8 +14428,10 @@ function abrirJogoDavi3D(id,fase,opcoes){
    obterSupabase:function(){ return (typeof sb!=='undefined')?sb:null; },
    obterUsuario:function(){ const c=contaAtual(); return c?{id:c.id||c.usuario,nome:c.nome||c.usuario,usuario:c.usuario}:null; },
    salaConvite:(opcoes&&opcoes.sala)||null,
+   salaPendente:(opcoes&&opcoes.salaPendente)||null,
    convidarAmigos:function(codigo,naSala){ abrirConviteJogo('salve',{codigo:codigo,naSala:naSala}); },
-   aoEntrarSala:function(codigo){ aoEntrarSalaConvite('salve',codigo); },
+   aoEntrarSala:function(codigo,host){ marcarJogoAberto('salve',{codigo:codigo,host:!!host}); aoEntrarSalaConvite('salve',codigo); },
+   aoSairSala:function(){ marcarJogoAberto('salve',null); },
    aoSair:renderizarJogoDavi
   });
   return;
@@ -14330,16 +14613,20 @@ function textoProgressoTelaJogo(id){
 // grade somem juntos e voltam juntos no Voltar.
 let rolagemBibliotecaJogos=null;
 function mostrarBibliotecaJogos(mostrar){
- ['jogos-titulo','jogos-apresentacao','jogos-secao-3d','jogo-jesus-conteudo','jogos-arcade-titulo','jogos-conteudo','jogos-giro-info','jogos-giro-controles','jogos-giro-contador','jogos-manutencao-titulo','jogos-manutencao-conteudo','jogos-giro-info-manutencao','jogos-giro-controles-manutencao','jogos-giro-contador-manutencao','jogos-salao-wrap'].forEach(idEl=>{
+ ['jogos-titulo','jogos-apresentacao','jogos-secao-3d','jogo-jesus-conteudo','jogos-arcade-titulo','jogos-conteudo','jogos-giro-controles','jogos-giro-contador','jogos-manutencao-titulo','jogos-manutencao-conteudo','jogos-giro-controles-manutencao','jogos-giro-contador-manutencao','jogos-salao-wrap'].forEach(idEl=>{
   const e=document.getElementById(idEl); if(e) e.hidden=!mostrar;
  });
 }
-function fecharTelaJogo(voltarGrade){
+function fecharTelaJogo(voltarGrade,manterBibliotecaOculta){
  pararMusicaStartJogo(true);
  telaJogoAberta=null;
  const tela=document.getElementById('jogo-tela-conteudo');
  if(tela){ tela.hidden=true; tela.innerHTML=''; }
- mostrarBibliotecaJogos(true);
+ // Entrando no jogo, a biblioteca nao pisca atras da intro/
+ // partida (etapa anterior bugada, David 27/12/2026); ela
+ // volta no renderizarJogoDavi quando o jogo fecha de verdade.
+ mostrarBibliotecaJogos(!manterBibliotecaOculta);
+ if(voltarGrade) limparJogoAberto();
  if(voltarGrade){
   try{ if(typeof renderizarCardJesus==='function') renderizarCardJesus(); }catch(e){}
   renderizarJogoDavi();
@@ -14572,7 +14859,8 @@ function iniciarJogoDireto(id,reiniciar){
  }
  pararMusicaStartJogo(true);
  const p=dadosJogoBiblico(id);
- fecharTelaJogo(false);
+ marcarJogoAberto(id);
+ fecharTelaJogo(false,true);
  if(id==='jesus'){
   if(typeof abrirJogoJesus==='function'){
    abrirJogoJesus(reiniciar?0:(p.concluiu>0?0:Math.min(p.faseMaxima,32)));
@@ -14594,32 +14882,52 @@ function iniciarJogoDireto(id,reiniciar){
    id==='ovelhadoku'?9998:jogo.fases.length-1)),
   reiniciar?{reiniciar:true}:undefined);
 }
+let aberturaTelaJogoEmCurso=null;
 async function jogarDaTelaJogo(id,reiniciar){
+ if(aberturaTelaJogoEmCurso===id) return;
+ aberturaTelaJogoEmCurso=id;
  const aviso=document.getElementById('jogo-tela-aviso');
+ const mostrarAviso=(montar)=>{
+  aberturaTelaJogoEmCurso=null;
+  if(!aviso) return;
+  aviso.innerHTML='';
+  montar(aviso);
+  const voltar=document.createElement('button');
+  voltar.type='button'; voltar.textContent='Voltar para os jogos';
+  voltar.onclick=()=>fecharTelaJogo(true);
+  aviso.appendChild(voltar);
+ };
  if(id!=='arca'&&JOGOS_EM_ATUALIZACAO[id]){
-  if(aviso) aviso.textContent='Em manutenção';
-  return;
- }
- if((id==='infiltrado'||id==='desenho'||id==='stop'||id==='uno'||id==='salve')&&contaAtual()&&
-    !(await garantirMultiplayerLiberado())){
-  if(aviso){
-   aviso.innerHTML='';
+  mostrarAviso((caixa)=>{
    const pp=document.createElement('p');
-   pp.textContent=textoBloqueioMultiplayer();
-   aviso.appendChild(pp);
-  }
+   pp.textContent='Em manutenção'; caixa.appendChild(pp);
+  });
   return;
  }
  if(!contaAtual()){
-  if(aviso){
-   aviso.innerHTML='';
+  mostrarAviso((caixa)=>{
    const pp=document.createElement('p');
    pp.innerHTML='<b>Para jogar, você precisa de uma conta.</b> Crie sua conta ou entre na aba Perfil — assim seu progresso fica salvo no seu perfil.';
-   const b=document.createElement('button'); b.textContent='Ir para o Perfil'; b.onclick=irParaPerfil;
-   aviso.append(pp,b);
-  }
+   const b=document.createElement('button');
+   b.textContent='Ir para o Perfil'; b.onclick=irParaPerfil;
+   caixa.append(pp,b);
+  });
   return;
  }
+ if((id==='infiltrado'||id==='desenho'||id==='stop'||id==='uno'||id==='salve')&&
+    bloqueadoMultiplayer()){
+  mostrarAviso((caixa)=>{
+   const pp=document.createElement('p');
+   pp.textContent=textoBloqueioMultiplayer();
+   caixa.appendChild(pp);
+  });
+  return;
+ }
+ // Intro na hora, sem esperar RPC (David, 27/12/2026): o
+ // bloqueio confere em segundo plano e dentro do jogo
+ // (garantirPodeJogar, teto de 3,5s) ao entrar em sala/solo.
+ carregarBloqueioJogos(false);
+ aberturaTelaJogoEmCurso=null;
  iniciarJogoDireto(id,reiniciar);
 }
 
@@ -14793,36 +15101,23 @@ function abrirTelaJogo(id){
   try{ rolagemBibliotecaJogos=window.scrollY||0; }catch(e){}
  }
  telaJogoAberta=id;
+ marcarJogoAberto(id);
  const tela=document.getElementById('jogo-tela-conteudo'); if(!tela) return;
  mostrarBibliotecaJogos(false);
  tela.hidden=false; tela.innerHTML='';
  const caixa=document.createElement('div');
  if(JOGOS_ENTRADA_SALAS[id]){
+  // Sem etapa anterior (David, 27/12/2026): nada de topo com
+  // titulo/slogan do index piscando antes da intro tematica
+  // do jogo. So o aviso (vazio e escondido) para conta/
+  // bloqueio; a intro do arquivo do jogo e a primeira tela.
   const caixaSalas=document.createElement('div');
   caixaSalas.className='jogo-tela jogo-entrada-salas';
   caixaSalas.dataset.jogo=id;
-  const topoSalas=document.createElement('div');
-  topoSalas.className='jogo-entrada-topo';
-  const voltarSalas=document.createElement('button');
-  voltarSalas.type='button';
-  voltarSalas.className='jogo-tela-voltar';
-  voltarSalas.textContent='\u2190';
-  voltarSalas.setAttribute('aria-label',
-   'Voltar para a Biblioteca de jogos');
-  voltarSalas.onclick=()=>fecharTelaJogo(true);
-  const tituloSalas=document.createElement('div');
-  tituloSalas.className='jogo-entrada-titulo';
-  const nomeSalas=document.createElement('b');
-  nomeSalas.textContent=jogo.titulo;
-  const sloganSalas=document.createElement('span');
-  sloganSalas.className='jogo-entrada-slogan';
-  sloganSalas.textContent=SLOGANS_JOGOS_SOLO[id]||'';
-  tituloSalas.append(nomeSalas,sloganSalas);
-  topoSalas.append(voltarSalas,tituloSalas);
   const avisoSalas=document.createElement('div');
   avisoSalas.className='jogo-tela-aviso';
   avisoSalas.id='jogo-tela-aviso';
-  caixaSalas.append(topoSalas,avisoSalas);
+  caixaSalas.appendChild(avisoSalas);
   tela.appendChild(caixaSalas);
   try{ document.getElementById('jogos').scrollIntoView(); }catch(e){}
   try{ if(window.RC_VOLTAR) RC_VOLTAR.garantir(); }catch(e){}
@@ -14924,7 +15219,9 @@ function abrirTelaJogo(id){
   jogar.textContent='🚫 Bloqueado por 24 horas';
   jogar.disabled=true;
  }else{
-  jogar.innerHTML='<span class="play-tri" aria-hidden="true"></span>'+((p0&&p0.faseMaxima>0&&p0.concluiu===0)?'Continuar':'Jogar');
+  const snapSolo=lerSnapshotJogo();
+  const temSnapshot=snapSolo&&snapSolo.jogo===nomeSnapshotDoJogo(id);
+  jogar.innerHTML='<span class="play-tri" aria-hidden="true"></span>'+(((p0&&p0.faseMaxima>0&&p0.concluiu===0)||temSnapshot)?'Continuar':'Jogar');
  }
  jogar.onclick=()=>jogarDaTelaJogo(id,false);
  caixa.appendChild(jogar);
@@ -15110,7 +15407,7 @@ async function entrarSalaSalao(sala){
  const jogo=JOGOS_BIBLICOS[sala.jogo];
  abrirJogoDavi3D(sala.jogo,
   p.concluiu>0?0:Math.min(p.faseMaxima,jogo.fases.length-1),
-  {sala:{codigo:sala.codigo,host:false,
+  {salaPendente:{codigo:sala.codigo,host:false,
    nomeSala:sala.nomeSala||'',trancada:!!sala.trancada}});
 }
 function desenharSalaoJogos(){
@@ -15137,7 +15434,7 @@ function desenharSalaoJogos(){
  const titulo=document.createElement('h3');
  titulo.textContent='🏛️ Salão de jogos';
  const sub=document.createElement('p'); sub.className='salao-sub';
- sub.textContent='Todas as salas abertas da Rede, ao vivo. Toque numa sala para entrar direto.';
+ sub.textContent='Todas as salas abertas da Rede, ao vivo. Toque numa sala para abrir o jogo e entrar.';
  caixa.append(titulo,sub);
  const lista=document.createElement('div'); lista.className='salao-lista';
  let algumaComGente=false;
@@ -15209,7 +15506,7 @@ function desenharSalaoJogos(){
    }
    fecharOutrosJogosConvite('stop');
    abrirJogoDavi3D('stop',0,
-    {sala:{codigo:gerarCodigoConvite(),host:true}});
+    {salaPendente:{codigo:gerarCodigoConvite(),host:true}});
   };
   vazio.append(emoji,texto,criar);
   caixa.appendChild(vazio);
@@ -15254,7 +15551,16 @@ function renderizarSalaoJogos(){
 
 function renderizarJogoDavi(){
  try{ preCarregarJogosSalas(); }catch(e){}
- if(telaJogoAberta) return; // tela do jogo aberta: grade espera
+ if(telaJogoAberta||jogoAbertoNaTela()) return;
+ const caixaEstado=document.getElementById('jogos-conteudo');
+ if(caixaEstado&&(caixaEstado.dataset.estadoJogo==='carregando'||
+    caixaEstado.dataset.estadoJogo==='erro')) return;
+ // Sem jogo na tela: se o jogo estava aberto nesta pagina e
+ // fechou, saiu de verdade: biblioteca volta e o marcador
+ // limpa. Na abertura do app, a grade inicial nao apaga o
+ // marcador antes da retomada de onde estava.
+ if(jogoAbertoNestaPagina) limparJogoAberto();
+ mostrarBibliotecaJogos(true);
  const caixa=document.getElementById('jogos-conteudo');
  const caixaManutencao=document.getElementById('jogos-manutencao-conteudo');
  if(!caixa||!caixaManutencao) return;
@@ -15484,12 +15790,12 @@ function desenharJogosGirando(frac,grupo){
  const sufixo=sufixoCarrosselJogos(grupo);
  const titulo=(JOGOS_BIBLICOS[id]&&JOGOS_BIBLICOS[id].titulo)||
   (id==='jesus'?'Ministério de Jesus':id);
- const nome=document.getElementById('jogos-giro-nome'+sufixo);
- if(nome) nome.textContent=titulo;
- const desc=document.getElementById('jogos-giro-desc'+sufixo);
- if(desc) desc.textContent=DESCRICOES_JOGOS_GIRO[id]||'';
  const entrar=document.getElementById('jogos-giro-entrar'+sufixo);
- if(entrar) entrar.innerHTML='<span class="play-tri" aria-hidden="true"></span>'+rotuloEntrarJogoGiro(id);
+ if(entrar){
+  const rotulo=rotuloEntrarJogoGiro(id);
+  entrar.innerHTML='<span class="play-tri" aria-hidden="true"></span>'+rotulo;
+  entrar.setAttribute('aria-label',rotulo+': '+titulo);
+ }
  const contador=document.getElementById('jogos-giro-contador'+sufixo);
  if(contador) contador.textContent=(indice+1)+' de '+capas.length;
  const ant=document.getElementById('jogos-giro-ant'+sufixo);
@@ -15522,10 +15828,10 @@ function aplicarAbaJogosGiro(){
  });
  // Os dois carrosseis e o botao do Salao ficam sempre no palco
  // (Salao recolhido por padrao, David 27/12/2026).
- ['jogos-arcade-titulo','jogos-conteudo','jogos-giro-info',
+ ['jogos-arcade-titulo','jogos-conteudo',
   'jogos-giro-controles','jogos-giro-contador',
   'jogos-manutencao-titulo','jogos-manutencao-conteudo',
-  'jogos-giro-info-manutencao','jogos-giro-controles-manutencao',
+  'jogos-giro-controles-manutencao',
   'jogos-giro-contador-manutencao','jogos-salao-wrap'].forEach(idEl=>{
   const e=document.getElementById(idEl); if(e) e.style.display='';
  });
@@ -16131,7 +16437,7 @@ function carregarBiblia(){
  return carregando;
 }
 const CAPITULOS_LIVROS=[50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22];
-let testamentoAberto='at';
+let testamentoAberto=null;
 function mostrarLivros(){
  try{ if(typeof fecharSelecaoBiblia==='function') fecharSelecaoBiblia(); }catch(e){}
  const c=document.getElementById('biblia-conteudo'); if(!c) return; c.innerHTML='';
@@ -16270,15 +16576,13 @@ function renderizarContinuarLendo(){
  const rotulo=document.createElement('span'); rotulo.className='cl-pct';
  rotulo.textContent=p?pct+'% do livro':'Toque para come\u00e7ar';
  progresso.append(barra,rotulo);
- const rede=document.createElement('span'); rede.className='cl-rede';
- rede.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.6 2h2.8v6.2H19v2.8h-5.6V22h-2.8V11H5V8.2h5.6z"/></svg>Rede Cristã';
  const ler=document.createElement('span'); ler.className='cl-ler';
  ler.textContent=p?'Continuar':'Ler';
  const play=document.createElement('span'); play.className='cl-play';
  play.setAttribute('aria-hidden','true');
  play.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
  foto.appendChild(play);
- info.append(livro,capitulo,progresso,rede,ler);
+ info.append(livro,capitulo,progresso,ler);
  b.append(foto,info);
  b.onclick=async()=>{
   try{ await carregarBiblia(); }catch(e){ avisoTela('N\u00e3o consegui carregar a B\u00edblia. Confira a internet e tente de novo.'); return; }
@@ -16344,15 +16648,29 @@ async function pesquisar(){
  res.innerHTML='<p class="muted">Buscando…</p>';
  try{ await carregarBiblia(); }catch(e){ res.innerHTML='<p>Não consegui carregar a Bíblia. Confira a internet.</p>'; return; }
  res.innerHTML='';
- const m=norm(termo).match(/^(.+?)\s+(\d+)(?:\s*[:.]\s*(\d+))?$/);
+ // Referência do jeito que a pessoa escreve: "João 4:24",
+ // "Jo 4.24" e também "Jo 4 24" (espaço entre capítulo e
+ // versículo). Antes o espaço fazia a busca ler "Jo 4" como
+ // livro e "24" como capítulo, e não achava nada.
+ const m=norm(termo).replace(/\s+/g,' ').match(/^(.+?)\s*(\d+)(?:\s*(?:[:.]|\s)\s*(\d+))?$/);
  if(m){
-  const nome=m[1].replace(/\s+/g,' ');
-  let idx=(nome==='jo'||nome==='joao')?42:LIVROS.findIndex((l,i)=>norm(l)===nome||SIGLAS[i]===nome.replace(/\s/g,''));
+  const nome=m[1].trim().replace(/\s+/g,' ');
+  const nomeJunto=nome.replace(/\s/g,'');
+  const joaoNumerado=nomeJunto.match(/^([123])(?:jo|joao)$/);
+  let idx=joaoNumerado?60+parseInt(joaoNumerado[1])
+   :(nome==='jo'&&/^jó(?:\s|\d)/i.test(termo.trim()))?17
+   :(nome==='jo'||nome==='joao')?42
+   :LIVROS.findIndex((l,i)=>norm(l)===nome||SIGLAS[i]===nomeJunto);
   if(idx<0) idx=LIVROS.findIndex(l=>norm(l).startsWith(nome));
   if(idx>=0){
    const cap=parseInt(m[2])-1, ver=m[3]?parseInt(m[3]):null;
-   if(cap>=0&&cap<BIBLIA[idx].chapters.length){ abrirCapitulo(idx,cap,ver); return; }
-   res.innerHTML='<p>Esse capítulo não existe em '+LIVROS[idx]+'.</p>'; return;
+   if(cap<0||cap>=BIBLIA[idx].chapters.length){
+    res.innerHTML='<p>Esse capítulo não existe em '+LIVROS[idx]+'.</p>'; return;
+   }
+   if(ver!==null&&(ver<1||ver>BIBLIA[idx].chapters[cap].length)){
+    res.innerHTML='<p>Esse versículo não existe em '+LIVROS[idx]+' '+(cap+1)+'.</p>'; return;
+   }
+   abrirCapitulo(idx,cap,ver); return;
   }
  }
  const busca=norm(termo); let achados=0;
@@ -22423,11 +22741,27 @@ document.addEventListener('visibilitychange',function(){
  }
  var snap=null;
  try{ snap=JSON.parse(localStorage.getItem(CHAVE)||'null'); }catch(e){}
- if(!snap||!snap.jogo) return;
- if(!snapshotValido(snap)){
+ if(snap&&snap.jogo&&!snapshotValido(snap)){
   try{ localStorage.removeItem(CHAVE); }catch(e){}
-  return;
+  snap=null;
  }
+ // Jogo que estava aberto ao trocar de app (marcador
+ // rc_jogo_aberto): mesmo sem snapshot de partida (intro/
+ // lobby), a volta e para a intro desse jogo, nao para a
+ // grade da aba Jogos (David, 27/12/2026).
+ var aberto=null;
+ try{ aberto=JSON.parse(localStorage.getItem(
+  'rc_jogo_aberto')||'null'); }catch(e){}
+ var IDS_ABERTO={jesus:1,escolhe:1,golias:1,davi:1,arca:1,
+  egito:1,viuva:1,memoria:1,ovelhadoku:1,infiltrado:1,
+  desenho:1,stop:1,uno:1,salve:1};
+ if(!aberto||!IDS_ABERTO[aberto.id]||
+    Date.now()-(aberto.em||0)>12*60*60*1000) aberto=null;
+ if(!snap&&!aberto) return;
+ var hashDestino=['#devocional','#versiculo','#natal',
+  '#comunicado','#sistema','#notificacoes','#criar-conta']
+  .indexOf(location.hash||'')>=0;
+ if(hashDestino) aberto=null;
  function abaAtiva(){
   var ativa=document.querySelector('section.page.active');
   return ativa?ativa.id:'';
@@ -22438,6 +22772,40 @@ document.addEventListener('visibilitychange',function(){
   var conta=(typeof contaAtual==='function')?contaAtual():null;
   if(!conta){ if(tentativas>200) clearInterval(timer); return; }
   clearInterval(timer);
+  function abaAtiva2(){
+   var ativa=document.querySelector('section.page.active');
+   return ativa?ativa.id:'';
+  }
+  if(aberto){
+   if(aberto.donoId&&String(aberto.donoId)!==String(conta.id))
+    aberto=null;
+   else{
+    var abaAberto=abaAtiva2();
+    var telaAberta=document.getElementById('jogo-tela-conteudo');
+    if(document.querySelector('.jj-tela,.jd-tela,.jg-tela,.ja-tela,.je-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela')||
+       (telaAberta&&!telaAberta.hidden&&telaAberta.children.length))
+     return; // ja tem jogo/intro aberto
+    if(abaAberto&&abaAberto!=='inicio'&&abaAberto!=='jogos'){
+     try{ localStorage.removeItem('rc_jogo_aberto'); }catch(e){}
+     return; // pessoa ja foi pra outra aba: nao arranca
+    }
+    try{ if(typeof irParaAba==='function') irParaAba('jogos'); }catch(e){}
+    var idAberto=aberto.id, salaAberta=aberto.sala||null;
+    setTimeout(function(){
+     if(abaAtiva2()!=='jogos') return;
+     try{
+      if(salaAberta&&salaAberta.codigo&&
+         {infiltrado:1,desenho:1,stop:1,uno:1,salve:1,arca:1}[idAberto]&&
+         typeof abrirJogoDavi3D==='function')
+       abrirJogoDavi3D(idAberto,0,{salaPendente:salaAberta});
+      else if(typeof abrirTelaJogo==='function')
+       abrirTelaJogo(idAberto);
+     }catch(e){}
+    },350);
+    return;
+   }
+  }
+  if(!snap) return;
   // Snapshot de outra conta neste aparelho: não restaura
   // nesta conta (e não apaga: pode ser da outra mesmo).
   if(snap.donoId&&String(snap.donoId)!==String(conta.id)) return;
@@ -22947,14 +23315,12 @@ document.addEventListener('visibilitychange',function(){
 .testamentos-biblia>button.ativo{background:var(--primaria);color:var(--sobre-primaria)}
 .testamento-seta{flex:none;font-size:19px;font-weight:900;line-height:1}
 .testamentos-biblia .grid.livros-biblia{margin:2px 0 6px}
-/* Continue lendo (print do David): imagem com play, Rede
-   Crista e botao Ler, tudo na cor do tema. */
-.btn-continuar-lendo .cl-foto{width:104px;height:104px;border-radius:16px;position:relative}
-.btn-continuar-lendo .cl-play{position:absolute;left:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:var(--primaria);color:var(--sobre-primaria);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
-.btn-continuar-lendo .cl-play svg{width:16px;height:16px;margin-left:2px}
-.btn-continuar-lendo .cl-rede{display:flex;align-items:center;gap:6px;color:var(--primaria);font-size:13px;font-weight:700;margin-top:10px}
-.btn-continuar-lendo .cl-rede svg{width:15px;height:15px;flex:none}
-.btn-continuar-lendo .cl-ler{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 22px;border-radius:999px;background:var(--primaria);color:var(--sobre-primaria);font-size:14px;font-weight:800;margin-top:10px}
+/* Continue lendo (David, 27/12/2026): card compacto, imagem
+   no topo alinhada ao nome do livro e botao Ler na cor do tema. */
+.btn-continuar-lendo .cl-foto{width:88px;height:88px;border-radius:14px;position:relative}
+.btn-continuar-lendo .cl-play{position:absolute;left:7px;bottom:7px;width:30px;height:30px;border-radius:50%;background:var(--primaria);color:var(--sobre-primaria);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.btn-continuar-lendo .cl-play svg{width:14px;height:14px;margin-left:2px}
+.btn-continuar-lendo .cl-ler{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:6px 20px;border-radius:999px;background:var(--primaria);color:var(--sobre-primaria);font-size:14px;font-weight:800;margin-top:8px}
 /* Menu inferior menor: circulo ativo dentro da barra. */
 @media (max-width:767px){
  nav{padding:8px 2px calc(4px + env(safe-area-inset-bottom,0px))}
@@ -22965,6 +23331,15 @@ document.addEventListener('visibilitychange',function(){
 /* Setas de todos os botoes: fortes, visiveis, cor do tema. */
 .jogos-giro-seta,.livros-seta,.filmes-seta,.circulo-giro-seta,#cursos-conteudo .circulo-giro-seta{width:42px;height:42px;flex:none;border-radius:50%;border:none;background:var(--primaria);color:var(--sobre-primaria);font-size:24px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 3px 10px rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation}
 .jogos-giro-seta:disabled,.livros-seta:disabled,.filmes-seta:disabled,.circulo-giro-seta:disabled{opacity:.35;cursor:default}
+/* Aba Jogos limpa (David, 27/12/2026): a capa ja traz o titulo,
+   entao nao repete o nome embaixo; respiro entre Arcade/Em
+   manutencao e o carrossel; Continuar/Jogar e setas mais finos
+   e elegantes. Capas e giro intactos. */
+.jogos-carrossel-titulo{margin-bottom:16px}
+.jogos-giro-controles{gap:10px;margin-top:12px}
+.jogos-giro-seta{width:34px;height:34px;font-size:20px;box-shadow:0 2px 7px rgba(0,0,0,.16)}
+.jogos-giro-entrar{min-height:34px;padding:6px 24px;font-size:14.5px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.16)}
+.jogos-giro-contador{margin-top:5px}
 .seta-pasta,.autores-seta,.circulo-recolhida-seta,.filmes-secao-seta,.marca-seta{color:var(--primaria);font-weight:900}
 .perfil-paineis button .rc-painel-seta{color:var(--primaria);font-weight:900;font-size:20px}
 /* Louvor (esboco aprovado): busca YouTube, botoes suaves sem
@@ -23095,6 +23470,11 @@ window.abrirPastasPublicasLouvor=function(){
 .comentario .corpo .selo-criador,.comentario .corpo .selo-moderador,.comentario .corpo .selo-pastor,.comentario .corpo .selo-pastora,.comentario .corpo .selo-ovelha,
 .perfil-nome-linha .selo-criador,.perfil-nome-linha .selo-moderador,.perfil-nome-linha .selo-pastor,.perfil-nome-linha .selo-pastora,.perfil-nome-linha .selo-ovelha,
 .perfil-visita-nome .selo-criador,.perfil-visita-nome .selo-moderador,.perfil-visita-nome .selo-pastor,.perfil-visita-nome .selo-pastora,.perfil-visita-nome .selo-ovelha{flex:none;font-size:10px;line-height:1.5;padding:1px 7px;margin:0;white-space:nowrap}
+/* Moderador no post alheio (David, 27/12/2026): "Improprio"
+   nao fica na fileira de acoes (cortava no celular); fica no
+   canto superior direito do card, no lugar onde a lixeira
+   fica no post proprio. Quem encolhe e o nome, nunca ele. */
+.post .cabecalho .btn-improprio-topo{margin-left:auto;flex:none;align-self:flex-start;min-height:32px;padding:5px 9px;font-size:11.5px;white-space:nowrap}
 </style>
 <style id="rc-v82-jogos-chat-css">
 /* v82 item 2: capas ilustradas inteiras, sem corte e sem
@@ -23683,6 +24063,48 @@ setTimeout(function(){ verificarBanimento(false); },2500);
 .rc-chat-grav-cancelar{margin-left:auto;border:0;background:transparent;color:#b3261e;font:inherit;font-weight:800;font-size:15px;cursor:pointer;padding:10px 6px}
 .rc-chat-bloqueado{flex:none;display:flex;align-items:center;gap:10px;margin:0 10px calc(10px + env(safe-area-inset-bottom,0px));background:var(--cartao);border:1px solid var(--borda);border-radius:16px;padding:12px 14px;font-size:14px}
 .rc-chat-bloqueado button{flex:none}
+
+/* RedeChat padrao David 27/12/2026: cabecalho cor fixa que
+   nao muda na edicao/tema, seta e menu visiveis acompanhando,
+   caixa no limite de baixo, cargo colorido, fixar, PC duas
+   colunas igual WhatsApp Web. */
+.rc-chat-topo{background:#0a1f3d!important;color:#fff!important}
+.rc-chat-voltar,.rc-chat-pontinhos{width:44px;height:44px;background:rgba(255,255,255,.14);color:#fff;font-size:26px;font-weight:800}
+.rc-chat-pontinhos{font-size:24px}
+.rc-chat-topo .nome-criador{color:#f5d67b!important}
+.rc-chat-topo .nome-pastor{color:#7cc0f5!important}
+.rc-chat-topo .nome-pastora{color:#f48fb1!important}
+.rc-chat-topo .nome-moderador{color:#ff8a80!important}
+.rc-chat-aberto{height:100dvh}
+.rc-chat-compositor{padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.rc-chat-pilula{min-height:48px;border-radius:24px}
+.rc-chat-pilula textarea{padding:7px 4px}
+.rc-chat-redondo{width:48px;height:48px}
+.rc-chat-gravando{min-height:48px}
+.rc-chat-editando{flex:none;display:flex;align-items:center;gap:10px;margin:0 10px;padding:8px 12px;background:var(--fundo-claro);color:var(--titulo);border:1px solid var(--borda);border-bottom:0;border-radius:14px 14px 0 0;font-size:13.5px;font-weight:700}
+.rc-chat-editando button{margin-left:auto;border:0;background:transparent;color:#b3261e;font:inherit;font-weight:800;cursor:pointer;padding:6px}
+.conversa-item{position:relative}
+.rc-chat-fixada{font-size:12px;line-height:1}
+.rc-chat-menu-fixar{position:absolute;right:10px;top:8px;z-index:6;background:var(--cartao);border:1px solid var(--borda);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.28);padding:6px}
+.rc-chat-menu-fixar button{display:block;width:100%;border:0;background:transparent;color:var(--titulo);font:inherit;font-weight:700;font-size:14.5px;text-align:left;padding:11px 12px;border-radius:9px;cursor:pointer;min-height:44px}
+.rc-chat-mensagens .balao{position:relative}
+.rc-chat-msg-menu{position:absolute;top:2px;right:2px;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:inherit;opacity:.65;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.rc-chat-menu-msg{position:absolute;top:30px;right:4px;z-index:6;min-width:170px;background:var(--cartao);border:1px solid var(--borda);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.28);padding:6px}
+.rc-chat-menu-msg button{display:block;width:100%;border:0;background:transparent;color:var(--titulo);font:inherit;font-weight:700;font-size:14.5px;text-align:left;padding:11px 12px;border-radius:9px;cursor:pointer;min-height:44px}
+.rc-chat-menu-msg button.perigo{color:#b3261e}
+@media (min-width:900px){
+ #conversas>h2,#conversas>h2+p.muted{display:none}
+ .rc-chat-layout{display:grid;grid-template-columns:360px minmax(0,1fr);height:calc(100dvh - 150px);min-height:540px;border:1px solid var(--borda);border-radius:18px;overflow:hidden;background:var(--cartao)}
+ .rc-chat-lista-pc{min-width:0;overflow-y:auto;overscroll-behavior:contain;border-right:1px solid var(--borda);padding:6px 14px 14px;background:var(--cartao)}
+ .rc-chat-lista-titulo{margin:12px 2px 2px;font-size:22px;color:var(--titulo)}
+ .rc-chat-lista-pc .card{border:0;box-shadow:none;padding:0;margin:0;background:transparent}
+ .rc-chat-direita-pc{min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--fundo-suave)}
+ .rc-chat-direita-pc .rc-chat-aberto{position:relative;inset:auto;z-index:auto;flex:1;min-height:0;height:auto}
+ .rc-chat-direita-pc .rc-chat-voltar{display:none}
+ .rc-chat-vazio-pc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+ .rc-chat-vazio-pc h3{font-size:28px;color:var(--titulo);margin:0 0 8px}
+ .rc-chat-mensagens .balao{max-width:65%}
+}
 </style>
 <style id="rc-v82-cinema-css">
 /* v82 item 12: capa original na fachada do player, inteira

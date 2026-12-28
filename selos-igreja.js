@@ -33,7 +33,7 @@
 
   var LS_SELOS = 'rc_selos_igreja_v1';
   var LS_IGREJAS = 'rc_igrejas_v1';
-  var decorando = false, abriuMinha = false, primeiraSyncPastor = true;
+  var decorando = false, primeiraSyncPastor = true;
   var tentativasNuvem = 0, nuvemOk = false, pastorNuvemEnviado = {};
 
   var css = [
@@ -742,7 +742,7 @@
       var corpo = caixa.querySelector('.ig-detalhe-corpo');
       if (igreja && corpo) {
         // Egg da cruz, só na Igreja Rede Cristã (do sistema).
-        var capa = caixa.querySelector('.ig-detalhe > .ig-capa');
+        var capa = caixa.querySelector('.ig-capa-caixa > .ig-capa');
         if (capa && igreja.nome === 'Igreja Rede Cristã' &&
             !caixa.querySelector('.rc-cruz-egg')) {
           var caixaCapa = document.createElement('div');
@@ -786,29 +786,6 @@
     } catch (e) {}
     decorando = false;
   }
-  function abrirMinhaIgreja() {
-    // Na primeira visita à aba, a igreja da pessoa já abre
-    // direto, sem precisar pesquisar no carrossel.
-    if (abriuMinha) return;
-    var minha = minhaIgreja();
-    if (!minha) { abriuMinha = true; return; }
-    var caixa = document.getElementById('igreja-conteudo');
-    if (!caixa) return;
-    var selecionada = caixa.querySelector('.ig-card.selecionada .ig-card-texto b');
-    if (selecionada && selecionada.textContent.trim() === minha.nome) {
-      abriuMinha = true;
-      return;
-    }
-    var cards = caixa.querySelectorAll('.ig-card');
-    for (var i = 0; i < cards.length; i++) {
-      var nome = cards[i].querySelector('.ig-card-texto b');
-      if (nome && nome.textContent.trim() === minha.nome) {
-        abriuMinha = true;
-        cards[i].click();
-        return;
-      }
-    }
-  }
   function iniciar() {
     var estilo = document.createElement('style');
     estilo.id = 'rc-selos-css';
@@ -833,7 +810,9 @@
         ev.target.closest('nav button[data-aba="igreja"]');
       if (!botao) return;
       carregarNuvem();
-      setTimeout(function () { decorarIgreja(); abrirMinhaIgreja(); }, 120);
+      // David (27/12/2026): entrar na aba não abre igreja
+      // sozinho; detalhe só depois de tocar no card.
+      setTimeout(decorarIgreja, 120);
     });
   }
   if (document.readyState === 'loading') {

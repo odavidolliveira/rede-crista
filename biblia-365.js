@@ -74,8 +74,9 @@
     for (var d = 1; d <= DIAS; d++) if (lidos && lidos[d] === true) n++;
     return n;
   }
-  function provaLiberada(estado) {
+  function provaLiberada(estado, testeCriador) {
     if (!estado) return false;
+    if (testeCriador) return true;
     if (estado.certificado) return true;
     return PROVA_LIBERA_AO_COMPLETAR && contarLidos(estado.lidos) >= DIAS;
   }
@@ -195,6 +196,17 @@
     } catch (e) {}
     return 'Leitor da Palavra';
   }
+  // David (27/12/2026): a conta criador testa tudo; prova,
+  // certificado e camisa liberados so pra ela, sem texto na
+  // tela. Usuario comum segue 365 dias -> prova -> certificado.
+  function ehContaCriador365() {
+    try {
+      if (typeof ehCriador === 'function') return !!ehCriador();
+      var c = typeof contaAtual === 'function' ? contaAtual() : null;
+      return !!c && String(c.usuario || '').replace(/^@/, '')
+        .toLowerCase() === 'odavidolliveira';
+    } catch (e) { return false; }
+  }
   function nomesLivros() {
     return (typeof LIVROS !== 'undefined' && LIVROS.length === 66) ? LIVROS
       : CAPS.map(function (_, i) { return 'Livro ' + (i + 1); });
@@ -246,34 +258,34 @@
     '.b365-cal-titulo{color:var(--titulo);font-weight:800;font-size:16px;margin:14px 0 2px}',
     '.b365-mes-fechado{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box;background:var(--fundo-suave);border:1px solid var(--borda);border-radius:14px;padding:13px 14px;margin:8px 0 0;color:var(--titulo);font:inherit;font-weight:800;font-size:15px;text-transform:capitalize;min-height:48px;text-align:left;cursor:pointer}',
     '.b365-mes-qtd{color:var(--texto-suave);font-weight:700;font-size:13px;text-transform:none;white-space:nowrap}',
-    '.b365-cal-painel{border:1.5px solid var(--primaria);border-radius:16px;padding:12px 10px 10px;margin:8px 0 0;background:var(--cartao)}',
+    '.b365-cal-painel{border:1.5px solid var(--primaria);border-radius:16px;padding:10px 8px 8px;margin:8px 0 0;background:var(--cartao)}',
     '.b365-cal-topo{display:flex;align-items:center;gap:8px}',
     '.b365-cal-seta{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--fundo-suave);color:var(--primaria);font-size:22px;font-weight:800;line-height:1;cursor:pointer}',
     '.b365-cal-seta:disabled{opacity:.3;cursor:default}',
     '.b365-cal-mes{flex:1;background:none;border:0;color:var(--titulo);font:inherit;text-align:center;text-transform:capitalize;padding:2px;cursor:pointer}',
     '.b365-cal-mes b{display:block;font-size:18px}',
     '.b365-cal-mes span{display:block;color:var(--primaria);font-weight:800;font-size:13px}',
-    '.b365-cal-semana{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0 4px;color:var(--texto-suave);font-size:11.5px;font-weight:700;text-align:center}',
-    '.b365-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}',
-    '.b365-dia{position:relative;aspect-ratio:1;border:0;border-radius:50%;background:transparent;color:var(--texto);font-size:13.5px;font-weight:700;padding:0 0 7px;min-height:36px;cursor:pointer}',
+    '.b365-cal-semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0 3px;color:var(--texto-suave);font-size:11px;font-weight:700;text-align:center}',
+    '.b365-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}',
+    '.b365-dia{position:relative;width:100%;aspect-ratio:1/1;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--texto);font-size:12.5px;font-weight:700;line-height:1;padding:0;cursor:pointer}',
     '.b365-dia.lido{background:var(--fundo-claro);color:var(--primaria)}',
-    '.b365-dia.lido::after{content:"✓";position:absolute;left:0;right:0;bottom:0;font-size:9px;font-weight:900;line-height:1;color:var(--primaria)}',
+    '.b365-dia.lido::after{content:"✓";position:absolute;left:0;right:0;bottom:2px;font-size:8px;font-weight:900;line-height:1;text-align:center;color:var(--primaria)}',
     '.b365-dia.hoje{box-shadow:inset 0 0 0 2px var(--destaque)}',
     '.b365-dia.sel{background:var(--primaria);color:var(--sobre-primaria)}',
     '.b365-dia.sel.lido::after{color:var(--sobre-primaria)}',
     '.b365-dia.fora{display:flex;align-items:center;justify-content:center;color:var(--texto-suave);opacity:.35;cursor:default}',
-    '.b365-dia-vazio{min-height:36px}',
-    '.b365-cal-legenda{display:flex;gap:18px;justify-content:center;color:var(--texto-suave);font-size:12px;font-weight:700;margin-top:10px}',
+    '.b365-dia-vazio{width:100%;aspect-ratio:1/1}',
+    '.b365-cal-legenda{display:flex;gap:16px;justify-content:center;color:var(--texto-suave);font-size:11.5px;font-weight:700;margin-top:8px}',
     '.b365-cal-carrossel{overflow:hidden;touch-action:pan-y}',
     '.b365-cal-painel.b365-vem-direita{animation:b365VemDireita .28s ease}',
     '.b365-cal-painel.b365-vem-esquerda{animation:b365VemEsquerda .28s ease}',
     '@keyframes b365VemDireita{from{transform:translateX(46px);opacity:.25}to{transform:none;opacity:1}}',
     '@keyframes b365VemEsquerda{from{transform:translateX(-46px);opacity:.25}to{transform:none;opacity:1}}',
     '.b365-cal-contador{color:var(--texto-suave);font-size:12px;font-weight:700;text-align:center;margin-top:2px}',
-    '.b365-cal-pontos{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:9px}',
-    '.b365-cal-ponto{width:22px;height:22px;border:0;border-radius:50%;background:transparent;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}',
-    '.b365-cal-ponto i{width:7px;height:7px;border-radius:50%;background:var(--borda);display:block}',
-    '.b365-cal-ponto.ativo i{background:var(--primaria);width:9px;height:9px}',
+    '.b365-cal-pontos{display:flex;gap:2px;justify-content:center;flex-wrap:nowrap;margin-top:7px}',
+    '.b365-cal-ponto{flex:none;width:16px;height:16px;border:0;border-radius:50%;background:transparent;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}',
+    '.b365-cal-ponto i{width:6px;height:6px;border-radius:50%;background:var(--borda);display:block}',
+    '.b365-cal-ponto.ativo i{background:var(--primaria);width:8px;height:8px}',
     '.b365-leg-sinal{color:var(--primaria);font-style:normal}',
     '.b365-prova-q{background:var(--fundo-suave);border:1px solid var(--borda);border-radius:14px;padding:12px;margin:10px 0}',
     '.b365-prova-q b{color:var(--titulo);display:block;margin-bottom:8px}',
@@ -466,23 +478,17 @@
     };
     linha.append(campo, gerar);
     caixa.appendChild(linha);
-    caixa.appendChild(el('p', 'b365-aviso',
-      'Confira a escrita: o certificado sai exatamente com o ' +
-      'nome preenchido aqui.'));
     return caixa;
   }
 
   function blocoCertificado(estado) {
     var caixa = el('div');
-    caixa.appendChild(el('h3', null, 'Seu certificado'));
+    caixa.appendChild(el('h3', null, 'Certificado digital'));
     var confirmado = !!(estado.certificado &&
       estado.certificado.nomeConfirmado);
     if (!confirmado || editandoNomeCertificado)
       caixa.appendChild(blocoNomeCertificado(estado));
-    if (!confirmado) {
-      caixa.appendChild(el('p', 'b365-aviso',
-        'Preencha o nome acima e toque em Gerar certificado.'));
-    } else if (!editandoNomeCertificado) {
+    if (confirmado && !editandoNomeCertificado) {
     var canvas = el('canvas', 'b365-cert');
     canvas.setAttribute('aria-label', 'Certificado de leitura da Bíblia em 365 dias');
     desenharCertificado(canvas, estado);
@@ -519,8 +525,6 @@
     }
     // Camisa: só com certificado; sem checkout agora.
     caixa.appendChild(el('h3', null, 'Camisa 2027'));
-    caixa.appendChild(el('p', 'b365-sub',
-      'Quem completou os 365 dias pode receber a camisa comemorativa.'));
     var tamanhos = el('div', 'b365-tamanhos');
     ['P', 'M', 'G', 'GG'].forEach(function (t) {
       var b = el('button', tamanhoCamisa === t ? 'sel' : '', t);
@@ -553,11 +557,7 @@
   function blocoProva(estado) {
     var caixa = el('div');
     caixa.appendChild(el('h3', null, 'Prova final — vestibular'));
-    if (!provaLiberada(estado)) {
-      caixa.appendChild(el('p', 'b365-sub',
-        'A prova libera quando você completar os 365 dias de leitura (' +
-        contarLidos(estado.lidos) + '/365). Ao passar, você recebe o ' +
-        'certificado e libera a camisa 2027.'));
+    if (!provaLiberada(estado, ehContaCriador365())) {
       var trancada = el('button', 'b365-secundario', 'Prova final (após os 365 dias)');
       trancada.type = 'button'; trancada.disabled = true;
       var l = el('div', 'b365-acoes'); l.appendChild(trancada);
@@ -565,10 +565,6 @@
       return caixa;
     }
     if (!provaAtual) {
-      caixa.appendChild(el('p', 'b365-sub',
-        'Você completou os 365 dias! 🎉 A prova tem ' + PROVA_PERGUNTAS +
-        ' perguntas; passando com ' + PROVA_NOTA_MINIMA + ' ou mais, ' +
-        'o certificado é seu.'));
       var comecar = el('button', 'b365-principal', 'Começar a prova');
       comecar.type = 'button';
       comecar.onclick = function () {
@@ -870,18 +866,19 @@
     card.appendChild(carrossel);
 
     card.appendChild(blocoProva(estado));
-    if (estado.certificado) card.appendChild(blocoCertificado(estado));
+    if (estado.certificado || ehContaCriador365())
+      card.appendChild(blocoCertificado(estado));
     else {
       // Recompensas do esboco, sem prometer o que nao existe:
       // certificado e real (ao passar na prova); camisa so com
       // certificado e ainda em breve (sem checkout agora).
-      [['Certificado digital', 'Ao completar os 365 dias e passar na prova final.', 'No final'],
-       ['Camisa 2027', 'Só para quem tiver o certificado.', 'Em breve']]
+      [['Certificado digital', 'No final'],
+       ['Camisa 2027', 'Em breve']]
         .forEach(function (item) {
           var linha = el('div', 'b365-item');
           var textos = el('div');
-          textos.append(el('b', null, item[0]), el('span', null, item[1]));
-          linha.append(textos, el('span', 'b365-selo', item[2]));
+          textos.appendChild(el('b', null, item[0]));
+          linha.append(textos, el('span', 'b365-selo', item[1]));
           card.appendChild(linha);
         });
     }

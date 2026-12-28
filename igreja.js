@@ -9,12 +9,16 @@
 // 5. Igreja Rede Cristã é do sistema, para ensinar: capa com a
 //    imagem aprovada, cidade Itápolis - SP, 4 pastores vazios,
 //    sem pastor local; feed/anúncios de exemplo explicam o uso.
-//    Nela o botão Ovelha NÃO funciona (só mostra o aviso de
-//    exemplo, sem selo) — é a única igreja assim.
-// 8. Botões Feed/Anúncios/Ovelhas e Ovelha/Perfil/Sair (Sair
-//    vermelho); ovelha de uma igreja só, clicar de novo sai,
-//    aprovação instantânea (lógica em selos-igreja.js). Na
-//    igreja de exemplo, Ovelha só avisa que é exemplo.
+//    Nela não há botão de ser ovelha nem selo — é a única
+//    igreja assim.
+// 8. Botões Feed/Anúncios/Ovelhas e Perfil/Sair; ser ovelha
+//    é o botão redondo pequeno com desenho de ovelha na capa
+//    (só nas igrejas de verdade), ovelha de uma igreja só,
+//    clicar de novo sai, aprovação instantânea (lógica em
+//    selos-igreja.js). Perfil só aparece pro criador/dono,
+//    porque o perfil da igreja já está aberto no detalhe.
+//    Lista Ovelhas: você primeiro, depois online, depois
+//    offline (presença global do index).
 // 17. Barra de procurar igreja pelo nome ou @ do pastor.
 // Nuvem: tabelas igrejas/igreja_publicacoes (sql-igreja-v81.sql).
 // Sem as tabelas ainda, guarda neste aparelho.
@@ -45,7 +49,9 @@
   }
   var LS = 'rc_igrejas_v1';
   var LS_REMOVIDOS_EXEMPLO = 'rc_igreja_exemplo_removidos_v1';
-  var igrejas = [], posts = [], selecionadaId = 'rede-crista';
+  // David (27/12/2026): ao entrar na aba, só o carrossel.
+  // O detalhe só aparece depois de tocar na igreja escolhida.
+  var igrejas = [], posts = [], selecionadaId = null;
   var painel = null; // 'feed' | 'anuncios' | 'ovelhas' | 'formulario' | null
   var editandoId = null, compositorAberto = false;
   var buscaIgreja = ''; // item 17: procurar pelo nome ou @ do pastor
@@ -79,8 +85,23 @@
     '.ig-card-criar i{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;border:3px solid var(--primaria);font-style:normal;font-size:44px;line-height:1;margin-bottom:14px}',
     '.ig-card-criar b{color:var(--titulo);font-size:17px;line-height:1.3}',
     '.ig-card-criar span{color:var(--texto-suave);font-size:13px;margin-top:6px;line-height:1.4}',
-    '.ig-detalhe{margin-top:18px;background:var(--cartao);border:1px solid var(--borda);border-radius:22px;overflow:hidden}',
+    // David (27/12/2026): botão largo embaixo do carrossel,
+    // além do card + no fim — com muitas igrejas, fica fácil
+    // pro dedo sem precisar deslizar até o último card.
+    '.ig-criar-abaixo{width:100%;min-height:60px;margin-top:2px;border-radius:18px;border:1.5px solid var(--destaque);background:var(--primaria);color:var(--sobre-primaria);font-size:16.5px;font-weight:800;cursor:pointer;font-family:var(--fonte-app);display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 16px;box-shadow:0 6px 16px rgba(0,0,0,.18)}',
+    '.ig-criar-abaixo:active{transform:scale(.99)}',
+    '.ig-criar-abaixo i{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--destaque);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px;line-height:1}',
+    '.ig-detalhe{position:relative;margin-top:18px;background:var(--cartao);border:1px solid var(--borda);border-radius:22px;overflow:hidden}',
+    '.ig-fechar-detalhe{position:absolute;top:12px;right:12px;z-index:3;min-height:42px;border-radius:999px;border:1px solid var(--borda);background:var(--cartao);color:var(--titulo);font-size:14px;font-weight:800;cursor:pointer;font-family:var(--fonte-app);padding:8px 15px;box-shadow:0 4px 12px rgba(0,0,0,.2)}',
     '.ig-capa{width:100%;aspect-ratio:16/8;object-fit:cover;display:block}',
+    '.ig-capa-caixa{position:relative}',
+    // David (27/12/2026): ser ovelha é um botão círculo
+    // pequeno com desenho de ovelha, sobre a capa.
+    '.ig-ovelha-circulo{position:absolute;right:12px;bottom:12px;z-index:3;width:52px;height:52px;border-radius:50%;border:1.5px solid var(--destaque);background:var(--cartao);color:var(--primaria);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.28);padding:0}',
+    '.ig-ovelha-circulo:active{transform:scale(.96)}',
+    '.ig-ovelha-circulo.ativo{background:var(--primaria);color:var(--sobre-primaria)}',
+    '.ig-ovelha-circulo:disabled{opacity:.55;cursor:default}',
+    '.ig-ovelha-circulo svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
     '.ig-detalhe-corpo{padding:14px}',
     '.ig-detalhe-corpo h3{margin:0;color:var(--titulo);font-size:21px}',
     '.ig-responsaveis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}',
@@ -98,20 +119,29 @@
     '.ig-info div{color:var(--texto);font-size:14px;line-height:1.55}',
     '.ig-info b{color:var(--titulo)}',
     '.ig-ensino{margin:14px 0;background:var(--fundo-suave);border:1px dashed var(--primaria);border-radius:16px;padding:12px;color:var(--texto);font-size:14px;line-height:1.55}',
-    // Item 8: Feed/Anúncios/Ovelhas e Ovelha/Perfil/Sair, 3 iguais.
+    // Botões no padrão Rede Cristã: alinhados, ícone desenhado
+    // em esfera, sem colorido solto; Sair discreto.
     '.ig-botoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}',
-    '.ig-botoes-2{margin-top:8px}',
-    '.ig-botoes button,.ig-editar{min-height:52px;min-width:0;border-radius:999px;border:1.5px solid var(--primaria);background:transparent;color:var(--primaria);font-size:14.5px;font-weight:800;cursor:pointer;font-family:var(--fonte-app);padding:6px 4px;line-height:1.25}',
-    '.ig-botoes button.ativo{background:var(--primaria);color:var(--sobre-primaria)}',
-    '.ig-botoes button.sair{border-color:#b3261e;color:#b3261e}',
+    '.ig-botoes-2{margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr))}',
+    '.ig-botoes-2.sem-perfil{grid-template-columns:minmax(0,1fr)}',
+    '.ig-botoes button,.ig-editar{min-height:64px;min-width:0;border-radius:18px;border:1px solid var(--borda);background:var(--fundo-suave);color:var(--titulo);font-size:14px;font-weight:800;cursor:pointer;font-family:var(--fonte-app);padding:9px 4px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}',
+    '.ig-botoes button:active,.ig-editar:active{transform:scale(.98)}',
+    '.ig-botoes button.ativo{background:var(--primaria);border-color:var(--primaria);color:var(--sobre-primaria)}',
+    '.ig-botoes button.sair{color:var(--texto-suave)}',
     '.ig-botoes button:disabled{opacity:.45;cursor:default}',
-    '.ig-minha{display:block;font-size:10.5px;font-weight:800;margin-top:2px}',
+    '.ig-botao-icone{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--destaque);color:var(--primaria);display:flex;align-items:center;justify-content:center}',
+    '.ig-botoes button.ativo .ig-botao-icone{color:var(--sobre-primaria);border-color:var(--destaque)}',
+    '.ig-botao-icone svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}',
+    '.ig-minha{display:block;font-size:10.5px;font-weight:800;color:var(--destaque)}',
     '.ig-ovelha-linha{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--borda)}',
     '.ig-ovelha-linha:last-child{border-bottom:0}',
     '.ig-ovelha-linha .ig-resp-foto{width:42px;height:42px;margin:0;flex:none}',
     '.ig-ovelha-linha b{color:var(--titulo);display:block;line-height:1.25}',
     '.ig-ovelha-linha span{color:var(--texto-suave);font-size:12.5px}',
-    '.ig-editar{width:100%;margin-bottom:10px}',
+    '.ig-ovelha-quem{min-width:0;flex:1}',
+    '.ig-presenca{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9aa3ad;margin-right:6px;vertical-align:1px}',
+    '.ig-presenca.online{background:#2e9e5b}',
+    '.ig-editar{width:100%;margin-bottom:10px;min-height:56px;flex-direction:row;gap:10px}',
     '.ig-gaveta{margin-top:14px;border-top:1px solid var(--borda);padding-top:14px;position:relative}',
     '.ig-balao{width:100%;display:flex;align-items:center;gap:10px;background:var(--fundo-suave);border:1px solid var(--borda);border-radius:999px;padding:8px 14px 8px 8px;color:var(--texto-suave);font-size:14.5px;cursor:pointer;font-family:var(--fonte-app);text-align:left}',
     '.ig-compositor textarea,.ig-form input,.ig-form textarea,.ig-form select,.ig-comentario-form input{width:100%;box-sizing:border-box;border:1px solid var(--borda);border-radius:14px;background:var(--fundo-suave);color:var(--texto);padding:11px 12px;font-size:15px;font-family:var(--fonte-app)}',
@@ -177,6 +207,28 @@
     if (classe) e.className = classe;
     if (texto != null) e.textContent = texto;
     return e;
+  }
+  // Ícones desenhados dos botões (sem emoji), padrão Rede Cristã.
+  var ICONES_IGREJA = {
+    feed: '<path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/>',
+    anuncios: '<path d="m3 11 14-5v12L3 13z"/><path d="M7 13v5a2 2 0 0 0 4 0v-3.5"/><path d="M20 9a4 4 0 0 1 0 6"/>',
+    ovelhas: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.4 2.7-5 5.5-5s4.9 1.6 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 15.2c2.2.2 3.6 1.7 4 4.3"/>',
+    ovelha: '<circle cx="8" cy="11" r="3"/><circle cx="11.5" cy="8.5" r="3.2"/><circle cx="15" cy="10" r="2.8"/><path d="M6 14.5c2 1.6 8 1.8 10.5.2"/><circle cx="18" cy="12.5" r="2.1"/><path d="M16.8 10.8c-.8-1.2-2.2-1.4-3-.6M8.5 16.5V20M14.5 16.5V20"/><circle cx="18.6" cy="12.2" r=".4" fill="currentColor" stroke="none"/>',
+    pastor: '<path d="M12 3v4M10 5h4"/><path d="M5 21v-8l7-5 7 5v8z"/><path d="M10 21v-5h4v5"/>',
+    perfil: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.8 3.4-5.6 7-5.6s6.2 1.8 7 5.6"/>',
+    sair: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+    editar: '<path d="M17 3.5a2.8 2.8 0 1 1 4 4L8 20.5l-5 1 1-5z"/><path d="m14.5 6 4 4"/>'
+  };
+  function iconeBotao(nome) {
+    var span = el('span', 'ig-botao-icone');
+    span.setAttribute('aria-hidden', 'true');
+    span.innerHTML = '<svg viewBox="0 0 24 24">' +
+      (ICONES_IGREJA[nome] || '') + '</svg>';
+    return span;
+  }
+  function rotuloBotao(botao, icone, texto) {
+    botao.append(iconeBotao(icone), el('span', '', texto));
+    return botao;
   }
   function conta() {
     try { return typeof contaAtual === 'function' ? contaAtual() : null; }
@@ -371,13 +423,11 @@
         'do feed e podem remover o que não for bom. ❤️‍🔥', capaPadrao()),
       post('ig-seed-feed-ovelha', 'feed', '',
         'Como ser ovelha de uma igreja 🐑\n\n' +
-        'Aqui nesta igreja de exemplo o botão Ovelha não funciona: ' +
-        'ele só mostra o aviso de que é um exemplo, sem dar selo e ' +
-        'sem virar a sua igreja.\n\n' +
-        'Numa igreja de verdade, aperte o botão Ovelha e pronto: ' +
+        'Numa igreja de verdade, aperte o botão redondo com ' +
+        'desenho de ovelha na capa e pronto: ' +
         'aprovação na hora, sem esperar ninguém. Você só pode ser ' +
-        'ovelha de uma igreja. Se apertar de novo, ou no botão Sair ' +
-        '(vermelho), você deixa de ser ovelha. No botão Ovelhas você ' +
+        'ovelha de uma igreja. Se apertar de novo, ou no botão Sair, ' +
+        'você deixa de ser ovelha. No botão Ovelhas você ' +
         'vê quem são as ovelhas da igreja.'),
       post('ig-seed-c1', 'comunicado', 'Culto hoje 19:00',
         'Exemplo de anúncio: venha adorar com a gente. Traga sua Bíblia e um amigo!',
@@ -386,8 +436,8 @@
         'Exemplo de anúncio: domingo às 8h30. Um tempo para aprender a Palavra juntos.'),
       post('ig-seed-c3', 'comunicado', 'Como funcionam os Anúncios',
         'Nos Anúncios só os pastores da igreja publicam: culto, escola bíblica, ' +
-        'campanha, pedido de oração. Para criar a sua igreja, deslize o ' +
-        'carrossel até o último card, o de +, e toque nele. Lá você coloca ' +
+        'campanha, pedido de oração. Para criar a sua igreja, toque no ' +
+        'botão + Criar igreja embaixo do carrossel. Lá você coloca ' +
         'nome, capa, endereço, cidade, ministério e os pastores (até 4).')
     ];
   }
@@ -489,9 +539,16 @@
       });
     });
   }
-  // Item 2: a ordem do carrossel termina SEMPRE no card +.
+  // David (27/12/2026): a igreja de exemplo/sistema fica
+  // fixa SEMPRE em primeiro no carrossel, pra ensinar quem
+  // chega, mesmo quando encher de igrejas. Na busca ela
+  // segue em primeiro quando aparece no resultado. Item 2:
+  // a ordem termina SEMPRE no card + de criar igreja.
   function ordemCarrossel(lista, termo) {
-    return filtrarIgrejas(lista, termo).concat([{ criar: true }]);
+    var filtradas = filtrarIgrejas(lista, termo);
+    var exemplo = filtradas.filter(ehSistema);
+    var outras = filtradas.filter(function (i) { return !ehSistema(i); });
+    return exemplo.concat(outras, [{ criar: true }]);
   }
   function normalizarPost(p) {
     // Posts de exemplo guardados de antes: autor vira o sistema
@@ -513,7 +570,21 @@
       criado_em: p.criado_em || new Date().toISOString() };
   }
   function selecionada() {
-    return igrejas.find(function (i) { return i.id === selecionadaId; }) || igrejas[0] || null;
+    if (!selecionadaId) return null;
+    return igrejas.find(function (i) { return i.id === selecionadaId; }) || null;
+  }
+  function limparDetalhe() {
+    selecionadaId = null; painel = null; editandoId = null;
+    compositorAberto = false; anuncioAberto = null;
+    comentariosAbertos = {}; fotoPostPendente = '';
+    fotoComunicadoPendente = '';
+  }
+  function fecharDetalhe() {
+    limparDetalhe();
+    renderizar();
+    var carrossel = document.getElementById('ig-carrossel-caixa');
+    if (carrossel)
+      carrossel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function mesmoUsuario(a, b) {
     return !!a && !!b && String(a).replace(/^@/, '').toLowerCase() ===
@@ -535,6 +606,52 @@
   function podeGerenciar(igreja) {
     if (ehResponsavel(igreja)) return true;
     return ehSistema(igreja) && ehCriadorConta();
+  }
+  // David (27/12/2026): o perfil da igreja já está aberto no
+  // detalhe; o botão Perfil só aparece pro criador/dono.
+  // Na igreja do sistema, dono é a conta criador; numa igreja
+  // de verdade, quem criou (id/@ gravados na criação). Igreja
+  // antiga sem criador gravado: o primeiro responsável é o dono.
+  function ehDonoIgreja(igreja) {
+    var c = conta(); if (!c || !igreja) return false;
+    if (ehSistema(igreja)) return ehCriadorConta();
+    if (igreja.criador_id || igreja.criador_usuario)
+      return !!((igreja.criador_id && c.id &&
+          String(igreja.criador_id) === String(c.id)) ||
+        mesmoUsuario(igreja.criador_usuario, c.usuario));
+    var primeiro = (igreja.responsaveis || [])[0];
+    return !!(primeiro && ((primeiro.id && c.id &&
+        String(primeiro.id) === String(c.id)) ||
+      mesmoUsuario(primeiro.usuario, c.usuario)));
+  }
+  // Presença global (canal rede-presenca-convites no index):
+  // quem está com a Rede aberta agora, por id e @.
+  function pessoasOnlineRede() {
+    try {
+      if (typeof window.RC_PESSOAS_ONLINE === 'function')
+        return window.RC_PESSOAS_ONLINE() || {};
+    } catch (e) {}
+    return {};
+  }
+  function ovelhaOnline(ovelha, online) {
+    if (ovelha.eu) return true;
+    return Object.keys(online).some(function (chave) {
+      var p = online[chave] || {};
+      return (ovelha.id && String(p.id || chave) === String(ovelha.id)) ||
+        mesmoUsuario(p.usuario, ovelha.usuario);
+    });
+  }
+  // David (27/12/2026): na lista Ovelhas, a primeira sempre
+  // é a própria pessoa; as demais, online antes de offline.
+  function ordenarOvelhas(lista) {
+    var online = pessoasOnlineRede();
+    return (lista || []).map(function (ovelha) {
+      return Object.assign({}, ovelha,
+        { online: ovelhaOnline(ovelha, online) });
+    }).sort(function (a, b) {
+      return (b.eu - a.eu) || (b.online - a.online) ||
+        String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR');
+    });
   }
   function exigirConta(acao) {
     if (conta()) return true;
@@ -617,8 +734,11 @@
       if (!posts.find(function (p) { return p.id === exemplo.id; }))
         posts.push(normalizarPost(exemplo));
     });
-    if (!igrejas.find(function (i) { return i.id === selecionadaId; }))
-      selecionadaId = igrejas[0] ? igrejas[0].id : 'rede-crista';
+    // Recarregar nunca abre uma igreja sozinho: sem toque no
+    // card, continua só o carrossel. Se a aberta sumiu, fecha.
+    if (selecionadaId &&
+        !igrejas.find(function (i) { return i.id === selecionadaId; }))
+      limparDetalhe();
     carregou = true; carregando = false;
     gravarLocal(); // guarda já limpo (sem pastor na igreja do sistema)
     renderizar();
@@ -701,6 +821,9 @@
   }
   function abrirFormulario(editando) {
     if (!editando && !exigirConta('criar sua igreja')) return;
+    // Criar é caminho próprio, sem detalhe de outra igreja
+    // aberto atrás; editar volta pro detalhe da mesma igreja.
+    selecionadaId = editando ? editando.id : null;
     editandoId = editando ? editando.id : null;
     capaPendente = editando ? editando.capa : '';
     painel = 'formulario'; compositorAberto = false;
@@ -781,6 +904,7 @@
     caixa.appendChild(busca);
 
     var carCaixa = el('div', 'ig-carrossel-caixa');
+    carCaixa.id = 'ig-carrossel-caixa';
     var car = el('div', 'ig-carrossel');
     desenharCarrossel(car);
     busca.oninput = function () {
@@ -796,13 +920,70 @@
     carCaixa.append(car, esq, dir);
     caixa.appendChild(carCaixa);
 
+    // Mesmo formulário do card + no fim do carrossel, num
+    // botão largo embaixo dele, fácil de tocar.
+    var criarAbaixo = el('button', 'ig-criar-abaixo');
+    criarAbaixo.type = 'button';
+    criarAbaixo.setAttribute('aria-label', 'Criar igreja');
+    criarAbaixo.append(el('i', '', '+'),
+      el('span', '', 'Criar igreja'));
+    criarAbaixo.onclick = function () { abrirFormulario(null); };
+    caixa.appendChild(criarAbaixo);
+
     var igreja = selecionada();
-    if (!igreja) return;
+    if (!igreja) {
+      // Sem igreja tocada, nada de detalhe. Só o formulário
+      // de criar aparece, porque foi o card + que chamou.
+      if (painel === 'formulario' && !editandoId) {
+        var caixaForm = el('div', 'ig-detalhe');
+        var corpoForm = el('div', 'ig-detalhe-corpo');
+        corpoForm.appendChild(formularioIgreja());
+        caixaForm.appendChild(corpoForm);
+        caixa.appendChild(caixaForm);
+      }
+      return;
+    }
+    var estado = estadoOvelha(igreja);
     var det = el('div', 'ig-detalhe'); det.id = 'ig-detalhe';
+    var fechar = el('button', 'ig-fechar-detalhe', '‹ Igrejas');
+    fechar.type = 'button';
+    fechar.setAttribute('aria-label',
+      'Fechar o detalhe e voltar às igrejas');
+    fechar.onclick = fecharDetalhe;
+    det.appendChild(fechar);
     var capa = el('img', 'ig-capa'); capa.src = igreja.capa || capaPadrao();
     capa.alt = 'Capa de ' + igreja.nome;
     if (ehSistema(igreja)) capa.style.objectPosition = 'center 18%';
-    det.appendChild(capa);
+    var capaCaixa = el('div', 'ig-capa-caixa');
+    capaCaixa.appendChild(capa);
+    // Ser ovelha: círculo pequeno com desenho de ovelha na
+    // capa, só onde funciona (igreja de verdade; na de
+    // exemplo não entra, como David pediu antes).
+    if (!ehSistema(igreja)) {
+      var botaoOvelha = el('button',
+        'ig-ovelha-circulo' + (estado.souOvelha ? ' ativo' : ''));
+      botaoOvelha.type = 'button';
+      botaoOvelha.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+        ICONES_IGREJA.ovelha + '</svg>';
+      botaoOvelha.disabled = estado.souPastor;
+      botaoOvelha.setAttribute('aria-pressed',
+        estado.souOvelha ? 'true' : 'false');
+      botaoOvelha.setAttribute('aria-label', estado.souPastor
+        ? 'Você é pastor(a) desta igreja'
+        : estado.souOvelha
+          ? 'Você é ovelha desta igreja. Toque de novo para sair.'
+          : 'Ser ovelha desta igreja');
+      botaoOvelha.title = botaoOvelha.getAttribute('aria-label');
+      botaoOvelha.onclick = function () {
+        if (!exigirConta('ser ovelha desta igreja')) return;
+        if (window.RC_SELOS && RC_SELOS.alternarOvelha)
+          RC_SELOS.alternarOvelha(igreja);
+        renderizar();
+      };
+      capaCaixa.appendChild(botaoOvelha);
+    }
+    det.appendChild(capaCaixa);
     var corpo = el('div', 'ig-detalhe-corpo');
     corpo.appendChild(el('h3', '', igreja.nome));
 
@@ -845,31 +1026,28 @@
       corpo.appendChild(el('div', 'ig-ensino',
         '⛪ Esta é a igreja de exemplo do sistema, feita para ensinar ' +
         'como funciona — principalmente quem está chegando agora. ' +
-        'Aqui o botão Ovelha não funciona, porque é só um exemplo. ' +
         'Olhe o Feed e os Anúncios aqui embaixo e, quando quiser a sua, ' +
-        'toque no card de + no fim do carrossel para criar a sua igreja.'));
+        'toque no botão + Criar igreja embaixo do carrossel.'));
     }
 
     if (podeGerenciar(igreja)) {
-      var editar = el('button', 'ig-editar',
-        ehSistema(igreja) ? 'Editar igreja de exemplo (teste do criador)'
-          : 'Editar igreja');
+      var editar = rotuloBotao(el('button', 'ig-editar'), 'editar',
+        ehSistema(igreja) ? 'Editar igreja de exemplo' : 'Editar igreja');
       editar.type = 'button';
       editar.onclick = function () { abrirFormulario(igreja); };
       corpo.appendChild(editar);
     }
 
     // Item 8: Feed / Anúncios / Ovelhas.
-    var estado = estadoOvelha(igreja);
     var botoes = el('div', 'ig-botoes');
     [['feed', 'Feed'], ['anuncios', 'Anúncios'], ['ovelhas', 'Ovelhas']]
       .forEach(function (par) {
-        var b = el('button', painel === par[0] ? 'ativo' : '');
+        var b = rotuloBotao(el('button', painel === par[0] ? 'ativo' : ''),
+          par[0], par[1]);
         b.type = 'button';
-        b.appendChild(document.createTextNode(par[1]));
         // "Minha igreja" fica no botão Ovelhas, não no card.
         if (par[0] === 'ovelhas' && estado.souOvelha)
-          b.appendChild(el('span', 'ig-minha', '🐑 Minha igreja'));
+          b.appendChild(el('span', 'ig-minha', 'Minha igreja'));
         b.setAttribute('aria-expanded', painel === par[0] ? 'true' : 'false');
         b.onclick = function () {
           painel = painel === par[0] ? null : par[0];
@@ -879,35 +1057,17 @@
       });
     corpo.appendChild(botoes);
 
-    // Item 8: Ovelha / Perfil / Sair (Sair vermelho).
-    var botoes2 = el('div', 'ig-botoes ig-botoes-2');
-    var botaoOvelha = el('button', estado.souOvelha ? 'ativo' : '',
-      estado.souPastor ? '⛪ Pastor'
-        : estado.souOvelha ? '🐑 Ovelha ✓' : '🐑 Ovelha');
-    botaoOvelha.type = 'button';
-    botaoOvelha.disabled = estado.souPastor;
-    botaoOvelha.title = ehSistema(igreja)
-      ? 'Essa igreja é só um exemplo.'
-      : estado.souPastor
-        ? 'Você é pastor(a) desta igreja'
-        : estado.souOvelha
-          ? 'Você é ovelha desta igreja. Toque de novo para sair.'
-          : 'Ser ovelha desta igreja (aprovação na hora)';
-    botaoOvelha.onclick = function () {
-      // Única igreja assim: Ovelha aqui só avisa, não concede
-      // selo nem faz de ninguém ovelha dela.
-      if (ehSistema(igreja)) { avisoTela('Essa igreja é só um exemplo.'); return; }
-      if (!exigirConta('ser ovelha desta igreja')) return;
-      if (window.RC_SELOS && RC_SELOS.alternarOvelha)
-        RC_SELOS.alternarOvelha(igreja);
-      renderizar();
-    };
-    var botaoPerfil = el('button', '', 'Perfil');
+    // Perfil só pro criador/dono (o perfil já está aberto
+    // acima); Sair fica pra quem é ovelha/pastor sair.
+    var mostrarPerfil = ehDonoIgreja(igreja);
+    var botoes2 = el('div', 'ig-botoes ig-botoes-2' +
+      (mostrarPerfil ? '' : ' sem-perfil'));
+    var botaoPerfil = rotuloBotao(el('button'), 'perfil', 'Perfil');
     botaoPerfil.type = 'button';
     botaoPerfil.onclick = function () {
       det.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
-    var botaoSair = el('button', 'sair', 'Sair');
+    var botaoSair = rotuloBotao(el('button', 'sair'), 'sair', 'Sair');
     botaoSair.type = 'button';
     // Item 9 (v82): pastor (e moderador pastor/ovelha) também
     // consegue sair — antes o Sair ficava apagado pra pastor.
@@ -921,7 +1081,8 @@
         RC_SELOS.sairOvelha(igreja);
       renderizar();
     };
-    botoes2.append(botaoOvelha, botaoPerfil, botaoSair);
+    if (mostrarPerfil) botoes2.appendChild(botaoPerfil);
+    botoes2.appendChild(botaoSair);
     corpo.appendChild(botoes2);
 
     if (painel === 'feed') corpo.appendChild(gavetaFeed(igreja));
@@ -961,7 +1122,7 @@
     var gaveta = el('div', 'ig-gaveta');
     if (ehSistema(igreja)) {
       gaveta.appendChild(el('p', 'ig-vazio',
-        '🐑 Essa igreja é só um exemplo. O botão Ovelha funciona ' +
+        'Essa igreja é só um exemplo. Ser ovelha funciona ' +
         'nas igrejas de verdade: escolha uma no carrossel ou crie ' +
         'a sua no card de +.'));
       gaveta.appendChild(botaoRecolher());
@@ -978,15 +1139,22 @@
     } catch (e) {}
     if (!lista.length) {
       gaveta.appendChild(el('p', 'ig-vazio',
-        'Ainda não tem ovelha aqui. Aperte o botão Ovelha e seja a primeira!'));
+        'Ainda não tem ovelha aqui. Aperte o botão redondo ' +
+        'com desenho de ovelha na capa e seja a primeira!'));
     }
-    lista.forEach(function (ovelha) {
+    // Você primeiro sempre; depois online, depois offline.
+    ordenarOvelhas(lista).forEach(function (ovelha) {
       var linha = el('div', 'ig-ovelha-linha');
       linha.appendChild(avatarEl(ovelha.nome || '?', ovelha.foto || ''));
-      var quem = el('div');
+      var quem = el('div', 'ig-ovelha-quem');
+      var detalhe = el('span');
+      detalhe.append(el('i', 'ig-presenca' +
+          (ovelha.online ? ' online' : '')),
+        document.createTextNode(
+          (ovelha.usuario ? '@' + ovelha.usuario + ' · ' : '') +
+          (ovelha.online ? 'online' : 'offline')));
       quem.append(el('b', '', (ovelha.nome || 'Ovelha') +
-          (ovelha.eu ? ' (você)' : '')),
-        el('span', '', ovelha.usuario ? '@' + ovelha.usuario : '🐑 Ovelha'));
+          (ovelha.eu ? ' (você)' : '')), detalhe);
       linha.appendChild(quem);
       gaveta.appendChild(linha);
     });
@@ -1370,14 +1538,14 @@
     // Item 8 (v82): na de exemplo, só a conta criador, pra teste.
     if (editando && !podeGerenciar(editando)) {
       return el('p', 'ig-vazio', ehSistema(editando)
-        ? 'Esta é a igreja de exemplo do sistema. Só a conta criador edita ela, pra teste.'
+        ? 'Esta é a igreja de exemplo do sistema.'
         : 'Só os pastores desta igreja podem editar o perfil dela.');
     }
     var ehExemplo = !!(editando && ehSistema(editando));
     var form = el('div', 'ig-gaveta ig-form');
     form.id = 'ig-formulario';
     form.appendChild(el('h3', '', ehExemplo
-      ? 'Editar igreja de exemplo (teste do criador)'
+      ? 'Editar igreja de exemplo'
       : editando ? 'Editar igreja' : 'Criar igreja digital'));
     if (ehExemplo)
       form.appendChild(el('p', 'ig-vazio',
@@ -1436,7 +1604,7 @@
       : { nome: c ? c.nome : '', usuario: c ? c.usuario : '', titulo: 'Local' };
     form.appendChild(el('p', 'ig-vazio',
       '1. Pr. ' + primeiro.nome +
-      (primeiro.usuario ? ' (@' + primeiro.usuario + ')' : '') + ' — criador'));
+      (primeiro.usuario ? ' (@' + primeiro.usuario + ')' : '')));
     var tituloPrimeiro = seletorTitulo(primeiro.titulo || 'Local');
     form.appendChild(tituloPrimeiro);
     var campos = [];
@@ -1534,9 +1702,23 @@
     document.head.appendChild(estilo);
     renderizar();
     carregar();
+    // Presença mudou: se a lista Ovelhas está aberta, reordena
+    // online/offline na hora (sem atrapalhar quem está buscando).
+    window.addEventListener('rc-presenca-online', function () {
+      if (painel !== 'ovelhas' || !selecionadaId) return;
+      var ativo = document.activeElement;
+      if (ativo && ativo.classList &&
+          ativo.classList.contains('ig-busca')) return;
+      renderizar();
+    });
     document.addEventListener('click', function (ev) {
       var botao = ev.target.closest && ev.target.closest('nav button[data-aba="igreja"]');
-      if (botao) setTimeout(function () { carregar(); }, 60);
+      if (!botao) return;
+      // Entrar na aba sempre começa só no carrossel; o detalhe
+      // anterior não reabre sem tocar numa igreja de novo.
+      limparDetalhe();
+      renderizar();
+      setTimeout(function () { carregar(); }, 60);
     });
   }
   if (document.readyState === 'loading')
@@ -1547,7 +1729,8 @@
     _teste: { filtrarIgrejas: filtrarIgrejas, ordemCarrossel: ordemCarrossel,
       normalizarIgreja: normalizarIgreja, pastorLocal: pastorLocal,
       ehSistema: ehSistema, podeGerenciar: podeGerenciar,
-      ehCriadorConta: ehCriadorConta, TITULOS: TITULOS },
+      ehCriadorConta: ehCriadorConta, ehDonoIgreja: ehDonoIgreja,
+      ordenarOvelhas: ordenarOvelhas, TITULOS: TITULOS },
     estado: function () { return { igrejas: igrejas.length, posts: posts.length,
       nuvem: nuvem, selecionadaId: selecionadaId }; } };
 })();

@@ -1,4 +1,6 @@
 // ===== Que Desenho É Esse? (jogo animado multiplayer) =====
+// Padrao da Rede Crista (interface, sala, mesa, pause, layout):
+// ver PADRAO-REDE-CRISTA.md na raiz do repo antes de mexer.
 // Gartic bíblico do David: tema bíblico, objetos da Bíblia. O
 // desenhista sorteado escolhe 1 palavra entre 4 opções e desenha
 // em 1 minuto; os outros veem o desenho em tempo real e adivinham
@@ -200,7 +202,7 @@ var CSS_JD=[
 '.jdes-btn-redondo{width:46px;height:46px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.92);color:#5c3405;font-size:17px;cursor:pointer;line-height:1}',
 '.jdes-btn-redondo.jdes-mic-ligado{background:#2e8a4f;color:#fff;border-color:#bff0cf}',
 '.jdes-btn-redondo.jdes-falando{box-shadow:0 0 0 4px rgba(46,204,113,.85)}',
-'.jdes-corpo{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 12px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;-webkit-overflow-scrolling:touch}',
+'.jdes-corpo{flex:1;min-height:0;overflow-y:auto;overflow-x:clip;overscroll-behavior:contain;padding:4px 12px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;-webkit-overflow-scrolling:touch}',
 '.jdes-cartao{background:rgba(255,255,255,.97);color:#4a2c05;border-radius:18px;padding:16px;max-width:620px;margin:8px auto;box-shadow:0 10px 26px rgba(90,45,0,.35);box-sizing:border-box;overflow-wrap:break-word}',
 '.jdes-cartao h3{margin:2px 0 8px;font-size:19px;color:#5c3405}',
 '.jdes-tag{letter-spacing:2px;font-size:11.5px;font-weight:800;color:#b7791f;margin:0}',
@@ -274,7 +276,7 @@ var CSS_JD=[
 '.jdes-sala-slogan{display:block;font-size:12px;font-weight:700;opacity:.92;margin-top:2px}',
 '.jdes-sala-pill{display:flex;justify-content:center;margin:8px auto 2px}',
 '.jdes-sala-pill span{background:rgba(255,255,255,.92);color:#8a4b12;border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.2);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-'.jdes-tela .jdes-corpo .jdes-mesa-redonda{position:relative;aspect-ratio:1;width:min(94vw,420px);margin:8px auto 2px;padding:0;box-sizing:border-box;border-radius:24px;background:linear-gradient(180deg,#06333d,#0b5563);border:1.5px solid rgba(232,197,106,.55);box-shadow:0 6px 14px rgba(4,18,38,.30)}',
+'.jdes-tela .jdes-corpo .jdes-mesa-redonda{position:relative;aspect-ratio:1;width:min(100%,420px);margin:8px auto 2px;padding:0;box-sizing:border-box;border-radius:24px;background:linear-gradient(180deg,#06333d,#0b5563);border:1.5px solid rgba(232,197,106,.55);box-shadow:0 6px 14px rgba(4,18,38,.30)}',
 '.jdes-tela .jdes-corpo .jdes-mesa-redonda .jdes-centro-mesa{position:absolute;left:50%;top:50%;width:54%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 25%,#14606e,#08424e);border:3px solid #e8c56a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#f2d67e;min-width:0;padding:10px 4px;box-sizing:border-box}',
 '.jdes-mesa-redonda .jdes-centro-mesa svg{width:36px;height:36px;fill:none;stroke:#f2d67e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
 '.jdes-mesa-redonda .jdes-centro-mesa span{font-size:11px;font-weight:900;letter-spacing:3px;color:#ffd54f}',
@@ -392,7 +394,7 @@ var CSS_JD=[
 '.jdes-motivo-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}',
 '.jdes-motivo-chips button{border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:8px 13px;font-size:14px;cursor:pointer}',
 '.jdes-aviso-voz{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:9;width:max-content;max-width:92vw;box-sizing:border-box;background:rgba(70,38,5,.95);color:#fff;border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:700;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.4)}',
-'.jdes-painel{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(60,32,2,.55);padding:16px;box-sizing:border-box}',
+'.jdes-painel-fundo{position:fixed;inset:0;z-index:1002;background:rgba(6,25,48,.62);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow:hidden}',
 '.jdes-caixa{background:rgba(43,26,8,.97);color:#fdf3e3;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:20px 22px;max-width:620px;width:100%;max-height:94dvh;overflow:auto;overflow-wrap:break-word;box-shadow:0 18px 50px rgba(0,0,0,.5);box-sizing:border-box}',
 '.jdes-caixa h3{margin:4px 0 8px;font-size:20px;color:#fff}',
 '.jdes-caixa .jdes-tag{color:#ffd94d}',
@@ -468,7 +470,7 @@ var CSS_JD=[
  '.jdes-inicio .jdes-chips{margin:6px 0 0;gap:6px}',
  '.jdes-inicio .jdes-chip{flex:1 1 0;min-width:0;min-height:42px;padding:8px 4px;font-size:13px;text-align:center}',
  '.jdes-menu-btn{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;font-size:22px;font-weight:800;cursor:pointer;line-height:1;box-shadow:0 4px 16px rgba(0,0,0,.22)}',
- '.jdes-menu-padrao{background:linear-gradient(180deg,#0a1f3d,#123a6d)!important;color:#fff;border:1px solid rgba(232,197,106,.45);border-radius:24px;padding:22px 18px;max-width:420px;box-shadow:0 18px 44px rgba(0,0,0,.45)}',
+ '.jdes-menu-padrao{background:linear-gradient(180deg,#0a1f3d,#123a6d)!important;color:#fff;border:1px solid rgba(232,197,106,.45);border-radius:24px;padding:22px 18px;width:100%;max-width:420px;max-height:88dvh;overflow:auto;box-sizing:border-box;box-shadow:0 18px 44px rgba(0,0,0,.45)}',
 '.jdes-menu-padrao h3{font-size:19px;margin:0 0 4px;color:#fff}',
 '.jdes-menu-sub{color:#9db8dd;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;margin:0 0 16px}',
 '.jdes-menu-item{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;cursor:pointer;border:1.5px solid rgba(232,197,106,.45);background:rgba(255,255,255,.07);color:#fff;border-radius:16px;padding:16px;margin:0 0 10px;font-size:16px;font-weight:800}',
@@ -579,7 +581,7 @@ var CSS_LIMPO_SALA_PARTIDA=[
 '.jdes-inicio-limpo .jdes-jogar-grande svg{fill:currentColor;stroke:none}',
 '.jdes-inicio-limpo .jdes-pesquisar-painel{background:linear-gradient(165deg,#fffdf6,#f6efdc)}',
 '.jdes-sala-padrao-wrap{max-width:520px}',
-'.jdes-tela .jdes-corpo .jdes-mesa-redonda{width:min(94vw,420px)}',
+'.jdes-tela .jdes-corpo .jdes-mesa-redonda{width:min(100%,420px)}',
 '.jdes-sala-info{text-align:center;margin:6px 0;font-size:13.5px;font-weight:800}',
 '.jdes-sala-tamanho{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px 0 2px}',
 '.jdes-sala-tamanho-rotulo{width:100%;text-align:center;font-size:13.5px;font-weight:900}',
@@ -587,6 +589,9 @@ var CSS_LIMPO_SALA_PARTIDA=[
 // esfera branca com tres pontinhos, canto superior direito,
 // na intro, no lobby e na partida. Sem engrenagem/sol.
 '.jdes-menu-cristao-btn{width:44px!important;height:44px!important;flex:none;border-radius:50%!important;border:1px solid rgba(20,30,45,.14)!important;background:rgba(255,255,255,.97)!important;color:#14181f!important;font-size:19px!important;font-weight:900;cursor:pointer;line-height:1;box-shadow:0 4px 16px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;padding:0;margin-left:auto}',
+'.jdes-inicio-topo-limpo .jdes-menu-cristao-btn,.jdes-sala-topo .jdes-menu-cristao-btn,.jdes-fim-menu{position:fixed;top:calc(8px + env(safe-area-inset-top));right:max(10px,calc(50% - 250px));z-index:1000}',
+'.jdes-sala-topo{padding-right:56px}',
+'.jdes-painel-fundo .jdes-caixa{max-height:100%}',
 '.jdes-sala-topo{padding-left:56px}',
 // Quantos jogadores (David, 27/12/2026): titulo uma vez e
 // esferas so com o numero, alinhadas de 4 em 4 (sala de
@@ -601,7 +606,7 @@ var CSS_LIMPO_SALA_PARTIDA=[
 '.jdes-chat-sala-msgs{max-height:96px}',
 '.jdes-partida-limpa{width:min(100%,520px);margin-left:auto;margin-right:auto;box-sizing:border-box}',
 '.jdes-partida-limpa .jdes-aviso{text-align:center;min-height:20px;margin:4px 0;font-weight:800}',
-'.jdes-tela:has(.jdes-teclado-aberto) .jdes-topo{display:none}',
+'.jdes-tela:has(.jdes-teclado-aberto) .jdes-topo{padding:2px 10px 0}.jdes-tela:has(.jdes-teclado-aberto) .jdes-menu-btn{width:38px!important;height:38px!important}',
 '.jdes-partida-limpa .jdes-quadro{flex:1 1 auto;min-height:0}',
 '.jdes-partida-limpa .jdes-palpite-linha{position:static;flex:none}',
 '.jdes-partida-limpa .jdes-chat{max-height:18dvh}',
@@ -647,6 +652,29 @@ var CSS_LIMPO_SALA_PARTIDA=[
 // do teclado, sem esconder tudo.
 '.jdes-teclado-aberto .jdes-partida .jdes-chat{display:flex;flex:0 1 38px;min-height:34px}',
 '.jdes-teclado-aberto .jdes-partida .jdes-palpite-linha{flex:none}',
+// David 27/12 noite: lousa espremida/sumida desde o comeco,
+// pior ao clicar no palpite. Causa: quem assiste tinha o
+// quadro com flex:0 e container-type:size, entao ele nascia
+// com altura zero (so as faixas da foto) e o canvas, medido
+// em cqh desse quadro, sumia junto. Nas fases de escolha e
+// revelacao ate o desenhista caia nessa regra. Agora o
+// quadro sempre cresce e fica com o espaco que sobra, em
+// todas as fases; o chat e que encolhe, nunca a lousa.
+'.jdes-partida .jdes-quadro,.jdes-partida:not(.jdes-desenhando) .jdes-quadro{flex:1 1 auto;min-height:150px}',
+'.jdes-partida .jdes-canvas,.jdes-partida:not(.jdes-desenhando) .jdes-canvas,.jdes-partida.jdes-desenhando .jdes-canvas{width:min(100cqw,133.33cqh);height:auto;aspect-ratio:4/3;max-width:100%;max-height:100%}',
+'.jdes-partida:not(.jdes-desenhando) .jdes-chat{flex:0 1 72px;min-height:44px}',
+// Com o teclado aberto a tela acompanha o visualViewport e
+// o campo fica no limite de baixo; a lousa mantem altura
+// minima visivel acima dele, sem espremer nem sumir.
+'.jdes-teclado-aberto .jdes-partida .jdes-quadro{flex:1 1 auto;min-height:120px}',
+'.jdes-teclado-aberto .jdes-partida .jdes-canvas{width:min(100cqw,133.33cqh);max-height:100%}',
+'.jdes-teclado-aberto .jdes-partida .jdes-palpite-linha{margin-top:auto}',
+// Lobby rolavel ate o fim (David, 27/12/2026): mesa,
+// quantos jogadores, bots e chat alcancaveis rolando na
+// vertical, sem rolagem horizontal.
+'.jdes-corpo:has(>.jdes-sala-acoes){overflow-y:auto;overflow-x:clip;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}',
+'.jdes-corpo:has(>.jdes-sala-acoes)>*{flex:none}',
+'.jdes-corpo:has(>.jdes-sala-acoes)>.jdes-sala-acoes{flex:1 0 auto;min-height:0}',
 ];
 
 // Teclado aberto (David 27/12): a tela fixa do jogo e a janela
@@ -656,14 +684,22 @@ var CSS_LIMPO_SALA_PARTIDA=[
 function ligarTecladoVisualJogos(){
  if(window.__rcTecladoVisualJogos||!window.visualViewport) return;
  window.__rcTecladoVisualJogos=true;
- var seletor='.ji-tela,.jstop-tela,.juno-tela,.jsalve-tela,'+
-  '.jstop-chat-janela,.juno-chat-janela,.jsalve-chat-janela';
+ // Pause em todas as situacoes (David, 27/12/2026): o fundo
+ // do painel tambem acompanha o teclado, senao o Menu Cristao
+ // abre centrado na tela cheia e fica atras do teclado.
+ var seletor='.ji-tela,.jdes-tela,.jstop-tela,.juno-tela,'+
+  '.jsalve-tela,.jstop-chat-janela,.juno-chat-janela,'+
+  '.jsalve-chat-janela,.jdes-painel-fundo,.jstop-painel-fundo,'+
+  '.juno-painel-fundo,.jsalve-painel-fundo';
  function ajustar(){
   var vv=window.visualViewport;
   document.querySelectorAll(seletor).forEach(function(el){
    el.style.height=vv.height+'px';
    el.style.top=vv.offsetTop+'px';
    el.style.bottom='auto';
+   el.style.left='0px';
+   el.style.width='';
+   el.style.right='0px';
   });
  }
  window.visualViewport.addEventListener('resize',ajustar);
@@ -726,6 +762,12 @@ function meuNome(){
  var u=obterUsuario();
  return (u&&(u.nome||u.usuario))||'Você';
 }
+function primeiroNome(nome){
+ // Padrao sempre (David, 27/12/2026): so o primeiro nome
+ // em lobby/partida, uma linha. Nome completo fica no
+ // title/denuncia quando precisa identificar.
+ return String(nome||'').trim().split(/\s+/)[0]||'';
+}
 
 // ===== Avaliação do fim (👍/🚫) e bloqueio de 24h =====
 // Mesma RPC do Cidadão ou Infiltrado? (avaliar_infiltrado /
@@ -782,7 +824,9 @@ function verificarStatusAvaliacao(){
  }
  var sessao=E;
  var promessa;
- try{ promessa=cliente.rpc('status_bloqueio_jogos'); }
+ try{ promessa=Promise.race([cliente.rpc('status_bloqueio_jogos'),
+   new Promise(function(res){ setTimeout(function(){
+    res({error:'tempo',data:null}); },3500); })]); }
  catch(e){
   E.avaliacao.estado='indisponivel';
   return Promise.resolve(true);
@@ -958,7 +1002,7 @@ function desenharAvaliacaoFinal(corpo,publica){
   linha.appendChild(el('div','jdes-avatar',j.emoji));
   var info=el('div','jdes-avaliacao-info');
   info.appendChild(el('div','jdes-avaliacao-nome',
-   j.nome+(j.id===E.multi.meuId?' (você)':'')+(j.bot?' 🤖':'')));
+   primeiroNome(j.nome)+(j.bot?' 🤖':'')));
   info.appendChild(el('div','jdes-avaliacao-sub',
    ((j.pontos||0)+' pontos · '+(j.acertos||0)+' acertos')+
    (j.bot?' · bot não recebe avaliação':
@@ -1082,14 +1126,12 @@ function restaurarSalaSnapshot(snap){
  var sala=estado.sala;
  if(!sala||!sala.codigo) return false;
  if(!estado.partida&&!estado.publica) return false;
- E.modo='lobby'; desenhar();
- garantirPodeJogar(function(pode){
-  if(!E) return;
-  if(!pode){ desenhar(); return; }
-  entrarNaSala(String(sala.codigo).toUpperCase(),!!sala.host,
-   {nomeSala:sala.nomeSala||'',restaurar:estado,
-    salvoEm:snap.salvoEm||Date.now()});
- });
+ // Sem lobby piscando antes da partida restaurada: fica na
+ // intro ate a sala abrir ja na partida (entrarNaSala confere
+ // o bloqueio e entrarNaSalaInterno desenha o destino).
+ entrarNaSala(String(sala.codigo).toUpperCase(),!!sala.host,
+  {nomeSala:sala.nomeSala||'',restaurar:estado,
+   salvoEm:snap.salvoEm||Date.now()});
  return true;
 }
 function limparSnapshotSeMeu(){
@@ -1204,7 +1246,7 @@ function escolherPalavra(id,idx){
   if(/[A-Za-zÀ-ÿ0-9]/.test(palavra[i])) posicoes.push(i);
  p.ordemLetras=embaralhar(posicoes);
  p.palpites.push({id:'sistema',nome:'🎨',tipo:'sistema',
-  texto:desenhista.nome+' está desenhando... Adivinhem!'});
+  texto:primeiroNome(desenhista.nome)+' está desenhando... Adivinhem!'});
  // bots: desenho simples progressivo e palpites agendados
  if(desenhista.bot){
   p.botTracos=tracosDoBot(PALAVRAS[idx][4]);
@@ -1376,12 +1418,12 @@ function liberarDica(id,tipo){
   if(p.dicaFormacao) return false;
   p.dicaFormacao=true;
   p.palpites.push({id:'sistema',nome:'💡',tipo:'sistema',
-   texto:desenhista.nome+' liberou a formação da palavra!'});
+   texto:primeiroNome(desenhista.nome)+' liberou a formação da palavra!'});
  }else if(tipo==='versiculo'){
   if(p.dicaVersiculo) return false;
   p.dicaVersiculo=true;
   p.palpites.push({id:'sistema',nome:'📖',tipo:'sistema',
-   texto:desenhista.nome+' liberou a dica do versículo!'});
+   texto:primeiroNome(desenhista.nome)+' liberou a dica do versículo!'});
  }else return false;
  publicarEstado(false); desenhar(); salvarSnapshot();
  return true;
@@ -2321,10 +2363,21 @@ function desenharListaSalasAbertas(lista){
  });
 }
 function entrarNaSala(codigo,host,opcoes){
- E.continuarPendente=null;
+ // Clique repetido nao enfileira entradas (David, 27/12/2026):
+ // uma entrada por vez; a trava solta quando a sala abre ou
+ // quando o bloqueio barra.
+ if(E.entrandoSala) return;
+ E.entrandoSala=true;
+ E.continuarPendente=null; E.salaEscolhida=null;
  garantirPodeJogar(function(pode){
+  E.entrandoSala=false;
   if(pode) entrarNaSalaInterno(codigo,host,opcoes);
  });
+}
+function entrarSalaEscolhida(){
+ var sala=E.salaEscolhida; if(!sala||!sala.codigo) return;
+ entrarNaSala(String(sala.codigo).toUpperCase(),!!sala.host,
+  {nomeSala:sala.nomeSala||'',trancada:!!sala.trancada});
 }
 function entrarNaSalaInterno(codigo,host,opcoes){
  var cliente=obterSupabase(), usuario=obterUsuario();
@@ -2488,7 +2541,7 @@ function entrarNaSalaInterno(codigo,host,opcoes){
     E.multi.conectado=true; E.avisoSala='';
     sentarAutomatico();
     if(E.callbacks.aoEntrarSala){
-     try{ E.callbacks.aoEntrarSala(codigo); }catch(e){}
+     try{ E.callbacks.aoEntrarSala(codigo,!!E.multi.host); }catch(e){}
     }
     anunciarPresenca();
     atualizarBotaoMicrofone();
@@ -3336,11 +3389,13 @@ function desenharInicio(corpo){
   cartao.appendChild(painel);
  }
  linhaBotoes(cartao,[
-  {texto:E.continuarPendente?'Continuar':'Jogar',
+  {texto:E.continuarPendente?'Continuar':
+    E.salaEscolhida?'Entrar na sala':'Jogar',
    classe:'jdes-verde jdes-jogar-grande',
    icone:ICONE_JOGAR,
    fn:function(){
     if(E.continuarPendente) continuarSnapshotPendente();
+    else if(E.salaEscolhida) entrarSalaEscolhida();
     else comecarPartidaSolo(); }}
  ]);
  // Baixar jogo (David, 27/12/2026): discreto, abaixo do
@@ -3353,6 +3408,8 @@ function desenharInicio(corpo){
 // configuracao e pilula da sala, igual nos jogos de mesa.
 function sairSalaPadrao(){
  limparSnapshotSeMeu();
+ E.salaEscolhida=null;
+ if(E.callbacks.aoSairSala){ try{ E.callbacks.aoSairSala(); }catch(e){} }
  sairDaSala(); E.modo='inicio'; E.avisoSala=''; desenhar();
 }
 function desenharTopoSalaPadrao(corpo){
@@ -3424,7 +3481,7 @@ function atualizarChatSalaPadrao(){
  msgs.forEach(function(msg){
   var balao=el('div','jdes-chat-sala-msg'+
    (msg.de===E.multi.meuId?' minha':''));
-  balao.appendChild(el('b','',msg.nome+': '));
+  balao.appendChild(el('b','',primeiroNome(msg.nome)+': '));
   balao.appendChild(document.createTextNode(msg.texto));
   caixa.appendChild(balao);
  });
@@ -3514,7 +3571,7 @@ function desenharAssentosLobby(corpo){
     ocupante?String(ocupante.nome||'?').trim().charAt(0).toUpperCase():'+');
    botao.appendChild(avatar);
    botao.appendChild(el('div','jdes-nome',
-    ocupante?ocupante.nome:
+    ocupante?primeiroNome(ocupante.nome):
     'sentar'));
    botao.dataset.assento=String(numero);
    botao.onclick=function(){ alternarAssento(numero); };
@@ -3901,7 +3958,7 @@ function desenharChat(corpo,publica){
  (publica.palpites||[]).slice(-16).forEach(function(d){
   var msg=el('div','jdes-msg'+
    (d.tipo==='acerto'?' acerto':d.tipo==='sistema'?' sistema':''));
-  var nome=el('b','',d.nome+': ');
+  var nome=el('b','',primeiroNome(d.nome)+': ');
   msg.append(nome,document.createTextNode(d.texto));
   chat.appendChild(msg);
  });
@@ -4134,7 +4191,7 @@ function desenharFim(corpo,publica){
  var cartao=el('div','jdes-cartao jdes-fim');
  cartao.appendChild(el('p','jdes-tag','FIM DE JOGO'));
  cartao.appendChild(el('h3','','🏆 '+
-  (campeao?campeao.nome:'')+' venceu!'));
+  (campeao?primeiroNome(campeao.nome):'')+' venceu!'));
  cartao.appendChild(el('p','jdes-texto',
   '“Escreve a visão, e torna-a bem legível sobre tábuas, '+
   'para que a possa ler quem passa correndo.” — '+FINAL_REF));
@@ -4142,8 +4199,7 @@ function desenharFim(corpo,publica){
  ordenados.forEach(function(j,i){
   var linha=el('div','jdes-placar-linha'+(i===0?' campeao':''));
   linha.appendChild(el('span','jdes-posicao',(i+1)+'º'));
-  linha.appendChild(el('span','',j.emoji+' '+j.nome+
-   (j.id===E.multi.meuId?' (você)':'')+(j.bot?' 🤖':'')));
+  linha.appendChild(el('span','',j.emoji+' '+primeiroNome(j.nome)+(j.bot?' 🤖':'')));
   linha.appendChild(el('span','jdes-placar-pontos',
    (j.pontos||0)+' pts · '+(j.acertos||0)+' acertos'));
   placar.appendChild(linha);
@@ -4166,14 +4222,36 @@ function desenharFim(corpo,publica){
 // ===== Pause (cores padrão da Rede) =====
 function caixaPainel(){
  fecharPainel();
+ // Abrir o menu na intro tambem recentra (David, 27/12/2026):
+ // o toque no pause pode fazer o navegador rolar de lado
+ // depois do clique, entao confere de novo no proximo quadro.
+ if(window.requestAnimationFrame)
+  requestAnimationFrame(recentrarTelaJogo);
  var fundo=el('div','jdes-painel-fundo');
  fundo.id='jdes-painel';
- var caixa=el('div','jdes-painel');
+ var caixa=el('div','jdes-caixa');
  fundo.appendChild(caixa);
  E.raiz.appendChild(fundo);
+ if(window.visualViewport){ var vv=window.visualViewport;
+  fundo.style.height=vv.height+'px';
+  fundo.style.top=vv.offsetTop+'px'; fundo.style.bottom='auto'; }
  return caixa;
 }
+function recentrarTelaJogo(){
+ // Intro, lobby e partida sempre centralizados (David,
+ // 27/12/2026): sem rolagem horizontal residual no corpo/pagina
+ // e a tela fixa nunca guarda deslocamento/largura da janela
+ // visivel. Vale ao abrir e ao fechar o Menu Cristao/pause.
+ if(E&&E.corpo) E.corpo.scrollLeft=0;
+ document.querySelectorAll('.jdes-tela').forEach(function(t){
+  t.style.left='0px'; t.style.width=''; t.style.right='0px';
+ });
+ if(document.documentElement) document.documentElement.scrollLeft=0;
+ if(document.body) document.body.scrollLeft=0;
+ if(window.scrollX) window.scrollTo(0,window.scrollY);
+}
 function fecharPainel(){
+ recentrarTelaJogo();
  var painel=document.getElementById('jdes-painel');
  if(painel&&painel.parentNode)
   painel.parentNode.removeChild(painel);
@@ -4485,6 +4563,9 @@ function iniciarJogoDesenho(container,callbacks){
   tela.style.height=vv.height+'px';
   tela.style.top=vv.offsetTop+'px';
   tela.style.bottom='auto';
+  tela.style.left='0px';
+  tela.style.width='';
+  tela.style.right='0px';
   // pagina atras nao rola junto: sem efeito de levantar
   if(window.scrollY) window.scrollTo(0,0);
  };
@@ -4500,9 +4581,11 @@ function iniciarJogoDesenho(container,callbacks){
  var snap=null;
  try{ snap=JSON.parse(localStorage.getItem(
   'rc_jogo_em_andamento')||'null'); }catch(e){}
+ if(callbacks.salaPendente&&callbacks.salaPendente.codigo)
+  E.salaEscolhida=callbacks.salaPendente;
  var convite=callbacks.salaConvite||null;
  if(convite){
-  E.modo='lobby';
+  E.modo='inicio';
   desenhar();
   garantirPodeJogar(function(pode){
    if(!E) return;
