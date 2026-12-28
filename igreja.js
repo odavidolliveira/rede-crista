@@ -151,6 +151,10 @@
     '.ig-acoes button.secundario{background:transparent;border:1.5px solid var(--borda);color:var(--titulo)}',
     '.ig-post{background:var(--fundo-suave);border:1px solid var(--borda);border-radius:18px;padding:13px;margin-top:12px}',
     '.ig-post-cab{display:flex;align-items:center;gap:10px}',
+    '.ig-post-cab .ig-post-quem{flex:1;min-width:0}',
+    '.ig-post-lixeira{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--borda);background:var(--cartao);color:#b3261e;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}',
+    '.ig-post-lixeira svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}',
+    '.ig-feed-exemplo{background:var(--fundo-suave);border:1px dashed var(--primaria);border-radius:16px;padding:12px;color:var(--texto);font-size:14px;line-height:1.55;text-align:center}',
     '.ig-post-cab .ig-resp-foto{width:42px;height:42px;margin:0;flex:none}',
     '.ig-post-cab b{color:var(--titulo);display:block;line-height:1.2}',
     '.ig-post-cab span{color:var(--texto-suave);font-size:12px}',
@@ -1170,7 +1174,15 @@
   function gavetaFeed(igreja) {
     var gaveta = el('div', 'ig-gaveta');
     var c = conta();
-    if (!compositorAberto) {
+    if (ehSistema(igreja)) {
+      // Igreja de exemplo e so pra ensinar (David): ninguem
+      // posta aqui. Sem balao/compositor; so leitura do feed.
+      compositorAberto = false;
+      gaveta.appendChild(el('div', 'ig-feed-exemplo',
+        'Esta igreja é só um exemplo para ensinar. Aqui não ' +
+        'dá para publicar: crie a sua igreja para postar no ' +
+        'feed dela.'));
+    } else if (!compositorAberto) {
       var balao = el('button', 'ig-balao'); balao.type = 'button';
       balao.append(avatarEl(c ? c.nome : '?', c ? c.foto : ''),
         el('span', '', 'O que você está pensando?'));
@@ -1236,12 +1248,41 @@
     var card = el('article', 'ig-post');
     var cab = el('div', 'ig-post-cab');
     cab.appendChild(avatarEl(post.autor_nome, post.autor_foto));
-    var quem = el('div');
+    var quem = el('div', 'ig-post-quem');
     quem.append(el('b', '', post.autor_nome),
       el('span', '', (post.autor_usuario ? '@' + post.autor_usuario + ' · ' : '') +
         new Date(post.criado_em).toLocaleString('pt-BR',
           { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })));
-    cab.appendChild(quem); card.appendChild(cab);
+    cab.appendChild(quem);
+    // Lixeira no feed da igreja (David): post proprio apaga
+    // pelo canto do card; quem gerencia a igreja tambem.
+    var contaPost = conta();
+    var meuPost = !!(contaPost && ((post.autor_id &&
+      String(post.autor_id) === String(contaPost.id)) ||
+      mesmoUsuario(post.autor_usuario, contaPost.usuario)));
+    if (meuPost || podeGerenciar(igreja)) {
+      var lixeira = el('button', 'ig-post-lixeira');
+      lixeira.type = 'button';
+      lixeira.title = 'Apagar publicação';
+      lixeira.setAttribute('aria-label', 'Apagar publicação');
+      lixeira.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+        '<path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2' +
+        'M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13' +
+        'M10 11v6M14 11v6"/></svg>';
+      lixeira.onclick = async function () {
+        if (!confirm('Apagar esta publicação da igreja?')) return;
+        try {
+          if (nuvem && !String(post.id).startsWith('local-') &&
+              !String(post.id).startsWith('ig-seed'))
+            await sb.from('igreja_publicacoes').delete().eq('id', post.id);
+          marcarRemovidoExemplo(post.id);
+          posts = posts.filter(function (p) { return p.id !== post.id; });
+          gravarLocal(); renderizar();
+        } catch (e) { avisoTela('Não consegui apagar agora.'); }
+      };
+      cab.appendChild(lixeira);
+    }
+    card.appendChild(cab);
     if (post.texto) card.appendChild(el('p', '', post.texto));
     if (post.foto) {
       var img = el('img', 'ig-post-foto'); img.src = post.foto;
@@ -1274,21 +1315,6 @@
       } catch (e) {}
     };
     acoes.append(amem, comentar, compartilhar);
-    if (podeGerenciar(igreja)) {
-      var remover = el('button', 'remover', 'Remover'); remover.type = 'button';
-      remover.onclick = async function () {
-        if (!confirm('Remover esta publicação da igreja?')) return;
-        try {
-          if (nuvem && !String(post.id).startsWith('local-') &&
-              !String(post.id).startsWith('ig-seed'))
-            await sb.from('igreja_publicacoes').delete().eq('id', post.id);
-          marcarRemovidoExemplo(post.id);
-            posts = posts.filter(function (p) { return p.id !== post.id; });
-          gravarLocal(); renderizar();
-        } catch (e) { avisoTela('Não consegui remover agora.'); }
-      };
-      acoes.appendChild(remover);
-    }
     card.appendChild(acoes);
     if (comentariosAbertos[post.id]) {
       var sec = el('div', 'ig-comentarios');

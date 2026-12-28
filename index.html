@@ -2345,7 +2345,20 @@ function buscarDoTopo(ev){
  if(typeof abrir==='function') abrir('biblia',nav);
  var busca=document.getElementById('busca');
  if(busca) busca.value=termo;
- if(termo&&typeof pesquisar==='function') pesquisar();
+ if(termo&&typeof pesquisar==='function'){
+  // Pesquisa de fato (David): nao so abre a aba Biblia; roda a
+  // busca com o termo e leva a tela ate o resultado/versiculo.
+  var resultado=document.getElementById('resultado');
+  if(resultado) resultado.innerHTML='<p class="muted">Buscando…</p>';
+  requestAnimationFrame(function(){
+   Promise.resolve(pesquisar(termo)).then(function(){
+    var r=document.getElementById('resultado');
+    var alvo=(r&&r.firstChild)?r:document.getElementById('biblia-conteudo');
+    if(alvo&&alvo.scrollIntoView)
+     alvo.scrollIntoView({behavior:'smooth',block:'start'});
+   }).catch(function(){});
+  });
+ }
  return false;
 }
 // O cronometro era fixo no canto superior esquerdo e cobriria a
@@ -2547,7 +2560,6 @@ function alternarCabecalho(){
 <h2 id="jogos-titulo"><span class="jogos-titulo-icone" aria-hidden="true">🎮</span>Biblioteca de jogos</h2>
 <p class="muted" id="jogos-apresentacao"><span id="online-jogos"></span></p>
 <div id="jogo-tela-conteudo" hidden></div>
-<h3 class="jogos-secao" id="jogos-secao-3d" hidden>🎮 Jogos em 3D</h3>
 <div id="jogo-jesus-conteudo"></div>
 <div class="jogos-carrossel-titulo" id="jogos-arcade-titulo"><h3>Arcade</h3></div>
 <div id="jogos-conteudo" class="jogos-palco" role="listbox" aria-label="Arcade: passe o dedo para girar"></div>
@@ -4402,7 +4414,7 @@ async function usuarioJaExiste(usuario){
 <!-- Capas dos jogos na abertura (pedido do David, 27/12/2026):
      ao entrar na aba Jogos, a capa de foto bonita de hoje ja
      esta la, sem esperar carregar nem trocar de desenho. -->
-<script src="capas-jogos.js"></script>
+<script src="capas-jogos.js?v=90"></script>
 <script>
 const ABAS_MENU=['inicio','igreja','biblia','livros','filmes','louvor','cursos','desafio','jogos','conversas','circulo','perfil'];
 function abrir(id,botao){
@@ -14244,7 +14256,14 @@ function abrirJogoDavi3D(id,fase,opcoes){
  // voltar para a biblioteca o Salao assina de novo.
  try{ pararSalaoJogos(); }catch(e){}
  if(typeof fecharTelaJogo==='function') fecharTelaJogo(false,true);
- const cx=document.getElementById('jogos-conteudo'); if(cx){ cx.classList.remove('grade-jogos'); cx.dataset.estadoJogo=''; }
+ const cx=document.getElementById('jogos-conteudo');
+ // URGENTE v1.90: mostrarBibliotecaJogos(false) esconde tambem
+ // #jogos-conteudo, que e onde o jogo monta a tela. Sem tirar
+ // o hidden aqui, jogo ja carregado (pre-carregado na intro)
+ // abria invisivel dentro da caixa escondida e a pessoa ficava
+ // travada sem biblioteca nem jogo (relato do David).
+ if(cx){ cx.hidden=false; cx.classList.remove('grade-jogos');
+  cx.dataset.estadoJogo=''; }
  let restaurarEstado=null;
  if(opcoes&&opcoes.sala) restaurarEstado=null;
  else if(opcoes&&opcoes.reiniciar) limparSnapshotJogo(id);
@@ -14613,7 +14632,7 @@ function textoProgressoTelaJogo(id){
 // grade somem juntos e voltam juntos no Voltar.
 let rolagemBibliotecaJogos=null;
 function mostrarBibliotecaJogos(mostrar){
- ['jogos-titulo','jogos-apresentacao','jogos-secao-3d','jogo-jesus-conteudo','jogos-arcade-titulo','jogos-conteudo','jogos-giro-controles','jogos-giro-contador','jogos-manutencao-titulo','jogos-manutencao-conteudo','jogos-giro-controles-manutencao','jogos-giro-contador-manutencao','jogos-salao-wrap'].forEach(idEl=>{
+ ['jogos-titulo','jogos-apresentacao','jogo-jesus-conteudo','jogos-arcade-titulo','jogos-conteudo','jogos-giro-controles','jogos-giro-contador','jogos-manutencao-titulo','jogos-manutencao-conteudo','jogos-giro-controles-manutencao','jogos-giro-contador-manutencao','jogos-salao-wrap'].forEach(idEl=>{
   const e=document.getElementById(idEl); if(e) e.hidden=!mostrar;
  });
 }
@@ -15551,8 +15570,15 @@ function renderizarSalaoJogos(){
 
 function renderizarJogoDavi(){
  try{ preCarregarJogosSalas(); }catch(e){}
- if(telaJogoAberta||jogoAbertoNaTela()) return;
  const caixaEstado=document.getElementById('jogos-conteudo');
+ // Tela de jogo dentro de recipiente escondido nao conta como
+ // aberta: senao a biblioteca nunca volta e a pessoa trava.
+ const telaVisivel=jogoAbertoNaTela()&&
+  !(caixaEstado&&caixaEstado.hidden);
+ const introSolo=document.getElementById('jogo-tela-conteudo');
+ if(telaVisivel) return;
+ if(telaJogoAberta&&introSolo&&!introSolo.hidden&&
+    introSolo.firstChild) return;
  if(caixaEstado&&(caixaEstado.dataset.estadoJogo==='carregando'||
     caixaEstado.dataset.estadoJogo==='erro')) return;
  // Sem jogo na tela: se o jogo estava aberto nesta pagina e
@@ -16641,8 +16667,8 @@ function abrirCapitulo(i,cap,verso,semRolar){
  if(!semRolar){ c.scrollIntoView();
   if(verso){ const el=document.getElementById('v'+verso); if(el) el.scrollIntoView({block:'center'}); } }
 }
-async function pesquisar(){
- const termo=document.getElementById('busca').value.trim();
+async function pesquisar(termoDireto){
+ const termo=(termoDireto!=null?String(termoDireto):document.getElementById('busca').value).trim();
  const res=document.getElementById('resultado'); res.innerHTML='';
  if(!termo) return;
  res.innerHTML='<p class="muted">Buscando…</p>';
@@ -16669,6 +16695,12 @@ async function pesquisar(){
    }
    if(ver!==null&&(ver<1||ver>BIBLIA[idx].chapters[cap].length)){
     res.innerHTML='<p>Esse versículo não existe em '+LIVROS[idx]+' '+(cap+1)+'.</p>'; return;
+   }
+   if(ver!==null){
+    const d=document.createElement('div'); d.className='resultado-busca';
+    const b=document.createElement('b'); b.textContent=LIVROS[idx]+' '+(cap+1)+':'+ver;
+    const pp=document.createElement('p'); pp.textContent=BIBLIA[idx].chapters[cap][ver-1];
+    d.append(b,pp); res.appendChild(d);
    }
    abrirCapitulo(idx,cap,ver); return;
   }
@@ -22601,9 +22633,9 @@ document.addEventListener('visibilitychange',function(){
      a abertura do app volta a baixar/interpretar ~1,9 MB de
      jogo antes da primeira tela (fluidez no A12). As capas
      (capas-jogos.js) ficam na abertura, de proposito. -->
-<script src="notificacoes-push.js"></script>
-<script src="enem-biblico.js"></script>
-<script src="biblia-365.js"></script>
+<script src="notificacoes-push.js?v=90"></script>
+<script src="enem-biblico.js?v=90"></script>
+<script src="biblia-365.js?v=90"></script>
 
 <script>
 /* RC-PERFIL-MENU v1: perfil limpo + respiro do menu.
@@ -22667,7 +22699,7 @@ document.addEventListener('visibilitychange',function(){
  else organizar();
 })();
 </script>
-<script src="playerzinho.js"></script>
+<script src="playerzinho.js?v=90"></script>
 <script>
 // Voltou pro app com jogo em andamento: reabre o jogo pausado onde
 // estava (David, 2026-12-26: bloquear a tela/trocar de app nao
@@ -23302,7 +23334,7 @@ document.addEventListener('visibilitychange',function(){
 })();
 </script>
 <style id="rc-pacote-igreja-fixes">.rc-medalhas{display:none!important}#seletor-tema .opcoes-tema{visibility:hidden;overflow:hidden}#seletor-tema.aberto .opcoes-tema{visibility:visible;overflow:visible}</style>
-<script src="igreja.js"></script>
+<script src="igreja.js?v=90"></script>
 <style id="rc-ajustes-topo-louvor">
 /* Topo (esboco aprovado): logo no meio, sininho a direita,
    relogio/cronometro fora da linha (contagem continua). */
@@ -23389,9 +23421,9 @@ window.abrirPastasPublicasLouvor=function(){
 .louvor-avaliacao .louvor-capa-card .acoes-capa{order:5}
 .louvor-avaliacao .louvor-capa-card .acoes-capa button{height:56px;min-height:56px;display:flex;align-items:center;justify-content:center;line-height:1.15}
 </style>
-<script src="cursos-desafios.js"></script>
-<script src="tema-icones.js"></script>
-<script src="selos-igreja.js"></script>
+<script src="cursos-desafios.js?v=90"></script>
+<script src="tema-icones.js?v=90"></script>
+<script src="selos-igreja.js?v=90"></script>
 <style id="biblia-chat-v81-css">
 /* v81 Bíblia/Chat/Online: RedeChat com lista em cima, conversa
    com rolagem própria limitada e lápis recolhível; Diário com
@@ -24052,7 +24084,7 @@ setTimeout(function(){ verificarBanimento(false); },2500);
 .rc-chat-compositor{flex:none;display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px))}
 .rc-chat-pilula{flex:1;min-width:0;display:flex;align-items:flex-end;gap:2px;background:var(--cartao);border:1px solid var(--borda);border-radius:26px;padding:4px 6px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .rc-chat-pilula textarea{flex:1;min-width:0;border:0;background:transparent;color:var(--texto);font:inherit;font-size:16px;line-height:1.35;padding:9px 4px;resize:none;outline:none;max-height:120px}
-.rc-chat-ferramenta{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--primaria);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.rc-chat-ferramenta{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--primaria);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .rc-chat-ferramenta:disabled{opacity:.4}
 .rc-chat-redondo{flex:none;width:52px;height:52px;border:0;border-radius:50%;background:var(--primaria);color:var(--sobre-primaria);font-size:23px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 3px 10px rgba(0,0,0,.22)}
 .rc-chat-redondo:disabled{opacity:.45}
@@ -24076,11 +24108,11 @@ setTimeout(function(){ verificarBanimento(false); },2500);
 .rc-chat-topo .nome-pastora{color:#f48fb1!important}
 .rc-chat-topo .nome-moderador{color:#ff8a80!important}
 .rc-chat-aberto{height:100dvh}
-.rc-chat-compositor{padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
-.rc-chat-pilula{min-height:48px;border-radius:24px}
-.rc-chat-pilula textarea{padding:7px 4px}
-.rc-chat-redondo{width:48px;height:48px}
-.rc-chat-gravando{min-height:48px}
+.rc-chat-compositor{padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px))}
+.rc-chat-pilula{min-height:42px;border-radius:21px}
+.rc-chat-pilula textarea{padding:5px 4px;max-height:96px}
+.rc-chat-redondo{width:44px;height:44px}
+.rc-chat-gravando{min-height:44px}
 .rc-chat-editando{flex:none;display:flex;align-items:center;gap:10px;margin:0 10px;padding:8px 12px;background:var(--fundo-claro);color:var(--titulo);border:1px solid var(--borda);border-bottom:0;border-radius:14px 14px 0 0;font-size:13.5px;font-weight:700}
 .rc-chat-editando button{margin-left:auto;border:0;background:transparent;color:#b3261e;font:inherit;font-weight:800;cursor:pointer;padding:6px}
 .conversa-item{position:relative}
