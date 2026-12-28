@@ -4,7 +4,7 @@
 // troca de versao, senao o download some a cada atualizacao.
 // Estratégia: rede primeiro para a página e os arquivos do site, para nunca
 // prender ninguém numa versão velha; o cache só entra quando está offline.
-const CACHE = 'rede-crista-v96';
+const CACHE = 'rede-crista-v97';
 // Jogos (jogo-*.js) NAO entram no essencial: eles carregam
 // sob demanda (ver carregarJogoSobDemanda no
 // index.html) e o fetch abaixo guarda cada um no cache depois
@@ -19,15 +19,15 @@ const ESSENCIAL = [
   './icone-maskable-512.svg',
   './tela-entrar.svg',
   './devocionais.js',
-  './capas-jogos.js?v=96',
- './playerzinho.js?v=96',
-  './notificacoes-push.js?v=96',
-  './biblia-365.js?v=96',
+  './capas-jogos.js?v=97',
+ './playerzinho.js?v=97',
+  './notificacoes-push.js?v=97',
+  './biblia-365.js?v=97',
   './enem-biblico.js',
-  './igreja.js?v=96',
-  './cursos-desafios.js?v=96',
-  './tema-icones.js?v=96',
-  './selos-igreja.js?v=96'
+  './igreja.js?v=97',
+  './cursos-desafios.js?v=97',
+  './tema-icones.js?v=97',
+  './selos-igreja.js?v=97'
 ];
 
 self.addEventListener('install', (event) => {
@@ -200,8 +200,8 @@ self.addEventListener('push', (event) => {
   const titulo = dados.titulo || 'Rede Cristã';
   const opcoes = {
     body: dados.corpo || '',
-    icon: './icone-192.svg',
-    badge: './icone-192.svg',
+    icon: './icone-192.png',
+    badge: './icone-192.png',
     tag: dados.tag || 'rede-crista',
     renotify: true,
     vibrate: [120, 60, 120],
