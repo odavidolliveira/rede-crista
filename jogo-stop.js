@@ -3868,7 +3868,7 @@ function iniciarJogoStop(container,callbacks){
  avisoVoz.id='jstop-voz-aviso'; avisoVoz.style.display='none';
  tela.append(topo,corpo,avisoVoz);
  E.tela=tela;
- container.appendChild(tela);
+ document.body.appendChild(tela);
  E.timer=setInterval(tick,250);
  ligarVoltarOndeEstava();
  verificarStatusAvaliacao();

@@ -872,7 +872,7 @@ function montarOverlay(){
  tela.appendChild(virar);
  var painel=el('div','ja-painel'); painel.id='ja-painel'; painel.style.display='none';
  tela.appendChild(painel);
- E.container.appendChild(tela);
+ document.body.appendChild(tela);
  E.tela=tela; E.camada=camada; E.painel=painel;
  atualizarVisibilidade();
 }

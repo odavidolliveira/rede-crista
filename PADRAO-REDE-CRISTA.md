@@ -139,6 +139,72 @@ ele e não quebre o que já está certo nele.
   narrador do Davi. Arrastar reaproveita o ajuste da capa do
   perfil (janela + camada-mundo só com `transform`, leve no A12).
 
+### Jogos novos bugados — tela cheia/central (David, 28/12/2026)
+
+- **Todos os novos** (Pedras da Fé, Quem Sou Eu Bíblico, Mapa
+  Bíblico, Cartas Bíblicas, Fugindo do Egito, A Viúva e o Azeite)
+  nasceram bugados de tela no A12: deslocada/cortada, marrom,
+  tela cheia sem dar pra ver. Regra: conferir **antes de publicar**
+  no tamanho do A12 pelo **caminho exato dos primários** abaixo —
+  conteúdo inteiro visível ou rolando na vertical (nunca cortado
+  pelo `overflow:hidden`), pause/Menu Cristão sempre visível.
+- Quem Sou Eu: retrato encolhe pela altura da tela e o palco rola;
+  Egito/Viúva: fullscreen deitado é só deles (joystick), com resize
+  pós-lock. Solo em pé nunca força fullscreen.
+
+### Caminho exato de entrada dos primários (David, 28/12/2026)
+
+Primários certos: **OvelhaDoku** (`jogo-ovelhadoku.js`, `.jo-tela`)
+e **Casais da Arca** (`jogo-memoria.js`, `.jm-tela` — não confundir
+com `jogo-arca.js`, joystick em manutenção). Jogo novo nasce
+copiando este caminho, sem inventar outro, pra não precisar testar
+defeito no aparelho:
+
+1. **Registro no `index.html`**: `ARQUIVOS_JOGOS[id]=['jogo-x.js',
+   'iniciarJogoX']`; arquivo só carrega sob demanda ao tocar
+   (`carregarJogoSobDemanda`, timeout 12s + 1 nova tentativa).
+2. **Despacho igual pra todos**: intro → Jogar →
+   `iniciarJogoX(document.getElementById('jogos-conteudo'),
+   {faseInicial, restaurarEstado, obterProgresso,
+   salvarProgresso, mostrarVersiculo, obterSupabase, obterUsuario,
+   aoSair:renderizarJogoDavi})`, com `#jogos-conteudo` sem `hidden`
+   antes (senão abre invisível).
+3. **Início da função**: resolve container (string ou elemento),
+   sem container retorna `null`; `if(E) fecharInterno(false)` (uma
+   sessão por vez); `injetarCss()` uma vez; remove tela antiga pelo
+   id `jogo-x-tela`.
+4. **Tela montada direto no `document.body`** (nunca dentro do
+   carrossel/`#jogos-conteudo`, que tem transform e desloca/corta),
+   com CSS só `position:fixed;inset:0;z-index:999;
+   overflow:hidden;overscroll-behavior:none;
+   touch-action:manipulation;display:flex;flex-direction:column`
+   (+ fundo/tema do jogo). **Sem `height:100dvh` junto do
+   `inset:0`** (o inset já prende nos 4 lados; `100dvh` com barra
+   do Chrome corta embaixo — era o defeito dos novos), sem
+   `width/max-width/margin/transform` de conserto na tela.
+5. **Conteúdo encolhe pela altura**, como a grade do OvelhaDoku
+   (`width:min(94vw,520px,calc(100dvh - 330px))`) e a do Casais
+   (`min(560px,100%,calc((100dvh - 242px)*proporção))`): palco
+   `flex:1;min-height:0`, HUD/pause fixos no topo, painel/caixa
+   com `max-height` + `overflow:auto` próprio. Exceção registrada:
+   Quem Sou Eu mantém `overflow-y:auto` na tela como rede de
+   segurança (retrato `min(190px,48vw,26dvh)`), porque dica +
+   opções variam de altura.
+6. **Classe da tela nas listas do `index.html`**: `body:has(...)`
+   (esconde nav/header/player e trava rolagem) e trava central
+   `left/right:0;width:auto;max-width:100vw;margin:0;
+   transform:none` — jogo novo entra nas duas listas no mesmo
+   commit, senão o fundo do app vaza/desloca.
+7. **Sair**: `fecharInterno` remove a tela do `body`, limpa
+   timers/listeners e chama `aoSair` uma vez; reentrar monta tela
+   nova limpa (teste de entrada cobre capa → intro → partida →
+   Menu Cristão → sair → reentrar → voltar nos 13 ativos).
+
+Conferido e alinhado em 28/12/2026: Pedras, Quem Sou Eu, Mapa e
+Cartas tiraram o `height:100dvh` (Cartas também os hacks de
+largura) e ficaram só no `inset:0` dos primários; Egito/Viúva já
+eram `inset:0` (fullscreen deitado só no joystick deles).
+
 ## Sala / lobby e mesa
 
 - **Mesa redonda padrão**, proporcional à tela: painel quadrado
@@ -225,6 +291,16 @@ ele e não quebre o que já está certo nele.
   jogos visíveis ao entrar na aba Jogos, carregamento com limite de tempo
   e erro claro com voltar — **nunca tela branca**. Sem animações infinitas
   decorativas pesadas; respeitar `prefers-reduced-motion`.
+- **Capa preenche o card inteiro sem cortar** (David, 28/12/2026:
+  "capas só Cartas preenche certo design"; Quem/Pedras com faixas
+  pretas cima/baixo): toda capa em `capas-jogos.js` no quadro exato
+  **288×475**, igual à do Cartas, e o tile do carrossel na mesma
+  proporção com a cena em 100% — sem faixa reservada embaixo, selo
+  vira etiqueta por cima da arte. Arte de outra proporção entra
+  inteira (nunca cortada, nunca esticada) com o fundo preenchido pela
+  própria arte ampliada, desfocada e colorida (sem faixa preta);
+  `object-fit:cover` no quadro de mesma proporção preenche sem corte.
+  Capa nova já nasce 288×475.
 - Intro do app: só a arte nova (emblema cruz dourada e pomba), sem
   elemento antigo por cima, sem "CARREGANDO" fantasma, proporcional no
   PC. Ícone novo em todos os lugares; se o Android segurar o antigo,
@@ -250,6 +326,27 @@ ele e não quebre o que já está certo nele.
   falta ligar no banco — nunca finge que enviou.
 - **Menu da conversa**: tema, bloquear/desbloquear e apagar
   conversa; na própria mensagem, ⋮ com **Editar** e **Apagar**.
+- **Barra de escrever igual zap** (David, 28/12/2026):
+  microfone **desenhado** branco no círculo (vira avião de
+  enviar com texto), **emoji 🙏 mantido** ao lado da caixa.
+- **Carta no chat aparece pra pessoa saber**: doação/pedido de
+  troca vira cartão na conversa (figura, nome, raridade e
+  botão Receber/Enviar uma de volta), a conversa rola até ele
+  ao enviar/receber e a prévia na lista diz a ação e o nome da
+  carta (ex.: "Pedido de troca de carta: Elias").
+- **Áudio do chat sem travar** (David, 28/12/2026): gravar/
+  enviar/ouvir áudio **pausa os demais sons da Rede** (louvor,
+  rádio, YouTube, posts, narração); **Cancelar gravação funciona
+  na hora** (desliga microfone e limpa a barra sem esperar o
+  `onstop` do Android); áudio que não baixou não fica
+  "Carregando áudio…" travado — vira **toque para carregar** e
+  tenta de novo (com teto de espera). **Voltar do áudio**:
+  terminou de ouvir/enviar/cancelar, o som da Rede **volta
+  tocando só se estava tocando antes**; se não estava, **não
+  toca** — vale também na **volta/abertura do app** (saiu
+  tocando há pouco, volta tocando do mesmo segundo; saiu
+  pausado, abre pausado esperando o play). Pausar na mão
+  durante o áudio do chat não religa sozinho.
 - **PC igual WhatsApp Web**: perfis/conversas à esquerda com
   barra de procurar, sem torre de botões e sem botões/menu no
   topo da lista; conversa à direita com a mesma barra padrão e
@@ -407,6 +504,9 @@ botões que saem fazem o resto descer e a arte ficar maior.
   é pra ensinar. Nomes na sequência bíblica.
 - **Pacote**: pacotinho top igual ao da arte (azul Comum, roxo
   Especiais), toque para abrir, mostra abrindo antes de revelar.
+  Pacote **inteiro visível**, sem cortar o fim, e **sem escrita
+  Comum/Especiais duplicada acima** — o nome já está no pacotinho
+  (David, 28/12/2026, foto no A12).
 - **Álbum colecionáveis**: só a página (Página N · x/9), grade de
   cartas com espaço vazio numerado do que falta, sem desenho do
   pacote; tocar numa carta abre a carta grande.
@@ -415,6 +515,18 @@ botões que saem fazem o resto descer e a arte ficar maior.
   voltar padrão da intro).
 - Carta leve: figura pequena/comprimida sem mudar o desenho,
   nada baixa forçado; só ao tocar em Baixar jogo.
+- **Figura ilustrada de verdade** (David, 28/12/2026: "cartas não
+  estão com ilustração, apenas desenho"; depois: ilustração do
+  chat não agradou): cada cartinha com a **mesma pegada ilustrada
+  bonita da entrada do app / Uno / Pedras 2048** — ilustração
+  mobile vibrante azul-marinho/dourado, busto grande expressivo,
+  sem pintura realista nem desenho genérico. Folhas v2 de
+  personagens (4×5 + Besta/Anticristo em
+  `~/workspace/projects/cartas-folhas-v2/`) comprimidas leves
+  (800px, célula 200px) dentro do `jogo-cartas.js` sob demanda —
+  recorte por `background-position`, sem baixar imagem por carta
+  e sem desenho SVG genérico na carta/álbum/chat. No chat a
+  figura é grande (148px), não iconezinho.
 
 ### Efeitos de botão do Estilo Carta
 
@@ -477,8 +589,9 @@ Reis e rainhas que David não tinha citado entraram nas Comuns: Faraó, Saul, Da
   sem antes enviar uma de volta (a carta de quem oferece fica
   guardada na mensagem até a troca fechar).
 - **Menu do chat** no estilo pause: painel azul-marinho, botão
-  suave desenhado, sem texto, moderno (Cartas em destaque
-  dourado, tema, bloquear, apagar).
+  suave desenhado moderno **com rótulo embaixo do desenho**
+  (Cartas em destaque dourado, Tema, Bloquear, Apagar) — só o
+  desenho David não entendeu (28/12/2026).
 - **Feed:** mensagem do sistema eterna das Cartas no topo da
   Comunidade, texto aprovado por David: "Cartas Bíblicas
   chegou! Colecione e aprenda. Pacote Comum a cada 12h,
@@ -487,3 +600,29 @@ Reis e rainhas que David não tinha citado entraram nas Comuns: Faraó, Saul, Da
 - Capa aprovada por David (Ok): arte vertical 3:4 Cartas
   Bíblicas / Colecione e aprenda, recortada leve na capa do
   carrossel; tela do jogador é a ilustrada aprovada.
+
+## Playerzinho do louvor (David, 28/12/2026)
+- Expandido: **nota musical** (clicar de novo recolhe), anterior,
+  pause/play, próxima e **canguru 🦘 de pular anúncio** do
+  YouTube no lugar do antigo botão de recolher. Pause, pular
+  faixa e voltar continuam como estavam.
+
+## Siga o Profeta — carro 2D (David, 28/12/2026)
+- Esboço ilustrado aprovado por David ("Gostei do designe",
+  moedas espalhadas, real ao que vai ver no jogo): personagem
+  com seu carro, fundo temático estilo Mario, estrada de
+  chão/barro com subida, rampa e lacunas pra saltar.
+- **Acelerador/freio à direita** (acelera pra frente, freio pra
+  trás); **setas à esquerda só inclinam no salto** (esquerda
+  empina, direita afunda a frente, até 90°; no chão não
+  empina). **Galão circular transparente de nitro** acima do
+  acelerador, enchendo de água azul.
+- **Mão de Deus** no canto esquerdo indicando com o dedo:
+  "Siga o profeta — Fase N". **20 moedas** espalhadas por fase.
+- Vida em **fluido vermelho sem números** (10 níveis): cair de
+  altura tira 2, bater tira 1; se acabar, o carro quebra.
+- **10 fases** seguindo profetas (Samuel a João Batista), com
+  narração bíblica suave no início e no fim de cada fase.
+  Pouso bonito após inclinar enche um pouco do nitro.
+- Canvas 2D leve (DPR 1), deitado igual Egito/Viúva, arquivo
+  sob demanda; capa/intro recortadas do esboço aprovado.

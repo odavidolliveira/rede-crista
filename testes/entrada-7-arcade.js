@@ -1,4 +1,4 @@
-// Teste repetível de entrada e saída dos 13 jogos ativos
+// Teste repetível de entrada e saída dos 14 jogos ativos
 // (Jogando e aprendendo + Arcade; Manutencao fora),
 // da capa do carrossel até sair e reentrar (matriz em
 // PADRAO-REDE-CRISTA.md, checklist item 10). Sem publicar nada.
@@ -167,7 +167,7 @@ async function main() {
   for (const f of ['jogo-egito.js', 'jogo-viuva.js', 'jogo-memoria.js',
     'jogo-infiltrado.js', 'jogo-ovelhadoku.js', 'jogo-desenho.js',
     'jogo-stop.js', 'jogo-uno.js', 'jogo-salve.js',
-    'jogo-pedras.js', 'jogo-quemsoueu.js', 'jogo-mapa.js', 'jogo-cartas.js'])
+    'jogo-pedras.js', 'jogo-quemsoueu.js', 'jogo-mapa.js', 'jogo-cartas.js', 'jogo-carro.js'])
     w.eval(fs.readFileSync(path.join(RAIZ, f), 'utf8'));
   w.eval("document.getElementById('jogos').classList.add('active');" +
     'renderizarJogoDavi();');
@@ -404,7 +404,8 @@ async function main() {
     { id: 'ovelhadoku', nome: 'OvelhaDoku', tela: '.jo-tela', pause: 'jo-pause' },
     { id: 'pedras', nome: 'Pedras da Fe', tela: '.jpf-tela', pause: 'jpf-pause' },
     { id: 'quemsoueu', nome: 'Quem Sou Eu Biblico', tela: '.jquem-tela', pause: 'jquem-pause' },
-    { id: 'mapa', nome: 'Mapa Biblico', tela: '.jmapa-tela', pause: 'jmapa-pause' }
+    { id: 'mapa', nome: 'Mapa Biblico', tela: '.jmapa-tela', pause: 'jmapa-pause' },
+    { id: 'carro', nome: 'Siga o Profeta', tela: '.jcarro-tela', pause: 'jcarro-pause' }
   ]) {
     console.log('\n' + jogo.nome);
     await tocarCapa(jogo.id);
@@ -489,6 +490,15 @@ async function main() {
         !botaoTexto(tela, '←') && !botaoTexto(tela, '→') &&
         mundo && mundo.style.transform !== antes,
         'mapa: Galileia arrastavel sem setas, pinos e narracao');
+    } else if (jogo.id === 'carro') {
+      ok(texto(tela).includes('Siga o profeta') &&
+        texto(tela).includes('0/20') &&
+        !!botaoTexto(tela, 'ACELERAR') &&
+        !!botaoTexto(tela, 'FREIO') &&
+        !!botaoTexto(tela, 'NITRO') &&
+        w.JOGO_CARRO_DADOS.fases.length === 10 &&
+        w.JOGO_CARRO_DADOS.estado().terreno.moedas.length === 20,
+        'carro: mao de Deus, 20 moedas, pedais, nitro e 10 fases');
     } else {
       ok(texto(tela).includes('1 ovelha por cor'),
         'ovelhadoku: regras visuais sempre visiveis');
@@ -643,7 +653,7 @@ async function main() {
   ok(erros.length === 0, 'sem erros de script' +
     (erros.length ? ': ' + erros.slice(0, 3).join(' | ') : ''));
   console.log('\n' + (falhas ? falhas + ' FALHA(S)' :
-    'TODOS OS 13: capa -> intro -> partida -> sair -> reentrar OK'));
+    'TODOS OS 14: capa -> intro -> partida -> sair -> reentrar OK'));
   process.exit(falhas ? 1 : 0);
 }
 main().catch(e => { console.error(e); process.exit(1); });

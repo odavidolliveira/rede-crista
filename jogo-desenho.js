@@ -4643,7 +4643,7 @@ function iniciarJogoDesenho(container,callbacks){
   window.visualViewport.addEventListener('scroll',E.ajustarAltura);
   E.ajustarAltura();
  }
- container.appendChild(tela);
+ document.body.appendChild(tela);
  E.timer=setInterval(tick,250);
  ligarVoltarOndeEstava();
  verificarStatusAvaliacao();

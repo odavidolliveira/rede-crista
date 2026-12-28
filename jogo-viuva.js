@@ -227,6 +227,7 @@ function iniciarJogoViuva(container,callbacks){
  setTimeout(function(){
   try{ if(screen.orientation&&screen.orientation.lock)
    screen.orientation.lock('landscape').catch(function(){}); }catch(e){}
+  setTimeout(redimensionar,150); setTimeout(redimensionar,600);
  },350);
  redimensionar();
  if(callbacks.restaurarEstado){
@@ -387,6 +388,10 @@ function ligarEntradas(){
   knob.style.transform='translate(-50%,-50%)';
  }
  ouvir(joy,'pointerup',soltarJoy);
+ ouvir(joy,'lostpointercapture',soltarJoy);
+ ouvir(window,'pointerup',soltarJoy);
+ ouvir(window,'pointercancel',soltarJoy);
+ ouvir(window,'blur',function(){soltarJoy({pointerId:E.joy.id});});
  ouvir(joy,'pointercancel',soltarJoy);
 
  var acao=document.getElementById('jv-acao');
@@ -399,6 +404,8 @@ function ligarEntradas(){
  ouvir(acao,'pointercancel',soltarAcao);
 
  ouvir(window,'resize',redimensionar);
+ ouvir(window,'orientationchange',function(){setTimeout(redimensionar,120);setTimeout(redimensionar,500);});
+ ouvir(document,'fullscreenchange',function(){setTimeout(redimensionar,120);setTimeout(redimensionar,500);});
  ouvir(document,'visibilitychange',function(){
   if(document.hidden){ pararVozCutscene(); salvarSnapshotViuva(); }
  });
@@ -429,7 +436,7 @@ function redimensionar(){
  if(!E||!E.canvas) return;
  E._modoDesenhado=null;
  var dpr=Math.min(((window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&Math.min(window.innerWidth,window.innerHeight)<600))?1:1.5,window.devicePixelRatio||1);
- E.largura=window.innerWidth; E.altura=window.innerHeight;
+ var vv=window.visualViewport; E.largura=Math.round((vv&&vv.width)||window.innerWidth||360); E.altura=Math.round((vv&&vv.height)||window.innerHeight||640);
  E.canvas.width=Math.round(E.largura*dpr);
  E.canvas.height=Math.round(E.altura*dpr);
  E.canvas.style.width=E.largura+'px';
@@ -439,7 +446,7 @@ function redimensionar(){
  var virar=document.getElementById('jv-virar');
  if(virar) virar.style.display=
   (window.innerHeight>window.innerWidth&&window.innerWidth<900)?'flex':'none';
- E.escala=Math.min(E.largura/1000,E.altura/620);
+ E.escala=Math.min(E.largura/1000,E.altura/620); if(!isFinite(E.escala)||E.escala<=0)E.escala=0.36;
  E.ox=(E.largura-1000*E.escala)/2;
  E.oy=(E.altura-620*E.escala)/2;
 }
@@ -695,7 +702,7 @@ function falarCutsceneAparelho(texto,quem){
     }
     partes.forEach(function(parte,indice){
      var u=new SpeechSynthesisUtterance(parte);
-     u.lang='pt-BR'; u.rate=0.88; u.pitch=1; u.volume=1;
+     u.lang='pt-BR'; u.rate=0.9; u.pitch=0.94; u.volume=1; // voz suave (David)
      if(voz) u.voice=voz;
      if(indice===partes.length-1){
       u.onend=u.onerror=function(){
@@ -1931,6 +1938,7 @@ function desenhar(){
  ctx.setTransform(1,0,0,1,0,0);
  ctx.fillStyle='#241708';
  ctx.fillRect(0,0,E.canvas.width,E.canvas.height);
+ if(!isFinite(E.escala)||E.escala<=0||!isFinite(E.ox)||!isFinite(E.oy))redimensionar();
  ctx.setTransform(E.dpr*E.escala,0,0,E.dpr*E.escala,
   E.dpr*E.ox,E.dpr*E.oy);
  if(E.cena==='fora') desenharFora(ctx);

@@ -3723,7 +3723,7 @@ function iniciarJogoSalve(container,callbacks){
  var avisoVoz=el('div','jsalve-aviso-voz');
  avisoVoz.id='jsalve-voz-aviso'; avisoVoz.style.display='none';
  tela.append(topo,corpo,avisoVoz);
- container.appendChild(tela);
+ document.body.appendChild(tela);
  E.timer=setInterval(tick,250);
  ligarVoltarOndeEstava();
  verificarStatusAvaliacao();
