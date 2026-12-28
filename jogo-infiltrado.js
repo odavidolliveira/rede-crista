@@ -372,6 +372,7 @@ var ICONE_MAIS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 
 var ICONE_JOGAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
 var ICONE_ENGRENAGEM='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>';
 var ICONE_PESSOAS='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.7-3 2.8-4.5 5.5-4.5S13.8 16 14.5 19M16 5.4a3.2 3.2 0 010 5.9M17.8 14.7c1.5.6 2.4 1.9 2.8 4.3"/></svg>';
+var ICONE_ITENS='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v11"/></svg>';
 var ICONE_ESTRELA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/></svg>';
 var ICONE_CASA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg>';
 var ICONE_SETA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
@@ -790,7 +791,18 @@ var CSS_LIMPO_SALA_PARTIDA=[
 '.ji-inicio-limpo .ji-inicio-btn{border:1.5px solid #b388ff;background:rgba(255,255,255,.10);display:flex;align-items:center;justify-content:center}',
 '.ji-inicio-limpo .ji-inicio-btn svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}',
 '.ji-arte-titulo{display:block;width:100%;height:auto;border-radius:18px;border:2px solid #e8c56a;box-shadow:0 14px 30px rgba(0,0,0,.40);margin-top:12px;box-sizing:border-box}',
-'.ji-tarjeta-jogadores{display:flex;justify-content:center;margin-top:14px}',
+'.ji-tarjeta-jogadores{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:28px}',
+'.ji-arte-wrap{position:relative;margin-top:12px}',
+'.ji-arte-wrap .ji-arte-titulo{margin-top:0}',
+'.ji-btn-itens{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);z-index:3;display:inline-flex;align-items:center;gap:8px;background:rgba(29,16,51,.34);border:1.5px solid #b388ff;color:#fff;border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:800;cursor:pointer;touch-action:manipulation;box-shadow:0 8px 20px rgba(0,0,0,.30);text-shadow:0 1px 6px rgba(0,0,0,.65)}',
+'.ji-btn-itens:focus-visible{outline:3px solid #f2d67e;outline-offset:2px}',
+'.ji-itens-grade{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}',
+'.ji-item-carta{min-height:132px;border:1.5px solid rgba(232,197,106,.55);border-radius:18px;background:rgba(255,255,255,.08);color:#fff;padding:16px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;touch-action:manipulation}',
+'.ji-item-carta svg{width:42px;height:42px;fill:none;stroke:#f2d67e;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}',
+'.ji-item-carta b{font-size:17px}.ji-item-carta span{font-size:12.5px;color:#dbe7f7;font-weight:700}',
+'.ji-item-bio-icone{display:flex;justify-content:center;margin:12px 0}.ji-item-bio-icone svg{width:72px;height:72px;fill:none;stroke:#f2d67e;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}',
+'.ji-item-bio-nome{text-align:center;font-size:22px;font-weight:900;margin:2px 0}',
+'.ji-item-bio-qtd{text-align:center;font-size:12.5px;font-weight:800;color:#dbe7f7;margin:2px 0 10px}',
 '.ji-tarjeta-jogadores span{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1.5px solid #b388ff;color:#fff;border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:800}',
 '.ji-tarjeta-jogadores svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
 '.ji-inicio-limpo .ji-salas-padrao{align-items:stretch}',
@@ -3810,13 +3822,26 @@ function desenharInicio(corpo){
  arteTitulo.className='ji-arte-titulo';
  arteTitulo.src=ARTE_TITULO;
  arteTitulo.alt=TITULO;
- cartao.appendChild(arteTitulo);
+ var arteWrap=el('div','ji-arte-wrap');
+ arteWrap.appendChild(arteTitulo);
+ cartao.appendChild(arteWrap);
  var tarjeta=el('div','ji-tarjeta-jogadores');
  var tarjetaTexto=el('span');
  tarjetaTexto.innerHTML=ICONE_PESSOAS;
  tarjetaTexto.appendChild(document.createTextNode(
   '3 a 8 jogadores'));
  tarjeta.appendChild(tarjetaTexto);
+ // Itens na intro (David, 28/12/2026): balao transparente
+ // sobre a arte, no tema do jogo; poderes secretos em
+ // galeria; tocar num item abre a bio do que ele faz.
+ var btnItens=el('button','ji-btn-itens');
+ btnItens.type='button';
+ btnItens.innerHTML=ICONE_ITENS;
+ btnItens.appendChild(document.createTextNode('Itens'));
+ btnItens.setAttribute('aria-label',
+  'Itens: ver os poderes secretos e tocar num item para saber o que ele faz');
+ btnItens.onclick=function(){ abrirItens(); };
+ arteWrap.appendChild(btnItens);
  cartao.appendChild(tarjeta);
  // Explicacao/regras ficam no menu (Regras): aqui os botoes
  // de sala vem logo no alto, sem rolar.
@@ -4375,7 +4400,61 @@ function abrirRegras(){
  caixa.appendChild(el('p','ji-regras-texto',
   'Sem ninguém para jogar? Toque em Jogar. Em Pesquisar sala '+
   'dá para escolher quantos jogadores entram na partida.'));
- linhaBotoes(caixa,[{texto:'Fechar',classe:'ji-azul',
+ linhaBotoes(caixa,[
+  {texto:'Ver os itens',classe:'ji-azul',
+   fn:function(){ abrirItens(); }},
+  {texto:'Fechar',classe:'ji-cinza',
+   fn:function(){ fecharPainel(); }}]);
+}
+// Itens (David, 28/12/2026): os dois poderes secretos em
+// galeria, mesmo caminho da intro e do Menu Cristao; tocar
+// num item abre a bio com o efeito real dele.
+var ITENS_INFILTRADO=[
+ {id:'anjo',nome:'Anjo',resumo:'Protege na votação',
+  qtd:'1 por partida · só cidadão',
+  icone:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M12 10v8M7 21c1-3 3-4 5-4s4 1 5 4M4 8c2 0 4 1 5 3M20 8c-2 0-4 1-5 3"/></svg>',
+  texto:'Poder secreto sorteado para um cidadão, nunca para o infiltrado. Em cada votação, escolha uma pessoa viva para proteger: se ela for a eliminada, ela não sai. Só funciona enquanto houver 4 ou mais vivos.'},
+ {id:'sacrificio',nome:'Sacrifício',resumo:'Revela a palavra',
+  qtd:'1 por partida · uso único · só cidadão',
+  icone:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 8h10M5 21c2-3 4-4 7-4s5 1 7 4"/></svg>',
+  texto:'Poder secreto sorteado para um cidadão, nunca para o infiltrado. Na votação, você pode se sacrificar uma única vez: sai junto com o eliminado e a palavra do infiltrado é revelada para os cidadãos.'}
+];
+function abrirBioItem(item){
+ var caixa=caixaPainel();
+ caixa.className+=' ji-menu-padrao';
+ caixa.appendChild(el('p','ji-tag','ITENS'));
+ var icone=el('div','ji-item-bio-icone');
+ icone.innerHTML=item.icone;
+ caixa.appendChild(icone);
+ caixa.appendChild(el('div','ji-item-bio-nome',item.nome));
+ caixa.appendChild(el('p','ji-item-bio-qtd',item.qtd));
+ caixa.appendChild(el('p','ji-texto',item.texto));
+ linhaBotoes(caixa,[
+  {texto:'‹ Voltar aos itens',classe:'ji-azul',
+   fn:function(){ abrirItens(); }},
+  {texto:'Fechar',classe:'ji-cinza',
+   fn:function(){ fecharPainel(); }}]);
+}
+function abrirItens(){
+ var caixa=caixaPainel();
+ caixa.className+=' ji-menu-padrao';
+ caixa.appendChild(el('p','ji-tag',TITULO.toUpperCase()));
+ caixa.appendChild(el('h3','','Itens'));
+ caixa.appendChild(el('p','ji-texto',
+  'Os poderes secretos da partida. Toque num item pra ver o que ele faz.'));
+ var grade=el('div','ji-itens-grade');
+ ITENS_INFILTRADO.forEach(function(item){
+  var carta=el('button','ji-item-carta');
+  carta.type='button';
+  carta.innerHTML=item.icone;
+  carta.appendChild(el('b','',item.nome));
+  carta.appendChild(el('span','',item.resumo));
+  carta.setAttribute('aria-label','Ver o que faz: '+item.nome);
+  carta.onclick=function(){ abrirBioItem(item); };
+  grade.appendChild(carta);
+ });
+ caixa.appendChild(grade);
+ linhaBotoes(caixa,[{texto:'Fechar',classe:'ji-cinza',
   fn:function(){ fecharPainel(); }}]);
 }
 function abrirMenu(){
@@ -4411,6 +4490,7 @@ function abrirMenu(){
  item('continuar','Continuar','destaque',function(){
   if(E.pausado) continuarDoPause(); else fecharPainel(); });
  item('regras','Regras','',function(){ abrirRegras(); });
+ item('baralho','Itens','',function(){ abrirItens(); });
  item('mic',textoMic(),'',function(){
   alternarMicrofone().then(function(){ if(E) abrirMenu(); });
  });

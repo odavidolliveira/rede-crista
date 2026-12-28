@@ -52,10 +52,92 @@ ele e não quebre o que já está certo nele.
   tarjeta de jogadores alinhada, **2 salas padrão (Belém e Nazaré)**,
   **Salas / Criar sala / Jogar**. Entrar dentro das salas, texto
   centralizado; com gente, só "N dentro" curto.
+- **Itens na intro** (David, 28/12/2026): jogo com itens/cartas/peças/
+  poderes com efeito ganha botão **Itens** na intro, no mesmo padrão
+  visual — **balão transparente sobre a arte** (sobreposto na borda de
+  baixo da arte, centralizado), escrito **Itens** com ícone desenhado,
+  fundo transparente e borda/texto no **tema do jogo** (Uno vinho/
+  dourado, Infiltrado roxo, OvelhaDoku azul-marinho/dourado). Não fica
+  solto entre arte e Jogar nem ao lado da tarjeta. Tocar abre
+  a galeria dos itens; tocar num item/carta/peça abre a **bio** do que
+  ele faz, com Voltar aos itens e Fechar. Mesmo caminho no Menu
+  Cristão (extra **Itens**) e nas Regras, sem duplicar galeria/bio.
+  Hoje: Uno (cartas do baralho), Infiltrado (Anjo/Sacrifício),
+  OvelhaDoku (Dica/Leão/Ovelha) e Pedras da Fé (folha das pedras). Jogo novo com itens já nasce assim;
+  jogo sem item com efeito não ganha o botão.
 - Entrada **sempre pela intro** (exceto convite aceito): nenhum jogo entra
   direto na mesa, nenhuma etapa anterior pisca, intro abre na hora sem
   esperar rede. Salão de Jogos também passa pela intro com a sala
   escolhida ("Entrar na sala").
+
+### Pedras da Fé — De glória em glória (nome e desenho do David, 28/12/2026)
+
+- Nome do jogo: **Pedras da Fé**. Intro **solo igual OvelhaDoku**,
+  no tema único da Rede Cristã e no mesmo padrão bonito dos demais
+  jogos: arte temática vertical, slogan
+  **"De glória em glória"**, Jogar/Continuar, Baixar jogo, sair e Menu
+  Cristão. Arte aprovada:
+  `~/workspace/projects/media-generation-arte-vertical-3-4-de-t-tulo-de-0-2635598e-d0fa-48c9-8a43-2ce15ddf5f70.webp`;
+  capa aprovada:
+  `~/workspace/projects/media-generation-capa-de-jogo-mobile-crist-o-bo-0-92354fc1-32ce-441c-94ca-5ade5ad908b1.webp`.
+- **Imagem do botão Itens** (David, 28/12/2026): a folha completa das
+  pedras aprovada é a referência visual dos itens, no mesmo estilo da
+  matriz do Uno — botão **Itens** em balão transparente sobre a arte,
+  galeria das pedras e, ao tocar numa pedra, **bio** do que ela faz.
+  Arquivo de referência (fora do repo, não subir binário pelo conector):
+  `~/workspace/projects/media-generation-folha-completa-de-pedras-ilust-0-6e6a52df-df64-47de-b90a-838d05a76968.webp`.
+  Pedras recortadas leves da folha em `jogo-pedras.js`, sem mexer
+  na ilustração; nada baixa forçado, só ao tocar em **Baixar jogo**.
+  A mesma folha é a galeria do botão **Itens** (bio ao tocar).
+- Pedras ilustradas com **número, nome e cor individual**:
+  2 Semente rosa, 4 Broto verde claro, 8 Folha azul, 16 Ramo marrom,
+  32 Oliveira preta, 64 Videira roxo, 128 Palmeira turquesa,
+  256 Cedro laranja, 512 Árvore da Vida dourada, 1024 Noé,
+  2048 Abraão, 4096 Moisés, 8192 Davi, 16384 Salomão, 32768 Elias,
+  65536 João Batista, 131072 Jesus; Jesus + Jesus = **Deus** branco
+  (não dobra mais); **Pomba do Espírito Santo** neutra, cai aleatório.
+  Cores repetem nos personagens conforme a folha aprovada.
+- Mecânica: peça **cai de cima sem parar**; **arrastar a pedra leve**
+  pra escolher a coluna (só troca coluna/transform, sem redesenhar
+  a grade no arrasto, pra não travar no A12), tocar na coluna ou
+  setas também; sempre cai a **menor peça que tiver na grade** (enquanto tiver
+  2 só cai 2; menor virou 4, só cai 4), fora a Pomba aleatória. Duas
+  iguais juntam e **dobram**.
+- Fases (cada uma recomeça grade vazia): **1** — 5 colunas, meta 512;
+  **2** — 6 colunas, meta 1024; **3** — 7 colunas, meta 2048;
+  **4 sem fim** — grade **8x8**, personagens continuando a dobrar.
+- Poderes desenhados: Noé arrasta a pedra que quiser por cima; Moisés
+  quebra uma do lado que quiser e ela some; Davi remove todas as peças
+  Davi; Salomão dá 5 sequências; Elias cai fogo e elimina as dele;
+  João Batista batiza 5 peças (com água, neutras); Jesus escolhe
+  5 pedras no arrebatamento; Deus transforma todas em volta dele em
+  Jesus e deixa o espaço dele vazio. Poder de Abraão e da Árvore da
+  Vida ainda não definidos — não inventar sem o David.
+
+### Quem Sou Eu Bíblico e Mapa Bíblico (David, 28/12/2026)
+
+- Categorias do carrossel: **Jogando e aprendendo**, **Arcade** e
+  **Manutenção**. Quem Sou Eu Bíblico (9º) e Mapa Bíblico (10º)
+  nascem em **Jogando e aprendendo**.
+- **Quem Sou Eu Bíblico** — slogan **"Descubra quem eu sou"**, intro
+  solo igual OvelhaDoku, arte aprovada
+  `~/workspace/projects/media-generation-arte-vertical-3-4-de-t-tulo-de-0-d1152bde-f8da-4b76-af9d-07cb39aa8cf7.webp`.
+  **100 personagens ilustrados** (incluindo Lázaro e discípulos),
+  **sombra se mexendo** na sala, pergunta bíblica com texto e
+  referência; **fácil com 4 opções**, **difícil digitando**;
+  narração lendo dica/opções com a **voz do narrador do jogo do
+  Davi** (mesmo interruptor `rc_narrador_jogos`, ritmo e voz pt-BR;
+  falas novas sem gravação própria usam esse caminho).
+- **Mapa Bíblico** — slogan **"Jornada da Fé"**, capa pode ser um
+  mapa: arte aprovada
+  `~/workspace/projects/media-generation-capa-vertical-3-4-de-jogo-mobi-0-7a9d73ee-8e57-4588-8134-e0ff13a1e64e.webp`;
+  no jogo, **desenho bonito do mapa da Galileia** aprovado
+  `~/workspace/projects/media-generation-desenho-top-de-mapa-b-blico-da-0-6a9fec9c-ad3a-4c80-b720-f60ce03afd8b.webp`,
+  **grande e arrastável** pra navegar por cima (**sem setas**;
+  dois dedos aproximam), **5 perguntas por fase**, lugar acertado
+  **fica aceso**, **nível sobe a cada 5 fases**, narração do
+  narrador do Davi. Arrastar reaproveita o ajuste da capa do
+  perfil (janela + camada-mundo só com `transform`, leve no A12).
 
 ## Sala / lobby e mesa
 
@@ -75,9 +157,15 @@ ele e não quebre o que já está certo nele.
   centralizada e alinhada. Lobby **rola na vertical até o fim** (mesa,
   esferas, bots, chat), sem rolar de lado. Chat da sala embaixo, microfone
   só no Menu Cristão (não na caixa de texto).
-- Aba Jogos limpa: carrosséis **Arcade** (7 funcionando, Stop
-  incluído) e **Em manutenção** (7 de joystick: capa/intro ficam,
-  Jogar vira "Em manutenção", Baixar visível desabilitado), Salão de Jogos
+- Aba Jogos limpa: carrosséis **Jogando e aprendendo** (solo de
+  ensino: Fugindo do Egito e A Viúva e o Azeite restaurados
+  28/12/2026 — 2D leve em canvas, sem Three.js — Casais da
+  Arca, OvelhaDoku, Pedras da Fé, Quem Sou Eu Bíblico e Mapa
+  Bíblico), **Arcade** (jogos de sala: Infiltrado, Desenho,
+  Stop, Uno, Salve a Ovelha) e **Manutenção** (5 de joystick
+  pesados: capa/intro ficam,
+  Jogar vira "Em manutenção", Baixar visível desabilitado),
+  Salão de Jogos
   recolhido por padrão, capa
   lateral só centraliza (nunca abre), sem linha/letrinhas/pontos no topo.
 
@@ -87,8 +175,9 @@ ele e não quebre o que já está certo nele.
   único da rede, sem colorido, itens alinhados em lista com ícone
   desenhado, **só Continuar dourado** em destaque, Sair discreto.
 - Ordem padrão: **Continuar → Regras → Microfone da sala (sala) → Louvor
-  → Salvar → Avise o criador → Sair**. Extra só do jogo (Baralho no Uno,
-  Chat no Salve). Sem Fechar/voltar duplicado: sair pelo menu.
+  → Salvar → Avise o criador → Sair**. Extra só do jogo (Itens no Uno,
+  Infiltrado, OvelhaDoku e Pedras da Fé; Chat no Salve). Sem Fechar/voltar duplicado:
+  sair pelo menu.
 - Botão padrão: **esfera branca com três pontinhos ⋮ no canto superior
   direito**, igual em intro, lobby, partida, final e chat — **sempre
   visível**, inclusive com teclado aberto e rolando o lobby (fixo no
@@ -170,7 +259,8 @@ ele e não quebre o que já está certo nele.
 
 Nenhum jogo sobe sem conferir, no código e em simulação de entrada:
 intro visível sem etapa anterior, sair da primeira interface,
-Jogar/Continuar, Baixar só ao tocar, mesa redonda só com as cadeiras
+Jogar/Continuar, Itens na intro quando o jogo tem itens/cartas/
+peças/poderes (galeria → bio ao tocar), Baixar só ao tocar, mesa redonda só com as cadeiras
 da sala, sentar automático, pause/Menu Cristão em intro, sala,
 partida, final, chat e teclado sem deslocar/cortar/sumir, tamanho
 celular em pé, estilo e slogan na arte, só primeiro nome, sair do
@@ -189,7 +279,12 @@ David mandar reativar.
 - `jogo-*.js` — um arquivo por jogo (IIFE, `iniciarJogoX` +
   `JOGO_X_DADOS`); Arcade: `jogo-memoria.js` (Casais da Arca),
   `jogo-infiltrado.js`, `jogo-ovelhadoku.js`, `jogo-desenho.js`,
-  `jogo-stop.js`, `jogo-uno.js`, `jogo-salve.js`; manutenção inclui
+  `jogo-stop.js`, `jogo-uno.js`, `jogo-salve.js`, `jogo-pedras.js`
+  (Pedras da Fé), `jogo-egito.js` (Fugindo do Egito, restaurado),
+  `jogo-viuva.js` (A Viúva e o Azeite, restaurado),
+  `jogo-quemsoueu.js` (Quem Sou Eu Bíblico) e `jogo-mapa.js`
+  (Mapa Bíblico), os dois em Jogando e aprendendo;
+  manutenção inclui
   `jogo-arca.js` (De dois em dois, interface de salas).
 - `biblia-365.js` — aba Bíblia no tema do esboço nas 3 cores (menininho
   azul, princesinha rosa, dark), diário, prova, certificado e camisa.
@@ -249,7 +344,7 @@ sem passar em todos os itens, não sobe; segura local e junta.
     partida; solo: intro → partida → pause), incluindo canal já
     assinado, snapshot pendente e sala antiga. `node --check` em
     tudo que foi tocado. Sem simulação, não publica. Teste
-    repetível dos 7 Arcade (capa → intro → partida → sair →
+    repetível dos 12 ativos (capa → intro → partida → sair →
     reentrar): `testes/entrada-7-arcade.js` (instruções no topo
     do arquivo). Sair tem que **remover a tela do jogo** e a
     biblioteca voltar com a capa — Desenho/Uno/Salve não
@@ -263,3 +358,132 @@ sem passar em todos os itens, não sobe; segura local e junta.
 pause, vitória enxuta) e Infiltrado (sala: intro, mesa, primeiro
 nome, vez no círculo, chat na vez, desempate, final limpo). Jogo
 novo ou correção nasce comparando com os dois.
+
+## Cartas Bíblicas — Estilo Carta (batizado por David, 28/12/2026)
+
+Nome do estilo visual: **Estilo Carta**. É o padrão de interface
+colecionável da Rede Cristã, nascido nas Cartas Bíblicas e
+reaproveitável onde houver carta/pacote/álbum. Não é jogo jogável
+de partida: é colecionar e ensinar.
+
+### Tela aprovada (referência fiel)
+
+David aprovou com "Isso aqui exatamente..." a tela ilustrada do
+jogador: `~/workspace/projects/media-generation-tela-ilustrada-de-celular-em-p-0-591f380b-d759-47a7-a513-b11abdd06831.webp`
+Arte larga de apoio (pacotinhos/carta no mesmo estilo):
+`~/workspace/projects/media-generation-arte-larga-de-t-tulo-de-jogo-m-0-8379ab29-b9e5-4b7f-ba85-0616828ec514.webp`
+
+Esboço mostrado ao David tem que ser **ilustrado igual a essa
+tela**, não desenho simples de caixas: ele aprova vendo se ficou
+bonito, senão nem faz o jogo.
+
+Estrutura da tela (celular em pé, modelo de jogo da matriz):
+1. Topo padrão: voltar pra sair à esquerda, ⋮ Menu Cristão em
+   esfera branca à direita.
+2. Arte larga temática ocupando a largura: **CARTAS BÍBLICAS**,
+   slogan dentro da arte **"Colecione e aprenda"**, Rede Cristã
+   no topo da arte, cartas ilustradas bonitas dos lados.
+3. Dois pacotes lado a lado, nome único em cada um:
+   - **Comum** — pacote **azul**, cronômetro **12h**
+     (`12:00:00` rodando), botão **Abrir** dourado embaixo.
+   - **Especiais** — pacote **roxo**, cronômetro **24h**
+     (`24:00:00` rodando), botão **Abrir** dourado embaixo;
+     cartas Épica, Rara, Lendária etc.
+   Cada pacote vem **4 cartas**. Sem botão desenhado no saquinho:
+   tocar no pacote/botão Abrir mostra abrindo e revela as cartas.
+4. Botão **Álbum** grande logo abaixo (só "Álbum", aproveitando
+   o espaço que sobra quando os botões de sala saem).
+5. **Baixar jogo** padrão embaixo, só baixa ao tocar.
+Sem Salas/Criar sala/Jogar/quantos jogadores nessa versão: os
+botões que saem fazem o resto descer e a arte ficar maior.
+
+### Carta, pacote e álbum
+
+- **Carta**: uma por vez no meio da tela, figura ilustrada bem
+  desenhada no estilo da arte aprovada, **apenas o nome** em cima,
+  selo **NOVA** quando é nova. Embaixo da figura: quem ele era,
+  o que ele tinha que fazer (missão), poderes etc. e o versículo
+  com caminho pra pesquisar. Sem força/número de poder de jogo:
+  é pra ensinar. Nomes na sequência bíblica.
+- **Pacote**: pacotinho top igual ao da arte (azul Comum, roxo
+  Especiais), toque para abrir, mostra abrindo antes de revelar.
+- **Álbum colecionáveis**: só a página (Página N · x/9), grade de
+  cartas com espaço vazio numerado do que falta, sem desenho do
+  pacote; tocar numa carta abre a carta grande.
+- **Setas**: botão seta próximo e seta voltar embaixo, na carta
+  e no álbum. Em cima só o botão de pause/Menu Cristão (além do
+  voltar padrão da intro).
+- Carta leve: figura pequena/comprimida sem mudar o desenho,
+  nada baixa forçado; só ao tocar em Baixar jogo.
+
+### Efeitos de botão do Estilo Carta
+
+Efeito bonito sem pesar no A12: só `transform`/`opacity`, sem
+redesenhar a tela, sem blur animado nem biblioteca.
+- **Apertar**: botão/pacote encolhe leve (`scale(.97)`) e volta,
+  com brilho dourado rápido passando (shine) no Abrir/Álbum.
+- **Abrir pacote**: pacote balança/pulsa, rasga/abre com luz
+  dourada e as 4 cartas saem uma a uma virando (flip) pra frente.
+- **Carta nova**: selo NOVA entra com pop e brilho; carta rara/
+  épica/lendária com aura na cor da raridade (roxo nas especiais).
+- **Setas**: toque desliza a carta/página pro lado, sem pulo.
+- **Cronômetro**: número tabular rodando sem mexer o layout;
+  zerou, botão Abrir acende/pulsa chamando o toque.
+- Pause/Menu Cristão por cima de tudo, sem bugar em nenhuma
+  situação, como no resto da matriz.
+
+### Lista das cartas por raridade (definida com David, 28/12/2026)
+
+**Total: 100 cartas.** Nomes em sequência bíblica dentro de cada raridade; o número do álbum segue a sequência bíblica geral e a raridade entra como cor/selo da carta. Pacote **Comum azul (12h)** sorteia as Comuns; pacote **Especiais roxo (24h)** sorteia Raras, Seguidores, Divinas, Épicas e Lendárias (proposta a confirmar com David). Cada pacote vem 4 cartas. Carta de grupo (Fariseus, Coro dos Anjos) e de função (Soldado Romano, Centurião Romano) ensina quem eram e o papel na história, sem força.
+
+**Lendárias (só estas 3) — 3 cartas:** Deus, Jesus, Espírito Santo.
+
+**Divinas (anjos, querubins etc.) — 7 cartas:** Miguel, Gabriel, Anjo do Senhor, Querubim, Serafim, Anjo da Guarda, Coro dos Anjos.
+
+**Épicas — 2 cartas:** Leviatã, Dragão do Apocalipse.
+
+**Raras (profetas + função decisiva) — 26 cartas:** Débora, Samuel, Natã, Elias, Eliseu, Isaías, Jeremias, Ezequiel, Daniel, Oseias, Joel, Amós, Jonas, Miqueias, Habacuque, Zacarias (profeta), Malaquias, João Batista, Maria, mãe de Jesus, José, esposo de Maria, Isabel, Zacarias, pai de João, Simeão, Ana (profetisa), Nicodemos, José de Arimateia.
+
+**Seguidores (os 12 apóstolos) — 12 cartas:** Pedro, André, Tiago Maior, João, Filipe, Bartolomeu (Natanael), Tomé, Mateus, Tiago Menor, Tadeu, Simão, o Zelote, Judas Iscariotes.
+
+**Comuns — 50 cartas:** Adão, Eva, Abel, Noé, Abraão, Sara, Isaque, Rebeca, Jacó, Raquel, José do Egito, Faraó, Moisés, Arão, Miriã, Josué, Raabe, Rute, Saul (rei), Davi (rei), Salomão (rei), Acabe (rei), Jezabel (rainha), Ezequias (rei), Josias (rei), Nabucodonosor (rei), Ciro (rei), Ester (rainha), Neemias, Herodes, o Grande (rei), Herodes Antipas, Caifás, Pôncio Pilatos, Fariseus, Soldado Romano, Jairo, Marta, Maria, irmã de Lázaro, Lázaro, Zaqueu, Bartimeu, Mulher Samaritana, Centurião Romano, Maria Madalena, Cornélio, Paulo, Barnabé, Lídia, Priscila, Timóteo.
+
+Reis e rainhas que David não tinha citado entraram nas Comuns: Faraó, Saul, Davi, Salomão, Acabe, Jezabel, Ezequias, Josias, Nabucodonosor, Ciro, Ester, Herodes, o Grande e Herodes Antipas — além de Pôncio Pilatos, Fariseus e Soldado Romano.
+
+### Distribuição, eggs, troca e feed (David, 28/12/2026)
+
+- **Cores das cartas:** Lendária dourada brilhando, Divina
+  branca/luz, Épica roxa, Rara vermelha, Seguidor verde, Comum
+  azul.
+- **Distribuição:** repetida pode vir. Azul Comum: 4 comuns; a
+  cada 10 pacotes abertos vem uma 5ª carta boa de presente.
+  Roxo Especiais: 2 boas + 2 comuns; a cada 4 pacotes, as 4
+  vêm boas. Boa = não comum, com peso por raridade (lendária a
+  mais difícil).
+- **Eggs na aba Bíblia:** selecionar o nome do livro acha a
+  carta escondida, uma vez por conta: Deus em Gênesis, Leviatã
+  em Jó, Jeremias no título do livro dele, Pilatos em Mateus,
+  Besta e Anticristo em Apocalipse (um de cada vez que
+  selecionar). Besta e Anticristo são 2 cartas secretas épicas
+  além das 100 do álbum.
+- **Pacote roxo na Igreja:** 1 por dia escondido na aba Igreja,
+  em 7 lugares diferentes conforme o dia (topo, slogan, busca,
+  carrossel, criar igreja, fim da lista, detalhe). Só procurar
+  que ele está lá; pegar libera o pacote Especiais na hora.
+- **Doar/trocar pelo chat:** botão Cartas no menu da conversa;
+  três botões Doar / Trocar / Em breve (vender). A coleção passa
+  em carrossel igual ao de jogos, seleciona e aperta Enviar.
+  Doação vai direto. Troca tem 2 espaços com +: ninguém pega
+  sem antes enviar uma de volta (a carta de quem oferece fica
+  guardada na mensagem até a troca fechar).
+- **Menu do chat** no estilo pause: painel azul-marinho, botão
+  suave desenhado, sem texto, moderno (Cartas em destaque
+  dourado, tema, bloquear, apagar).
+- **Feed:** mensagem do sistema eterna das Cartas no topo da
+  Comunidade, texto aprovado por David: "Cartas Bíblicas
+  chegou! Colecione e aprenda. Pacote Comum a cada 12h,
+  Especiais a cada 24h, 4 cartas por pacote. Complete o álbum,
+  ache eggs na Bíblia e na Igreja, doe e troque pelo chat."
+- Capa aprovada por David (Ok): arte vertical 3:4 Cartas
+  Bíblicas / Colecione e aprenda, recortada leve na capa do
+  carrossel; tela do jogador é a ilustrada aprovada.

@@ -511,15 +511,20 @@ var CSS_LIMPO_SALA_PARTIDA=[
 '.jstop-chat-sala-msgs{max-height:96px}',
 '.jstop-partida-limpa{width:min(100%,520px);margin-left:auto;margin-right:auto;box-sizing:border-box}',
 '.jstop-partida-limpa .jstop-aviso{text-align:center;min-height:20px;margin:4px 0;font-weight:800}',
-'.jstop-partida-limpa .jstop-baixo{position:static;flex:none}',
-'.jstop-partida-limpa .jstop-grade{gap:9px}',
-'.jstop-partida-limpa .jstop-campo input{font-size:16px}',
+'.jstop-partida-limpa .jstop-baixo{position:static;flex:none;margin-top:auto}',
 '.jstop-partida-limpa .jstop-placar{justify-content:center;overflow:visible;flex-wrap:wrap}',
+// Caixas dos temas (David, 28/12/2026): altura contida, sem
+// vazio enorme dentro. O tema sempre aparece inteiro com a
+// caixa aberta/teclado: rotulo sem corte, campo com altura
+// minima de verdade e a grade rolando por dentro em vez de
+// espremer as fileiras.
+'.jstop-partida-limpa .jstop-grade{flex:0 1 auto;min-height:0;grid-template-rows:repeat(4,minmax(70px,84px));align-content:start;gap:8px;padding:6px 0;overflow-y:auto;overflow-x:clip;scroll-padding:6px;-webkit-overflow-scrolling:touch}',
+'.jstop-partida-limpa .jstop-campo{min-height:70px;height:100%;overflow:visible;justify-content:center;align-items:stretch;gap:3px;padding:7px 10px;scroll-margin:6px}',
+'.jstop-partida-limpa .jstop-campo small{flex:none;overflow:visible;text-overflow:clip;font-size:clamp(10px,2.9vw,11.5px);line-height:1.3;padding:2px 8px}',
+'.jstop-partida-limpa .jstop-campo input{flex:none;min-height:24px;font-size:16px;line-height:1.25;padding:1px 0}',
 // Teclado aberto (David, 27/12/2026): tema/campo menor, mas
 // sem espremer. A grade rola por dentro e o campo focado entra
 // na area visivel; topo/letra/placar encolhem para sobrar tela.
-'.jstop-partida-limpa .jstop-grade{gap:7px}',
-'.jstop-partida-limpa .jstop-campo{padding:6px 9px}',
 '.jstop-teclado-aberto .jstop-linha-topo{padding:4px 0}',
 '.jstop-teclado-aberto .jstop-menu-btn{width:38px;height:38px}',
 '.jstop-teclado-aberto .jstop-placar{padding:0 0 3px}',
@@ -527,10 +532,10 @@ var CSS_LIMPO_SALA_PARTIDA=[
 '.jstop-teclado-aberto .jstop-partida-padrao{margin:2px auto;gap:8px}',
 '.jstop-teclado-aberto .jstop-letra-grande{width:44px;height:44px;font-size:26px;border-width:3px}',
 '.jstop-teclado-aberto .jstop-partida-padrao .jstop-pill{font-size:13px;padding:5px 10px}',
-'.jstop-teclado-aberto .jstop-grade{grid-template-rows:repeat(4,minmax(52px,1fr));gap:6px;padding:4px 0;overflow-y:auto;align-content:start;scroll-padding:6px;-webkit-overflow-scrolling:touch}',
-'.jstop-teclado-aberto .jstop-campo{min-height:52px;padding:4px 8px;justify-content:center}',
-'.jstop-teclado-aberto .jstop-campo small{font-size:9.5px;padding:1px 7px;line-height:1.25}',
-'.jstop-teclado-aberto .jstop-campo input{padding:1px 0;line-height:1.15}',
+'.jstop-teclado-aberto .jstop-grade{grid-template-rows:repeat(4,minmax(70px,76px));gap:6px;padding:4px 0;overflow-y:auto;overflow-x:clip;align-content:start;scroll-padding:6px;-webkit-overflow-scrolling:touch}',
+'.jstop-teclado-aberto .jstop-campo{min-height:70px;padding:6px 9px;justify-content:center;overflow:visible}',
+'.jstop-teclado-aberto .jstop-campo small{flex:none;overflow:visible;text-overflow:clip;font-size:clamp(10px,2.9vw,11.5px);padding:2px 8px;line-height:1.3}',
+'.jstop-teclado-aberto .jstop-campo input{flex:none;min-height:24px;padding:1px 0;line-height:1.25}',
 '.jstop-teclado-aberto .jstop-aviso{min-height:0;font-size:12px;padding:1px 4px}',
 '.jstop-teclado-aberto .jstop-baixo{padding:2px 0 calc(4px + env(safe-area-inset-bottom))}',
 '.jstop-teclado-aberto .jstop-recolher{padding:8px 14px;font-size:13.5px}',
@@ -1014,26 +1019,6 @@ function limparSnapshotSeMeu(){
   var snap=JSON.parse(localStorage.getItem(CHAVE_SNAPSHOT)||'null');
   if(snap&&snap.jogo===JOGO_ID) localStorage.removeItem(CHAVE_SNAPSHOT);
  }catch(e){}
-}
-function sairSalaTravada(){
- // Emergencia (v1.91): conta presa na sala nao sai nem entra.
- // So limpa snapshot/presenca do Stop desta conta; nao toca
- // pontos, progresso, horas, eggs nem outra conta.
- if(!E) return;
- try{ limparSnapshotSeMeu(); }catch(e){}
- E.continuarPendente=null; E.salaEscolhida=null;
- E.entrandoSala=false;
- try{ pararObservadoresSalas(); }catch(e){}
- try{ pararDiretorioSalas(); }catch(e){}
- try{ sairDaSala(); }catch(e){}
- E.partida=null; E.publica=null;
- try{ fecharChatJanela(); }catch(e){}
- try{ fecharPainel(); }catch(e){}
- if(E.callbacks&&E.callbacks.aoSairSala){
-  try{ E.callbacks.aoSairSala(); }catch(e){} }
- E.modo='inicio';
- E.avisoSala='Você saiu da sala travada. Pode entrar em outra sala agora. 🙏';
- desenhar();
 }
 
 // ===== Partida (anfitriao manda; convidado recebe o estado) =====
@@ -2978,13 +2963,6 @@ function desenharInicio(corpo){
  ]);
  // Baixar jogo (David, 27/12/2026): discreto, abaixo do
  // Jogar; botao compartilhado do index (cache offline).
- if(E.continuarPendente){
-  var destravarInicio=el('button','jstop-bots-btn',
-   'Sair da sala travada');
-  destravarInicio.type='button';
-  destravarInicio.onclick=function(){ sairSalaTravada(); };
-  cartao.appendChild(destravarInicio);
- }
  if(window.RC_BAIXAR_JOGO)
   cartao.appendChild(RC_BAIXAR_JOGO.criarBotao('stop'));
  corpo.appendChild(cartao);
@@ -3170,13 +3148,6 @@ function desenharLobby(corpo){
  iniciar.disabled=!E.multi.host||!E.multi.conectado;
  iniciar.onclick=function(){ comecarPartidaSala(); };
  caixa.appendChild(iniciar);
- if(!E.multi.conectado){
-  var destravar=el('button','jstop-bots-btn',
-   'Sair da sala travada');
-  destravar.type='button';
-  destravar.onclick=function(){ sairSalaTravada(); };
-  caixa.appendChild(destravar);
- }
  if(E.multi.host){
   var tamanho=el('div','jstop-sala-tamanho');
   tamanho.style.gridTemplateColumns='repeat(5,48px)';
@@ -3242,11 +3213,10 @@ function desenharPartida(corpo){
   espera.appendChild(el('h3','','🛑 '+TITULO));
   espera.appendChild(el('p','jstop-texto',
    'Entrando na partida... 🙏'));
-  var destravarEspera=el('button','jstop-bots-btn',
-   'Sair da sala travada');
-  destravarEspera.type='button';
-  destravarEspera.onclick=function(){ sairSalaTravada(); };
-  espera.appendChild(destravarEspera);
+  var sairEspera=el('button','jstop-bots-btn','Sair');
+  sairEspera.type='button';
+  sairEspera.onclick=function(){ sairDoJogo(); };
+  espera.appendChild(sairEspera);
   corpo.appendChild(espera);
   return;
  }
@@ -3683,8 +3653,6 @@ function abrirMenu(){
  });
  item('avise','Avise o criador','',function(){
   abrirAvisoCriador(); });
- item('sair','Sair da sala travada','',function(){
-  sairSalaTravada(); });
  item('sair','Sair','sair',function(){
   fecharPainel(); sairDoJogo(); });
  caixa.appendChild(el('p','jstop-menu-nota',

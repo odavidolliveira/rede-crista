@@ -328,6 +328,15 @@ var CSS_JO=[
 '.jo-limpar{background:#fffdf7;color:#7a5a36;width:min(100%,78px);aspect-ratio:1;border-radius:50%;padding:6px!important;font-size:13px;font-weight:900;line-height:1.15;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box}',
 '.jo-fala{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:6;width:max-content;max-width:min(620px,92vw);box-sizing:border-box;overflow-wrap:break-word;line-height:1.4;background:rgba(255,248,230,.97);color:#4a3319;border-radius:22px;padding:9px 18px;font-weight:bold;font-size:14.5px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.28);pointer-events:none}',
 '.jo-painel{position:absolute;inset:0;z-index:7;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(60,42,22,.5);padding:16px;box-sizing:border-box}',
+'.jo-itens-intro{position:fixed;z-index:10000;background:rgba(5,25,45,.72)}',
+'.jo-itens-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}',
+'.jo-item-carta{min-height:124px;border:1.5px solid rgba(232,197,106,.55);border-radius:18px;background:rgba(255,255,255,.08);color:#fff;padding:14px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;touch-action:manipulation}',
+'.jo-item-carta svg{width:40px;height:40px;fill:none;stroke:#f2d67e;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}',
+'.jo-item-carta b{font-size:16px}.jo-item-carta span{font-size:12px;color:#dbe7f7;font-weight:700}',
+'.jo-item-bio-icone{display:flex;justify-content:center;margin:12px 0}.jo-item-bio-icone svg{width:72px;height:72px;fill:none;stroke:#f2d67e;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}',
+'.jo-item-bio-nome{text-align:center;font-size:22px;font-weight:900;margin:2px 0;color:#fff}',
+'.jo-item-bio-qtd{text-align:center;font-size:12.5px;font-weight:800;color:#dbe7f7;margin:2px 0 10px}',
+'@media (max-width:380px){.jo-itens-grade{gap:7px}.jo-item-carta{min-height:112px;padding:10px 5px}.jo-item-carta b{font-size:14px}}',
 '.jo-caixa{background:rgba(43,32,20,.97);color:#f7ead9;border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:20px 22px;max-width:660px;width:100%;max-height:min(94dvh,100%);overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 18px 50px rgba(0,0,0,.5);box-sizing:border-box}',
 '.jo-caixa h3{margin:4px 0 8px;font-size:20px;color:#fff}',
 '.jo-tag{letter-spacing:2px;font-size:11.5px;font-weight:bold;color:#ffd94d;margin:0}',
@@ -1407,6 +1416,7 @@ var ICONES_MENU_CRISTAO={
  salvar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>',
  avise:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.5 2.9.7a2 2 0 0 1 1.6 2z"/></svg>',
  sair:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
+ itens:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v11"/></svg>',
  voltar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>'
 };
 function itemMenuCristao(caixa,icone,texto,tipo,fn){
@@ -1478,6 +1488,82 @@ function botaoLouvorPause(classe,reabrir){
    if(reabrir) reabrir();
   }};
 }
+// Itens (David, 28/12/2026): poderes em galeria, mesmo
+// caminho da intro solo, das regras e do Menu Cristao;
+// tocar num item abre a bio com o efeito real dele.
+var ITENS_OVELHADOKU=[
+ {id:'dica',nome:'Dica',resumo:'Clareia um quadrado',
+  qtd:'Começa com 3 · +3 a cada 10 níveis',
+  icone:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10c-.7.6-1 1.2-1 2H9c0-.8-.3-1.4-1-2a6 6 0 0 1 4-10z"/></svg>',
+  texto:'Toque em Dica e depois num quadrado: ele clareia e mostra se tem uma ovelha escondida embaixo, sem pôr a ovelha nem marcar X. Gasta 1 dica ao clarear.'},
+ {id:'leao',nome:'Leão',resumo:'Risca 3 X',
+  qtd:'Começa com 3 · +3 a cada 10 níveis',
+  icone:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>',
+  texto:'O leão risca até 3 X em quadrados onde não tem ovelha, ajudando a fechar cores, linhas e colunas. Gasta 1 poder do leão.'},
+ {id:'ovelha',nome:'Ovelha',resumo:'Desvenda uma ovelha',
+  qtd:'Começa com 3 · +3 a cada 10 níveis',
+  icone:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="10" r="4"/><circle cx="15" cy="10" r="4"/><circle cx="12" cy="14" r="5"/><path d="M9 19v2M15 19v2"/></svg>',
+  texto:'A cabecinha desvenda uma ovelha perdida do nível e já coloca ela no quadrado certo. Gasta 1 poder da ovelha.'}
+];
+function preencherItens(caixa,fecharFn){
+ caixa.innerHTML='';
+ caixa.className='jo-caixa jo-menu-padrao';
+ caixa.appendChild(el('p','jo-tag',TITULO.toUpperCase()));
+ caixa.appendChild(el('h3','','Itens'));
+ caixa.appendChild(el('p','jo-historia',
+  'Os poderes do jogo. Toque num item pra ver o que ele faz.'));
+ var grade=el('div','jo-itens-grade');
+ ITENS_OVELHADOKU.forEach(function(item){
+  var carta=el('button','jo-item-carta');
+  carta.type='button';
+  carta.innerHTML=item.icone;
+  carta.appendChild(el('b','',item.nome));
+  carta.appendChild(el('span','',item.resumo));
+  carta.setAttribute('aria-label','Ver o que faz: '+item.nome);
+  carta.onclick=function(){ preencherBioItem(caixa,item,fecharFn); };
+  grade.appendChild(carta);
+ });
+ caixa.appendChild(grade);
+ itemMenuCristao(caixa,'voltar','Fechar','',fecharFn);
+}
+function preencherBioItem(caixa,item,fecharFn){
+ caixa.innerHTML='';
+ caixa.className='jo-caixa jo-menu-padrao';
+ caixa.appendChild(el('p','jo-tag','ITENS'));
+ var icone=el('div','jo-item-bio-icone');
+ icone.innerHTML=item.icone;
+ caixa.appendChild(icone);
+ caixa.appendChild(el('div','jo-item-bio-nome',item.nome));
+ caixa.appendChild(el('p','jo-item-bio-qtd',item.qtd));
+ caixa.appendChild(el('p','jo-historia',item.texto));
+ itemMenuCristao(caixa,'voltar','Voltar aos itens','destaque',
+  function(){ preencherItens(caixa,fecharFn); });
+ itemMenuCristao(caixa,'sair','Fechar','',fecharFn);
+}
+function abrirItens(voltarFn){
+ var caixa=caixaPainel();
+ preencherItens(caixa,function(){
+  if(voltarFn) voltarFn(); else fecharPainel();
+ });
+}
+function abrirItensIntro(){
+ // Intro solo mora no index, antes do jogo abrir: painel
+ // proprio, sem depender da sessao/partida.
+ injetarCss();
+ var antigo=document.getElementById('jo-itens-intro');
+ if(antigo) antigo.remove();
+ var painel=el('div','jo-painel jo-itens-intro');
+ painel.id='jo-itens-intro';
+ painel.setAttribute('role','dialog');
+ painel.setAttribute('aria-label','Itens do OvelhaDoku');
+ var caixa=el('div','jo-caixa jo-menu-padrao');
+ painel.appendChild(caixa);
+ painel.onclick=function(ev){
+  if(ev.target===painel) painel.remove();
+ };
+ document.body.appendChild(painel);
+ preencherItens(caixa,function(){ painel.remove(); });
+}
 function abrirRegrasPause(){
  var caixa=caixaPainel();
  caixa.className+=' jo-menu-padrao';
@@ -1488,6 +1574,8 @@ function abrirRegrasPause(){
   '1 ovelha por cor, linha e coluna, sem encostar em outra.'));
  caixa.appendChild(el('p','jo-historia',
   'Toque 1 vez: marca ou desmarca X. Toque 2 vezes: tenta a ovelha.'));
+ itemMenuCristao(caixa,'itens','Itens','',
+  function(){ abrirItens(function(){ abrirRegrasPause(); }); });
  itemMenuCristao(caixa,'voltar','Voltar','destaque',
   function(){ abrirPause(true); });
 }
@@ -1513,6 +1601,8 @@ function abrirPause(preservar){
   function(){ continuarDoPause(); });
  itemMenuCristao(caixa,'regras','Regras','',
   function(){ abrirRegrasPause(); });
+ itemMenuCristao(caixa,'itens','Itens','',
+  function(){ abrirItens(function(){ abrirPause(true); }); });
  var louvor=botaoLouvorPause('',function(){ abrirPause(true); });
  itemMenuCristao(caixa,'louvor',louvor.texto,'',louvor.fn);
  itemMenuCristao(caixa,'salvar','Salvar','',function(){
@@ -1721,6 +1811,7 @@ function perderNivelPainelDeNovo(){
 }
 
 window.iniciarJogoOvelhaDoku=iniciarJogoOvelhaDoku;
+window.abrirItensOvelhaDoku=abrirItensIntro;
 window.fecharJogoOvelhaDoku=function(){ fecharInterno(false); };
 window.JOGO_OVELHADOKU_DADOS={
  id:JOGO_ID,titulo:TITULO,descricao:DESCRICAO,slogan:SLOGAN,

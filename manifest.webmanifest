@@ -48,6 +48,14 @@
   "lang": "pt-BR",
   "name": "Rede Cristã",
   "orientation": "portrait",
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "manifest.webmanifest",
+      "id": "https://odavidolliveira.github.io/rede-crista/"
+    }
+  ],
   "scope": "./",
   "short_name": "Rede Cristã",
   "start_url": "./",

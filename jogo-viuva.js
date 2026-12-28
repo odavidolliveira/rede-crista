@@ -5,8 +5,9 @@
 // porta, vem a cutscene do azeite enchendo as vasilhas.
 // Sem biblioteca externa e sem mapa grande: um cenario so, a casa,
 // pensado para rodar leve no celular. Joystick para andar, botao de
-// acao contextual, WASD/setas + E/espaco no PC, pause azul Continuar /
-// amarelo Salvar / vermelho Avise o criador / preto Sair.
+// acao contextual, WASD/setas + E/espaco no PC e Menu Cristao
+// padrao da matriz (continuar dourado, regras, louvor, salvar,
+// avise o criador e sair), restaurado 28/12/2026.
 //
 // API (quem chama e o index.html, igual aos outros jogos):
 //   window.iniciarJogoViuva(container, callbacks)
@@ -73,8 +74,8 @@ var CSS_JV=[
 '.jv-tela{position:fixed;inset:0;z-index:999;overscroll-behavior:none;background:#2b1d12;overflow:hidden;touch-action:none;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif}',
 '.jv-tela button,.jv-tela textarea{font-family:inherit;font-weight:600}',
 '.jv-canvas{position:absolute;inset:0;display:block}',
-'.jv-virar{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;text-align:center;background:#10283f;color:#fff;padding:24px;box-sizing:border-box}',
-'.jv-hud{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px 10px;box-sizing:border-box;padding:10px 12px;pointer-events:none;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}',
+'.jv-virar{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;text-align:center;background:#10283f;color:#fff;padding:24px;box-sizing:border-box}',
+'.jv-hud{position:absolute;top:0;left:0;right:0;z-index:9;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px 10px;box-sizing:border-box;padding:10px 12px;pointer-events:none;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}',
 '.jv-hud-esq{display:flex;flex-direction:column;gap:2px;max-width:64%;min-width:0;overflow-wrap:break-word}',
 '.jv-hud-esq b{font-size:15px}.jv-hud-esq span{font-size:12.5px;line-height:1.35}',
 '.jv-hud-dir{display:flex;align-items:center;gap:10px;flex:none}',
@@ -102,7 +103,7 @@ var CSS_JV=[
 '.jv-dialogo .jv-linha-botoes{margin-top:8px}',
 '.jv-dialogo .jv-linha-botoes{justify-content:flex-end}',
 '.jv-dialogo .jv-linha-botoes button{flex:0 0 auto;min-width:0;padding:7px 14px;font-size:15px;border-radius:999px}',
-'.jv-painel{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(5,15,28,.55);padding:16px;box-sizing:border-box}',
+'.jv-painel{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(5,15,28,.55);padding:16px;box-sizing:border-box}',
 '.jv-caixa{background:#fff;color:#1c2733;border:1px solid rgba(20,30,45,.12);border-radius:22px;padding:20px 22px;max-width:660px;width:100%;max-height:94%;max-height:94dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 14px 40px rgba(0,0,0,.28);box-sizing:border-box}',
 '.jv-caixa h3{margin:4px 0 8px;font-size:20px;color:#14181f}',
 '.jv-tag{letter-spacing:2px;font-size:11.5px;font-weight:bold;color:#a87b00;margin:0}',
@@ -114,7 +115,19 @@ var CSS_JV=[
 '.jv-linha-botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;flex:none}',
 '.jv-linha-botoes button{flex:1;min-width:min(140px,100%);overflow-wrap:break-word;white-space:normal;border:0;border-radius:12px;padding:15px 16px;font-size:15px;font-weight:bold;cursor:pointer;color:#fff}',
 '.jv-azul{background:#1a73c9}.jv-vermelho{background:#c92b3a}.jv-amarelo{background:#e8b93d;color:#3a2c00!important}.jv-preto{background:#111}.jv-verde{background:#2e8a4f}',
-'.jv-caixa textarea{width:100%;box-sizing:border-box;border:1px solid rgba(20,30,45,.25);border-radius:12px;padding:10px;font-size:16px;color:#1c2733;background:#fff}'
+'.jv-caixa textarea{width:100%;box-sizing:border-box;border:1px solid rgba(20,30,45,.25);border-radius:12px;padding:10px;font-size:16px;color:#1c2733;background:#fff}',
+'.jv-menu-padrao{background:linear-gradient(180deg,#0a1f3d,#123a6d)!important;color:#fff;border:1px solid rgba(232,197,106,.45);border-radius:24px;padding:22px 18px;max-width:420px;box-shadow:0 18px 44px rgba(0,0,0,.45);width:100%;max-height:100%;overflow:auto;box-sizing:border-box}',
+'.jv-menu-padrao h3{font-size:19px;margin:0 0 4px;color:#fff}',
+'.jv-menu-sub{color:#9db8dd;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;margin:0 0 12px}',
+'.jv-menu-info{color:#dbeafe;font-size:13.5px;font-weight:700;line-height:1.5;margin:0 0 4px}',
+'.jv-menu-info:last-of-type{margin-bottom:16px}',
+'.jv-menu-padrao .jv-historia{color:#dbeafe}',
+'.jv-menu-item{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;cursor:pointer;border:1.5px solid rgba(232,197,106,.45);background:rgba(255,255,255,.07);color:#fff;border-radius:16px;padding:16px;margin:0 0 10px;font-size:16px;font-weight:800}',
+'.jv-menu-item svg{width:20px;height:20px;flex:none;fill:none;stroke:#f2d67e;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
+'.jv-menu-item.destaque{background:linear-gradient(180deg,#f2d67e,#c9a13b);color:#0a1f3d;border:0}',
+'.jv-menu-item.destaque svg{stroke:#0a1f3d}',
+'.jv-menu-item.sair{color:#ffb4ab}.jv-menu-item.sair svg{stroke:#ffb4ab}',
+'.jv-menu-item:disabled{opacity:.55;cursor:default}'
 ].join('\n');
 
 function injetarCss(){
@@ -280,12 +293,13 @@ function montarOverlay(){
  var objetivoHud=el('span',''); objetivoHud.id='jv-hud-objetivo';
  esq.append(tituloHud,objetivoHud);
  var dir=el('div','jv-hud-dir');
- var contador=el('span','jv-contador','🏺 0/'+TOTAL_VASILHAS);
+ var contador=el('span','jv-contador','0/'+TOTAL_VASILHAS);
  contador.id='jv-contador';
- var pause=el('button','','≡'); pause.id='jv-pause'; pause.type='button';
- pause.setAttribute('aria-label','Pausar'); pause.title='Pausar';
+ var pause=el('button','','⋮'); pause.id='jv-pause'; pause.type='button';
+ pause.setAttribute('aria-label','Menu Cristão'); pause.title='Menu Cristão';
  pause.onclick=function(){
-  if(E&&(E.modo==='jogando'||E.modo==='cutscene')) abrirPause();
+  if(E&&E.modo!=='pause'&&E.modo!=='aviso'&&E.modo!=='painel')
+   abrirPause();
  };
  var pilula=pilulaTopo(alternarNarradorTopo,'Narrador: ligar ou desligar a voz');
  pintarMicNarrador(pilula.firstChild);
@@ -302,13 +316,13 @@ function montarOverlay(){
  joy.appendChild(knob);
  tela.appendChild(joy);
 
- var botoes=el('div','jv-botoes');
+ var botoes=el('div','jv-botoes'); botoes.id='jv-botoes';
  var acao=el('button','','Ação'); acao.id='jv-acao'; acao.type='button';
  var ajuda=el('button','','Pedir ajuda aos filhos'); ajuda.id='jv-ajuda';
  ajuda.type='button'; ajuda.style.display='none';
  ajuda.setAttribute('aria-label','Pedir ajuda aos filhos para buscar uma vasilha');
  ajuda.onclick=function(){ pedirAjudaFilhos(); };
- var correr=el('button','','🏃 Correr'); correr.id='jv-correr'; correr.type='button';
+ var correr=el('button','','Correr'); correr.id='jv-correr'; correr.type='button';
  function ligarCorrerViuva(e){ e.preventDefault(); if(E){ E.correndo=true; correr.classList.add('ativo'); } }
  function desligarCorrerViuva(){ if(E) E.correndo=false; correr.classList.remove('ativo'); }
  correr.addEventListener('pointerdown',ligarCorrerViuva);
@@ -331,8 +345,7 @@ function montarOverlay(){
 
  var virar=el('div','jv-virar'); virar.id='jv-virar';
  var virarCaixa=el('div','');
- var virarIcone=el('p','','📱↻'); virarIcone.style.cssText='font-size:44px;margin:0';
- virarCaixa.append(virarIcone,el('b','','Vire o celular de lado'),
+ virarCaixa.append(el('b','','Vire o celular de lado'),
   el('p','','Todos os jogos são deitados, pra não confundir.'));
  virar.appendChild(virarCaixa);
  tela.appendChild(virar);
@@ -398,7 +411,8 @@ function ligarEntradas(){
   if(['arrowleft','arrowright','arrowup','arrowdown',' '].indexOf(k)>=0)
    ev.preventDefault();
   if(k==='escape'||k==='p'){
-   if(E.modo==='jogando'||E.modo==='cutscene') abrirPause();
+   if(E.modo==='pause') voltarDoPause();
+   else if(E.modo!=='aviso'&&E.modo!=='painel') abrirPause();
    return;
   }
   E.teclas[k]=true;
@@ -514,8 +528,8 @@ function botaoNarrador(){
   'background:#e8f2fb;margin-top:12px';
  function rotulo(){
   b.textContent=narradorLigado()
-   ?'🔊 Narrador: ligado (toque para desligar)'
-   :'🔇 Narrador: desligado (o texto continua no balão)';
+   ?'Narrador: ligado (toque para desligar)'
+   :'Narrador: desligado (o texto continua no balão)';
  }
  rotulo();
  b.onclick=function(){
@@ -800,7 +814,11 @@ function definirModo(modo){
 }
 function atualizarControlesVisiveis(){
  var jogando=E&&E.modo==='jogando';
- ['jv-hud','jv-joy','jv-acao'].forEach(function(id){
+ // HUD (mic/louvor/Menu Cristao) sempre visivel: cutscene,
+ // partida e final; joystick/botoes so jogando.
+ var hud=document.getElementById('jv-hud');
+ if(hud) hud.style.display='';
+ ['jv-joy','jv-botoes'].forEach(function(id){
   var e=document.getElementById(id);
   if(e) e.style.display=jogando?'':'none';
  });
@@ -822,7 +840,31 @@ function falar(texto){
 }
 
 // ===== Paineis, pause e aviso ao criador =====
+function recentrarTelaJogo(){
+ if(document.documentElement) document.documentElement.scrollLeft=0;
+ if(document.body) document.body.scrollLeft=0;
+ if(window.scrollX) window.scrollTo(0,window.scrollY);
+ if(E&&E.tela){ E.tela.style.left='0px'; E.tela.style.right='0px';
+  E.tela.style.width=''; }
+}
+function ligarTecladoVisualViuva(){
+ if(window.__rcTecladoVisualViuva||!window.visualViewport) return;
+ window.__rcTecladoVisualViuva=true;
+ function ajustar(){
+  var vv=window.visualViewport;
+  document.querySelectorAll('.jv-tela').forEach(function(el){
+   el.style.height=vv.height+'px'; el.style.top=vv.offsetTop+'px';
+   el.style.bottom='auto'; el.style.left='0px';
+   el.style.width=''; el.style.right='0px';
+  });
+ }
+ window.visualViewport.addEventListener('resize',ajustar);
+ window.visualViewport.addEventListener('scroll',ajustar);
+}
 function caixaPainel(){
+ recentrarTelaJogo(); ligarTecladoVisualViuva();
+ if(window.requestAnimationFrame)
+  requestAnimationFrame(recentrarTelaJogo);
  var painel=document.getElementById('jv-painel');
  painel.innerHTML='';
  var caixa=el('div','jv-caixa');
@@ -831,8 +873,9 @@ function caixaPainel(){
  return caixa;
 }
 function fecharPainel(){
+ recentrarTelaJogo();
  var painel=document.getElementById('jv-painel');
- if(painel) painel.style.display='none';
+ if(painel){ painel.style.display='none'; painel.innerHTML=''; }
 }
 function linhaBotoes(caixa,botoes){
  var linha=el('div','jv-linha-botoes');
@@ -862,13 +905,34 @@ function caixaVersiculo(caixa,ref){
   });
  }catch(e){ corpo.textContent='Leia em '+ref+' na aba Bíblia.'; }
 }
-function mostrarPainelSimples(titulo,texto,botoes,ref){
+function mostrarPainelSimples(titulo,texto,botoes,ref,menu){
  definirModo('painel');
  var caixa=caixaPainel();
+ if(menu) caixa.className+=' jv-menu-padrao';
  caixa.appendChild(el('h3','',titulo));
  caixa.appendChild(el('p','jv-historia',texto));
  if(ref) caixaVersiculo(caixa,ref);
- linhaBotoes(caixa,botoes);
+ if(menu) botoes.forEach(function(b){
+  itemMenuCristao(caixa,b.icone||'continuar',b.texto,b.tipo,b.fn);
+ });
+ else linhaBotoes(caixa,botoes);
+}
+var ICONES_MENU_CRISTAO={
+ continuar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',
+ regras:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>',
+ louvor:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>',
+ salvar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>',
+ avise:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.5 2.9.7a2 2 0 0 1 1.6 2z"/></svg>',
+ sair:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
+ voltar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>'
+};
+function itemMenuCristao(caixa,icone,texto,tipo,fn){
+ var b=el('button','jv-menu-item'+(tipo?' '+tipo:''));
+ b.type='button';
+ b.innerHTML=ICONES_MENU_CRISTAO[icone]||'';
+ b.appendChild(el('span','',texto));
+ b.onclick=fn; caixa.appendChild(b);
+ return b;
 }
 function botaoAviso(voltarFn){
  return {texto:'Avise o criador',classe:'jv-vermelho',
@@ -880,11 +944,33 @@ function botaoAviso(voltarFn){
 function botaoLouvorPause(classe,reabrir){
  var estado=null;
  try{ estado=window.RC_MIDIA?window.RC_MIDIA.estadoAtual():null; }catch(e){}
- return {texto:estado&&estado.tocando?'⏸️ Pausar o louvor':'🎵 Retomar o louvor',
+ return {texto:estado&&estado.tocando?'Pausar o louvor':'Retomar o louvor',
   classe:classe,fn:function(){
    try{ if(window.RC_MIDIA) window.RC_MIDIA.alternarPausa(); }catch(e){}
    if(reabrir) reabrir();
   }};
+}
+function voltarDoPause(){
+ fecharPainel();
+ definirModo(E.modoAntesPause==='cutscene'?'cutscene':'jogando');
+ if(E.modo==='cutscene') mostrarPassoCutscene();
+}
+function abrirRegrasPause(){
+ var fase=FASES[E.fase];
+ var caixa=caixaPainel();
+ caixa.className+=' jv-menu-padrao';
+ caixa.appendChild(el('h3','','Regras'));
+ caixa.appendChild(el('p','jv-menu-sub',TITULO));
+ caixa.appendChild(el('p','jv-menu-info',fase.titulo+' · '+fase.ref));
+ caixa.appendChild(el('p','jv-historia',
+  'Ande pela casa da viúva com o joystick e ore no quarto. '+
+  'Saia, ouça Eliseu e pegue as 10 vasilhas emprestadas, uma '+
+  'por vez; os filhos podem ajudar carregando devagarinho. '+
+  'Volte para casa, feche a porta e veja o azeite encher '+
+  'tudo: ele só para quando não há mais vasilha nenhuma. '+
+  'Cada fase fechada vale 1 ponto.'));
+ itemMenuCristao(caixa,'voltar','Voltar','destaque',
+  function(){ abrirPause(true); });
 }
 function abrirPause(preservar){
  pararVozCutscene(); // pausou: a voz para; ao voltar, a fala e relida
@@ -892,66 +978,61 @@ function abrirPause(preservar){
  definirModo('pause');
  var fase=FASES[E.fase];
  var caixa=caixaPainel();
- caixa.appendChild(el('p','jv-tag',TITULO.toUpperCase()+' · PAUSA'));
- caixa.appendChild(el('h3','',fase.titulo));
- caixa.appendChild(el('p','jv-ref2','Está escrito em '+fase.ref));
- caixa.appendChild(el('p','jv-historia',fase.historia));
- caixa.appendChild(el('p','jv-objetivo',objetivoAtual()));
- caixa.appendChild(botaoNarrador());
- linhaBotoes(caixa,[
-  {texto:'Continuar',classe:'jv-azul',fn:function(){
-    fecharPainel();
-    definirModo(E.modoAntesPause==='cutscene'?'cutscene':'jogando');
-    if(E.modo==='cutscene') mostrarPassoCutscene();
-   }},
-  {texto:'Salvar',classe:'jv-amarelo',fn:function(){
-    var p=obterProgresso();
-    p.faseMaxima=Math.max(p.faseMaxima,E.fase);
-    salvarProgresso(p);
-    mostrarPainelSimples('Progresso salvo ✓',
-     'Sua jornada está guardada na sua conta: você continua da '+
-     fase.titulo.toLowerCase()+'.',
-     [{texto:'Continuar',classe:'jv-azul',fn:function(){
-        fecharPainel();
-        definirModo(E.modoAntesPause==='cutscene'?'cutscene':'jogando');
-        if(E.modo==='cutscene') mostrarPassoCutscene();
-      }}]);
- linhaBotoes(caixa,[botaoLouvorPause('jv-azul',function(){ abrirPause(true); })]);
-   }},
-  botaoAviso(function(){ abrirPause(true); }),
-  {texto:'Sair',classe:'jv-preto',fn:function(){ fecharInterno(true); }}
- ]);
+ caixa.className+=' jv-menu-padrao';
+ caixa.appendChild(el('h3','','Menu'));
+ caixa.appendChild(el('p','jv-menu-sub',TITULO));
+ caixa.appendChild(el('p','jv-menu-info',fase.titulo+' · '+fase.ref));
+ caixa.appendChild(el('p','jv-menu-info',objetivoAtual()));
+ itemMenuCristao(caixa,'continuar','Continuar','destaque',voltarDoPause);
+ itemMenuCristao(caixa,'regras','Regras','',
+  function(){ abrirRegrasPause(); });
+ var louvor=botaoLouvorPause('jv-azul',function(){ abrirPause(true); });
+ itemMenuCristao(caixa,'louvor',louvor.texto,'',louvor.fn);
+ itemMenuCristao(caixa,'salvar','Salvar','',function(){
+  var p=obterProgresso();
+  p.faseMaxima=Math.max(p.faseMaxima,E.fase);
+  salvarProgresso(p); salvarSnapshotViuva();
+  mostrarPainelSimples('Progresso guardado',
+   'Sua jornada está guardada: você continua da '+
+   fase.titulo.toLowerCase()+', exatamente onde parou.',
+   [{texto:'Continuar',tipo:'destaque',fn:voltarDoPause}],null,true);
+ });
+ itemMenuCristao(caixa,'avise','Avise o criador','',function(){
+  abrirAvisoCriador(function(){ abrirPause(true); });
+ });
+ itemMenuCristao(caixa,'sair','Sair','sair',
+  function(){ fecharInterno(true); });
 }
 function abrirAvisoCriador(voltarFn){
  definirModo('aviso');
  var fase=FASES[E.fase];
  var caixa=caixaPainel();
+ caixa.className+=' jv-menu-padrao';
  caixa.appendChild(el('h3','','Avise o criador'));
- caixa.appendChild(el('p','jv-ref2',
+ caixa.appendChild(el('p','jv-menu-sub',TITULO));
+ caixa.appendChild(el('p','jv-menu-info',
   'Fase: '+TITULO+' — '+fase.titulo+' ('+fase.ref+')'));
- caixa.appendChild(el('p','',
+ caixa.appendChild(el('p','jv-historia',
   'Encontrou um problema nesta fase? Escreva aqui que o criador do jogo recebe.'));
  var texto=document.createElement('textarea');
  texto.id='jv-aviso-texto'; texto.rows=4;
  texto.placeholder='Digite o problema aqui...';
  caixa.appendChild(texto);
- var linha=el('div','jv-linha-botoes');
- var enviar=el('button','jv-vermelho','Enviar aviso'); enviar.type='button';
+ var enviar=itemMenuCristao(caixa,'avise','Enviar aviso','destaque',null);
  enviar.onclick=function(){
   var msg=texto.value.trim();
   if(!msg){ texto.focus(); return; }
-  enviar.disabled=true; enviar.textContent='Enviando...';
+  enviar.disabled=true;
+  var rotulo=enviar.querySelector('span');
+  if(rotulo) rotulo.textContent='Enviando...';
   enviarAvisoCriador(msg,function(ok){
-   mostrarPainelSimples(ok?'Aviso enviado ✓':'Aviso guardado',
+   mostrarPainelSimples(ok?'Aviso enviado':'Aviso guardado',
     ok?'Obrigado! O criador vai ver o problema nesta fase.'
       :'Sem conexão com o banco agora: o aviso ficou guardado neste aparelho e sobe depois.',
-    [{texto:'Continuar',classe:'jv-azul',fn:voltarFn}]);
+    [{texto:'Continuar',tipo:'destaque',fn:voltarFn}],null,true);
   });
  };
- var voltar=el('button','jv-azul','Voltar'); voltar.type='button';
- voltar.onclick=voltarFn;
- linha.append(enviar,voltar);
- caixa.appendChild(linha);
+ itemMenuCristao(caixa,'voltar','Voltar','',voltarFn);
  try{ texto.focus(); }catch(e){}
 }
 function enviarAvisoCriador(msg,cb){
@@ -1016,14 +1097,21 @@ function restaurarEstadoViuva(estado){
  if(etapas.indexOf(estado.etapa)>=0) E.etapa=estado.etapa;
  if(estado.cena==='casa'||estado.cena==='fora') E.cena=estado.cena;
  if(estado.jogador&&isFinite(estado.jogador.x)&&isFinite(estado.jogador.y)){
-  E.jogador.x=estado.jogador.x; E.jogador.y=estado.jogador.y;
-  E.jogador.dir=estado.jogador.dir||1;
+  E.jogador.x=clamp(estado.jogador.x,112,888);
+  E.jogador.y=clamp(estado.jogador.y,158,532);
+  E.jogador.dir=estado.jogador.dir<0?-1:1;
  }
- ['guardadas','cheias','vendidas','moedas','proximoFilho'].forEach(function(k){
-  if(isFinite(estado[k])) E[k]=estado[k];
+ ['guardadas','cheias','vendidas','proximoFilho'].forEach(function(k){
+  if(isFinite(estado[k]))
+   E[k]=clamp(Math.floor(estado[k]),0,TOTAL_VASILHAS);
  });
- if(Array.isArray(estado.pegadas)) E.pegadas=estado.pegadas;
- E.carregando=estado.carregando||null;
+ if(isFinite(estado.moedas)) E.moedas=Math.max(0,Math.floor(estado.moedas));
+ if(Array.isArray(estado.pegadas))
+  E.pegadas=estado.pegadas.filter(function(n){
+   return isFinite(n)&&n>=0&&n<TOTAL_VASILHAS;
+  }).slice(0,TOTAL_VASILHAS);
+ E.carregando=(isFinite(estado.carregando)&&estado.carregando>=0&&
+  estado.carregando<TOTAL_VASILHAS)?Math.floor(estado.carregando):null;
  E.ajuda=(estado.ajuda&&estado.ajuda.etapa)?estado.ajuda:null;
  if(typeof estado.portaAberta==='boolean') E.portaAberta=estado.portaAberta;
  E.orou=!!estado.orou; E.dividaPaga=!!estado.dividaPaga;
@@ -1060,10 +1148,10 @@ function mostrarPainelFaseCompleta(ultima){
  caixa.appendChild(el('p','jv-tag',
   TITULO.toUpperCase()+' · FASE '+(E.fase+1)+' DE '+FASES.length));
  caixa.appendChild(el('h3','',ultima?FINAL_TITULO:'Você passou de fase!'));
- caixa.appendChild(el('p','jv-historia',ultima?FINAL_TEXTO:fase.historia));
+ if(ultima) caixa.appendChild(el('p','jv-historia',FINAL_TEXTO));
  caixa.appendChild(el('p','jv-objetivo',
   '+1 ponto · '+
-  '⭐ '+p.pontos+' pontos'));
+  p.pontos+' pontos'));
  caixaVersiculo(caixa,ultima?FINAL_REF:fase.ref);
  if(ultima){
   caixa.appendChild(el('p','jv-objetivo',
@@ -1073,8 +1161,7 @@ function mostrarPainelFaseCompleta(ultima){
    {texto:'Jogar de novo',classe:'jv-azul',fn:function(){
      fecharPainel(); prepararFase(0,true);
     }},
-   botaoAviso(function(){ mostrarPainelFaseCompleta(true); }),
-   {texto:'Voltar aos jogos',classe:'jv-preto',fn:function(){
+   {texto:'Sair',classe:'jv-preto',fn:function(){
      fecharInterno(true);
     }}
   ]);
@@ -1083,7 +1170,6 @@ function mostrarPainelFaseCompleta(ultima){
    {texto:'Próxima fase',classe:'jv-azul',fn:function(){
      fecharPainel(); prepararFase(E.fase+1,true);
     }},
-   botaoAviso(function(){ mostrarPainelFaseCompleta(false); }),
    {texto:'Sair',classe:'jv-preto',fn:function(){ fecharInterno(true); }}
   ]);
  }
@@ -1102,7 +1188,7 @@ function completarFasePainelFinal(){
   {texto:'Jogar de novo',classe:'jv-azul',fn:function(){
     fecharPainel(); prepararFase(0,true);
    }},
-  {texto:'Voltar aos jogos',classe:'jv-preto',fn:function(){
+  {texto:'Sair',classe:'jv-preto',fn:function(){
     fecharInterno(true);
    }}
  ]);
@@ -1116,9 +1202,9 @@ function objetivoAtual(){
   if(E.etapa==='pegar-fora'){
    var prox=proximaVasilha();
    if(prox===null)
-    return 'Espere seu filho trazer a última vasilha, devagarinho. 👦';
+    return 'Espere seu filho trazer a última vasilha, devagarinho.';
    return 'Pegue uma vasilha emprestada ('+(prox+1)+' de '+TOTAL_VASILHAS+').'+
-    (E.ajuda?' Seu filho está trazendo outra. 👦':'');
+    (E.ajuda?' Seu filho está trazendo outra.':'');
   }
   if(E.etapa==='voltar-casa') return 'Volte para casa com a vasilha.';
   if(E.etapa==='sair-buscar') return 'Saia para buscar outra vasilha.';
@@ -1134,9 +1220,9 @@ function objetivoAtual(){
  return 'Pague o cobrador junto à porta.';
 }
 function contadorAtual(){
- if(E.fase===0) return '🏺 '+E.guardadas+'/'+TOTAL_VASILHAS;
- if(E.fase===1) return '🫒 '+E.cheias+'/'+TOTAL_VASILHAS;
- return '🪙 '+E.vendidas+'/'+TOTAL_VASILHAS;
+ if(E.fase===0) return 'Vasilhas '+E.guardadas+'/'+TOTAL_VASILHAS;
+ if(E.fase===1) return 'Cheias '+E.cheias+'/'+TOTAL_VASILHAS;
+ return 'Vendidas '+E.vendidas+'/'+TOTAL_VASILHAS;
 }
 function atualizarHud(forcar){
  var titulo=document.getElementById('jv-hud-titulo');
@@ -1244,7 +1330,7 @@ function apertarAcao(){
     E.jogador.x=590; E.jogador.y=486; E.jogador.dir=1;
     E.portaAberta=true;
     definirModo('jogando');
-    falar('Pegue 10 vasilhas emprestadas, uma por vez. 🏺');
+    falar('Pegue 10 vasilhas emprestadas, uma por vez.');
    });
    return;
   }
@@ -1255,7 +1341,7 @@ function apertarAcao(){
    E.carregando={cheia:false,indice:indicePego,
     cor:CORES_VASILHA[indicePego%CORES_VASILHA.length]};
    E.etapa='voltar-casa';
-   falar('Uma por vez, com cuidado. Volte para casa. 🏺');
+   falar('Uma por vez, com cuidado. Volte para casa.');
   }else if(E.etapa==='voltar-casa'&&E.carregando){
    E.cena='casa';
    E.jogador.x=PORTA.x; E.jogador.y=486;
@@ -1273,7 +1359,7 @@ function apertarAcao(){
    E.cena='fora';
    E.jogador.x=500; E.jogador.y=486; E.jogador.dir=1;
    E.etapa='pegar-fora';
-   falar('Pegue a próxima vasilha emprestada. 🏺');
+   falar('Pegue a próxima vasilha emprestada.');
   }
  }else if(E.fase===1){
   if(E.etapa==='fechar-porta'){
@@ -1297,7 +1383,7 @@ function apertarAcao(){
   if(E.etapa==='pegar-cheia'&&!E.carregando){
    E.carregando={cheia:true,cor:CORES_VASILHA[E.vendidas%CORES_VASILHA.length]};
    E.etapa='vender';
-   falar('Cheia até a boca! Leve até a porta. 🫒');
+   falar('Cheia até a boca! Leve até a porta.');
   }else if(E.etapa==='vender'&&E.carregando){
    E.carregando=null;
    E.vendidas++;
@@ -1349,7 +1435,7 @@ function pedirAjudaFilhos(){
   E.ajuda={filho:filho,indice:indice,cena:'casa',etapa:'sair-casa',
    x:casa.x,y:casa.y,dir:1,passo:0,andando:true,carregando:false};
  }
- falar('Seu filho foi buscar uma vasilha, devagarinho. 👦');
+ falar('Seu filho foi buscar uma vasilha, devagarinho.');
  atualizarHud(true);
 }
 function atualizarAjuda(dt){
@@ -1388,7 +1474,7 @@ function atualizarAjuda(dt){
    return;
   }
   falar('Seu filho guardou a vasilha! Faltam '+
-   (TOTAL_VASILHAS-E.guardadas)+'. 👦');
+   (TOTAL_VASILHAS-E.guardadas)+'.');
   atualizarHud(true);
  }
 }
@@ -1728,7 +1814,7 @@ function desenharCasa(ctx){
      ctx.stroke();
     }
    }
-   texto(ctx,'🫒 o azeite não acaba',500,386,'#fff8e6',20,true);
+   texto(ctx,'o azeite não acaba',500,386,'#fff8e6',20,true);
   }
   if(passo.id==='orando'){
    ctx.fillStyle='rgba(255,217,77,.20)';

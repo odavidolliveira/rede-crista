@@ -340,6 +340,7 @@ var ICONE_MAIS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 
 var ICONE_JOGAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
 var ICONE_ENGRENAGEM='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>';
 var ICONE_PESSOAS='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.7-3 2.8-4.5 5.5-4.5S13.8 16 14.5 19M16 5.4a3.2 3.2 0 010 5.9M17.8 14.7c1.5.6 2.4 1.9 2.8 4.3"/></svg>';
+var ICONE_ITENS='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v11"/></svg>';
 var ICONE_ESTRELA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/></svg>';
 var ICONE_CASA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg>';
 var ICONE_SETA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
@@ -858,7 +859,12 @@ var CSS_LIMPO_SALA_PARTIDA=[
 '.juno-inicio-limpo .juno-inicio-btn{border:1.5px solid #e8c56a;background:rgba(255,255,255,.10);display:flex;align-items:center;justify-content:center}',
 '.juno-inicio-limpo .juno-inicio-btn svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}',
 '.juno-arte-titulo{display:block;width:100%;height:auto;border-radius:18px;border:2px solid #e8c56a;box-shadow:0 14px 30px rgba(0,0,0,.40);margin-top:12px;box-sizing:border-box}',
-'.juno-tarjeta-jogadores{display:flex;justify-content:center;margin-top:14px}',
+'.juno-tarjeta-jogadores{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:28px}',
+'.juno-arte-wrap{position:relative;margin-top:12px}',
+'.juno-arte-wrap .juno-arte-titulo{margin-top:0}',
+'.juno-btn-itens{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);z-index:3;display:inline-flex;align-items:center;gap:8px;background:rgba(43,10,18,.34);border:1.5px solid #e8c56a;color:#fff;border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:800;cursor:pointer;touch-action:manipulation;box-shadow:0 8px 20px rgba(0,0,0,.30);text-shadow:0 1px 6px rgba(0,0,0,.65)}',
+'.juno-btn-itens svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
+'.juno-btn-itens:focus-visible{outline:3px solid #f2d67e;outline-offset:2px}',
 '.juno-tarjeta-jogadores span{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1.5px solid #e8c56a;color:#fff;border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:800}',
 '.juno-tarjeta-jogadores svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
 '.juno-inicio-limpo .juno-salas-padrao{align-items:stretch}',
@@ -960,7 +966,7 @@ var CSS_LIMPO_SALA_PARTIDA=[
 '.juno-tempo-vez.urgente .juno-tempo-barra{background:#ff7043}',
 '.juno-tempo-num{font-size:12px;font-weight:900;color:#f2d67e;min-width:26px;text-align:left}',
 '.juno-tempo-vez.urgente .juno-tempo-num{color:#ffab91}',
-// Galeria do baralho nas regras: grade limpa, bio ao tocar.
+// Galeria de itens: grade limpa, bio ao tocar.
 '.juno-baralho-secao{margin:14px 0 8px;font-size:15px;color:#123a6d}',
 '.juno-baralho-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}',
 '.juno-baralho-grade .juno-carta{width:100%;height:auto;aspect-ratio:128/198;cursor:pointer}',
@@ -3408,13 +3414,26 @@ function desenharInicio(corpo){
  arteTitulo.className='juno-arte-titulo';
  arteTitulo.src=ARTE_TITULO;
  arteTitulo.alt=TITULO;
- cartao.appendChild(arteTitulo);
+ var arteWrap=el('div','juno-arte-wrap');
+ arteWrap.appendChild(arteTitulo);
+ cartao.appendChild(arteWrap);
  var tarjeta=el('div','juno-tarjeta-jogadores');
  var tarjetaTexto=el('span');
  tarjetaTexto.innerHTML=ICONE_PESSOAS;
  tarjetaTexto.appendChild(document.createTextNode(
   '2 a 4 jogadores'));
  tarjeta.appendChild(tarjetaTexto);
+ // Itens na intro (David, 28/12/2026): balao transparente
+ // sobre a arte, no tema do jogo; mesmo caminho do menu,
+ // sem duplicar a galeria; tocar numa carta abre a bio dela.
+ var btnItens=el('button','juno-btn-itens');
+ btnItens.type='button';
+ btnItens.innerHTML=ICONE_ITENS;
+ btnItens.appendChild(document.createTextNode('Itens'));
+ btnItens.setAttribute('aria-label',
+  'Itens: ver o baralho e tocar numa carta para saber o que ela faz');
+ btnItens.onclick=function(){ abrirBaralho(); };
+ arteWrap.appendChild(btnItens);
  cartao.appendChild(tarjeta);
  if(E.avisoSala)
   cartao.appendChild(el('p','juno-objetivo',E.avisoSala));
@@ -4406,7 +4425,7 @@ function abrirMenu(){
   salvarProgresso(obterProgresso()); salvarSnapshot();
   fecharPainel();
  });
- item('baralho','Baralho','',function(){ abrirBaralho(); });
+ item('baralho','Itens','',function(){ abrirBaralho(); });
  item('avise','Avise o criador','',function(){
   abrirAvisoCriador(); });
  item('sair','Sair','sair',function(){
@@ -4423,13 +4442,13 @@ function abrirRegras(){
   caixa.appendChild(el('p','juno-regras-texto','• '+regra));
  });
  linhaBotoes(caixa,[
-  {texto:'🃏 Ver o baralho',classe:'juno-azul',
+  {texto:'Ver os itens',classe:'juno-azul',
    fn:function(){ abrirBaralho(); }},
   {texto:'Entendi ✓',classe:'juno-verde',
    fn:function(){ fecharPainel(); }}]);
 }
 
-// Baralho nas regras (David): galeria com todas as cartas da
+// Itens (David): galeria com todas as cartas da
 // folha; tocar numa carta abre a bio do que ela faz. Reusa as
 // mesmas artes da partida, sem peso duplicado.
 function bioDaCarta(carta){
@@ -4457,7 +4476,7 @@ function bioDaCarta(carta){
 function abrirBioCarta(carta){
  var caixa=caixaPainel();
  var bio=bioDaCarta(carta);
- caixa.appendChild(el('p','juno-tag','BARALHO'));
+ caixa.appendChild(el('p','juno-tag','ITENS'));
  caixa.appendChild(el('div','juno-bio-nome',bio.nome));
  var centroBio=el('div','juno-bio-carta');
  var elmBio;
@@ -4473,7 +4492,7 @@ function abrirBioCarta(carta){
  caixa.appendChild(el('p','juno-bio-qtd',bio.qtd));
  caixa.appendChild(el('p','juno-texto',bio.texto));
  linhaBotoes(caixa,[
-  {texto:'‹ Voltar ao baralho',classe:'juno-azul',
+  {texto:'‹ Voltar aos itens',classe:'juno-azul',
    fn:function(){ abrirBaralho(); }},
   {texto:'Fechar',classe:'juno-cinza',
    fn:function(){ fecharPainel(); }}]);
@@ -4481,9 +4500,9 @@ function abrirBioCarta(carta){
 function abrirBaralho(){
  var caixa=caixaPainel();
  caixa.appendChild(el('p','juno-tag',TITULO.toUpperCase()));
- caixa.appendChild(el('h3','','🃏 Baralho'));
+ caixa.appendChild(el('h3','','Itens'));
  caixa.appendChild(el('p','juno-texto',
-  'As 48 cartas do jogo. Toque numa carta pra ver o que ela faz.'));
+  'As 48 cartas do baralho. Toque numa carta pra ver o que ela faz.'));
  function secao(titulo,cartas){
   caixa.appendChild(el('h4','juno-baralho-secao',titulo));
   var grade=el('div','juno-baralho-grade');
@@ -4496,6 +4515,8 @@ function abrirBaralho(){
     preencherVerso(elm);
     elm.setAttribute('aria-label','Verso da carta');
    }
+   elm.setAttribute('aria-label','Ver o que faz: '+
+    bioDaCarta(carta).nome);
    elm.onclick=function(){ abrirBioCarta(carta); };
    grade.appendChild(elm);
   });
