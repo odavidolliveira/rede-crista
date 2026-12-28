@@ -4,7 +4,7 @@
 // troca de versao, senao o download some a cada atualizacao.
 // Estratégia: rede primeiro para a página e os arquivos do site, para nunca
 // prender ninguém numa versão velha; o cache só entra quando está offline.
-const CACHE = 'rede-crista-v92';
+const CACHE = 'rede-crista-v93';
 // Jogos (jogo-*.js) NAO entram no essencial: eles carregam
 // sob demanda (ver carregarJogoSobDemanda no
 // index.html) e o fetch abaixo guarda cada um no cache depois
@@ -19,15 +19,15 @@ const ESSENCIAL = [
   './icone-maskable-512.svg',
   './tela-entrar.svg',
   './devocionais.js',
-  './capas-jogos.js?v=90',
- './playerzinho.js?v=90',
-  './notificacoes-push.js?v=90',
-  './biblia-365.js?v=90',
+  './capas-jogos.js?v=93',
+ './playerzinho.js?v=93',
+  './notificacoes-push.js?v=93',
+  './biblia-365.js?v=93',
   './enem-biblico.js',
-  './igreja.js?v=90',
-  './cursos-desafios.js?v=90',
-  './tema-icones.js?v=90',
-  './selos-igreja.js?v=90'
+  './igreja.js?v=93',
+  './cursos-desafios.js?v=93',
+  './tema-icones.js?v=93',
+  './selos-igreja.js?v=93'
 ];
 
 self.addEventListener('install', (event) => {
@@ -98,28 +98,48 @@ self.addEventListener('fetch', (event) => {
   // A troca de versao apaga o cache velho no activate, entao
   // nao mistura jogo antigo com app novo.
   if (/\/jogo-[a-z]+\.js$/.test(url.pathname)) {
-    event.respondWith(
-      caches.match(req, { ignoreSearch: true }).then((guardado) => {
-        const daRede = fetch(req).then((resposta) => {
-          if (resposta && resposta.ok) {
-            const copia = resposta.clone();
-            caches.open(CACHE)
-              .then((cache) => cache.put(req, copia))
-              .catch(() => {});
-          }
-          return resposta;
-        });
-        if (guardado) {
-          daRede.catch(() => {});
-          return guardado;
+    // So o cache da versao atual manda. caches.match() em todos
+    // os caches entregava o jogo BAIXADO antigo (cache proprio
+    // que sobrevive a troca de versao) pra sempre: correcao
+    // publicada nunca chegava em quem baixou o jogo (Stop
+    // congelado na v1.91/v1.92, David 28/12/2026). Baixado so
+    // entra offline sem copia atual, e a rede atualiza tambem
+    // a copia baixada pra ela nao ficar velha.
+    event.respondWith((async () => {
+      const cacheAtual = await caches.open(CACHE);
+      const guardado = await cacheAtual.match(req,
+        { ignoreSearch: true });
+      const daRede = fetch(req).then(async (resposta) => {
+        if (resposta && resposta.ok) {
+          try {
+            await cacheAtual.put(req, resposta.clone());
+            const baixados = await caches.open(
+              'rede-crista-jogos-baixados-v1');
+            if (await baixados.match(req, { ignoreSearch: true }))
+              await baixados.put(req, resposta.clone());
+          } catch (e) {}
         }
-        return daRede.catch(() => new Response(
+        return resposta;
+      });
+      if (guardado) {
+        daRede.catch(() => {});
+        return guardado;
+      }
+      try {
+        return await daRede;
+      } catch (e) {
+        const baixados = await caches.open(
+          'rede-crista-jogos-baixados-v1');
+        const offline = await baixados.match(req,
+          { ignoreSearch: true });
+        if (offline) return offline;
+        return new Response(
           'Sem internet e sem copia guardada.', {
             status: 504,
             headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-          }));
-      })
-    );
+          });
+      }
+    })());
     return;
   }
 
