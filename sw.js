@@ -4,7 +4,7 @@
 // troca de versao, senao o download some a cada atualizacao.
 // Estratégia: rede primeiro para a página e os arquivos do site, para nunca
 // prender ninguém numa versão velha; o cache só entra quando está offline.
-const CACHE = 'rede-crista-v87';
+const CACHE = 'rede-crista-v88';
 // Jogos (jogo-*.js) NAO entram no essencial: eles carregam
 // sob demanda (ver carregarJogoSobDemanda no
 // index.html) e o fetch abaixo guarda cada um no cache depois
@@ -14,9 +14,9 @@ const ESSENCIAL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icone-192.svg',
-  './icone-512.svg',
-  './icone-maskable-512.svg',
+  './icone-192.png',
+  './icone-512.png',
+  './icone-maskable-512.png',
   './tela-entrar.svg',
   './devocionais.js',
   './capas-jogos.js',
@@ -180,8 +180,8 @@ self.addEventListener('push', (event) => {
   const titulo = dados.titulo || 'Rede Cristã';
   const opcoes = {
     body: dados.corpo || '',
-    icon: './icone-192.svg',
-    badge: './icone-192.svg',
+    icon: './icone-192.png',
+    badge: './icone-192.png',
     tag: dados.tag || 'rede-crista',
     renotify: true,
     vibrate: [120, 60, 120],
