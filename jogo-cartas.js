@@ -252,9 +252,15 @@ var CSS=[
 '.jcartas-carta .fig .jcartas-fig-img{width:190px;height:190px;border-radius:20px;box-shadow:0 12px 20px rgba(0,0,0,.4),inset 0 0 0 2px rgba(232,197,106,.7)}',
 '.jcartas-nova{position:absolute;right:-8px;top:-14px;background:#facc15;color:#0a1f3d;border-radius:999px;padding:8px 14px;font-weight:900;transform:rotate(8deg);box-shadow:0 8px 18px rgba(0,0,0,.4);animation:jcartasPop .4s ease both}',
 '@keyframes jcartasPop{0%{transform:rotate(8deg) scale(.4)}70%{transform:rotate(8deg) scale(1.18)}100%{transform:rotate(8deg) scale(1)}}',
-'.jcartas-info{margin-top:10px;background:rgba(255,255,255,.16);border-radius:16px;padding:12px;line-height:1.55;text-align:left;font-size:15px}',
+'.jcartas-info{margin-top:10px;background:rgba(255,255,255,.16);border-radius:16px;padding:10px;line-height:1.45;text-align:left;font-size:15px;display:grid;gap:8px}',
+'.jcartas-info-item{background:rgba(4,17,36,.42);border-left:4px solid #facc15;border-radius:12px;padding:9px 11px;display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:start}',
+'.jcartas-info-item b{color:#facc15;font-size:12px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;line-height:1.35;padding-top:2px}',
+'.jcartas-info-item span{font-weight:700}',
 '.jcartas-vers{margin-top:10px;background:rgba(4,17,36,.55);color:#fff;border-radius:16px;padding:12px;font-weight:900}',
-'.jcartas-vers button{margin-top:8px;border:0;border-radius:999px;background:#facc15;color:#0a1f3d;padding:10px 20px;font-weight:900}',
+'.jcartas-vers button{border:0;border-radius:999px;background:#facc15;color:#0a1f3d;padding:10px 20px;font-weight:900;cursor:pointer}',
+'.jcartas-vers-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px}',
+'.jcartas-vers-btn small{font-size:11.5px;font-weight:900;opacity:.75;white-space:nowrap}',
+'.jcartas-verso-texto .secundario{margin-top:10px}',
 '.jcartas-verso-texto{margin-top:10px;text-align:left;font-weight:600;line-height:1.55}',
 '.jcartas-painel{position:absolute;inset:0;z-index:8;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(4,17,36,.7);padding:14px;box-sizing:border-box}',
 '.jcartas-caixa{background:linear-gradient(180deg,#0a1f3d,#123a6d);color:#fff;border:1px solid rgba(232,197,106,.5);border-radius:24px;padding:20px 18px;width:100%;max-width:460px;max-height:100%;overflow:auto;box-sizing:border-box;box-shadow:0 18px 44px rgba(0,0,0,.5);overscroll-behavior:contain}',
@@ -376,25 +382,40 @@ function cartaGrande(carta,opcoes){
  caixa.appendChild(el('span','rar',r.nome+' · nº '+carta.numero));
  var fig=el('div','fig');fig.innerHTML=figuraIlustrada(carta);caixa.appendChild(fig);
  var info=el('div','jcartas-info');
- info.appendChild(el('div','', 'Quem era: '+carta.quem));
- info.appendChild(el('div','','Missão: '+carta.missao));
- info.appendChild(el('div','','Poder: '+carta.poder));
+ // David (28/12/2026): as 3 opcoes com destaque e textos
+ // alinhados (rotulo dourado em coluna fixa, texto sempre
+ // comecando no mesmo ponto); nao e "Poder", e "O que fez".
+ [['Quem era',carta.quem],['Missão',carta.missao],['O que fez',carta.poder]]
+ .forEach(function(par){
+  var item=el('div','jcartas-info-item');
+  item.append(el('b','',par[0]),el('span','',par[1]));
+  info.appendChild(item);
+ });
  caixa.appendChild(info);
+ // David (28/12/2026): clicar no versículo abre a caixa de texto
+ // pra ler junto com a carta (sem sair pra aba Bíblia; dentro da
+ // caixa fica o caminho de abrir na Bíblia, se quiser).
  var vers=el('div','jcartas-vers');
- vers.appendChild(el('div','',carta.ref));
- var pesquisar=el('button','','Pesquisar versículo');pesquisar.type='button';
+ var ler=el('button','jcartas-vers-btn');ler.type='button';
+ ler.append(el('span','',carta.ref),el('small','','Toque para ler'));
+ ler.setAttribute('aria-label','Ler o versículo '+carta.ref);
+ ler.setAttribute('aria-expanded','false');
  var corpoVerso=el('div','jcartas-verso-texto');corpoVerso.hidden=true;
- pesquisar.onclick=function(){
+ var versoCarregado=false;
+ ler.onclick=function(){
+  if(!corpoVerso.hidden){corpoVerso.hidden=true;ler.setAttribute('aria-expanded','false');return;}
+  corpoVerso.hidden=false;ler.setAttribute('aria-expanded','true');
+  if(versoCarregado)return;
+  versoCarregado=true;
   var cb=callbacksAtuais();
-  if(cb.pesquisarVersiculo){cb.pesquisarVersiculo(carta.ref);return;}
-  corpoVerso.hidden=false;corpoVerso.textContent='Carregando o versículo…';
+  corpoVerso.textContent='Carregando o versículo…';
   if(cb.mostrarVersiculo){
    try{var prom=cb.mostrarVersiculo(carta.ref,corpoVerso);
     if(prom&&prom.catch)prom.catch(function(){corpoVerso.textContent='Leia em '+carta.ref+' na aba Bíblia.';});
    }catch(e){corpoVerso.textContent='Leia em '+carta.ref+' na aba Bíblia.';}
   }else corpoVerso.textContent='Leia em '+carta.ref+' na aba Bíblia.';
  };
- vers.append(pesquisar,corpoVerso);caixa.appendChild(vers);
+ vers.append(ler,corpoVerso);caixa.appendChild(vers);
  return caixa;
 }
 function formatarTempo(ms){
