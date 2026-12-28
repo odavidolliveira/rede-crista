@@ -4,7 +4,7 @@
 // troca de versao, senao o download some a cada atualizacao.
 // Estratégia: rede primeiro para a página e os arquivos do site, para nunca
 // prender ninguém numa versão velha; o cache só entra quando está offline.
-const CACHE = 'rede-crista-v93';
+const CACHE = 'rede-crista-v94';
 // Jogos (jogo-*.js) NAO entram no essencial: eles carregam
 // sob demanda (ver carregarJogoSobDemanda no
 // index.html) e o fetch abaixo guarda cada um no cache depois
@@ -19,15 +19,15 @@ const ESSENCIAL = [
   './icone-maskable-512.svg',
   './tela-entrar.svg',
   './devocionais.js',
-  './capas-jogos.js?v=93',
- './playerzinho.js?v=93',
-  './notificacoes-push.js?v=93',
-  './biblia-365.js?v=93',
+  './capas-jogos.js?v=94',
+ './playerzinho.js?v=94',
+  './notificacoes-push.js?v=94',
+  './biblia-365.js?v=94',
   './enem-biblico.js',
-  './igreja.js?v=93',
-  './cursos-desafios.js?v=93',
-  './tema-icones.js?v=93',
-  './selos-igreja.js?v=93'
+  './igreja.js?v=94',
+  './cursos-desafios.js?v=94',
+  './tema-icones.js?v=94',
+  './selos-igreja.js?v=94'
 ];
 
 self.addEventListener('install', (event) => {

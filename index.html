@@ -4414,7 +4414,7 @@ async function usuarioJaExiste(usuario){
 <!-- Capas dos jogos na abertura (pedido do David, 27/12/2026):
      ao entrar na aba Jogos, a capa de foto bonita de hoje ja
      esta la, sem esperar carregar nem trocar de desenho. -->
-<script src="capas-jogos.js?v=93"></script>
+<script src="capas-jogos.js?v=94"></script>
 <script>
 const ABAS_MENU=['inicio','igreja','biblia','livros','filmes','louvor','cursos','desafio','jogos','conversas','circulo','perfil'];
 function abrir(id,botao){
@@ -14005,17 +14005,19 @@ window.addEventListener('pagehide',()=>{
 // os mesmos e o progresso/snapshot nao mudam. Depois da primeira
 // abertura, o service worker guarda o arquivo no cache (rede
 // primeiro), entao o jogo continua abrindo offline.
-// Jogos suspensos (David, 27/12/2026): so estes 7 pesados por
-// enquanto — os 3 de Davi (Deus escolhe Davi, Davi contra o
+// Jogos suspensos (David, 27/12/2026): os 7 de joystick
+// pesados — os 3 de Davi (Deus escolhe Davi, Davi contra o
 // Gigante e Davi fugindo de Saul), Ministerio de Jesus, De
-// dois em dois, Fugindo do Egito e A Viuva e o Azeite. Card
+// dois em dois, Fugindo do Egito e A Viuva e o Azeite — e o
+// Stop Biblico interditado (David, 28/12/2026: congelava na
+// sala). Card
 // e intro ficam, botao de jogar fica "Em manutencao"
 // desabilitado, Baixar fica visivel desabilitado e nada baixa
 // sozinho. Codigo/progresso/snapshot intactos: reativar =
 // tirar o id desta lista (o jogo-arca.js le a mesma lista em
 // window.RC_JOGOS_EM_ATUALIZACAO).
 const JOGOS_EM_ATUALIZACAO={escolhe:1,golias:1,davi:1,jesus:1,
- arca:1,egito:1,viuva:1};
+ arca:1,egito:1,viuva:1,stop:1};
 window.RC_JOGOS_EM_ATUALIZACAO=JOGOS_EM_ATUALIZACAO;
 const ARQUIVOS_JOGOS={
  jesus:['jogo-jesus.js','abrirJogoJesus'],
@@ -15248,9 +15250,12 @@ function abrirTelaJogo(id){
  if(meta.multiplayer){
   const convidar=document.createElement('button'); convidar.type='button';
   convidar.className='jogo-tela-convidar jogo-entrada-extra';
-  convidar.textContent=multiplayerBloqueado
+  convidar.textContent=JOGOS_EM_ATUALIZACAO[id]
+   ?'Convidar · em manutenção'
+   :multiplayerBloqueado
    ?'🚫 Convidar bloqueado':'👥 Convidar amigos';
-  convidar.disabled=multiplayerBloqueado;
+  convidar.disabled=multiplayerBloqueado||
+   !!JOGOS_EM_ATUALIZACAO[id];
   convidar.onclick=()=>{
    if(!contaAtual()){ jogarDaTelaJogo(id,false); return; }
    abrirConviteJogo(id);
@@ -20351,9 +20356,31 @@ async function instalarApp(){
 }
 atualizarBotaoInstalar();
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  // Versao nova assumindo: recarrega uma vez pra nenhum jogo
+  // congelado com codigo antigo ficar preso na memoria da
+  // pagina (Stop interditado, David, 28/12/2026). Marcador de
+  // jogo aberto/snapshot trazem a pessoa de volta pra intro.
+  const tinhaControlador=!!navigator.serviceWorker.controller;
+  let recarregouAtualizacao=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!tinhaControlador||recarregouAtualizacao) return;
+    try{
+      const ultimo=Number(sessionStorage.getItem(
+        'rc_sw_recarregou_em')||0);
+      if(Date.now()-ultimo<60000) return;
+      sessionStorage.setItem('rc_sw_recarregou_em',
+        String(Date.now()));
+    }catch(e){}
+    recarregouAtualizacao=true;
+    location.reload();
+  });
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then((registro)=>{
       registro.update().catch(()=>{});
+      document.addEventListener('visibilitychange',()=>{
+        if(document.visibilityState==='visible')
+          registro.update().catch(()=>{});
+      });
     }).catch(()=>{});
   });
 }
@@ -22633,9 +22660,9 @@ document.addEventListener('visibilitychange',function(){
      a abertura do app volta a baixar/interpretar ~1,9 MB de
      jogo antes da primeira tela (fluidez no A12). As capas
      (capas-jogos.js) ficam na abertura, de proposito. -->
-<script src="notificacoes-push.js?v=93"></script>
-<script src="enem-biblico.js?v=93"></script>
-<script src="biblia-365.js?v=93"></script>
+<script src="notificacoes-push.js?v=94"></script>
+<script src="enem-biblico.js?v=94"></script>
+<script src="biblia-365.js?v=94"></script>
 
 <script>
 /* RC-PERFIL-MENU v1: perfil limpo + respiro do menu.
@@ -22699,7 +22726,7 @@ document.addEventListener('visibilitychange',function(){
  else organizar();
 })();
 </script>
-<script src="playerzinho.js?v=93"></script>
+<script src="playerzinho.js?v=94"></script>
 <script>
 // Voltou pro app com jogo em andamento: reabre o jogo pausado onde
 // estava (David, 2026-12-26: bloquear a tela/trocar de app nao
@@ -23334,7 +23361,7 @@ document.addEventListener('visibilitychange',function(){
 })();
 </script>
 <style id="rc-pacote-igreja-fixes">.rc-medalhas{display:none!important}#seletor-tema .opcoes-tema{visibility:hidden;overflow:hidden}#seletor-tema.aberto .opcoes-tema{visibility:visible;overflow:visible}</style>
-<script src="igreja.js?v=93"></script>
+<script src="igreja.js?v=94"></script>
 <style id="rc-ajustes-topo-louvor">
 /* Topo (esboco aprovado): logo no meio, sininho a direita,
    relogio/cronometro fora da linha (contagem continua). */
@@ -23421,9 +23448,9 @@ window.abrirPastasPublicasLouvor=function(){
 .louvor-avaliacao .louvor-capa-card .acoes-capa{order:5}
 .louvor-avaliacao .louvor-capa-card .acoes-capa button{height:56px;min-height:56px;display:flex;align-items:center;justify-content:center;line-height:1.15}
 </style>
-<script src="cursos-desafios.js?v=93"></script>
-<script src="tema-icones.js?v=93"></script>
-<script src="selos-igreja.js?v=93"></script>
+<script src="cursos-desafios.js?v=94"></script>
+<script src="tema-icones.js?v=94"></script>
+<script src="selos-igreja.js?v=94"></script>
 <style id="biblia-chat-v81-css">
 /* v81 Bíblia/Chat/Online: RedeChat com lista em cima, conversa
    com rolagem própria limitada e lápis recolhível; Diário com
