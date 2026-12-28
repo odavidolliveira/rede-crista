@@ -160,10 +160,10 @@ async function main() {
   w.eval("perfilNuvem={id:'u1',nome:'David Teste'," +
     "usuario:'odavidolliveira'};sb=window.__sbFake;");
   // Arquivos ativos carregados localmente (no app, so ao tocar).
-  // Stop interditado nao carrega: capa/intro sao do index.
+  // Os 7 do Arcade carregados localmente, Stop incluido.
   for (const f of ['jogo-memoria.js', 'jogo-infiltrado.js',
-    'jogo-ovelhadoku.js', 'jogo-desenho.js', 'jogo-uno.js',
-    'jogo-salve.js'])
+    'jogo-ovelhadoku.js', 'jogo-desenho.js', 'jogo-stop.js',
+    'jogo-uno.js', 'jogo-salve.js'])
     w.eval(fs.readFileSync(path.join(RAIZ, f), 'utf8'));
   w.eval("document.getElementById('jogos').classList.add('active');" +
     'renderizarJogoDavi();');
@@ -278,10 +278,11 @@ async function main() {
     ok(biblioteca(jogo.id), jogo.id + ': voltar da intro cai na biblioteca');
   }
 
-  // ===== Sala: Infiltrado, Desenho, Uno, Salve a Ovelha =====
+  // ===== Sala: Infiltrado, Desenho, Stop, Uno, Salve a Ovelha =====
   for (const jogo of [
     { id: 'infiltrado', nome: 'Cidadao ou Infiltrado?', tela: '.ji-tela', partida: /Falar|Votar|palavra|Descreva/i },
     { id: 'desenho', nome: 'Que Desenho E Esse?', tela: '.jdes-tela', partida: /Escolha|Desenhe|palpite|lousa/i },
+    { id: 'stop', nome: 'Stop Biblico', tela: '.jstop-tela', partida: /TEMA|LETRA|STOP|temas/i },
     { id: 'uno', nome: 'Uno de Jesus', tela: '.juno-tela', partida: /Sua vez|Aguardando|JESUS|monte/i },
     { id: 'salve', nome: 'Salve a Ovelha', tela: '.jsalve-tela', partida: /Erros|letra|palavra/i }
   ]) {
@@ -329,38 +330,6 @@ async function main() {
       jogo.id + ': voltar cai na biblioteca');
     ok(biblioteca(jogo.id), jogo.id + ': reentrada e saida limpas');
   }
-
-  // ===== Stop interditado =====
-  console.log('\nStop Biblico (interditado)');
-  ok(typeof w.iniciarJogoStop === 'undefined',
-    'stop: arquivo nem carrega em manutencao');
-  await tocarCapa('stop');
-  const introStop = d.getElementById('jogo-tela-conteudo');
-  ok(visivel(introStop) &&
-    !!introStop.querySelector('.jogo-tela-heroi img, .jogo-tela-heroi svg'),
-    'stop: intro fica visivel pela capa');
-  const jogarStop = botaoTexto(introStop, 'Em manutenção', true);
-  ok(!!jogarStop && jogarStop.disabled,
-    'stop: Jogar vira Em manutencao desabilitado');
-  const baixarStop = botaoTexto(introStop, 'Baixar jogo · em manutenção', true);
-  ok(!!baixarStop && baixarStop.disabled,
-    'stop: Baixar visivel sem funcionar');
-  ok(!botaoTexto(introStop, 'Belém'),
-    'stop: nenhuma sala pra entrar/trav ar'.replace('trav ar', 'travar'));
-  const voltarStop = introStop.querySelector('.jogo-tela-voltar');
-  ok(!!voltarStop && !!voltarStop.querySelector('svg'),
-    'stop: seta de voltar SVG');
-  if (voltarStop) voltarStop.click();
-  await dormir(250);
-  ok(biblioteca('stop'), 'stop: saiu pra biblioteca');
-  await tocarCapa('stop');
-  ok(visivel(d.getElementById('jogo-tela-conteudo')),
-    'stop: reentrou na intro interditada');
-  const voltarStop2 =
-    d.querySelector('#jogo-tela-conteudo .jogo-tela-voltar');
-  if (voltarStop2) voltarStop2.click();
-  await dormir(250);
-  ok(biblioteca('stop'), 'stop: saiu de novo, sem travar');
 
   ok(erros.length === 0, 'sem erros de script' +
     (erros.length ? ': ' + erros.slice(0, 3).join(' | ') : ''));

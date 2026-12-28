@@ -7,12 +7,59 @@
 <title>Rede Cristã</title>
 <meta name="description" content="Rede social cristã: comunidade, Bíblia, devocional todo dia, cursos e jogos bíblicos.">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+// Instalar app (David, 28/12/2026): capturar o convite do
+// navegador logo no head. Antes o listener ficava no fim do
+// index enorme, o evento passava e o botao so mostrava texto
+// de instrucao em vez de instalar de verdade.
+window.__rcConviteInstalar=null;
+window.__rcAppInstalado=false;
+(function(){
+  function instalado(){
+    try{
+      return window.matchMedia('(display-mode: standalone)').matches
+        || window.matchMedia('(display-mode: fullscreen)').matches
+        || window.matchMedia('(display-mode: minimal-ui)').matches
+        || window.navigator.standalone===true
+        || /^android-app:\/\//.test(document.referrer||'');
+    }catch(e){ return false; }
+  }
+  function marcar(){
+    window.__rcAppInstalado=instalado();
+    document.documentElement.classList.toggle(
+      'rc-app-instalado',window.__rcAppInstalado);
+  }
+  marcar();
+  window.addEventListener('beforeinstallprompt',function(evento){
+    evento.preventDefault();
+    window.__rcConviteInstalar=evento;
+    marcar();
+    window.dispatchEvent(new Event('rc-instalar-pronto'));
+  });
+  window.addEventListener('appinstalled',function(){
+    window.__rcConviteInstalar=null;
+    window.__rcAppInstalado=true;
+    document.documentElement.classList.add('rc-app-instalado');
+    window.dispatchEvent(new Event('rc-instalar-pronto'));
+  });
+  ['standalone','fullscreen','minimal-ui'].forEach(function(modo){
+    try{
+      window.matchMedia('(display-mode: '+modo+')')
+        .addEventListener('change',function(){
+          marcar();
+          window.dispatchEvent(new Event('rc-instalar-pronto'));
+        });
+    }catch(e){}
+  });
+})();
+</script>
 <link rel="preload" as="image" href="tela-entrar.svg" media="(max-width:600px)">
 <link rel="preload" as="image" href="tela-entrar-pc.svg" media="(min-width:601px)">
 <style>/* Intro desde o primeiro desenho (David, 27/12/2026): fundo
    azul-marinho e arte nova ja no CSS critico do head, antes das
    fontes e do CSS grande; nada claro nem elemento antigo antes. */
 html{background:#0a1f3d}
+html.rc-app-instalado #btn-instalar,html.rc-app-instalado #instalar-ajuda{display:none!important}
 #splash-entrada{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;background:#0a1f3d url('tela-entrar.svg') center/cover no-repeat;color:#fff}
 #splash-entrada.sai{opacity:0;pointer-events:none}
 @media (min-width:601px){#splash-entrada{background-image:url('tela-entrar-pc.svg');background-size:cover}}
@@ -25,8 +72,8 @@ html{background:#0a1f3d}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rede Cristã">
-<link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<link rel="apple-touch-icon" sizes="192x192" href="icone-192.png">
+<link rel="icon" type="image/svg+xml" sizes="192x192" href="icone-192.svg">
+<link rel="apple-touch-icon" sizes="192x192" href="icone-192.svg">
 <style>
 *{box-sizing:border-box}
 html{scrollbar-gutter:stable}
@@ -4407,7 +4454,7 @@ async function usuarioJaExiste(usuario){
 <!-- Capas dos jogos na abertura (pedido do David, 27/12/2026):
      ao entrar na aba Jogos, a capa de foto bonita de hoje ja
      esta la, sem esperar carregar nem trocar de desenho. -->
-<script src="capas-jogos.js?v=95"></script>
+<script src="capas-jogos.js?v=96"></script>
 <script>
 const ABAS_MENU=['inicio','igreja','biblia','livros','filmes','louvor','cursos','desafio','jogos','conversas','circulo','perfil'];
 function abrir(id,botao){
@@ -13976,16 +14023,14 @@ window.addEventListener('pagehide',()=>{
 // Jogos suspensos (David, 27/12/2026): os 7 de joystick
 // pesados — os 3 de Davi (Deus escolhe Davi, Davi contra o
 // Gigante e Davi fugindo de Saul), Ministerio de Jesus, De
-// dois em dois, Fugindo do Egito e A Viuva e o Azeite — e o
-// Stop Biblico interditado (David, 28/12/2026: congelava na
-// sala). Card
+// dois em dois, Fugindo do Egito e A Viuva e o Azeite. Card
 // e intro ficam, botao de jogar fica "Em manutencao"
 // desabilitado, Baixar fica visivel desabilitado e nada baixa
-// sozinho. Codigo/progresso/snapshot intactos: reativar =
-// tirar o id desta lista (o jogo-arca.js le a mesma lista em
-// window.RC_JOGOS_EM_ATUALIZACAO).
+// sozinho. Stop Biblico reativado pela matriz (David pediu os
+// 7 funcionando): entrada limpa sem canal observador na intro,
+// teste da capa em testes/entrada-7-arcade.js.
 const JOGOS_EM_ATUALIZACAO={escolhe:1,golias:1,davi:1,jesus:1,
- arca:1,egito:1,viuva:1,stop:1};
+ arca:1,egito:1,viuva:1};
 window.RC_JOGOS_EM_ATUALIZACAO=JOGOS_EM_ATUALIZACAO;
 const ARQUIVOS_JOGOS={
  jesus:['jogo-jesus.js','abrirJogoJesus'],
@@ -20236,9 +20281,14 @@ window.RC_LOUVOR_EXTRA={
 
 <script>
 // ===== Instalar como aplicativo (PWA) =====
-let conviteInstalar=null;
+// O convite e capturado cedo no head (window.__rcConviteInstalar);
+// aqui so o botao usa ele. Sem convite, fallback curto e claro,
+// sem textao de instrucao (David, 28/12/2026).
 function appJaInstalado(){
-  return window.matchMedia('(display-mode: standalone)').matches
+  return window.__rcAppInstalado===true
+    || window.matchMedia('(display-mode: standalone)').matches
+    || window.matchMedia('(display-mode: fullscreen)').matches
+    || window.matchMedia('(display-mode: minimal-ui)').matches
     || window.navigator.standalone===true;
 }
 function ehIOS(){
@@ -20256,28 +20306,39 @@ function atualizarBotaoInstalar(){
   }
   btn.style.display='';
 }
-window.addEventListener('beforeinstallprompt',(evento)=>{
-  evento.preventDefault();
-  conviteInstalar=evento;
-  atualizarBotaoInstalar();
-});
-window.addEventListener('appinstalled',()=>{
-  conviteInstalar=null;
-  atualizarBotaoInstalar();
-});
+window.addEventListener('rc-instalar-pronto',atualizarBotaoInstalar);
 async function instalarApp(){
   const ajuda=document.getElementById('instalar-ajuda');
-  if(conviteInstalar){
-    conviteInstalar.prompt();
-    try{ await conviteInstalar.userChoice; }catch(e){}
-    conviteInstalar=null;
+  if(appJaInstalado()){ atualizarBotaoInstalar(); return; }
+  const convite=window.__rcConviteInstalar;
+  if(convite){
+    window.__rcConviteInstalar=null;
+    if(ajuda) ajuda.style.display='none';
+    try{
+      await convite.prompt();
+      const escolha=await convite.userChoice;
+      if(escolha && escolha.outcome==='accepted'){
+        window.__rcAppInstalado=true;
+        document.documentElement.classList.add('rc-app-instalado');
+      }else if(ajuda){
+        ajuda.textContent='Instalação cancelada.';
+        ajuda.style.display='';
+      }
+    }catch(e){
+      if(ajuda){
+        ajuda.textContent='Toque em ⋮ › Instalar app.';
+        ajuda.style.display='';
+      }
+    }
     atualizarBotaoInstalar();
     return;
   }
   if(!ajuda) return;
   ajuda.textContent=ehIOS()
-    ? 'No iPhone: toque em Compartilhar (o quadradinho com a seta para cima) e depois em "Adicionar à Tela de Início". A Rede Cristã vira um aplicativo no seu celular.'
-    : 'No celular Android: toque no menu do navegador (os três pontinhos) e depois em "Instalar aplicativo" ou "Adicionar à tela inicial". Se o botão de instalar aparecer aqui, toque nele.';
+    ? 'Toque em Compartilhar › Adicionar à Tela de Início.'
+    : (/Android/i.test(navigator.userAgent)
+      ? 'Toque em ⋮ › Instalar app.'
+      : 'Use o ícone de instalar na barra do navegador.');
   ajuda.style.display='';
 }
 atualizarBotaoInstalar();
@@ -22589,9 +22650,9 @@ document.addEventListener('visibilitychange',function(){
      a abertura do app volta a baixar/interpretar ~1,9 MB de
      jogo antes da primeira tela (fluidez no A12). As capas
      (capas-jogos.js) ficam na abertura, de proposito. -->
-<script src="notificacoes-push.js?v=95"></script>
-<script src="enem-biblico.js?v=95"></script>
-<script src="biblia-365.js?v=95"></script>
+<script src="notificacoes-push.js?v=96"></script>
+<script src="enem-biblico.js?v=96"></script>
+<script src="biblia-365.js?v=96"></script>
 
 <script>
 /* RC-PERFIL-MENU v1: perfil limpo + respiro do menu.
@@ -22655,7 +22716,7 @@ document.addEventListener('visibilitychange',function(){
  else organizar();
 })();
 </script>
-<script src="playerzinho.js?v=95"></script>
+<script src="playerzinho.js?v=96"></script>
 <script>
 // Voltou pro app com jogo em andamento: reabre o jogo pausado onde
 // estava (David, 2026-12-26: bloquear a tela/trocar de app nao
@@ -23290,7 +23351,7 @@ document.addEventListener('visibilitychange',function(){
 })();
 </script>
 <style id="rc-pacote-igreja-fixes">.rc-medalhas{display:none!important}#seletor-tema .opcoes-tema{visibility:hidden;overflow:hidden}#seletor-tema.aberto .opcoes-tema{visibility:visible;overflow:visible}</style>
-<script src="igreja.js?v=95"></script>
+<script src="igreja.js?v=96"></script>
 <style id="rc-ajustes-topo-louvor">
 /* Topo (esboco aprovado): logo no meio, sininho a direita,
    relogio/cronometro fora da linha (contagem continua). */
@@ -23376,9 +23437,9 @@ window.abrirPastasPublicasLouvor=function(){
 .louvor-avaliacao .louvor-capa-card .acoes-capa{order:5}
 .louvor-avaliacao .louvor-capa-card .acoes-capa button{height:56px;min-height:56px;display:flex;align-items:center;justify-content:center;line-height:1.15}
 </style>
-<script src="cursos-desafios.js?v=95"></script>
-<script src="tema-icones.js?v=95"></script>
-<script src="selos-igreja.js?v=95"></script>
+<script src="cursos-desafios.js?v=96"></script>
+<script src="tema-icones.js?v=96"></script>
+<script src="selos-igreja.js?v=96"></script>
 <style id="biblia-chat-v81-css">
 /* v81 Bíblia/Chat/Online: RedeChat com lista em cima, conversa
    com rolagem própria limitada e lápis recolhível; Diário com

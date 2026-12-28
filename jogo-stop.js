@@ -968,11 +968,39 @@ function desligarVoltarOndeEstava(){
   E.ouvintesVoltar=null;
  }
 }
+function jogadoresSnapshotValidos(lista){
+ return Array.isArray(lista)&&lista.length>=1&&
+  lista.every(function(j){ return j&&typeof j==='object'&&
+   j.id!==undefined&&j.id!==null&&String(j.id)!==''; });
+}
+function partidaSnapshotValida(partida){
+ return !!(partida&&typeof partida==='object'&&
+  jogadoresSnapshotValidos(partida.jogadores)&&
+  partida.fase&&partida.fase!=='fim');
+}
+function publicaSnapshotValida(publica){
+ return !!(publica&&typeof publica==='object'&&
+  jogadoresSnapshotValidos(publica.jogadores)&&
+  publica.fase&&publica.fase!=='fim');
+}
+function estadoSnapshotValido(estado){
+ if(!estado||typeof estado!=='object') return false;
+ if(estado.sala&&estado.sala.codigo)
+  return partidaSnapshotValida(estado.partida)||
+   publicaSnapshotValida(estado.publica);
+ return partidaSnapshotValida(estado.partida);
+}
 function restaurarSalaSnapshot(snap){
  var estado=(snap&&snap.estado)||{};
  var sala=estado.sala;
  if(!sala||!sala.codigo) return false;
- if(!estado.partida&&!estado.publica) return false;
+ // Snapshot antigo/quebrado (publica sem jogadores, chat
+ // nao-lista) derrubava desenharPartida ANTES de criar
+ // canal/timer: tela visivel congelada. Invalido nao restaura.
+ if(!estadoSnapshotValido(estado)){
+  limparSnapshotSeMeu();
+  return false;
+ }
  // Sem lobby piscando antes da partida restaurada: fica na
  // intro ate a sala abrir ja na partida (entrarNaSala confere
  // o bloqueio e entrarNaSalaInterno desenha o destino).
@@ -1323,62 +1351,38 @@ function textoDentroSala(total){
  return Math.min(total,10)+' dentro';
 }
 function garantirObservadoresSalas(){
+ // Limpeza pela matriz (David, 28/12/2026): a intro NAO
+ // assina os canais das salas (stop-PADRAO1/2). Era esse
+ // canal observador reaproveitado que fragilizava a entrada
+ // Belém/Nazaré. O "N dentro" vem do anuncio do anfitriao no
+ // diretorio stop-salas-abertas, igual ao Salao de Jogos;
+ // entrar na sala cria o canal uma vez so.
  if(!E||E.modo!=='inicio') return;
- var cliente=obterSupabase(), usuario=obterUsuario();
- if(!cliente||!usuario||!usuario.id) return;
- if(!E.observadoresSalas) E.observadoresSalas={};
- var sessao=E;
- SALAS_PADRAO.forEach(function(sala){
-  if(E.observadoresSalas[sala.codigo]) return;
-  var obs={canal:null,total:null};
-  E.observadoresSalas[sala.codigo]=obs;
-  var canal;
-  try{
-   canal=cliente.channel('stop-'+sala.codigo,{
-    config:{broadcast:{self:false},
-     presence:{key:'observador-'+String(usuario.id)+'-'+sala.codigo}}});
-  }catch(e){ return; }
-  obs.canal=canal;
-  var atualizar=function(){
-   if(E!==sessao) return;
-   var estado={};
-   try{ estado=canal.presenceState()||{}; }catch(e){}
-   obs.total=Object.keys(estado).filter(function(chave){
-    return (estado[chave]||[]).length; }).length;
-   var alvo=document.getElementById(
-    'jstop-sala-padrao-'+sala.codigo+'-dentro');
-   if(alvo) alvo.textContent=textoDentroSala(obs.total);
-  };
-  try{ canal.on('presence',{event:'sync'},atualizar); }
-  catch(e){ atualizar(); } // canal ja assinado: so le o estado
-  try{
-   canal.subscribe(function(status){
-    if(E!==sessao) return;
-    if(status==='SUBSCRIBED') atualizar();
-   });
-  }catch(e){}
- });
+ try{ garantirDiretorioSalas(); }catch(e){}
+ try{ atualizarDiretorioSalas(); }catch(e){}
 }
 function pararObservadoresSalas(){
+ // Legado: solta sem esperar. removeChannel que nunca
+ // resolve (socket morto) nao segura entrada nem saida.
  if(!E||!E.observadoresSalas) return Promise.resolve();
  var cliente=obterSupabase();
- var remocoes=[];
  Object.keys(E.observadoresSalas).forEach(function(codigo){
   var canal=E.observadoresSalas[codigo].canal;
   if(!canal) return;
   try{
-   if(cliente&&cliente.removeChannel)
-    remocoes.push(cliente.removeChannel(canal));
-   else if(canal.unsubscribe) canal.unsubscribe();
+   if(cliente&&cliente.removeChannel){
+    var r=cliente.removeChannel(canal);
+    if(r&&r.catch) r.catch(function(){});
+   }else if(canal.unsubscribe) canal.unsubscribe();
   }catch(e){}
  });
  E.observadoresSalas={};
- return Promise.all(remocoes).catch(function(){});
+ return Promise.resolve();
 }
 function garantirDiretorioSalas(){
  if(!E) return null;
  if(!E.diretorio)
-  E.diretorio={canal:null,conectado:false,salas:[],anunciando:false};
+  E.diretorio={canal:null,conectado:false,salas:[],anunciando:false,padraoDentro:{}};
  if(E.diretorio.canal) return E.diretorio;
  var cliente=obterSupabase(), usuario=obterUsuario();
  if(!cliente||!usuario||!usuario.id) return E.diretorio;
@@ -1435,12 +1439,17 @@ function atualizarDiretorioSalas(){
  if(!E||!E.diretorio||!E.diretorio.canal) return;
  var estado={};
  try{ estado=E.diretorio.canal.presenceState()||{}; }catch(e){}
- var salas=[];
+ var salas=[], padraoDentro={};
  Object.keys(estado).forEach(function(chave){
   var entradas=estado[chave]||[];
   if(!entradas.length) return;
   var p=entradas[entradas.length-1];
-  if(!p.codigo||salaPadraoPorCodigo(p.codigo)) return;
+  if(!p.codigo) return;
+  if(salaPadraoPorCodigo(p.codigo)){
+   padraoDentro[p.codigo]=Math.max(
+    padraoDentro[p.codigo]||0,p.dentro||1);
+   return;
+  }
   salas.push({codigo:String(p.codigo),
    anfitriao:p.anfitriao||'Jogador',
    nomeSala:p.nomeSala||'',trancada:!!p.trancada,
@@ -1455,11 +1464,18 @@ function atualizarDiretorioSalas(){
   if(a.dentro!==b.dentro) return b.dentro-a.dentro;
   return a.anfitriao<b.anfitriao?-1:1;
  });
- var assinaturaSalas=JSON.stringify(salas);
+ var assinaturaSalas=JSON.stringify([salas,padraoDentro]);
  if(E.diretorio.assinaturaSalas===assinaturaSalas&&
     document.getElementById('jstop-botao-salas')) return;
  E.diretorio.assinaturaSalas=assinaturaSalas;
  E.diretorio.salas=salas;
+ E.diretorio.padraoDentro=padraoDentro;
+ SALAS_PADRAO.forEach(function(sala){
+  var alvo=document.getElementById(
+   'jstop-sala-padrao-'+sala.codigo+'-dentro');
+  if(alvo) alvo.textContent=
+   textoDentroSala(padraoDentro[sala.codigo]||null);
+ });
  var botao=document.getElementById('jstop-botao-salas');
  if(botao) botao.innerHTML=ICONE_LUPA+'<span>Salas'+
   (salas.length?' ('+salas.length+')':'')+
@@ -1486,7 +1502,8 @@ function anunciarSalaAberta(){
   if(diretorio.anunciando&&
      diretorio.assinaturaAnuncio===assinaturaAnuncio) return;
   diretorio.assinaturaAnuncio=assinaturaAnuncio;
-  diretorio.canal.track(anuncio);
+  var ra=diretorio.canal.track(anuncio);
+  if(ra&&ra.catch) ra.catch(function(){});
   diretorio.anunciando=true;
  }catch(e){}
 }
@@ -1503,7 +1520,7 @@ function pararDiretorioSalas(){
  retirarSalaAberta();
  var canal=E.diretorio.canal;
  if(E.diretorio.timer) clearInterval(E.diretorio.timer);
- E.diretorio={canal:null,conectado:false,salas:[],anunciando:false};
+ E.diretorio={canal:null,conectado:false,salas:[],anunciando:false,padraoDentro:{}};
  if(!canal) return;
  var cliente=obterSupabase();
  try{
@@ -1726,32 +1743,26 @@ function entrarNaSalaInterno(codigo,host,opcoes){
    'Para jogar junto é preciso estar com a sua conta da Rede aberta neste aparelho. Você pode jogar com bots agora.';
   desenhar(); return;
  }
- if(!(opcoes&&opcoes._canaisLimpos)){
-  // Causa do congelamento (David, 28/12/2026, v1.92): os
-  // observadores da intro assinam o MESMO canal da sala
-  // (stop-PADRAO1/2). removeChannel e assincrono; criar o
-  // canal da sala na mesma hora devolvia o canal ja assinado
-  // e canal.on('broadcast') lancava erro sem protecao: o
-  // lobby aparecia "Falando/conectando" e nunca assinava,
-  // sem timer de falha. Espera a remocao (teto 1,5s) antes.
-  var sessaoEntrada=E;
+ pararObservadoresSalas();
+ var canalAnterior=E.multi.canal;
+ var saidaAnterior=sairDaSala();
+ if(canalAnterior&&canalAnterior.topic==='stop-'+codigo&&
+    canalAnterior.state&&canalAnterior.state!=='closed'&&
+    !(opcoes&&opcoes._tentouCanal)){
+  // Reentrar na mesma sala com canal anterior ainda saindo:
+  // espera com teto de 2s, nunca pendura a tela.
+  var sessaoEspera=E;
   E.avisoSala='Falando com o servidor da Rede... 🙏';
   desenhar();
-  var limpezas=[];
-  try{ limpezas.push(pararObservadoresSalas()); }catch(e){}
-  try{ limpezas.push(sairDaSala()); }catch(e){}
-  var seguirEntrada=function(){
-   if(E!==sessaoEntrada) return;
-   entrarNaSalaInterno(codigo,host,
-    Object.assign({},opcoes,{_canaisLimpos:true}));
-  };
-  Promise.race([Promise.all(limpezas),
-   new Promise(function(res){ setTimeout(res,1500); })])
-   .then(seguirEntrada,seguirEntrada);
+  Promise.race([Promise.resolve(saidaAnterior).catch(function(){}),
+   new Promise(function(res){ setTimeout(res,2000); })])
+   .then(function(){
+    if(E!==sessaoEspera) return;
+    entrarNaSalaInterno(codigo,host,
+     Object.assign({},opcoes,{_tentouCanal:true}));
+   });
   return;
  }
- pararObservadoresSalas();
- sairDaSala();
  var padrao=salaPadraoPorCodigo(codigo);
  E.multi.ativo=true;
  E.multi.host=(padrao&&!(opcoes&&opcoes.restaurar))?false:!!host;
@@ -1780,14 +1791,19 @@ function entrarNaSalaInterno(codigo,host,opcoes){
   // outro app, pagina recarregada): anfitriao retoma a partida
   // com o prazo deslocado; convidado ve o estado salvo e pede
   // o atual ao anfitriao ao conectar.
-  E.partida=restaurar.partida||null;
-  E.publica=restaurar.publica||null;
-  E.chat=restaurar.chat||[];
-  E.minhasRespostas=restaurar.minhasRespostas||E.minhasRespostas;
+  E.partida=partidaSnapshotValida(restaurar.partida)?
+   restaurar.partida:null;
+  E.publica=publicaSnapshotValida(restaurar.publica)?
+   restaurar.publica:null;
+  E.chat=Array.isArray(restaurar.chat)?restaurar.chat:[];
+  E.minhasRespostas=Array.isArray(restaurar.minhasRespostas)?
+   restaurar.minhasRespostas.slice(0,8):E.minhasRespostas;
+  while(E.minhasRespostas.length<8) E.minhasRespostas.push('');
   E.totalSolo=restaurar.totalSolo||E.totalSolo;
   if(restaurar.sala){
    if(restaurar.sala.tamanhoSala)
-    E.tamanhoSala=restaurar.sala.tamanhoSala;
+    E.tamanhoSala=Math.max(2,Math.min(10,
+     restaurar.sala.tamanhoSala));
    if(typeof restaurar.sala.completarBots==='boolean')
     E.completarBots=restaurar.sala.completarBots;
   }
@@ -1810,11 +1826,30 @@ function entrarNaSalaInterno(codigo,host,opcoes){
   E.avisoSala='Não consegui abrir a sala agora. Tente de novo ou jogue com bots.';
   desenhar(); return;
  }
+ if(canal.state&&canal.state!=='closed'){
+  // Canal reaproveitado ainda assinado/saindo: uma nova
+  // tentativa com teto; depois intro com aviso claro.
+  E.multi.canal=canal;
+  if(opcoes&&opcoes._tentouCanal){
+   sairDaSala(); E.modo='inicio';
+   E.avisoSala='Não consegui abrir a sala agora. Tente de novo ou jogue com bots.';
+   desenhar(); return;
+  }
+  var sessaoCanal=E;
+  Promise.race([Promise.resolve(sairDaSala()).catch(function(){}),
+   new Promise(function(res){ setTimeout(res,2000); })])
+   .then(function(){
+    if(E!==sessaoCanal) return;
+    entrarNaSalaInterno(codigo,host,
+     Object.assign({},opcoes,{_tentouCanal:true}));
+   });
+  return;
+ }
  E.multi.canal=canal;
  var sessao=E, respondeu=false, ligouTudo=true;
  var ligarBroadcast=function(evento,fn){
   try{ canal.on('broadcast',{event:evento},fn); return true; }
-  catch(e){ return false; }
+  catch(e){ ligouTudo=false; return false; }
  };
  try{ canal.on('presence',{event:'sync'},function(){
   if(E===sessao&&E.multi.canal) atualizarPresenca();
@@ -1822,7 +1857,7 @@ function entrarNaSalaInterno(codigo,host,opcoes){
  ligouTudo=ligarBroadcast('estado',function(msg){
   if(E!==sessao||E.multi.host) return;
   var novo=msg&&msg.payload;
-  if(!novo) return;
+  if(!novo||!jogadoresSnapshotValidos(novo.jogadores)) return;
   var rodadaAntes=E.publica?E.publica.rodada:0;
   E.publica=novo;
   E.publicaRecebidaEm=Date.now();
@@ -1872,11 +1907,13 @@ function entrarNaSalaInterno(codigo,host,opcoes){
    desenhar(); return;
   }
   var sessaoRetry=E;
-  Promise.resolve(sairDaSala()).catch(function(){}).then(function(){
-   if(E!==sessaoRetry) return;
-   entrarNaSalaInterno(codigo,host,Object.assign({},opcoes,
-    {_canaisLimpos:false,_tentouCanal:true}));
-  });
+  Promise.race([Promise.resolve(sairDaSala()).catch(function(){}),
+   new Promise(function(res){ setTimeout(res,2000); })])
+   .then(function(){
+    if(E!==sessaoRetry) return;
+    entrarNaSalaInterno(codigo,host,Object.assign({},opcoes,
+     {_tentouCanal:true}));
+   });
   return;
  }
  var timerFalha=setTimeout(function(){
@@ -1946,7 +1983,8 @@ function anunciarPresenca(){
  var assinatura=JSON.stringify(dados);
  if(E._presencaAnunciada===assinatura) return;
  E._presencaAnunciada=assinatura;
- try{ E.multi.canal.track(dados); }catch(e){}
+ try{ var rt=E.multi.canal.track(dados);
+  if(rt&&rt.catch) rt.catch(function(){}); }catch(e){}
 }
 function enviarLobby(){
  if(!E.multi.host) return;
@@ -1965,18 +2003,24 @@ function maisAntigoDaSala(lista){
 function atualizarPresenca(){
  var estado={};
  try{ estado=E.multi.canal.presenceState()||{}; }catch(e){}
- var lista=[];
+ var porId={};
  Object.keys(estado).forEach(function(chave){
-  var entradas=estado[chave]||[];
-  if(entradas.length){
-   var p=entradas[entradas.length-1];
-   lista.push({id:String(p.id||chave),nome:p.nome||'Jogador',
-    host:!!p.host,voz:!!p.voz,entrouEm:p.entrouEm||0,
-    sentado:!!p.sentado,assento:p.assento||0,
-    sentadoEm:p.sentadoEm||0,
-    tamanhoSala:p.tamanhoSala,completarBots:p.completarBots});
-  }
+  if(String(chave).indexOf('observador-')===0) return;
+  (estado[chave]||[]).forEach(function(p){
+   if(!p||!p.id) return;
+   var id=String(p.id), atual=porId[id];
+   if(!atual||(p.entrouEm||0)>(atual.entrouEm||0)||
+      ((p.entrouEm||0)===(atual.entrouEm||0)&&
+       (p.sentadoEm||0)>=(atual.sentadoEm||0)))
+    porId[id]={id:id,nome:p.nome||'Jogador',
+     host:!!p.host,voz:!!p.voz,entrouEm:p.entrouEm||0,
+     sentado:!!p.sentado,assento:p.assento||0,
+     sentadoEm:p.sentadoEm||0,
+     tamanhoSala:p.tamanhoSala,completarBots:p.completarBots};
+  });
  });
+ var lista=Object.keys(porId).map(function(id){
+  return porId[id]; });
  lista.sort(function(a,b){
   if(a.host!==b.host) return a.host?-1:1;
   return a.nome<b.nome?-1:1;
@@ -2865,8 +2909,8 @@ function desenharInicio(corpo){
   botao.appendChild(iconeSala);
   botao.appendChild(el('span','jstop-sala-nome',sala.nome));
   var dentro=el('span','jstop-sala-dentro',textoDentroSala(
-   E.observadoresSalas&&E.observadoresSalas[sala.codigo]?
-    E.observadoresSalas[sala.codigo].total:null));
+   E.diretorio&&E.diretorio.padraoDentro?
+    E.diretorio.padraoDentro[sala.codigo]:null));
   dentro.id='jstop-sala-padrao-'+sala.codigo+'-dentro';
   botao.appendChild(dentro);
   var entrarSala=el('span','jstop-sala-entrar');
@@ -3191,6 +3235,8 @@ function desenharPlacar(caixa,publica){
 }
 function desenharPartida(corpo){
  var publica=E.publica;
+ if(publica&&!jogadoresSnapshotValidos(publica.jogadores))
+  publica=null;
  if(!publica){
   var espera=el('div','jstop-cartao');
   espera.appendChild(el('h3','','🛑 '+TITULO));
@@ -3882,12 +3928,9 @@ function iniciarJogoStop(container,callbacks){
  // pendente e o botao principal vira Continuar.
  if(snap&&snap.jogo===JOGO_ID&&snap.estado&&
     Date.now()-(snap.salvoEm||0)<7*24*3600*1000){
-  var estSnap=snap.estado;
-  if((estSnap.sala&&estSnap.sala.codigo&&
-      (estSnap.partida||estSnap.publica))||
-     (estSnap.partida&&estSnap.partida.jogadores&&
-      estSnap.partida.fase!=='fim'))
+  if(estadoSnapshotValido(snap.estado))
    E.continuarPendente=snap;
+  else limparSnapshotSeMeu();
  }
  E.modo='inicio';
  desenhar();
