@@ -4,7 +4,7 @@
 // troca de versao, senao o download some a cada atualizacao.
 // Estratégia: rede primeiro para a página e os arquivos do site, para nunca
 // prender ninguém numa versão velha; o cache só entra quando está offline.
-const CACHE = 'rede-crista-v85';
+const CACHE = 'rede-crista-v86';
 // Jogos (jogo-*.js) NAO entram no essencial: eles carregam
 // sob demanda (ver carregarJogoSobDemanda no
 // index.html) e o fetch abaixo guarda cada um no cache depois
@@ -61,7 +61,9 @@ self.addEventListener('fetch', (event) => {
       caches.match(req).then((guardado) => guardado || fetch(req).then((resposta) => {
         if (resposta && resposta.status === 200) {
           const copia = resposta.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copia));
+          caches.open(CACHE)
+            .then((cache) => cache.put(req, copia))
+            .catch(() => {});
         }
         return resposta;
       }))
@@ -76,7 +78,9 @@ self.addEventListener('fetch', (event) => {
       caches.match(req).then((guardado) => guardado || fetch(req).then((resposta) => {
         if (resposta && (resposta.status === 200 || resposta.type === 'opaque')) {
           const copia = resposta.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copia));
+          caches.open(CACHE)
+            .then((cache) => cache.put(req, copia))
+            .catch(() => {});
         }
         return resposta;
       }))
@@ -89,17 +93,40 @@ self.addEventListener('fetch', (event) => {
 
   // Rede primeiro: sempre busca a versão nova; se estiver offline,
   // entrega a última versão guardada.
+  // Rede pendurada nao trava a tela (A12, 27/12/2026):
+  // 8s sem resposta cai na copia guardada ou no erro claro.
+  const controle=(typeof AbortController!=='undefined')
+    ?new AbortController():null;
+  const relogio=controle
+    ?setTimeout(()=>controle.abort(),8000):null;
   event.respondWith(
-    fetch(req)
+    fetch(req,controle?{signal:controle.signal}:undefined)
+      .then((resposta)=>{ if(relogio) clearTimeout(relogio);
+        return resposta; })
       .then((resposta) => {
         if (resposta && resposta.ok) {
           const copia = resposta.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copia));
+          caches.open(CACHE)
+            .then((cache) => cache.put(req, copia))
+            .catch(() => {});
         }
         return resposta;
       })
       .catch(() => caches.match(req, { ignoreSearch: true })
-        .then((guardado) => guardado || caches.match('./index.html')))
+        .then((guardado) => {
+          if (guardado) return guardado;
+          // So a navegacao (abrir o app) cai na tela inicial.
+          // Arquivo de jogo/script que nao esta guardado nao
+          // pode virar a tela do app: isso fazia o Baixar jogo
+          // guardar HTML achando que era o jogo (PC, 27/12/2026).
+          if (req.mode === 'navigate' || req.destination === 'document') {
+            return caches.match('./index.html');
+          }
+          return new Response('Sem internet e sem copia guardada.', {
+            status: 504,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+          });
+        }))
   );
 });
 
@@ -115,8 +142,8 @@ self.addEventListener('push', (event) => {
   const titulo = dados.titulo || 'Rede Cristã';
   const opcoes = {
     body: dados.corpo || '',
-    icon: './icone.svg',
-    badge: './icone.svg',
+    icon: './icone-192.svg',
+    badge: './icone-192.svg',
     tag: dados.tag || 'rede-crista',
     renotify: true,
     vibrate: [120, 60, 120],
