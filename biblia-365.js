@@ -702,6 +702,11 @@
       if (e.lidos[diaSelecionado]) delete e.lidos[diaSelecionado];
       else e.lidos[diaSelecionado] = true;
       salvar365(e); renderizar365();
+      // Continue lendo mede os dias marcados: atualiza na hora.
+      try {
+        if (typeof renderizarContinuarLendo === 'function')
+          renderizarContinuarLendo();
+      } catch (err) {}
     };
     acoes.append(abrir, marcar);
     gab.appendChild(acoes);

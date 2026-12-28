@@ -177,3 +177,72 @@ ele e não quebre o que já está certo nele.
 - `biblia-365.js` — aba Bíblia no tema do esboço nas 3 cores (menininho
   azul, princesinha rosa, dark), diário, prova, certificado e camisa.
 - `sw.js` / `manifest.webmanifest` — PWA, cache e ícone.
+
+## Código matriz — por que não estava funcionando (David, 28/12/2026)
+
+A matriz **existia**, mas não estava funcionando porque ela era só
+documento: mexia-se no jogo sem reler a matriz, sem simular a entrada
+e publicava-se direto. Resultado: jogo invisível 2x, Stop congelado
+em 7 atualizações, Uno travado pelo mesmo caminho. A partir daqui a
+matriz é **checklist obrigatório antes de publicar qualquer jogo** —
+sem passar em todos os itens, não sobe; segura local e junta.
+
+### Checklist obrigatório de publicação de jogo
+
+1. **Entrada visível**: intro abre na hora, visível, sem etapa
+   anterior piscando, sem entrar direto na mesa, **nunca tela
+   branca/invisível**. Recipiente do jogo nunca escondido ao montar
+   (o `hidden`/CSS do pai esconde o filho mesmo `position:fixed`).
+2. **Voltar/seta**: seta da intro desenhada em SVG simétrica,
+   **centralizada bem no meio do botão** (caractere `‹` renderiza
+   torto conforme a fonte), 44px, toque fácil, volta de verdade
+   (`aoSair`). Lobby/partida sem voltar duplicado: sair pelo
+   **Menu Cristão**; final com Sair/Voltar no padrão.
+3. **Pause/Menu Cristão**: ⋮ esfera branca canto superior direito
+   **sempre visível** (intro, lobby, partida, final, chat, teclado,
+   rolando), abrir/fechar recentra sem deslocar/cortar, painel
+   dentro da tela acompanhando o teclado, só Continuar dourado.
+4. **Jogar/baixar**: Jogar/Continuar e **Baixar jogo** só ao tocar,
+   nada forçado; manutenção = capa/intro ficam, Jogar vira
+   "Em manutenção" desabilitado, Baixar visível sem funcionar,
+   convite/Salão/marcador/snapshot não entram na sala interditada.
+5. **Mesa**: redonda padrão proporcional, só as cadeiras da sala,
+   sentar automático, esferas de quantos jogadores alinhadas,
+   só primeiro nome, caixa de texto no limite de baixo.
+6. **Tela/estilo/slogan**: celular em pé primeiro, arte temática
+   com slogan dentro, sem emojis na intro/lobby/menu, tema leve
+   só no fundo, nada estoura a largura, conteúdo alto e alinhado.
+7. **Canal observador (causa do congelamento)**: observador da
+   intro **não pode congelar a entrada**. Se assinar o mesmo canal
+   da sala, entrar espera a remoção (`removeChannel` é assíncrono,
+   teto 1,5s), `canal.on('broadcast')` sempre protegido com uma
+   nova tentativa em canal limpo e erro claro voltando pra intro —
+   nunca lobby "Falando/conectando" com toque morto e sem timer.
+   Presença/anúncio só fazem `track()` quando algo muda (track
+   igual gera sync → redesenho → track: loop que congela).
+8. **Snapshot/marcador**: sair do app e voltar permanece no jogo
+   (intro com Continuar/Entrar na sala); snapshot antigo/quebrado
+   é validado e descartado sem congelar; sair de verdade limpa.
+9. **Cache**: jogo baixado antigo nunca manda pra sempre — só o
+   cache da versão atual vale, baixado só offline sem cópia atual
+   e a rede atualiza a cópia baixada; scripts locais com `?v=`
+   da versão pra não misturar arquivo antigo com index novo.
+10. **Simulação antes de subir**: entrada simulada de cada jogo
+    tocado (intro → Belém/Nazaré → lobby sentado → iniciar →
+    partida; solo: intro → partida → pause), incluindo canal já
+    assinado, snapshot pendente e sala antiga. `node --check` em
+    tudo que foi tocado. Sem simulação, não publica. Teste
+    repetível dos 7 Arcade (capa → intro → partida → sair →
+    reentrar): `testes/entrada-7-arcade.js` (instruções no topo
+    do arquivo). Sair tem que **remover a tela do jogo** e a
+    biblioteca voltar com a capa — Desenho/Uno/Salve não
+    removiam e a pessoa ficava presa no lobby morto
+    (28/12/2026); Infiltrado e os solos já removiam.
+11. **Segurar e juntar**: publicar só quando o David mandar, numa
+    atualização só, conferindo a `main` antes (outro Muse pode
+    ter publicado) e verificando versão/SW depois do merge.
+
+**Referências certas**: OvelhaDoku (solo: regras visuais, layout,
+pause, vitória enxuta) e Infiltrado (sala: intro, mesa, primeiro
+nome, vez no círculo, chat na vez, desempate, final limpo). Jogo
+novo ou correção nasce comparando com os dois.

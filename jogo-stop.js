@@ -220,6 +220,7 @@ var CSS_STOP=[
 '.jstop-titulo b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
 '.jstop-subtitulo{font-size:11.5px;opacity:.85;font-weight:700}',
 '.jstop-btn-redondo{width:44px;height:44px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.94);color:#123a6d;font-size:17px;cursor:pointer;line-height:1}',
+'.jstop-btn-redondo svg{width:22px;height:22px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}',
 '.jstop-btn-redondo.jstop-mic-ligado{background:#2e8a4f;color:#fff;border-color:#bff0cf}',
 '.jstop-corpo{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:clip;overscroll-behavior:contain;padding:4px 12px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;-webkit-overflow-scrolling:touch}',
 '.jstop-cartao{background:rgba(255,255,255,.97);color:#173a5e;border-radius:18px;padding:16px;max-width:620px;margin:8px auto;box-shadow:0 8px 20px rgba(4,25,50,.35);box-sizing:border-box;overflow-wrap:break-word}',
@@ -253,7 +254,7 @@ var CSS_STOP=[
 '.jstop-sala-pill span{background:rgba(255,255,255,.92);color:#123a6d;border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.2);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
 '.jstop-tela .jstop-corpo .jstop-mesa-redonda{position:relative;aspect-ratio:1;width:min(100%,420px);margin:8px auto 2px;padding:0;box-sizing:border-box;border-radius:24px;background:linear-gradient(180deg,#102a52,#1b5fae);border:1.5px solid rgba(232,197,106,.55);box-shadow:0 6px 14px rgba(4,18,38,.30)}',
 '.jstop-tela .jstop-corpo .jstop-mesa-redonda .jstop-centro-mesa{position:absolute;left:50%;top:50%;width:54%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 25%,#1b4a86,#0d2c56);border:3px solid #e8c56a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#f2d67e;min-width:0;padding:10px 4px;box-sizing:border-box}',
-'.jstop-mesa-redonda .jstop-centro-mesa svg{width:36px;height:36px;fill:none;stroke:#f2d67e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
+'.jstop-mesa-redonda .jstop-centro-mesa svg{width:36px;height:36px;fill:none;stroke:#f2d67e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}',
 '.jstop-mesa-redonda .jstop-centro-mesa span{font-size:11px;font-weight:900;letter-spacing:3px;color:#ffd54f}',
 '.jstop-tela .jstop-corpo .jstop-mesa-redonda .jstop-assento{position:absolute;transform:translate(-50%,-50%);z-index:1;width:64px;background:transparent;border:0;color:#fff;padding:0;text-align:center;cursor:pointer;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:2px}',
 '.jstop-mesa-redonda .jstop-assento:disabled{opacity:1;cursor:default}',
@@ -453,7 +454,7 @@ var CSS_LIMPO_SALA_PARTIDA=[
 '.jstop-inicio-limpo h3{text-align:center;font-size:29px;margin:6px 0 2px;line-height:1.15}',
 '.jstop-inicio-limpo .jstop-slogan{text-align:center;opacity:.94;margin:0 8px 4px}',
 '.jstop-inicio-topo-limpo{display:flex;justify-content:space-between;align-items:center}',
-'.jstop-inicio-btn{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:21px;font-weight:900;cursor:pointer;line-height:1}',
+'.jstop-inicio-btn{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:21px;font-weight:900;cursor:pointer;line-height:1;padding:0;touch-action:manipulation;display:flex;align-items:center;justify-content:center}',
 '.jstop-inicio-limpo .jstop-salas-padrao{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 12px}',
 '.jstop-inicio-limpo .jstop-sala-padrao{min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:20px;padding:14px 8px}',
 '.jstop-inicio-limpo .jstop-pesquisar-painel{background:rgba(255,255,255,.97);color:#173a5e;border-radius:18px;padding:14px;margin-top:12px;box-sizing:border-box}',
@@ -2825,7 +2826,8 @@ function desenharInicio(corpo){
  try{ garantirDiretorioSalas(); }catch(e){}
  var cartao=el('div','jstop-cartao jstop-inicio-limpo');
  var topoInicio=el('div','jstop-inicio-topo-limpo');
- var voltarInicio=el('button','jstop-inicio-btn','‹');
+ var voltarInicio=el('button','jstop-inicio-btn');
+ voltarInicio.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12l7 7"/></svg>';
  voltarInicio.type='button';
  voltarInicio.setAttribute('aria-label','Voltar');
  voltarInicio.onclick=function(){
@@ -3719,6 +3721,8 @@ function fecharInterno(){
  pararObservadoresSalas();
  pararDiretorioSalas();
  sairDaSala();
+ if(E.tela&&E.tela.parentNode)
+  E.tela.parentNode.removeChild(E.tela);
  E=null;
 }
 function sairDoJogo(){
@@ -3816,7 +3820,8 @@ function iniciarJogoStop(container,callbacks){
  container.innerHTML='';
  var tela=el('div','jstop-tela');
  var topo=el('div','jstop-topo'); topo.id='jstop-topo-fixo';
- var voltar=el('button','jstop-btn-redondo','‹');
+ var voltar=el('button','jstop-btn-redondo');
+ voltar.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12l7 7"/></svg>';
  voltar.type='button';
  voltar.setAttribute('aria-label','Voltar');
  voltar.onclick=function(){ sairDoJogo(); };
@@ -3848,6 +3853,7 @@ function iniciarJogoStop(container,callbacks){
  var avisoVoz=el('div','jstop-aviso-voz');
  avisoVoz.id='jstop-voz-aviso'; avisoVoz.style.display='none';
  tela.append(topo,corpo,avisoVoz);
+ E.tela=tela;
  container.appendChild(tela);
  E.timer=setInterval(tick,250);
  ligarVoltarOndeEstava();

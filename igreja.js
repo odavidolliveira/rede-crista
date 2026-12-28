@@ -2,20 +2,31 @@
 // Base v1.80 + pedidos do David (27/12/2026):
 // 2. Última opção do carrossel é sempre o card + de criar igreja.
 // 3. Perfil aberto: endereço, pastor local, ministério, cidade,
-//    Pr na foto/card, Km editável (sem GPS, sem inventar número),
-//    4 pastores com título (Presidente, Vice-Presidente, Regional,
-//    Local, Dirigente, Auxiliar, Jubilado); só os 4 editam.
+//    Pr na foto/card, km automático estilo Tinder (David,
+//    28/12/2026): a localização do aparelho de quem vê
+//    confronta com a localização/endereço da igreja e o km
+//    aparece na informação/perfil e no card/capa, junto da
+//    cidade, ao pesquisar. Ninguém escreve km à mão.
+//    4 pastores com título (Pastor, Presidente, Vice-Presidente,
+//    Regional, Dirigente, Auxiliar, Jubilado); só os 4 editam.
+//    Título Local removido (David, 28/12/2026): quem já tinha
+//    Local salvo passa a Pastor (valor vazio padrão).
 // 4. Amém/Comentários/Compartilhar alinhados, larguras iguais.
 // 5. Igreja Rede Cristã é do sistema, para ensinar: capa com a
 //    imagem aprovada, cidade Itápolis - SP, 4 pastores vazios,
 //    sem pastor local; feed/anúncios de exemplo explicam o uso.
 //    Nela não há botão de ser ovelha nem selo — é a única
 //    igreja assim.
-// 8. Botões Feed/Anúncios/Ovelhas e Perfil/Sair; ser ovelha
-//    é o botão redondo pequeno com desenho de ovelha na capa
-//    (só nas igrejas de verdade), ovelha de uma igreja só,
-//    clicar de novo sai, aprovação instantânea (lógica em
-//    selos-igreja.js). Perfil só aparece pro criador/dono,
+// 8. Botões Feed/Anúncios/Ovelhas e Perfil/Ovelha-ou-Sair;
+//    antes de virar Sair, o botão é Ovelha (David,
+//    28/12/2026): quem ainda não é ovelha toca pra ser, e só
+//    depois de ser ovelha o mesmo botão vira Sair. O círculo
+//    pequeno com desenho de ovelha na capa continua (só nas
+//    igrejas de verdade), ovelha de uma igreja só, clicar de
+//    novo sai, aprovação instantânea (lógica em
+//    selos-igreja.js). Pastor já vê Sair (sair como pastor) e
+//    a igreja de exemplo não concede ovelha. Perfil só
+//    aparece pro criador/dono,
 //    porque o perfil da igreja já está aberto no detalhe.
 //    Lista Ovelhas: você primeiro, depois online, depois
 //    offline (presença global do index).
@@ -58,6 +69,13 @@
   var comentariosAbertos = {};
   var anuncioAberto = null; // item 7: {igrejaId, indice} ou null
   var nuvem = false, carregou = false, carregando = false;
+  // Km automático: posição do aparelho de quem vê (só neste
+  // aparelho, nunca guardada nem enviada; pedida uma vez por
+  // sessão, só com a aba Igreja aberta) e a localização
+  // marcada no formulário de criar/editar igreja.
+  var posicaoAparelho = null, posicaoPedida = false;
+  var posicaoNegada = false, coordsFormulario = null;
+  var geocodificando = false;
   var capaPendente = '', fotoPostPendente = '', fotoComunicadoPendente = '';
 
   var css = [
@@ -88,9 +106,8 @@
     // David (27/12/2026): botão largo embaixo do carrossel,
     // além do card + no fim — com muitas igrejas, fica fácil
     // pro dedo sem precisar deslizar até o último card.
-    '.ig-criar-abaixo{width:100%;min-height:60px;margin-top:2px;border-radius:18px;border:1.5px solid var(--destaque);background:var(--primaria);color:var(--sobre-primaria);font-size:16.5px;font-weight:800;cursor:pointer;font-family:var(--fonte-app);display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 16px;box-shadow:0 6px 16px rgba(0,0,0,.18)}',
+    '.ig-criar-abaixo{width:100%;min-height:60px;margin-top:2px;border-radius:18px;border:1.5px solid var(--destaque);background:var(--primaria);color:var(--sobre-primaria);font-size:16.5px;font-weight:800;cursor:pointer;font-family:var(--fonte-app);display:flex;align-items:center;justify-content:center;padding:12px 16px;box-shadow:0 6px 16px rgba(0,0,0,.18)}',
     '.ig-criar-abaixo:active{transform:scale(.99)}',
-    '.ig-criar-abaixo i{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--destaque);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px;line-height:1}',
     '.ig-detalhe{position:relative;margin-top:18px;background:var(--cartao);border:1px solid var(--borda);border-radius:22px;overflow:hidden}',
     '.ig-fechar-detalhe{position:absolute;top:12px;right:12px;z-index:3;min-height:42px;border-radius:999px;border:1px solid var(--borda);background:var(--cartao);color:var(--titulo);font-size:14px;font-weight:800;cursor:pointer;font-family:var(--fonte-app);padding:8px 15px;box-shadow:0 4px 12px rgba(0,0,0,.2)}',
     '.ig-capa{width:100%;aspect-ratio:16/8;object-fit:cover;display:block}',
@@ -118,6 +135,9 @@
     '.ig-info{margin-top:10px;background:var(--fundo-suave);border:1px solid var(--borda);border-radius:16px;padding:10px 12px}',
     '.ig-info div{color:var(--texto);font-size:14px;line-height:1.55}',
     '.ig-info b{color:var(--titulo)}',
+    '.ig-distancia{color:var(--primaria);font-weight:800}',
+    '.ig-card-texto .ig-distancia{display:block;font-size:12.5px;margin-top:3px}',
+    '.ig-localizacao{color:var(--texto-suave);font-size:13px;line-height:1.45;margin:6px 0 0}',
     '.ig-ensino{margin:14px 0;background:var(--fundo-suave);border:1px dashed var(--primaria);border-radius:16px;padding:12px;color:var(--texto);font-size:14px;line-height:1.55}',
     // Botões no padrão Rede Cristã: alinhados, ícone desenhado
     // em esfera, sem colorido solto; Sair discreto.
@@ -400,14 +420,15 @@
   // os 4 lugares de pastor ficam vazios, ninguém é destacado
   // aqui e ninguém edita. O perfil de criador do David
   // continua como está, fora daqui.
-  var TITULOS = ['Presidente', 'Vice-Presidente', 'Regional', 'Local',
+  var TITULOS = ['Presidente', 'Vice-Presidente', 'Regional',
     'Dirigente', 'Auxiliar', 'Jubilado'];
   function igrejaSistema() {
     return { id: 'rede-crista', nome: 'Igreja Rede Cristã',
       capa: capaExemplo(), criador_id: '', criador_usuario: '',
       responsaveis: [null, null, null, null], exemplo: true,
       sistema: true, ministerio: 'Rede Cristã', endereco: '',
-      cidade: 'Itápolis - SP', distancia_km: '' };
+      cidade: 'Itápolis - SP', distancia_km: '',
+      latitude: null, longitude: null };
   }
   function postsSistema() {
     var agora = new Date().toISOString();
@@ -427,8 +448,8 @@
         'do feed e podem remover o que não for bom. ❤️‍🔥', capaPadrao()),
       post('ig-seed-feed-ovelha', 'feed', '',
         'Como ser ovelha de uma igreja 🐑\n\n' +
-        'Numa igreja de verdade, aperte o botão redondo com ' +
-        'desenho de ovelha na capa e pronto: ' +
+        'Numa igreja de verdade, aperte o botão Ovelha ' +
+        '(ou o redondo com desenho de ovelha na capa) e pronto: ' +
         'aprovação na hora, sem esperar ninguém. Você só pode ser ' +
         'ovelha de uma igreja. Se apertar de novo, ou no botão Sair, ' +
         'você deixa de ser ovelha. No botão Ovelhas você ' +
@@ -441,7 +462,7 @@
       post('ig-seed-c3', 'comunicado', 'Como funcionam os Anúncios',
         'Nos Anúncios só os pastores da igreja publicam: culto, escola bíblica, ' +
         'campanha, pedido de oração. Para criar a sua igreja, toque no ' +
-        'botão + Criar igreja embaixo do carrossel. Lá você coloca ' +
+        'botão Criar igreja embaixo do carrossel. Lá você coloca ' +
         'nome, capa, endereço, cidade, ministério e os pastores (até 4).')
     ];
   }
@@ -479,6 +500,14 @@
   function ehSistema(i) {
     return !!i && (i.id === 'rede-crista' || i.sistema === true);
   }
+  // Coordenada só vale se for número dentro do mapa.
+  function coordsValidas(lat, lng) {
+    lat = Number(lat); lng = Number(lng);
+    if (!isFinite(lat) || !isFinite(lng)) return null;
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+    if (lat === 0 && lng === 0) return null;
+    return { latitude: lat, longitude: lng };
+  }
   function normalizarIgreja(i) {
     if (ehSistema(i)) {
       var sistema = igrejaSistema();
@@ -493,8 +522,11 @@
       if (i.ministerio) sistema.ministerio = i.ministerio;
       if (i.endereco) sistema.endereco = i.endereco;
       if (i.cidade) sistema.cidade = i.cidade;
-      if (i.distancia_km != null && i.distancia_km !== '')
-        sistema.distancia_km = String(i.distancia_km);
+      var coordsSistema = coordsValidas(i.latitude, i.longitude);
+      if (coordsSistema) {
+        sistema.latitude = coordsSistema.latitude;
+        sistema.longitude = coordsSistema.longitude;
+      }
       sistema.responsaveis = [null, null, null, null];
       sistema.criador_id = ''; sistema.criador_usuario = '';
       sistema.exemplo = true; sistema.sistema = true;
@@ -518,14 +550,15 @@
       criador_id: i.criador_id || '', criador_usuario: i.criador_usuario || '',
       responsaveis: resp, exemplo: !!i.exemplo, sistema: false,
       ministerio: i.ministerio || '', endereco: i.endereco || '',
-      cidade: i.cidade || '',
-      distancia_km: i.distancia_km == null ? '' : String(i.distancia_km) };
+      cidade: i.cidade || '', distancia_km: '',
+      latitude: (coordsValidas(i.latitude, i.longitude) || {}).latitude ?? null,
+      longitude: (coordsValidas(i.latitude, i.longitude) || {}).longitude ?? null };
   }
   function pastorLocal(igreja) {
     if (!igreja || ehSistema(igreja)) return null;
-    return igreja.responsaveis.find(function (r) {
-      return r && r.titulo === 'Local';
-    }) || igreja.responsaveis[0] || null;
+    // Sem título Local: o pastor mostrado no card/perfil é o
+    // primeiro pastor cadastrado da igreja.
+    return igreja.responsaveis.find(function (r) { return !!r; }) || null;
   }
   function semAcento(texto) {
     return String(texto || '').normalize('NFD')
@@ -765,7 +798,9 @@
       criador_usuario: igreja.criador_usuario || '',
       responsaveis: igreja.responsaveis,
       ministerio: igreja.ministerio || '', endereco: igreja.endereco || '',
-      cidade: igreja.cidade || '', distancia_km: igreja.distancia_km || '' };
+      cidade: igreja.cidade || '', distancia_km: '',
+      latitude: igreja.latitude ?? null,
+      longitude: igreja.longitude ?? null };
     async function tentar(d) {
       if (igreja.id && igreja.id !== 'rede-crista' &&
           !String(igreja.id).startsWith('local-')) {
@@ -786,6 +821,7 @@
       var semNovos = Object.assign({}, dados);
       delete semNovos.ministerio; delete semNovos.endereco;
       delete semNovos.cidade; delete semNovos.distancia_km;
+      delete semNovos.latitude; delete semNovos.longitude;
       return normalizarIgreja(Object.assign({}, igreja, await tentar(semNovos)));
     }
   }
@@ -830,10 +866,148 @@
     selecionadaId = editando ? editando.id : null;
     editandoId = editando ? editando.id : null;
     capaPendente = editando ? editando.capa : '';
+    coordsFormulario = editando
+      ? coordsValidas(editando.latitude, editando.longitude) : null;
     painel = 'formulario'; compositorAberto = false;
     renderizar();
     var form = document.getElementById('ig-formulario');
     if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  // ===== Km automático estilo Tinder (David, 28/12/2026) =====
+  // A localização do aparelho de quem vê confronta com a
+  // localização da igreja: coordenada marcada por quem criou
+  // ou, sem marcação, o endereço + cidade da igreja viram
+  // coordenada (geocodificação do endereço público da igreja,
+  // com cache neste aparelho). A posição de quem vê nunca sai
+  // do aparelho. Sem permissão ou sem endereço, o km
+  // simplesmente não aparece — nada trava.
+  var LS_GEO = 'rc_igreja_geo_v1';
+  function chaveEndereco(igreja) {
+    return semAcento([igreja.endereco, igreja.cidade]
+      .filter(Boolean).join(', '));
+  }
+  function lerCacheGeo() {
+    try {
+      var d = JSON.parse(localStorage.getItem(LS_GEO) || '{}');
+      return d && typeof d === 'object' ? d : {};
+    } catch (e) { return {}; }
+  }
+  function gravarCacheGeo(cache) {
+    try { localStorage.setItem(LS_GEO, JSON.stringify(cache)); }
+    catch (e) {}
+  }
+  function coordsIgreja(igreja) {
+    var marcadas = coordsValidas(igreja.latitude, igreja.longitude);
+    if (marcadas) return marcadas;
+    var chave = chaveEndereco(igreja);
+    if (!chave) return null;
+    var cache = lerCacheGeo()[chave];
+    return cache ? coordsValidas(cache.latitude, cache.longitude) : null;
+  }
+  function temLocalizacao(igreja) {
+    return !!coordsIgreja(igreja) || !!chaveEndereco(igreja);
+  }
+  function distanciaKmEntre(a, b) {
+    var rad = Math.PI / 180;
+    var dLat = (b.latitude - a.latitude) * rad;
+    var dLng = (b.longitude - a.longitude) * rad;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(a.latitude * rad) * Math.cos(b.latitude * rad) *
+      Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  function textoDistancia(igreja) {
+    if (posicaoNegada || !temLocalizacao(igreja)) return '';
+    var coords = coordsIgreja(igreja);
+    if (!coords || !posicaoAparelho) return '📍 Calculando distância…';
+    var km = distanciaKmEntre(posicaoAparelho, coords);
+    if (km < 1) return '📍 a ' +
+      Math.max(10, Math.round(km * 1000 / 10) * 10) + ' m de você';
+    var numero = km < 10
+      ? km.toFixed(1).replace('.', ',') : String(Math.round(km));
+    return '📍 a ' + numero + ' km de você';
+  }
+  function elementoDistancia(igreja, tag) {
+    if (!temLocalizacao(igreja)) return null;
+    var e = el(tag || 'span', 'ig-distancia', textoDistancia(igreja));
+    e.setAttribute('data-ig-distancia', igreja.id);
+    if (!textoDistancia(igreja)) e.style.display = 'none';
+    return e;
+  }
+  function atualizarDistancias() {
+    document.querySelectorAll('[data-ig-distancia]').forEach(function (e) {
+      var igreja = igrejas.find(function (i) {
+        return i.id === e.getAttribute('data-ig-distancia');
+      });
+      var texto = igreja ? textoDistancia(igreja) : '';
+      e.textContent = texto;
+      e.style.display = texto ? '' : 'none';
+    });
+  }
+  function pedirPosicaoAparelho() {
+    if (posicaoPedida || posicaoAparelho || posicaoNegada) return;
+    if (!navigator.geolocation) { posicaoNegada = true; return; }
+    if (!igrejas.some(temLocalizacao)) return;
+    posicaoPedida = true;
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      posicaoAparelho = { latitude: pos.coords.latitude,
+        longitude: pos.coords.longitude };
+      atualizarDistancias();
+    }, function () {
+      // Sem permissão, o km some e não pede de novo na sessão.
+      posicaoNegada = true;
+      atualizarDistancias();
+    }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 });
+  }
+  // Endereço + cidade da igreja -> coordenada, uma igreja por
+  // vez com respiro entre consultas e cache permanente neste
+  // aparelho (inclusive "não achei", pra não repetir à toa).
+  async function geocodificarEnderecos() {
+    if (geocodificando || posicaoNegada) return;
+    var cache = lerCacheGeo();
+    var fila = igrejas.filter(function (i) {
+      var chave = chaveEndereco(i);
+      return chave && !coordsValidas(i.latitude, i.longitude) &&
+        !(chave in cache);
+    }).slice(0, 20);
+    if (!fila.length) return;
+    geocodificando = true;
+    for (var k = 0; k < fila.length; k++) {
+      var igreja = fila[k], chave = chaveEndereco(igreja);
+      var consulta = [igreja.endereco, igreja.cidade, 'Brasil']
+        .filter(Boolean).join(', ');
+      try {
+        var ctrl = ('AbortController' in window)
+          ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000)
+          : null;
+        var resp = await fetch('https://nominatim.openstreetmap.org/' +
+          'search?format=jsonv2&limit=1&countrycodes=br&q=' +
+          encodeURIComponent(consulta),
+          ctrl ? { signal: ctrl.signal } : undefined);
+        if (timer) clearTimeout(timer);
+        var dados = resp.ok ? await resp.json() : [];
+        var achado = Array.isArray(dados) && dados[0]
+          ? coordsValidas(dados[0].lat, dados[0].lon) : null;
+        cache[chave] = achado || { latitude: null, longitude: null };
+      } catch (e) {
+        // Sem rede/serviço fora: não grava "não achei" e para
+        // a fila; tenta de novo numa próxima abertura da aba.
+        break;
+      }
+      gravarCacheGeo(cache);
+      atualizarDistancias();
+      if (k < fila.length - 1)
+        await new Promise(function (r) { setTimeout(r, 1100); });
+    }
+    geocodificando = false;
+    atualizarDistancias();
+  }
+  function ligarKmAutomatico() {
+    var secao = document.getElementById('igreja');
+    if (!secao || !secao.classList.contains('active')) return;
+    pedirPosicaoAparelho();
+    geocodificarEnderecos();
   }
   // Itens 2 e 17: carrossel filtrado pela busca, terminando
   // sempre no card + de criar igreja.
@@ -872,11 +1046,14 @@
         var local = pastorLocal(igreja);
         if (local && local.nome) partes.push('Pr. ' + local.nome);
         if (igreja.cidade) partes.push(igreja.cidade);
-        if (igreja.distancia_km) partes.push(igreja.distancia_km + ' km');
         if (!partes.length) partes.push('Igreja ativa');
       }
       texto.append(el('b', '', igreja.nome),
         el('span', '', partes.join(' · ')));
+      // Km automático no card/capa, logo abaixo da cidade,
+      // inclusive ao pesquisar igreja.
+      var distCard = elementoDistancia(igreja);
+      if (distCard) texto.appendChild(distCard);
       card.append(img, texto);
       card.onclick = function () {
         selecionadaId = igreja.id; painel = null; compositorAberto = false;
@@ -898,6 +1075,7 @@
     caixa.appendChild(el('p', 'ig-slogan',
       'Sua igreja na Rede Cristã: feed, anúncios e as ovelhas da sua fé.'));
     if (!carregou) { caixa.appendChild(el('p', 'ig-vazio', 'Carregando igrejas…')); return; }
+    ligarKmAutomatico();
 
     // Item 17: procurar pelo nome da igreja ou @ do pastor.
     var busca = el('input', 'ig-busca');
@@ -929,8 +1107,7 @@
     var criarAbaixo = el('button', 'ig-criar-abaixo');
     criarAbaixo.type = 'button';
     criarAbaixo.setAttribute('aria-label', 'Criar igreja');
-    criarAbaixo.append(el('i', '', '+'),
-      el('span', '', 'Criar igreja'));
+    criarAbaixo.append(el('span', '', 'Criar igreja'));
     criarAbaixo.onclick = function () { abrirFormulario(null); };
     caixa.appendChild(criarAbaixo);
 
@@ -991,8 +1168,9 @@
     var corpo = el('div', 'ig-detalhe-corpo');
     corpo.appendChild(el('h3', '', igreja.nome));
 
-    // Item 3: perfil aberto — endereço, pastor local, ministério,
-    // cidade e Km (só aparece se o pastor escreveu; sem GPS).
+    // Item 3: perfil aberto — endereço, pastor local, ministério
+    // e cidade. O km automático entra na informação, calculado
+    // do aparelho de quem vê até a igreja.
     var linhas = [];
     if (igreja.ministerio) linhas.push(['Ministério: ', igreja.ministerio]);
     var local = pastorLocal(igreja);
@@ -1002,15 +1180,15 @@
     if (igreja.endereco || igreja.cidade)
       linhas.push(['📍 ', [igreja.endereco, igreja.cidade]
         .filter(Boolean).join(' — ')]);
-    if (igreja.distancia_km)
-      linhas.push(['Distância: ', igreja.distancia_km + ' km']);
-    if (linhas.length) {
+    var distDetalhe = elementoDistancia(igreja, 'div');
+    if (linhas.length || distDetalhe) {
       var info = el('div', 'ig-info');
       linhas.forEach(function (par) {
         var linha = el('div');
         linha.append(el('b', '', par[0]), document.createTextNode(par[1]));
         info.appendChild(linha);
       });
+      if (distDetalhe) info.appendChild(distDetalhe);
       corpo.appendChild(info);
     }
 
@@ -1031,7 +1209,7 @@
         '⛪ Esta é a igreja de exemplo do sistema, feita para ensinar ' +
         'como funciona — principalmente quem está chegando agora. ' +
         'Olhe o Feed e os Anúncios aqui embaixo e, quando quiser a sua, ' +
-        'toque no botão + Criar igreja embaixo do carrossel.'));
+        'toque no botão Criar igreja embaixo do carrossel.'));
     }
 
     if (podeGerenciar(igreja)) {
@@ -1062,7 +1240,11 @@
     corpo.appendChild(botoes);
 
     // Perfil só pro criador/dono (o perfil já está aberto
-    // acima); Sair fica pra quem é ovelha/pastor sair.
+    // acima). Antes de virar Sair, o botão é Ovelha (David,
+    // 28/12/2026): quem ainda não é ovelha toca pra entrar/
+    // ser ovelha; só depois de ser ovelha vira Sair. Pastor
+    // já vê Sair (sair como pastor) e a de exemplo, que não
+    // concede ovelha, mantém o Sair apagado de antes.
     var mostrarPerfil = ehDonoIgreja(igreja);
     var botoes2 = el('div', 'ig-botoes ig-botoes-2' +
       (mostrarPerfil ? '' : ' sem-perfil'));
@@ -1071,15 +1253,30 @@
     botaoPerfil.onclick = function () {
       det.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
-    var botaoSair = rotuloBotao(el('button', 'sair'), 'sair', 'Sair');
+    var serOvelha = !ehSistema(igreja) &&
+      !estado.souOvelha && !estado.souPastor;
+    var botaoSair = serOvelha
+      ? rotuloBotao(el('button', 'ativo'), 'ovelha', 'Ovelha')
+      : rotuloBotao(el('button', 'sair'), 'sair', 'Sair');
     botaoSair.type = 'button';
     // Item 9 (v82): pastor (e moderador pastor/ovelha) também
     // consegue sair — antes o Sair ficava apagado pra pastor.
-    botaoSair.disabled = !(estado.souOvelha || estado.souPastor);
-    botaoSair.title = estado.souPastor
-      ? 'Deixar de ser pastor(a) desta igreja'
-      : 'Deixar de ser ovelha desta igreja';
+    botaoSair.disabled = !serOvelha &&
+      !(estado.souOvelha || estado.souPastor);
+    botaoSair.title = serOvelha
+      ? 'Ser ovelha desta igreja'
+      : estado.souPastor
+        ? 'Deixar de ser pastor(a) desta igreja'
+        : 'Deixar de ser ovelha desta igreja';
+    botaoSair.setAttribute('aria-label', botaoSair.title);
     botaoSair.onclick = function () {
+      if (serOvelha) {
+        if (!exigirConta('ser ovelha desta igreja')) return;
+        if (window.RC_SELOS && RC_SELOS.alternarOvelha)
+          RC_SELOS.alternarOvelha(igreja);
+        renderizar();
+        return;
+      }
       if (estado.souPastor) { sairComoPastor(igreja); return; }
       if (window.RC_SELOS && RC_SELOS.sairOvelha)
         RC_SELOS.sairOvelha(igreja);
@@ -1143,8 +1340,8 @@
     } catch (e) {}
     if (!lista.length) {
       gaveta.appendChild(el('p', 'ig-vazio',
-        'Ainda não tem ovelha aqui. Aperte o botão redondo ' +
-        'com desenho de ovelha na capa e seja a primeira!'));
+        'Ainda não tem ovelha aqui. Aperte o botão Ovelha ' +
+        'e seja a primeira!'));
     }
     // Você primeiro sempre; depois online, depois offline.
     ordenarOvelhas(lista).forEach(function (ovelha) {
@@ -1546,7 +1743,7 @@
   function seletorTitulo(valor) {
     var sel = el('select');
     sel.setAttribute('aria-label', 'Título do pastor');
-    var vazio = el('option', '', 'Título: Pastor(a)');
+    var vazio = el('option', '', 'Pastor');
     vazio.value = '';
     sel.appendChild(vazio);
     TITULOS.forEach(function (titulo) {
@@ -1595,11 +1792,46 @@
       'Ex.: Rua das Flores, 123 — Jardim São Lourenço', 140);
     var cidade = campo('Cidade', editando ? editando.cidade : '',
       'Ex.: Itápolis - SP', 80);
-    // Km sem GPS: campo editável, só aparece se o pastor escrever.
-    var distancia = campo('Distância (km) — opcional',
-      editando ? editando.distancia_km : '',
-      'Ex.: 2,5 (só escreva se souber; não usamos sua localização)', 12);
-    distancia.inputMode = 'decimal';
+    // Km automático: ninguém escreve distância. O endereço +
+    // cidade acima já localizam a igreja; marcar a localização
+    // estando nela deixa o km mais exato.
+    form.appendChild(el('label', '', 'Localização da igreja'));
+    var marcarLocal = el('button', 'secundario', coordsFormulario
+      ? '📍 Localização marcada ✓ — tocar para atualizar'
+      : '📍 Marcar localização da igreja');
+    marcarLocal.type = 'button';
+    marcarLocal.style.cssText = 'min-height:42px;border-radius:999px;border:1.5px solid var(--borda);background:transparent;color:var(--titulo);font-weight:800;padding:8px 16px;cursor:pointer';
+    var localStatus = el('p', 'ig-localizacao', coordsFormulario
+      ? 'Quem abrir a aba Igreja vê quantos km está daqui.'
+      : 'O endereço e a cidade já mostram o km pra quem ' +
+        'pesquisar. Marque estando na igreja pra ficar exato.');
+    marcarLocal.onclick = function () {
+      if (!navigator.geolocation) {
+        localStatus.textContent = 'Este aparelho não tem localização. ' +
+          'O km sai pelo endereço e pela cidade.';
+        return;
+      }
+      marcarLocal.disabled = true;
+      marcarLocal.textContent = '📍 Pegando localização…';
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        coordsFormulario = { latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude };
+        posicaoAparelho = coordsFormulario;
+        marcarLocal.disabled = false;
+        marcarLocal.textContent =
+          '📍 Localização marcada ✓ — tocar para atualizar';
+        localStatus.textContent =
+          'Quem abrir a aba Igreja vê quantos km está daqui.';
+      }, function () {
+        marcarLocal.disabled = false;
+        marcarLocal.textContent = coordsFormulario
+          ? '📍 Localização marcada ✓ — tocar para atualizar'
+          : '📍 Marcar localização da igreja';
+        localStatus.textContent = 'Não consegui pegar a localização. ' +
+          'Confira se ela está ligada no aparelho e toque de novo.';
+      }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+    };
+    form.append(marcarLocal, localStatus);
     form.appendChild(el('label', '', 'Imagem de capa'));
     var previa = el('img', 'ig-previa');
     previa.src = capaPendente || capaPadrao(); previa.alt = 'Prévia da capa';
@@ -1627,11 +1859,11 @@
       'Só os pastores cadastrados aqui editam a igreja e postam nos Anúncios.'));
     var primeiro = editando && editando.responsaveis[0]
       ? editando.responsaveis[0]
-      : { nome: c ? c.nome : '', usuario: c ? c.usuario : '', titulo: 'Local' };
+      : { nome: c ? c.nome : '', usuario: c ? c.usuario : '', titulo: '' };
     form.appendChild(el('p', 'ig-vazio',
       '1. Pr. ' + primeiro.nome +
       (primeiro.usuario ? ' (@' + primeiro.usuario + ')' : '')));
-    var tituloPrimeiro = seletorTitulo(primeiro.titulo || 'Local');
+    var tituloPrimeiro = seletorTitulo(primeiro.titulo || '');
     form.appendChild(tituloPrimeiro);
     var campos = [];
     for (var idx = 1; idx < 4; idx++) {
@@ -1653,9 +1885,6 @@
     salvar.type = 'button';
     salvar.onclick = async function () {
       if (!nome.value.trim()) return avisoTela('Escreva o nome da igreja.');
-      var km = distancia.value.trim().replace(/\s*km$/i, '').trim();
-      if (km && !/^\d+([.,]\d+)?$/.test(km))
-        return avisoTela('Na distância, escreva só o número em km. Ex.: 2,5');
       if (ehExemplo) {
         // Item 8 (v82): salva só neste aparelho, continua
         // exemplo, 4 pastores vazios, sem ovelha/selo.
@@ -1664,7 +1893,9 @@
           capa: capaPendente || editando.capa,
           ministerio: ministerio.value.trim(),
           endereco: endereco.value.trim(), cidade: cidade.value.trim(),
-          distancia_km: km, exemplo: true, sistema: true,
+          latitude: coordsFormulario ? coordsFormulario.latitude : null,
+          longitude: coordsFormulario ? coordsFormulario.longitude : null,
+          exemplo: true, sistema: true,
           responsaveis: [null, null, null, null]
         });
         var posEx = igrejas.findIndex(ehSistema);
@@ -1698,7 +1929,8 @@
         responsaveis: responsaveis,
         ministerio: ministerio.value.trim(),
         endereco: endereco.value.trim(), cidade: cidade.value.trim(),
-        distancia_km: km
+        latitude: coordsFormulario ? coordsFormulario.latitude : null,
+        longitude: coordsFormulario ? coordsFormulario.longitude : null
       });
       try {
         if (nuvem) igreja = await salvarIgrejaNuvem(igreja);
@@ -1756,7 +1988,8 @@
       normalizarIgreja: normalizarIgreja, pastorLocal: pastorLocal,
       ehSistema: ehSistema, podeGerenciar: podeGerenciar,
       ehCriadorConta: ehCriadorConta, ehDonoIgreja: ehDonoIgreja,
-      ordenarOvelhas: ordenarOvelhas, TITULOS: TITULOS },
+      ordenarOvelhas: ordenarOvelhas, TITULOS: TITULOS,
+      distanciaKmEntre: distanciaKmEntre, coordsValidas: coordsValidas },
     estado: function () { return { igrejas: igrejas.length, posts: posts.length,
       nuvem: nuvem, selecionadaId: selecionadaId }; } };
 })();
