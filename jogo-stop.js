@@ -875,7 +875,20 @@ function dadosSalaSnapshot(){
   sentado:!!E.multi.sentado,assento:E.multi.assento||0,
   tamanhoSala:E.tamanhoSala,completarBots:E.completarBots};
 }
-function salvarSnapshot(){
+function salvarSnapshot(agora){
+ // Anti-travamento (David, 27/12/2026: Stop visivel mas
+ // congelado): salvar a cada tecla/presenca serializava a
+ // partida+chat inteiros sem parar no A12. Agrupa em 800ms;
+ // esconder/fechar a pagina salva na hora.
+ if(E&&!agora&&document.visibilityState!=='hidden'){
+  if(E._snapshotTimer) return;
+  var sessaoSnap=E;
+  E._snapshotTimer=setTimeout(function(){
+   if(E===sessaoSnap){ E._snapshotTimer=null; salvarSnapshot(true); }
+  },800);
+  if(E.timers) E.timers.push(E._snapshotTimer);
+  return;
+ }
  // Solo E multiplayer (David, 2026-12-26: bloquear a tela ou
  // trocar de app nao pode tirar a pessoa do jogo). Na sala, guarda
  // a sala/assento e a partida (anfitriao) ou o estado publico +
@@ -1218,6 +1231,11 @@ function registrarProgressoFim(){
  limparSnapshotSeMeu();
 }
 function tick(){
+ if(!E||E.pausado||E._tickRodando) return;
+ E._tickRodando=true;
+ try{ tickInterno(); }finally{ if(E) E._tickRodando=false; }
+}
+function tickInterno(){
  if(!E||E.pausado) return;
  atualizarTempoTela();
  var agora=Date.now();
@@ -1430,6 +1448,10 @@ function atualizarDiretorioSalas(){
   if(a.dentro!==b.dentro) return b.dentro-a.dentro;
   return a.anfitriao<b.anfitriao?-1:1;
  });
+ var assinaturaSalas=JSON.stringify(salas);
+ if(E.diretorio.assinaturaSalas===assinaturaSalas&&
+    document.getElementById('jstop-botao-salas')) return;
+ E.diretorio.assinaturaSalas=assinaturaSalas;
  E.diretorio.salas=salas;
  var botao=document.getElementById('jstop-botao-salas');
  if(botao) botao.innerHTML=ICONE_LUPA+'<span>Salas'+
@@ -1445,14 +1467,19 @@ function anunciarSalaAberta(){
  var diretorio=garantirDiretorioSalas();
  if(!diretorio||!diretorio.canal||!diretorio.conectado) return;
  try{
-  diretorio.canal.track({codigo:E.multi.codigo,
+  var anuncio={codigo:E.multi.codigo,
    trancada:!!E.salaTrancada,
    senhaHash:E.salaTrancada?(E.senhaHashSala||''):'',
    anfitriao:E.multi.meuNome,tamanhoSala:E.tamanhoSala,
    nomeSala:E.multi.nomeSala||'',
    pessoas:E.multi.presenca.map(function(p){ return p.nome; })
     .slice(0,10),
-   dentro:Math.max(1,E.multi.presenca.length),fase:E.modo});
+   dentro:Math.max(1,E.multi.presenca.length),fase:E.modo};
+  var assinaturaAnuncio=JSON.stringify(anuncio);
+  if(diretorio.anunciando&&
+     diretorio.assinaturaAnuncio===assinaturaAnuncio) return;
+  diretorio.assinaturaAnuncio=assinaturaAnuncio;
+  diretorio.canal.track(anuncio);
   diretorio.anunciando=true;
  }catch(e){}
 }
@@ -1460,6 +1487,7 @@ function retirarSalaAberta(){
  if(!E||!E.diretorio||!E.diretorio.canal||
     !E.diretorio.anunciando) return;
  E.diretorio.anunciando=false;
+ E.diretorio.assinaturaAnuncio=null;
  try{ if(E.diretorio.canal.untrack) E.diretorio.canal.untrack(); }
  catch(e){}
 }
@@ -1854,14 +1882,19 @@ function entrarNaSalaInterno(codigo,host,opcoes){
 }
 function anunciarPresenca(){
  if(!E.multi.canal||!E.multi.conectado) return;
- try{
-  E.multi.canal.track({id:E.multi.meuId,nome:E.multi.meuNome,
-   host:E.multi.host,voz:!!(E.voz&&E.voz.ligado),
-   sentado:!!E.multi.sentado,assento:E.multi.assento||0,
-   sentadoEm:E.multi.sentadoEm||0,
-   entrouEm:E.multi.entrouEm||0,
-   tamanhoSala:E.tamanhoSala,completarBots:E.completarBots});
- }catch(e){}
+ var dados={id:E.multi.meuId,nome:E.multi.meuNome,
+  host:E.multi.host,voz:!!(E.voz&&E.voz.ligado),
+  sentado:!!E.multi.sentado,assento:E.multi.assento||0,
+  sentadoEm:E.multi.sentadoEm||0,
+  entrouEm:E.multi.entrouEm||0,
+  tamanhoSala:E.tamanhoSala,completarBots:E.completarBots};
+ // track igual gera presence sync, que chamava atualizarPresenca,
+ // que anunciava de novo: loop de rede/redesenho congelando a
+ // tela visivel sem responder ao toque. So track com mudanca.
+ var assinatura=JSON.stringify(dados);
+ if(E._presencaAnunciada===assinatura) return;
+ E._presencaAnunciada=assinatura;
+ try{ E.multi.canal.track(dados); }catch(e){}
 }
 function enviarLobby(){
  if(!E.multi.host) return;
@@ -1897,6 +1930,12 @@ function atualizarPresenca(){
   return a.nome<b.nome?-1:1;
  });
  var hostAntes=E.multi.hostId;
+ var assinaturaPresenca=JSON.stringify(lista);
+ var presencaMudou=E._assinaturaPresenca!==assinaturaPresenca;
+ E._assinaturaPresenca=assinaturaPresenca;
+ var estadoAntes=[E.multi.sentado,E.multi.assento,E.multi.host,
+  E.multi.hostId,E.tamanhoSala,E.completarBots,E.modo,
+  E.avisoSala].join('|');
  E.multi.presenca=lista;
  if(E.multi.sentado&&E.multi.assento){
   var conflito=lista.some(function(p){
@@ -1965,10 +2004,16 @@ function atualizarPresenca(){
  }
  realocarSeForaDaMesa();
  sentarAutomatico();
- if(E.multi.host&&E.partida) publicarEstado();
- if(E.multi.host) anunciarSalaAberta();
- if(E.modo==='lobby') desenhar();
- else atualizarQuemFalando();
+ var estadoDepois=[E.multi.sentado,E.multi.assento,E.multi.host,
+  E.multi.hostId,E.tamanhoSala,E.completarBots,E.modo,
+  E.avisoSala].join('|');
+ // Sync sem mudanca nao publica estado, nao anuncia sala e nao
+ // redesenha o lobby inteiro (era o congelamento no A12).
+ if(presencaMudou&&E.multi.host&&E.partida) publicarEstado();
+ if(presencaMudou&&E.multi.host) anunciarSalaAberta();
+ if(E.modo==='lobby'){
+  if(presencaMudou||estadoAntes!==estadoDepois) desenhar();
+ }else atualizarQuemFalando();
 }
 function receberAcao(p){
  if(!p||!p.de) return;
@@ -2016,6 +2061,7 @@ function sairDaSala(){
  E.multi.padrao=false; E.multi.nomeSala='';
  E.multi.sentado=false; E.multi.assento=0; E.multi.sentadoEm=0;
  E.multi.estadoPedidoPara=null;
+ E._presencaAnunciada=null; E._assinaturaPresenca=null;
  atualizarBotaoMicrofone();
  if(canal){
   try{ if(canal.untrack) canal.untrack(); }catch(e){}
@@ -3157,6 +3203,7 @@ function desenharRoleta(caixa,publica){
    (720+Math.floor(Math.random()*360))+'deg)';
  });
  var i=0;
+ if(E._giroRoleta) clearInterval(E._giroRoleta);
  var giro=setInterval(function(){
   if(E!==sessao||!E.publica||E.publica.rodada!==rodada||
      E.publica.fase!=='roleta'){
@@ -3169,6 +3216,7 @@ function desenharRoleta(caixa,publica){
   alvo.textContent=restante<450?publica.letra:
    LETRAS_JOGAVEIS[i%LETRAS_JOGAVEIS.length];
  },110);
+ E._giroRoleta=giro;
  E.timers.push(giro);
  /*limpo: os 8 temas ja estao na tela*/
 }
@@ -3788,7 +3836,7 @@ function iniciarJogoStop(container,callbacks){
 function fecharJogoStop(){
  // fechar por fora (trocar de aba etc.) mantém o snapshot para
  // voltar exatamente onde estava
- if(E) salvarSnapshot();
+ if(E) salvarSnapshot(true);
  fecharInterno();
 }
 window.iniciarJogoStop=iniciarJogoStop;
