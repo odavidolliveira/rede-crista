@@ -4,7 +4,7 @@
 // troca de versao, senao o download some a cada atualizacao.
 // Estratégia: rede primeiro para a página e os arquivos do site, para nunca
 // prender ninguém numa versão velha; o cache só entra quando está offline.
-const CACHE = 'rede-crista-v86';
+const CACHE = 'rede-crista-v87';
 // Jogos (jogo-*.js) NAO entram no essencial: eles carregam
 // sob demanda (ver carregarJogoSobDemanda no
 // index.html) e o fetch abaixo guarda cada um no cache depois
@@ -14,6 +14,9 @@ const ESSENCIAL = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './icone-192.png',
+  './icone-512.png',
+  './icone-maskable-512.png',
   './icone-192.svg',
   './icone-512.svg',
   './icone-maskable-512.svg',
@@ -91,6 +94,38 @@ self.addEventListener('fetch', (event) => {
   // sem cache, para nunca mostrar dado velho.
   if (url.origin !== self.location.origin) return;
 
+  // Arquivo de jogo: copia guardada primeiro (abre na hora,
+  // mesmo com rede lenta no A12) e atualiza em segundo plano.
+  // Rede primeiro aqui fazia Desenho/Stop/Uno/Salve esperarem
+  // baixar 220-600 KB de novo a cada abertura (tela branca).
+  // A troca de versao apaga o cache velho no activate, entao
+  // nao mistura jogo antigo com app novo.
+  if (/\/jogo-[a-z]+\.js$/.test(url.pathname)) {
+    event.respondWith(
+      caches.match(req, { ignoreSearch: true }).then((guardado) => {
+        const daRede = fetch(req).then((resposta) => {
+          if (resposta && resposta.ok) {
+            const copia = resposta.clone();
+            caches.open(CACHE)
+              .then((cache) => cache.put(req, copia))
+              .catch(() => {});
+          }
+          return resposta;
+        });
+        if (guardado) {
+          daRede.catch(() => {});
+          return guardado;
+        }
+        return daRede.catch(() => new Response(
+          'Sem internet e sem copia guardada.', {
+            status: 504,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+          }));
+      })
+    );
+    return;
+  }
+
   // Rede primeiro: sempre busca a versão nova; se estiver offline,
   // entrega a última versão guardada.
   // Rede pendurada nao trava a tela (A12, 27/12/2026):
@@ -99,8 +134,14 @@ self.addEventListener('fetch', (event) => {
     ?new AbortController():null;
   const relogio=controle
     ?setTimeout(()=>controle.abort(),8000):null;
+  const opcoesFetch={};
+  if(controle) opcoesFetch.signal=controle.signal;
+  // Abrir o app sempre confere a versao nova (sem cache HTTP
+  // velho misturando index antigo com arte/icone novos).
+  if(req.mode==='navigate'||req.destination==='document')
+    opcoesFetch.cache='no-cache';
   event.respondWith(
-    fetch(req,controle?{signal:controle.signal}:undefined)
+    fetch(req,opcoesFetch)
       .then((resposta)=>{ if(relogio) clearTimeout(relogio);
         return resposta; })
       .then((resposta) => {
@@ -142,8 +183,8 @@ self.addEventListener('push', (event) => {
   const titulo = dados.titulo || 'Rede Cristã';
   const opcoes = {
     body: dados.corpo || '',
-    icon: './icone-192.svg',
-    badge: './icone-192.svg',
+    icon: './icone-192.png',
+    badge: './icone-192.png',
     tag: dados.tag || 'rede-crista',
     renotify: true,
     vibrate: [120, 60, 120],

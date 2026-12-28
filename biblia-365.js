@@ -292,7 +292,7 @@
     // Diário-livro: sobe e abre por cima da aba atual.
     '#rc-diario-livro{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;visibility:hidden}',
     '#rc-diario-livro .dl-fundo{position:absolute;inset:0;background:rgba(10,20,35,.55);opacity:0;transition:opacity .35s ease}',
-    '#rc-diario-livro .dl-livro{position:relative;width:min(560px,100vw);height:min(94dvh,860px);display:flex;flex-direction:column;border-radius:22px 22px 0 0;padding:14px 14px 10px;box-sizing:border-box;background:var(--dl-capa);color:var(--dl-texto);transform:translateY(105%) scale(.96);transform-origin:50% 100%;transition:transform .45s cubic-bezier(.2,.9,.25,1);box-shadow:0 -12px 40px rgba(0,0,0,.35)}',
+    '#rc-diario-livro .dl-livro{position:relative;width:min(560px,100%);height:min(94dvh,860px);display:flex;flex-direction:column;border-radius:22px 22px 0 0;padding:14px 14px 10px;box-sizing:border-box;background:var(--dl-capa);color:var(--dl-texto);transform:translateY(105%) scale(.96);transform-origin:50% 100%;transition:transform .45s cubic-bezier(.2,.9,.25,1);box-shadow:0 -12px 40px rgba(0,0,0,.35)}',
     '#rc-diario-livro.aberto{visibility:visible}',
     '#rc-diario-livro.aberto .dl-fundo{opacity:1}',
     '#rc-diario-livro.aberto .dl-livro{transform:none}',
@@ -339,6 +339,23 @@
   var mesDirecao365 = 0; // 1 = veio da direita, -1 = da esquerda
   var editandoNomeCertificado = false;
 
+
+  // Aviso curto dentro da tela, sem alert nativo (David,
+  // 27/12/2026: parar com o "github.io diz" no diario/Biblia).
+  function avisoTela365(texto) {
+    if (typeof window !== 'undefined' && window.avisoTela)
+      return window.avisoTela(texto);
+    var el = document.createElement('div');
+    el.className = 'egg-aviso'; el.textContent = texto;
+    el.setAttribute('role', 'status');
+    document.body.appendChild(el);
+    requestAnimationFrame(function () { el.classList.add('mostra'); });
+    setTimeout(function () {
+      el.classList.remove('mostra');
+      setTimeout(function () { el.remove(); }, 400);
+    }, 3400);
+  }
+
   async function abrirCapituloDoPlano(c) {
     try {
       if (typeof carregarBiblia === 'function') await carregarBiblia();
@@ -350,7 +367,7 @@
         return;
       }
     } catch (e) {}
-    alert('Não consegui abrir o capítulo. Confira a internet e tente de novo.');
+    avisoTela365('Não consegui abrir o capítulo. Confira a internet e tente de novo.');
   }
 
   // LAYOUT PADRÃO dos certificados da Rede (365 dias e Enem
@@ -429,7 +446,7 @@
     function confirmar() {
       var nome = campo.value.replace(/\s+/g, ' ').trim();
       if (!nome) {
-        alert('Digite o nome que vai sair no certificado.');
+        avisoTela365('Digite o nome que vai sair no certificado.');
         campo.focus();
         return;
       }
@@ -516,11 +533,11 @@
       'Receber camisa 2027 — R$ 59,90 + frete');
     camisa.type = 'button';
     camisa.onclick = function () {
-      if (!tamanhoCamisa) return alert('Escolha o tamanho da camisa (P, M, G ou GG).');
+      if (!tamanhoCamisa) { avisoTela365('Escolha o tamanho da camisa (P, M, G ou GG).'); return; }
       var e = estado365();
       e.camisa = { tamanho: tamanhoCamisa, pedidoEm: new Date().toISOString() };
       salvar365(e);
-      alert('Tamanho ' + tamanhoCamisa + ' guardado! 🎉 A camisa 2027 está ' +
+      avisoTela365('Tamanho ' + tamanhoCamisa + ' guardado! A camisa 2027 está ' +
         'em breve: a arte e o pagamento chegam depois, e avisamos você aqui.');
       renderizar365();
     };
@@ -582,7 +599,7 @@
         return m ? Number(m.value) : -1;
       });
       if (respostas.indexOf(-1) >= 0)
-        return alert('Responda todas as perguntas antes de entregar.');
+        avisoTela365('Responda todas as perguntas antes de entregar.'); return;
       var r = corrigirProva(provaAtual, respostas);
       provaAtual = null;
       if (r.passou) {
@@ -590,10 +607,10 @@
         e.certificado = { nome: nomeDaConta(), nota: r.acertos,
           data: new Date().toISOString() };
         salvar365(e);
-        alert('Você passou! 🎉 ' + r.acertos + ' de ' + r.total +
+        avisoTela365('Você passou! ' + r.acertos + ' de ' + r.total +
           ' acertos. Seu certificado está aqui embaixo.');
       } else {
-        alert('Você acertou ' + r.acertos + ' de ' + r.total +
+        avisoTela365('Você acertou ' + r.acertos + ' de ' + r.total +
           '. Precisa de ' + PROVA_NOTA_MINIMA + '. Respire, revise e tente de novo!');
       }
       renderizar365();
@@ -924,13 +941,22 @@
     guardar.type = 'button';
     guardar.style.cssText = 'margin-top:8px;border:0;border-radius:999px;' +
       'padding:11px 18px;background:#fff;color:#173653;font-weight:800;min-height:44px';
+    // Sem alerta nativo (David, 27/12/2026): vazio, o botao
+    // fica apagado e nao guarda; escreveu, acende.
+    function conferirGuardar() {
+      var vazio = !area.value.trim();
+      guardar.disabled = vazio;
+      guardar.style.opacity = vazio ? '.45' : '';
+    }
+    area.addEventListener('input', conferirGuardar);
+    conferirGuardar();
     guardar.onclick = async function () {
       var texto = area.value.trim();
-      if (!texto) return alert('Escreva alguma coisa antes de guardar.');
+      if (!texto) return;
       if (typeof adicionarAoDiario !== 'function')
-        return alert('Diário indisponível agora. Tente de novo.');
+        avisoTela365('Diário indisponível agora. Tente de novo.'); return;
       if (await adicionarAoDiario('', '', texto)) {
-        area.value = '';
+        area.value = ''; conferirGuardar();
         try {
           if (typeof carregarMarcacoesDiario === 'function')
             await carregarMarcacoesDiario();
@@ -1016,7 +1042,7 @@
       b.title = 'Marca-texto ' + par[0];
       b.setAttribute('aria-label', b.title);
       b.onclick = function () {
-        if (pagina.hoje) return alert('Guarde a página primeiro, depois marque.');
+        if (pagina.hoje) { avisoTela365('Guarde a página primeiro, depois marque.'); return; }
         var d = decorLivro();
         if (d.marca[pagina.id] === par[0]) delete d.marca[pagina.id];
         else d.marca[pagina.id] = par[0];
