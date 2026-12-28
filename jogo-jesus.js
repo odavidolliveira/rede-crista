@@ -239,21 +239,22 @@ function falarParte(texto,perfil){
 var CSS_JJ=[
 '.jj-tela{position:fixed;inset:0;z-index:999;overflow:hidden;background:#79c7f2;font-family:inherit;touch-action:none;-webkit-user-select:none;user-select:none}',
 '.jj-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}',
-'.jj-card{position:absolute;top:10px;left:10px;z-index:5;max-width:min(62vw,520px)}',
-'.jj-card-topo{position:relative;background:linear-gradient(180deg,#12365e,#0b2748);border:2px solid #d9a441;border-radius:14px;padding:10px 18px 10px 64px;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
-'.jj-card-livro{position:absolute;left:-8px;top:50%;transform:translateY(-50%);width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#1d4e7e,#0b2748);border:2px solid #d9a441;display:flex;align-items:center;justify-content:center}',
-'.jj-card h2{margin:0;font-size:clamp(17px,3.4vw,27px);line-height:1.1;font-weight:900;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-'.jj-card-obj{margin:4px 0 0 34px;background:linear-gradient(180deg,#12365e,#0b2748);border:2px solid #d9a441;border-radius:10px;color:#fff;font-weight:700;font-size:clamp(12px,2.2vw,16px);padding:6px 12px 6px 30px;position:relative;box-shadow:0 4px 12px rgba(0,0,0,.3)}',
+'.jj-card{position:absolute;top:10px;left:10px;z-index:5;max-width:min(46vw,392px)}',
+'.jj-card-topo{position:relative;background:linear-gradient(180deg,#12365e,#0b2748);border:2px solid #d9a441;border-radius:12px;padding:7px 14px 7px 52px;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
+'.jj-card-livro{position:absolute;left:-6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#1d4e7e,#0b2748);border:2px solid #d9a441;display:flex;align-items:center;justify-content:center}',
+'.jj-card h2{margin:0;font-size:clamp(14px,2.4vw,20px);line-height:1.1;font-weight:900;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+'.jj-card-obj{margin:3px 0 0 26px;background:linear-gradient(180deg,#12365e,#0b2748);border:2px solid #d9a441;border-radius:10px;color:#fff;font-weight:700;font-size:clamp(11px,1.8vw,14px);padding:4px 10px 4px 26px;position:relative;box-shadow:0 4px 12px rgba(0,0,0,.3)}',
 '.jj-card-obj svg{position:absolute;left:8px;top:50%;transform:translateY(-50%)}',
 '.jj-topo-dir{position:absolute;top:10px;right:10px;z-index:5;display:flex;gap:8px;align-items:center}',
-'.jj-pause{width:52px;height:52px;border-radius:50%;border:2px solid #d9a441;background:#fff;color:#0b2748;font-size:19px;font-weight:900;box-shadow:0 5px 14px rgba(0,0,0,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;padding:0}',
-'.jj-pause i{display:block;width:6px;height:20px;border-radius:3px;background:#0b2748}',
+'.jj-pause{width:56px;height:56px;flex:none;border-radius:50%;border:3px solid #d9a441;background:radial-gradient(circle at 35% 28%,#ffffff,#e8eef5 78%);color:#0b2748;box-shadow:0 6px 16px rgba(0,0,0,.38),inset 0 0 0 2px rgba(217,164,65,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;touch-action:none}',
+'.jj-pause:active{filter:brightness(1.12);transform:scale(.96)}',
+'.jj-pause i{display:block;width:7px;height:22px;border-radius:4px;background:#0b2748}',
 '.jj-pilula{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#12365e,#0b2748);border:2px solid #d9a441;border-radius:999px;color:#fff;font-weight:900;font-size:19px;padding:8px 18px 8px 10px;box-shadow:0 5px 14px rgba(0,0,0,.3)}',
 '.jj-moeda-ico{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe27a,#f5b921 70%);border:2px solid #b97e10;color:#8a5a00;display:flex;align-items:center;justify-content:center;font-size:16px}',
 'button.jj-pilula{cursor:pointer;font-family:inherit;padding-left:16px}',
 '.jj-joy{position:absolute;left:22px;bottom:22px;width:132px;height:132px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(255,255,255,.16);z-index:5;touch-action:none}',
 '.jj-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.9);transform:translate(-50%,-50%)}',
-'.jj-botoes{position:absolute;right:16px;bottom:16px;z-index:5;width:212px;height:212px}',
+'.jj-botoes{position:absolute;right:16px;bottom:16px;z-index:5;width:300px;height:212px}',
 '.jj-btn{position:absolute;border-radius:50%;border:3px solid #d9a441;background:radial-gradient(circle at 35% 28%,#1d4e7e,#0b2748 75%);color:#fff;font-family:inherit;font-weight:900;box-shadow:0 7px 18px rgba(0,0,0,.35);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;touch-action:none}',
 '.jj-btn svg{display:block}',
 '.jj-btn.ativo{filter:brightness(1.35)}',
@@ -262,10 +263,15 @@ var CSS_JJ=[
 '#jj-orar{right:96px;top:44px;width:84px;height:84px;font-size:14px}',
 '#jj-pular{right:104px;bottom:0;width:84px;height:84px;font-size:14px}',
 '#jj-ensinar{right:0;bottom:0;width:118px;height:118px;font-size:19px;background:radial-gradient(circle at 35% 28%,#3d9be9,#0d5fa8 75%)}',
+'#jj-comer{right:196px;top:0;width:76px;height:76px;font-size:12px}',
+'#jj-trabalhar{right:196px;bottom:0;width:76px;height:76px;font-size:11px}',
 '.jj-virar{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(8,25,45,.72);text-align:center;color:#fff}',
 '.jj-virar button{font:inherit;font-weight:900;font-size:19px;color:#10283f;background:linear-gradient(180deg,#ffe27a,#f5c542);border:0;border-radius:999px;padding:16px 26px;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}',
 '.jj-painel{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(6,18,34,.55);padding:16px;box-sizing:border-box}',
 '.jj-caixa{background:linear-gradient(180deg,#10283f,#0b1f33);border:2px solid #d9a441;border-radius:18px;color:#fff;max-width:520px;width:100%;max-height:92%;overflow:auto;padding:20px;box-sizing:border-box;box-shadow:0 14px 40px rgba(0,0,0,.5)}',
+'.jj-caixa.pequena{max-width:380px;padding:14px 16px}',
+'.jj-caixa.pequena h3{font-size:18px;margin:0 0 4px}',
+'.jj-caixa.pequena p{margin:4px 0;font-size:14px}',
 '.jj-caixa h3{margin:0 0 8px;font-size:22px}',
 '.jj-caixa p{margin:6px 0;line-height:1.45}',
 '.jj-ref{color:#f5d67b;font-weight:700}',
@@ -282,6 +288,8 @@ var ICO_CORRER='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stro
 var ICO_ORAR='<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1.6 2.4 2.4 5 2.4 7.6V17l-2.4 1.4L9.6 17v-6.4C9.6 8 10.4 5.4 12 3z" fill="#f2c79b"/><path d="M7 12c-1.4 2.6-1.2 5.4.6 7.6L12 21l4.4-1.4c1.8-2.2 2-5 .6-7.6l-2.6 5H9.6z" fill="#e8b184"/><path d="M6 19l3 2M18 19l-3 2" stroke="#3d9be9" stroke-width="2.4" stroke-linecap="round"/></svg>';
 var ICO_PULAR='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 8h-4.5v9h-5v-9H5z" fill="#fff"/></svg>';
 var ICO_ENSINAR='<svg width="42" height="34" viewBox="0 0 48 38" aria-hidden="true"><path d="M24 8C19 4.5 11 3.5 4 5v27c7-1.5 15-.5 20 3 5-3.5 13-4.5 20-3V5c-7-1.5-15-.5-20 3z" fill="#fff"/><path d="M24 8v27" stroke="#b9d6ee" stroke-width="2.4"/></svg>';
+var ICO_COMER='<svg width="30" height="24" viewBox="0 0 36 28" aria-hidden="true"><ellipse cx="18" cy="16" rx="15" ry="9" fill="#e0a458"/><path d="M9 12c2 2 4 2 6 0M17 10c2 2 4 2 6 0" stroke="#b97e3f" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+var ICO_TRABALHAR='<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3l8 8-3 3-8-8z" fill="#c9d4de"/><path d="M11 9L3 21l2.5 1L13 12z" fill="#b97e3f"/></svg>';
 var ICO_NOTA='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="#f5c542" stroke-width="2.2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.8" fill="#f5c542"/><circle cx="17.5" cy="16" r="2.8" fill="#f5c542"/></svg>';
 // ----- região por missão -----
 function temaMissao(m){
@@ -297,7 +305,7 @@ function temaMissao(m){
 function prepararRegiao(indice){
  var m=MISSOES[indice];
  J.missao=indice;J.tema=temaMissao(m);
- J.x=0;J.y=0;J.passo=0;J.dir=1;J.altura=0;J.vy=0;J.orandoAte=0;J.ensinandoAte=0;
+ J.x=0;J.y=0;J.passo=0;J.dir=1;J.altura=0;J.vy=0;J.orandoAte=0;J.ensinandoAte=0;J.acao=null;J.acaoAte=0;J.velX=0;J.velY=0;J.pousoAte=0;
  J.coletados=0;J.itemEntregue=false;J.enrolando=0;J.tempoMissao=0;
  // alvo da região pequena: caminho curto até o ponto da missão
  var dx=m.alvo[0]-m.inicio[0],dy=m.alvo[1]-m.inicio[1];
@@ -330,14 +338,14 @@ function atualizarHud(){
  J.els.ensinar.disabled=!podeEnsinar()||J.pausado||J.cutscene;
 }
 // ----- painel / Menu Cristão -----
-function mostrarPainel(html,botoes){
- var p=J.els.painel;p.innerHTML='';var caixa=el('div','jj-caixa');caixa.innerHTML=html;
+function mostrarPainel(html,botoes,classe){
+ var p=J.els.painel;p.innerHTML='';var caixa=el('div','jj-caixa'+(classe?' '+classe:''));caixa.innerHTML=html;
  (botoes||[]).forEach(function(b){var btn=el('button','jj-menu-item'+(b.classe?' '+b.classe:''),b.texto);btn.type='button';btn.onclick=b.fn;caixa.appendChild(btn);});
  p.appendChild(caixa);p.style.display='flex';
 }
 function esconderPainel(){J.els.painel.style.display='none';J.els.painel.innerHTML='';}
 function soltarControles(){
- if(!J)return;J.joy.x=0;J.joy.y=0;J.joy.id=null;J.correr=false;
+ if(!J)return;J.joy.x=0;J.joy.y=0;J.joy.id=null;J.correr=false;J.velX=0;J.velY=0;
  if(J.els&&J.els.knob)J.els.knob.style.transform='translate(-50%,-50%)';
  if(J.els)J.els.botoes.forEach(function(b){b.classList.remove('ativo');});
 }
@@ -347,7 +355,7 @@ function abrirPause(){
  var m=MISSOES[J.missao];
  mostrarPainel('<h3>Menu Cristão</h3><p class="jj-ref">'+m.titulo+' · '+m.ref+'</p><p>Missão '+(J.missao+1)+' de '+MISSOES.length+' · Ano '+m.ano+'</p>',[
   {texto:'Continuar',classe:'dourado',fn:function(){J.pausado=false;esconderPainel();atualizarHud();}},
-  {texto:'Regras',fn:function(){mostrarPainel('<h3>Regras</h3><p>Ande com o joystick até o ponto da missão, colete os itens e moedas do caminho e aperte <b>Ensinar</b> quando acender.</p><p>Correr acelera, Pular salta e Orar faz Jesus orar. Maria e João acompanham você.</p>',[{texto:'Voltar',classe:'dourado',fn:abrirPause}]);}},
+  {texto:'Regras',fn:function(){mostrarPainel('<h3>Regras</h3><p>Ande com o joystick até o ponto da missão, colete os itens e moedas do caminho e aperte <b>Ensinar</b> quando acender.</p><p>Correr acelera, Pular salta, Orar faz Jesus ajoelhar, Comer faz Jesus comer o pão e Trabalhar faz Jesus trabalhar de carpinteiro. Maria e João acompanham você.</p>',[{texto:'Voltar',classe:'dourado',fn:abrirPause}]);}},
   {texto:'Narrador: '+(narradorLigado()?'ligado':'desligado'),fn:function(){try{localStorage.setItem('rc_narrador_jogos',narradorLigado()?'0':'1');}catch(e){}if(!narradorLigado())pararVoz();abrirPause();}},
   {texto:'Louvor',fn:function(){try{if(window.RC_MIDIA)window.RC_MIDIA.alternarPausa();}catch(e){}abrirPause();}},
   {texto:'Salvar',fn:function(){salvarJogo();salvarSnapshot(true);abrirPause();}},
@@ -372,8 +380,12 @@ function concluirMissao(){
  var m=MISSOES[J.missao];
  J.cutscene=true;J.ensinandoAte=performance.now()+2600;soltarControles();atualizarHud();
  var ganho=1+(VALOR_CATEGORIA[m.categoria]||0);J.pontos+=ganho;J.moedas+=10;
+ // Filha de Jairo (David, 28/12/2026): nao colocar caixa de
+ // dialogo grande — caixa pequena so com titulo, referencia,
+ // versiculo e pontos; as falas saem na voz dos personagens.
+ var caixaPequena=/filha de Jairo/i.test(m.titulo);
  var html='<h3>'+m.titulo+'</h3><p class="jj-ref">'+m.ref+'</p>';
- m.falas.forEach(function(f){html+='<div class="jj-fala"><b>'+f[0]+'</b><br>'+f[1]+'</div>';});
+ if(!caixaPequena)m.falas.forEach(function(f){html+='<div class="jj-fala"><b>'+f[0]+'</b><br>'+f[1]+'</div>';});
  html+='<p class="jj-ref">'+m.versiculo+'</p><p>+' +ganho+' ponto'+(ganho>1?'s':'')+' · +10 moedas</p>';
  var ultima=J.missao>=MISSOES.length-1;
  mostrarPainel(html,[{texto:ultima?'Voltar ao app':'Continuar',classe:'dourado',fn:function(){
@@ -385,14 +397,29 @@ function concluirMissao(){
    if(ultima){fecharJogoJesus(false);return;}
    prepararRegiao(J.missao+1);salvarSnapshot(true);
    falar(MISSOES[J.missao].objetivo,'Narrador');
- }}]);
+ }}],caixaPequena?'pequena':null);
  m.falas.forEach(function(f){falar(f[1],f[0]);});
  atualizarHud();
 }
 function orar(){
- if(!J||J.pausado||J.cutscene)return;
- J.orandoAte=performance.now()+2600;J.enrolando=0;
+ if(!J||J.pausado||J.cutscene||J.altura>0)return;
+ J.acao='ajoelhar';J.acaoAte=performance.now()+2600;
+ J.orandoAte=J.acaoAte;J.enrolando=0;
  falar('Pai nosso, que estás nos céus, santificado seja o teu nome.','Jesus');
+}
+function comer(){
+ if(!J||J.pausado||J.cutscene||J.altura>0)return;
+ J.acao='comer';J.acaoAte=performance.now()+2800;J.enrolando=0;
+ aviso('Jesus come o pão');
+}
+function trabalhar(){
+ if(!J||J.pausado||J.cutscene||J.altura>0)return;
+ J.acao='trabalhar';J.acaoAte=performance.now()+3200;J.enrolando=0;
+ aviso('Jesus trabalha de carpinteiro');
+}
+function pular(){
+ if(!J||J.pausado||J.cutscene||J.altura>0)return;
+ J.acao=null;J.acaoAte=0;J.orandoAte=0;J.vy=3.6;J.enrolando=0;
 }
 // ----- deitado (segredo da matriz: só jogo de virar tela) -----
 function tentarDeitado(){
@@ -482,9 +509,11 @@ function desenhar(){
   ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(rotulo,pa.x,pa.y-77*pa.esc);}
  // seguidores Maria e João, depois Jesus (de costas, como esboço)
  var agora=performance.now();
- J.seguidores.forEach(function(s){var p=proj(s.x,s.y);desenharBoneco(ctx,p.x,p.y,86*p.esc,{cor:s.cor,manto:s.manto,veu:s.veu,passo:s.passo,andando:J.andando});});
+ J.seguidores.forEach(function(s){var p=proj(s.x,s.y);desenharBoneco(ctx,p.x,p.y,86*p.esc,{cor:s.cor,manto:s.manto,veu:s.veu,passo:s.passo,andando:J.andando,correndo:J.correr&&J.andando});});
  var pj=proj(J.x,J.y);
- desenharBoneco(ctx,pj.x,pj.y-J.altura*46,104,{cor:'#ffffff',manto:'#c0392b',passo:J.passo,andando:J.andando,orando:agora<J.orandoAte,ensinando:agora<J.ensinandoAte,jesus:true});
+ var acaoAtual=(J.acao&&agora<J.acaoAte)?J.acao:null;
+ var squash=agora<J.pousoAte?0.88:1;
+ desenharBoneco(ctx,pj.x,pj.y-J.altura*46,104*squash,{cor:'#fdf6e9',manto:'#c0392b',passo:J.passo,andando:J.andando,correndo:J.correr&&J.andando,pulando:J.altura>0,acao:acaoAtual,ensinando:agora<J.ensinandoAte,jesus:true});
  // mão de Deus se enrolar 10s
  if(J.enrolando>10&&!J.pausado&&!J.cutscene){
   var mx=W*0.16,my=H*0.3+Math.sin(J.tempo*2.4)*6;
@@ -513,45 +542,106 @@ function desenharFlor(ctx,x,y,s){ctx.strokeStyle='#3d7a34';ctx.lineWidth=2;ctx.b
 function desenharBarco(ctx,x,y,s){ctx.fillStyle='#8a5a2e';ctx.beginPath();ctx.moveTo(x-s,y);ctx.lineTo(x+s,y);ctx.lineTo(x+s*0.65,y+s*0.34);ctx.lineTo(x-s*0.65,y+s*0.34);ctx.closePath();ctx.fill();ctx.strokeStyle='#6b4a2e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-s*0.9);ctx.stroke();ctx.fillStyle='#f3e5c3';ctx.beginPath();ctx.moveTo(x,y-s*0.9);ctx.lineTo(x+s*0.55,y-s*0.12);ctx.lineTo(x,y-s*0.12);ctx.closePath();ctx.fill();}
 // Boneco articulado reutilizável (matriz): mesmo boneco, parâmetros
 // trocam túnica/manto/véu; movimentos são estados por passo/tempo.
+// Jesus aprovado fundo branco (David, 28/12/2026): túnica branca/
+// creme com dobras, manto vermelho sobre o ombro com barra dourada,
+// faixa na cintura, cabelo castanho comprido, barba, sandálias.
+// Física do andar: aceleração/freio suaves, pernas e braços em
+// oposição, tronco inclina correndo, roupa/cabelo balançam no passo.
+// Estados: andar, correr, pular/pousar, ajoelhar (orar), comer
+// (sentado, mão com pão até a boca), trabalhar (carpinteiro,
+// tronco curvado e martelo batendo), ensinar, parado respirando.
 function desenharBoneco(ctx,x,y,alt,o){
  o=o||{};var u=alt/100;var passo=o.parado?0:(o.passo||0);
- var balanco=o.andando?Math.sin(passo)*10*u:Math.sin(J.tempo*1.6+(o.passo||0))*1.2*u;
- ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x,y+3,26*u,7*u,0,0,7);ctx.fill();
- // pernas em oposição + sandálias
+ var acao=o.acao||(o.orando?'ajoelhar':null);
+ var correndo=!!o.correndo, pulando=!!o.pulando;
+ var balanco=o.andando?Math.sin(passo)*(correndo?14:10)*u:Math.sin(J.tempo*1.6+(o.passo||0))*1.2*u;
+ var inclina=(o.andando?(correndo?7:3):0)*u+(acao==='trabalhar'?10*u:0);
+ var senta=acao==='comer'?26*u:0, ajoelha=acao==='ajoelhar'?22*u:0;
+ var baixa=senta+ajoelha;
+ ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x,y+3,(acao?30:26)*u,7*u,0,0,7);ctx.fill();
+ // pernas em oposição + sandálias (ajoelhado: dobradas no chão;
+ // comendo: cruzadas; pulando: recolhidas)
  ctx.strokeStyle='#e8b184';ctx.lineWidth=8*u;ctx.lineCap='round';
- var peE=o.orando?0:Math.sin(passo)*13*u,peD=o.orando?0:-Math.sin(passo)*13*u;
- ctx.beginPath();ctx.moveTo(x-7*u,y-34*u);ctx.lineTo(x-7*u+peE,y-3*u);ctx.stroke();
- ctx.beginPath();ctx.moveTo(x+7*u,y-34*u);ctx.lineTo(x+7*u+peD,y-3*u);ctx.stroke();
+ var amp=o.andando?(correndo?18:13)*u:0;
+ var peE=Math.sin(passo)*amp,peD=-Math.sin(passo)*amp;
+ if(acao==='ajoelhar'){
+  ctx.beginPath();ctx.moveTo(x-8*u,y-16*u);ctx.lineTo(x-10*u,y-3*u);ctx.lineTo(x-20*u,y-2*u);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+8*u,y-16*u);ctx.lineTo(x+10*u,y-3*u);ctx.lineTo(x+20*u,y-2*u);ctx.stroke();
+ }else if(acao==='comer'){
+  ctx.beginPath();ctx.moveTo(x-10*u,y-14*u);ctx.lineTo(x+16*u,y-3*u);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+10*u,y-14*u);ctx.lineTo(x-16*u,y-3*u);ctx.stroke();
+ }else if(pulando){
+  ctx.beginPath();ctx.moveTo(x-7*u,y-30*u);ctx.lineTo(x-14*u,y-10*u);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+7*u,y-30*u);ctx.lineTo(x+12*u,y-14*u);ctx.stroke();
+ }else{
+  ctx.beginPath();ctx.moveTo(x-7*u,y-34*u);ctx.lineTo(x-7*u+peE,y-3*u);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+7*u,y-34*u);ctx.lineTo(x+7*u+peD,y-3*u);ctx.stroke();
+ }
  ctx.fillStyle='#7a4a21';
- ctx.beginPath();ctx.ellipse(x-7*u+peE+3*u,y-2*u,7*u,3*u,0,0,7);ctx.fill();
- ctx.beginPath();ctx.ellipse(x+7*u+peD+3*u,y-2*u,7*u,3*u,0,0,7);ctx.fill();
- var ajoelha=o.orando?13*u:0;
- // túnica balançando com o passo
+ var sE=acao?[-20,20]:[-7+peE/u+3,7+peD/u+3];
+ if(pulando)sE=[-14,12];
+ ctx.beginPath();ctx.ellipse(x+sE[0]*u,y-(pulando?9:2)*u,7*u,3*u,0,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(x+sE[1]*u,y-(pulando?13:2)*u,7*u,3*u,0,0,7);ctx.fill();
+ // túnica balançando com o passo (Jesus: branca/creme com dobras)
+ var topoY=y-72*u+baixa, baseY=y-24*u+baixa*0.35;
  ctx.fillStyle=o.cor||'#fff';
- ctx.beginPath();ctx.moveTo(x-17*u,y-72*u+ajoelha);ctx.lineTo(x+17*u,y-72*u+ajoelha);
- ctx.lineTo(x+21*u+balanco*0.5,y-24*u+ajoelha*0.4);ctx.lineTo(x-21*u+balanco*0.5,y-24*u+ajoelha*0.4);ctx.closePath();ctx.fill();
- ctx.fillStyle='rgba(0,0,0,.08)';ctx.beginPath();ctx.moveTo(x,y-72*u+ajoelha);ctx.lineTo(x+17*u,y-72*u+ajoelha);ctx.lineTo(x+21*u+balanco*0.5,y-24*u+ajoelha*0.4);ctx.lineTo(x+balanco*0.5,y-24*u+ajoelha*0.4);ctx.closePath();ctx.fill();
- // manto diagonal (Jesus vermelho, Maria azul, João verde-azulado)
- if(o.manto){ctx.fillStyle=o.manto;ctx.beginPath();ctx.moveTo(x-15*u,y-74*u+ajoelha);ctx.lineTo(x-2*u,y-76*u+ajoelha);ctx.lineTo(x+17*u,y-30*u+ajoelha*0.4);ctx.lineTo(x+4*u,y-27*u+ajoelha*0.4);ctx.closePath();ctx.fill();}
- // braços: oposição andando, abertos ensinando, juntos orando
+ ctx.beginPath();ctx.moveTo(x-17*u+inclina,topoY);ctx.lineTo(x+17*u+inclina,topoY);
+ ctx.lineTo(x+22*u+balanco*0.5,baseY);ctx.lineTo(x-22*u+balanco*0.5,baseY);ctx.closePath();ctx.fill();
+ ctx.fillStyle='rgba(0,0,0,.08)';ctx.beginPath();ctx.moveTo(x+inclina,topoY);ctx.lineTo(x+17*u+inclina,topoY);ctx.lineTo(x+22*u+balanco*0.5,baseY);ctx.lineTo(x+balanco*0.5,baseY);ctx.closePath();ctx.fill();
+ if(o.jesus){
+  ctx.strokeStyle='rgba(160,130,90,.45)';ctx.lineWidth=1.6*u;
+  [-10,-4,4,10].forEach(function(dx){ctx.beginPath();ctx.moveTo(x+(dx)*u+inclina,topoY+8*u);ctx.lineTo(x+dx*1.25*u+balanco*0.5,baseY-3*u);ctx.stroke();});
+  // faixa na cintura
+  ctx.fillStyle='#8a5a2e';ctx.fillRect(x-16*u+inclina*0.7,y-46*u+baixa*0.8,32*u,5*u);
+ }
+ // manto diagonal (Jesus vermelho barra dourada, Maria azul, João verde)
+ if(o.manto){ctx.fillStyle=o.manto;ctx.beginPath();ctx.moveTo(x-15*u+inclina,y-74*u+baixa);ctx.lineTo(x-2*u+inclina,y-76*u+baixa);ctx.lineTo(x+18*u+balanco*0.4,y-28*u+baixa*0.35);ctx.lineTo(x+4*u+balanco*0.4,y-25*u+baixa*0.35);ctx.closePath();ctx.fill();
+  if(o.jesus){ctx.strokeStyle='#d9a441';ctx.lineWidth=2*u;ctx.beginPath();ctx.moveTo(x-2*u+inclina,y-76*u+baixa);ctx.lineTo(x+18*u+balanco*0.4,y-28*u+baixa*0.35);ctx.stroke();}}
+ // madeira do trabalho (carpinteiro) na frente
+ if(acao==='trabalhar'){
+  ctx.fillStyle='#b97e3f';ctx.fillRect(x+8*u,y-16*u,44*u,9*u);
+  ctx.fillStyle='#8a5a2e';ctx.fillRect(x+8*u,y-16*u,44*u,3*u);
+  var serragem=Math.max(0,Math.sin(J.tempo*9));
+  ctx.fillStyle='rgba(224,184,120,.9)';
+  for(var q=0;q<4;q++){ctx.beginPath();ctx.arc(x+(30+q*5)*u,y-(18+serragem*8+q*2)*u,1.8*u,0,7);ctx.fill();}
+ }
+ // braços por estado
  ctx.strokeStyle=o.cor||'#fff';ctx.lineWidth=10*u;
- var maoE,maoD;
+ var maoE,maoD,cabecaY=y-86*u+baixa+(acao==='ajoelhar'?5*u:0)+(acao==='trabalhar'?8*u:0);
  if(o.ensinando){maoE=[x-34*u,y-84*u];maoD=[x+34*u,y-84*u];}
- else if(o.orando){maoE=[x-3*u,y-58*u];maoD=[x+3*u,y-58*u];}
- else{maoE=[x-24*u-Math.sin(passo)*7*u,y-40*u+ajoelha];maoD=[x+24*u+Math.sin(passo)*7*u,y-40*u+ajoelha];}
- ctx.beginPath();ctx.moveTo(x-15*u,y-70*u+ajoelha);ctx.lineTo(maoE[0],maoE[1]);ctx.stroke();
- ctx.beginPath();ctx.moveTo(x+15*u,y-70*u+ajoelha);ctx.lineTo(maoD[0],maoD[1]);ctx.stroke();
+ else if(acao==='ajoelhar'){maoE=[x-3*u,cabecaY+26*u];maoD=[x+3*u,cabecaY+26*u];}
+ else if(acao==='comer'){
+  var sobe=(Math.sin(J.tempo*3.2)+1)/2;
+  maoE=[x-22*u,y-34*u];maoD=[x+14*u-sobe*8*u,cabecaY+34*u-sobe*24*u];
+ }
+ else if(acao==='trabalhar'){
+  var bate=Math.sin(J.tempo*9);
+  maoE=[x+22*u,y-18*u];maoD=[x+34*u,y-34*u-bate*16*u];
+ }
+ else if(pulando){maoE=[x-28*u,y-88*u];maoD=[x+28*u,y-88*u];}
+ else{var ampB=o.andando?(correndo?11:7)*u:0;
+  maoE=[x-24*u-Math.sin(passo)*ampB,y-40*u+baixa];maoD=[x+24*u+Math.sin(passo)*ampB,y-40*u+baixa];}
+ ctx.beginPath();ctx.moveTo(x-15*u+inclina,y-70*u+baixa);ctx.lineTo(maoE[0],maoE[1]);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x+15*u+inclina,y-70*u+baixa);ctx.lineTo(maoD[0],maoD[1]);ctx.stroke();
  ctx.fillStyle='#e8b184';
  ctx.beginPath();ctx.arc(maoE[0],maoE[1],5.5*u,0,7);ctx.fill();
  ctx.beginPath();ctx.arc(maoD[0],maoD[1],5.5*u,0,7);ctx.fill();
+ // pão na mão comendo / martelo trabalhando
+ if(acao==='comer'){ctx.fillStyle='#e0a458';ctx.beginPath();ctx.ellipse(maoD[0]+4*u,maoD[1]-3*u,9*u,6*u,-0.4,0,7);ctx.fill();}
+ if(acao==='trabalhar'){ctx.strokeStyle='#7a4a21';ctx.lineWidth=4*u;ctx.beginPath();ctx.moveTo(maoD[0],maoD[1]);ctx.lineTo(maoD[0]+12*u,maoD[1]+10*u);ctx.stroke();
+  ctx.fillStyle='#8d99a6';ctx.fillRect(maoD[0]+8*u,maoD[1]+4*u,13*u,7*u);}
  // cabeça/cabelo (de costas) ou véu
- if(o.veu){ctx.fillStyle=o.manto;ctx.beginPath();ctx.moveTo(x-15*u,y-96*u);ctx.quadraticCurveTo(x,y-108*u,x+15*u,y-96*u);ctx.lineTo(x+18*u,y-52*u);ctx.quadraticCurveTo(x,y-44*u,x-18*u,y-52*u);ctx.closePath();ctx.fill();}
+ if(o.veu){ctx.fillStyle=o.manto;ctx.beginPath();ctx.moveTo(x-15*u+inclina,cabecaY-10*u);ctx.quadraticCurveTo(x+inclina,cabecaY-22*u,x+15*u+inclina,cabecaY-10*u);ctx.lineTo(x+18*u,y-52*u+baixa);ctx.quadraticCurveTo(x,y-44*u+baixa,x-18*u,y-52*u+baixa);ctx.closePath();ctx.fill();}
  else{
-  ctx.fillStyle='#e8b184';ctx.beginPath();ctx.arc(x,y-86*u+ajoelha,13*u,0,7);ctx.fill();
+  ctx.fillStyle='#e8b184';ctx.beginPath();ctx.arc(x+inclina,cabecaY,13*u,0,7);ctx.fill();
   ctx.fillStyle=o.jesus?'#6b3d1e':'#4a2f18';
-  ctx.beginPath();ctx.arc(x,y-90*u+ajoelha,14*u,Math.PI,0);ctx.lineTo(x+14*u,y-66*u+ajoelha);ctx.quadraticCurveTo(x,y-58*u+ajoelha,x-14*u,y-66*u+ajoelha);ctx.closePath();ctx.fill();
-  if(o.frente){ctx.fillStyle='#6b3d1e';ctx.beginPath();ctx.ellipse(x,y-74*u,9*u,10*u,0,0,Math.PI);ctx.fill();
-   ctx.fillStyle='#2b1d12';ctx.beginPath();ctx.arc(x-5*u,y-87*u,1.7*u,0,7);ctx.arc(x+5*u,y-87*u,1.7*u,0,7);ctx.fill();}
+  var cabeloBaixo=o.jesus?y-58*u+baixa:y-66*u+baixa;
+  ctx.beginPath();ctx.arc(x+inclina,cabecaY-4*u,14*u,Math.PI,0);
+  ctx.lineTo(x+14*u+inclina+balanco*0.3,cabeloBaixo);ctx.quadraticCurveTo(x+inclina,cabeloBaixo+7*u,x-14*u+inclina+balanco*0.3,cabeloBaixo);ctx.closePath();ctx.fill();
+  if(o.jesus){ctx.strokeStyle='rgba(43,29,18,.5)';ctx.lineWidth=1.5*u;
+   [-8,0,8].forEach(function(dx){ctx.beginPath();ctx.moveTo(x+dx*u+inclina,cabecaY-15*u);ctx.quadraticCurveTo(x+dx*1.2*u+inclina+balanco*0.3,cabecaY+4*u,x+dx*u+inclina+balanco*0.3,cabeloBaixo-2*u);ctx.stroke();});}
+  if(o.frente){ctx.fillStyle='#6b3d1e';ctx.beginPath();ctx.ellipse(x+inclina,cabecaY+12*u,9*u,11*u,0,0,Math.PI);ctx.fill();
+   ctx.fillStyle='#2b1d12';ctx.beginPath();ctx.arc(x-5*u+inclina,cabecaY-1*u,1.7*u,0,7);ctx.arc(x+5*u+inclina,cabecaY-1*u,1.7*u,0,7);ctx.fill();}
  }
 }
 // ----- loop / movimento (sinais do modelo construído) -----
@@ -562,13 +652,23 @@ function quadro(t,minhaSessao){
   J.tempo+=dt;J.tempoMissao+=dt;
   var jx=J.joy.x,jy=J.joy.y;
   if(Math.hypot(jx,jy)<0.18){jx=0;jy=0;}
+  if(J.acao&&performance.now()>=J.acaoAte){J.acao=null;J.orandoAte=0;}
+  if(J.acao){jx=0;jy=0;} // ajoelhar/comer/trabalhar: corpo parado na ação
   var vel=J.correr?8.6:5.2;
-  J.andando=!!(jx||jy);
+  // física do andar: acelera e freia suave, nunca desliza nem trava seco
+  var suav=Math.min(1,dt*(J.correr?7:9));
+  J.velX+=(jx*vel-J.velX)*suav;
+  J.velY+=(jy*vel*0.72-J.velY)*suav;
+  if(Math.abs(J.velX)<0.05&&!jx)J.velX=0;
+  if(Math.abs(J.velY)<0.05&&!jy)J.velY=0;
+  J.andando=Math.hypot(J.velX,J.velY)>0.35;
   if(J.andando){
-   J.x=clamp(J.x+jx*vel*dt,-34,34);J.y=clamp(J.y+jy*vel*0.72*dt,-22,22);
-   J.passo+=dt*(J.correr?13:9);J.dir=jx<0?-1:(jx>0?1:J.dir);J.enrolando=0;
-  }else J.enrolando+=dt;
-  if(J.altura>0||J.vy>0){J.altura+=J.vy*dt;J.vy-=7.5*dt;if(J.altura<=0){J.altura=0;J.vy=0;}}
+   J.x=clamp(J.x+J.velX*dt,-34,34);J.y=clamp(J.y+J.velY*dt,-22,22);
+   J.passo+=dt*Math.hypot(J.velX,J.velY)*(J.correr?1.55:1.75);
+   J.dir=J.velX<-0.3?-1:(J.velX>0.3?1:J.dir);J.enrolando=0;
+  }else if(!J.acao)J.enrolando+=dt;
+  if(J.altura>0||J.vy>0){J.altura+=J.vy*dt;J.vy-=7.5*dt;
+   if(J.altura<=0){J.altura=0;J.vy=0;J.pousoAte=performance.now()+160;}}
   J.seguidores.forEach(function(s){
    var tx=J.x+s.dx,ty=J.y+s.dy,d=Math.hypot(tx-s.x,ty-s.y);
    if(d>0.25){var v=Math.min(d,vel*0.94*dt);s.x+=(tx-s.x)/d*v;s.y+=(ty-s.y)/d*v;s.passo+=dt*(J.correr?12:8.5);}
@@ -611,7 +711,9 @@ function montarOverlay(){
  dir.appendChild(louvor);tela.appendChild(dir);
  var joy=el('div','jj-joy');joy.id='jj-joy';var knob=el('div','jj-knob');joy.appendChild(knob);tela.appendChild(joy);
  var botoes=el('div','jj-botoes');
- botoes.innerHTML='<button type="button" class="jj-btn" id="jj-correr" aria-label="Correr">'+ICO_CORRER+'<span>Correr</span></button>'
+ botoes.innerHTML='<button type="button" class="jj-btn" id="jj-comer" aria-label="Comer">'+ICO_COMER+'<span>Comer</span></button>'
+  +'<button type="button" class="jj-btn" id="jj-trabalhar" aria-label="Trabalhar">'+ICO_TRABALHAR+'<span>Trabalhar</span></button>'
+  +'<button type="button" class="jj-btn" id="jj-correr" aria-label="Correr">'+ICO_CORRER+'<span>Correr</span></button>'
   +'<button type="button" class="jj-btn" id="jj-orar" aria-label="Orar">'+ICO_ORAR+'<span>Orar</span></button>'
   +'<button type="button" class="jj-btn" id="jj-pular" aria-label="Pular">'+ICO_PULAR+'<span>Pular</span></button>'
   +'<button type="button" class="jj-btn" id="jj-ensinar" aria-label="Ensinar">'+ICO_ENSINAR+'<span>Ensinar</span></button>';
@@ -625,7 +727,8 @@ function montarOverlay(){
  return{tela:tela,canvas:canvas,titulo:titulo,objetivo:objetivoTexto,moedas:moedas,pause:pause,louvor:louvor,joy:joy,knob:knob,
   correr:botoes.querySelector('#jj-correr'),orar:botoes.querySelector('#jj-orar'),
   pular:botoes.querySelector('#jj-pular'),ensinar:botoes.querySelector('#jj-ensinar'),
-  botoes:[botoes.querySelector('#jj-correr'),botoes.querySelector('#jj-orar'),botoes.querySelector('#jj-pular'),botoes.querySelector('#jj-ensinar')],
+  comer:botoes.querySelector('#jj-comer'),trabalhar:botoes.querySelector('#jj-trabalhar'),
+  botoes:[botoes.querySelector('#jj-correr'),botoes.querySelector('#jj-orar'),botoes.querySelector('#jj-pular'),botoes.querySelector('#jj-ensinar'),botoes.querySelector('#jj-comer'),botoes.querySelector('#jj-trabalhar')],
   aviso:avisoEl,virar:virar,painel:painel};
 }
 function ligarControles(){
@@ -634,7 +737,9 @@ function ligarControles(){
  els.louvor.onclick=function(){try{if(window.RC_MIDIA)window.RC_MIDIA.alternarPausa();}catch(e){}};
  els.ensinar.onclick=function(){concluirMissao();};
  els.orar.onclick=function(){orar();};
- els.pular.addEventListener('pointerdown',function(e){e.preventDefault();if(J&&!J.pausado&&!J.cutscene&&J.altura===0)J.vy=3.4;});
+ els.comer.onclick=function(){comer();};
+ els.trabalhar.onclick=function(){trabalhar();};
+ els.pular.addEventListener('pointerdown',function(e){e.preventDefault();pular();});
  function segurar(btn,fn){
   function ligar(e){e.preventDefault();try{btn.setPointerCapture(e.pointerId);}catch(err){}btn.classList.add('ativo');fn(true);}
   function desligar(e){if(e)e.preventDefault();btn.classList.remove('ativo');fn(false);}
@@ -674,7 +779,8 @@ function teclaBaixo(e){
  if(k==='arrowright'||k==='d')J.joy.x=1;else if(k==='arrowleft'||k==='a')J.joy.x=-1;
  else if(k==='arrowdown'||k==='s')J.joy.y=1;else if(k==='arrowup'||k==='w')J.joy.y=-1;
  else if(k==='shift')J.correr=true;
- else if(k===' '){e.preventDefault();if(J.altura===0&&!J.pausado&&!J.cutscene)J.vy=3.4;}
+ else if(k===' '){e.preventDefault();pular();}
+ else if(k==='o')orar();else if(k==='c')comer();else if(k==='t')trabalhar();
  else if(k==='escape'||k==='p'){if(J.pausado){J.pausado=false;esconderPainel();}else abrirPause();}
 }
 function teclaCima(e){
@@ -692,7 +798,7 @@ function abrirJogoJesus(missaoInicial,estadoRestaurar){
     pontos:pontosNormalizados(p),moedas:p.moedas||0,coletados:0,itens:[],moedasRegiao:[],
     seguidores:[],alvo:{x:16,y:6},tema:temaMissao(MISSOES[missaoInicial]),
     joy:{x:0,y:0,id:null},correr:false,pausado:false,cutscene:false,rodando:true,
-    tempo:0,tempoMissao:0,enrolando:0,ultimoQuadro:0,ultimoSnapshot:0,orandoAte:0,ensinandoAte:0};
+    tempo:0,tempoMissao:0,enrolando:0,ultimoQuadro:0,ultimoSnapshot:0,orandoAte:0,ensinandoAte:0,acao:null,acaoAte:0,velX:0,velY:0,pousoAte:0};
  J.els=montarOverlay();J.ctx=J.els.canvas.getContext('2d');
  prepararRegiao(missaoInicial);
  if(estadoRestaurar&&typeof estadoRestaurar==='object'){

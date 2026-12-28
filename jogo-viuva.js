@@ -80,22 +80,32 @@ var CSS_JV=[
 '.jv-hud-esq b{font-size:15px}.jv-hud-esq span{font-size:12.5px;line-height:1.35}',
 '.jv-hud-dir{display:flex;align-items:center;gap:10px;flex:none}',
 '.jv-contador{background:rgba(43,29,18,.72);border:2px solid rgba(255,217,77,.85);border-radius:999px;padding:9px 16px;font-size:15.5px;font-weight:bold;max-width:42vw;box-sizing:border-box;text-align:center;overflow-wrap:break-word;line-height:1.3}',
-'#jv-pause{pointer-events:auto;width:48px;height:48px;flex:none;border-radius:50%;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22)}',
-'.jv-pilula{pointer-events:none;display:flex;align-items:center;gap:10px;flex:none}',
-'.jv-pilula-btn{pointer-events:auto;width:48px;height:48px;flex:none;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22)}',
-'.jv-pilula-btn.desligado{opacity:.35}',
-'.jv-pilula-btn:active{background:#eef2f6}',
+'#jv-pause{pointer-events:auto;width:52px;height:52px;flex:none;border-radius:50%;border:2px solid #d9a441;background:#fff;color:#0b2748;font-size:19px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 5px 14px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;gap:5px;padding:0}',
+'#jv-pause i{display:block;width:6px;height:20px;border-radius:3px;background:#0b2748}',
+'.jv-pilula{pointer-events:none;display:flex;align-items:center;gap:8px;flex:none}',
+'.jv-pilula-btn{pointer-events:auto;width:52px;height:52px;flex:none;border:2px solid #d9a441;background:radial-gradient(circle at 35% 28%,#1d4e7e,#0b2748 75%);color:#f5c542;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 5px 14px rgba(0,0,0,.3)}',
+'.jv-pilula-btn.desligado{opacity:.45;filter:grayscale(.6)}',
+'.jv-pilula-btn:active{filter:brightness(1.35)}',
 '.jv-hud-esq{display:none!important}',
 '.jv-contador{display:none!important}',
 
 
 '.jv-fala{position:absolute;top:78px;left:50%;transform:translateX(-50%);z-index:3;width:max-content;max-width:min(620px,92vw);box-sizing:border-box;max-height:36vh;max-height:36dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;overflow-wrap:break-word;line-height:1.4;background:rgba(255,248,230,.96);color:#4a3319;border-radius:22px;padding:9px 18px;font-weight:bold;font-size:14.5px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}',
-'.jv-joy{position:absolute;left:26px;bottom:26px;z-index:3;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);touch-action:none}',
-'.jv-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.8);border:2px solid rgba(74,51,25,.55);transform:translate(-50%,-50%);pointer-events:none}',
-'.jv-botoes{position:absolute;right:24px;bottom:34px;z-index:3;display:flex;flex-direction:column;gap:14px;align-items:flex-end}',
-'.jv-botoes button{border:2px solid rgba(255,255,255,.8);border-radius:999px;padding:17px 24px;font-size:15.5px;font-weight:bold;color:#fff;background:#1a73c9;cursor:pointer;touch-action:none;max-width:62vw;overflow-wrap:break-word;white-space:normal;line-height:1.3}',
-'.jv-botoes button:disabled{opacity:.55;cursor:default}',
-'#jv-ajuda{background:#2e8a4f;font-size:14.5px;padding:14px 20px}',
+'.jv-joy{position:absolute;left:22px;bottom:22px;z-index:3;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.85);touch-action:none}',
+'.jv-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.9);transform:translate(-50%,-50%);pointer-events:none}',
+/* Botoes no novo modelo do Ministerio de Jesus (David, 28/12/2026):
+   circulos desenhados azul-marinho/borda dourada a direita, principal
+   grande azul embaixo; mesma geometria 212x212 do jogo-jesus.js. */
+'.jv-botoes{position:absolute;right:16px;bottom:16px;z-index:3;width:212px;height:212px}',
+'.jv-botoes button{position:absolute;border-radius:50%;border:3px solid #d9a441;background:radial-gradient(circle at 35% 28%,#1d4e7e,#0b2748 75%);color:#fff;font-family:inherit;font-weight:900;box-shadow:0 7px 18px rgba(0,0,0,.35);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px;touch-action:none;box-sizing:border-box;text-align:center;line-height:1.05}',
+'.jv-botoes button svg{display:block;flex:none}',
+'.jv-botoes button .jv-btn-rotulo{display:block;max-width:100%;overflow-wrap:break-word}',
+'.jv-botoes button.ativo,.jv-botoes button:active{filter:brightness(1.35)}',
+'.jv-botoes button:disabled{opacity:.45;filter:grayscale(.6);cursor:default}',
+'#jv-correr{right:0;top:0;width:84px;height:84px;font-size:14px}',
+'#jv-ajuda{right:96px;top:44px;width:84px;height:84px;font-size:14px}',
+'#jv-pular{right:104px;bottom:0;width:84px;height:84px;font-size:14px}',
+'#jv-acao{right:0;bottom:0;width:118px;height:118px;font-size:16px;background:radial-gradient(circle at 35% 28%,#3d9be9,#0d5fa8 75%)}',
 '.jv-dialogo{position:absolute;left:50%;top:74px;transform:translateX(-50%);z-index:6;width:min(560px,94vw);max-height:36vh;max-height:36dvh;flex-direction:column;background:rgba(20,32,54,.88);color:#eef4fb;border:1px solid rgba(255,217,77,.55);border-radius:14px;padding:10px 14px;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.4)}',
 '.jv-dialogo .jv-falante{color:#ffd94d;font-weight:bold;font-size:12px;letter-spacing:1px;margin:0 0 3px;text-transform:uppercase;flex:none;overflow-wrap:break-word}',
 '.jv-dialogo .jv-texto{font-size:clamp(13.5px,3.8vw,15px);line-height:1.45;margin:0;overflow:auto;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word}',
@@ -237,12 +247,19 @@ function iniciarJogoViuva(container,callbacks){
 }
 
 
-// Topo estilo pilula branca (print do David): circulo de pause de um
-// lado e pilula com microfone + play do louvor do outro, icone de
-// linha preto, borda fina e sombra suave.
+// Topo no novo modelo do Ministerio de Jesus (David, 28/12/2026):
+// pause apenas (circulo branco ❚❚ borda dourada) e microfone +
+// play do louvor em circulos azul-marinho/dourado, icone desenhado.
 var ICONE_MIC_LINHA='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
 var ICONE_PLAY_LINHA='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
 var ICONE_PAUSA_LINHA='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>';
+// Icones desenhados dos botoes: Correr/Pular reaproveitados do
+// Ministerio de Jesus; Ajuda (filhos) e Acao (vasilha de azeite)
+// desenhados no mesmo traco, sem emoji.
+var ICONE_CORRER_JV='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="4" r="1.8" fill="#fff" stroke="none"/><path d="M13 7l-3 3 2 3-2 6M10 10l-4 2M12 13l4 2 1 5M10 19l-4 1"/></svg>';
+var ICONE_PULAR_JV='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 8h-4.5v9h-5v-9H5z" fill="#fff"/></svg>';
+var ICONE_AJUDA_JV='<svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><circle cx="11" cy="6" r="4" fill="#f2c79b"/><path d="M4 26v-6a7 7 0 0 1 14 0v6z" fill="#3d9be9"/><circle cx="24" cy="8" r="3.4" fill="#e8b184"/><path d="M18.5 26v-5a5.5 5.5 0 0 1 11 0v5z" fill="#f5c542"/></svg>';
+var ICONE_ACAO_JV='<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M12 3h10l-1.6 4.6C24.6 9.8 27 13.4 27 18a10 10 0 1 1-20 0c0-4.6 2.4-8.2 6.6-10.4z" fill="#fff"/><path d="M17 13.5c2.4 3.2 3.6 5.4 3.6 7.4a3.6 3.6 0 1 1-7.2 0c0-2 1.2-4.2 3.6-7.4z" fill="#f5b921"/></svg>';
 function pilulaTopo(micFn,micRotulo,playFn){
  var pil=el('div','jv-pilula');
  var mic=el('button','jv-pilula-btn'); mic.type='button'; mic.id='jv-mic-topo';
@@ -292,8 +309,9 @@ function montarOverlay(){
  var dir=el('div','jv-hud-dir');
  var contador=el('span','jv-contador','0/'+TOTAL_VASILHAS);
  contador.id='jv-contador';
- var pause=el('button','','⋮'); pause.id='jv-pause'; pause.type='button';
- pause.setAttribute('aria-label','Menu Cristão'); pause.title='Menu Cristão';
+ var pause=el('button',''); pause.id='jv-pause'; pause.type='button';
+ pause.innerHTML='<i></i><i></i>';
+ pause.setAttribute('aria-label','Pausar'); pause.title='Pausar';
  pause.onclick=function(){
   if(E&&E.modo!=='pause'&&E.modo!=='aviso'&&E.modo!=='painel')
    abrirPause();
@@ -314,19 +332,30 @@ function montarOverlay(){
  tela.appendChild(joy);
 
  var botoes=el('div','jv-botoes'); botoes.id='jv-botoes';
- var acao=el('button','','Ação'); acao.id='jv-acao'; acao.type='button';
- var ajuda=el('button','','Pedir ajuda aos filhos'); ajuda.id='jv-ajuda';
+ var acao=el('button',''); acao.id='jv-acao'; acao.type='button';
+ acao.innerHTML=ICONE_ACAO_JV+'<span class="jv-btn-rotulo">Ação</span>';
+ acao.setAttribute('aria-label','Ação');
+ var ajuda=el('button',''); ajuda.id='jv-ajuda';
+ ajuda.innerHTML=ICONE_AJUDA_JV+'<span class="jv-btn-rotulo">Ajuda</span>';
  ajuda.type='button'; ajuda.style.display='none';
  ajuda.setAttribute('aria-label','Pedir ajuda aos filhos para buscar uma vasilha');
+ ajuda.title='Pedir ajuda aos filhos';
  ajuda.onclick=function(){ pedirAjudaFilhos(); };
- var correr=el('button','','Correr'); correr.id='jv-correr'; correr.type='button';
- function ligarCorrerViuva(e){ e.preventDefault(); if(E){ E.correndo=true; correr.classList.add('ativo'); } }
+ var correr=el('button',''); correr.id='jv-correr'; correr.type='button';
+ correr.innerHTML=ICONE_CORRER_JV+'<span class="jv-btn-rotulo">Correr</span>';
+ correr.setAttribute('aria-label','Correr');
+ function ligarCorrerViuva(e){ e.preventDefault();
+  try{ correr.setPointerCapture(e.pointerId); }catch(err){}
+  if(E){ E.correndo=true; correr.classList.add('ativo'); } }
  function desligarCorrerViuva(){ if(E) E.correndo=false; correr.classList.remove('ativo'); }
  correr.addEventListener('pointerdown',ligarCorrerViuva);
  correr.addEventListener('pointerup',desligarCorrerViuva);
  correr.addEventListener('pointercancel',desligarCorrerViuva);
+ correr.addEventListener('lostpointercapture',desligarCorrerViuva);
  correr.addEventListener('pointerleave',desligarCorrerViuva);
- var pular=el('button','','Pular'); pular.id='jv-pular'; pular.type='button';
+ var pular=el('button',''); pular.id='jv-pular'; pular.type='button';
+ pular.innerHTML=ICONE_PULAR_JV+'<span class="jv-btn-rotulo">Pular</span>';
+ pular.setAttribute('aria-label','Pular');
  pular.addEventListener('pointerdown',function(e){
   e.preventDefault(); pularViuva(); });
  botoes.append(ajuda,correr,pular,acao);
@@ -683,20 +712,22 @@ function falarCutscene(texto,quem){
   });
  }catch(e){ try{ falarCutsceneAparelho(texto,quem); }catch(e2){} }
 }
-// Perfis de voz: narrador suave da matriz (rate 0.9, pitch 0.94,
+// Perfis de voz aprovados por David ouvindo as amostras
+// (28/12/2026): narrador suave da matriz (rate 0.9, pitch 0.94,
 // Francisca/Luciana/Maria/Fernanda) e cada personagem com a sua:
-// viuva feminina, credor grave, Eliseu calmo, filhos jovens,
-// comprador comum. Parece 3-4 narradores, nao um so lendo tudo.
+// viuva feminina quente e profunda, profeta Eliseu masculino
+// grave e caloroso, filhos jovens e animados, credor grave e
+// rouco, comprador comum. Parece 3-4 narradores, nao um so.
 function perfilVoz(quem){
  var q=String(quem||'').toLowerCase();
  if(/viúva|viuva/.test(q)&&!/casa|levanta/.test(q))
-  return {personagem:1,rate:0.92,pitch:1.12,feminina:1};
+  return {personagem:1,rate:0.88,pitch:0.98,feminina:1};
  if(/credor|cobrador/.test(q)&&!/sai/.test(q))
-  return {personagem:1,rate:0.88,pitch:0.72,masculina:1};
+  return {personagem:1,rate:0.84,pitch:0.62,masculina:1};
  if(/eliseu/.test(q)&&!/palavra/.test(q))
-  return {personagem:1,rate:0.86,pitch:0.82,masculina:1};
+  return {personagem:1,rate:0.84,pitch:0.76,masculina:1};
  if(/filho/.test(q))
-  return {personagem:1,rate:1.0,pitch:1.32,feminina:1};
+  return {personagem:1,rate:1.05,pitch:1.38,feminina:1};
  if(/comprador|vizinho/.test(q))
   return {personagem:1,rate:0.95,pitch:0.9,masculina:1};
  return {personagem:0,rate:0.9,pitch:0.94,feminina:1}; // narrador matriz
@@ -1258,7 +1289,7 @@ function objetivoAtual(){
   if(E.etapa==='pegar-fora'){
    var prox=proximaVasilha();
    if(prox===null)
-    return 'Espere seu filho trazer a última vasilha, devagarinho.';
+    return 'Espere seu filho trazer a última vasilha.';
    return 'Pegue uma vasilha emprestada ('+(prox+1)+' de '+TOTAL_VASILHAS+').'+
     (E.ajuda?' Seu filho está trazendo outra.':'');
   }
@@ -1299,7 +1330,10 @@ function atualizarHud(forcar){
  if(acao){
   var interacao=interacaoAtual();
   var rotulo=interacao?interacao.rotulo:'Ação';
-  if(acao.textContent!==rotulo) acao.textContent=rotulo;
+  var rotuloEl=acao.querySelector('.jv-btn-rotulo');
+  if(rotuloEl&&rotuloEl.textContent!==rotulo) rotuloEl.textContent=rotulo;
+  if(acao.getAttribute('aria-label')!==rotulo)
+   acao.setAttribute('aria-label',rotulo);
   acao.disabled=!interacao;
  }
 }
@@ -1331,7 +1365,7 @@ function interacaoAtual(){
  if(!perto) return null;
  var rotulo='Ação';
  if(E.fase===0){
-  rotulo=E.etapa==='orar'?'Orar 🙏':
+  rotulo=E.etapa==='orar'?'Orar':
    E.etapa==='sair'?'Sair de casa':
    E.etapa==='pegar-fora'?'Pegar vasilha':
    E.etapa==='voltar-casa'?'Entrar em casa':
@@ -1497,7 +1531,8 @@ function pedirAjudaFilhos(){
   E.ajuda={filho:filho,indice:indice,cena:'casa',etapa:'sair-casa',
    x:casa.x,y:casa.y,dir:1,passo:0,andando:true,carregando:false};
  }
- falar('Seu filho foi buscar uma vasilha, devagarinho.');
+ // Sem mensagem ao pedir ajuda (David, 28/12/2026): o filho
+ // simplesmente vai buscar; nada de aviso "devagarinho".
  atualizarHud(true);
 }
 function atualizarAjuda(dt){
