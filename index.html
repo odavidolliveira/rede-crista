@@ -109,7 +109,6 @@ body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela
    Infiltrado escapava porque anexa a tela no body. */
 html:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela){overflow:hidden;overscroll-behavior:none}
 body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela) #jogos-titulo,
-body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela) #jogos-apresentacao,
 body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela) #jogos-secao-3d,
 body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela) #jogo-jesus-conteudo,
 body:has(.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela) #jogos-giro-info,
@@ -158,16 +157,16 @@ main h2{color:var(--titulo);text-shadow:0 1px 0 rgba(255,255,255,.35)}
 .cl-topo{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 6px}
 .cl-topo b{font-size:17px;color:var(--titulo)}
 .cl-ver-tudo{background:none;color:var(--primaria);font-size:14px;font-weight:700;padding:6px 2px;min-height:36px}
-.btn-continuar-lendo{width:100%;display:flex;align-items:flex-start;gap:12px;background:var(--cartao);color:var(--texto);border:1px solid var(--borda);border-radius:18px;padding:10px;margin:0 0 10px;text-align:left;box-shadow:0 4px 16px rgba(11,47,82,.10)}
+.btn-continuar-lendo{width:100%;display:flex;align-items:stretch;gap:12px;cursor:pointer;background:var(--cartao);color:var(--texto);border:1px solid var(--borda);border-radius:18px;padding:10px;margin:0 0 10px;text-align:left;box-shadow:0 4px 16px rgba(11,47,82,.10)}
 .btn-continuar-lendo .cl-foto{flex:none;width:86px;height:72px;border-radius:12px;overflow:hidden;display:block}
 .btn-continuar-lendo .cl-foto svg{width:100%;height:100%;display:block}
-.btn-continuar-lendo .cl-info{flex:1;min-width:0;display:block}
+.btn-continuar-lendo .cl-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
 .btn-continuar-lendo .cl-livro{display:block;font-size:17px;color:var(--titulo)}
 .btn-continuar-lendo .cl-cap{display:block;color:var(--texto-suave);font-size:13px;font-weight:400;margin-top:2px}
-.btn-continuar-lendo .cl-progresso{display:flex;align-items:center;gap:10px;margin-top:8px}
-.btn-continuar-lendo .cl-barra{flex:1;height:7px;border-radius:99px;background:var(--fundo-claro);overflow:hidden;display:block}
+.btn-continuar-lendo .cl-progresso{display:flex;flex-direction:column;gap:5px;margin-top:9px;width:100%}
+.btn-continuar-lendo .cl-barra{width:100%;height:7px;border-radius:99px;background:var(--fundo-claro);overflow:hidden;display:block}
 .btn-continuar-lendo .cl-barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--primaria),var(--destaque))}
-.btn-continuar-lendo .cl-pct{flex:none;color:var(--texto-suave);font-size:12px;font-weight:700}
+.btn-continuar-lendo .cl-pct{color:var(--texto-suave);font-size:12px;font-weight:700;line-height:1.25}
 .testamentos-biblia{display:flex;gap:8px;margin:14px 0 4px}
 .testamentos-biblia button{flex:1;min-height:44px;border-radius:999px;padding:10px 8px;background:var(--fundo-claro);color:var(--primaria);font-size:14px;font-weight:800}
 .testamentos-biblia button.ativo{background:#f5d67b;color:#123a5e}
@@ -259,6 +258,9 @@ label{font-size:13px;color:var(--texto-suave);font-weight:bold}
 .perfil-visita .visita-remover{align-self:center;background:none;box-shadow:none;color:#c0392b;font-size:13px;font-weight:700;padding:4px 10px}
 .perfil-visita .visita-remover:hover{text-decoration:underline}
 .perfil-visita .perfil-icones{width:100%;box-sizing:border-box}
+.perfil-visita .acoes button.visita-album-botao,.perfil-visita .visita-album-botao{width:100%;min-height:48px;display:flex;align-items:center;justify-content:flex-start;flex:none;gap:9px;background:var(--fundo-suave);border:1px solid var(--borda-suave,var(--borda));color:var(--titulo);border-radius:14px;padding:11px 14px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.perfil-visita .visita-album-botao svg{width:23px;height:23px;flex:none;color:var(--primaria)}
+.perfil-visita .visita-album-botao .rc-painel-seta{margin-left:auto;color:var(--primaria);font-size:20px;font-weight:900;line-height:1}
 .perfil-visita .perfil-icones button{background:none;color:var(--primaria);border-radius:50%;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
 .perfil-visita .perfil-icones button svg{width:24px;height:24px}
 body[data-tema="dark"] .perfil-visita .perfil-icones button{color:#a8d4f7}
@@ -511,7 +513,6 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
    variaveis: azul/rosa/dark acompanham sozinhos. */
 #jogos-titulo{display:flex;align-items:center;gap:10px;font-size:23px;color:var(--titulo);margin:2px 0 4px}
 #jogos-titulo .jogos-titulo-icone{flex:none;width:42px;height:42px;border-radius:12px;background:var(--primaria);color:var(--sobre-primaria);display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
-#jogos-apresentacao{font-size:13.5px;line-height:1.45;color:var(--texto-suave);margin:0 0 6px}
 .jogos-palco.grade-jogos .jogo-tile{border-radius:10px 14px 14px 10px;box-shadow:inset 5px 0 0 rgba(0,0,0,.30),inset 8px 0 0 rgba(255,255,255,.16),0 6px 14px rgba(0,0,0,.24)}
 .jogos-palco.grade-jogos .jogo-tile::before{border:1.5px solid rgba(232,199,102,.8);border-radius:8px}
 .jogos-palco.grade-jogos .jogo-tile.meio{box-shadow:inset 5px 0 0 rgba(0,0,0,.30),inset 8px 0 0 rgba(255,255,255,.16),0 10px 20px rgba(0,0,0,.32)}
@@ -1777,8 +1778,6 @@ nav button .emoji-nav.egg-globo-gira{display:inline-block;animation:egg-globo-gi
 #jogos{padding-bottom:160px}
 #jogos-titulo{font-size:20px}
 #jogos-titulo .jogos-titulo-icone{width:36px;height:36px;font-size:18px;border-radius:10px}
-#jogos-apresentacao{font-size:12px;font-weight:700;margin:0 0 2px}
-#jogos-apresentacao:empty{display:none}
 /* Carrossel: capa na proporcao da arte + faixa do selo embaixo,
    reservada em todas (com ou sem selo) para nao pular. */
 .jogos-palco.grade-jogos{height:318px}
@@ -1812,6 +1811,10 @@ nav button .emoji-nav.egg-globo-gira{display:inline-block;animation:egg-globo-gi
 .jogo-entrada-solo .jogo-tela-heroi-tematica{padding:0;border:0;background:none;box-shadow:none;overflow:visible}
 .jogo-arte-tematica{display:block;width:100%;max-width:520px;height:auto;aspect-ratio:3/4;object-fit:cover;margin:0 auto;border-radius:18px;border:2px solid #d9a93f;box-sizing:border-box}
 .jogo-entrada-config svg{display:block;margin:0 auto}
+.jogo-entrada-solo .jogo-tela-voltar{width:44px;height:44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.jogo-entrada-solo .jogo-tela-voltar svg{width:22px;height:22px;display:block;margin:auto}
+.jogo-entrada-solo .jogo-entrada-config{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.jogo-entrada-manutencao .jogo-arte-tematica{aspect-ratio:16/9;object-fit:cover}
 
 /* RC-PERFIL-MENU v1: perfil limpo aprovado + menu do esboco.
    So apresentacao; nenhuma animacao pesada nova. */
@@ -2558,7 +2561,6 @@ function alternarCabecalho(){
 
 <section id="jogos" class="page">
 <h2 id="jogos-titulo"><span class="jogos-titulo-icone" aria-hidden="true">🎮</span>Biblioteca de jogos</h2>
-<p class="muted" id="jogos-apresentacao"><span id="online-jogos"></span></p>
 <div id="jogo-tela-conteudo" hidden></div>
 <div id="jogo-jesus-conteudo"></div>
 <div class="jogos-carrossel-titulo" id="jogos-arcade-titulo"><h3>Arcade</h3></div>
@@ -2591,14 +2593,12 @@ function alternarCabecalho(){
 <button type="button" id="btn-letra-louvor" onclick="alternarPainelLouvorExtra('letra')" aria-expanded="false" aria-controls="painel-letra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg><b>Letras</b></button>
 <button type="button" id="btn-pastas-publicas" onclick="abrirPastasPublicasLouvor()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>Pastas públicas</b></button>
 </div>
-<button type="button" class="louvor-spotify-link" id="btn-spotify-louvor" onclick="alternarPainelLouvorExtra('spotify')" aria-expanded="false" aria-controls="painel-spotify">Spotify</button>
 <p class="muted" id="youtube-aviso">Busque pelo nome: os vídeos aparecem aqui embaixo e tocam aqui dentro, sem abrir o YouTube.</p>
 </div>
 <div id="playlists-tema-louvor"></div>
 <div id="youtube-resultado"></div>
 <div id="painel-radio" class="painel-louvor-extra" hidden></div>
 <div id="painel-letra" class="painel-louvor-extra" hidden></div>
-<div id="painel-spotify" class="painel-louvor-extra" hidden></div>
 <div id="pasta-louvores"></div>
 <div id="pasta-rede"></div>
 <div id="louvor-lista"></div>
@@ -2862,14 +2862,14 @@ function alternarCabecalho(){
 <div class="acoes perfil-acoes"><button onclick="alternarEditarPerfil()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>Editar</button><button class="secundario" onclick="compartilharPerfil()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg>Compartilhar</button><button class="secundario" onclick="sair()" title="Sair da conta">Fugir 🏃</button></div>
 <div class="perfil-icones">
 <button class="btn-engrenagem" id="btn-calendario-perfil" onclick="alternarTemposPerfil()" title="Meu tempo e calendário" aria-label="Meu tempo e calendário" aria-expanded="false" aria-controls="card-tempos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m12 13.2 1 2 2.2.3-1.6 1.6.4 2.2-2-1-2 1 .4-2.2-1.6-1.6 2.2-.3z" fill="currentColor" stroke="none"/></svg></button>
-<button class="btn-engrenagem" id="btn-trofeu-perfil" onclick="alternarConquistasPerfil()" title="Minhas conquistas" aria-label="Minhas conquistas" aria-expanded="false" aria-controls="card-conquistas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 21h8M10 17h4l.5 4h-5z"/></svg></button>
+<button class="btn-engrenagem" id="btn-trofeu-perfil" onclick="alternarConquistasPerfil()" title="Álbum de conquistas" aria-label="Álbum de conquistas" aria-expanded="false" aria-controls="card-segredos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 21h8M10 17h4l.5 4h-5z"/></svg></button>
 <button class="btn-engrenagem" id="btn-cursos-perfil" onclick="alternarCursosPerfil()" title="Meus cursos" aria-label="Meus cursos" aria-expanded="false" aria-controls="card-cursos-perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v6"/></svg></button>
 <button class="btn-engrenagem" id="btn-diario-perfil" onclick="alternarDiarioPerfil()" title="Meu diário" aria-label="Meu diário" aria-expanded="false" aria-controls="card-diario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5z"/><path d="M5 3v18"/><path d="M15 8l-5.5 5.5L8 15l1.5-1.5L15 8z"/></svg></button>
 <button class="btn-engrenagem" id="btn-sino-perfil" onclick="irParaAba('notificacoes')" title="Notificações" aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg></button>
 </div>
 <div class="perfil-paineis">
 <button type="button" class="rc-diario-destaque" id="btn-painel-diario" aria-expanded="false" aria-controls="card-diario" onclick="rcAlternarPainelPerfil('card-diario',this,'abrirDiarioPerfil')"><span>Diário</span><span>›</span></button>
-<button type="button" aria-expanded="false" onclick="rcAlternarPainelPerfil('card-segredos',this,'abrirConquistasPerfil')"><span>Conquistas</span><span>›</span></button>
+<button type="button" aria-expanded="false" onclick="rcAlternarPainelPerfil('card-segredos',this,'abrirConquistasPerfil')"><span>Álbum de conquistas</span><span>›</span></button>
 <button type="button" aria-expanded="false" onclick="rcAlternarPainelPerfil('card-circulo-perfil',this)"><span>Meu círculo</span><span>›</span></button>
 <button type="button" aria-expanded="false" onclick="rcAlternarPainelPerfil('card-minhas-publicacoes',this,'abrirPublicacoesPerfil')"><span>Minhas publicações</span><span>›</span></button>
 <button type="button" aria-expanded="false" onclick="rcAlternarPainelPerfil('card-cursos-perfil',this,'abrirCursosPerfil')"><span>Meus cursos</span><span>›</span></button>
@@ -2913,13 +2913,6 @@ function alternarCabecalho(){
 <div id="calendario-tempos"></div>
 <div id="calendario-detalhe"></div>
 <p class="muted" id="tempos-aviso"></p>
-</div>
-
-<div class="card" id="card-conquistas" style="display:none">
-<h3>📖 Álbum de conquistas</h3>
-<p class="muted">Easter eggs, seu perfil e cada jogo têm sua página no álbum. Suas conquistas ficam guardadas na sua conta e não zeram.</p>
-<div id="conquistas-detalhe"></div>
-<p class="muted" id="conquistas-aviso"></p>
 </div>
 
 <div class="card" id="card-cursos-perfil" style="display:none">
@@ -4414,7 +4407,7 @@ async function usuarioJaExiste(usuario){
 <!-- Capas dos jogos na abertura (pedido do David, 27/12/2026):
      ao entrar na aba Jogos, a capa de foto bonita de hoje ja
      esta la, sem esperar carregar nem trocar de desenho. -->
-<script src="capas-jogos.js?v=94"></script>
+<script src="capas-jogos.js?v=95"></script>
 <script>
 const ABAS_MENU=['inicio','igreja','biblia','livros','filmes','louvor','cursos','desafio','jogos','conversas','circulo','perfil'];
 function abrir(id,botao){
@@ -9548,7 +9541,7 @@ function abrirPublicacoesPerfil(){
 }
 function abrirConquistasPerfil(){
  try{ renderizarColecaoSegredosPerfil(); }catch(e){}
- const card=document.getElementById('card-segredos')||document.getElementById('card-conquistas');
+ const card=document.getElementById('card-segredos');
  if(card){ card.style.display='block'; card.scrollIntoView({behavior:'smooth',block:'start'}); }
 }
 function abrirLouvoresPerfil(){
@@ -9783,34 +9776,23 @@ function renderizarPerfilPublico(caixa){
   trancado.appendChild(aviso);
   caixa.appendChild(trancado);
  }
- // Fileira de icones de linha (sem emoji) do que da pra ver da
- // pessoa, so com destino publico real nesta tela: trofeu/album
- // sempre, formatura so se houver secao de cursos, livro para as
- // publicacoes. Calendario da pessoa e privado: nao entra.
+ // Padrao (David, 28/12/2026): conquistas e album sao o mesmo
+ // caminho, entao um botao so, alinhado e com nome, abre o album
+ // existente abaixo. Sem trofeu + livro parecendo dois botoes
+ // para a mesma coisa; cursos/publicacoes seguem nas secoes.
  try{
-  const svgLinha=corpoSvg=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+corpoSvg+'</svg>';
-  const destinos=[
-   ['album','Conquistas e álbum','<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 21h8M10 17h4l.5 4h-5z"/>'],
-   ['cursos','Cursos','<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v6"/>'],
-   ['publicacoes','Publicações','<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>']
-  ].filter(([chave])=>caixa.querySelector('[data-visita-secao="'+chave+'"]'));
-  if(destinos.length){
-   const fileira=document.createElement('div'); fileira.className='perfil-icones visita-icones';
-   destinos.forEach(([chave,rotuloIcone,corpoSvg])=>{
-    const btn=document.createElement('button'); btn.type='button';
-    btn.title=rotuloIcone; btn.setAttribute('aria-label',rotuloIcone);
-    btn.innerHTML=svgLinha(corpoSvg);
-    btn.onclick=()=>{
-     const alvo=caixa.querySelector('[data-visita-secao="'+chave+'"]');
-     if(alvo) alvo.scrollIntoView({behavior:'smooth',block:'start'});
-    };
-    fileira.appendChild(btn);
-   });
+  const alvo=caixa.querySelector('[data-visita-secao="album"]');
+  if(alvo){
+   const btn=document.createElement('button'); btn.type='button';
+   btn.className='visita-album-botao';
+   btn.setAttribute('aria-label','Álbum de conquistas');
+   btn.innerHTML=svgTrofeu()+'<span>Álbum de conquistas</span><span class="rc-painel-seta" aria-hidden="true">›</span>';
+   btn.onclick=()=>alvo.scrollIntoView({behavior:'smooth',block:'start'});
    const acoesVisita=corpo.querySelector('.visita-acoes');
    const removerVisita=corpo.querySelector('.visita-remover');
-   if(acoesVisita&&removerVisita) acoesVisita.insertBefore(fileira,removerVisita);
-   else if(acoesVisita) acoesVisita.appendChild(fileira);
-   else corpo.appendChild(fileira);
+   if(acoesVisita&&removerVisita) acoesVisita.insertBefore(btn,removerVisita);
+   else if(acoesVisita) acoesVisita.appendChild(btn);
+   else corpo.appendChild(btn);
   }
  }catch(e){}
 }
@@ -10652,6 +10634,7 @@ function alternarFixarConversa(pessoa){
 }
 let chatMidiasCache={};
 let gravacaoChat=null;
+let escolhendoFotoChat=false;
 const LS_CHAT_MIDIAS='rc_chat_midias';
 function normRedeChat(s){
  return String(s||'').toLowerCase().normalize('NFD')
@@ -10664,10 +10647,16 @@ function ajustarAlturaChatAberto(){
   aberto.style.height=''; aberto.style.top=''; aberto.style.bottom='';
   return;
  }
- if(window.visualViewport){
+ if(window.visualViewport&&window.visualViewport.height<window.innerHeight-80){
+  // Teclado aberto: acompanha a area visivel, barra logo
+  // acima do teclado.
   aberto.style.height=window.visualViewport.height+'px';
   aberto.style.top=window.visualViewport.offsetTop+'px';
   aberto.style.bottom='auto';
+ }else{
+  // Sem teclado: tela cheia, barra no limite de baixo
+  // (safe-area no padding do compositor).
+  aberto.style.height=''; aberto.style.top=''; aberto.style.bottom='';
  }
  const rolagem=aberto.querySelector('.rc-chat-mensagens');
  if(rolagem&&rolagem.dataset.noFim!=='0')
@@ -10762,8 +10751,21 @@ async function carregarMidiasChat(ids){
 }
 function fotoChatParaDataURL(arquivo){
  return new Promise((resolve,reject)=>{
+  if(!arquivo||!/^image\//.test(arquivo.type||'')){ reject(new Error('foto-invalida')); return; }
   const img=new Image(), url=URL.createObjectURL(arquivo);
   img.onload=()=>{
+   // Validar que a imagem passou no filtro (David, 28/12/2026):
+   // filtro existente antes de comprimir/enviar; se nao der pra
+   // validar, nao envia.
+   let analise=null;
+   try{ analise=typeof analisarFotoImpropria==='function'?analisarFotoImpropria(img):null; }
+   catch(e){ analise=null; }
+   if(!analise||typeof analise.impropria!=='boolean'){
+    URL.revokeObjectURL(url); reject(new Error('foto-sem-filtro')); return;
+   }
+   if(analise.impropria){
+    URL.revokeObjectURL(url); reject(new Error('foto-impropria')); return;
+   }
    let lado=720, qualidade=.72, foto='';
    for(let tentativa=0;tentativa<4;tentativa++){
     const escala=Math.min(1,lado/Math.max(img.width,img.height));
@@ -10786,16 +10788,13 @@ async function escolherFotoChat(input){
  if(!arquivo) return;
  let foto='';
  try{ foto=await fotoChatParaDataURL(arquivo); }
- catch(e){ avisoTela('Não consegui ler essa foto.'); return; }
- if(typeof analisarFotoImpropria==='function'){
-  const analise=await new Promise(res=>{
-   const im=new Image(); im.onload=()=>res(analisarFotoImpropria(im));
-   im.onerror=()=>res({impropria:false}); im.src=foto;
-  });
-  if(analise.impropria){
-   avisoTela('Essa foto foi barrada pelo filtro da Rede Cristã: ela parece mostrar corpo exposto/nudez, e foto assim não entra aqui. Se foi engano (praia, bebê, close de rosto), escolha outra foto. O filtro é automático e pode errar.');
-   return;
-  }
+ catch(e){
+  avisoTela(e&&e.message==='foto-impropria'
+   ?'Essa foto foi barrada pelo filtro da Rede Cristã: ela parece mostrar corpo exposto/nudez, e foto assim não entra aqui. Se foi engano (praia, bebê, close de rosto), escolha outra foto. O filtro é automático e pode errar.'
+   :e&&e.message==='foto-sem-filtro'
+   ?'Não consegui validar essa foto no filtro da Rede Cristã, então ela não foi enviada. Tente de novo ou escolha outra foto.'
+   :'Não consegui ler essa foto. Escolha uma imagem da câmera ou da galeria.');
+  return;
  }
  await enviarMidiaChat('foto',foto,0);
 }
@@ -10913,6 +10912,7 @@ function renderizarConversas(manterTexto){
  ligarTecladoChat();
  // Audio tocando nao pode ser cortado pelo redesenho de 5s:
  // segura este redesenho, o proximo polling tenta de novo.
+ if(manterTexto&&conversaAberta&&(escolhendoFotoChat||gravacaoChat)) return;
  if(manterTexto&&conversaAberta){
   const tocando=[...caixa.querySelectorAll('.rc-chat-audio')]
    .some(a=>!a.paused&&!a.ended);
@@ -11095,7 +11095,8 @@ function renderizarConversaAberta(caixa,conta,textoDigitado,chatRolagemNoFim,rol
  // Cabecalho: voltar, foto, nome/@, tres pontinhos.
  const topo=document.createElement('div'); topo.className='rc-chat-topo';
  const voltar=document.createElement('button'); voltar.type='button';
- voltar.className='rc-chat-voltar'; voltar.textContent='←';
+ voltar.className='rc-chat-voltar';
+ voltar.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  voltar.setAttribute('aria-label','Voltar para as conversas');
  voltar.onclick=()=>{
   if(gravacaoChat) pararGravacaoChat(true);
@@ -11294,12 +11295,14 @@ function renderizarConversaAberta(caixa,conta,textoDigitado,chatRolagemNoFim,rol
   const inputFoto=document.createElement('input');
   inputFoto.type='file'; inputFoto.accept='image/*';
   inputFoto.style.display='none';
-  inputFoto.onchange=()=>escolherFotoChat(inputFoto);
+  inputFoto.onchange=()=>{ escolhendoFotoChat=false; escolherFotoChat(inputFoto); };
+  inputFoto.addEventListener('cancel',()=>{ escolhendoFotoChat=false; });
   const btnCamera=document.createElement('button'); btnCamera.type='button';
   btnCamera.className='rc-chat-ferramenta'; btnCamera.textContent='📷';
   btnCamera.title='Enviar foto da câmera ou da galeria'; btnCamera.setAttribute('aria-label','Enviar foto da câmera ou da galeria');
   btnCamera.disabled=limite.travado;
-  btnCamera.onclick=()=>inputFoto.click();
+  btnCamera.onclick=()=>{ escolhendoFotoChat=true; inputFoto.click();
+   setTimeout(()=>{ escolhendoFotoChat=false; },120000); };
   pilula.append(btnEmoji,area,btnCompartilhar,btnCamera,inputFoto);
   compositor.append(pilula,redondo);
   if(editandoMensagemChat){
@@ -11723,23 +11726,6 @@ function marcarTodosConvitesJogoLidos(){
 function removerConviteJogo(id){
  gravarConvitesJogo(convitesJogoGuardados().filter(c=>c.id!==id));
 }
-function atualizarOnlineJogos(){
- const el=document.getElementById('online-jogos'); if(!el) return;
- const conta=contaAtual();
- if(!conta){ el.textContent=''; el.removeAttribute('title'); return; }
- const outros=Object.values(pessoasOnline)
-  .sort((a,b)=>String(a.nome||'').localeCompare(String(b.nome||''),'pt-BR'));
- const total=outros.length+1; // você + todo mundo
- const meuNome=(conta.nome||conta.usuario||'Você').split(' ')[0];
- const nomes=[meuNome+' (você)'].concat(
-  outros.map(p=>(p.nome||p.usuario||'Membro').split(' ')[0]));
- el.textContent='🟢 '+total+' online: '+
-  nomes.slice(0,4).join(', ')+
-  (nomes.length>4?' e mais '+(nomes.length-4):'')+
-  (presencaConectada?'':' · conectando…');
- el.title='Online agora: '+nomes.join(', ');
-}
-
 function iniciarPresencaConvites(){
  const conta=contaAtual();
  if(!MODO_NUVEM||!sb||!conta||!conta.id) return;
@@ -11758,7 +11744,6 @@ function iniciarPresencaConvites(){
    }
    try{ canalPresenca.track({id:String(c.id),nome:c.nome||'',
     usuario:c.usuario||'',em:Date.now()}); }catch(e){}
-   atualizarOnlineJogos();
   });
  }
  let canal;
@@ -11784,7 +11769,6 @@ function iniciarPresencaConvites(){
     pessoasCache[id]={...(pessoasCache[id]||{}),...mapa[id]};
   });
   pessoasOnline=mapa;
-  atualizarOnlineJogos();
   window.dispatchEvent(new CustomEvent('rc-presenca-online'));
   if(modalConvite) desenharListaConvite();
  });
@@ -11801,7 +11785,6 @@ function iniciarPresencaConvites(){
     presencaConectada=true;
     try{ canal.track({id:String(conta.id),nome:conta.nome||'',
      usuario:conta.usuario||'',em:Date.now()}); }catch(e){}
-    atualizarOnlineJogos();
    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
     presencaConectada=false;
     canalPresenca=null; donoPresenca=null;
@@ -11822,7 +11805,6 @@ function pararPresencaConvites(){
    else if(canal.unsubscribe) canal.unsubscribe();
   }catch(e){}
  }
- atualizarOnlineJogos();
 }
 function enviarBroadcastConvite(evento,payload){
  if(!canalPresenca||!presencaConectada) return false;
@@ -13064,7 +13046,7 @@ function montarAlbum(dados,proprio,completo){
 function montarColecaoSegredos(dados,proprio){
  return montarAlbum(dados,proprio,!!(dados&&dados.jogos));
 }
-let chaveAlbumPerfilRender='', chaveAlbumDetalheRender='';
+let chaveAlbumPerfilRender='';
 function assinaturaAlbumPerfil(){
  try{ return chaveProgresso()+'|'+JSON.stringify(dadosDesafio()); }catch(e){ return ''; }
 }
@@ -13129,18 +13111,6 @@ function secaoSegredosPessoa(pessoa){
 function svgTrofeu(){
  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 21h8M10 17h4l.5 4h-5z"/></svg>';
 }
-function renderizarConquistasDetalhe(){
- const caixa=document.getElementById('conquistas-detalhe'); if(!caixa) return;
- const assinatura=assinaturaAlbumPerfil()+'|'+(desafioSemColuna?'sem-coluna':'ok');
- if(assinatura===chaveAlbumDetalheRender&&caixa.firstChild) return;
- chaveAlbumDetalheRender=assinatura;
- caixa.innerHTML='';
- caixa.appendChild(montarAlbum(dadosDesafio(),true,true));
- const aviso=document.getElementById('conquistas-aviso');
- if(aviso) aviso.textContent=(MODO_NUVEM&&desafioSemColuna)
-  ? 'As conquistas ainda estão sendo ligadas. Até lá elas ficam guardadas neste aparelho e sobem sozinhas depois.'
-  : '';
-}
 function alternarConquistasPerfil(){
  // Troféu do topo leva ao álbum de conquistas visível no perfil.
  abrirConquistasPerfil();
@@ -13167,8 +13137,6 @@ function atualizarConquistas(){
  el.textContent=lista.length;
  const elPontos=document.getElementById('pontos-jogador');
  if(elPontos) elPontos.textContent=totalPontosJogador();
- const card=document.getElementById('card-conquistas');
- if(card&&card.style.display!=='none') renderizarConquistasDetalhe();
  try{ renderizarColecaoSegredosPerfil(); }catch(e){}
 }
 function irParaPerfil(){ irParaAba('perfil'); }
@@ -14630,11 +14598,11 @@ function textoProgressoTelaJogo(id){
 }
 // Aba inicial da biblioteca mostra todos os jogos; ao clicar num
 // jogo, a tela dele fica limpa e só dele (David, 2026-12-26:
-// "Só ficam todos na aba inicial"). Título, apresentação, online e
-// grade somem juntos e voltam juntos no Voltar.
+// "Só ficam todos na aba inicial"). Título e grade somem juntos
+// e voltam juntos no Voltar.
 let rolagemBibliotecaJogos=null;
 function mostrarBibliotecaJogos(mostrar){
- ['jogos-titulo','jogos-apresentacao','jogo-jesus-conteudo','jogos-arcade-titulo','jogos-conteudo','jogos-giro-controles','jogos-giro-contador','jogos-manutencao-titulo','jogos-manutencao-conteudo','jogos-giro-controles-manutencao','jogos-giro-contador-manutencao','jogos-salao-wrap'].forEach(idEl=>{
+ ['jogos-titulo','jogo-jesus-conteudo','jogos-arcade-titulo','jogos-conteudo','jogos-giro-controles','jogos-giro-contador','jogos-manutencao-titulo','jogos-manutencao-conteudo','jogos-giro-controles-manutencao','jogos-giro-contador-manutencao','jogos-salao-wrap'].forEach(idEl=>{
   const e=document.getElementById(idEl); if(e) e.hidden=!mostrar;
  });
 }
@@ -15127,7 +15095,13 @@ function abrirTelaJogo(id){
  mostrarBibliotecaJogos(false);
  tela.hidden=false; tela.innerHTML='';
  const caixa=document.createElement('div');
- if(JOGOS_ENTRADA_SALAS[id]){
+ const emManutencao=!!JOGOS_EM_ATUALIZACAO[id];
+ const entradaSolo=!!JOGOS_ENTRADA_SOLO[id]||emManutencao;
+ // Interditado (Stop, David 28/12/2026): capa/intro ficam e
+ // ninguem entra na sala. A intro e a do index, com Jogar e
+ // Baixar em manutencao desabilitados e voltar de verdade;
+ // sem isso a capa caia so num aviso sem intro.
+ if(JOGOS_ENTRADA_SALAS[id]&&!emManutencao){
   // Sem etapa anterior (David, 27/12/2026): nada de topo com
   // titulo/slogan do index piscando antes da intro tematica
   // do jogo. So o aviso (vazio e escondido) para conta/
@@ -15145,17 +15119,25 @@ function abrirTelaJogo(id){
   jogarDaTelaJogo(id,false);
   return;
  }
- caixa.className='jogo-tela'+(JOGOS_ENTRADA_SOLO[id]?' jogo-entrada-solo':'');
+ caixa.className='jogo-tela'+(entradaSolo?' jogo-entrada-solo':'')+
+  (emManutencao?' jogo-entrada-manutencao':'');
  caixa.dataset.jogo=id;
  const arteTematica=ARTES_TITULO_JOGOS[id]||null;
  const voltar=document.createElement('button'); voltar.type='button';
  voltar.className='jogo-tela-voltar';
- voltar.textContent=JOGOS_ENTRADA_SOLO[id]?'←':'⏮️ Voltar';
+ if(entradaSolo){
+  // Seta desenhada simetrica, centrada no botao (matriz):
+  // caractere renderiza torto conforme a fonte do aparelho.
+  voltar.innerHTML='<svg viewBox="0 0 24 24" fill="none" '+
+   'stroke="currentColor" stroke-width="2.6" '+
+   'stroke-linecap="round" stroke-linejoin="round" '+
+   'aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+ }else voltar.textContent='⏮️ Voltar';
  voltar.setAttribute('aria-label','Voltar para a Biblioteca de jogos');
  voltar.onclick=()=>fecharTelaJogo(true);
  const topo=document.createElement('div'); topo.className='jogo-entrada-topo';
  topo.appendChild(voltar);
- if(JOGOS_ENTRADA_SOLO[id]){
+ if(entradaSolo){
   const tituloTopo=document.createElement('div');
   tituloTopo.className='jogo-entrada-titulo';
   const nomeTopo=document.createElement('b');
@@ -15595,7 +15577,7 @@ function renderizarJogoDavi(){
  const caixa=document.getElementById('jogos-conteudo');
  const caixaManutencao=document.getElementById('jogos-manutencao-conteudo');
  if(!caixa||!caixaManutencao) return;
- try{ iniciarPresencaConvites(); atualizarOnlineJogos(); }catch(e){}
+ try{ iniciarPresencaConvites(); }catch(e){}
  const elPontosJogos=document.getElementById('pontos-jogos');
  if(elPontosJogos) elPontosJogos.textContent=contaAtual()
   ?'⭐ '+totalPontosJogador()+' pontos':'';
@@ -16470,6 +16452,7 @@ function carregarBiblia(){
 const CAPITULOS_LIVROS=[50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22];
 let testamentoAberto=null;
 function mostrarLivros(){
+ try{ if(typeof pararLeituraBiblia==='function') pararLeituraBiblia(); }catch(e){}
  try{ if(typeof fecharSelecaoBiblia==='function') fecharSelecaoBiblia(); }catch(e){}
  const c=document.getElementById('biblia-conteudo'); if(!c) return; c.innerHTML='';
  // Botoes recolhiveis empilhados (David, 27/12/2026): tocar
@@ -16569,20 +16552,33 @@ function salvarPosicaoBiblia(livro,cap){
   gravarLS(LS_BIBLIA_POSICAO,tudo);
  }catch(e){}
 }
+// Porcentagem do Continue lendo (David, 28/12/2026): mede o
+// que foi MARCADO como lido no desafio 365 (botao "Marcar dia
+// como lido", rc_biblia365 por conta), nao a posicao aberta.
+// Abrir Apocalipse nao marca 100% e abrir Genesis nao marca 1%:
+// so conta dia com lidos[dia]===true, igual ao biblia-365.js.
+function diasLidos365(){
+ try{
+  const tudo=lerLS('rc_biblia365',{});
+  const e=tudo[chaveProgresso()]||{};
+  const lidos=e.lidos||{};
+  let n=0;
+  for(let d=1;d<=365;d++) if(lidos[d]===true) n++;
+  return n;
+ }catch(e){ return 0; }
+}
 function renderizarContinuarLendo(){
  const caixa=document.getElementById('continuar-lendo'); if(!caixa) return;
  caixa.innerHTML='';
  const p=posicaoBiblia();
  const destino=p||{livro:0,cap:0};
- // Capitulos de cada livro (ordem de LIVROS), pro % real do livro.
+ // Capitulos de cada livro (ordem de LIVROS), so pra nao
+ // passar do ultimo capitulo do livro guardado.
  const CAPS=[50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22];
  const total=CAPS[destino.livro]||1;
  const cap=Math.min(destino.cap,total-1);
- // v82: a posicao e guardada ao ABRIR o capitulo, sem marca
- // de capitulo concluido - abrir o ultimo capitulo (ou um
- // livro de 1 capitulo) nao e "100% lido". Mostra a posicao
- // no livro com teto de 99%, sem apagar a posicao guardada.
- const pct=p?Math.max(1,Math.min(99,Math.round(((cap+1)/total)*100))):0;
+ const lidos=diasLidos365();
+ const pct=Math.round(lidos/365*100);
  const topo=document.createElement('div'); topo.className='cl-topo';
  const titulo=document.createElement('b'); titulo.textContent='Continue lendo';
  const verTudo=document.createElement('button'); verTudo.type='button';
@@ -16602,18 +16598,13 @@ function renderizarContinuarLendo(){
  capitulo.textContent='Cap\u00edtulo '+(cap+1);
  const progresso=document.createElement('span'); progresso.className='cl-progresso';
  const barra=document.createElement('span'); barra.className='cl-barra';
- const dentro=document.createElement('i'); dentro.style.width=pct+'%';
+ const dentro=document.createElement('i');
+ dentro.style.width=(lidos/365*100)+'%';
  barra.appendChild(dentro);
  const rotulo=document.createElement('span'); rotulo.className='cl-pct';
- rotulo.textContent=p?pct+'% do livro':'Toque para come\u00e7ar';
+ rotulo.textContent=pct+'% da B\u00edblia lida \u00b7 '+lidos+' de 365 dias';
  progresso.append(barra,rotulo);
- const ler=document.createElement('span'); ler.className='cl-ler';
- ler.textContent=p?'Continuar':'Ler';
- const play=document.createElement('span'); play.className='cl-play';
- play.setAttribute('aria-hidden','true');
- play.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
- foto.appendChild(play);
- info.append(livro,capitulo,progresso,ler);
+ info.append(livro,capitulo,progresso);
  b.append(foto,info);
  b.onclick=async()=>{
   try{ await carregarBiblia(); }catch(e){ avisoTela('N\u00e3o consegui carregar a B\u00edblia. Confira a internet e tente de novo.'); return; }
@@ -16635,12 +16626,73 @@ async function abrirLivro(i){
  const voltar=document.createElement('button'); voltar.textContent='← Livros'; voltar.onclick=mostrarLivros; c.appendChild(voltar);
 }
 let versoDestaqueAtual=null;
+// Ouvir o capitulo (David, 28/12/2026): a Biblia nao tinha
+// ler/parar de ler como a Biblioteca. Reaproveita a mesma voz
+// em portugues (vozPortuguesLivro) e o mesmo ritmo; um
+// versiculo por fala, pra nao cortar capitulo longo no A12.
+let audioBibliaChave=null;
+function pararLeituraBiblia(){
+ try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){}
+ audioBibliaChave=null;
+ const btn=document.getElementById('btn-ouvir-biblia');
+ if(btn) btn.textContent='Ouvir este capítulo';
+ const btnLivro=document.getElementById('btn-ouvir-livro');
+ if(btnLivro) btnLivro.textContent='Ouvir esta página';
+}
+function alternarLeituraBiblia(i,cap){
+ if(!('speechSynthesis' in window)){
+  avisoTela('Este aparelho não tem leitura por áudio no navegador.'); return;
+ }
+ const btn=document.getElementById('btn-ouvir-biblia');
+ const chave=i+':'+cap;
+ if(audioBibliaChave===chave&&window.speechSynthesis.speaking&&!window.speechSynthesis.paused){
+  window.speechSynthesis.pause();
+  if(btn) btn.textContent='Continuar ouvindo';
+  return;
+ }
+ if(audioBibliaChave===chave&&window.speechSynthesis.paused){
+  window.speechSynthesis.resume();
+  if(btn) btn.textContent='Pausar leitura';
+  return;
+ }
+ const versos=(BIBLIA[i]&&BIBLIA[i].chapters[cap])||[];
+ if(!versos.length) return;
+ window.speechSynthesis.cancel();
+ audioBibliaChave=chave;
+ const falas=[LIVROS[i]+', capítulo '+(cap+1)+'.'].concat(versos);
+ falas.forEach((texto,idx)=>{
+  const u=new SpeechSynthesisUtterance(String(texto).trim());
+  u.lang='pt-BR'; u.rate=0.95;
+  try{ const voz=typeof vozPortuguesLivro==='function'?vozPortuguesLivro():null;
+   if(voz) u.voice=voz; }catch(e){}
+  if(idx===falas.length-1) u.onend=()=>{
+   if(audioBibliaChave===chave&&!window.speechSynthesis.speaking){
+    audioBibliaChave=null;
+    if(btn) btn.textContent='Ouvir este capítulo';
+   }
+  };
+  window.speechSynthesis.speak(u);
+ });
+ if(btn) btn.textContent='Pausar leitura';
+}
 function abrirCapitulo(i,cap,verso,semRolar){
+ if(audioBibliaChave&&audioBibliaChave!==i+':'+cap) pararLeituraBiblia();
  livroAtual=i; capAtual=cap; versoDestaqueAtual=verso||null;
  if(versoSelecionado&&(versoSelecionado.livro!==i||versoSelecionado.capitulo!==cap+1)) versoSelecionado=null;
  salvarPosicaoBiblia(i,cap); try{ renderizarContinuarLendo(); }catch(e){}
  const c=document.getElementById('biblia-conteudo'); c.innerHTML='';
  const h=document.createElement('h3'); h.textContent=LIVROS[i]+' '+ (cap+1); c.appendChild(h);
+ const barraAudio=document.createElement('div'); barraAudio.className='leitor-barra';
+ const ouvir=document.createElement('button'); ouvir.type='button';
+ ouvir.id='btn-ouvir-biblia';
+ ouvir.textContent=(audioBibliaChave===i+':'+cap&&'speechSynthesis' in window&&window.speechSynthesis.paused)
+  ?'Continuar ouvindo'
+  :(audioBibliaChave===i+':'+cap?'Pausar leitura':'Ouvir este capítulo');
+ ouvir.onclick=()=>alternarLeituraBiblia(i,cap);
+ const parar=document.createElement('button'); parar.type='button';
+ parar.className='secundario'; parar.textContent='Parar de ler';
+ parar.onclick=pararLeituraBiblia;
+ barraAudio.append(ouvir,parar); c.appendChild(barraAudio);
  BIBLIA[i].chapters[cap].forEach((texto,v)=>{
   const marca=marcacaoDoVerso(i,cap+1,v+1);
   const p=document.createElement('p');
@@ -19530,11 +19582,10 @@ function renderizarPastaRede(){
 carregarLouvores().then(()=>{ try{ renderizarLouvor(); }catch(e){} });
 carregarBiblioteca().then(()=>{ try{ renderizarPastaRede(); }catch(e){} });
 
-// ===== Louvor extra: Spotify, rádio gospel e letra =====
+// ===== Louvor extra: rádio gospel e letra =====
 // Quadradinhos dentro do card do YouTube, sem sair da Rede e sem
-// login de conta nenhuma (decisão do criador em 2026-12-26):
-//  - Spotify: playlists públicas e link colado, pelo player
-//    incorporado oficial do Spotify.
+// login de conta nenhuma (decisão do criador em 2026-12-26).
+// Spotify saiu da aba Louvor (David, 28/12/2026, segurado).
 //  - Rádio gospel 24h: streams ao vivo das próprias emissoras.
 //  - Letra do louvor: base aberta LRCLIB.
 // A busca e o play do YouTube ficam no card acima, como sempre.
@@ -19571,13 +19622,12 @@ function pausarYoutubeIncorporado(){
 function pausarOutrosPlayersLouvor(exceto){
  if(exceto!=='audio'&&audioLouvor) audioLouvor.pause();
  if(exceto!=='youtube') pausarYoutubeIncorporado();
- if(exceto!=='spotify') limparEmbedSpotify();
  if(exceto!=='radio') pararRadioLouvor();
 }
 
 // ----- Painéis (abrir um fecha os outros) -----
-const PAINEIS_LOUVOR_EXTRA={spotify:'painel-spotify',radio:'painel-radio',letra:'painel-letra'};
-const BOTOES_LOUVOR_EXTRA={spotify:'btn-spotify-louvor',radio:'btn-radio-louvor',letra:'btn-letra-louvor'};
+const PAINEIS_LOUVOR_EXTRA={radio:'painel-radio',letra:'painel-letra'};
+const BOTOES_LOUVOR_EXTRA={radio:'btn-radio-louvor',letra:'btn-letra-louvor'};
 let painelLouvorExtraAberto=null;
 function abrirPainelLouvorExtra(qual,semRolar){
  Object.keys(PAINEIS_LOUVOR_EXTRA).forEach(outro=>{
@@ -19591,7 +19641,6 @@ function abrirPainelLouvorExtra(qual,semRolar){
  if(btn) btn.setAttribute('aria-expanded','true');
  if(qual==='radio') renderizarPainelRadio();
  if(qual==='letra') renderizarPainelLetra();
- if(qual==='spotify') renderizarPainelSpotify();
  if(!semRolar) caixa.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function fecharPainelLouvorExtra(qual){
@@ -19599,10 +19648,8 @@ function fecharPainelLouvorExtra(qual){
  if(caixa) caixa.hidden=true;
  const btn=document.getElementById(BOTOES_LOUVOR_EXTRA[qual]);
  if(btn) btn.setAttribute('aria-expanded','false');
- // Fechar para o som daquele painel: rádio para de vez e o player do
- // Spotify é desmontado (iframe escondido continuaria tocando).
+ // Fechar para o som daquele painel: rádio para de vez.
  if(qual==='radio') pararRadioLouvor();
- if(qual==='spotify') limparEmbedSpotify();
  if(painelLouvorExtraAberto===qual) painelLouvorExtraAberto=null;
 }
 function alternarPainelLouvorExtra(qual){
@@ -19780,138 +19827,15 @@ window.retomarRadioLouvor=function(indice){
 // Sem pagehide parando a rádio: o gerenciador de mídia guarda o estado
 // ao sair e reconecta no ao vivo ao voltar.
 
-// ===== Spotify =====
-// Playlists públicas oficiais do Spotify (conferidas pelo oEmbed dele):
-// tocam sem login e sem chave, pelo player incorporado do Spotify.
-const PLAYLISTS_SPOTIFY_PUBLICAS=[
- {id:'37i9dQZF1DX3iXpjyhBzel',nome:'Louvor & Adoração'},
- {id:'37i9dQZF1DXaLcyqp5JErz',nome:'Gospel Clássicos'},
- {id:'37i9dQZF1DX7kiwPSdr2Bd',nome:'Mulheres do Gospel'}
-];
-let spotifyAviso='';
-function mostrarAvisoSpotify(texto){
- spotifyAviso=texto;
- const aviso=document.getElementById('spotify-aviso');
- if(aviso) aviso.textContent=texto;
-}
+// Spotify removido da aba Louvor (David, 28/12/2026): sem botao,
+// sem painel e sem playlists. So resta desligar um player antigo
+// que por acaso esteja vivo ao sair da aba.
 function limparEmbedSpotify(){
  if(handleSpotifyLouvor){ try{ handleSpotifyLouvor.destruir(); }catch(e){} handleSpotifyLouvor=null; }
- const caixa=document.getElementById('spotify-player');
- if(caixa) caixa.innerHTML='';
  try{
-  if(window.RC_MIDIA){
-   const atual=window.RC_MIDIA.estadoAtual();
-   if(atual&&atual.chave==='louvor-spotify') window.RC_MIDIA.limpar('louvor-spotify');
-  }
+  const atual=window.RC_MIDIA&&RC_MIDIA.estadoAtual?RC_MIDIA.estadoAtual():null;
+  if(atual&&atual.chave==='louvor-spotify') window.RC_MIDIA.limpar('louvor-spotify');
  }catch(e){}
-}
-function tocarEmbedSpotify(tipo,id,titulo,opcoes){
- louvorSalvoPendente=null;
- geracaoPastaLouvor++;
- pausarOutrosPlayersLouvor('spotify');
- const caixa=document.getElementById('spotify-player');
- if(!caixa) return;
- if(handleSpotifyLouvor){ try{ handleSpotifyLouvor.destruir(); }catch(e){} handleSpotifyLouvor=null; }
- caixa.innerHTML='';
- const autoplay=!opcoes||opcoes.autoplay!==false;
- if(window.RC_MIDIA){
-  // API do Spotify: guarda posição/estado, pausa ao sair para outro
-  // app e volta no mesmo segundo ao retornar.
-  handleSpotifyLouvor=window.RC_MIDIA.criarSpotify(caixa,{
-   chave:'louvor-spotify',contexto:'Louvor',titulo:titulo||'Spotify',
-   tipo:tipo,id:id,autoplay:autoplay,inicio:opcoes?Number(opcoes.inicio)||0:0});
-  if(!autoplay) window.RC_MIDIA.ativar('louvor-spotify',false);
- }else{
-  const frame=document.createElement('iframe');
-  frame.className='spotify-embed';
-  frame.src='https://open.spotify.com/embed/'+tipo+'/'+id+'?utm_source=generator';
-  frame.height=tipo==='track'?'152':'352';
-  frame.title='Spotify: '+(titulo||'louvor');
-  frame.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
-  frame.loading='lazy';
-  caixa.appendChild(frame);
- }
- mostrarAvisoSpotify('Tocando pelo player do Spotify aqui dentro. Sem Premium, o Spotify toca prévia de 30 segundos; com Premium na sua conta, toca a música inteira.');
- const secaoSpotify=document.getElementById('louvor');
- if(secaoSpotify&&secaoSpotify.classList.contains('active')
-    &&!(opcoes&&(opcoes.semRolar||opcoes.automatico)))
-  caixa.scrollIntoView({behavior:'smooth',block:'nearest'});
-}
-function idSpotifyDe(texto){
- const m=String(texto||'').trim().match(
-  /open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|artist)\/([A-Za-z0-9]{10,})/);
- if(m) return {tipo:m[1],id:m[2]};
- const uri=String(texto||'').trim().match(/^spotify:(track|album|playlist|artist):([A-Za-z0-9]{10,})$/);
- if(uri) return {tipo:uri[1],id:uri[2]};
- return null;
-}
-function linhaSpotify(tipo,id,titulo,detalhe,capa){
- const linha=elLouvor('div','louvor-linha');
- if(capa){
-  const img=document.createElement('img');
-  img.className='youtube-thumb'; img.src=capa; img.alt=''; img.loading='lazy';
-  linha.appendChild(img);
- }
- const info=elLouvor('div','louvor-info');
- info.appendChild(elLouvor('b',null,titulo));
- info.appendChild(elLouvor('span','muted',detalhe));
- const play=elLouvor('button','btn-play-louvor');
- play.type='button'; play.innerHTML=svgPlay();
- play.title='Ouvir no Spotify aqui dentro';
- play.setAttribute('aria-label','Ouvir no Spotify aqui dentro: '+titulo);
- const tocar=()=>tocarEmbedSpotify(tipo,id,titulo);
- play.onclick=tocar; info.style.cursor='pointer'; info.onclick=tocar;
- linha.append(info,play);
- return linha;
-}
-function buscarSpotifyLouvor(){
- const campo=document.getElementById('busca-spotify');
- const valor=campo?campo.value.trim():'';
- if(!valor){ mostrarAvisoSpotify('Cole o link de uma música ou playlist do Spotify.'); return; }
- const doLink=idSpotifyDe(valor);
- if(doLink){ tocarEmbedSpotify(doLink.tipo,doLink.id,'link colado'); return; }
- mostrarAvisoSpotify('Isso não parece um link do Spotify. Cole o link da música ou playlist, ou ouça as playlists públicas aqui embaixo. Para procurar pelo nome, use a busca do YouTube aqui em cima, que toca pra todo mundo.');
-}
-function renderizarPainelSpotify(){
- const caixa=document.getElementById('painel-spotify');
- if(!caixa) return;
- if(caixa.dataset.assinatura==='publico'&&caixa.querySelector('#spotify-player iframe')){
-  const avisoAtual=document.getElementById('spotify-aviso');
-  if(avisoAtual) avisoAtual.textContent=spotifyAviso;
-  return;
- }
- caixa.dataset.assinatura='publico';
- // Não derruba o que está tocando nem o texto já digitado ao redesenhar.
- const playerAntigo=caixa.querySelector('#spotify-player');
- const campoAntigo=caixa.querySelector('#busca-spotify');
- const textoDigitado=campoAntigo?campoAntigo.value:'';
- caixa.innerHTML='';
- caixa.appendChild(cabecalhoPainel('Spotify na Rede','spotify'));
- caixa.appendChild(elLouvor('p','muted',
-  'Playlists públicas de louvor tocando aqui dentro, pelo player do próprio Spotify, sem precisar de conta. Sendo honesto: sem Premium, o Spotify toca só uma prévia de 30 segundos de cada música. Quem cuida dos direitos é o Spotify.'));
- const aviso=elLouvor('p','muted',spotifyAviso);
- aviso.id='spotify-aviso'; aviso.setAttribute('aria-live','polite');
- caixa.appendChild(aviso);
- const busca=elLouvor('div','busca-louvor');
- const campo=document.createElement('input');
- campo.id='busca-spotify';
- campo.placeholder='Cole o link de uma música ou playlist do Spotify';
- campo.value=textoDigitado;
- campo.onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); buscarSpotifyLouvor(); } };
- busca.appendChild(campo);
- caixa.appendChild(busca);
- const acoesBusca=elLouvor('div','acoes');
- const btnBuscar=elLouvor('button',null,'Ouvir link aqui dentro');
- btnBuscar.type='button'; btnBuscar.onclick=buscarSpotifyLouvor;
- acoesBusca.appendChild(btnBuscar); caixa.appendChild(acoesBusca);
- const player=playerAntigo||elLouvor('div');
- player.id='spotify-player';
- caixa.appendChild(player);
- caixa.appendChild(elLouvor('h3',null,'Playlists públicas de louvor'));
- PLAYLISTS_SPOTIFY_PUBLICAS.forEach(pl=>{
-  caixa.appendChild(linhaSpotify('playlist',pl.id,pl.nome,
-   'Playlist pública do Spotify',''));
- });
 }
 
 // ===== Letra do louvor =====
@@ -20056,7 +19980,9 @@ const PLAYLISTS_TEMA_LOUVOR=[
    {titulo:'Santo Pra Sempre',autor:'Gabriel Guedes',videoId:'ijNCc7ICCck'},
    {titulo:'Grandes Coisas',autor:'Fernandinho',videoId:'5WxNEs9fxG0'},
    {titulo:'A Ele a Glória',autor:'Diante do Trono',videoId:'Q_MerFW9qA4'},
-   {titulo:'Vento do Espírito',autor:'Aline Barros',videoId:'cqAA5UR5dag'}
+   {titulo:'Vento do Espírito',autor:'Aline Barros',videoId:'cqAA5UR5dag'},
+   {titulo:'Lugar Secreto',autor:'Gabriela Rocha',videoId:'YnrN0o0lubM'},
+   {titulo:'Preciso de Ti',autor:'Diante do Trono',videoId:'dqc13IdnGAQ'}
   ]},
  {id:'manha',nome:'Manhã',emoji:'🌅',
   descricao:'Para começar o dia louvando e entregando o dia a Deus.',
@@ -20065,7 +19991,9 @@ const PLAYLISTS_TEMA_LOUVOR=[
    {titulo:'Aclame ao Senhor',autor:'Diante do Trono',videoId:'U4l40DvaeGw'},
    {titulo:'Teu Amor Não Falha',autor:'Nívea Soares',videoId:'3q-pRKf-VaQ'},
    {titulo:'Deus de Promessas',autor:'Toque no Altar',videoId:'d8-K0EMVeNA'},
-   {titulo:'Renova-Me',autor:'Aline Barros',videoId:'F4lki0EbNCo'}
+   {titulo:'Renova-Me',autor:'Aline Barros',videoId:'F4lki0EbNCo'},
+   {titulo:'Uma Nova História',autor:'Fernandinho',videoId:'SdkWBHLHTgg'},
+   {titulo:'Ressuscita-me',autor:'Aline Barros',videoId:'dc6oADkbQSw'}
   ]},
  {id:'noite',nome:'Noite',emoji:'🌙',
   descricao:'Para acalmar o coração e descansar em Deus.',
@@ -20074,7 +20002,9 @@ const PLAYLISTS_TEMA_LOUVOR=[
    {titulo:'Acalma o Meu Coração',autor:'Anderson Freire',videoId:'rWN3OtpmiIM'},
    {titulo:'Descansarei',autor:'Jotta A',videoId:'92jOsWJtU7w'},
    {titulo:'Aquieta Minh\'alma',autor:'Ministério Zoe',videoId:'ANfpF0pNob4'},
-   {titulo:'Sossegai (Harpa Cristã 578)',autor:'Carlos José e a Harpa Cristã',videoId:'pqJZqvOHlfs'}
+   {titulo:'Sossegai (Harpa Cristã 578)',autor:'Carlos José e a Harpa Cristã',videoId:'pqJZqvOHlfs'},
+   {titulo:'Raridade',autor:'Anderson Freire',videoId:'D2xwIhBZnR0'},
+   {titulo:'Sou Humano',autor:'Bruna Karla',videoId:'cQDcVSyhvaY'}
   ]}
 ];
 function tocarPlaylistTemaLouvor(indiceTema,indiceFaixa){
@@ -20100,16 +20030,18 @@ function renderizarPlaylistsTemaLouvor(){
   tema.faixas.forEach((faixa,indiceFaixa)=>{
    const cd=document.createElement('button'); cd.type='button';
    cd.className='cd-louvor';
-   cd.setAttribute('aria-label','Tocar '+faixa.titulo);
+   cd.setAttribute('aria-label','Tocar '+faixa.titulo+(faixa.autor?', de '+faixa.autor:''));
    const capa=document.createElement('span'); capa.className='cd-capa';
    const img=document.createElement('img');
-   img.src='https://i.ytimg.com/vi/'+faixa.videoId+'/hqdefault.jpg';
-   img.alt=''; img.loading='lazy';
+   img.src='https://i.ytimg.com/vi/'+faixa.videoId+'/mqdefault.jpg';
+   img.alt=''; img.loading='lazy'; img.decoding='async';
    const furo=document.createElement('span'); furo.className='cd-furo';
    furo.setAttribute('aria-hidden','true');
    capa.append(img,furo);
    const nome=document.createElement('b'); nome.textContent=faixa.titulo;
-   cd.append(capa,nome);
+   const autor=document.createElement('span'); autor.className='cd-autor';
+   autor.textContent=faixa.autor||'';
+   cd.append(capa,nome,autor);
    cd.onclick=()=>tocarPlaylistTemaLouvor(indiceTema,indiceFaixa);
    carrossel.appendChild(cd);
   });
@@ -20170,10 +20102,6 @@ function retomarLouvorSalvoPendente(){
   }else if(d.chave==='louvor-radio'&&dados.indice!=null){
    abrirPainelLouvorExtra('radio',true);
    alternarRadioLouvor(dados.indice);
-  }else if(d.chave==='louvor-spotify'&&dados.tipo&&dados.id){
-   abrirPainelLouvorExtra('spotify',true);
-   tocarEmbedSpotify(dados.tipo,dados.id,d.titulo||'Spotify',
-    {inicio:d.tempo||0,autoplay:tocando,semRolar:true,semNavegar:true,automatico:true});
   }
  }catch(e){}
  return true;
@@ -20234,7 +20162,7 @@ function restaurarMusicaLouvorSalva(){
  const salvo=window.RC_MIDIA.estadoSalvo();
  if(!salvo||!salvo.ativo) return;
  const d=salvo.ativo, dados=d.dados||{};
- if(['louvor-youtube','louvor-audio','louvor-radio','louvor-spotify'].indexOf(d.chave)<0) return;
+ if(['louvor-youtube','louvor-audio','louvor-radio'].indexOf(d.chave)<0) return;
  louvorSalvoPendente={d:d,dados:dados};
  try{
   // Entrada leve e pausada: sem iframe, sem audio carregando.
@@ -20298,12 +20226,10 @@ window.RC_LOUVOR_EXTRA={
  alternarRadioLouvor:alternarRadioLouvor,
  pararRadioLouvor:pararRadioLouvor,
  RADIOS_GOSPEL:RADIOS_GOSPEL,
- PLAYLISTS_SPOTIFY_PUBLICAS:PLAYLISTS_SPOTIFY_PUBLICAS,
  buscarLetraLouvor:buscarLetraLouvor,
  PLAYLISTS_TEMA_LOUVOR:PLAYLISTS_TEMA_LOUVOR,
  tocarPlaylistTemaLouvor:tocarPlaylistTemaLouvor,
  restaurarMusicaLouvorSalva:restaurarMusicaLouvorSalva,
- tocarEmbedSpotify:tocarEmbedSpotify,
  renderizarPlaylistsTemaLouvor:renderizarPlaylistsTemaLouvor
 };
 </script>
@@ -20961,6 +20887,9 @@ function pararAudioLivro(){
  try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){}
  const btn=document.getElementById('btn-ouvir-livro');
  if(btn) btn.textContent='Ouvir esta página';
+ try{ if(typeof audioBibliaChave!=='undefined') audioBibliaChave=null; }catch(e){}
+ const btnBiblia=document.getElementById('btn-ouvir-biblia');
+ if(btnBiblia) btnBiblia.textContent='Ouvir este capítulo';
 }
 try{ renderizarLivros(); }catch(e){}
 function avisarEmBreveLivros(){
@@ -22476,7 +22405,7 @@ try{
   // novo: ignorar evita acordar o observador à toa o tempo todo.
   var relevante=mutacoes.some(function(m){
    var alvo=m.target&&m.target.nodeType===1?m.target:(m.target&&m.target.parentElement);
-   return !(alvo&&alvo.closest&&alvo.closest('#cronometro-app,#card-tempos,#segredos-colecao,#conquistas-detalhe,#player-louvor,#youtube-resultado,.jj-tela,.jv-tela,.jd-tela,.ji-tela,.jdes-tela,[class*="-tela"]'));
+   return !(alvo&&alvo.closest&&alvo.closest('#cronometro-app,#card-tempos,#segredos-colecao,#player-louvor,#youtube-resultado,.jj-tela,.jv-tela,.jd-tela,.ji-tela,.jdes-tela,[class*="-tela"]'));
   });
   if(!relevante) return;
   clearTimeout(timerAnimal);
@@ -22660,9 +22589,9 @@ document.addEventListener('visibilitychange',function(){
      a abertura do app volta a baixar/interpretar ~1,9 MB de
      jogo antes da primeira tela (fluidez no A12). As capas
      (capas-jogos.js) ficam na abertura, de proposito. -->
-<script src="notificacoes-push.js?v=94"></script>
-<script src="enem-biblico.js?v=94"></script>
-<script src="biblia-365.js?v=94"></script>
+<script src="notificacoes-push.js?v=95"></script>
+<script src="enem-biblico.js?v=95"></script>
+<script src="biblia-365.js?v=95"></script>
 
 <script>
 /* RC-PERFIL-MENU v1: perfil limpo + respiro do menu.
@@ -22726,7 +22655,7 @@ document.addEventListener('visibilitychange',function(){
  else organizar();
 })();
 </script>
-<script src="playerzinho.js?v=94"></script>
+<script src="playerzinho.js?v=95"></script>
 <script>
 // Voltou pro app com jogo em andamento: reabre o jogo pausado onde
 // estava (David, 2026-12-26: bloquear a tela/trocar de app nao
@@ -23361,7 +23290,7 @@ document.addEventListener('visibilitychange',function(){
 })();
 </script>
 <style id="rc-pacote-igreja-fixes">.rc-medalhas{display:none!important}#seletor-tema .opcoes-tema{visibility:hidden;overflow:hidden}#seletor-tema.aberto .opcoes-tema{visibility:visible;overflow:visible}</style>
-<script src="igreja.js?v=94"></script>
+<script src="igreja.js?v=95"></script>
 <style id="rc-ajustes-topo-louvor">
 /* Topo (esboco aprovado): logo no meio, sininho a direita,
    relogio/cronometro fora da linha (contagem continua). */
@@ -23374,12 +23303,11 @@ document.addEventListener('visibilitychange',function(){
 .testamentos-biblia>button.ativo{background:var(--primaria);color:var(--sobre-primaria)}
 .testamento-seta{flex:none;font-size:19px;font-weight:900;line-height:1}
 .testamentos-biblia .grid.livros-biblia{margin:2px 0 6px}
-/* Continue lendo (David, 27/12/2026): card compacto, imagem
-   no topo alinhada ao nome do livro e botao Ler na cor do tema. */
-.btn-continuar-lendo .cl-foto{width:88px;height:88px;border-radius:14px;position:relative}
-.btn-continuar-lendo .cl-play{position:absolute;left:7px;bottom:7px;width:30px;height:30px;border-radius:50%;background:var(--primaria);color:var(--sobre-primaria);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.25)}
-.btn-continuar-lendo .cl-play svg{width:14px;height:14px;margin-left:2px}
-.btn-continuar-lendo .cl-ler{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:6px 20px;border-radius:999px;background:var(--primaria);color:var(--sobre-primaria);font-size:14px;font-weight:800;margin-top:8px}
+/* Continue lendo (David, 27-28/12/2026): card compacto,
+   imagem alinhada ao nome do livro, sem play dentro dela;
+   o proprio card e o botao, sem botao Continuar dentro.
+   Porcentagem = dias marcados como lidos no desafio 365. */
+.btn-continuar-lendo .cl-foto{width:88px;height:88px;border-radius:14px}
 /* Menu inferior menor: circulo ativo dentro da barra. */
 @media (max-width:767px){
  nav{padding:8px 2px calc(4px + env(safe-area-inset-bottom,0px))}
@@ -23413,17 +23341,17 @@ document.addEventListener('visibilitychange',function(){
 .louvor-atalhos button b{font-size:13px;line-height:1.2;text-align:center}
 .louvor-atalhos button[aria-expanded="true"]{background:var(--primaria);color:var(--sobre-primaria)}
 .louvor-atalhos button[aria-expanded="true"] svg{color:var(--sobre-primaria)}
-.louvor-spotify-link{display:block;margin:10px auto 0;background:none;border:none;color:var(--primaria);font-size:13px;font-weight:700;padding:8px 14px;cursor:pointer}
 .cds-topo{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 4px}
 .cds-topo h3{margin:0;font-size:19px;color:var(--titulo)}
 .cds-ver-tudo{background:none;border:none;color:var(--primaria);font-size:14px;font-weight:700;padding:8px 2px;min-height:40px;cursor:pointer}
 .cds-louvor{gap:14px;padding:6px 2px 12px}
 .cds-louvor.expandido{flex-wrap:wrap;overflow-x:visible}
-.cd-louvor{flex:none;width:128px;background:none;border:none;padding:0;text-align:left;cursor:pointer;color:var(--texto)}
+.cd-louvor{flex:none;width:128px;background:none;border:none;padding:0;text-align:center;cursor:pointer;color:var(--texto);display:flex;flex-direction:column;align-items:center}
 .cd-capa{position:relative;display:block;width:128px;height:128px;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.20)}
 .cd-capa img{width:100%;height:100%;object-fit:cover;display:block}
 .cd-furo{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.92);border:2px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 4px rgba(0,0,0,.10)}
-.cd-louvor b{display:block;font-size:13px;line-height:1.25;margin-top:8px;color:var(--titulo);overflow-wrap:anywhere}
+.cd-louvor b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;width:100%;min-height:2.5em;font-size:13px;line-height:1.25;margin-top:8px;color:var(--titulo);overflow-wrap:anywhere}
+.cd-autor{display:block;width:100%;margin-top:2px;font-size:11.5px;line-height:1.25;color:var(--texto-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <script>
 // Pastas publicas do Louvor: abre a Pasta da Rede e rola ate ela.
@@ -23448,9 +23376,9 @@ window.abrirPastasPublicasLouvor=function(){
 .louvor-avaliacao .louvor-capa-card .acoes-capa{order:5}
 .louvor-avaliacao .louvor-capa-card .acoes-capa button{height:56px;min-height:56px;display:flex;align-items:center;justify-content:center;line-height:1.15}
 </style>
-<script src="cursos-desafios.js?v=94"></script>
-<script src="tema-icones.js?v=94"></script>
-<script src="selos-igreja.js?v=94"></script>
+<script src="cursos-desafios.js?v=95"></script>
+<script src="tema-icones.js?v=95"></script>
+<script src="selos-igreja.js?v=95"></script>
 <style id="biblia-chat-v81-css">
 /* v81 Bíblia/Chat/Online: RedeChat com lista em cima, conversa
    com rolagem própria limitada e lápis recolhível; Diário com
@@ -24088,7 +24016,7 @@ setTimeout(function(){ verificarBanimento(false); },2500);
 .rc-chat-menu{position:absolute;top:calc(56px + env(safe-area-inset-top,0px));right:10px;z-index:5;display:flex;flex-direction:column;min-width:230px;background:var(--cartao);border:1px solid var(--borda);border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.28);overflow:hidden;padding:6px}
 .rc-chat-menu .chat-menu-item{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;background:transparent;color:var(--titulo);border:0;border-radius:10px;padding:13px 12px;font:inherit;font-weight:700;font-size:15px;text-align:left;cursor:pointer;min-height:48px}
 .rc-chat-menu .chat-menu-item.perigo,.rc-chat-menu .btn-lixeira.chat-menu-item{background:transparent;color:#b3261e}
-.rc-chat-mensagens{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;padding:12px 12px 6px;clear:both}
+.rc-chat-mensagens{flex:1;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;padding:12px 12px 6px;clear:both}
 .rc-chat-mensagens .balao{float:none;align-self:flex-start;max-width:84%;margin:4px 0;box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .rc-chat-mensagens .balao.enviada{align-self:flex-end}
 .rc-chat-mensagens[data-fundo="azul"]{background:linear-gradient(160deg,#dceeff,#f4faff)}
@@ -24108,7 +24036,7 @@ setTimeout(function(){ verificarBanimento(false); },2500);
 .rc-chat-painel{flex:none;max-height:46%;overflow-y:auto;margin:0 10px}
 .rc-chat-painel .chat-painel{margin-top:0}
 .rc-chat-aviso{flex:none;margin:0 10px}
-.rc-chat-compositor{flex:none;display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+.rc-chat-compositor{flex:none;margin-top:auto;display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px))}
 .rc-chat-pilula{flex:1;min-width:0;display:flex;align-items:flex-end;gap:2px;background:var(--cartao);border:1px solid var(--borda);border-radius:26px;padding:4px 6px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .rc-chat-pilula textarea{flex:1;min-width:0;border:0;background:transparent;color:var(--texto);font:inherit;font-size:16px;line-height:1.35;padding:9px 4px;resize:none;outline:none;max-height:120px}
 .rc-chat-ferramenta{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--primaria);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
@@ -24128,13 +24056,21 @@ setTimeout(function(){ verificarBanimento(false); },2500);
    caixa no limite de baixo, cargo colorido, fixar, PC duas
    colunas igual WhatsApp Web. */
 .rc-chat-topo{background:#0a1f3d!important;color:#fff!important}
-.rc-chat-voltar,.rc-chat-pontinhos{width:44px;height:44px;background:rgba(255,255,255,.14);color:#fff;font-size:26px;font-weight:800}
+/* Seta de voltar (David, 28/12/2026): desenhada em SVG,
+   centrada no circulo padrao de 44px do cabecalho, branca
+   e grossa pra ver bem, toque facil sem atraso. */
+.rc-chat-voltar,.rc-chat-pontinhos{width:44px;height:44px;min-width:44px;min-height:44px;background:rgba(255,255,255,.16);color:#fff;font-size:26px;font-weight:800;line-height:1;align-self:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.rc-chat-voltar{padding:0;box-sizing:border-box;justify-content:center}
+.rc-chat-voltar svg{display:block;flex:none;margin:auto}
+.rc-chat-voltar:active,.rc-chat-pontinhos:active{background:rgba(255,255,255,.28)}
+.rc-chat-voltar:focus-visible,.rc-chat-pontinhos:focus-visible{outline:2px solid #f5d67b;outline-offset:2px}
+.rc-chat-topo .avatar.pequeno{width:44px;height:44px;align-self:center}
 .rc-chat-pontinhos{font-size:24px}
 .rc-chat-topo .nome-criador{color:#f5d67b!important}
 .rc-chat-topo .nome-pastor{color:#7cc0f5!important}
 .rc-chat-topo .nome-pastora{color:#f48fb1!important}
 .rc-chat-topo .nome-moderador{color:#ff8a80!important}
-.rc-chat-aberto{height:100dvh}
+.rc-chat-aberto{height:100dvh;bottom:0}
 .rc-chat-compositor{padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px))}
 .rc-chat-pilula{min-height:42px;border-radius:21px}
 .rc-chat-pilula textarea{padding:5px 4px;max-height:96px}

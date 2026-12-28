@@ -1840,3 +1840,16 @@ drop trigger if exists proteger_edicao_mensagem on public.mensagens;
 create trigger proteger_edicao_mensagem
   before update on public.mensagens
   for each row execute function public.proteger_edicao_mensagem();
+
+-- Igreja: km automatico estilo Tinder (David, 28/12/2026).
+-- Coordenada marcada por quem cria/edita a igreja; quem abre
+-- a aba calcula os km no proprio aparelho. Sem as colunas, o
+-- app salva sem elas e o km sai pelo endereco + cidade.
+do $$
+begin
+  if to_regclass('public.igrejas') is not null then
+    alter table public.igrejas
+      add column if not exists latitude double precision,
+      add column if not exists longitude double precision;
+  end if;
+end $$;
