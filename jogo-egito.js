@@ -247,7 +247,7 @@ var CSS_JE=[
 '.je-tela button,.je-tela textarea{font-family:inherit;font-weight:600}',
 '.je-canvas{position:absolute;inset:0;display:block}',
 '.je-virar{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;text-align:center;background:#10283f;color:#fff;padding:24px;box-sizing:border-box}',
-'.je-topo{position:absolute;top:10px;right:12px;z-index:4;display:flex;align-items:center;gap:10px}',
+'.je-topo{position:absolute;top:10px;right:12px;z-index:11;display:flex;align-items:center;gap:10px}',
 '.je-topo-btn{width:48px;height:48px;flex:none;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22);font-size:20px;line-height:1}',
 '.je-topo-btn.desligado{opacity:.35}',
 '.je-narracao{position:absolute;top:10px;left:12px;z-index:3;width:max-content;max-width:min(600px,calc(100vw - 200px));box-sizing:border-box;background:rgba(13,43,77,.82);color:#fff;border:1px solid rgba(255,217,77,.6);border-radius:18px;padding:7px 14px;font-size:13.5px;line-height:1.4;text-align:center;pointer-events:none}',
@@ -261,7 +261,7 @@ var CSS_JE=[
 '.je-dialogo .je-falante{color:#ffd94d;font-weight:bold;font-size:12px;letter-spacing:1px;margin:0 0 3px;text-transform:uppercase}',
 '.je-dialogo .je-texto{font-size:clamp(13.5px,3.8vw,15px);line-height:1.45;margin:0;overflow:auto}',
 '.je-dialogo .je-ref{color:#b9c9da;font-size:12px;margin:4px 0 0}',
-'.je-painel{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(5,15,28,.55);padding:16px;box-sizing:border-box}',
+'.je-painel{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(5,15,28,.55);padding:16px;box-sizing:border-box}',
 '.je-caixa{background:#fff;color:#1c2733;border-radius:22px;padding:20px 22px;max-width:660px;width:100%;max-height:94dvh;overflow:auto;touch-action:pan-y;box-shadow:0 14px 40px rgba(0,0,0,.28);box-sizing:border-box}',
 '.je-caixa h3{margin:4px 0 8px;font-size:20px;color:#14181f}',
 '.je-tag{letter-spacing:2px;font-size:11.5px;font-weight:bold;color:#a87b00;margin:0}',
@@ -290,9 +290,22 @@ var CSS_JE=[
 '.je-start{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(180deg,rgba(13,43,77,.88),rgba(13,43,77,.96));color:#fff;text-align:center;padding:20px;box-sizing:border-box}',
 '.je-start h2{margin:0;font-size:34px;color:#ffd94d}',
 '.je-start p{margin:0;max-width:560px;line-height:1.5;font-size:15px}',
-'.je-start button{border:0;border-radius:999px;background:#2e8a4f;color:#fff;font-size:22px;font-weight:bold;padding:18px 54px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}'
+'.je-start button{border:0;border-radius:999px;background:#2e8a4f;color:#fff;font-size:22px;font-weight:bold;padding:18px 54px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}',
+'.je-menu-padrao{background:linear-gradient(180deg,#0a1f3d,#123a6d)!important;color:#fff;border:1px solid rgba(232,197,106,.45);border-radius:24px;padding:22px 18px;max-width:420px;box-shadow:0 18px 44px rgba(0,0,0,.45);width:100%;max-height:100%;overflow:auto;box-sizing:border-box}',
+'.je-menu-padrao h3{font-size:19px;margin:0 0 4px;color:#fff}',
+'.je-menu-sub{color:#9db8dd;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;margin:0 0 12px}',
+'.je-menu-info{color:#dbeafe;font-size:13.5px;font-weight:700;line-height:1.5;margin:0 0 4px}',
+'.je-menu-info:last-of-type{margin-bottom:16px}',
+'.je-menu-padrao .je-historia{color:#dbeafe}',
+'.je-menu-item{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;cursor:pointer;border:1.5px solid rgba(232,197,106,.45);background:rgba(255,255,255,.07);color:#fff;border-radius:16px;padding:16px;margin:0 0 10px;font-size:16px;font-weight:800}',
+'.je-menu-item svg{width:20px;height:20px;flex:none;fill:none;stroke:#f2d67e;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
+'.je-menu-item.destaque{background:linear-gradient(180deg,#f2d67e,#c9a13b);color:#0a1f3d;border:0}',
+'.je-menu-item.destaque svg{stroke:#0a1f3d}',
+'.je-menu-item.sair{color:#ffb4ab}.je-menu-item.sair svg{stroke:#ffb4ab}',
+'.je-menu-item:disabled{opacity:.55;cursor:default}'
 ].join('\n');
 function injetarCss(){
+ ligarTecladoVisualEgito();
  if(document.getElementById('jogo-egito-css')) return;
  var style=document.createElement('style');
  style.id='jogo-egito-css'; style.textContent=CSS_JE;
@@ -492,7 +505,7 @@ function iniciarJogoEgito(container,callbacks){
 function montarOverlay(){
  var tela=el('div','je-tela'); tela.id='jogo-egito-tela';
  var canvas=document.createElement('canvas'); canvas.className='je-canvas';
- var virar=el('div','je-virar','Vire o celular de lado — todos os jogos são deitados 📱');
+ var virar=el('div','je-virar','Vire o celular de lado para jogar');
  var narracao=el('div','je-narracao'); narracao.style.display='none';
  var topo=el('div','je-topo');
  var mic=el('button','je-topo-btn'); mic.type='button';
@@ -518,15 +531,16 @@ function montarOverlay(){
   try{ if(window.RC_MIDIA) window.RC_MIDIA.alternarPausa(); }catch(e){}
   setTimeout(pintarPlay,350);
  };
- var pause=el('button','je-topo-btn','≡'); pause.type='button';
- pause.setAttribute('aria-label','Pausar o jogo'); pause.title='Pausa';
+ var pause=el('button','je-topo-btn','⋮'); pause.type='button';
+ pause.id='je-pause';
+ pause.setAttribute('aria-label','Menu Cristão'); pause.title='Menu Cristão';
  pause.onclick=function(){
-  if(E.modo==='jogando'||E.modo==='cutscene') abrirPause();
+  if(E.modo!=='pause'&&E.modo!=='aviso'&&E.modo!=='painel') abrirPause();
  };
  topo.append(mic,play,pause);
  var joy=el('div','je-joy'); var knob=el('div','je-knob');
  joy.appendChild(knob);
- var maozinha=el('div','je-maozinha','👆');
+ var maozinha=el('div','je-maozinha','↑');
  var botoes=el('div','je-botoes');
  [['bater','Bater'],['pular','Pular'],['agachar','Agachar'],['correr','Correr']]
  .forEach(function(par){
@@ -562,7 +576,8 @@ function ligarEntradas(){
   if(k===' '||k==='arrowup'||k==='w'){ ev.preventDefault(); acaoPular(); }
   if(k==='e'||k==='j') acaoBater();
   if(k==='escape'||k==='p'){
-   if(E.modo==='jogando'||E.modo==='cutscene') abrirPause();
+   if(E.modo==='pause') voltarDoPause();
+   else if(E.modo!=='aviso'&&E.modo!=='painel') abrirPause();
   }
  });
  ouvir(document,'keyup',function(ev){
@@ -640,18 +655,18 @@ function mostrarMapa(){
  E.dialogo.style.display='none'; E.painel.style.display='none';
  E.startEl.style.display='none';
  var mapa=E.mapaEl; mapa.innerHTML=''; mapa.style.display='block';
- mapa.appendChild(el('h2','','🗺️ Fugindo do Egito'));
+ mapa.appendChild(el('h2','','Fugindo do Egito'));
  mapa.appendChild(el('p','',
   'Clique num checkpoint para começar a jornada. Cada etapa tem suas fases — 1 fase = 1 ponto.'));
  var trilha=el('div','je-trilha');
- var icones=['🔥','🐍','🐸','🌊'];
+ var icones=['1','2','3','4'];
  ETAPAS.forEach(function(etapa,ei){
   if(ei>0) trilha.appendChild(el('div','je-pontinhos','•••'));
   var primeira=FASES.findIndex(function(f){ return f.etapa===ei; });
   var liberado=faseLiberada(primeira);
   var b=el('button','je-checkpoint'+(liberado?'':' travado'));
   b.type='button';
-  var bola=el('div','bola',liberado?icones[ei]:'🔒');
+  var bola=el('div','bola',icones[ei]);
   b.append(bola,el('b','',etapa.nome),el('span','',etapa.ref));
   if(liberado) b.onclick=function(){ mostrarStart(primeira); };
   trilha.appendChild(b);
@@ -684,7 +699,7 @@ function mostrarStart(fase){
  s.appendChild(el('h2','',f.titulo));
  s.appendChild(el('p','',f.historia));
  s.appendChild(el('p','',f.objetivo));
- var b=el('button','','▶ Jogar'); b.type='button';
+ var b=el('button','','Jogar'); b.type='button';
  b.onclick=function(){
   s.style.display='none';
   musiquinhaIntro();
@@ -1016,7 +1031,14 @@ function quadro(agora){
  var dt=Math.min(.05,(agora-E.ultimoQuadro)/1000||0);
  E.ultimoQuadro=agora; E.tempo+=dt;
  atualizar(dt);
- desenhar();
+ // Fluidez A12: mapa/start cobrem o canvas e pause/aviso/
+ // painel sao tela parada — desenha uma vez e nao gasta
+ // quadro redesenhando atras do painel.
+ var parado=E.modo==='mapa'||E.modo==='start'||
+  E.modo==='pause'||E.modo==='aviso'||E.modo==='painel';
+ if(!parado||E.modoDesenhado!==E.modo){
+  desenhar(); E.modoDesenhado=E.modo;
+ }
  E.raf=requestAnimationFrame(quadro);
 }
 
@@ -1045,12 +1067,19 @@ function limparSnapshot(){
 }
 function restaurarEstado(estado){
  if(!estado||typeof estado!=='object'){ mostrarMapa(); return; }
- if(isFinite(estado.x)) E.jogador.x=estado.x;
- if(estado.dir) E.jogador.dir=estado.dir;
+ var faseAtual=FASES[E.fase];
+ if(isFinite(estado.x))
+  E.jogador.x=clamp(estado.x,30,faseAtual.comprimento);
+ if(estado.dir) E.jogador.dir=estado.dir<0?-1:1;
  E.jogador.seguroX=E.jogador.x;
- if(isFinite(estado.objetivoIdx)) E.objetivoIdx=estado.objetivoIdx;
- if(isFinite(estado.narracaoIdx)) E.narracaoIdx=estado.narracaoIdx;
- if(isFinite(estado.seguidores)) E.seguidores=estado.seguidores;
+ if(isFinite(estado.objetivoIdx))
+  E.objetivoIdx=clamp(Math.floor(estado.objetivoIdx),0,
+   faseAtual.objetivos.length);
+ if(isFinite(estado.narracaoIdx))
+  E.narracaoIdx=clamp(Math.floor(estado.narracaoIdx),0,
+   faseAtual.narracao.length);
+ if(isFinite(estado.seguidores))
+  E.seguidores=clamp(Math.floor(estado.seguidores),0,60);
  if(estado.pragasAtivas) E.pragasAtivas=estado.pragasAtivas;
  if(Array.isArray(estado.blocosQuebrados)){
   E.blocos.forEach(function(b){
@@ -1065,14 +1094,41 @@ function restaurarEstado(estado){
 }
 
 // ===== Painéis / pause padrão / aviso ao criador =====
+function recentrarTelaJogo(){
+ if(document.documentElement) document.documentElement.scrollLeft=0;
+ if(document.body) document.body.scrollLeft=0;
+ if(window.scrollX) window.scrollTo(0,window.scrollY);
+ if(E&&E.tela){ E.tela.style.left='0px'; E.tela.style.right='0px';
+  E.tela.style.width=''; }
+}
+function ligarTecladoVisualEgito(){
+ if(window.__rcTecladoVisualEgito||!window.visualViewport) return;
+ window.__rcTecladoVisualEgito=true;
+ function ajustar(){
+  var vv=window.visualViewport;
+  document.querySelectorAll('.je-tela').forEach(function(el){
+   el.style.height=vv.height+'px'; el.style.top=vv.offsetTop+'px';
+   el.style.bottom='auto'; el.style.left='0px';
+   el.style.width=''; el.style.right='0px';
+  });
+ }
+ window.visualViewport.addEventListener('resize',ajustar);
+ window.visualViewport.addEventListener('scroll',ajustar);
+}
 function caixaPainel(){
+ recentrarTelaJogo();
+ if(window.requestAnimationFrame)
+  requestAnimationFrame(recentrarTelaJogo);
  var painel=E.painel; painel.innerHTML='';
  var caixa=el('div','je-caixa');
  painel.appendChild(caixa);
  painel.style.display='flex';
  return caixa;
 }
-function fecharPainel(){ E.painel.style.display='none'; }
+function fecharPainel(){
+ recentrarTelaJogo();
+ E.painel.style.display='none'; E.painel.innerHTML='';
+}
 function linhaBotoes(caixa,botoes){
  var linha=el('div','je-linha-botoes');
  botoes.forEach(function(b){
@@ -1100,18 +1156,40 @@ function caixaVersiculo(caixa,ref){
   });
  }catch(e){ corpo.textContent='Leia em '+ref+' na aba Bíblia.'; }
 }
-function mostrarPainelSimples(titulo,texto,botoes,ref){
+function mostrarPainelSimples(titulo,texto,botoes,ref,menu){
  definirModo('painel');
  var caixa=caixaPainel();
+ if(menu) caixa.className+=' je-menu-padrao';
  caixa.appendChild(el('h3','',titulo));
  caixa.appendChild(el('p','je-historia',texto));
  if(ref) caixaVersiculo(caixa,ref);
- linhaBotoes(caixa,botoes);
+ if(menu) botoes.forEach(function(b){
+  itemMenuCristao(caixa,b.icone||'continuar',b.texto,b.tipo,b.fn);
+ });
+ else linhaBotoes(caixa,botoes);
+}
+var ICONES_MENU_CRISTAO={
+ continuar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',
+ regras:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>',
+ louvor:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>',
+ salvar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>',
+ avise:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.5 2.9.7a2 2 0 0 1 1.6 2z"/></svg>',
+ mapa:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+ sair:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
+ voltar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>'
+};
+function itemMenuCristao(caixa,icone,texto,tipo,fn){
+ var b=el('button','je-menu-item'+(tipo?' '+tipo:''));
+ b.type='button';
+ b.innerHTML=ICONES_MENU_CRISTAO[icone]||'';
+ b.appendChild(el('span','',texto));
+ b.onclick=fn; caixa.appendChild(b);
+ return b;
 }
 function botaoLouvorPause(reabrir){
  var estado=null;
  try{ estado=window.RC_MIDIA?window.RC_MIDIA.estadoAtual():null; }catch(e){}
- return {texto:estado&&estado.tocando?'⏸️ Pausar o louvor':'🎵 Retomar o louvor',
+ return {texto:estado&&estado.tocando?'Pausar o louvor':'Retomar o louvor',
   classe:'je-azul',fn:function(){
    try{ if(window.RC_MIDIA) window.RC_MIDIA.alternarPausa(); }catch(e){}
    if(reabrir) reabrir();
@@ -1119,72 +1197,93 @@ function botaoLouvorPause(reabrir){
 }
 function voltarDoPause(){
  fecharPainel();
- definirModo(E.modoAntesPause==='cutscene'?'cutscene':'jogando');
+ var anterior=E.modoAntesPause;
+ definirModo(anterior==='cutscene'||anterior==='mapa'||
+  anterior==='start'?anterior:'jogando');
  E.ultimoMovimento=E.tempo;
  if(E.modo==='cutscene'){
   var o=FASES[E.fase].objetivos[E.objetivoIdx-1];
   if(o) falar(o.texto);
  }
 }
+function abrirRegrasPause(){
+ var fase=FASES[E.fase];
+ var caixa=caixaPainel();
+ caixa.className+=' je-menu-padrao';
+ caixa.appendChild(el('h3','','Regras'));
+ caixa.appendChild(el('p','je-menu-sub',TITULO));
+ caixa.appendChild(el('p','je-menu-info',fase.titulo+' · '+fase.ref));
+ caixa.appendChild(el('p','je-historia',
+  'Ande com o joystick e use Pular, Bater, Agachar e Correr. '+
+  'Joystick para baixo + Pular joga o cajado e ele vira cobra. '+
+  'Cumpra o objetivo da fase e chegue na bandeira: 1 fase = 1 ponto.'));
+ itemMenuCristao(caixa,'voltar','Voltar','destaque',
+  function(){ abrirPause(true); });
+}
 function abrirPause(preservar){
- pararVoz(); // pausou: a voz para; ao voltar, a fala é relida
+ pararVoz(); // pausou: a voz para; ao voltar, a fala e relida
  if(!preservar) E.modoAntesPause=E.modo;
  definirModo('pause');
  var fase=FASES[E.fase];
  var caixa=caixaPainel();
- caixa.appendChild(el('p','je-tag',TITULO.toUpperCase()+' · PAUSA'));
- caixa.appendChild(el('h3','',fase.titulo));
- caixa.appendChild(el('p','je-ref2','Está escrito em '+fase.ref));
- caixa.appendChild(el('p','je-historia',fase.historia));
- caixa.appendChild(el('p','je-objetivo',objetivoAtual()));
- linhaBotoes(caixa,[
-  {texto:'Continuar',classe:'je-azul',fn:voltarDoPause},
-  {texto:'Salvar',classe:'je-amarelo',fn:function(){
-    var p=obterProgresso();
-    p.faseMaxima=Math.max(p.faseMaxima,E.fase);
-    salvarProgresso(p); salvarSnapshot();
-    mostrarPainelSimples('Progresso guardado ✓',
-     'Sua jornada está guardada: você continua da '+
-     fase.titulo.toLowerCase()+', exatamente onde parou.',
-     [{texto:'Continuar',classe:'je-azul',fn:voltarDoPause}]);
-   }},
-  {texto:'Avise o criador',classe:'je-vermelho',fn:function(){
-    abrirAvisoCriador(function(){ abrirPause(true); });
-   }},
-  {texto:'Sair',classe:'je-preto',fn:function(){ fecharInterno(true); }}
- ]);
- linhaBotoes(caixa,[botaoLouvorPause(function(){ abrirPause(true); })]);
+ caixa.className+=' je-menu-padrao';
+ caixa.appendChild(el('h3','','Menu'));
+ caixa.appendChild(el('p','je-menu-sub',TITULO));
+ caixa.appendChild(el('p','je-menu-info',fase.titulo+' · '+fase.ref));
+ caixa.appendChild(el('p','je-menu-info',objetivoAtual()));
+ itemMenuCristao(caixa,'continuar','Continuar','destaque',voltarDoPause);
+ itemMenuCristao(caixa,'regras','Regras','',
+  function(){ abrirRegrasPause(); });
+ itemMenuCristao(caixa,'mapa','Mapa de fases','',function(){
+  fecharPainel(); mostrarMapa();
+ });
+ var louvor=botaoLouvorPause(function(){ abrirPause(true); });
+ itemMenuCristao(caixa,'louvor',louvor.texto,'',louvor.fn);
+ itemMenuCristao(caixa,'salvar','Salvar','',function(){
+  var p=obterProgresso();
+  p.faseMaxima=Math.max(p.faseMaxima,E.fase);
+  salvarProgresso(p); salvarSnapshot();
+  mostrarPainelSimples('Progresso guardado',
+   'Sua jornada esta guardada: voce continua da '+
+   fase.titulo.toLowerCase()+', exatamente onde parou.',
+   [{texto:'Continuar',tipo:'destaque',fn:voltarDoPause}],null,true);
+ });
+ itemMenuCristao(caixa,'avise','Avise o criador','',function(){
+  abrirAvisoCriador(function(){ abrirPause(true); });
+ });
+ itemMenuCristao(caixa,'sair','Sair','sair',
+  function(){ fecharInterno(true); });
 }
 function abrirAvisoCriador(voltarFn){
  definirModo('aviso');
  var fase=FASES[E.fase];
  var caixa=caixaPainel();
+ caixa.className+=' je-menu-padrao';
  caixa.appendChild(el('h3','','Avise o criador'));
- caixa.appendChild(el('p','je-ref2',
+ caixa.appendChild(el('p','je-menu-sub',TITULO));
+ caixa.appendChild(el('p','je-menu-info',
   'Fase: '+TITULO+' — '+fase.titulo+' ('+fase.ref+')'));
- caixa.appendChild(el('p','',
+ caixa.appendChild(el('p','je-historia',
   'Encontrou um problema nesta fase? Escreva aqui que o criador do jogo recebe.'));
  var texto=document.createElement('textarea');
  texto.id='je-aviso-texto'; texto.rows=4;
  texto.placeholder='Digite o problema aqui...';
  caixa.appendChild(texto);
- var linha=el('div','je-linha-botoes');
- var enviar=el('button','je-vermelho','Enviar aviso'); enviar.type='button';
+ var enviar=itemMenuCristao(caixa,'avise','Enviar aviso','destaque',null);
  enviar.onclick=function(){
   var msg=texto.value.trim();
   if(!msg){ texto.focus(); return; }
-  enviar.disabled=true; enviar.textContent='Enviando...';
+  enviar.disabled=true;
+  var rotulo=enviar.querySelector('span');
+  if(rotulo) rotulo.textContent='Enviando...';
   enviarAvisoCriador(msg,function(ok){
-   mostrarPainelSimples(ok?'Aviso enviado ✓':'Aviso guardado',
+   mostrarPainelSimples(ok?'Aviso enviado':'Aviso guardado',
     ok?'Obrigado! O criador vai ver o problema nesta fase.'
-      :'Sem conexão com o banco agora: o aviso ficou guardado neste aparelho e sobe depois.',
-    [{texto:'Continuar',classe:'je-azul',fn:voltarFn}]);
+      :'Sem conexao com o banco agora: o aviso ficou guardado neste aparelho e sobe depois.',
+    [{texto:'Continuar',tipo:'destaque',fn:voltarFn}],null,true);
   });
  };
- var voltar=el('button','je-azul','Voltar'); voltar.type='button';
- voltar.onclick=voltarFn;
- linha.append(enviar,voltar);
- caixa.appendChild(linha);
+ itemMenuCristao(caixa,'voltar','Voltar','',voltarFn);
  try{ texto.focus(); }catch(e){}
 }
 function enviarAvisoCriador(msg,cb){
@@ -1249,7 +1348,7 @@ function mostrarPainelFaseCompleta(ultima,p){
  caixa.appendChild(el('p','je-tag',
   TITULO.toUpperCase()+' · FASE '+(E.fase+1)+' DE '+FASES.length));
  caixa.appendChild(el('h3','',ultima?FINAL_TITULO:'Você passou de fase!'));
- caixa.appendChild(el('p','je-historia',ultima?FINAL_TEXTO:fase.historia));
+ if(ultima) caixa.appendChild(el('p','je-historia',FINAL_TEXTO));
  caixa.appendChild(el('p','je-objetivo',
   '+1 ponto · ⭐ '+p.pontos+' pontos'));
  caixaVersiculo(caixa,ultima?FINAL_REF:fase.ref);
@@ -1266,9 +1365,6 @@ function mostrarPainelFaseCompleta(ultima,p){
    {texto:'Próxima fase',classe:'je-verde',fn:function(){
      fecharPainel(); mostrarStart(E.fase+1);
     }},
-   {texto:'Mapa',classe:'je-azul',fn:function(){
-     fecharPainel(); mostrarMapa();
-    }},
    {texto:'Sair',classe:'je-preto',fn:function(){ fecharInterno(true); }}
   ]);
  }
@@ -1282,6 +1378,9 @@ function fecharInterno(limpar){
   try{ o[0].removeEventListener(o[1],o[2],o[3]); }catch(e){}
  });
  if(limpar) limparSnapshot();
+ try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){}
+ try{ if(screen.orientation&&screen.orientation.unlock)
+  screen.orientation.unlock(); }catch(e){}
  if(E.tela&&E.tela.parentNode) E.tela.remove();
  var aoSair=E.callbacks&&E.callbacks.aoSair;
  E=null;

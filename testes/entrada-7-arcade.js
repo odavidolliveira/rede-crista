@@ -1,4 +1,5 @@
-// Teste repetível de entrada e saída dos 7 jogos do Arcade,
+// Teste repetível de entrada e saída dos 13 jogos ativos
+// (Jogando e aprendendo + Arcade; Manutencao fora),
 // da capa do carrossel até sair e reentrar (matriz em
 // PADRAO-REDE-CRISTA.md, checklist item 10). Sem publicar nada.
 //
@@ -141,7 +142,9 @@ async function main() {
       w.ResizeObserver = class { observe() {} disconnect() {} };
       w.IntersectionObserver = class { observe() {} disconnect() {} };
       w.HTMLCanvasElement.prototype.getContext = () =>
-        new Proxy({}, { get: (t, p) => p === 'canvas' ? null : (() => {}), set: () => true });
+        new Proxy({}, { get: (t, p) => p === 'canvas' ? null :
+          /Gradient/.test(p) ? (() => ({ addColorStop() {} })) :
+          (() => {}), set: () => true });
       if (!w.PointerEvent) w.PointerEvent = w.MouseEvent;
       // Baixar jogo suportado: rotulo normal na intro.
       Object.defineProperty(w,'isSecureContext',{value:true,configurable:true});
@@ -160,10 +163,11 @@ async function main() {
   w.eval("perfilNuvem={id:'u1',nome:'David Teste'," +
     "usuario:'odavidolliveira'};sb=window.__sbFake;");
   // Arquivos ativos carregados localmente (no app, so ao tocar).
-  // Os 7 do Arcade carregados localmente, Stop incluido.
-  for (const f of ['jogo-memoria.js', 'jogo-infiltrado.js',
-    'jogo-ovelhadoku.js', 'jogo-desenho.js', 'jogo-stop.js',
-    'jogo-uno.js', 'jogo-salve.js'])
+  // Ativos carregados localmente (no app, so ao tocar).
+  for (const f of ['jogo-egito.js', 'jogo-viuva.js', 'jogo-memoria.js',
+    'jogo-infiltrado.js', 'jogo-ovelhadoku.js', 'jogo-desenho.js',
+    'jogo-stop.js', 'jogo-uno.js', 'jogo-salve.js',
+    'jogo-pedras.js', 'jogo-quemsoueu.js', 'jogo-mapa.js', 'jogo-cartas.js'])
     w.eval(fs.readFileSync(path.join(RAIZ, f), 'utf8'));
   w.eval("document.getElementById('jogos').classList.add('active');" +
     'renderizarJogoDavi();');
@@ -184,8 +188,8 @@ async function main() {
     });
   const biblioteca = id =>
     visivel(d.querySelector('.jogo-tile[data-jogo="' + id + '"]')) &&
-    !d.querySelector('.jm-tela,.ji-tela,.jo-tela,.jdes-tela,' +
-      '.jstop-tela,.juno-tela,.jsalve-tela');
+    !d.querySelector('.je-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,' +
+      '.jstop-tela,.juno-tela,.jsalve-tela,.jpf-tela,.jquem-tela,.jmapa-tela,.jcartas-tela,.jv-tela');
 
   async function trazerCapa(id) {
     const card = await esperar(() =>
@@ -194,7 +198,8 @@ async function main() {
     const caixa = card.parentElement;
     const capas = [...caixa.querySelectorAll('.jogo-tile[data-jogo]')];
     const alvo = capas.findIndex(c => c.dataset.jogo === id);
-    const sufixo = caixa.id.includes('manutencao') ? '-manutencao' : '';
+    const sufixo = caixa.id.includes('manutencao') ? '-manutencao' :
+      caixa.id.includes('aprendendo') ? '-aprendendo' : '';
     for (let i = 0; i < 20; i++) {
       const atual = capas.findIndex(c => c.classList.contains('meio'));
       if (atual === alvo) break;
@@ -229,10 +234,177 @@ async function main() {
     ok(biblioteca(id), id + ': saiu de verdade, capa de volta');
   }
 
-  // ===== Solo: Casais da Arca e OvelhaDoku (referencia) =====
+  // ===== Categorias (David, 28/12/2026) =====
+  console.log('\nCategorias do carrossel');
+  const titulos = [...d.querySelectorAll('.jogos-carrossel-titulo h3')]
+    .map(e => texto(e));
+  ok(titulos.join('|') === 'Jogando e aprendendo|Arcade|Manutenção',
+    'categorias: ' + titulos.join(' / '));
+  const naCaixa = (caixaId, id) =>
+    !!d.querySelector('#' + caixaId + ' .jogo-tile[data-jogo="' + id + '"]');
+  ok(naCaixa('jogos-aprendendo-conteudo', 'egito') &&
+     naCaixa('jogos-aprendendo-conteudo', 'viuva') &&
+     naCaixa('jogos-aprendendo-conteudo', 'memoria') &&
+     naCaixa('jogos-aprendendo-conteudo', 'ovelhadoku') &&
+     naCaixa('jogos-aprendendo-conteudo', 'pedras') &&
+     naCaixa('jogos-aprendendo-conteudo', 'quemsoueu') &&
+     naCaixa('jogos-aprendendo-conteudo', 'mapa') &&
+     naCaixa('jogos-aprendendo-conteudo', 'cartas'),
+    'aprendendo: egito/viuva/memoria/ovelhadoku/pedras/quemsoueu/mapa/cartas');
+  ok(naCaixa('jogos-conteudo', 'infiltrado') &&
+     naCaixa('jogos-conteudo', 'stop') &&
+     naCaixa('jogos-conteudo', 'uno'),
+    'arcade: jogos de sala');
+  ok(naCaixa('jogos-manutencao-conteudo', 'jesus') &&
+     !naCaixa('jogos-manutencao-conteudo', 'egito') &&
+     !naCaixa('jogos-manutencao-conteudo', 'viuva'),
+    'manutencao: egito/viuva fora, pesados dentro');
+
+  // ===== Fugindo do Egito restaurado =====
+  console.log('\nFugindo do Egito');
+  await tocarCapa('egito');
+  const introEgito = d.getElementById('jogo-tela-conteudo');
+  ok(visivel(introEgito) &&
+     !!introEgito.querySelector('.jogo-arte-tematica'),
+    'egito: intro tematica visivel pela capa');
+  const baixarEgito = botaoTexto(introEgito, 'Baixar');
+  ok(!!baixarEgito && !baixarEgito.disabled &&
+     !/manutenção/.test(texto(baixarEgito)),
+    'egito: Baixar jogo ativo na intro');
+  const jogarEgito = botaoTexto(introEgito, 'Jogar') ||
+    botaoTexto(introEgito, 'Continuar');
+  ok(!!jogarEgito && !jogarEgito.disabled,
+    'egito: Jogar/Continuar ativo (fora da manutencao)');
+  jogarEgito.click();
+  const telaEgito = await esperar(() => d.querySelector('.je-tela'),
+    'egito: tela do jogo abre');
+  ok(!!telaEgito && visivel(telaEgito) &&
+     /Fugindo do Egito/.test(texto(telaEgito)),
+    'egito: mapa de checkpoints visivel');
+  const menuEgito = d.getElementById('je-pause');
+  ok(!!menuEgito && texto(menuEgito) === '⋮' &&
+     /Menu Cristão/.test(menuEgito.getAttribute('aria-label') || ''),
+    'egito: ⋮ Menu Cristao no mapa');
+  menuEgito.click();
+  await dormir(150);
+  ok(!!botaoTexto(telaEgito, 'Continuar', true) &&
+     !!botaoTexto(telaEgito, 'Regras', true) &&
+     !!botaoTexto(telaEgito, 'Salvar', true) &&
+     !!botaoTexto(telaEgito, 'Sair', true),
+    'egito: Menu Cristao completo');
+  botaoTexto(telaEgito, 'Regras', true).click();
+  await dormir(150);
+  ok(/joystick/i.test(texto(telaEgito)),
+    'egito: Regras no Menu Cristao');
+  botaoTexto(telaEgito, 'Voltar', true).click();
+  await dormir(150);
+  botaoTexto(telaEgito, 'Continuar', true).click();
+  await dormir(150);
+  const checkpoint = botoesEm(telaEgito)
+    .find(b => b.classList.contains('je-checkpoint') &&
+      !b.classList.contains('travado'));
+  ok(!!checkpoint, 'egito: checkpoint liberado');
+  checkpoint.click();
+  await dormir(200);
+  const startEgito = botoesEm(telaEgito)
+    .find(b => /Jogar/.test(texto(b)));
+  ok(!!startEgito, 'egito: Jogar da fase');
+  startEgito.click();
+  await dormir(350);
+  ok(!!telaEgito.querySelector('.je-joy') &&
+     telaEgito.querySelector('.je-joy').style.display !== 'none',
+    'egito: partida com joystick visivel');
+  d.getElementById('je-pause').click();
+  await dormir(150);
+  const sairEgito = botaoTexto(telaEgito, 'Sair', true);
+  ok(!!sairEgito, 'egito: Sair no Menu Cristao da partida');
+  sairEgito.click();
+  await esperar(() => biblioteca('egito'), 'egito: biblioteca volta');
+  ok(biblioteca('egito'), 'egito: saiu de verdade, capa de volta');
+  await tocarCapa('egito');
+  const voltarEgito =
+    d.querySelector('#jogo-tela-conteudo .jogo-tela-voltar');
+  ok(!!voltarEgito && !!voltarEgito.querySelector('svg'),
+    'egito: reentrou na intro, seta SVG');
+  voltarEgito.click();
+  await dormir(250);
+  ok(biblioteca('egito'), 'egito: voltar da intro cai na biblioteca');
+
+
+  // ===== A Viuva e o Azeite restaurada =====
+  console.log('\nA Viuva e o Azeite');
+  await tocarCapa('viuva');
+  const introViuva = d.getElementById('jogo-tela-conteudo');
+  ok(visivel(introViuva) &&
+     !!introViuva.querySelector('.jogo-arte-tematica'),
+    'viuva: intro tematica visivel pela capa');
+  const baixarViuva = botaoTexto(introViuva, 'Baixar');
+  ok(!!baixarViuva && !baixarViuva.disabled &&
+     !/manutenção/.test(texto(baixarViuva)),
+    'viuva: Baixar jogo ativo na intro');
+  const jogarViuva = botaoTexto(introViuva, 'Jogar') ||
+    botaoTexto(introViuva, 'Continuar');
+  ok(!!jogarViuva && !jogarViuva.disabled,
+    'viuva: Jogar/Continuar ativo (fora da manutencao)');
+  jogarViuva.click();
+  const telaViuva = await esperar(() => d.querySelector('.jv-tela'),
+    'viuva: tela do jogo abre');
+  ok(!!telaViuva && visivel(telaViuva),
+    'viuva: cutscene/casa visivel');
+  const menuViuva = d.getElementById('jv-pause');
+  ok(!!menuViuva && texto(menuViuva) === '⋮' &&
+     /Menu Cristão/.test(menuViuva.getAttribute('aria-label') || ''),
+    'viuva: ⋮ Menu Cristao na cutscene');
+  menuViuva.click();
+  await dormir(150);
+  ok(!!botaoTexto(telaViuva, 'Continuar', true) &&
+     !!botaoTexto(telaViuva, 'Regras', true) &&
+     !!botaoTexto(telaViuva, 'Salvar', true) &&
+     !!botaoTexto(telaViuva, 'Sair', true),
+    'viuva: Menu Cristao completo');
+  botaoTexto(telaViuva, 'Regras', true).click();
+  await dormir(150);
+  ok(/10 vasilhas/.test(texto(telaViuva)),
+    'viuva: Regras no Menu Cristao');
+  botaoTexto(telaViuva, 'Voltar', true).click();
+  await dormir(150);
+  botaoTexto(telaViuva, 'Continuar', true).click();
+  await dormir(150);
+  // Avanca a cutscene ate a partida (joystick visivel)
+  for (let i = 0; i < 12; i++) {
+    const joy = telaViuva.querySelector('.jv-joy');
+    if (joy && joy.style.display !== 'none') break;
+    const cont = botaoTexto(telaViuva, 'Continuar', true);
+    if (!cont) break;
+    cont.click();
+    await dormir(400);
+  }
+  ok(telaViuva.querySelector('.jv-joy') &&
+     telaViuva.querySelector('.jv-joy').style.display !== 'none',
+    'viuva: partida com joystick visivel');
+  d.getElementById('jv-pause').click();
+  await dormir(150);
+  const sairViuva = botaoTexto(telaViuva, 'Sair', true);
+  ok(!!sairViuva, 'viuva: Sair no Menu Cristao da partida');
+  sairViuva.click();
+  await esperar(() => biblioteca('viuva'), 'viuva: biblioteca volta');
+  ok(biblioteca('viuva'), 'viuva: saiu de verdade, capa de volta');
+  await tocarCapa('viuva');
+  const voltarViuva =
+    d.querySelector('#jogo-tela-conteudo .jogo-tela-voltar');
+  ok(!!voltarViuva && !!voltarViuva.querySelector('svg'),
+    'viuva: reentrou na intro, seta SVG');
+  voltarViuva.click();
+  await dormir(250);
+  ok(biblioteca('viuva'), 'viuva: voltar da intro cai na biblioteca');
+
+  // ===== Solo aprendendo: Casais, OvelhaDoku, Pedras, Quem Sou, Mapa =====
   for (const jogo of [
     { id: 'memoria', nome: 'Casais da Arca', tela: '.jm-tela', pause: 'jm-pause' },
-    { id: 'ovelhadoku', nome: 'OvelhaDoku', tela: '.jo-tela', pause: 'jo-pause' }
+    { id: 'ovelhadoku', nome: 'OvelhaDoku', tela: '.jo-tela', pause: 'jo-pause' },
+    { id: 'pedras', nome: 'Pedras da Fe', tela: '.jpf-tela', pause: 'jpf-pause' },
+    { id: 'quemsoueu', nome: 'Quem Sou Eu Biblico', tela: '.jquem-tela', pause: 'jquem-pause' },
+    { id: 'mapa', nome: 'Mapa Biblico', tela: '.jmapa-tela', pause: 'jmapa-pause' }
   ]) {
     console.log('\n' + jogo.nome);
     await tocarCapa(jogo.id);
@@ -243,6 +415,32 @@ async function main() {
     ok(!!voltar && !!voltar.querySelector('svg'),
       jogo.id + ': seta de voltar desenhada (SVG)');
     ok(!!botaoTexto(intro, 'Baixar'), jogo.id + ': Baixar jogo na intro');
+    if (jogo.id === 'ovelhadoku' || jogo.id === 'pedras') {
+      const btnItens = botaoTexto(intro, 'Itens', true);
+      ok(!!btnItens, jogo.id + ': botao Itens na intro solo');
+      if (btnItens) btnItens.click();
+      const galeria = await esperar(() =>
+        d.getElementById(jogo.id === 'pedras' ? 'jpf-itens-intro' : 'jo-itens-intro'), jogo.id + ': galeria de itens');
+      ok(!!galeria && (jogo.id === 'pedras'
+        ? /Semente/.test(texto(galeria)) && /Jesus/.test(texto(galeria)) && /Pomba/.test(texto(galeria))
+        : /Dica/.test(texto(galeria)) && /Leão/.test(texto(galeria)) && /Ovelha/.test(texto(galeria))),
+        jogo.id + ': itens na galeria');
+      const dica = galeria && botoesEm(galeria).find(b =>
+        (jogo.id === 'pedras' ? /Ver o que faz: Noé/ : /Ver o que faz: Dica/).test(b.getAttribute('aria-label') || ''));
+      if (dica) dica.click();
+      await dormir(120);
+      ok(!!galeria && (jogo.id === 'pedras' ? /arraste a pedra/.test(texto(galeria)) : /clareia/.test(texto(galeria))),
+        jogo.id + ': tocar no item abre a bio do efeito');
+      const voltarItens = galeria &&
+        botaoTexto(galeria, 'Voltar aos itens');
+      if (voltarItens) voltarItens.click();
+      await dormir(120);
+      const fecharItens = galeria && botaoTexto(galeria, 'Fechar', true);
+      if (fecharItens) fecharItens.click();
+      await dormir(120);
+      ok(!d.getElementById(jogo.id === 'pedras' ? 'jpf-itens-intro' : 'jo-itens-intro') && visivel(intro),
+        jogo.id + ': fechar itens volta pra intro');
+    }
     const jogar = botaoTexto(intro, 'Jogar') || botaoTexto(intro, 'Continuar');
     ok(!!jogar && !jogar.disabled, jogo.id + ': Jogar/Continuar ativo');
     jogar.click();
@@ -256,6 +454,41 @@ async function main() {
       await dormir(250);
       ok(tela.querySelectorAll('button').length > 8,
         'memoria: cartas na mesa do oceano');
+    } else if (jogo.id === 'pedras') {
+      ok(texto(tela).includes('De glória em glória') &&
+        tela.querySelectorAll('.jpf-casa').length === 40,
+        'pedras: fase 1 5 colunas, slogan e grade visiveis');
+    } else if (jogo.id === 'quemsoueu') {
+      const facil = await esperar(() =>
+        botaoTexto(tela, 'Fácil — 4 opções', true), 'quemsoueu: modo facil');
+      ok(!!facil && !!botaoTexto(tela, 'Difícil — eu digito', true),
+        'quemsoueu: facil 4 opcoes e dificil digitando');
+      if (facil) facil.click();
+      await dormir(150);
+      ok(w.JOGO_QUEMSOUEU_DADOS.personagens.length === 100 &&
+        !!tela.querySelector('.jquem-retrato.sombra') &&
+        tela.querySelectorAll('.jquem-opcao').length === 4 &&
+        !!botaoTexto(tela, 'Narração'),
+        'quemsoueu: 100 personagens, sombra, 4 opcoes e narracao');
+    } else if (jogo.id === 'mapa') {
+      const janela = tela.querySelector('.jmapa-janela');
+      const mundo = tela.querySelector('.jmapa-mundo');
+      const antes = mundo && mundo.style.transform;
+      if (janela) {
+        janela.dispatchEvent(new w.MouseEvent('pointerdown',
+          { bubbles: true, clientX: 200, clientY: 200, button: 0 }));
+        janela.dispatchEvent(new w.MouseEvent('pointermove',
+          { bubbles: true, clientX: 150, clientY: 160, button: 0 }));
+        janela.dispatchEvent(new w.MouseEvent('pointerup',
+          { bubbles: true, clientX: 150, clientY: 160, button: 0 }));
+      }
+      await dormir(120);
+      ok(texto(tela).includes('Jornada da Fé') &&
+        tela.querySelectorAll('.jmapa-pino').length === 8 &&
+        !!botaoTexto(tela, 'Narração') &&
+        !botaoTexto(tela, '←') && !botaoTexto(tela, '→') &&
+        mundo && mundo.style.transform !== antes,
+        'mapa: Galileia arrastavel sem setas, pinos e narracao');
     } else {
       ok(texto(tela).includes('1 ovelha por cor'),
         'ovelhadoku: regras visuais sempre visiveis');
@@ -278,6 +511,60 @@ async function main() {
     ok(biblioteca(jogo.id), jogo.id + ': voltar da intro cai na biblioteca');
   }
 
+  // ===== Cartas Biblicas (Estilo Carta) =====
+  console.log('\nCartas Biblicas');
+  await tocarCapa('cartas');
+  const telaCartas = await esperar(() => d.querySelector('.jcartas-tela'),
+    'cartas: tela aprovada abre pela capa');
+  ok(!!telaCartas && visivel(telaCartas), 'cartas: tela visivel, sem invisivel');
+  ok(!!telaCartas.querySelector('.jcartas-arte') &&
+     !!botaoTexto(telaCartas, 'Álbum') &&
+     !!botaoTexto(telaCartas, 'Baixar'),
+    'cartas: arte, Album e Baixar jogo na tela');
+  ok(w.JOGO_CARTAS_DADOS.cartas.length === 102 &&
+     w.JOGO_CARTAS_DADOS.cartas.filter(c => c.raridade === 'lendaria').length === 3 &&
+     w.JOGO_CARTAS_DADOS.cartas.filter(c => c.raridade === 'comum').length === 50,
+    'cartas: 100 do album + 2 secretas, 3 lendarias, 50 comuns');
+  const abrirAzul = d.getElementById('jcartas-abrir-azul');
+  const abrirRoxo = d.getElementById('jcartas-abrir-roxo');
+  ok(!!abrirAzul && !abrirAzul.disabled && !!abrirRoxo && !abrirRoxo.disabled,
+    'cartas: pacotes Comum e Especiais prontos na primeira vez');
+  abrirAzul.click();
+  await dormir(1200);
+  ok(telaCartas.querySelectorAll('.jcartas-revelada').length === 4,
+    'cartas: pacote azul revela 4 cartas');
+  const guardarCartas = botaoTexto(telaCartas, 'Guardar no álbum', true);
+  if (guardarCartas) guardarCartas.click();
+  await dormir(200);
+  ok(d.getElementById('jcartas-abrir-azul').disabled &&
+     /\d\d:\d\d:\d\d/.test(texto(d.getElementById('jcartas-tempo-azul'))),
+    'cartas: cronometro azul 12h rodando depois de abrir');
+  const albumCartas = botaoTexto(telaCartas, 'Álbum');
+  if (albumCartas) albumCartas.click();
+  await dormir(200);
+  ok(/Página 1/.test(texto(telaCartas)) &&
+     telaCartas.querySelectorAll('.jcartas-grade > *').length === 9,
+    'cartas: album pagina 1 com grade de 9');
+  const pauseCartas = d.getElementById('jcartas-pause');
+  ok(!!pauseCartas, 'cartas: Menu Cristao no topo');
+  if (pauseCartas) pauseCartas.click();
+  await dormir(150);
+  ok(!!botaoTexto(telaCartas, 'Continuar', true) &&
+     texto(telaCartas).includes('Menu Cristão'),
+    'cartas: Menu Cristao com Continuar');
+  const sairCartas = botaoTexto(telaCartas, 'Sair', true);
+  if (sairCartas) sairCartas.click();
+  await esperar(() => biblioteca('cartas'), 'cartas: biblioteca volta');
+  ok(biblioteca('cartas'), 'cartas: saiu, capa de volta');
+  await tocarCapa('cartas');
+  const telaCartas2 = await esperar(() => d.querySelector('.jcartas-tela'),
+    'cartas: reentrou pela capa');
+  ok(!!telaCartas2 && visivel(telaCartas2), 'cartas: reentrou na tela aprovada');
+  const voltarCartas = telaCartas2.querySelector('.jcartas-circ');
+  if (voltarCartas) voltarCartas.click();
+  await dormir(250);
+  ok(biblioteca('cartas'), 'cartas: voltar cai na biblioteca');
+
   // ===== Sala: Infiltrado, Desenho, Stop, Uno, Salve a Ovelha =====
   for (const jogo of [
     { id: 'infiltrado', nome: 'Cidadao ou Infiltrado?', tela: '.ji-tela', partida: /Falar|Votar|palavra|Descreva/i },
@@ -296,9 +583,31 @@ async function main() {
       jogo.id + ': salas padrao Belem/Nazare');
     ok(!!botaoTexto(tela, 'Jogar', true) && !!botaoTexto(tela, 'Baixar'),
       jogo.id + ': Jogar e Baixar na intro');
+    if (jogo.id === 'infiltrado' || jogo.id === 'uno') {
+      const btnItens = botaoTexto(tela, 'Itens', true);
+      ok(!!btnItens, jogo.id + ': botao Itens na intro de sala');
+      if (btnItens) btnItens.click();
+      const escopoItens = tela.parentElement || tela;
+      const itemBio = await esperar(() => botoesEm(escopoItens).find(b =>
+        /Ver o que faz:/.test(b.getAttribute('aria-label') || '')),
+        jogo.id + ': galeria de itens');
+      ok(!!itemBio, jogo.id + ': item tocavel na galeria');
+      if (itemBio) itemBio.click();
+      await dormir(150);
+      ok(/Voltar aos itens/.test(texto(escopoItens)),
+        jogo.id + ': tocar no item abre a bio');
+      const voltarItens = botaoTexto(escopoItens, 'Voltar aos itens');
+      if (voltarItens) voltarItens.click();
+      await dormir(120);
+      const fecharItens = botaoTexto(escopoItens, 'Fechar', true);
+      if (fecharItens) fecharItens.click();
+      await dormir(150);
+      ok(!!botaoTexto(tela, 'Belém') && !!botaoTexto(tela, 'Itens', true),
+        jogo.id + ': fechar itens volta pra intro');
+    }
     const belem = botaoTexto(tela, 'Belém');
     belem.click();
-    await esperar(() => /sentados/.test(texto(tela)),
+    await esperar(() => /1 de \d+ sentados/.test(texto(tela)),
       jogo.id + ': lobby com mesa');
     ok(/1 de \d+ sentados/.test(texto(tela)),
       jogo.id + ': sentou automatico na mesa redonda');
@@ -334,7 +643,7 @@ async function main() {
   ok(erros.length === 0, 'sem erros de script' +
     (erros.length ? ': ' + erros.slice(0, 3).join(' | ') : ''));
   console.log('\n' + (falhas ? falhas + ' FALHA(S)' :
-    'TODOS OS 7: capa -> intro -> partida -> sair -> reentrar OK'));
+    'TODOS OS 13: capa -> intro -> partida -> sair -> reentrar OK'));
   process.exit(falhas ? 1 : 0);
 }
 main().catch(e => { console.error(e); process.exit(1); });

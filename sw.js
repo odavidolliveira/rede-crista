@@ -4,7 +4,7 @@
 // troca de versao, senao o download some a cada atualizacao.
 // Estratégia: rede primeiro para a página e os arquivos do site, para nunca
 // prender ninguém numa versão velha; o cache só entra quando está offline.
-const CACHE = 'rede-crista-v97';
+const CACHE = 'rede-crista-v98';
 // Jogos (jogo-*.js) NAO entram no essencial: eles carregam
 // sob demanda (ver carregarJogoSobDemanda no
 // index.html) e o fetch abaixo guarda cada um no cache depois
@@ -14,6 +14,9 @@ const ESSENCIAL = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './icone-192.png',
+  './icone-512.png',
+  './icone-maskable-512.png',
   './icone-192.svg',
   './icone-512.svg',
   './icone-maskable-512.svg',
@@ -31,9 +34,17 @@ const ESSENCIAL = [
 ];
 
 self.addEventListener('install', (event) => {
+  // Um arquivo essencial falhando (rede lenta no A12, icone
+  // ainda gerando no deploy) nao pode derrubar o service
+  // worker inteiro: cache.addAll e tudo-ou-nada e, sem SW
+  // ativo, o Chrome nao libera o convite de instalar nem o
+  // offline. Cada arquivo entra por si; o que faltar a rede
+  // busca depois e o fetch guarda.
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => cache.addAll(ESSENCIAL))
+      .then((cache) => Promise.all(
+        ESSENCIAL.map((arquivo) => cache.add(arquivo).catch(() => {}))
+      ))
       .then(() => self.skipWaiting())
   );
 });
