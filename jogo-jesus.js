@@ -174,6 +174,8 @@ var J=null, sessaoJesus=0;
 var CHAVE_EM_ANDAMENTO='rc_jogo_em_andamento';
 function el(tag,classe,texto){var e=document.createElement(tag);if(classe)e.className=classe;if(texto!==undefined)e.textContent=texto;return e;}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+// Diferenca de angulo no caminho curto (-pi..pi): base do 360.
+function difAngulo(a,b){var d=(a-b)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;}
 function semear(n){var x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x);}
 // ----- progresso (mesmo caminho de sempre) -----
 function migrarProgressoJesus(p){if(!p)return p;if(!p.missoes33){if((p.faseMaxima||0)>=29)p.faseMaxima=(p.faseMaxima||0)+1;p.missoes33=1;}['easterEggs','perguntas','sermoes'].forEach(function(k){if(!Array.isArray(p[k]))p[k]=[];});return p;}
@@ -189,16 +191,12 @@ function renderizarCardJesus(){
  caixa.dataset.rotulo=rotulo;caixa.innerHTML='';
  var card=el('article','jogo-tile cor-jesus');card.dataset.jogo='jesus';card.dataset.secao='3d';
  card.setAttribute('aria-label','Ministério de Jesus');
- card.appendChild(el('span','jogo-selo popular','Popular'));
  var arte=el('div','jogo-cena');arte.setAttribute('aria-hidden','true');
  var arteSvg=el('span','capa-jogo-arte');
  var imgCapa=(window.CAPAS_JOGOS_IMG||{}).jesus;
  if(imgCapa){var im=document.createElement('img');im.className='capa-jogo-img';im.src=imgCapa;im.alt='';im.loading='lazy';im.decoding='async';im.draggable=false;arteSvg.appendChild(im);}
- arte.appendChild(arteSvg);card.appendChild(arte);
- card.appendChild(el('h3','','Ministério de Jesus'));
  var entrar=el('button','jogo-entrar');entrar.type='button';
  entrar.innerHTML='<span class="play-tri" aria-hidden="true"></span>'+rotulo;
- card.appendChild(entrar);
  if(existente&&existente.parentNode){card.style.cssText=existente.style.cssText;['selecionado','meio','fora-tela'].forEach(function(c){if(existente.classList.contains(c))card.classList.add(c);});existente.parentNode.replaceChild(card,existente);}
  else{var palco=document.getElementById('jogos-conteudo');if(palco&&palco.classList.contains('grade-jogos'))palco.insertBefore(card,palco.firstChild);else{caixa.style.display='none';caixa.appendChild(card);}}
 }
@@ -238,13 +236,7 @@ function falarParte(texto,perfil){
 // ----- CSS do HUD idêntico ao esboço -----
 var CSS_JJ=[
 '.jj-tela{position:fixed;inset:0;z-index:999;overflow:hidden;background:#79c7f2;font-family:inherit;touch-action:none;-webkit-user-select:none;user-select:none}',
-'.jj-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}',
-'.jj-card{position:absolute;top:10px;left:76px;z-index:5;max-width:min(30vw,320px);display:flex;align-items:center;gap:10px;background:rgba(5,18,32,.74);border-radius:16px;padding:8px 16px 8px 12px;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
-'.jj-card-livro{flex:none;display:flex;align-items:center;justify-content:center}',
-'.jj-card-textos{min-width:0}',
-'.jj-card h2{margin:0;font-size:clamp(14px,2.1vw,19px);line-height:1.15;font-weight:900;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-'.jj-card-obj{margin:2px 0 0;color:#fff;font-weight:600;font-size:clamp(11px,1.7vw,14px);display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-'.jj-card-obj svg{flex:none;width:11px;height:14px}',
+'.jj-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}',
 '.jj-topo-dir{position:absolute;top:10px;right:10px;z-index:5;display:flex;gap:8px;align-items:center}',
 '.jj-pause{position:absolute;top:10px;left:10px;z-index:6;width:56px;height:56px;flex:none;border-radius:50%;border:0;background:radial-gradient(circle at 35% 28%,#ffffff,#eef2f6 80%);color:#10283f;box-shadow:0 5px 14px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;padding:0;touch-action:none}',
 '.jj-pause:active{filter:brightness(1.05);transform:scale(.96)}',
@@ -265,10 +257,6 @@ var CSS_JJ=[
 '#jj-pular{right:0;bottom:0;width:70px;height:70px;font-size:12px}',
 '#jj-pular svg{width:27px;height:27px}',
 '#jj-ensinar{left:0;top:0;width:70px;height:70px;font-size:12px;background:radial-gradient(circle at 35% 26%,#45a8ef,#0b5aa6 78%)}',
-'.jj-logo{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:4;max-width:24vw;color:#fff;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.55);pointer-events:none;line-height:1.05}',
-'.jj-logo svg{width:22px;height:17px}',
-'.jj-logo b{display:block;font-size:13px;letter-spacing:.3px;white-space:nowrap}',
-'.jj-logo small{display:block;font-size:8px;letter-spacing:2.5px;font-weight:800;white-space:nowrap}',
 '.jj-pilula.relogio{font-size:13px;padding:4px 10px 4px 6px;gap:4px}',
 '.jj-pilula.branca{background:linear-gradient(180deg,#ffffff,#e8eef5);border-color:#c8d4e0;color:#10283f;padding:6px 14px 6px 8px;font-size:15px}',
 '.jj-pilula button{background:none;border:0;color:inherit;font:inherit;font-weight:900;cursor:pointer;display:flex;align-items:center;gap:6px;padding:2px}',
@@ -289,11 +277,14 @@ var CSS_JJ=[
 '.jj-fala b{color:#f5d67b}',
 '.jj-menu-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(217,164,65,.45);color:#fff;border-radius:12px;padding:13px 14px;margin:8px 0;font:inherit;font-weight:800;font-size:16px;cursor:pointer;box-sizing:border-box}',
 '.jj-menu-item.dourado{background:linear-gradient(180deg,#ffe27a,#f5c542);color:#10283f;border-color:#b97e10}',
+'.jj-menu-item svg{width:20px;height:20px;flex:none;fill:none;stroke:#f2d67e;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
+'.jj-menu-item.dourado svg{stroke:#10283f}',
+'.jj-menu-item.sair{color:#ffb4ab}.jj-menu-item.sair svg{stroke:#ffb4ab}',
+'.jj-aviso-texto{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid rgba(217,164,65,.55);background:rgba(255,255,255,.08);color:#fff;font:inherit;padding:12px;margin:8px 0;resize:vertical}',
 '.jj-aviso{position:absolute;left:50%;top:16%;transform:translateX(-50%);z-index:6;background:rgba(11,39,72,.88);border:2px solid #d9a441;color:#fff;font-weight:900;border-radius:999px;padding:8px 18px;display:none;white-space:nowrap}'
 ].join('\n');
 function injetarCss(){if(document.getElementById('jj-css'))return;var s=document.createElement('style');s.id='jj-css';s.textContent=CSS_JJ;document.head.appendChild(s);}
 var ICO_LIVRO='<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5z" fill="#5b3a1e"/><path d="M7 5h10v14H7z" fill="#7a4a21"/><path d="M12 7v7M9 9.5h6" stroke="#f5c542" stroke-width="1.8" stroke-linecap="round"/></svg>';
-var ICO_LIVRO_ABERTO='<svg width="34" height="28" viewBox="0 0 48 38" aria-hidden="true"><path d="M24 8C19 4.5 11 3.5 4 5v27c7-1.5 15-.5 20 3 5-3.5 13-4.5 20-3V5c-7-1.5-15-.5-20 3z" fill="#f3e2c2"/><path d="M24 8v27" stroke="#c9a86a" stroke-width="2.4"/><path d="M9 11c4-.6 8 0 11 1.6M9 17c4-.6 8 0 11 1.6M28 12.6c3-1.6 7-2.2 11-1.6M28 18.6c3-1.6 7-2.2 11-1.6" stroke="#b98d4f" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';
 var ICO_PINO='<svg width="15" height="19" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 29S2 18.5 2 10a10 10 0 1 1 20 0c0 8.5-10 19-10 19z" fill="#f5b921"/><circle cx="12" cy="10" r="4" fill="#0b2748"/></svg>';
 var ICO_CORRER='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="4" r="1.8" fill="#fff" stroke="none"/><path d="M13 7l-3 3 2 3-2 6M10 10l-4 2M12 13l4 2 1 5M10 19l-4 1"/></svg>';
 var ICO_ORAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.9 1.8 1.5 3.8 1.5 6v6.2L12 16l-1.5-1.3V8.5c0-2.2.6-4.2 1.5-6z" fill="#f6cf9f"/><path d="M8.2 8.8C6.4 11 6 14 7.2 16.6L12 20l4.8-3.4c1.2-2.6.8-5.6-1-7.8l-2.3 4.4H10.5z" fill="#eebd8d"/><path d="M5.5 18.5l3.2 2M18.5 18.5l-3.2 2" stroke="#45a8ef" stroke-width="2.6" stroke-linecap="round"/></svg>';
@@ -317,22 +308,20 @@ function temaMissao(m){
  return{ceu:['#2f9be8','#bfe8fb'],chao:'#6fbb4e',chao2:'#55a03f',monte:'#69b457',vila:true,lago:true};
 }
 function prepararRegiao(indice){
- var m=MISSOES[indice];
- J.missao=indice;J.tema=temaMissao(m);
+ // Campo verde limpo (David, 28/12/2026): sem missoes, sem
+ // arvore, nada entra — personagem so, pra testar controle,
+ // visao do jogador (3D visto de tras) e fisica.
+ J.missao=indice;J.tema=temaMissao(MISSOES[indice]);
  J.x=0;J.y=0;J.passo=0;J.dir=1;J.altura=0;J.vy=0;J.orandoAte=0;J.ensinandoAte=0;J.acao=null;J.acaoAte=0;J.velX=0;J.velY=0;J.pousoAte=0;
+ // 360 digitalizado (David, 28/12/2026): Jesus tem angulo proprio
+ // no mundo (jesusAngulo) e a camera gira em volta dele
+ // (camAngulo 0 = atras dele, olhando pro norte/-y; camAltura =
+ // inclinacao do olhar). Arrastar o dedo gira 360; joystick anda
+ // em relacao a camera; mapa livre, sem parede nem limite.
+ J.jesusAngulo=-Math.PI/2;J.camAngulo=0;J.camAltura=0.42;
+ J.camVel=0;J.arrasto=null;
  J.coletados=0;J.itemEntregue=false;J.enrolando=0;J.tempoMissao=0;
- // alvo da região pequena: caminho curto até o ponto da missão
- var dx=m.alvo[0]-m.inicio[0],dy=m.alvo[1]-m.inicio[1];
- var dist=clamp(Math.hypot(dx,dy),14,30);
- var ang=Math.atan2(dy,dx);
- J.alvo={x:Math.cos(ang)*dist,y:Math.sin(ang)*dist*0.55};
- if(Math.abs(J.alvo.y)<4)J.alvo.y=J.alvo.y<0?-4:4;
- J.itens=[];
- if(m.itens){for(var i=0;i<m.itens;i++){var f=(i+1)/(m.itens+1);J.itens.push({x:J.alvo.x*f+(semear(indice*10+i)-0.5)*6,y:J.alvo.y*f+(semear(indice*20+i)-0.5)*7,pego:false});}}
- J.moedasRegiao=[];
- for(var k=0;k<12;k++){var f2=(k+1)/13;var lado=(k%2?1:-1)*(2.2+semear(indice*50+k)*3.4);
-  J.moedasRegiao.push({x:J.alvo.x*f2+lado*0.7+(semear(indice*30+k)-0.5)*4,y:J.alvo.y*f2+lado+(semear(indice*40+k)-0.5)*4,pega:false});}
- J.seguidores=[]; // só 1 personagem: Jesus distante, corpo inteiro (David)
+ J.alvo={x:0,y:-30};J.itens=[];J.moedasRegiao=[];J.seguidores=[];
  atualizarHud();
 }
 function pertoAlvo(){return Math.hypot(J.x-J.alvo.x,J.y-J.alvo.y)<3.4;}
@@ -343,20 +332,20 @@ function podeEnsinar(){
 }
 function atualizarHud(){
  if(!J||!J.els)return;
- var m=MISSOES[J.missao];
- J.els.titulo.textContent=m.titulo;
- var obj=m.objetivo;
- if(m.itens&&J.coletados<m.itens)obj='Colete '+(m.itemNome||'os itens')+': '+J.coletados+'/'+m.itens;
- else if(podeEnsinar())obj='Aperte Ensinar';
- J.els.objetivo.textContent=obj;
- J.els.moedas.textContent=String(J.moedas).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
- if(J.els.relogio){var seg=Math.floor(J.tempoMissao||0);J.els.relogio.textContent=Math.floor(seg/60)+':'+('0'+(seg%60)).slice(-2);}
- J.els.ensinar.disabled=!podeEnsinar()||J.pausado||J.cutscene;
+ if(J.els.moedas)J.els.moedas.textContent=String(J.moedas);
 }
+var ICONES_MENU={
+ continuar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',
+ regras:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>',
+ louvor:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>',
+ salvar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>',
+ avise:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.5 2.9.7a2 2 0 0 1 1.6 2z"/></svg>',
+ sair:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
+ voltar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>'};
 // ----- painel / Menu Cristão -----
 function mostrarPainel(html,botoes,classe){
  var p=J.els.painel;p.innerHTML='';var caixa=el('div','jj-caixa'+(classe?' '+classe:''));caixa.innerHTML=html;
- (botoes||[]).forEach(function(b){var btn=el('button','jj-menu-item'+(b.classe?' '+b.classe:''),b.texto);btn.type='button';btn.onclick=b.fn;caixa.appendChild(btn);});
+ (botoes||[]).forEach(function(b){var btn=el('button','jj-menu-item'+(b.classe?' '+b.classe:''));btn.type='button';btn.innerHTML=ICONES_MENU[b.icone]||'';btn.appendChild(el('span','',b.texto));btn.onclick=b.fn;caixa.appendChild(btn);});
  p.appendChild(caixa);p.style.display='flex';
 }
 function esconderPainel(){J.els.painel.style.display='none';J.els.painel.innerHTML='';}
@@ -365,20 +354,48 @@ function soltarControles(){
  if(J.els&&J.els.knob)J.els.knob.style.transform='translate(-50%,-50%)';
  if(J.els)J.els.botoes.forEach(function(b){b.classList.remove('ativo');});
 }
+// Solta tambem o arrasto da camera 360 (pause/sair/esconder):
+// soltar so o joystick nunca mata o dedo que gira a camera.
+function soltarTudo(){soltarControles();if(J){J.arrasto=null;J.camVel=0;}}
 function abrirPause(){
  if(!J||J.cutscene)return;
- J.pausado=true;soltarControles();pararVoz();atualizarHud();
- var m=MISSOES[J.missao];
- mostrarPainel('<h3>Menu Cristão</h3><p class="jj-ref">'+m.titulo+' · '+m.ref+'</p><p>Missão '+(J.missao+1)+' de '+MISSOES.length+' · Ano '+m.ano+'</p>',[
-  {texto:'Continuar',classe:'dourado',fn:function(){J.pausado=false;esconderPainel();atualizarHud();}},
-  {texto:'Regras',fn:function(){mostrarPainel('<h3>Regras</h3><p>Ande com o joystick até o ponto da missão, colete os itens e moedas do caminho e aperte <b>Ensinar</b> quando acender.</p><p>Correr acelera, Pular salta, Orar faz Jesus ajoelhar, Comer faz Jesus comer o pão e Trabalhar faz Jesus trabalhar de carpinteiro. Maria e João acompanham você.</p>',[{texto:'Voltar',classe:'dourado',fn:abrirPause}]);}},
-  {texto:'Narrador: '+(narradorLigado()?'ligado':'desligado'),fn:function(){try{localStorage.setItem('rc_narrador_jogos',narradorLigado()?'0':'1');}catch(e){}if(!narradorLigado())pararVoz();abrirPause();}},
-  {texto:'Louvor',fn:function(){try{if(window.RC_MIDIA)window.RC_MIDIA.alternarPausa();}catch(e){}abrirPause();}},
-  {texto:'Comer',fn:function(){J.pausado=false;esconderPainel();comer();}},
-  {texto:'Trabalhar',fn:function(){J.pausado=false;esconderPainel();trabalhar();}},
-  {texto:'Salvar',fn:function(){salvarJogo();salvarSnapshot(true);abrirPause();aviso('Progresso salvo.');}},
-  {texto:'Sair',fn:function(){fecharJogoJesus(true);}}
+ J.pausado=true;soltarTudo();pararVoz();atualizarHud();
+ // Menu carrega o original da matriz (David, 28/12/2026):
+ // Continuar, Regras, Louvor, Salvar, Avise o criador, Sair.
+ // Comer/Trabalhar nao ficam no menu.
+ var estadoLouvor=null;try{estadoLouvor=window.RC_MIDIA?window.RC_MIDIA.estadoAtual():null;}catch(e){}
+ mostrarPainel('<h3>Menu Cristão</h3><p class="jj-ref">Ministério de Jesus</p><p>Campo verde limpo · só o personagem</p>',[
+  {texto:'Continuar',icone:'continuar',classe:'dourado',fn:function(){J.pausado=false;esconderPainel();atualizarHud();}},
+  {texto:'Regras',icone:'regras',fn:function(){mostrarPainel('<h3>Regras</h3><p>Mapa livre: arraste o dedo na tela e a câmera gira 360° em volta do Jesus — costas, lado e frente. O joystick anda em relação à câmera: pra cima ele vai pra onde a câmera olha.</p><p>Correr acelera, Pular salta, Orar faz Jesus ajoelhar e Trabalhar faz Jesus trabalhar de carpinteiro.</p>',[{texto:'Voltar',icone:'voltar',classe:'dourado',fn:abrirPause}]);}},
+  {texto:estadoLouvor&&estadoLouvor.tocando?'Pausar o louvor':'Retomar o louvor',icone:'louvor',fn:function(){try{if(window.RC_MIDIA)window.RC_MIDIA.alternarPausa();}catch(e){}abrirPause();}},
+  {texto:'Salvar',icone:'salvar',fn:function(){salvarJogo();salvarSnapshot(true);abrirPause();aviso('Progresso salvo.');}},
+  {texto:'Avise o criador',icone:'avise',fn:abrirAvisoJesus},
+  {texto:'Sair',icone:'sair',classe:'sair',fn:function(){fecharJogoJesus(true);}}
  ]);
+}
+function abrirAvisoJesus(){
+ var m=MISSOES[J.missao];
+ mostrarPainel('<h3>Avise o criador</h3><p class="jj-ref">Ministério de Jesus</p><p>Encontrou um problema? Escreva aqui que o criador recebe.</p>',[]);
+ var caixa=J.els.painel.querySelector('.jj-caixa');
+ var texto=document.createElement('textarea');texto.className='jj-aviso-texto';texto.rows=4;texto.placeholder='Digite o problema aqui...';caixa.appendChild(texto);
+ var enviar=el('button','jj-menu-item dourado');enviar.type='button';enviar.innerHTML=ICONES_MENU.avise;enviar.appendChild(el('span','','Enviar aviso'));
+ enviar.onclick=function(){
+  var msg=texto.value.trim();if(!msg){texto.focus();return;}
+  enviar.disabled=true;
+  var registro={fase:'Ministério de Jesus — campo verde limpo',referencia:m.ref,mensagem:msg,usuario:'',criado_em:new Date().toISOString()};
+  try{var c=(typeof contaAtual==='function')?contaAtual():null;if(c)registro.usuario=c.usuario||c.nome||'';}catch(e){}
+  try{var fila=JSON.parse(localStorage.getItem('rc_avisos_criador')||'[]');fila.push(registro);localStorage.setItem('rc_avisos_criador',JSON.stringify(fila));}catch(e){}
+  var feito=function(ok){mostrarPainel('<h3>'+(ok?'Aviso enviado':'Aviso guardado')+'</h3><p>'+(ok?'Obrigado! O criador vai ver.':'Sem conexão agora: ficou guardado neste aparelho.')+'</p>',[{texto:'Continuar',icone:'continuar',classe:'dourado',fn:abrirPause}]);};
+  try{
+   var cliente=(typeof sb!=='undefined')?sb:null;
+   var conta=(typeof contaAtual==='function')?contaAtual():null;
+   if(cliente&&conta&&conta.id){cliente.from('avisos_criador').insert({usuario_id:conta.id,fase:registro.fase,referencia:registro.referencia,mensagem:msg}).then(function(r){feito(!r.error);},function(){feito(false);});}
+   else feito(false);
+  }catch(e){feito(false);}
+ };
+ caixa.appendChild(enviar);
+ var voltar=el('button','jj-menu-item');voltar.type='button';voltar.innerHTML=ICONES_MENU.voltar;voltar.appendChild(el('span','','Voltar'));voltar.onclick=abrirPause;caixa.appendChild(voltar);
+ try{texto.focus();}catch(e){}
 }
 function salvarJogo(){
  if(!J)return;var p=progressoJesus();
@@ -389,7 +406,7 @@ function salvarJogo(){
 function salvarSnapshot(forcar){
  if(!J||!J.rodando)return;
  var agora=Date.now();if(!forcar&&agora-(J.ultimoSnapshot||0)<2000)return;J.ultimoSnapshot=agora;
- try{localStorage.setItem(CHAVE_EM_ANDAMENTO,JSON.stringify({jogo:'jesus',fase:J.missao,estado:{missao:J.missao,x:J.x,y:J.y,pontos:J.pontos,moedas:J.moedas,coletados:J.coletados,itensPegos:J.itens.map(function(i){return i.pego;})},salvoEm:agora}));}catch(e){}
+ try{localStorage.setItem(CHAVE_EM_ANDAMENTO,JSON.stringify({jogo:'jesus',fase:J.missao,estado:{missao:J.missao,x:J.x,y:J.y,camAngulo:J.camAngulo,camAltura:J.camAltura,jesusAngulo:J.jesusAngulo,pontos:J.pontos,moedas:J.moedas,coletados:J.coletados,itensPegos:J.itens.map(function(i){return i.pego;})},salvoEm:agora}));}catch(e){}
  try{localStorage.setItem('rc_jogo_aberto','jesus');}catch(e){}
 }
 function limparSnapshot(){try{var s=JSON.parse(localStorage.getItem(CHAVE_EM_ANDAMENTO)||'null');if(s&&s.jogo==='jesus')localStorage.removeItem(CHAVE_EM_ANDAMENTO);}catch(e){}}
@@ -454,224 +471,118 @@ function redimensionar(){
  var w=window.innerWidth,h=window.innerHeight;
  J.els.canvas.width=w;J.els.canvas.height=h; // DPR 1: leve no A12
  J.els.virar.style.display=(h>w&&w<900)?'flex':'none';
- if(h>w)soltarControles();
+ if(h>w)soltarTudo();
 }
-// ----- desenho leve estilo esboço (conceito da foto, design bonito) -----
-// Câmera mais distante (David, 28/12/2026): personagem menor na
-// tela, mais cenário aparecendo em volta; HUD/tela gamer intactos.
+// ----- mapa livre + camera 360 (David, 28/12/2026) -----
+// Jesus digitalizado em 360 no codigo: ele tem angulo proprio
+// no mundo e o boneco e desenhado pelo angulo relativo a camera
+// (costas -> lado -> frente, continuo, sem trocar de desenho).
+// Arrastar o dedo gira a camera em volta dele; o campo verde e
+// um mapa livre de verdade: quadros de grama no mundo projetados
+// em perspectiva, andando/virando com a camera, sem parede.
+// Gancho da matriz: canvas 2D leve DPR 1, sem baixar motor,
+// joystick/botoes/pause/menu originais intactos.
+function projetar(dx,dy,W,H,horizonte){
+ // dx,dy = ponto do mundo menos Jesus. Camera olha pra
+ // (sin(cam),-cos(cam)); direita da camera e (cos(cam),sin(cam)).
+ var sen=Math.sin(J.camAngulo),cos=Math.cos(J.camAngulo);
+ var lado=dx*cos+dy*sen;          // direita (+) / esquerda (-)
+ var frente=dx*sen-dy*cos;        // na frente da camera (+)
+ var dist=9;                      // distancia da camera ao Jesus
+ var prof=frente+dist;
+ if(prof<1.2)return null;         // atras da camera: nao desenha
+ var escala=(H*0.62)/prof;
+ return{x:W/2+lado*escala,y:horizonte+(H*0.34)*dist/prof,escala:escala,frente:frente};
+}
 function desenhar(){
- var ctx=J.ctx,W=J.els.canvas.width,H=J.els.canvas.height,t=J.tema;
- // profundidade estilo Assassin's Creed (David): camadas longe
- // mexem pouco, perto mexem mais; secundários ficam parados no
- // mundo (não andam com Jesus), só Jesus é controlado.
- var camX=clamp(J.x,-24,24),camY=clamp(J.y,-16,16);
- var ceu=ctx.createLinearGradient(0,0,0,H*0.62);ceu.addColorStop(0,t.ceu[0]);ceu.addColorStop(0.65,t.ceu[1]);ceu.addColorStop(1,t.noite?'#3a5a86':'#eaf7ff');
- ctx.fillStyle=ceu;ctx.fillRect(0,0,W,H);
- if(!t.noite){ // sol com brilho suave no alto
-  var sol=ctx.createRadialGradient(W*0.72,H*0.13,6,W*0.72,H*0.13,H*0.42);
-  sol.addColorStop(0,'rgba(255,246,200,.95)');sol.addColorStop(0.18,'rgba(255,236,160,.55)');sol.addColorStop(1,'rgba(255,236,160,0)');
-  ctx.fillStyle=sol;ctx.fillRect(0,0,W,H*0.62);
-  ctx.fillStyle='#fff3c4';ctx.beginPath();ctx.arc(W*0.72,H*0.13,17,0,7);ctx.fill();
+ var ctx=J.ctx,W=J.els.canvas.width,H=J.els.canvas.height;
+ var horizonte=H*clamp(J.camAltura,0.24,0.58);
+ // ceu
+ var ceu=ctx.createLinearGradient(0,0,0,horizonte);
+ ceu.addColorStop(0,'#2f9be8');ceu.addColorStop(1,'#cdeffb');
+ ctx.fillStyle=ceu;ctx.fillRect(0,0,W,horizonte+1);
+ // sol fixo no mundo: gira na tela quando a camera gira
+ var solAng=difAngulo(-Math.PI/2-0.7,-Math.PI/2+J.camAngulo);
+ if(Math.abs(solAng)<1.25){
+  var solX=W/2+Math.tan(solAng)*W*0.55,solY=horizonte-H*0.24;
+  var brilho=ctx.createRadialGradient(solX,solY,4,solX,solY,H*0.22);
+  brilho.addColorStop(0,'rgba(255,244,190,.95)');brilho.addColorStop(0.25,'rgba(255,226,130,.55)');brilho.addColorStop(1,'rgba(255,226,130,0)');
+  ctx.fillStyle=brilho;ctx.fillRect(solX-H*0.22,solY-H*0.22,H*0.44,H*0.44);
+  ctx.fillStyle='#fff3b0';ctx.beginPath();ctx.arc(solX,solY,H*0.045,0,7);ctx.fill();
  }
- // passarinhos longe voando (vida no céu, leve)
- ctx.strokeStyle=t.noite?'rgba(220,230,245,.7)':'rgba(40,80,120,.75)';ctx.lineWidth=2;ctx.lineCap='round';
- for(var pv=0;pv<5;pv++){var px=((pv*0.19*W+J.tempo*(9+pv*2))%(W+80))-40,py=H*(0.14+pv*0.035)+Math.sin(J.tempo*2+pv)*3,asa=5+Math.sin(J.tempo*7+pv*2)*2.4;
-  ctx.beginPath();ctx.moveTo(px-8,py+asa*0.4);ctx.quadraticCurveTo(px-3,py-asa,px,py);ctx.quadraticCurveTo(px+3,py-asa,px+8,py+asa*0.4);ctx.stroke();}
- // nuvens low-poly
- ctx.fillStyle=t.noite?'rgba(220,230,245,.85)':'rgba(255,255,255,.95)';
- [[0.14,0.24,54],[0.36,0.16,38],[0.62,0.27,46],[0.86,0.15,64],[0.95,0.3,34]].forEach(function(n,i){
-  var x=((n[0]*W+J.tempo*4*(i+1))%(W+220))-110-camX*1.4,y=n[1]*H-camY*0.5,s=n[2];
-  ctx.fillStyle=t.noite?'rgba(160,180,210,.5)':'rgba(170,205,235,.55)'; // sombra da nuvem
-  ctx.beginPath();ctx.ellipse(x,y+s*0.22,s*0.92,s*0.3,0,0,7);ctx.fill();
-  ctx.fillStyle=t.noite?'rgba(220,230,245,.85)':'rgba(255,255,255,.95)';
+ // nuvens presas no mundo (parallax do giro)
+ ctx.fillStyle='rgba(255,255,255,.92)';
+ for(var n=0;n<7;n++){
+  var na=n/7*Math.PI*2+0.6;
+  var nd=difAngulo(na,-Math.PI/2+J.camAngulo);
+  if(Math.abs(nd)>1.3)continue;
+  var nx=W/2+Math.tan(nd)*W*0.55,ny=horizonte-H*(0.13+semear(n*3+1)*0.17),ns=H*(0.035+semear(n*7+2)*0.03);
   ctx.beginPath();
-  ctx.ellipse(x,y,s,s*0.34,0,0,7);
-  ctx.arc(x-s*0.45,y-s*0.16,s*0.42,0,7);ctx.arc(x,y-s*0.34,s*0.52,0,7);ctx.arc(x+s*0.48,y-s*0.14,s*0.4,0,7);
+  ctx.ellipse(nx,ny,ns*2.2,ns*0.72,0,0,7);
+  ctx.ellipse(nx-ns*1.1,ny+ns*0.18,ns*1.25,ns*0.55,0,0,7);
+  ctx.ellipse(nx+ns*1.15,ny+ns*0.15,ns*1.35,ns*0.6,0,0,7);
   ctx.fill();
+ }
+ // morros no horizonte girando com a camera (profundidade)
+ ctx.fillStyle='#69b457';ctx.beginPath();ctx.moveTo(0,horizonte+1);
+ for(var hx=0;hx<=W;hx+=Math.max(14,W/46)){
+  var ha=J.camAngulo+(hx/W-0.5)*1.9;
+  var hy=horizonte-H*(0.028+0.03*(0.5+0.5*Math.sin(ha*3+1.3))+0.018*Math.sin(ha*7));
+  ctx.lineTo(hx,hy);
+ }
+ ctx.lineTo(W,horizonte+1);ctx.closePath();ctx.fill();
+ // campo livre: quadros de grama do mundo em perspectiva.
+ // Base longe primeiro; neblina clara mistura com a distancia.
+ var campoBase=ctx.createLinearGradient(0,horizonte,0,H);
+ campoBase.addColorStop(0,'#8fce63');campoBase.addColorStop(1,'#478a34');
+ ctx.fillStyle=campoBase;ctx.fillRect(0,horizonte,W,H-horizonte);
+ var TILE=5,RAIO=6;
+ var cx0=Math.floor(J.x/TILE),cy0=Math.floor(J.y/TILE);
+ var quadros=[];
+ for(var ty=cy0-RAIO;ty<=cy0+RAIO;ty++)for(var tx=cx0-RAIO;tx<=cx0+RAIO;tx++){
+  var wx=tx*TILE,wy=ty*TILE;
+  var c=[projetar(wx-J.x,wy-J.y,W,H,horizonte),
+         projetar(wx+TILE-J.x,wy-J.y,W,H,horizonte),
+         projetar(wx+TILE-J.x,wy+TILE-J.y,W,H,horizonte),
+         projetar(wx-J.x,wy+TILE-J.y,W,H,horizonte)];
+  if(!c[0]||!c[1]||!c[2]||!c[3])continue;
+  quadros.push({c:c,frente:(c[0].frente+c[2].frente)/2,par:((tx+ty)%2+2)%2,tx:tx,ty:ty});
+ }
+ quadros.sort(function(a,b){return b.frente-a.frente;});
+ quadros.forEach(function(q){
+  var neblina=clamp(q.frente/34,0,0.82);
+  ctx.fillStyle=q.par?'rgba(255,255,255,'+(0.10*(1-neblina)).toFixed(3)+')':'rgba(20,70,20,'+(0.10*(1-neblina)).toFixed(3)+')';
+  ctx.beginPath();ctx.moveTo(q.c[0].x,q.c[0].y);
+  ctx.lineTo(q.c[1].x,q.c[1].y);ctx.lineTo(q.c[2].x,q.c[2].y);ctx.lineTo(q.c[3].x,q.c[3].y);
+  ctx.closePath();ctx.fill();
+  // tufinho de grama preso no quadro (sentir o mapa andando)
+  if(q.frente>-2&&q.frente<26&&semear(q.tx*31+q.ty*57)>0.45){
+   var gx=(q.c[0].x+q.c[2].x)/2,gy=(q.c[0].y+q.c[2].y)/2;
+   var gs=clamp(q.c[0].escala*0.16,1,9);
+   ctx.strokeStyle='rgba(31,92,38,'+(0.55*(1-neblina)).toFixed(3)+')';ctx.lineWidth=Math.max(1,gs*0.22);
+   ctx.beginPath();
+   ctx.moveTo(gx,gy);ctx.lineTo(gx-gs*0.5,gy-gs);
+   ctx.moveTo(gx,gy);ctx.lineTo(gx,gy-gs*1.25);
+   ctx.moveTo(gx,gy);ctx.lineTo(gx+gs*0.5,gy-gs);
+   ctx.stroke();
+  }
  });
- if(t.noite){ctx.fillStyle='#f7ead0';ctx.beginPath();ctx.arc(W*0.84,H*0.16,24,0,7);ctx.fill();}
- // montanhas longe em camadas (profundidade) + monte da missão
- ctx.save();ctx.translate(-camX*2.6,-camY*0.9);
- var longe=ctx.createLinearGradient(0,H*0.3,0,H*0.55);
- longe.addColorStop(0,t.noite?'#33527a':'#9dc3e2');longe.addColorStop(1,t.noite?'#27405e':'#6f9cc4');
- ctx.fillStyle=longe;
- ctx.beginPath();ctx.moveTo(0,H*0.55);ctx.quadraticCurveTo(W*0.1,H*0.4,W*0.22,H*0.5);ctx.quadraticCurveTo(W*0.3,H*0.44,W*0.4,H*0.55);ctx.closePath();ctx.fill();
- ctx.beginPath();ctx.moveTo(W*0.56,H*0.54);ctx.lineTo(W*0.74,H*0.32);ctx.lineTo(W*0.92,H*0.54);ctx.closePath();ctx.fill();
- ctx.beginPath();ctx.moveTo(W*0.78,H*0.54);ctx.lineTo(W*0.93,H*0.38);ctx.lineTo(W*1.04,H*0.54);ctx.closePath();ctx.fill();
- ctx.fillStyle='rgba(255,255,255,.35)'; // luz na encosta das montanhas
- ctx.beginPath();ctx.moveTo(W*0.74,H*0.32);ctx.lineTo(W*0.92,H*0.54);ctx.lineTo(W*0.74,H*0.54);ctx.closePath();ctx.fill();
- var monteG=ctx.createLinearGradient(0,H*0.24,0,H*0.58);
- monteG.addColorStop(0,t.monte);monteG.addColorStop(1,t.chao2);
- ctx.fillStyle=monteG;
- ctx.beginPath();ctx.moveTo(W*0.18,H*0.58);ctx.quadraticCurveTo(W*0.33,H*0.3,W*0.48,H*0.255);
- ctx.quadraticCurveTo(W*0.63,H*0.3,W*0.76,H*0.58);ctx.closePath();ctx.fill();
- ctx.fillStyle='rgba(255,255,220,.16)'; // sol batendo no monte
- ctx.beginPath();ctx.moveTo(W*0.48,H*0.255);ctx.quadraticCurveTo(W*0.63,H*0.3,W*0.76,H*0.58);
- ctx.lineTo(W*0.48,H*0.58);ctx.closePath();ctx.fill();
- ctx.fillStyle='rgba(0,0,0,.07)'; // textura leve da encosta
- for(var tx=0;tx<26;tx++){var txx=W*(0.26+semear(tx*3+J.missao)*0.44),tyy=H*(0.34+semear(tx*11+J.missao)*0.2);
-  ctx.beginPath();ctx.ellipse(txx,tyy,7+semear(tx)*12,2.6,0,0,7);ctx.fill();}
- if(!t.noite&&!t.deserto){
-  // cruz no topo do monte + multidao sentada, igual a foto
-  var cx=W*0.48,cy=H*0.26;
-  ctx.strokeStyle='#7a4a21';ctx.lineWidth=5;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(cx,cy+2);ctx.lineTo(cx,cy-34);ctx.moveTo(cx-12,cy-24);ctx.lineTo(cx+12,cy-24);ctx.stroke();
-  ctx.fillStyle='rgba(90,64,40,.9)';
-  for(var md=0;md<9;md++){var mx2=cx+(md-4)*13+(semear(md*7+J.missao)-0.5)*6,my2=cy+6+Math.abs(md-4)*2.2;
-   ctx.beginPath();ctx.arc(mx2,my2,3.4,0,7);ctx.fill();
-   ctx.beginPath();ctx.ellipse(mx2,my2+5,4.6,3.4,0,0,7);ctx.fill();}
- }
- // trilha subindo o monte + arvorezinhas, igual ao esboco
- ctx.strokeStyle='rgba(217,168,105,.85)';ctx.lineWidth=4;ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(W*0.5,H*0.56);ctx.quadraticCurveTo(W*0.55,H*0.48,W*0.5,H*0.42);
- ctx.quadraticCurveTo(W*0.46,H*0.36,W*0.48,H*0.29);ctx.stroke();
- ctx.fillStyle=t.noite?'#2c4a34':'#3d7a34';
- for(var am=0;am<16;am++){var ax=W*(0.24+semear(am*3+J.missao)*0.4),ay=H*(0.34+semear(am*7+J.missao)*0.2);
-  ctx.beginPath();ctx.arc(ax,ay,5+semear(am)*6,0,7);ctx.fill();}
- ctx.restore();
- // chão com faixas de perspectiva e tufos (textura leve, sem pesar)
- var chao=ctx.createLinearGradient(0,H*0.5,0,H);chao.addColorStop(0,t.chao);chao.addColorStop(1,t.chao2);
- ctx.fillStyle=chao;ctx.fillRect(0,H*0.5,W,H*0.5);
- ctx.fillStyle='rgba(255,255,255,.05)';
- for(var fx=0;fx<6;fx++){var fy=H*(0.55+fx*fx*0.016);ctx.fillRect(0,fy,W,3+fx*2.2);}
- ctx.strokeStyle=t.deserto?'rgba(150,104,52,.5)':'rgba(30,90,35,.45)';ctx.lineWidth=2;ctx.lineCap='round';
- for(var tf=0;tf<42;tf++){var tfx=((W*semear(tf*19+J.missao)-camX*7)%W+W)%W,tfy=H*(0.58+semear(tf*29+J.missao)*0.4),tfs=4+(tfy/H-0.55)*14;
-  ctx.beginPath();ctx.moveTo(tfx,tfy);ctx.lineTo(tfx-3,tfy-tfs);ctx.moveTo(tfx+3,tfy);ctx.lineTo(tfx+5,tfy-tfs*0.85);ctx.stroke();}
- // lago/rio à direita com barcos (camada média da profundidade)
- ctx.save();ctx.translate(-camX*4.5,-camY*1.4);
- if(t.lago||t.rio){
-  ctx.fillStyle='#e8d9ae'; // margem de areia
-  ctx.beginPath();ctx.moveTo(W*0.645,H*0.53);ctx.lineTo(W,H*0.505);ctx.lineTo(W,H*0.82);ctx.quadraticCurveTo(W*0.78,H*0.76,W*0.645,H*0.61);ctx.closePath();ctx.fill();
-  var agua=ctx.createLinearGradient(0,H*0.5,0,H*0.82);
-  agua.addColorStop(0,t.noite?'#2a639c':'#5fc2f2');agua.addColorStop(0.5,t.noite?'#1d4e7e':'#2e9be6');agua.addColorStop(1,t.noite?'#163c63':'#1f7fc4');
-  ctx.fillStyle=agua;
-  ctx.beginPath();ctx.moveTo(W*0.66,H*0.52);ctx.lineTo(W,H*0.5);ctx.lineTo(W,H*0.8);ctx.quadraticCurveTo(W*0.79,H*0.74,W*0.66,H*0.6);ctx.closePath();ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,.75)'; // brilho do sol na água
-  for(var br=0;br<14;br++){var brx=W*(0.7+semear(br*7+J.missao)*0.28),bry=H*(0.54+semear(br*13+J.missao)*0.22);
-   var cintila=0.35+0.65*Math.abs(Math.sin(J.tempo*1.8+br*1.7));
-   ctx.globalAlpha=cintila*0.7;ctx.beginPath();ctx.ellipse(brx,bry,7+semear(br)*10,1.6,0,0,7);ctx.fill();}
-  ctx.globalAlpha=1;
-  for(var jr=0;jr<9;jr++){var jx=W*(0.68+jr*0.035),jy=H*(0.6+((jr*37)%10)*0.012);
-   ctx.strokeStyle='#3d7a34';ctx.lineWidth=2.4;ctx.beginPath();
-   ctx.moveTo(jx,jy);ctx.lineTo(jx-3,jy-16);ctx.moveTo(jx+4,jy);ctx.lineTo(jx+6,jy-20);ctx.stroke();
-   if(jr%3===0)desenharPedra(ctx,jx+14,jy+4,13);}
-  ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;
-  for(var o=0;o<4;o++){ctx.beginPath();ctx.moveTo(W*(0.74+o*0.06),H*(0.58+o*0.045));ctx.lineTo(W*(0.8+o*0.06),H*(0.58+o*0.045));ctx.stroke();}
-  desenharBarco(ctx,W*0.78,H*0.56,44);desenharBarco(ctx,W*0.88,H*0.53,34);
-  // pier de madeira + vasos de barro na margem, igual a foto
-  ctx.fillStyle='#a9743f';ctx.fillRect(W*0.83,H*0.68,W*0.13,7);
-  ctx.strokeStyle='rgba(110,72,36,.8)';ctx.lineWidth=2;
-  for(var tb=1;tb<5;tb++){ctx.beginPath();ctx.moveTo(W*0.83+W*0.13*tb/5,H*0.68);ctx.lineTo(W*0.83+W*0.13*tb/5,H*0.68+7);ctx.stroke();}
-  ctx.fillStyle='#7a4a21';ctx.fillRect(W*0.845,H*0.68+7,5,12);ctx.fillRect(W*0.935,H*0.68+7,5,12);
-  ctx.fillStyle='#b06a35';
-  [[0.965,15],[0.985,11]].forEach(function(v){var vx=W*v[0],vy=H*0.72;
-   ctx.beginPath();ctx.moveTo(vx-v[1]*0.5,vy);ctx.quadraticCurveTo(vx-v[1]*0.75,vy-v[1]*0.7,vx-v[1]*0.32,vy-v[1]);ctx.lineTo(vx+v[1]*0.32,vy-v[1]);ctx.quadraticCurveTo(vx+v[1]*0.75,vy-v[1]*0.7,vx+v[1]*0.5,vy);ctx.closePath();ctx.fill();});
- }
- ctx.restore();
- // caminho de terra até o alvo (perspectiva simples)
- // câmera mais distante: escala menor, mais mundo na tela
- var proj=function(x,y){var esc=1/(1+Math.max(0,(J.y-y))*0.038);return{x:W/2+(x-J.x)*20*esc,y:H*0.7+(y-J.y)*11.5*esc,esc:esc};};
- var ini=proj(J.x,J.y+7),fim=proj(J.alvo.x,J.alvo.y);
- var terra=ctx.createLinearGradient(0,fim.y,0,H);
- terra.addColorStop(0,t.deserto?'#d9b06a':'#e5bc7d');terra.addColorStop(1,t.deserto?'#c99a52':'#cf9a58');
- ctx.fillStyle=terra;
- ctx.beginPath();ctx.moveTo(ini.x-W*0.13,H);ctx.lineTo(fim.x-15,fim.y+8);ctx.lineTo(fim.x+15,fim.y+8);ctx.lineTo(ini.x+W*0.13,H);ctx.closePath();ctx.fill();
- ctx.strokeStyle='rgba(150,104,52,.55)';ctx.lineWidth=3;
- ctx.beginPath();ctx.moveTo(ini.x-W*0.13,H);ctx.lineTo(fim.x-15,fim.y+8);ctx.moveTo(ini.x+W*0.13,H);ctx.lineTo(fim.x+15,fim.y+8);ctx.stroke();
- // pedrinhas na beira do caminho
- ctx.fillStyle='rgba(255,244,214,.8)';
- for(var pb=0;pb<12;pb++){var pf2=pb/12,bx=ini.x+(fim.x-ini.x)*pf2,by=H-(H-fim.y)*pf2,bw=(W*0.13*(1-pf2)+15*pf2);
-  ctx.beginPath();ctx.ellipse(bx-bw-4,by,3.4*(1-pf2)+1.4,2*(1-pf2)+0.9,0,0,7);ctx.fill();
-  ctx.beginPath();ctx.ellipse(bx+bw+4,by,3.4*(1-pf2)+1.4,2*(1-pf2)+0.9,0,0,7);ctx.fill();}
- ctx.fillStyle='rgba(150,104,52,.5)';
- for(var pc=0;pc<10;pc++){var pf=pc/10;ctx.beginPath();
-  ctx.ellipse(ini.x+(fim.x-ini.x)*pf+(semear(pc*13+J.missao)-0.5)*W*0.09*(1-pf),H-(H-fim.y)*pf,5*(1-pf)+2,2.6*(1-pf)+1,0,0,7);ctx.fill();}
- // vila à esquerda (camada perto: mexe mais que o fundo)
- ctx.save();ctx.translate(-camX*8,-camY*2.2);
- if(t.vila){desenharCasa(ctx,-W*0.01,H*0.4,Math.min(190,W*0.19));desenharCasa(ctx,W*0.16,H*0.44,Math.min(130,W*0.13));desenharArvore(ctx,W*0.31,H*0.62,Math.min(150,H*0.3));
-  // cerca de madeira + muro de pedra a esquerda do caminho (foto)
-  ctx.strokeStyle='#8a5a2e';ctx.lineWidth=4;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(W*0.27,H*0.66);ctx.lineTo(W*0.36,H*0.62);ctx.moveTo(W*0.27,H*0.7);ctx.lineTo(W*0.36,H*0.66);ctx.stroke();
-  [0.28,0.315,0.35].forEach(function(fx){ctx.beginPath();ctx.moveTo(W*fx,H*0.6+(fx-0.28)*H*0.35);ctx.lineTo(W*fx,H*0.71+(fx-0.28)*H*0.35);ctx.stroke();});
-  ctx.fillStyle='#b9ac93';
-  for(var mu=0;mu<7;mu++){var mux=W*(0.02+mu*0.035),muy=H*(0.82-mu*0.012);
-   ctx.beginPath();ctx.roundRect(mux,muy,W*0.034,H*0.045,5);ctx.fill();
-   ctx.beginPath();ctx.roundRect(mux+W*0.008,muy-H*0.04,W*0.034,H*0.045,5);ctx.fill();}
-  // arvore grande em primeiro plano, tronco e copa no canto (foto)
-  ctx.fillStyle='#6b4a2e';
-  ctx.beginPath();ctx.moveTo(W*0.055,H*0.78);ctx.quadraticCurveTo(W*0.075,H*0.45,W*0.1,H*0.3);
-  ctx.lineTo(W*0.135,H*0.3);ctx.quadraticCurveTo(W*0.13,H*0.5,W*0.15,H*0.78);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='#6b4a2e';ctx.lineWidth=9;
-  ctx.beginPath();ctx.moveTo(W*0.11,H*0.38);ctx.quadraticCurveTo(W*0.2,H*0.3,W*0.27,H*0.26);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(W*0.1,H*0.34);ctx.quadraticCurveTo(W*0.04,H*0.28,0,H*0.24);ctx.stroke();
-  ctx.fillStyle='#4c9440';
-  [[0.02,0.16,0.13],[0.13,0.1,0.15],[0.25,0.14,0.12],[0.08,0.22,0.11],[0.2,0.2,0.1]].forEach(function(c){
-   ctx.beginPath();ctx.arc(W*c[0],H*c[1],W*c[2]*0.62,0,7);ctx.fill();});
-  ctx.fillStyle='rgba(255,255,255,.15)';
-  [[0.1,0.08,0.09],[0.22,0.11,0.07]].forEach(function(c){
-   ctx.beginPath();ctx.arc(W*c[0],H*c[1],W*c[2]*0.62,0,7);ctx.fill();});
- }
- ctx.restore();
- // árvores/pedras/flores da região (poucos objetos)
- var objetos=[];
- for(var i=0;i<14;i++){
-  var ox=J.alvo.x*semear(J.missao*100+i)+(semear(i*7+J.missao)-0.5)*22;
-  var oy=J.alvo.y*semear(J.missao*200+i)+(semear(i*13+J.missao)-0.5)*16;
-  if(Math.hypot(ox-J.alvo.x,oy-J.alvo.y)<4)continue;
-  objetos.push({x:ox,y:oy,tipo:i%3,s:0.8+semear(i+J.missao)*0.7});
- }
- objetos.sort(function(a,b){return a.y-b.y;});
- objetos.forEach(function(o){var p=proj(o.x,o.y);if(p.y<H*0.48||p.y>H+40)return;
-  if(o.tipo===0&&!t.deserto)desenharArvore(ctx,p.x,p.y,54*p.esc*o.s);
-  else if(o.tipo===1)desenharPedra(ctx,p.x,p.y,22*p.esc*o.s);
-  else desenharFlor(ctx,p.x,p.y,10*p.esc*o.s);});
- // itens e moedas
- J.itens.forEach(function(item){if(item.pego)return;var p=proj(item.x,item.y);var sobe=Math.sin(J.tempo*3+item.x)*4;
-  ctx.fillStyle='rgba(245,197,66,.35)';ctx.beginPath();ctx.arc(p.x,p.y-16*p.esc+sobe,17*p.esc,0,7);ctx.fill();
-  ctx.fillStyle='#f5c542';ctx.beginPath();ctx.arc(p.x,p.y-16*p.esc+sobe,8*p.esc,0,7);ctx.fill();
-  ctx.fillStyle='#8a5a00';ctx.font='900 '+Math.max(10,13*p.esc)+'px sans-serif';ctx.textAlign='center';ctx.fillText('✦',p.x,p.y-12*p.esc+sobe);});
- J.moedasRegiao.forEach(function(moeda){if(moeda.pega)return;var p=proj(moeda.x,moeda.y);var sobe=Math.sin(J.tempo*3.4+moeda.x*2)*3;
-  ctx.fillStyle='#f5b921';ctx.strokeStyle='#b97e10';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y-16*p.esc+sobe,12*p.esc,0,7);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#8a5a00';ctx.font='900 '+Math.max(9,11*p.esc)+'px sans-serif';ctx.textAlign='center';ctx.fillText('✚',p.x,p.y-10*p.esc+sobe);});
- // secundários parados no mundo: não andam com Jesus, ficam no
- // lugar deles e a câmera passa por eles (profundidade)
- [[-15,-7,'#c9a86a'],[13,-11,'#7a9a5b'],[-11,5,'#a04a6b'],[17,1,'#3a6b8a']].forEach(function(sec,si2){
-  var ps=proj(sec[0],sec[1]);if(ps.y<H*0.46||ps.y>H+30||ps.x<-40||ps.x>W+40)return;
-  desenharBoneco(ctx,ps.x,ps.y,62*ps.esc,{cor:sec[2],manto:'#6b4a2e',passo:si2*1.7,parado:true,frente:si2%2===0});});
- // alvo: NPC/multidão + luz
- var pa=proj(J.alvo.x,J.alvo.y);
- ctx.fillStyle='rgba(255,226,122,'+(0.25+Math.sin(J.tempo*3)*0.1)+')';
- ctx.beginPath();ctx.ellipse(pa.x,pa.y+4,44*pa.esc,13*pa.esc,0,0,7);ctx.fill();
- var m=MISSOES[J.missao];
- if(m.tipo==='ensinar'){for(var c=0;c<6;c++)desenharBoneco(ctx,pa.x+(c-2.5)*24*pa.esc,pa.y+((c%2)*8)*pa.esc,54*pa.esc,{cor:['#c9a86a','#8a6d3b','#5b7a3a','#7a3b69','#3a6b8a','#a04a3a'][c],manto:'#6b4a2e',passo:c,parado:true});}
- else desenharBoneco(ctx,pa.x,pa.y,72*pa.esc,{cor:m.cor||'#c9a86a',manto:'#6b4a2e',passo:0,parado:true,frente:true});
- if(m.npc){ctx.fillStyle='rgba(11,39,72,.85)';var rotulo=m.npc;ctx.font='800 13px sans-serif';var larg=ctx.measureText(rotulo).width+18;
-  ctx.beginPath();ctx.roundRect(pa.x-larg/2,pa.y-92*pa.esc,larg,22,11);ctx.fill();
-  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(rotulo,pa.x,pa.y-77*pa.esc);}
- // só Jesus: 1 personagem, distante, corpo inteiro na tela (foto)
+ // Jesus no centro: tamanho pela altura da camera, corpo inteiro.
+ // Angulo relativo: 0 = de costas pra camera, pi = de frente.
  var agora=performance.now();
- var altJesus=clamp(H*0.26,92,148); // câmera mais distante
- // flores e tufos de grama no primeiro plano (foto)
- for(var fl=0;fl<16;fl++){var flx=((W*semear(fl*17+J.missao)-camX*15)%W+W)%W,fly=H*(0.84+semear(fl*23+J.missao)*0.14);
-  if(Math.abs(flx-W/2)<W*0.13)continue;
-  desenharFlor(ctx,flx,fly,7+semear(fl)*5);}
- var pj=proj(J.x,J.y);
+ var alt=clamp(H*0.36,118,198)*(1.12-(J.camAltura-0.24)*0.55);
+ var px=W/2,py=horizonte+H*0.34;
+ var rel=difAngulo(J.jesusAngulo,-Math.PI/2+J.camAngulo);
  var acaoAtual=(J.acao&&agora<J.acaoAte)?J.acao:null;
  var squash=agora<J.pousoAte?0.88:1;
- desenharBoneco(ctx,pj.x,pj.y-J.altura*38,altJesus*squash,{cor:'#fdf6e9',manto:'#c0392b',passo:J.passo,andando:J.andando,correndo:J.correr&&J.andando,pulando:J.altura>0,acao:acaoAtual,ensinando:agora<J.ensinandoAte,jesus:true});
- // vinheta suave nas bordas: profundidade sem escurecer o jogo
- var vin=ctx.createRadialGradient(W/2,H*0.55,H*0.42,W/2,H*0.55,W*0.72);
- vin.addColorStop(0,'rgba(0,0,0,0)');vin.addColorStop(1,t.noite?'rgba(4,10,24,.34)':'rgba(20,50,20,.18)');
- ctx.fillStyle=vin;ctx.fillRect(0,0,W,H);
- // mão de Deus se enrolar 10s
- if(J.enrolando>10&&!J.pausado&&!J.cutscene){
-  var mx=W*0.16,my=H*0.3+Math.sin(J.tempo*2.4)*6;
-  ctx.fillStyle='rgba(255,255,255,.95)';
-  [[0,0,44],[-38,10,32],[38,10,34]].forEach(function(n){ctx.beginPath();ctx.ellipse(mx+n[0],my+n[1],n[2],n[2]*0.55,0,0,7);ctx.fill();});
-  ctx.fillStyle='#f2c79b';ctx.strokeStyle='#d9a441';ctx.lineWidth=2;
-  ctx.beginPath();ctx.roundRect(mx-8,my+8,58,24,12);ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.moveTo(mx+50,my+14);ctx.lineTo(mx+82,my+20);ctx.lineTo(mx+50,my+28);ctx.closePath();ctx.fill();ctx.stroke();
- }
+ ctx.fillStyle='rgba(0,0,0,.22)';
+ var sombraEsc=1-clamp(J.altura*0.16,0,0.45);
+ ctx.beginPath();ctx.ellipse(px,py+4,alt*0.19*sombraEsc,alt*0.045*sombraEsc,0,0,7);ctx.fill();
+ desenharBoneco(ctx,px,py-J.altura*alt*0.26,alt*squash,{
+  cor:'#fdf6e9',manto:'#c0392b',passo:J.passo,andando:J.andando,
+  correndo:J.correr&&J.andando,pulando:J.altura>0,acao:acaoAtual,
+  inclinacao:clamp(J.velLado*0.55,-6,6),jesus:true,semSombra:true,
+  angulo:rel});
 }
 function desenharCasa(ctx,x,y,s){
  ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(x+s*0.5,y+s*0.66,s*0.58,s*0.08,0,0,7);ctx.fill();
@@ -748,14 +659,25 @@ function desenharBoneco(ctx,x,y,alt,o){
  var acao=o.acao||(o.orando?'ajoelhar':null);
  var correndo=!!o.correndo, pulando=!!o.pulando;
  var balanco=o.andando?Math.sin(passo)*(correndo?14:10)*u:Math.sin(J.tempo*1.6+(o.passo||0))*1.2*u;
- var inclina=(o.andando?(correndo?7:3):0)*u+(acao==='trabalhar'?10*u:0);
+ var inclina=(o.andando?(correndo?7:3):0)*u+(acao==='trabalhar'?10*u:0)+(o.inclinacao||0)*u;
  var senta=acao==='comer'?26*u:0, ajoelha=acao==='ajoelhar'?22*u:0;
  var baixa=senta+ajoelha;
- ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x,y+3,(acao?30:26)*u,7*u,0,0,7);ctx.fill();
+ // 360 digitalizado: rel = angulo do personagem em relacao a
+ // camera (0 costas, pi/2 perfil, pi frente). O mesmo boneco
+ // gira continuo: largura encolhe no perfil, rosto/barba
+ // aparecem virando pra frente, cabelo das costas some.
+ var rel=(typeof o.angulo==='number')?o.angulo:0;
+ var frenteF=(1-Math.cos(rel))/2;
+ var ladoF=Math.sin(rel),perfil=Math.abs(ladoF);
+ var largura=0.58+0.42*Math.abs(Math.cos(rel));
+ ctx.save();ctx.translate(x,0);ctx.scale(largura,1);ctx.translate(-x,0);
+ if(!o.semSombra){ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x,y+3,(acao?30:26)*u,7*u,0,0,7);ctx.fill();}
  // pernas em oposição + sandálias (ajoelhado: dobradas no chão;
  // comendo: cruzadas; pulando: recolhidas)
  ctx.strokeStyle='#e8b184';ctx.lineWidth=8*u;ctx.lineCap='round';
- var amp=o.andando?(correndo?18:13)*u:0;
+ var amp=(o.andando?(correndo?18:13)*u:0)*(0.38+0.62*perfil)/largura;
+ var levE=(o.andando&&!acao&&!pulando)?Math.max(0,Math.cos(passo))*(correndo?9:6)*u:0;
+ var levD=(o.andando&&!acao&&!pulando)?Math.max(0,-Math.cos(passo))*(correndo?9:6)*u:0;
  var peE=Math.sin(passo)*amp,peD=-Math.sin(passo)*amp;
  if(acao==='ajoelhar'){
   ctx.beginPath();ctx.moveTo(x-8*u,y-16*u);ctx.lineTo(x-10*u,y-3*u);ctx.lineTo(x-20*u,y-2*u);ctx.stroke();
@@ -767,14 +689,14 @@ function desenharBoneco(ctx,x,y,alt,o){
   ctx.beginPath();ctx.moveTo(x-7*u,y-30*u);ctx.lineTo(x-14*u,y-10*u);ctx.stroke();
   ctx.beginPath();ctx.moveTo(x+7*u,y-30*u);ctx.lineTo(x+12*u,y-14*u);ctx.stroke();
  }else{
-  ctx.beginPath();ctx.moveTo(x-7*u,y-34*u);ctx.lineTo(x-7*u+peE,y-3*u);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(x+7*u,y-34*u);ctx.lineTo(x+7*u+peD,y-3*u);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x-7*u,y-34*u);ctx.lineTo(x-7*u+peE,y-3*u-levE);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+7*u,y-34*u);ctx.lineTo(x+7*u+peD,y-3*u-levD);ctx.stroke();
  }
  ctx.fillStyle='#7a4a21';
  var sE=acao?[-20,20]:[-7+peE/u+3,7+peD/u+3];
  if(pulando)sE=[-14,12];
- ctx.beginPath();ctx.ellipse(x+sE[0]*u,y-(pulando?9:2)*u,7*u,3*u,0,0,7);ctx.fill();
- ctx.beginPath();ctx.ellipse(x+sE[1]*u,y-(pulando?13:2)*u,7*u,3*u,0,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(x+sE[0]*u,y-(pulando?9:2)*u-levE,7*u,3*u,0,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(x+sE[1]*u,y-(pulando?13:2)*u-levD,7*u,3*u,0,0,7);ctx.fill();
  // túnica balançando com o passo (Jesus: branca/creme com dobras)
  var topoY=y-72*u+baixa, baseY=y-24*u+baixa*0.35;
  var tecido=ctx.createLinearGradient(x-20*u,topoY,x+20*u,baseY);
@@ -790,15 +712,18 @@ function desenharBoneco(ctx,x,y,alt,o){
   ctx.fillStyle='#8a5a2e';ctx.fillRect(x-16*u+inclina*0.7,y-46*u+baixa*0.8,32*u,5*u);
  }
  // manto diagonal (Jesus vermelho barra dourada, Maria azul, João verde)
- if(o.manto){ctx.fillStyle=o.manto;ctx.beginPath();ctx.moveTo(x-15*u+inclina,y-74*u+baixa);ctx.lineTo(x-2*u+inclina,y-76*u+baixa);ctx.lineTo(x+18*u+balanco*0.4,y-28*u+baixa*0.35);ctx.lineTo(x+4*u+balanco*0.4,y-25*u+baixa*0.35);ctx.closePath();ctx.fill();
-  if(o.jesus){ctx.strokeStyle='#d9a441';ctx.lineWidth=2*u;ctx.beginPath();ctx.moveTo(x-2*u+inclina,y-76*u+baixa);ctx.lineTo(x+18*u+balanco*0.4,y-28*u+baixa*0.35);ctx.stroke();}}
+ var giroManto=ladoF*6*u;
+ if(o.manto){ctx.fillStyle=o.manto;ctx.beginPath();ctx.moveTo(x-15*u+inclina+giroManto,y-74*u+baixa);ctx.lineTo(x-2*u+inclina+giroManto,y-76*u+baixa);ctx.lineTo(x+18*u+balanco*0.4+giroManto,y-28*u+baixa*0.35);ctx.lineTo(x+4*u+balanco*0.4+giroManto,y-25*u+baixa*0.35);ctx.closePath();ctx.fill();
+  if(o.jesus){ctx.strokeStyle='#d9a441';ctx.lineWidth=2*u;ctx.beginPath();ctx.moveTo(x-2*u+inclina+giroManto,y-76*u+baixa);ctx.lineTo(x+18*u+balanco*0.4+giroManto,y-28*u+baixa*0.35);ctx.stroke();}}
  // madeira do trabalho (carpinteiro) na frente
  if(acao==='trabalhar'){
-  ctx.fillStyle='#b97e3f';ctx.fillRect(x+8*u,y-16*u,44*u,9*u);
-  ctx.fillStyle='#8a5a2e';ctx.fillRect(x+8*u,y-16*u,44*u,3*u);
-  var serragem=Math.max(0,Math.sin(J.tempo*9));
-  ctx.fillStyle='rgba(224,184,120,.9)';
-  for(var q=0;q<4;q++){ctx.beginPath();ctx.arc(x+(30+q*5)*u,y-(18+serragem*8+q*2)*u,1.8*u,0,7);ctx.fill();}
+  var impacto=Math.max(0,Math.sin(J.tempo*9));
+  var treme=impacto>0.92?(impacto-0.92)*22*u:0;
+  ctx.fillStyle='#b97e3f';ctx.fillRect(x+8*u,y-16*u+treme,44*u,9*u);
+  ctx.fillStyle='#8a5a2e';ctx.fillRect(x+8*u,y-16*u+treme,44*u,3*u);
+  ctx.fillStyle='#6b4a2e';ctx.fillRect(x+12*u,y-7*u,6*u,7*u);ctx.fillRect(x+42*u,y-7*u,6*u,7*u);
+  if(impacto>0.85){ctx.fillStyle='rgba(224,184,120,.95)';
+   for(var q=0;q<5;q++){ctx.beginPath();ctx.arc(x+(28+q*5)*u,y-(18+(impacto-0.85)*46+q*2)*u,1.9*u,0,7);ctx.fill();}}
  }
  // braços por estado
  ctx.strokeStyle=o.cor||'#fff';ctx.lineWidth=10*u;
@@ -815,7 +740,9 @@ function desenharBoneco(ctx,x,y,alt,o){
  }
  else if(pulando){maoE=[x-28*u,y-88*u];maoD=[x+28*u,y-88*u];}
  else{var ampB=o.andando?(correndo?11:7)*u:0;
-  maoE=[x-24*u-Math.sin(passo)*ampB,y-40*u+baixa];maoD=[x+24*u+Math.sin(passo)*ampB,y-40*u+baixa];}
+  var balB=Math.sin(passo)*ampB*(0.4+1.5*perfil)*ladoF/largura;
+  maoE=[x-24*u-Math.sin(passo)*ampB*0.5+balB,y-40*u+baixa];
+  maoD=[x+24*u+Math.sin(passo)*ampB*0.5-balB,y-40*u+baixa];}
  ctx.beginPath();ctx.moveTo(x-15*u+inclina,y-70*u+baixa);ctx.lineTo(maoE[0],maoE[1]);ctx.stroke();
  ctx.beginPath();ctx.moveTo(x+15*u+inclina,y-70*u+baixa);ctx.lineTo(maoD[0],maoD[1]);ctx.stroke();
  ctx.fillStyle='#e8b184';
@@ -825,19 +752,54 @@ function desenharBoneco(ctx,x,y,alt,o){
  if(acao==='comer'){ctx.fillStyle='#e0a458';ctx.beginPath();ctx.ellipse(maoD[0]+4*u,maoD[1]-3*u,9*u,6*u,-0.4,0,7);ctx.fill();}
  if(acao==='trabalhar'){ctx.strokeStyle='#7a4a21';ctx.lineWidth=4*u;ctx.beginPath();ctx.moveTo(maoD[0],maoD[1]);ctx.lineTo(maoD[0]+12*u,maoD[1]+10*u);ctx.stroke();
   ctx.fillStyle='#8d99a6';ctx.fillRect(maoD[0]+8*u,maoD[1]+4*u,13*u,7*u);}
- // cabeça/cabelo (de costas) ou véu
+ // cabeca 360: cabelo comprido atras dos ombros; virando,
+ // o rosto aparece (perfil com nariz, frente com barba/olhos)
  if(o.veu){ctx.fillStyle=o.manto;ctx.beginPath();ctx.moveTo(x-15*u+inclina,cabecaY-10*u);ctx.quadraticCurveTo(x+inclina,cabecaY-22*u,x+15*u+inclina,cabecaY-10*u);ctx.lineTo(x+18*u,y-52*u+baixa);ctx.quadraticCurveTo(x,y-44*u+baixa,x-18*u,y-52*u+baixa);ctx.closePath();ctx.fill();}
  else{
-  ctx.fillStyle='#e8b184';ctx.beginPath();ctx.arc(x+inclina,cabecaY,13*u,0,7);ctx.fill();
-  ctx.fillStyle=o.jesus?'#6b3d1e':'#4a2f18';
+  var corCabelo=o.jesus?'#6b3d1e':'#4a2f18';
   var cabeloBaixo=o.jesus?y-58*u+baixa:y-66*u+baixa;
+  // massa do cabelo (costas cheia; frente so laterais/topos)
+  ctx.fillStyle=corCabelo;
+  ctx.beginPath();ctx.arc(x+inclina,cabecaY-3*u,14.5*u,Math.PI,0);
+  ctx.lineTo(x+14.5*u+inclina+balanco*0.3,cabeloBaixo);
+  ctx.quadraticCurveTo(x+inclina,cabeloBaixo+7*u,x-14.5*u+inclina+balanco*0.3,cabeloBaixo);
+  ctx.closePath();ctx.fill();
+  // rosto: largura e posicao seguem o giro
+  var rostoL=13*u*Math.max(frenteF,perfil*0.55);
+  var rostoX=x+inclina+ladoF*6.5*u;
+  if(rostoL>1.2*u){
+   ctx.fillStyle='#e8b184';
+   ctx.beginPath();ctx.ellipse(rostoX,cabecaY+1*u,rostoL,12.5*u,0,0,7);ctx.fill();
+   // nariz de perfil
+   if(perfil>0.45){ctx.beginPath();ctx.ellipse(rostoX+ladoF*(rostoL+1.5*u),cabecaY+2*u,3*u,4.5*u,0,0,7);ctx.fill();}
+   // barba (Jesus) cresce virando pra frente
+   if(o.jesus&&frenteF>0.12){
+    ctx.fillStyle=corCabelo;
+    ctx.beginPath();ctx.ellipse(rostoX,cabecaY+10*u,rostoL*0.82,10*u*frenteF+3*u,0,0,Math.PI);ctx.fill();
+    ctx.beginPath();ctx.ellipse(rostoX,cabecaY+7*u,rostoL*0.6,4.5*u,0,0,Math.PI);ctx.fill();
+   }
+   // olhos so de frente (quase frente ja mostra os dois)
+   if(frenteF>0.45){
+    ctx.fillStyle='#2b1d12';
+    var olhoD=rostoL*0.42;
+    ctx.beginPath();ctx.arc(rostoX-olhoD,cabecaY-1*u,1.7*u,0,7);ctx.fill();
+    ctx.beginPath();ctx.arc(rostoX+olhoD,cabecaY-1*u,1.7*u,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(90,50,25,.75)';ctx.lineWidth=1.4*u;
+    ctx.beginPath();ctx.moveTo(rostoX,cabecaY+1*u);ctx.lineTo(rostoX-1*u,cabecaY+5*u);ctx.stroke();
+   }else if(perfil>0.6){
+    ctx.fillStyle='#2b1d12';
+    ctx.beginPath();ctx.arc(rostoX+ladoF*rostoL*0.35,cabecaY-1*u,1.6*u,0,7);ctx.fill();
+   }
+  }
+  // topo do cabelo por cima da testa + fios balancando
+  ctx.fillStyle=corCabelo;
   ctx.beginPath();ctx.arc(x+inclina,cabecaY-4*u,14*u,Math.PI,0);
-  ctx.lineTo(x+14*u+inclina+balanco*0.3,cabeloBaixo);ctx.quadraticCurveTo(x+inclina,cabeloBaixo+7*u,x-14*u+inclina+balanco*0.3,cabeloBaixo);ctx.closePath();ctx.fill();
-  if(o.jesus){ctx.strokeStyle='rgba(43,29,18,.5)';ctx.lineWidth=1.5*u;
+  ctx.quadraticCurveTo(x+inclina,cabecaY-(9+5*frenteF)*u,x-14*u+inclina,cabecaY-4*u);
+  ctx.closePath();ctx.fill();
+  if(o.jesus){ctx.strokeStyle='rgba(43,29,18,.45)';ctx.lineWidth=1.5*u;
    [-8,0,8].forEach(function(dx){ctx.beginPath();ctx.moveTo(x+dx*u+inclina,cabecaY-15*u);ctx.quadraticCurveTo(x+dx*1.2*u+inclina+balanco*0.3,cabecaY+4*u,x+dx*u+inclina+balanco*0.3,cabeloBaixo-2*u);ctx.stroke();});}
-  if(o.frente){ctx.fillStyle='#6b3d1e';ctx.beginPath();ctx.ellipse(x+inclina,cabecaY+12*u,9*u,11*u,0,0,Math.PI);ctx.fill();
-   ctx.fillStyle='#2b1d12';ctx.beginPath();ctx.arc(x-5*u+inclina,cabecaY-1*u,1.7*u,0,7);ctx.arc(x+5*u+inclina,cabecaY-1*u,1.7*u,0,7);ctx.fill();}
  }
+ ctx.restore();
 }
 // ----- loop / movimento (sinais do modelo construído) -----
 function quadro(t,minhaSessao){
@@ -849,29 +811,38 @@ function quadro(t,minhaSessao){
   var jx=J.joy.x,jy=J.joy.y;
   if(J.acao&&performance.now()>=J.acaoAte){J.acao=null;J.orandoAte=0;}
   if(J.acao){jx=0;jy=0;} // ajoelhar/comer/trabalhar: corpo parado na ação
-  var vel=J.correr?8.6:5.2;
-  // física do andar: acelera e freia suave, nunca desliza nem trava seco
-  var suav=Math.min(1,dt*(J.correr?7:9));
-  J.velX+=(jx*vel-J.velX)*suav;
-  J.velY+=(jy*vel*0.72-J.velY)*suav;
-  if(Math.abs(J.velX)<0.05&&!jx)J.velX=0;
-  if(Math.abs(J.velY)<0.05&&!jy)J.velY=0;
+  var vel=J.correr?10.5:6.2;
+  // 360 + mapa livre: joystick anda em relacao a camera
+  // (pra cima = pra onde a camera olha), diagonal normalizada,
+  // acelera/freia suave. Jesus vira o corpo pro lado que anda
+  // no caminho curto; camera livre nao gira sozinha atras dele.
+  var mag=Math.hypot(jx,jy);if(mag>1){jx/=mag;jy/=mag;}
+  var sen=Math.sin(J.camAngulo),cos=Math.cos(J.camAngulo);
+  var alvoX=(jx*cos-jy*sen)*vel;   // direita da camera + frente
+  var alvoY=(jx*sen+jy*cos)*vel;
+  var suav=Math.min(1,dt*(J.correr?6.5:9));
+  J.velX+=(alvoX-J.velX)*suav;
+  J.velY+=(alvoY-J.velY)*suav;
+  if(Math.abs(J.velX)<0.05&&!jx&&!jy)J.velX=0;
+  if(Math.abs(J.velY)<0.05&&!jx&&!jy)J.velY=0;
+  J.velLado=J.velX*cos+J.velY*sen; // inclinacao do tronco na tela
   J.andando=Math.hypot(J.velX,J.velY)>0.35;
   if(J.andando){
-   J.x=clamp(J.x+J.velX*dt,-34,34);J.y=clamp(J.y+J.velY*dt,-22,22);
-   J.passo+=dt*Math.hypot(J.velX,J.velY)*(J.correr?1.55:1.75);
-   J.dir=J.velX<-0.3?-1:(J.velX>0.3?1:J.dir);J.enrolando=0;
+   J.x+=J.velX*dt;J.y+=J.velY*dt; // mapa livre: sem limite
+   J.passo+=dt*Math.hypot(J.velX,J.velY)*(J.correr?1.5:1.7);
+   var alvoAng=Math.atan2(J.velY,J.velX);
+   var giro=difAngulo(alvoAng,J.jesusAngulo);
+   var maxGiro=dt*(J.correr?7:9);
+   J.jesusAngulo+=clamp(giro,-maxGiro,maxGiro);
+   J.dir=Math.cos(J.jesusAngulo)<0?-1:1;J.enrolando=0;
   }else if(!J.acao)J.enrolando+=dt;
+  // inercia do arrasto: camera desliza e para suave
+  if(!J.arrasto&&Math.abs(J.camVel)>0.001){
+   J.camAngulo+=J.camVel*dt;
+   J.camVel*=Math.exp(-dt*3.2);
+  }
   if(J.altura>0||J.vy>0){J.altura+=J.vy*dt;J.vy-=7.5*dt;
    if(J.altura<=0){J.altura=0;J.vy=0;J.pousoAte=performance.now()+160;}}
-  J.seguidores.forEach(function(s){
-   var tx=J.x+s.dx,ty=J.y+s.dy,d=Math.hypot(tx-s.x,ty-s.y);
-   if(d>0.25){var v=Math.min(d,vel*0.94*dt);s.x+=(tx-s.x)/d*v;s.y+=(ty-s.y)/d*v;s.passo+=dt*(J.correr?12:8.5);}
-  });
-  var mudou=false;
-  J.itens.forEach(function(item){if(!item.pego&&Math.hypot(J.x-item.x,J.y-item.y)<2.1){item.pego=true;J.coletados++;mudou=true;aviso('Pegou: '+(MISSOES[J.missao].itemNome||'item'));}});
-  J.moedasRegiao.forEach(function(moeda){if(!moeda.pega&&Math.hypot(J.x-moeda.x,J.y-moeda.y)<2){moeda.pega=true;J.moedas+=5;mudou=true;aviso('+5 moedas');}});
-  var pode=podeEnsinar();if(mudou||J.andando||pode!==J.podiaEnsinar){J.podiaEnsinar=pode;atualizarHud();}
   salvarSnapshot(false);
  }
  try{desenhar();}catch(e){if(window.console)console.error('Ministério leve:',e);}
@@ -898,39 +869,22 @@ function montarOverlay(){
  injetarCss();
  var tela=el('div','jj-tela');tela.id='jogo-jesus-tela';
  var canvas=el('canvas','jj-canvas');canvas.id='jj-canvas';tela.appendChild(canvas);
- var card=el('div','jj-card');
- var livro=el('span','jj-card-livro');livro.innerHTML=ICO_LIVRO_ABERTO;card.appendChild(livro);
- var textos=el('div','jj-card-textos');
- var titulo=el('h2');textos.appendChild(titulo);
- var objetivo=el('div','jj-card-obj');objetivo.innerHTML=ICO_PINO;
- var objetivoTexto=el('span');objetivo.appendChild(objetivoTexto);textos.appendChild(objetivo);
- card.appendChild(textos);
- tela.appendChild(card);
  var pause=el('button','jj-pause');pause.type='button';pause.id='jj-pause';
  pause.setAttribute('aria-label','Pausar');pause.title='Pausar';
  pause.innerHTML='<i></i><i></i>';tela.appendChild(pause);
- var logo=el('div','jj-logo');logo.innerHTML=ICO_POMBA+'<b>Ministério de Jesus</b><small>REDE CRISTÃ</small>';tela.appendChild(logo);
  var dir=el('div','jj-topo-dir');
- var pilulaRelogio=el('span','jj-pilula relogio');pilulaRelogio.innerHTML=ICO_RELOGIO;
- var relogio=el('span','', '0:00');pilulaRelogio.appendChild(relogio);dir.appendChild(pilulaRelogio);
- var pilulaMoedas=el('span','jj-pilula');
- var moedaIco=el('span','jj-moeda-ico','✚');pilulaMoedas.appendChild(moedaIco);
- var moedas=el('span');pilulaMoedas.appendChild(moedas);dir.appendChild(pilulaMoedas);
  var pilulaLouvor=el('span','jj-pilula branca');
  var mic=el('button');mic.type='button';mic.id='jj-mic';mic.innerHTML=ICO_MIC;
  mic.setAttribute('aria-label','Narrador: ligar ou desligar');pilulaLouvor.appendChild(mic);
  var louvor=el('button');louvor.type='button';louvor.id='jj-louvor';
  louvor.textContent='Louvor';louvor.setAttribute('aria-label','Louvor: pausar ou retomar');
  pilulaLouvor.appendChild(louvor);dir.appendChild(pilulaLouvor);tela.appendChild(dir);
- var chat=el('div','jj-chat');
- var chatBalao=el('div','jj-chat-balao');chat.appendChild(chatBalao);
- tela.appendChild(chat);
  var joy=el('div','jj-joy');joy.id='jj-joy';var knob=el('div','jj-knob');joy.appendChild(knob);tela.appendChild(joy);
  var botoes=el('div','jj-botoes');
  botoes.innerHTML='<button type="button" class="jj-btn" id="jj-correr" aria-label="Correr">'+ICO_CORRER+'<span>Correr</span></button>'
   +'<button type="button" class="jj-btn" id="jj-orar" aria-label="Orar">'+ICO_ORAR+'<span>Orar</span></button>'
   +'<button type="button" class="jj-btn" id="jj-pular" aria-label="Pular">'+ICO_PULAR+'<span>Pular</span></button>'
-  +'<button type="button" class="jj-btn" id="jj-ensinar" aria-label="Ensinar">'+ICO_ENSINAR+'<span>Ensinar</span></button>';
+  +'<button type="button" class="jj-btn" id="jj-ensinar" aria-label="Trabalhar">'+ICO_TRABALHAR+'<span>Trabalhar</span></button>';
  tela.appendChild(botoes);
  var avisoEl=el('div','jj-aviso');tela.appendChild(avisoEl);
  var virar=el('div','jj-virar');
@@ -938,7 +892,7 @@ function montarOverlay(){
  tela.appendChild(virar);
  var painel=el('div','jj-painel');painel.id='jj-painel';tela.appendChild(painel);
  document.body.appendChild(tela);
- return{tela:tela,canvas:canvas,titulo:titulo,objetivo:objetivoTexto,moedas:moedas,relogio:relogio,pause:pause,louvor:louvor,mic:mic,chatBalao:chatBalao,joy:joy,knob:knob,
+ return{tela:tela,canvas:canvas,pause:pause,louvor:louvor,mic:mic,joy:joy,knob:knob,
   correr:botoes.querySelector('#jj-correr'),orar:botoes.querySelector('#jj-orar'),
   pular:botoes.querySelector('#jj-pular'),ensinar:botoes.querySelector('#jj-ensinar'),
   botoes:[botoes.querySelector('#jj-correr'),botoes.querySelector('#jj-orar'),botoes.querySelector('#jj-pular'),botoes.querySelector('#jj-ensinar')],
@@ -949,7 +903,7 @@ function ligarControles(){
  els.pause.onclick=function(){abrirPause();};
  els.louvor.onclick=function(){try{if(window.RC_MIDIA)window.RC_MIDIA.alternarPausa();}catch(e){}};
  els.mic.onclick=function(){try{localStorage.setItem('rc_narrador_jogos',narradorLigado()?'0':'1');}catch(e){}if(!narradorLigado())pararVoz();aviso('Narrador '+(narradorLigado()?'ligado':'desligado'));};
- els.ensinar.onclick=function(){concluirMissao();};
+ els.ensinar.onclick=function(){trabalhar();};
  els.orar.onclick=function(){orar();};
  els.pular.addEventListener('pointerdown',function(e){e.preventDefault();pular();});
  function segurar(btn,fn){
@@ -959,6 +913,41 @@ function ligarControles(){
   btn.addEventListener('pointercancel',desligar);btn.addEventListener('lostpointercapture',desligar);
  }
  segurar(els.correr,function(v){if(J)J.correr=v;});
+ // Camera 360 no dedo (David, 28/12/2026): arrastar na tela
+ // gira em volta do Jesus (horizontal = volta completa,
+ // vertical = sobe/desce o olhar), com inercia suave ao soltar.
+ // Dedo proprio (pointerId): gira junto com joystick/botoes,
+ // nunca rouba nem fica preso (solta em up/cancel/blur/pause).
+ els.canvas.addEventListener('pointerdown',function(e){
+  if(!J||J.pausado||J.cutscene||J.arrasto)return;
+  e.preventDefault();
+  try{els.canvas.setPointerCapture(e.pointerId);}catch(err){}
+  J.arrasto={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()};
+  J.camVel=0;
+ });
+ els.canvas.addEventListener('pointermove',function(e){
+  if(!J||!J.arrasto||J.arrasto.id!==e.pointerId)return;
+  e.preventDefault();
+  var agora=performance.now();
+  var dx=e.clientX-J.arrasto.x,dy=e.clientY-J.arrasto.y;
+  var dtm=Math.max(8,agora-J.arrasto.t)/1000;
+  J.camAngulo+=dx*0.0082;                 // ~770px = volta 360
+  J.camAltura=clamp(J.camAltura+dy*0.00065,0.24,0.58);
+  J.camVel=clamp(dx*0.0082/dtm,-4.5,4.5); // inercia ao soltar
+  J.arrasto.x=e.clientX;J.arrasto.y=e.clientY;J.arrasto.t=agora;
+  J.enrolando=0;
+ });
+ function soltarArrasto(e){
+  if(J&&J.arrasto&&J.arrasto.id===e.pointerId){
+   if(performance.now()-J.arrasto.t>90)J.camVel=0; // parado: sem voo
+   J.arrasto=null;
+  }
+ }
+ els.canvas.addEventListener('pointerup',soltarArrasto);
+ els.canvas.addEventListener('pointercancel',soltarArrasto);
+ els.canvas.addEventListener('lostpointercapture',soltarArrasto);
+ window.addEventListener('pointerup',soltarArrasto);
+ window.addEventListener('pointercancel',soltarArrasto);
  // joystick padrão da matriz: analógico, zona morta, nunca preso
  var joyCentro=null;
  function moverJoy(e){
@@ -977,7 +966,7 @@ function ligarControles(){
  els.joy.addEventListener('lostpointercapture',soltarJoy);
  window.addEventListener('pointerup',soltarJoy);
  window.addEventListener('pointercancel',soltarJoy);
- window.addEventListener('blur',soltarControles);
+ window.addEventListener('blur',soltarTudo);
  window.addEventListener('resize',redimensionar);
  window.addEventListener('orientationchange',redimensionar);
  document.addEventListener('visibilitychange',aoVisibilidade);
@@ -986,7 +975,7 @@ function ligarControles(){
  document.addEventListener('keyup',teclaCima);
  els.virar.onclick=function(){tentarDeitado();};
 }
-function aoVisibilidade(){if(document.hidden){salvarSnapshot(true);soltarControles();}else redimensionar();}
+function aoVisibilidade(){if(document.hidden){salvarSnapshot(true);soltarTudo();}else redimensionar();}
 function aoSairPagina(){salvarSnapshot(true);}
 function teclaBaixo(e){
  if(!J)return;var k=e.key.toLowerCase();
@@ -994,6 +983,7 @@ function teclaBaixo(e){
  else if(k==='arrowdown'||k==='s')J.joy.y=1;else if(k==='arrowup'||k==='w')J.joy.y=-1;
  else if(k==='shift')J.correr=true;
  else if(k===' '){e.preventDefault();pular();}
+ else if(k==='q')J.camAngulo-=0.14;else if(k==='e')J.camAngulo+=0.14;
  else if(k==='o')orar();else if(k==='c')comer();else if(k==='t')trabalhar();
  else if(k==='escape'||k==='p'){if(J.pausado){J.pausado=false;esconderPainel();}else abrirPause();}
 }
@@ -1012,12 +1002,16 @@ function abrirJogoJesus(missaoInicial,estadoRestaurar){
     pontos:pontosNormalizados(p),moedas:p.moedas||0,coletados:0,itens:[],moedasRegiao:[],
     seguidores:[],alvo:{x:16,y:6},tema:temaMissao(MISSOES[missaoInicial]),
     joy:{x:0,y:0,id:null},correr:false,pausado:false,cutscene:false,rodando:true,
-    tempo:0,tempoMissao:0,enrolando:0,ultimoQuadro:0,ultimoSnapshot:0,orandoAte:0,ensinandoAte:0,acao:null,acaoAte:0,velX:0,velY:0,pousoAte:0};
+    tempo:0,tempoMissao:0,enrolando:0,ultimoQuadro:0,ultimoSnapshot:0,orandoAte:0,ensinandoAte:0,acao:null,acaoAte:0,velX:0,velY:0,velLado:0,pousoAte:0,
+    jesusAngulo:-Math.PI/2,camAngulo:0,camAltura:0.42,camVel:0,arrasto:null};
  J.els=montarOverlay();J.ctx=J.els.canvas.getContext('2d');
  prepararRegiao(missaoInicial);
  if(estadoRestaurar&&typeof estadoRestaurar==='object'){
-  if(isFinite(estadoRestaurar.x))J.x=clamp(estadoRestaurar.x,-34,34);
-  if(isFinite(estadoRestaurar.y))J.y=clamp(estadoRestaurar.y,-22,22);
+  if(isFinite(estadoRestaurar.x))J.x=clamp(estadoRestaurar.x,-100000,100000);
+  if(isFinite(estadoRestaurar.y))J.y=clamp(estadoRestaurar.y,-100000,100000);
+  if(isFinite(estadoRestaurar.camAngulo))J.camAngulo=estadoRestaurar.camAngulo;
+  if(isFinite(estadoRestaurar.camAltura))J.camAltura=clamp(estadoRestaurar.camAltura,0.24,0.58);
+  if(isFinite(estadoRestaurar.jesusAngulo))J.jesusAngulo=estadoRestaurar.jesusAngulo;
   if(isFinite(estadoRestaurar.pontos))J.pontos=Math.max(0,estadoRestaurar.pontos);
   if(isFinite(estadoRestaurar.moedas))J.moedas=Math.max(0,estadoRestaurar.moedas);
   if(Array.isArray(estadoRestaurar.itensPegos))J.itens.forEach(function(item,i){item.pego=!!estadoRestaurar.itensPegos[i];});
@@ -1027,17 +1021,17 @@ function abrirJogoJesus(missaoInicial,estadoRestaurar){
  }
  ligarControles();redimensionar();tentarDeitado();
  setTimeout(redimensionar,150);setTimeout(redimensionar,600);
- falar(MISSOES[J.missao].titulo+'. '+MISSOES[J.missao].objetivo,'Narrador');
+ aviso('Arraste o dedo: câmera 360°');
  requestAnimationFrame(function(t){quadro(t,minhaSessao);});
 }
 function fecharJogoJesus(salvar,opcoes){
  if(!J)return;
  if(salvar)salvarJogo();
- J.rodando=false;sessaoJesus++;pararVoz();soltarControles();
+ J.rodando=false;sessaoJesus++;pararVoz();soltarTudo();
  if(!(opcoes&&opcoes.manterSnapshot))limparSnapshot();
  window.removeEventListener('resize',redimensionar);
  window.removeEventListener('orientationchange',redimensionar);
- window.removeEventListener('blur',soltarControles);
+ window.removeEventListener('blur',soltarTudo);
  document.removeEventListener('visibilitychange',aoVisibilidade);
  window.removeEventListener('pagehide',aoSairPagina);
  document.removeEventListener('keydown',teclaBaixo);

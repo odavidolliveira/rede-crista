@@ -282,23 +282,47 @@ async function main() {
   const telaJesus = await esperar(() =>
     d.querySelector('.jj-tela'), 'jesus: tela gamer abre');
   ok(!!telaJesus, 'jesus: tela gamer abre pelo Jogar do criador');
-  ok(!!d.querySelector('.jj-pause') && !!d.querySelector('.jj-card') &&
-     texto(d.querySelector('.jj-card')).length > 3,
-    'jesus tela gamer: pause apenas + descricao da missao');
-  ok(texto(d.querySelector('.jj-logo')).includes('Ministério de Jesus') &&
-     texto(d.querySelector('.jj-topo-dir')).includes('Louvor'),
-    'jesus tela gamer: logo + cronometro/moedas/Louvor no topo');
-  ok(!texto(d.querySelector('.jj-chat-balao')).includes('vamos juntos') &&
-     !!d.querySelector('.jj-joy') && !d.querySelector('.jj-lapis'),
-    'jesus tela gamer: so Jesus, sem fala da Maria, joystick no lugar, sem lapis');
+  ok(!!d.querySelector('.jj-pause') && !d.querySelector('.jj-card') &&
+     !d.querySelector('.jj-logo'),
+    'jesus campo limpo: pause apenas, sem card de missao nem logo');
+  ok(texto(d.querySelector('.jj-topo-dir')).includes('Louvor'),
+    'jesus campo limpo: Louvor no topo');
+  ok(!!d.querySelector('.jj-joy') && !d.querySelector('.jj-lapis') &&
+     !d.querySelector('.jj-chat-balao'),
+    'jesus campo limpo: so Jesus, joystick no lugar, sem lapis nem fala');
   ok(['jj-ensinar','jj-orar','jj-correr','jj-pular']
        .every(id => !!d.getElementById(id)),
-    'jesus tela gamer: 4 botoes Ensinar/Orar/Correr/Pular');
+    'jesus campo limpo: 4 botoes Trabalhar/Orar/Correr/Pular');
+  // 360 no dedo + mapa livre: arrastar gira a camera em volta
+  // do Jesus e o joystick anda em relacao a camera, sem limite.
+  const canvasJesus = d.getElementById('jj-canvas');
+  const dedo = (tipo, x, y) => {
+    const ev = new w.MouseEvent(tipo, { bubbles: true, clientX: x, clientY: y });
+    Object.defineProperty(ev, 'pointerId', { value: 77 });
+    canvasJesus.dispatchEvent(ev);
+  };
+  const camAntes = w.eval('JOGO_JESUS_DADOS.estado().camAngulo');
+  dedo('pointerdown', 100, 200); dedo('pointermove', 500, 200); dedo('pointerup', 500, 200);
+  const camDepois = w.eval('JOGO_JESUS_DADOS.estado().camAngulo');
+  ok(Math.abs(camDepois - camAntes) > 3,
+    'jesus 360: arrastar o dedo gira a camera em volta');
+  w.eval('JOGO_JESUS_DADOS.estado().joy.y = -1');
+  await dormir(500);
+  const andouLivre = w.eval('Math.hypot(JOGO_JESUS_DADOS.estado().x,' +
+    'JOGO_JESUS_DADOS.estado().y)');
+  w.eval('JOGO_JESUS_DADOS.estado().joy.y = 0');
+  ok(andouLivre > 0.5, 'jesus 360: joystick anda no mapa livre');
   const pauseJesus = d.querySelector('.jj-pause');
   if (pauseJesus) pauseJesus.click();
   await dormir(200);
+  const menuJesus = texto(d.querySelector('.jj-painel'));
+  ok(menuJesus.includes('Continuar') && menuJesus.includes('Regras') &&
+     menuJesus.includes('louvor') && menuJesus.includes('Salvar') &&
+     menuJesus.includes('Avise o criador') &&
+     !menuJesus.includes('Comer') && !menuJesus.includes('Trabalhar'),
+    'jesus: menu original da matriz, sem Comer/Trabalhar');
   const sairJesus = botaoTexto(d.querySelector('.jj-tela'), 'Sair', true);
-  ok(!!sairJesus, 'jesus tela gamer: Sair no Menu Cristao do pause');
+  ok(!!sairJesus, 'jesus campo limpo: Sair no Menu Cristao do pause');
   if (sairJesus) sairJesus.click();
   await esperar(() => biblioteca('jesus'), 'jesus: biblioteca volta');
   ok(biblioteca('jesus'), 'jesus: saiu da tela gamer, capa de volta');
