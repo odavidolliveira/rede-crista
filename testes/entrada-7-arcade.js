@@ -285,14 +285,35 @@ async function main() {
   ok(!!d.querySelector('.jj-pause') && !d.querySelector('.jj-card') &&
      !d.querySelector('.jj-logo'),
     'jesus campo limpo: pause apenas, sem card de missao nem logo');
-  ok(texto(d.querySelector('.jj-topo-dir')).includes('Louvor'),
-    'jesus campo limpo: Louvor no topo');
+  ok(!d.getElementById('jj-louvor') && !d.getElementById('jj-mic') &&
+     !texto(d.querySelector('.jj-tela')).includes('Louvor'),
+    'jesus campo limpo: sem Louvor nem audio no topo');
   ok(!!d.querySelector('.jj-joy') && !d.querySelector('.jj-lapis') &&
      !d.querySelector('.jj-chat-balao'),
     'jesus campo limpo: so Jesus, joystick no lugar, sem lapis nem fala');
   ok(['jj-ensinar','jj-orar','jj-correr','jj-pular']
        .every(id => !!d.getElementById(id)),
-    'jesus campo limpo: 4 botoes Trabalhar/Orar/Correr/Pular');
+    'jesus campo limpo: 4 botoes Acao/Orar/Correr/Pular');
+  // Botao Acao multiplo (David): sem situacao fica "Acao";
+  // perto de uma situacao vira a acao necessaria (Comer etc.).
+  const btnAcao = d.getElementById('jj-ensinar');
+  ok(texto(btnAcao).includes('Ação'),
+    'jesus: botao Acao sem situacao no campo limpo');
+  w.eval('JOGO_JESUS_DADOS.estado().situacoes=' +
+    '[{acao:"comer",x:JOGO_JESUS_DADOS.estado().x,' +
+    'y:JOGO_JESUS_DADOS.estado().y,raio:4}]');
+  await dormir(350);
+  ok(texto(btnAcao).includes('Comer') &&
+     btnAcao.dataset.acao === 'comer',
+    'jesus: Acao vira Comer perto da situacao');
+  btnAcao.click();
+  ok(w.eval('JOGO_JESUS_DADOS.estado().acao') === 'comer',
+    'jesus: tocar faz a acao necessaria (comer)');
+  w.eval('JOGO_JESUS_DADOS.estado().situacoes=[];' +
+    'JOGO_JESUS_DADOS.estado().acao=null');
+  await dormir(350);
+  ok(texto(btnAcao).includes('Ação'),
+    'jesus: sem situacao volta pra Acao');
   // 360 no dedo + mapa livre: arrastar gira a camera em volta
   // do Jesus e o joystick anda em relacao a camera, sem limite.
   const canvasJesus = d.getElementById('jj-canvas');
@@ -312,12 +333,24 @@ async function main() {
     'JOGO_JESUS_DADOS.estado().y)');
   w.eval('JOGO_JESUS_DADOS.estado().joy.y = 0');
   ok(andouLivre > 0.5, 'jesus 360: joystick anda no mapa livre');
+  // Sair e voltar pro app sem entrar na mao (David): snapshot
+  // grava posicao/camera e o marcador rc_jogo_aberto continua
+  // JSON do index (texto puro apagava o marcador).
+  w.eval('JOGO_JESUS_DADOS.snapshot.salvar(true)');
+  const marcadorJesus = JSON.parse(
+    w.localStorage.getItem('rc_jogo_aberto') || 'null');
+  const snapJesus = JSON.parse(
+    w.localStorage.getItem('rc_jogo_em_andamento') || 'null');
+  ok(marcadorJesus && marcadorJesus.id === 'jesus' &&
+     snapJesus && snapJesus.jogo === 'jesus' &&
+     typeof snapJesus.estado.x === 'number',
+    'jesus: snapshot + marcador JSON pra voltar direto');
   const pauseJesus = d.querySelector('.jj-pause');
   if (pauseJesus) pauseJesus.click();
   await dormir(200);
   const menuJesus = texto(d.querySelector('.jj-painel'));
   ok(menuJesus.includes('Continuar') && menuJesus.includes('Regras') &&
-     menuJesus.includes('louvor') && menuJesus.includes('Salvar') &&
+     !/louvor/i.test(menuJesus) && menuJesus.includes('Salvar') &&
      menuJesus.includes('Avise o criador') &&
      !menuJesus.includes('Comer') && !menuJesus.includes('Trabalhar'),
     'jesus: menu original da matriz, sem Comer/Trabalhar');

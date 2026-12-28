@@ -2502,7 +2502,7 @@ function carregarArquivoVoz(arquivo){
  liberarVozesGravadas(arquivo); // grupo anterior sai da memoria
  var promessa=new Promise(function(resolve){
   var sc=document.createElement('script');
-  sc.src=arquivo+'.js';
+  sc.src=arquivo+'.js?v='+(window.VERSAO_ARQUIVOS_JOGOS||137);
   sc.onload=function(){ arquivoVozAtual=arquivo; resolve(true); };
   sc.onerror=function(){ resolve(false); };
   document.head.appendChild(sc);
@@ -2607,7 +2607,7 @@ function falarCutsceneAparelho(texto,quem){
     partes.forEach(function(parte,indice){
      var u=new SpeechSynthesisUtterance(parte);
      u.lang=(voz&&/^pt/i.test(voz.lang||''))?voz.lang:'pt-BR';
-     u.rate=0.88; u.pitch=1; u.volume=1; // ritmo calmo, volume cheio
+     u.rate=0.9; u.pitch=0.94; u.volume=1; // narrador voz suave (matriz)
      if(voz) u.voice=voz;
      if(indice===partes.length-1){
       u.onend=u.onerror=function(){

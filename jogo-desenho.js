@@ -408,7 +408,6 @@ var CSS_JD=[
 '.jdes-voltar,.jdes-microfone-topo,.jdes-musica-topo,.jdes-pausar-topo{width:42px;height:42px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.92);color:#5c3405;font-size:17px;cursor:pointer;line-height:1}',
 '@media (prefers-reduced-motion: reduce){.jdes-tela *{animation:none!important;transition:none!important}}',
 // Partida numa tela so, lousa proporcional e botoes grandes
-'.jdes-tela{height:100dvh}',
 '.jdes-topo{padding:8px 10px 4px;gap:7px}.jdes-titulo{font-size:15px;line-height:1.15}.jdes-subtitulo{font-size:10.5px}',
 '.jdes-voltar,.jdes-microfone-topo,.jdes-musica-topo,.jdes-pausar-topo{width:48px;height:48px;font-size:19px}',
 '.jdes-voltar{font-size:28px}',

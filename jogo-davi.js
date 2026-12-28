@@ -2335,7 +2335,7 @@ function carregarArquivoVoz(arquivo){
  liberarVozesGravadas(arquivo); // grupo anterior sai da memoria
  var promessa=new Promise(function(resolve){
   var sc=document.createElement('script');
-  sc.src=arquivo+'.js';
+  sc.src=arquivo+'.js?v='+(window.VERSAO_ARQUIVOS_JOGOS||137);
   sc.onload=function(){ arquivoVozAtual=arquivo; resolve(true); };
   sc.onerror=function(){ resolve(false); };
   document.head.appendChild(sc);
@@ -2425,7 +2425,7 @@ function falarCutsceneAparelho(texto,quem){
     u.lang='pt-BR'; u.volume=1;
     // ritmo de conversa (0.88 era lento e arrastado); tom muda so um
     // pouquinho por personagem, sem virar desenho animado
-    u.rate=0.97; u.pitch=1;
+    u.rate=0.9; u.pitch=0.94; // narrador voz suave (matriz)
     if(quem==='SAUL'){ u.rate=0.93; u.pitch=0.88; }
     else if(quem==='DAVI'){ u.pitch=0.96; }
     else if(quem==='MICAL'||quem==='JÔNATAS'){ u.pitch=1.06; }

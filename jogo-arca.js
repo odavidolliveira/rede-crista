@@ -809,6 +809,10 @@ function pilulaTopo(micFn,micRotulo,playFn){
  pil.append(mic,play);
  return pil;
 }
+function narradorLigado(){
+ try{ return localStorage.getItem('rc_narrador_jogos')!=='0'; }
+ catch(e){ return true; }
+}
 function alternarNarradorTopo(btn){
  try{ localStorage.setItem('rc_narrador_jogos',narradorLigado()?'0':'1'); }
  catch(e){}

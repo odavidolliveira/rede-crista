@@ -12,9 +12,50 @@ ele e não quebre o que já está certo nele.
 
 ## Estado atual (atualizar a cada pacote)
 
-- **Publicado: v1.5 oficial** (28/12/2026). Histórico completo em
+- **Publicado: v1.6 oficial** (28/12/2026). Histórico completo em
   "Versão oficial" abaixo. Número do SW/cache é interno, nunca é
   nome de versão.
+- **Subiu junto na v1.6**: Jesus refeito pelo
+  **esboço salvo na Pasta Jesus** — o boneco curto anterior "não é
+  ele" (David, 28/12/2026); agora proporção adulta, túnica longa
+  até o tornozelo, mangas largas, manto vermelho largo com ponta
+  longa, corda com borlas, cabelo ondulado comprido e barba do
+  esboço (ver Pasta Jesus), botões **Ação/Orar/Correr/Pular**
+  (**Ação** grande principal — era Ensinar, David renomeou;
+  **Ação é múltipla**: vira a ação necessária na situação —
+  Comer/Trabalhar/Ensinar/Falar/Curar/Pegar — sem Trabalhar
+  fixo no HUD) e **sem
+  Louvor/áudio** na tela do Jesus (fora pílula e microfone),
+  **câmera mais afastada e mais profundidade** (Jesus menor de
+  corpo inteiro, mais campo/morros em camadas) e **zoom de dois
+  dedos** (pinça afasta/aproxima). **Esboço 360 guardado**
+  na Pasta Jesus e **modelo controle/botões/câmera/
+  personagem 3D** registrado nela. **Pente fino na rede
+  inteira + visitas** (David, 28/12/2026): visitante vê intro
+  de sala/Cartas e não baixa jogo sem conta; Salão não anuncia
+  sala em Manutenção; chat/comentários/Pasta trazem os mais
+  novos (não travam nas 500/2000 antigas); push desliga de
+  verdade no sino e ao sair; marcador de carta não se digita
+  e troca cancelada fecha dos dois lados; intro não pré-baixa
+  jogo; baixar inclui vozes gravadas; textos das intros certos
+  com o jogo de hoje; erro de conta em português; só primeiro
+  nome nos avisos; duplo toque não duplica; workflow gera os
+  PNG do ícone; **lixo fora do código**: `vozes-1..7.js`
+  órfãos e ícones SVG duplicados sem nenhuma referência
+  (5,9 MB que não carregam; apagar os arquivos no GitHub
+  ficou pendente, um por um), cache
+  essencial sem duplicar a página nem devocionais. **Matriz
+  sempre separada e organizada pra busca rápida** (David,
+  28/12/2026): um assunto por seção, título exato e índice por
+  categoria/palavra de busca no começo. **Sair e voltar pro
+  app permanece no jogo, sem entrar na mão** (David,
+  28/12/2026): solo com snapshot reabre direto na partida onde
+  estava (posição/câmera restauradas); causa era o Jesus
+  gravando o marcador `rc_jogo_aberto` em texto puro, apagando
+  o JSON, e o snapshot solo de joystick barrado de reabrir
+  sozinho. Jogo de sala segue pela intro/Continuar e
+  Manutenção pro público segue congelada na intro (criador
+  entra). SW interno `rede-crista-v140`.
 - **Subiu junto na v1.5**: regra da
   **Pasta Jesus da matriz de jogos**, **campo verde limpo do
   Jesus** (sem missões, sem árvore, nada entra no cenário,
@@ -63,6 +104,16 @@ ele e não quebre o que já está certo nele.
    Se a regra nova muda uma antiga, corrigir a antiga no lugar
    (nada de duas regras brigando). Padrão do Ministério de
    Jesus salva sempre na **Pasta Jesus** (seção dele abaixo).
+6. **Sempre separado e organizado pra busca rápida** (David,
+   28/12/2026): separar por **aba, item, função, sistema, jogo,
+   personagem e assunto** — cada um com sua própria seção/pasta,
+   título claro e palavra que o David usa (ex.: **Pasta Jesus**,
+   **Tela gamer**, **Botões**, **Modelo do site hoje atual**).
+   Nada misturado nem regra repetida em dois lugares: detalhe
+   mora numa seção só; as outras só apontam pra ela. Seção nova
+   ou renomeada entra no **Índice — busca rápida** abaixo no
+   mesmo pacote, na sua categoria, pra achar com Ctrl+F sem
+   ler a matriz inteira.
 
 ## Modelo — sistemas da Rede Cristã (David, 28/12/2026)
 
@@ -194,26 +245,122 @@ caminho de outro tipo nem inventa etapa.
   acompanhando o teclado. Detalhe em "Pause / Menu Cristão"
   e "Botões — padrão armazenado pra todos".
 
-## Índice
+## Modelo do site hoje atual (David, 28/12/2026)
 
-1. Estado atual · Como usar esta matriz · Modelo (Arcade,
-   Multiplayer, Capas, Introdução, Sala, Jogo, Vozes, Pause) ·
-   Regras gerais do David
-2. Layout de tela · Intro dos jogos · Pedras da Fé ·
-   Quem Sou Eu Bíblico e Mapa Bíblico
-3. Voz dos personagens · Modelo construído (joystick, física,
-   pulo, articulação) · Jogos novos bugados ·
-   Caminho exato de entrada dos primários
-4. Sala / lobby e mesa · Pause / Menu Cristão · Partida e final ·
-   Voltar, progresso e fluidez · RedeChat
-5. Onde fica o quê · Código matriz ·
-   Checklist obrigatório de publicação de jogo
-6. Versão oficial · Cartas Bíblicas · Playerzinho do louvor ·
-   Siga o Profeta + modelo Mario · Sair e voltar deitado
-7. A Viúva e o Azeite · Botões padrão · Fugindo do Egito ·
-   Ministério de Jesus (**Pasta Jesus**, Personagens Estilo
-   Jesus Aprovado, física/movimentos, esboço leve, HUD fiel
-   à foto) · **Tela gamer — personagem controlado**
+Foto do site como ele está hoje — **publicado v1.6 oficial**
+(ver "Estado atual"). É o modelo
+que manda: tela/aba nova nasce copiando este desenho, não
+inventando outro. Mudou o site, atualizar esta seção no mesmo
+pacote.
+
+- **O que é**: PWA estática no GitHub Pages
+  (`odavidolliveira.github.io/rede-crista`), sem
+  framework/build; `index.html` monolítico + arquivos `.js`
+  sob demanda; Supabase (Auth/Postgres/Realtime/RPC/push);
+  `manifest.webmanifest` + `sw.js` (cache interno, query de
+  versão nos arquivos de jogo pra correção chegar na primeira
+  abertura). Leve no A12: nada baixa sozinho, jogo só ao tocar
+  em **Baixar jogo**.
+- **Abas de hoje**: Início/Comunidade, Bíblia, Igreja, Círculo,
+  Conversas (RedeChat), Louvor, Jogos, Cursos, Desafio,
+  Filmes, Livros e Perfil — menu inferior deslizando, nome
+  Rede Cristã em todas as abas, celular em pé primeiro.
+- **Comunidade**: feed com postar, feed sistema eterno das
+  Cartas no topo, impróprio moderado; **Bíblia**: busca,
+  versículo do dia, diário/prova/certificado, ouvir capítulo,
+  versículo selecionável pra copiar; **Igreja**: lista com km,
+  sem postar exemplo; **RedeChat**: foto/áudio, menu com
+  rótulos (Cartas/Tema/Bloquear/Apagar), microfone igual zap,
+  áudio pausa os demais sons; **Louvor**: playerzinho com
+  canguru de pular anúncio (cronômetro, acende ao zerar).
+- **Jogos hoje: 19 — 12 ativos + 7 em Manutenção** (lista no
+  "Estado atual"), carrosséis **Jogando e aprendendo / Arcade /
+  Manutenção**, capa de foto 288×475 com logotipo já visível,
+  entrada sempre pela intro, Menu Cristão/pause apenas,
+  narrador voz suave + vozes dos personagens, sair e voltar
+  permanece no jogo, bug congela em Manutenção e só o criador
+  `@odavidolliveira` entra pra testar. Modelo de cada sistema
+  na seção "Modelo — sistemas da Rede Cristã" acima; Jesus na
+  **Pasta Jesus**; personagem controlado em "Tela gamer".
+- **Visual de hoje**: azul-marinho/dourado, sem emojis nas
+  telas novas, só primeiro nome, botão sem quadrado nem
+  seleção de texto, sem alert com OK, esboço fiel ao que sobe.
+- **Ritmo de hoje**: segurar tudo local e subir junto numa
+  versão oficial só quando o David mandar (v1.0 → v1.1 →
+  v1.2 → v1.3 → v1.4 → v1.5 → **v1.6**; próxima = pacote
+  segurado),
+  conferindo a `main` antes (edição paralela) e teste de
+  entrada verde antes de publicar.
+
+## Índice — busca rápida (separado por aba, item e função)
+
+Procurar com Ctrl+F pelo nome em negrito ou pela palavra depois
+do travessão. Cada item abaixo é uma seção própria nesta matriz;
+detalhe não se repete fora da seção dele.
+
+### Site, abas e estado
+
+- **Estado atual** — publicado, segurado, pacote, versão
+- **Como usar esta matriz** — matriz manda, reaproveitar, segurar
+- **Modelo do site hoje atual** — abas, site inteiro, foto de hoje
+- **Regras gerais do David** — design, primeiro nome, botão sem quadrado
+- **Layout de tela** — celular em pé, tamanho, tela
+- **RedeChat** — aba Conversas, chat, áudio, foto, menu do chat
+- **Playerzinho do louvor** — aba Louvor, canguru, pular anúncio
+- **Versão oficial** — v1.0, v1.1, histórico, próxima versão
+
+### Sistemas e funções
+
+- **Modelo — Jogos Arcade** — carrossel Arcade, sala rápida
+- **Modelo — Jogos Multiplayer** — multijogador, sala, convite
+- **Modelo — Sistema de Capas** — capa, foto, logotipo, 288×475
+- **Modelo — Sistema de Introdução** — intro solo, intro de sala
+- **Modelo — Sistema de Sala** — mesa redonda, sentar automático
+- **Modelo — Sistema de Jogo** — arquivo do jogo, baixar, offline
+- **Modelo — Vozes** — narrador suave, voz dos personagens
+- **Modelo — Botão Pause** — pause apenas, Menu Cristão
+- **Intro dos jogos** — Jogar, Continuar, Belém, Nazaré, Itens
+- **Sala / lobby e mesa** — cadeiras, esferas, quantos jogadores
+- **Pause / Menu Cristão** — Continuar dourado, Sair, não bugar
+- **Partida e final** — vitória, Próxima, final curto
+- **Voltar, progresso e fluidez** — sair e voltar, snapshot, leve
+- **Fluidez, estilo, capa, imagens e itens** — A12, arte, item, bio
+- **Voz dos personagens** — voz de mulher, profeta, criança, credor
+- **Botões — padrão armazenado pra todos** — botão, enquadramento, Ação
+- **Segredo: sair e voltar deitado** — fullscreen, virar tela, landscape
+
+### Jogos — um por um
+
+- **Pedras da Fé** — pedra, Pomba, Deus, poder
+- **Quem Sou Eu Bíblico** — sombra, 100 personagens, dica
+- **Mapa Bíblico** — mapa arrastável, lugar aceso, pergunta
+- **Cartas Bíblicas** — pacote, álbum, raridade, troca, egg
+- **Siga o Profeta** — carro, moeda, nitro, mão de Deus
+- **Modelo construído — jogo estilo Mario** — plataforma, lacuna, rampa
+- **A Viúva e o Azeite** — viúva, filhos, vasilha, tela marrom
+- **Fugindo do Egito** — Moisés, buraco, tijolinho, cobra
+- **Ministério de Jesus** — Jesus, mapa por missão, Manutenção
+
+### Personagem, controle e câmera
+
+- **Pasta Jesus — matriz de jogos** — tudo do Jesus num lugar só
+- **Personagens — batizado Estilo Jesus Aprovado** — boneco, roupa
+- **Jesus aprovado + física/movimentos** — andar, correr, pular, orar
+- **Esboço leve aprovado e montado** — esboço que roda no A12
+- **HUD fiel à foto** — topo, cronômetro, moedas, fala, joystick
+- **Tela gamer — personagem controlado** — código-fonte, 360°, câmera
+- **Modelo construído — joystick, física, pulo e articulação** —
+  joystick preso, fluido, direção, articulação
+- **Jogos novos bugados — tela cheia/central** — invisível, central
+- **Caminho exato de entrada dos primários** — OvelhaDoku, Casais, entrada
+
+### Arquivos, código e publicação
+
+- **Onde fica o quê** — arquivo, `jogo-*.js`, caminho
+- **Código matriz** — por que não funcionava, código-fonte
+- **Checklist obrigatório antes de publicar jogo** — conferir antes
+- **Checklist obrigatório de publicação de jogo** — teste de entrada,
+  cache, segurar, subir junto
 
 ## Regras gerais do David
 
@@ -361,6 +508,9 @@ caminho de outro tipo nem inventa etapa.
 - Categorias do carrossel: **Jogando e aprendendo**, **Arcade** e
   **Manutenção**. Quem Sou Eu Bíblico (9º) e Mapa Bíblico (10º)
   nascem em **Jogando e aprendendo**.
+
+### Quem Sou Eu Bíblico
+
 - **Quem Sou Eu Bíblico** — slogan **"Descubra quem eu sou"**, intro
   solo igual OvelhaDoku, arte aprovada
   `~/workspace/projects/media-generation-arte-vertical-3-4-de-t-tulo-de-0-d1152bde-f8da-4b76-af9d-07cb39aa8cf7.webp`.
@@ -376,6 +526,9 @@ caminho de outro tipo nem inventa etapa.
   estilo (`~/workspace/projects/quem-folhas/`), comprimidas leves
   dentro do arquivo sob demanda; sombra se mexendo na pergunta,
   revelação ilustrada ao responder.
+
+### Mapa Bíblico
+
 - **Mapa Bíblico** — slogan **"Jornada da Fé"**, capa pode ser um
   mapa: arte aprovada
   `~/workspace/projects/media-generation-capa-vertical-3-4-de-jogo-mobi-0-7a9d73ee-8e57-4588-8134-e0ff13a1e64e.webp`;
@@ -741,9 +894,15 @@ eram `inset:0` (fullscreen deitado só no joystick deles).
 
 ## Voltar, progresso e fluidez
 
-- **Sair do app e voltar permanece no jogo**: marcador local do jogo
-  aberto; ao reabrir volta pra intro daquele jogo com Continuar/Entrar na
-  sala, nunca cai na aba Jogos. Sair de verdade limpa o marcador.
+- **Sair do app e voltar permanece no jogo, sem entrar na mão**
+  (David, 28/12/2026): marcador local do jogo aberto (JSON
+  `rc_jogo_aberto`, nunca texto puro por cima dele); solo com
+  snapshot de partida reabre **direto na partida onde estava**
+  (posição/câmera restauradas), sem tocar Jogar/Continuar. Sem
+  snapshot (estava na intro/lobby) volta pra intro daquele jogo;
+  jogo de sala volta com Continuar/Entrar na sala; Manutenção pro
+  público continua congelada na intro (criador entra direto).
+  Nunca cai na aba Jogos. Sair de verdade limpa o marcador.
 - Pontos/fase/nível e jogo em andamento salvam até offline e sincronizam
   quando a internet volta; partida de sala online não continua offline.
 - Abertura leve: scripts de jogo sob demanda (só ao tocar), capas dos
@@ -953,8 +1112,11 @@ sem passar em todos os itens, não sobe; segura local e junta.
    Presença/anúncio só fazem `track()` quando algo muda (track
    igual gera sync → redesenho → track: loop que congela).
 8. **Snapshot/marcador**: sair do app e voltar permanece no jogo
-   (intro com Continuar/Entrar na sala); snapshot antigo/quebrado
-   é validado e descartado sem congelar; sair de verdade limpa.
+   sem entrar na mão (solo com snapshot reabre direto na partida;
+   intro só sem snapshot ou jogo de sala); marcador é JSON e
+   nenhum jogo grava texto puro por cima dele; snapshot
+   antigo/quebrado é validado e descartado sem congelar; sair de
+   verdade limpa.
 9. **Cache**: jogo baixado antigo nunca manda pra sempre — só o
    cache da versão atual vale, baixado só offline sem cópia atual
    e a rede atualiza a cópia baixada; scripts locais com `?v=`
@@ -1058,6 +1220,19 @@ desabilitados, igual antes.
   (arrastar o dedo gira a câmera, joystick em relação à
   câmera) e botão sem quadrado nem seleção de texto em toda
   a rede.
+- **v1.6 — 28/12/2026**: Jesus refeito pelo esboço salvo na
+  Pasta Jesus (proporção adulta, túnica longa, manto vermelho
+  largo), botões Ação/Orar/Correr/Pular com **Ação múltipla**
+  (a ação necessária na situação), sem Louvor/áudio no Jesus,
+  câmera mais afastada com profundidade e zoom de dois dedos,
+  esboço 360 e modelo controle/botões/câmera/personagem 3D na
+  Pasta Jesus, **pente fino na rede inteira + visitas**
+  (visitante vê intro, chat/comentários trazem os mais novos,
+  push desliga de verdade, intro não pré-baixa jogo, lixo
+  órfão fora do código), matriz separada por aba/item/função
+  pra busca rápida, com o Modelo do site hoje atual, e **sair
+  e voltar pro app permanece no jogo, sem entrar na mão**
+  (solo com snapshot reabre direto na partida).
 - Próxima: pacote segurado novo — só quando o David mandar
   subir junto.
 
@@ -1603,9 +1778,36 @@ esboço/foto aprovada e regra nova decidida com o David.
   (céu + grama, faixas suaves em perspectiva só pra sentir o
   movimento). Sem card de missão, logo, cronômetro, moedas,
   fala, NPC, item nem moeda espalhada. Fica só: pause apenas
-  ❚❚, microfone + Louvor, joystick 132×132 e os 4 botões no
-  mesmo espaço (**Trabalhar** grande principal, Orar, Correr,
-  Pular) — testar controle, visão e física do personagem.
+  ❚❚, joystick 132×132 e os 4 botões no mesmo espaço
+  (**Ação** grande principal com livro aberto — botão que era
+  Ensinar, renomeado por David — Orar, Correr,
+  Pular — David, 28/12/2026). **Sem Louvor/áudio** na tela do
+  Jesus: fora a pílula Louvor e o microfone do topo e o item
+  Louvor do menu. Testar controle, visão e física.
+- **Jesus do esboço salvo — esse é ele** (David, 28/12/2026,
+  olhando o boneco curto da v1.5: "Precisa fazer Jesus do esboço
+  salvo na matriz, esse não é ele"): o personagem nasce do esboço
+  fundo branco guardado aqui — frente
+  `workspace/imagine_media/media-generation-esbo-o-ilustrado-s-do-personag-0-26a38ff6-c80f-41b5-b5cd-82f095997dd4.webp`
+  e costas
+  `workspace/imagine_media/media-generation-esbo-o-ilustrado-s-do-personag-0-1b4033b8-742a-4259-8711-88d4ab0cf011.webp`.
+  Proporção adulta (cabeça pequena no corpo), **túnica
+  branca/creme longa até o tornozelo** com dobras e barra fluindo
+  (nunca curta no joelho com perna de fora), **mangas largas até
+  o pulso** com mão alongada, **manto vermelho largo** sobre o
+  ombro em diagonal com barra dourada e **ponta longa** (frente
+  cai do lado do ombro; costas desce em diagonal), **corda
+  trançada na cintura com nó e borlas**, cabelo castanho
+  ondulado comprido (costas até o meio das costas; frente em
+  mechas dos lados do rosto até o peito, rosto livre), barba no
+  queixo sem cobrir boca/nariz e sandálias de tiras só abaixo da
+  barra. Mesmo boneco gira 360° (costas → perfil → frente) e os
+  estados (andar/correr/pular/ajoelhar/comer/trabalhar) vestem
+  esse desenho — corrigir o boneco é voltar a este esboço.
+  **Esboço 360 melhorado (imagem top)**: folha com as 4 vistas
+  do mesmo Jesus (costas, perfil, frente, três quartos) em
+  `workspace/imagine_media/media-generation-esbo-o-360-melhorado-imagem-to-0-6c6d5b3f-87dc-4e9a-b8d3-7d3216a319b9.webp`
+  — referência do giro 360 no código.
 - **Jesus digitalizado em 360° + mapa livre + câmera no dedo**
   (David, 28/12/2026): teste de personagem e câmera 360 pra
   subir na nova versão. Jesus tem **ângulo próprio no mundo**
@@ -1629,18 +1831,91 @@ esboço/foto aprovada e regra nova decidida com o David.
   padrão original** intactos, Comer/Trabalhar oportunos fora
   do menu.
 - **Controle matriz, visão do jogador** (David, 28/12/2026):
-  Jesus no centro, corpo inteiro e distante; física: diagonal
+  Jesus no centro, corpo inteiro e **distante — câmera afastada**
+  (ele achou muito perto ainda: Jesus menor, mais campo na
+  frente e em volta, morros em 2 camadas e quadros de grama até
+  mais longe com neblina suave = mais profundidade).
+  **Zoom dois dedos**: pinça afasta/aproxima a câmera (0,6 longe
+  até 1,7 perto, salvo no snapshot; roda do mouse no PC faz o
+  mesmo); 1 dedo continua girando 360° sem brigar com a pinça; física: diagonal
   normalizada (nunca mais rápido de lado), aceleração/freio
   suaves, correr mais rápido, pulo com gravidade e sombra que
   fica no chão encolhendo, pouso com amasso. Joystick nunca
   preso (padrão da matriz).
 - **Menu original da matriz no Jesus** (David, 28/12/2026):
   o pause carrega o Menu Cristão original — **Continuar
-  (dourado) → Regras → Louvor → Salvar → Avise o criador →
-  Sair**, itens com ícone desenhado. **Comer/Trabalhar não
-  ficam no menu**: são ações do personagem (Trabalhar no
-  botão principal do campo limpo; Comer só volta como botão
-  oportuno quando houver situação/mesa no mapa).
+  (dourado) → Regras → Salvar → Avise o criador → Sair**
+  (Louvor/áudio removidos da tela do Jesus, David 28/12/2026),
+  itens com ícone desenhado. **Comer/Trabalhar não ficam no
+  menu nem no HUD**: são ações oportunas do personagem; no
+  campo limpo o botão principal é **Ação** (Orar, Correr,
+  Pular nos outros).
+- **Botão Ação — múltiplas coisas, a necessária na situação**
+  (David, 28/12/2026: "ele vai ser múltiplas coisas porque
+  funciona com a ação necessária"): **um botão só**, grande
+  principal, mesmo lugar/tamanho de sempre (caixa 132×132 do
+  joystick). O que muda é **rótulo, ícone desenhado e o que
+  ele faz**, conforme a situação mais perto do Jesus: mesa/
+  pão → **Comer**, bancada/madeira → **Trabalhar**, multidão
+  → **Ensinar**, pessoa → **Falar**, doente → **Curar**, item
+  no chão → **Pegar**, entrega → **Entregar**, missão com
+  botão próprio (ex.: Mostrar a moeda) → esse botão. **Sem
+  situação perto** (campo verde limpo, nada entra): fica
+  **Ação** e Jesus ensina de braços abertos. Comer/Trabalhar
+  **não voltam pro menu nem viram botão fixo**: aparecem só
+  no Ação quando a situação pede. No código: situações do
+  mapa registradas em `J.situacoes` (`{acao,x,y,raio}`),
+  `acaoNecessaria()` escolhe a mais perto dentro do raio,
+  botão atualiza a cada quadro e tocar executa a ação
+  necessária (tecla E idem). Missão com botão próprio só
+  dispara no mapa da missão (`J.mapaMissao`), nunca no campo
+  limpo. Ação nova entra no registro `ACOES_SITUACAO` com
+  ícone desenhado (sem emoji) e estado do boneco.
+- **Esboço 360 guardado na Pasta Jesus** (David,
+  28/12/2026): folha 360 melhorada (imagem top, 4 vistas do
+  mesmo Jesus — costas, perfil, frente, três quartos) em
+  `workspace/imagine_media/media-generation-esbo-o-360-melhorado-imagem-to-0-6c6d5b3f-87dc-4e9a-b8d3-7d3216a319b9.webp`,
+  junto dos esboços frente/costas citados acima. É a
+  referência do personagem 3D digitalizado no código:
+  corrigir o boneco é voltar a estes esboços guardados.
+- **Modelo — controle, botões, câmera e personagem 3D**
+  (David, 28/12/2026, guardado na Pasta Jesus): o conjunto
+  que já funciona e nasce copiado nos jogos de personagem
+  controlado. **Controle**: joystick analógico transparente
+  132×132 (knob 58) à esquerda, zona morta 0,12 reescalada,
+  sinais do modelo construído, dois dedos com `pointerId`
+  próprio e **nunca preso** (solta em up/cancel/lostcapture/
+  janela/blur/esconder/pause/sair). **Botões**: 3 a 4 na caixa
+  132×132 à direita, mesmo espaço do joystick, círculos
+  azuis sólidos com borda dourada, ícone desenhado + nome,
+  sem emoji, grandes em diagonal — **Ação** (múltipla,
+  contextual) e **Pular** grandes, **Orar** e **Correr**
+  pequenos; pause apenas ❚❚ abrindo o Menu Cristão
+  original, sem botão duplicado. **Câmera 3D**: terceira
+  pessoa distante (corpo inteiro, mais mundo na tela),
+  arrastar 1 dedo gira **360° em volta do jogador** (vertical
+  sobe/desce o olhar, inércia suave), **pinça de 2 dedos**
+  afasta/aproxima (zoom salvo no snapshot), joystick anda
+  **em relação à câmera**, corpo vira pro lado que anda no
+  caminho curto, câmera livre não gira sozinha atrás dele.
+  **Personagem 3D**: boneco articulado reutilizável do
+  esboço 360 guardado, ângulo próprio no mundo desenhado
+  contínuo costas → perfil → frente no canvas 2D leve
+  (DPR 1, sem baixar motor/imagem), física do andar/correr/
+  pular e movimentos como estados (ajoelhar, comer,
+  trabalhar, ensinar, falar, curar, pegar). Mapa livre sem
+  parede; sair e voltar permanece **sem entrar na mão**
+  (snapshot com posição/ângulos/zoom reabre direto na partida;
+  o snapshot renova o marcador JSON pelo `marcarJogoAberto` do
+  index, nunca grava texto puro em `rc_jogo_aberto`); bug
+  congela em Manutenção com o criador testando.
+  **Isso é código-fonte guardado na matriz**: o modelo mora
+  em `jogo-jesus.js` (controle em `ligarControles`, botões em
+  `montarOverlay`/`ACOES_SITUACAO`/`acaoNecessaria`/
+  `executarAcao`, câmera 360 em `quadro`/`projetar`,
+  personagem em `desenharBoneco`) e a regra dele mora aqui,
+  na Pasta Jesus — jogo novo de personagem controlado nasce
+  copiando esse código-fonte e este modelo, sem reinventar.
 - **Filha de Jairo sem caixa de diálogo grande** (David,
   28/12/2026): ao concluir, caixa **pequena** só com título,
   referência, versículo e pontos; as falas saem na voz dos
@@ -1758,9 +2033,11 @@ personagem novo troca cor/manto/véu no mesmo boneco.
   arrasta no meio); pular cancela a ação. Comer/Trabalhar
   **não ficam no Menu Cristão** (menu original da matriz):
   são ações oportunas do personagem conforme a situação —
-  no campo verde limpo, Trabalhar é o botão principal
-  (HUD com Trabalhar, Orar, Correr, Pular). Teclas: O
-  ajoelha, C come, T trabalha, espaço pula, Shift corre.
+  no campo verde limpo, Ação é o botão principal
+  (HUD com Ação, Orar, Correr, Pular; Ação é múltipla —
+  vira a ação necessária na situação e, sem situação,
+  ensina de braços abertos; ver Pasta Jesus). Teclas: E ação,
+  O ajoelha, C come, T trabalha, espaço pula, Shift corre.
 
 ### Esboço leve aprovado e montado (David, 28/12/2026)
 
