@@ -12,7 +12,7 @@ ele e não quebre o que já está certo nele.
 
 ## Estado atual (atualizar a cada pacote)
 
-- **Publicado: v1.7 oficial** (28/12/2026). Histórico completo em
+- **Publicado: v1.8 oficial** (28/12/2026). Histórico completo em
   "Versão oficial" abaixo. Número do SW/cache é interno, nunca é
   nome de versão.
 - **Subiu junto na v1.7**: **Jesus fiel à
@@ -32,6 +32,15 @@ ele e não quebre o que já está certo nele.
   (The Chosen em `watch.thechosen.tv`), Rede aberta atrás,
   sem Play Store; YouTube segue dentro. Código já fazia
   assim; rodada só registrou o padrão, sem mudar design.
+- **Subiu junto na v1.8**: **Personagens — 2D e 3D separados**
+  (David, 28/12/2026): seção nova **Personagens** na matriz,
+  separada da Pasta Jesus — **2D guardado** (canvas 2D, imagem
+  360 da Pasta Jesus) e **3D prime com base no código matriz**
+  (Pasta Jesus e Tela gamer), só movimentos do personagem
+  (andar, correr, pular, ajoelhar para orar, levar o item até
+  a boca, trabalhar, ensinar), **sem sombra** embaixo do Jesus.
+  Só a matriz nesta rodada: nenhum código mudou, o patch de
+  física do Prime não foi aplicado no jogo. Ver Personagens.
 - **Subiu junto na v1.6**: Jesus refeito pelo
   **esboço salvo na Pasta Jesus** — o boneco curto anterior "não é
   ele" (David, 28/12/2026); agora proporção adulta, túnica longa
@@ -264,7 +273,7 @@ caminho de outro tipo nem inventa etapa.
 
 ## Modelo do site hoje atual (David, 28/12/2026)
 
-Foto do site como ele está hoje — **publicado v1.7 oficial**
+Foto do site como ele está hoje — **publicado v1.8 oficial**
 (ver "Estado atual"). É o modelo
 que manda: tela/aba nova nasce copiando este desenho, não
 inventando outro. Mudou o site, atualizar esta seção no mesmo
@@ -364,6 +373,8 @@ detalhe não se repete fora da seção dele.
 
 - **Pasta Jesus — matriz de jogos** — tudo do Jesus num lugar só
 - **Personagens — batizado Estilo Jesus Aprovado** — boneco, roupa
+- **Personagens — 2D e 3D separados** — modelo 2D guardado, modelo
+  3D prime com base no código matriz, só movimentos, sem sombra
 - **Jesus aprovado + física/movimentos** — andar, correr, pular, orar
 - **Esboço leve aprovado e montado** — esboço que roda no A12
 - **HUD fiel à foto** — topo, cronômetro, moedas, fala, joystick
@@ -1260,6 +1271,16 @@ desabilitados, igual antes.
   imagem. **Cinema — Filmes e séries / The Chosen** na matriz:
   play de player de fora sai do app pra web oficial em nova
   aba, YouTube segue dentro. SW interno `rede-crista-v141`.
+- **v1.8 — 28/12/2026**: **Personagens — 2D e 3D separados** na
+  matriz: seção nova **Personagens**, separada da Pasta Jesus —
+  **2D guardado** (canvas 2D DPR 1, imagem 360 da Pasta Jesus) e
+  **3D prime com base no código matriz** (Pasta Jesus e Tela
+  gamer), só movimentos do personagem (andar, correr, pular,
+  ajoelhar para orar, levar o item até a boca, trabalhar,
+  ensinar), **sem sombra** embaixo do Jesus. Só a matriz nesta
+  rodada: nenhum código mudou, o patch de física do Prime não
+  foi aplicado no jogo. SW interno `rede-crista-v141` (sem
+  mudança).
 - Próxima: pacote segurado novo — só quando o David mandar
   subir junto.
 
@@ -2095,8 +2116,10 @@ personagem novo troca cor/manto/véu no mesmo boneco.
   pra cima no ar, pouso com amasso curto (squash).
 - **Ajoelhar** (botão Orar): os dois joelhos no chão, pés pra
   trás, mãos juntas e cabeça baixa, narrador/personagem fala.
-- **Comer** (botão Comer): sentado de pernas cruzadas, mão com
-  pão indo até a boca repetindo.
+- **Levar o item até a boca** (NÃO comer — David, 28/12/2026):
+  sentado de pernas cruzadas, a mão leva o item até a boca e
+  volta; não mastiga, não come de verdade. Rótulo que o jogador
+  vê: "À boca".
 - **Trabalhar** (botão Trabalhar): carpinteiro — tronco curvado,
   uma mão segura a madeira, a outra bate o martelo com serragem.
 - Ajoelhar/comer/trabalhar param o corpo na ação (joystick não
@@ -2284,8 +2307,10 @@ copiando daqui, sem inventar outra tela.
   com amasso curto. Sinais do modelo construído (joystick,
   física, pulo, articulação) valem aqui.
 - Movimentos como estados do mesmo boneco: parado respirando,
-  andar, correr, pular, ajoelhar/orar, comer, trabalhar,
-  ensinar de braços abertos e falar gesticulando.
+  andar, correr, pular, ajoelhar/orar, levar o item até a boca
+  (não comer), trabalhar, ensinar de braços abertos e falar
+  gesticulando. Detalhe do boneco e dos movimentos: ver
+  **Personagens — 2D e 3D separados**.
 - Mapa por missão/região pequena montada ao entrar e desmontada
   ao sair (leve no A12, canvas 2D DPR 1, sem baixar motor);
   cenário desenhado fiel à foto aprovada, moedas espalhadas.
@@ -2302,3 +2327,174 @@ copiando daqui, sem inventar outra tela.
   deitado" só em jogo de virar tela.
 - Bugou, congela em Manutenção: público não joga, criador
   (@odavidolliveira) entra pra testar até corrigir pela matriz.
+
+## Personagens — 2D e 3D separados (David, 28/12/2026)
+
+**Publicado na matriz na v1.8 (28/12/2026).** Seção nova, separada
+da Pasta Jesus. A Pasta Jesus continua sendo a pasta do jogo
+Ministério de Jesus (botão, HUD, joystick, pause/menu, missão,
+câmera, mapa, vozes, esboço). Esta seção guarda SÓ o boneco e os
+movimentos — e os outros jogos de personagem controlado copiam
+daqui, sem reinventar. Detalhe de personagem mora aqui, numa
+seção só; Pasta Jesus e Tela gamer só apontam pra cá.
+
+**Um boneco, vários personagens.** O boneco articulado reutilizável
+(Estilo Jesus Aprovado) veste Jesus, Maria, João, discípulos e
+NPCs: troca cor da túnica, manto, véu, cabelo, altura e voz no
+mesmo boneco. Personagem novo não inventa outro desenho nem
+outro código de movimento: nasce copiando daqui.
+
+### Personagens — modelo 2D (guardado)
+
+**Esta versão é 2D.** O personagem é desenhado em **canvas 2D
+(DPR 1, sem motor 3D, sem Three.js, sem baixar motor)**. O "3D"
+que aparece na matriz e no código é só o efeito: câmera 360° em
+volta do boneco e vistas costas / perfil / frente — o desenho
+continua sendo 2D. Guardar e rotular como **modelo 2D**, não
+como modelo 3D de motor. Não prometer motor 3D, não trocar o
+canvas 2D por motor 3D neste Prime.
+
+**Jesus é a própria imagem, detalhe por detalhe.** O Jesus do jogo
+não é redesenhado por cima. Ele é a própria imagem da folha 360
+guardada na Pasta Jesus — 4 vistas recortadas com fundo
+transparente (costas, perfil, frente, três quartos), embutidas
+no `jogo-jesus.js` como `JESUS_IMG_360` / `desenharJesusImagem`
+(~70 KB, só baixa ao abrir / baixar o jogo). Cara, rosto, barba,
+cabelo ondulado, túnica longa com dobras, manto vermelho com
+barra dourada, corda com borlas, mangas, mãos, pés e sandálias
+de tiras são os da imagem, sem redesenho. Corrigir o personagem
+é voltar a esta imagem, detalhe por detalhe. O boneco de formas
+(`desenharBoneco`) fica só de reserva enquanto a imagem carrega
+e para os outros personagens.
+
+**Só 1 Jesus controlado.** No campo verde limpo, só 1 Jesus joga.
+Secundários (Maria, João) não andam com ele nem são controlados;
+ficam parados no mundo, e a câmera passa por eles. Nunca duplicar
+o personagem na tela.
+
+#### Modelo 2D — física e movimentos (Prime, em teste)
+
+Todos os movimentos são estados do mesmo boneco, por `dt`, leves
+em canvas 2D DPR 1, sem motor externo. Um estado por vez, com
+prioridade fixa: pular cancela a ação; ação para o corpo; depois
+andar / correr; depois parado respirando. A troca de estado tem
+mistura suave (~180 ms) para o corpo não "pular" de uma pose
+para outra.
+
+- **Andar — perna a perna:** joystick analógico, aceleração e
+  freio suaves (nunca desliza nem trava seco), pernas em oposição
+  com `sin(passo)` — uma perna de cada vez, esquerda e direita
+  alternando — braços em oposição às pernas, tronco inclina leve,
+  túnica / manto / cabelo balançando no passo. Velocidade andar
+  6,2 (v1.7).
+- **Correr:** botão segurado — velocidade 10,5 (v1.7), passo maior,
+  tronco inclina mais, braços e pernas com amplitude maior.
+- **Ajoelhar para orar (botão Orar):** os dois joelhos no chão,
+  pés para trás, mãos juntas e cabeça baixa. Desce em ~180 ms,
+  segura, levanta em ~180 ms. Não é só achatar o boneco: no
+  modelo 2D da imagem, a escala desce para 0,74 com mistura; no
+  boneco de formas, os joelhos e as mãos têm pose própria.
+- **Pular:** gravidade de verdade (`vy` 3,6, gravidade 7,5 —
+  v1.7), pernas recolhidas e braços para cima no ar, pouso com
+  amasso curto (squash 0,88, 160 ms — v1.7). No Prime, em teste:
+  controle no ar a 60% (peso, estilo Assassin's Creed) e buffer
+  de pulo de 120 ms.
+- **Levar o item até a boca (NÃO comer):** sentado de pernas
+  cruzadas, a mão leva o item até a boca e volta, uma vez por
+  ciclo. Não mastiga, não engole, não come de verdade. A chave
+  interna continua `comer` por compatibilidade, mas o rótulo
+  que o jogador vê é "À boca" e o aviso é "Jesus leva à boca".
+- **Trabalhar (carpinteiro):** tronco curvado, uma mão segura a
+  madeira, a outra bate o martelo com serragem. No Prime, em
+  teste: o martelo tem ritmo próprio e só bate durante a ação.
+- **Ensinar / Ação conforme a situação:** Ação é múltipla e
+  contextual — um botão só, que vira Levar à boca, Trabalhar,
+  Ensinar, Falar, Curar, Pegar ou Entregar conforme a situação
+  mais perto; sem situação perto, fica "Ação" e Jesus ensina de
+  braços abertos.
+
+#### Física da roupa 2D (Prime, em teste)
+
+A roupa não é desenhada de novo: túnica, manto vermelho com barra
+dourada, cabelo e corda com borlas balançam por transformação da
+imagem inteira (balanço, giro, aperto lateral), com mola +
+amortecimento por `dt`. O tecido chega depois do pé (fase
+atrasada) e reage à aceleração e ao pouso. Clamp pequeno (±0,03)
+para a imagem nunca distorcer: a roupa balança, o Jesus não
+entorta. Na v1.7, a roupa balançava só com `sin(passo)`; no Prime,
+ela tem inércia própria — por isso o movimento fica com peso,
+estilo Assassin's Creed, sem parecer robótico.
+
+#### Girar 360° sem fantasma (modelo 2D)
+
+Girar a câmera mostra a vista mais perto (costas, perfil, frente,
+três quartos espelhados para o outro lado). Entre uma vista e
+outra, o corpo aperta de lado (até 0,78) e troca no meio do
+caminho já apertado — sem mistura de duas vistas, sem fantasma.
+No Prime, em teste: histerese de 0,08 rad na troca de vista,
+para a vista não trocar a cada quadro quando a câmera para
+exatamente no meio entre duas vistas.
+
+### Personagens — modelo 3D (Prime, em teste, com base no código matriz)
+
+Além da versão 2D guardada acima, o modelo 3D tem base no código
+matriz do jogo — Pasta Jesus e Tela gamer. É o "3D" da matriz,
+não um motor 3D: personagem articulado em 360° (costas, perfil,
+frente, três quartos), câmera 360° em volta do jogador,
+profundidade em camadas (longe mexe pouco, perto mexe mais) e
+física como na matriz (andar, correr, pular, ajoelhar, levar à
+boca, trabalhar, ensinar). Tudo em canvas 2D DPR 1, sem
+Three.js, sem redesenhar a imagem do esboço por cima. Testado
+no espaço Física do Jesus, com os dois modelos lado a lado.
+
+**Honesto — pendência de fidelidade (28/12/2026):** o modelo 3D
+Prime ainda é estilizado, em teste — no teste ele ficou simples
+e cartunesco, com rosto redesenhado e cabelo/barba em blocos, e
+ainda não é fotorrealista nem próximo a filme. A fidelidade
+detalhe por detalhe depende da imagem do esboço (folha 360 da
+Pasta Jesus): reconstruir o 3D a partir dessa imagem, sem
+redesenhar por cima, é o próximo passo — não prometer que já
+está fiel. O alvo visual continua sendo próximo a filme:
+movimento natural e realista como em filme, luz e profundidade,
+sem parecer desenho travado ou jogo simples.
+
+### Sem sombra (David, 28/12/2026)
+
+**Sem sombra embaixo do Jesus, em nenhum movimento** — nem parado,
+nem andando, nem correndo, nem pulando, nem ajoelhando, nem
+levando à boca, nem trabalhando, nem ensinando. Consequência
+honesta: sem sombra, o pulo perde o sinal de altura que a
+sombra dava; a altura continua visível pelo próprio corpo
+subindo e pelo pouso com amasso. Se o David sentir falta do
+sinal de altura, a volta da sombra é decisão dele, numa próxima
+rodada — não volta sozinha.
+
+### O que fica na Pasta Jesus e o que fica em Personagens
+
+- **Pasta Jesus:** o jogo — botão, HUD, joystick, pause / Menu
+  Cristão, descrição da missão, cronômetro, moedas, fala, câmera,
+  profundidade, tamanho do personagem, mapa, cenário, vozes,
+  esboço / foto aprovada e regra nova decidida com o David.
+- **Personagens (esta seção):** o boneco — imagem fiel, proporção,
+  roupa, física, movimentos, estados, vista 360 e física da
+  roupa. Detalhe de personagem mora aqui, numa seção só; a Pasta
+  Jesus e a Tela gamer só apontam para cá.
+- **Tela gamer — personagem controlado:** o enquadramento e o
+  modelo de tela (cantos, joystick, botões, pause, snapshot).
+  Continua como está; o item "Personagem controlado" aponta para
+  Personagens.
+
+### O que NÃO muda neste Prime
+
+- Não redesenha Jesus por cima da imagem. Não troca a imagem 360.
+- Não duplica personagem. Não remove design, botão, HUD, joystick,
+  pause ou Menu Cristão.
+- Não muda missão, texto bíblico, voz, save, snapshot ou cache
+  (SW `rede-crista-v141`, `VERSAO_ARQUIVOS_JOGOS=141` — versão
+  só quando o David mandar subir).
+- Não muda velocidade (6,2 / 10,5), `vy` (3,6), gravidade (7,5),
+  zoom (0,6–1,7) ou joystick (132×132, knob 58, zona morta 0,12).
+- Não troca canvas 2D DPR 1 por motor 3D. O modelo é 2D, e o 3D
+  é o modelo com base no código matriz, ainda em teste.
+- **Só a matriz nesta rodada (v1.8):** nenhum arquivo de código
+  mudou e o patch de física do Prime não foi aplicado no jogo.
