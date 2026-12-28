@@ -874,7 +874,31 @@ var CSS_LIMPO_SALA_PARTIDA=[
  '.ji-partida-limpa .ji-grade-jogadores .ji-selo{margin-left:auto;margin-right:auto}',
  '.ji-partida-limpa .ji-chat-wrap{width:min(100%,520px);max-width:520px;margin:6px auto 0;box-sizing:border-box}',
  '.ji-partida-limpa .ji-chat-linha{align-items:center;justify-content:center}',
- '.ji-partida-limpa .ji-entrada{width:min(100%,520px);max-width:520px;margin:0 auto;box-sizing:border-box;align-items:center}'
+ '.ji-partida-limpa .ji-entrada{width:min(100%,520px);max-width:520px;margin:0 auto;box-sizing:border-box;align-items:center}',
+ // Partida alinhada (David, 27/12/2026): card colado no topo,
+ // cronometro a esquerda, Menu Cristao no canto direito onde
+ // ficava o cronometro, descricoes rolaveis no espaco proprio
+ // e Falar/Votar finos fixos embaixo, sem mover a tela.
+ '.ji-tela:has(.ji-partida-limpa) .ji-topo{position:absolute;top:6px;right:max(8px,calc(50% - 252px));left:auto;padding:0;z-index:6}',
+ '.ji-corpo.ji-partida-limpa{height:100%;display:flex;flex-direction:column;overflow:hidden;padding:2px 8px calc(8px + env(safe-area-inset-bottom))}',
+ '.ji-partida-limpa .ji-cartao-palavra{flex:none;margin-top:0;padding:10px 62px}',
+ '.ji-partida-limpa .ji-cartao-palavra .ji-tempo{left:10px;right:auto;top:10px;width:44px;height:44px}',
+ '.ji-partida-limpa .ji-grade-jogadores{flex:none;margin:6px auto 2px}',
+ '.ji-partida-limpa .ji-chat-wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:4px}',
+ '.ji-partida-limpa .ji-chat-wrap .ji-chat{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;margin:0}',
+ '.ji-partida-limpa .ji-chat-wrap .ji-entrada{flex:none}',
+ '.ji-partida-limpa .ji-chat-linha{flex:none;margin-top:auto}',
+ '.ji-partida-limpa .ji-poder-caixa{order:15;flex:0 1 auto;min-height:0;overflow-y:auto}',
+ '.ji-partida-limpa>.ji-chat{order:15;flex:none}',
+ '.ji-partida-limpa .ji-partida-padrao{order:20;flex:none;width:min(100%,520px);margin:6px auto 0}',
+ '.ji-partida-limpa .ji-falar-grande,.ji-partida-limpa .ji-votar-grande{min-height:44px;padding:10px;font-size:16px;border-radius:14px}',
+ '.ji-partida-limpa .ji-grade-jogadores.destaque-voto{outline:2px solid rgba(242,214,126,.85);outline-offset:3px;border-radius:16px}',
+ // Nome so o primeiro, vez no circulo da foto e dicas/chat
+ // embaixo dos botoes grandes (David, 27/12/2026).
+ '.ji-partida-limpa .ji-grade-jogadores .ji-nome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:0;line-height:1.3;display:block}',
+ '.ji-partida-limpa .ji-grade-jogadores .ji-jogador.vez .ji-avatar{border-color:#2ecc71;box-shadow:0 0 0 3px #2ecc71,0 0 0 6px rgba(242,214,126,.9),0 5px 12px rgba(0,40,80,.35)}',
+ '.ji-botoes-redondos{display:flex;gap:8px;justify-content:flex-end;align-items:center;width:min(100%,520px);max-width:520px;margin:6px auto 0;box-sizing:border-box}',
+ '.ji-partida-limpa .ji-botoes-redondos{order:21;flex:none}'
 ];
 
 // Teclado aberto (David 27/12): a tela fixa do jogo e a janela
@@ -3168,6 +3192,9 @@ function linhaBotoes(caixa,botoes){
  caixa.appendChild(linha);
  return linha;
 }
+function primeiroNome(nome){
+ return String(nome||'').trim().split(/\s+/)[0]||'';
+}
 function caixaJogador(publica,j,lado){
  var turnoId=publica.fase==='descricao'?
   publica.ordem[publica.turno]:null;
@@ -3209,12 +3236,12 @@ function caixaJogador(publica,j,lado){
   }
  }
  caixa.appendChild(avatar);
- caixa.appendChild(el('div','ji-nome',
-  j.nome+(j.id===E.multi.meuId?' (você)':'')+(j.bot?' 🤖':'')));
- if(j.id===turnoId)
-  caixa.appendChild(el('span','ji-selo ji-selo-vez',
-   j.id===E.multi.meuId?'🎤 sua vez':'🎤 falando'));
- else if(j.papel)
+ var nomeJogador=el('div','ji-nome',
+  primeiroNome(j.nome)+(j.bot?' 🤖':''));
+ nomeJogador.title=j.nome+(j.id===E.multi.meuId?' (você)':'');
+ caixa.appendChild(nomeJogador);
+ // Vez indicada pelo circulo em volta da foto, sem selo embaixo.
+ if(j.papel)
   caixa.appendChild(el('span','ji-selo '+j.papel,
    j.papel==='cidadao'?'Cidadão':'Infiltrado'));
  else if(publica.fase==='votacao'&&j.vivo)
@@ -3540,7 +3567,6 @@ function desenharChat(corpo,publica){
  livro.setAttribute('aria-label','Dicas das rodadas');
  livro.title='Dicas das rodadas';
  livro.onclick=function(){ abrirLivroDicas(); };
- linhaChat.appendChild(livro);
  var botao=el('button','ji-btn-chat-redondo','💬');
  botao.type='button';
  botao.setAttribute('aria-label',minhaVez?
@@ -3553,9 +3579,11 @@ function desenharChat(corpo,publica){
   else E.chatAberto=!E.chatAberto;
   desenhar();
  };
- linhaChat.appendChild(botao);
  wrap.appendChild(linhaChat);
  corpo.appendChild(wrap);
+ var redondos=el('div','ji-botoes-redondos');
+ redondos.append(livro,botao);
+ corpo.appendChild(redondos);
  return wrap;
 }
 function atualizarBotaoMusica(){
@@ -3926,15 +3954,18 @@ function desenharPartida(corpo){
  desenharChat(corpo,publica);
  if(publica.fase==='descricao'||publica.fase==='votacao'){
   var acoes=el('div','ji-partida-padrao');
-  var falar=el('button','ji-falar-grande','🎤 Falar');
+  var falar=el('button','ji-falar-grande','Falar');
   falar.type='button';
   falar.onclick=function(){ alternarMicrofone(); };
-  var votar=el('button','ji-votar-grande','🗳️ Votar');
+  var votar=el('button','ji-votar-grande','Votar');
   votar.type='button';
   votar.disabled=publica.fase!=='votacao'||!vivoEu;
   votar.onclick=function(){
+   // Sem rolar/mover a tela: so destaca os jogadores votaveis.
    var grade=document.getElementById('ji-grade-jogadores');
-   if(grade) grade.scrollIntoView({block:'center'});
+   if(!grade) return;
+   grade.classList.add('destaque-voto');
+   setTimeout(function(){ grade.classList.remove('destaque-voto'); },900);
   };
   acoes.append(falar,votar);
   corpo.appendChild(acoes);

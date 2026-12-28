@@ -3,8 +3,10 @@
 // embaixo o mar azul com as cartinhas. Clicar nas cartas e achar os
 // animais iguais — os casais de dois em dois (dois leões, duas
 // zebras...), como em Gênesis 6-7. Sem biblioteca externa: DOM + CSS,
-// leve no celular. Pause azul Continuar / amarelo Salvar / vermelho
-// Avise o criador / preto Sair.
+// leve no celular. Pausa no Menu Cristao: painel curto
+// azul-marinho, itens alinhados, so Continuar dourado. Sem
+// historia/regras no painel da pausa (David, 27/12/2026):
+// regras so no item Regras.
 //
 // API (quem chama é o index.html, igual aos outros jogos):
 //   window.iniciarJogoMemoria(container, callbacks)
@@ -165,8 +167,8 @@ var CSS_JM=[
 '.jm-btn-topo{pointer-events:auto;width:46px;height:46px;flex:none;border-radius:50%;border:1.5px solid rgba(18,58,92,.18);background:rgba(255,255,255,.97);color:#123a5c;cursor:pointer;line-height:0;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(8,45,80,.25);padding:0}.jm-btn-topo svg{width:21px;height:21px;display:block}',
 '.jm-contador{background:rgba(255,255,255,.88);border:1.5px solid rgba(255,201,39,.8);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:bold;color:#123a5c;box-sizing:border-box;text-align:center;line-height:1.3;white-space:nowrap;flex:none}',
 '.jm-faixa{width:min(560px,100%);display:flex;align-items:center;gap:7px;box-sizing:border-box}',
-'.jm-mar{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding:10px 12px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box}',
-'.jm-grade{--jm-gap:clamp(7px,2vw,12px);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--jm-gap);width:min(560px,100%);max-height:100%}.jm-grade-grande{--jm-gap:clamp(4px,1.4vw,8px)}.jm-grade-grande .jm-frente .jm-emoji{font-size:clamp(19px,5.6vw,34px)}.jm-grade-grande .jm-frente .jm-nome{font-size:clamp(8.5px,2.4vw,11px)}.jm-grade-grande .jm-verso{font-size:clamp(15px,4.4vw,22px)}.jm-grade-grande .jm-verso small{display:none}.jm-grade-grande .jm-sexo{font-size:12px}.jm-grade-grande .jm-laco{font-size:11px;right:16px}',
+'.jm-mar{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px 12px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box}',
+'.jm-grade{--jm-gap:clamp(7px,2vw,12px);display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:var(--jm-gap);width:min(560px,100%);max-height:100%}.jm-grade-grande{--jm-gap:clamp(4px,1.4vw,8px)}.jm-grade-grande .jm-frente .jm-emoji{font-size:clamp(19px,5.6vw,34px)}.jm-grade-grande .jm-frente .jm-nome{font-size:clamp(8.5px,2.4vw,11px)}.jm-grade-grande .jm-verso{font-size:clamp(15px,4.4vw,22px)}.jm-grade-grande .jm-verso small{display:none}.jm-grade-grande .jm-sexo{font-size:12px}.jm-grade-grande .jm-laco{font-size:11px;right:16px}',
 '.jm-carta{position:relative;flex:0 0 calc((100% - (var(--jm-colunas,4) - 1)*var(--jm-gap))/var(--jm-colunas,4));aspect-ratio:3/4;border:0;padding:0;background:transparent;cursor:pointer;perspective:600px;-webkit-tap-highlight-color:transparent}',
 '.jm-carta:focus-visible{outline:3px solid #ffd94d;outline-offset:2px;border-radius:14px}',
 '.jm-carta-inner{position:absolute;inset:0;transition:transform .38s ease;transform-style:preserve-3d}',
@@ -203,6 +205,20 @@ var CSS_JM=[
 '.jm-linha-botoes button{flex:1;min-width:min(140px,100%);overflow-wrap:break-word;white-space:normal;border:0;border-radius:12px;padding:15px 16px;font-size:15px;font-weight:bold;cursor:pointer;color:#fff}',
 '.jm-azul{background:#1a73c9}.jm-vermelho{background:#c92b3a}.jm-amarelo{background:#e8b93d;color:#3a2c00!important}.jm-preto{background:#111}.jm-verde{background:#2e8a4f}',
 '.jm-caixa textarea{width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font-size:16px}',
+// Menu Cristao (padrao escolhido pelo David, 27/12/2026): painel
+// azul-marinho tema unico da rede, itens alinhados com icone
+// desenhado, so Continuar dourado em destaque, sem colorido.
+'.jm-menu-padrao{background:linear-gradient(180deg,#0a1f3d,#123a6d)!important;color:#fff;border:1px solid rgba(232,197,106,.45);border-radius:24px;padding:22px 18px;max-width:420px;box-shadow:0 18px 44px rgba(0,0,0,.45)}',
+'.jm-menu-padrao h3{font-size:19px;margin:0 0 4px;color:#fff}',
+'.jm-menu-sub{color:#9db8dd;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;margin:0 0 12px}',
+'.jm-menu-info{color:#dbeafe;font-size:13.5px;font-weight:700;line-height:1.5;margin:0 0 4px}',
+'.jm-menu-info:last-of-type{margin-bottom:16px}',
+'.jm-menu-item{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;cursor:pointer;border:1.5px solid rgba(232,197,106,.45);background:rgba(255,255,255,.07);color:#fff;border-radius:16px;padding:16px;margin:0 0 10px;font-size:16px;font-weight:800}',
+'.jm-menu-item svg{width:20px;height:20px;flex:none;fill:none;stroke:#f2d67e;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
+'.jm-menu-item.destaque{background:linear-gradient(180deg,#f2d67e,#c9a13b);color:#0a1f3d;border:0}',
+'.jm-menu-item.destaque svg{stroke:#0a1f3d}',
+'.jm-menu-item.sair{color:#ffb4ab}.jm-menu-item.sair svg{stroke:#ffb4ab}',
+'.jm-caixa-cena.jm-menu-padrao{max-width:min(420px,96vw);max-height:92dvh;padding:22px 18px}',
 // Cutscene/intro limpa (pedido do David): faixa discreta no TOPO, texto
 // pequeno e rolavel, cena visivel embaixo, Continuar pequeno (padrao
 // do Ministerio de Jesus: pilula de 9px/18px, nao botaozao).
@@ -236,6 +252,15 @@ var CSS_JM=[
 '.jm-caixa-final .jm-linha-botoes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px;justify-content:stretch}',
 '.jm-caixa-final .jm-linha-botoes button{width:100%;min-width:0;min-height:52px;padding:12px 10px;font-size:15px;border-radius:14px;box-shadow:0 3px 0 rgba(18,58,92,.3)}',
 '.jm-caixa-final .jm-linha-botoes button:first-child:nth-last-child(3){grid-column:1/-1}',
+// Vitoria no tema unico da rede (David, 27/12/2026): painel
+// azul-marinho Menu Cristao, versiculo uma vez, so Proxima e Sair.
+'.jm-caixa-final.jm-menu-padrao{background:linear-gradient(180deg,#0a1f3d,#123a6d);border:1px solid rgba(232,197,106,.45);border-top:1px solid rgba(232,197,106,.45);color:#fff;text-align:left;max-width:min(420px,100%)}',
+'.jm-caixa-final.jm-menu-padrao .jm-tag{color:#9db8dd}',
+'.jm-caixa-final.jm-menu-padrao h3{color:#fff;font-size:21px}',
+'.jm-caixa-final.jm-menu-padrao .jm-historia{color:#dbeafe}',
+'.jm-caixa-final.jm-menu-padrao .jm-ganho{color:#f2d67e;font-size:13px;font-weight:800;margin:0 0 4px}',
+'.jm-caixa-final.jm-menu-padrao>.jm-menu-item:first-of-type{margin-top:14px}',
+'.jm-caixa-final.jm-menu-padrao>.jm-menu-item:last-of-type{margin-bottom:0}',
 '.jm-tela.jm-em-cena .jm-hud,.jm-tela.jm-em-cena .jm-faixa{opacity:0}',
 '@media (prefers-reduced-motion: reduce){.jm-arca-wrap,.jm-nuvem,.jm-ondas,.jm-carta,.jm-leaozao .jm-leao{animation:none}.jm-carta-inner{transition:none}}'
 ].join('\n');
@@ -864,6 +889,24 @@ function linhaBotoes(caixa,botoes){
  });
  caixa.appendChild(linha);
 }
+// Item do Menu Cristao: icone desenhado + texto, lista alinhada.
+var ICONES_MENU_CRISTAO={
+ continuar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',
+ regras:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>',
+ louvor:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>',
+ salvar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>',
+ avise:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.5 2.9.7a2 2 0 0 1 1.6 2z"/></svg>',
+ sair:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
+ voltar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>'
+};
+function itemMenuCristao(caixa,icone,texto,tipo,fn){
+ var b=el('button','jm-menu-item'+(tipo?' '+tipo:''));
+ b.type='button';
+ b.innerHTML=ICONES_MENU_CRISTAO[icone]||'';
+ b.appendChild(el('span','',texto));
+ b.onclick=fn; caixa.appendChild(b);
+ return b;
+}
 function caixaVersiculo(caixa,ref){
  var verso=el('div','jm-verso-box');
  verso.appendChild(el('p','ref','Está escrito em '+ref));
@@ -881,13 +924,17 @@ function caixaVersiculo(caixa,ref){
   });
  }catch(e){ corpo.textContent='Leia em '+ref+' na aba Bíblia.'; }
 }
-function mostrarPainelSimples(titulo,texto,botoes,ref){
+function mostrarPainelSimples(titulo,texto,botoes,ref,menu){
  E.modo='painel';
  var caixa=caixaPainel();
+ if(menu) caixa.className+=' jm-menu-padrao';
  caixa.appendChild(el('h3','',titulo));
  caixa.appendChild(el('p','jm-historia',texto));
  if(ref) caixaVersiculo(caixa,ref);
- linhaBotoes(caixa,botoes);
+ if(menu) botoes.forEach(function(b){
+  itemMenuCristao(caixa,b.icone||'continuar',b.texto,b.tipo,b.fn);
+ });
+ else linhaBotoes(caixa,botoes);
 }
 function botaoAviso(voltarFn){
  return {texto:'Avise o criador',classe:'jm-vermelho',
@@ -896,20 +943,22 @@ function botaoAviso(voltarFn){
 function mostrarIntro(){
  E.modo='painel';
  var fase=FASES[E.fase];
- var caixa=caixaPainel(true,'final');
+ var caixa=caixaPainel(true);
+ caixa.className+=' jm-menu-padrao';
  var texto=caixaCenaTexto(caixa);
- texto.appendChild(el('p','jm-tag',
-  TITULO.toUpperCase()+' · FASE '+(E.fase+1)+' DE '+FASES.length));
+ texto.appendChild(el('p','jm-menu-sub',
+  TITULO+' · Fase '+(E.fase+1)+' de '+FASES.length));
  // Sequencia padrao enxuta: intro so titulo + objetivo + Continuar.
  // Historia e versiculo nao repetem aqui; o versiculo aparece uma
  // vez so, na vitoria.
  texto.appendChild(el('h3','',fase.titulo));
- texto.appendChild(el('p','jm-objetivo',fase.objetivo));
- linhaBotoes(caixa,[
-  {texto:'Continuar',classe:'jm-azul',fn:function(){ comecarPartida(); }},
-  botaoAviso(function(){ mostrarIntro(); }),
-  {texto:'Sair',classe:'jm-preto',fn:function(){ fecharInterno(true); }}
- ]);
+ texto.appendChild(el('p','jm-menu-info',fase.objetivo));
+ itemMenuCristao(caixa,'continuar','Continuar','destaque',
+  function(){ comecarPartida(); });
+ itemMenuCristao(caixa,'avise','Avise o criador','',
+  function(){ abrirAvisoCriador(function(){ mostrarIntro(); }); });
+ itemMenuCristao(caixa,'sair','Sair','sair',
+  function(){ fecharInterno(true); });
 }
 function continuarDoPause(){
  fecharPainel();
@@ -927,11 +976,23 @@ function continuarDoPause(){
 function botaoLouvorPause(classe,reabrir){
  var estado=null;
  try{ estado=window.RC_MIDIA?window.RC_MIDIA.estadoAtual():null; }catch(e){}
- return {texto:estado&&estado.tocando?'⏸️ Pausar o louvor':'🎵 Retomar o louvor',
+ return {texto:estado&&estado.tocando?'Pausar o louvor':'Retomar o louvor',
   classe:classe,fn:function(){
    try{ if(window.RC_MIDIA) window.RC_MIDIA.alternarPausa(); }catch(e){}
    if(reabrir) reabrir();
   }};
+}
+function abrirRegrasPause(){
+ var fase=FASES[E.fase];
+ var caixa=caixaPainel();
+ caixa.className+=' jm-menu-padrao';
+ caixa.appendChild(el('h3','','Regras'));
+ caixa.appendChild(el('p','jm-menu-sub',TITULO));
+ caixa.appendChild(el('p','jm-menu-info',fase.titulo+' · '+fase.ref));
+ caixa.appendChild(el('p','jm-historia',
+  'Vire duas cartinhas e ache os casais, de dois em dois.'));
+ itemMenuCristao(caixa,'voltar','Voltar','destaque',
+  function(){ abrirPause(true); });
 }
 function abrirPause(preservar){
  if(!preservar){
@@ -941,38 +1002,44 @@ function abrirPause(preservar){
  E.modo='pause';
  var fase=FASES[E.fase];
  var caixa=caixaPainel();
- caixa.appendChild(el('p','jm-tag',TITULO.toUpperCase()+' · PAUSA'));
- caixa.appendChild(el('h3','',fase.titulo));
- caixa.appendChild(el('p','jm-ref2','Está escrito em '+fase.ref));
- caixa.appendChild(el('p','jm-historia',fase.historia));
- caixa.appendChild(el('p','jm-objetivo',
-  'Casais achados: '+E.achados+' de '+fase.casais+
-  ' · Tentativas: '+E.tentativas+' · Tempo: '+formatarTempo(E.segundos)));
- linhaBotoes(caixa,[
-  {texto:'Continuar',classe:'jm-azul',fn:function(){ continuarDoPause(); }},
-  botaoLouvorPause('jm-azul',function(){ abrirPause(true); }),
-  {texto:'Salvar',classe:'jm-amarelo',fn:function(){
-    var p=obterProgresso();
-    p.faseMaxima=Math.max(p.faseMaxima,E.fase);
-    salvarProgresso(p);
-    salvarSnapshot();
-    mostrarPainelSimples('Progresso salvo ✓',
-     'Sua jornada está guardada na sua conta: você continua da '+
-     fase.titulo.toLowerCase()+'.',
-     [{texto:'Continuar',classe:'jm-azul',fn:function(){
-        continuarDoPause();
-      }}]);
-   }},
-  botaoAviso(function(){ abrirPause(true); }),
-  {texto:'Sair',classe:'jm-preto',fn:function(){ fecharInterno(true); }}
- ]);
+ caixa.className+=' jm-menu-padrao';
+ caixa.appendChild(el('h3','','Menu'));
+ caixa.appendChild(el('p','jm-menu-sub',TITULO));
+ caixa.appendChild(el('p','jm-menu-info',fase.titulo+' · '+fase.ref));
+ caixa.appendChild(el('p','jm-menu-info',
+  E.achados+' de '+fase.casais+' casais · '+E.tentativas+
+  ' tentativas · '+formatarTempo(E.segundos)));
+ itemMenuCristao(caixa,'continuar','Continuar','destaque',
+  function(){ continuarDoPause(); });
+ itemMenuCristao(caixa,'regras','Regras','',
+  function(){ abrirRegrasPause(); });
+ var louvor=botaoLouvorPause('',function(){ abrirPause(true); });
+ itemMenuCristao(caixa,'louvor',louvor.texto,'',louvor.fn);
+ itemMenuCristao(caixa,'salvar','Salvar','',function(){
+  var p=obterProgresso();
+  p.faseMaxima=Math.max(p.faseMaxima,E.fase);
+  salvarProgresso(p);
+  salvarSnapshot();
+  mostrarPainelSimples('Progresso salvo',
+   'Sua jornada está guardada na sua conta: você continua da '+
+   fase.titulo.toLowerCase()+'.',
+   [{texto:'Continuar',tipo:'destaque',fn:function(){
+      continuarDoPause();
+    }}],null,true);
+ });
+ itemMenuCristao(caixa,'avise','Avise o criador','',
+  function(){ abrirAvisoCriador(function(){ abrirPause(true); }); });
+ itemMenuCristao(caixa,'sair','Sair','sair',
+  function(){ fecharInterno(true); });
 }
 function abrirAvisoCriador(voltarFn){
  E.modo='aviso';
  var fase=FASES[E.fase];
  var caixa=caixaPainel();
+ caixa.className+=' jm-menu-padrao';
  caixa.appendChild(el('h3','','Avise o criador'));
- caixa.appendChild(el('p','jm-ref2',
+ caixa.appendChild(el('p','jm-menu-sub',TITULO));
+ caixa.appendChild(el('p','jm-menu-info',
   'Fase: '+TITULO+' — '+fase.titulo+' ('+fase.ref+')'));
  caixa.appendChild(el('p','',
   'Encontrou um problema nesta fase? Escreva aqui que o criador do jogo recebe.'));
@@ -980,8 +1047,7 @@ function abrirAvisoCriador(voltarFn){
  texto.id='jm-aviso-texto'; texto.rows=4;
  texto.placeholder='Digite o problema aqui...';
  caixa.appendChild(texto);
- var linha=el('div','jm-linha-botoes');
- var enviar=el('button','jm-vermelho','Enviar aviso'); enviar.type='button';
+ var enviar=itemMenuCristao(caixa,'avise','Enviar aviso','destaque',null);
  enviar.onclick=function(){
   var msg=texto.value.trim();
   if(!msg){ texto.focus(); return; }
@@ -990,13 +1056,10 @@ function abrirAvisoCriador(voltarFn){
    mostrarPainelSimples(ok?'Aviso enviado ✓':'Aviso guardado',
     ok?'Obrigado! O criador vai ver o problema nesta fase.'
       :'Sem conexão com o banco agora: o aviso ficou guardado neste aparelho e sobe depois.',
-    [{texto:'Continuar',classe:'jm-azul',fn:voltarFn}]);
+    [{texto:'Continuar',tipo:'destaque',fn:voltarFn}],null,true);
   });
  };
- var voltar=el('button','jm-azul','Voltar'); voltar.type='button';
- voltar.onclick=voltarFn;
- linha.append(enviar,voltar);
- caixa.appendChild(linha);
+ itemMenuCristao(caixa,'voltar','Voltar','',voltarFn);
  try{ texto.focus(); }catch(e){}
 }
 function enviarAvisoCriador(msg,cb){
@@ -1072,51 +1135,28 @@ function completarFase(){
 }
 function mostrarPainelFaseCompleta(ultima){
  var fase=FASES[E.fase];
- var p=obterProgresso();
  E.modo='painel';
  var caixa=caixaPainel(true,'final');
+ caixa.className+=' jm-menu-padrao';
  var texto=caixaCenaTexto(caixa);
  texto.appendChild(el('p','jm-tag',
   TITULO.toUpperCase()+' · FASE '+(E.fase+1)+' DE '+FASES.length));
  texto.appendChild(el('h3','',ultima?FINAL_TITULO:'Você passou de fase!'));
- // Vitoria curta: sem repetir a narrativa da fase; stats + versiculo
- // uma vez so (o texto final fica so na ultima fase).
+ // Vitoria curta no tema unico (David, 27/12/2026): sem faixa de
+ // placar detalhada, versiculo uma vez so e apenas Proxima e Sair.
+ // Embaralhar continua na partida e Avise o criador no Menu Cristao.
  if(ultima) texto.appendChild(el('p','jm-historia',FINAL_TEXTO));
- texto.appendChild(el('p','jm-objetivo',
-  '+1 ponto · '+
-  '⭐ '+p.pontos+' pontos · Casais: '+fase.casais+' de '+fase.casais+
-  ' · Tentativas: '+E.tentativas+
-  ' · Tempo: '+formatarTempo(E.segundos)+
-  (ultima?' · Tempo total: '+formatarTempo(E.tempoTotal):'')));
+ texto.appendChild(el('p','jm-ganho','+1 ponto'));
  caixaVersiculo(texto,ultima?FINAL_REF:fase.ref);
  if(ultima){
-  texto.appendChild(el('p','jm-objetivo',
-   'Progresso salvo no seu perfil: '+p.concluiu+' vitória(s) · ⭐ '+
-   p.pontos+' pontos · '+p.tentativas+' fases concluídas.'));
-  linhaBotoes(caixa,[
-   {texto:'🔄 Embaralhar de novo',classe:'jm-verde',fn:function(){
-     prepararFase(E.fase,false);
-    }},
-   {texto:'Jogar de novo',classe:'jm-azul',fn:function(){
-     prepararFase(0,true);
-    }},
-   botaoAviso(function(){ mostrarPainelFaseCompleta(true); }),
-   {texto:'Voltar aos jogos',classe:'jm-preto',fn:function(){
-     fecharInterno(true);
-    }}
-  ]);
+  itemMenuCristao(caixa,'continuar','Jogar de novo','destaque',
+   function(){ prepararFase(0,true); });
  }else{
-  linhaBotoes(caixa,[
-   {texto:'Próxima fase',classe:'jm-azul',fn:function(){
-     prepararFase(E.fase+1,true);
-    }},
-   {texto:'🔄 Embaralhar de novo',classe:'jm-verde',fn:function(){
-     prepararFase(E.fase,false);
-    }},
-   botaoAviso(function(){ mostrarPainelFaseCompleta(false); }),
-   {texto:'Sair',classe:'jm-preto',fn:function(){ fecharInterno(true); }}
-  ]);
+  itemMenuCristao(caixa,'continuar','Próxima fase','destaque',
+   function(){ prepararFase(E.fase+1,true); });
  }
+ itemMenuCristao(caixa,'sair','Sair','sair',
+  function(){ fecharInterno(true); });
 }
 
 window.iniciarJogoMemoria=iniciarJogoMemoria;

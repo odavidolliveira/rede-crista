@@ -13,8 +13,9 @@
 // cabecinhas de ovelha, que vão saindo quando erra. Níveis de 1
 // até 9999, grade crescendo de 5x5 até 10x10, sempre com solução
 // única. Musiquinha durante o jogo, mudando a cada 10 fases.
-// Pause azul Continuar / amarelo Salvar / vermelho Avise o
-// criador / preto Sair.
+// Pausa no Menu Cristao: painel curto azul-marinho, itens
+// alinhados, so Continuar dourado. Sem regras no painel da
+// pausa (David, 27/12/2026): regras so no item Regras.
 //
 // API (quem chama é o index.html, igual aos outros jogos):
 //   window.iniciarJogoOvelhaDoku(container, callbacks)
@@ -285,19 +286,27 @@ var CSS_JO=[
 '.jo-vida.saindo{animation:jo-vida-sai .9s ease-in forwards}',
 '@keyframes jo-vida-sai{0%{transform:translateY(0) rotate(0);opacity:1}35%{transform:translateY(-14px) rotate(-14deg);opacity:1}100%{transform:translate(46px,-34px) rotate(24deg) scale(.6);opacity:0}}',
 '.jo-pause{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22)}',
-'.jo-regras{width:min(560px,100%);display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:9px}',
-'.jo-regra{background:rgba(255,251,243,.94);border:1px solid #ecdcc2;border-radius:13px;padding:7px 8px;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;line-height:1.25;color:#7a5a36;box-sizing:border-box}',
-'.jo-regra .jo-mini{flex:none;display:grid;grid-template-columns:repeat(3,11px);gap:1.5px}',
-'.jo-regra .jo-mini i{width:11px;height:11px;border-radius:2.5px;background:#e3d3b8;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;color:#8a6a44}',
-'.jo-regra .jo-mini i.x{background:#f3e2c2}',
-'.jo-palco{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:10px 0 4px;box-sizing:border-box}',
-'.jo-grade{background:#fffdf7;border-radius:20px;padding:8px;box-shadow:0 10px 26px rgba(122,90,54,.22);display:grid;gap:3px;width:min(94vw,520px,calc(100dvh - 252px));min-width:250px;aspect-ratio:1;box-sizing:border-box}',
+// Faixa de regras visuais sempre na partida (exemplo dos gatos
+// que o David mostrou, 27/12/2026): 3 cartoes compactos acima
+// da grade, mini-grade com X e ovelhinha, no padrao da rede.
+'.jo-regras{width:min(560px,100%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:7px}',
+'.jo-regra{background:rgba(255,255,255,.94);border:1px solid rgba(201,161,59,.55);border-radius:13px;padding:6px 7px;display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;line-height:1.22;color:#123a6d;box-shadow:0 3px 10px rgba(10,31,61,.08);box-sizing:border-box;min-width:0}',
+'.jo-regra .jo-mini{flex:none;display:grid;grid-template-columns:repeat(3,12px);gap:1.5px}',
+'.jo-regra .jo-mini i{width:12px;height:12px;border-radius:2.5px;background:#e3d3b8;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:9px;line-height:1;color:#5b4632;overflow:hidden}',
+'.jo-regra .jo-mini i.x{font-weight:900}',
+'.jo-palco{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:7px 0 4px;box-sizing:border-box}',
+'.jo-grade{background:#fffdf7;border-radius:20px;padding:8px;box-shadow:0 10px 26px rgba(122,90,54,.22);display:grid;gap:3px;width:min(94vw,520px,calc(100dvh - 330px));min-width:250px;aspect-ratio:1;box-sizing:border-box}',
 '.jo-casa{border:0;border-radius:16%;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden}',
 '.jo-casa:focus-visible{outline:3px solid #7a5a36;outline-offset:1px}',
-'.jo-casa .jo-x{font-weight:900;color:rgba(90,60,35,.72);font-size:clamp(13px,4.4vw,24px)}',
-'.jo-casa .jo-x-leao{color:rgba(90,60,35,.38);font-size:clamp(10px,3.4vw,18px)}',
-'.jo-casa .jo-x-erro{color:#d92b2b;text-shadow:0 1px 0 rgba(255,255,255,.65)}',
-'.jo-casa .jo-carinha{font-size:clamp(20px,7.2vw,40px);display:inline-block;filter:drop-shadow(0 2px 2px rgba(90,60,35,.35))}',
+// X do exemplo que o David mostrou: branco, grande e grosso,
+// preenchendo o quadrado e visivel em qualquer cor.
+'.jo-casa .jo-x{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-weight:900;color:#fff;font-size:clamp(24px,9vw,48px);line-height:1;-webkit-text-stroke:2px #fff;text-shadow:0 2px 3px rgba(60,40,18,.35)}',
+'.jo-casa .jo-x-leao{color:rgba(255,255,255,.86);-webkit-text-stroke-color:rgba(255,255,255,.86)}',
+'.jo-casa .jo-x-erro{color:#fff;-webkit-text-stroke:2.5px #d92b2b;text-shadow:0 2px 4px rgba(120,10,10,.45)}',
+// Ovelha colocada bem visivel (David, 27/12/2026): opacidade
+// cheia (sem herdar o apagado das carinhas do topo), disco
+// claro atras e contorno/sombra pra destacar em qualquer cor.
+'.jo-casa .jo-carinha{font-size:clamp(30px,10.5vw,58px);display:flex;align-items:center;justify-content:center;width:98%;height:98%;max-width:none;opacity:1;filter:none;background:radial-gradient(circle at 50% 42%,#ffffff 0%,rgba(255,253,247,.97) 66%,rgba(255,244,214,.92) 100%);border-radius:24%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.95),inset 0 0 0 4px rgba(122,90,54,.25),0 3px 7px rgba(60,40,18,.35)}',
 '.jo-casa.achada .jo-carinha{animation:jo-pulinho .55s ease}',
 '@keyframes jo-pulinho{0%{transform:translateY(0) scale(.6)}45%{transform:translateY(-22%) scale(1.18) rotate(-5deg)}70%{transform:translateY(0) scale(.94)}100%{transform:translateY(0) scale(1)}}',
 '.jo-casa.treme{animation:jo-treme .4s ease}',
@@ -306,14 +315,15 @@ var CSS_JO=[
 '.jo-casa .jo-espiada{font-size:clamp(20px,7.2vw,40px);display:inline-block;opacity:.92;filter:drop-shadow(0 0 8px rgba(255,217,77,1))}',
 '.jo-poder.armado{outline:4px solid #ffd94d;background:#fff3c9}',
 '@keyframes jo-treme{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}55%{transform:translateX(4px)}80%{transform:translateX(-2px)}}',
-'.jo-acoes{width:min(560px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch;margin-top:6px;box-sizing:border-box}',
-'.jo-acoes button{border:0;border-radius:999px;padding:12px 20px;font-size:14.5px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 rgba(122,90,54,.3)}',
-'.jo-poder{position:relative;width:100%;height:62px;border-radius:999px!important;background:#fffdf7;color:#7a5a36;font-size:24px!important;line-height:1;padding:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-sizing:border-box}',
+// Poderes do exemplo: botoes redondos grandes alinhados
+// embaixo, icone grande e contador em selo no canto.
+'.jo-acoes{width:min(560px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:center;justify-items:center;margin-top:6px;padding-bottom:4px;box-sizing:border-box}',
+'.jo-acoes button{border:0;cursor:pointer;box-shadow:0 4px 12px rgba(122,90,54,.22)}',
+'.jo-poder{position:relative;width:min(100%,78px);aspect-ratio:1;border-radius:50%!important;background:#fffdf7;color:#7a5a36;font-size:32px!important;line-height:1;padding:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-sizing:border-box}',
 '.jo-poder:disabled{opacity:.42;cursor:default}',
-'.jo-poder .jo-badge{position:absolute;top:-5px;right:-5px;background:#e23b3b;color:#fff;border-radius:999px;min-width:23px;height:23px;padding:0 5px;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;box-sizing:border-box}',
-'.jo-poder small{font-size:11px;line-height:1.1;font-weight:800;color:#9a7c55;white-space:nowrap}',
-'.jo-acoes{padding-bottom:4px}',
-'.jo-limpar{background:#fff;color:#7a5a36;width:100%;height:62px;padding:0 6px!important;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box}',
+'.jo-poder .jo-badge{position:absolute;top:-2px;right:-2px;background:#e23b3b;color:#fff;border-radius:999px;min-width:25px;height:25px;padding:0 5px;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.25);box-sizing:border-box}',
+'.jo-poder small{font-size:10.5px;line-height:1.05;font-weight:800;color:#9a7c55;white-space:nowrap}',
+'.jo-limpar{background:#fffdf7;color:#7a5a36;width:min(100%,78px);aspect-ratio:1;border-radius:50%;padding:6px!important;font-size:13px;font-weight:900;line-height:1.15;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box}',
 '.jo-fala{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:6;width:max-content;max-width:min(620px,92vw);box-sizing:border-box;overflow-wrap:break-word;line-height:1.4;background:rgba(255,248,230,.97);color:#4a3319;border-radius:22px;padding:9px 18px;font-weight:bold;font-size:14.5px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.28);pointer-events:none}',
 '.jo-painel{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(60,42,22,.5);padding:16px;box-sizing:border-box}',
 '.jo-caixa{background:rgba(43,32,20,.97);color:#f7ead9;border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:20px 22px;max-width:660px;width:100%;max-height:94%;max-height:94dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 18px 50px rgba(0,0,0,.5);box-sizing:border-box}',
@@ -329,6 +339,19 @@ var CSS_JO=[
 '.jo-linha-botoes button:only-child{grid-column:1/-1}',
 '.jo-azul{background:#1a73c9}.jo-vermelho{background:#c92b3a}.jo-amarelo{background:#e8b93d;color:#3a2c00!important}.jo-preto{background:#111}.jo-verde{background:#2e8a4f}',
 '.jo-caixa textarea{width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font-size:16px}',
+// Menu Cristao (padrao escolhido pelo David, 27/12/2026): painel
+// azul-marinho tema unico da rede, itens alinhados com icone
+// desenhado, so Continuar dourado em destaque, sem colorido.
+'.jo-menu-padrao{background:linear-gradient(180deg,#0a1f3d,#123a6d)!important;color:#fff;border:1px solid rgba(232,197,106,.45);border-radius:24px;padding:22px 18px;max-width:420px;box-shadow:0 18px 44px rgba(0,0,0,.45)}',
+'.jo-menu-padrao h3{font-size:19px;margin:0 0 4px;color:#fff}',
+'.jo-menu-sub{color:#9db8dd;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;margin:0 0 12px}',
+'.jo-menu-info{color:#dbeafe;font-size:13.5px;font-weight:700;line-height:1.5;margin:0 0 4px}',
+'.jo-menu-info:last-of-type{margin-bottom:16px}',
+'.jo-menu-item{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;cursor:pointer;border:1.5px solid rgba(232,197,106,.45);background:rgba(255,255,255,.07);color:#fff;border-radius:16px;padding:16px;margin:0 0 10px;font-size:16px;font-weight:800}',
+'.jo-menu-item svg{width:20px;height:20px;flex:none;fill:none;stroke:#f2d67e;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
+'.jo-menu-item.destaque{background:linear-gradient(180deg,#f2d67e,#c9a13b);color:#0a1f3d;border:0}',
+'.jo-menu-item.destaque svg{stroke:#0a1f3d}',
+'.jo-menu-item.sair{color:#ffb4ab}.jo-menu-item.sair svg{stroke:#ffb4ab}',
 '.jo-painel-cena{background:transparent;align-items:flex-start;padding:8px;pointer-events:none}',
 '.jo-caixa-cena{pointer-events:auto;display:flex;flex-direction:column;max-width:min(680px,96vw);max-height:min(42dvh,360px);padding:9px 13px;border-radius:14px;background:rgba(43,32,20,.93);overflow:hidden}',
 // Painel final (vitoria/derrota): caixa bonita CENTRALIZADA, versiculo
@@ -350,6 +373,15 @@ var CSS_JO=[
 '.jo-caixa-final .jo-linha-botoes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px;justify-content:stretch}',
 '.jo-caixa-final .jo-linha-botoes button{width:100%;min-width:0;min-height:52px;padding:12px 10px;font-size:15px;border-radius:14px;box-shadow:0 3px 0 rgba(90,60,35,.3)}',
 '.jo-caixa-final .jo-linha-botoes button:first-child:nth-last-child(3){grid-column:1/-1}',
+// Vitoria no tema unico da rede (David, 27/12/2026): painel
+// azul-marinho Menu Cristao, versiculo uma vez, so Proximo e Sair.
+'.jo-caixa-final.jo-menu-padrao{background:linear-gradient(180deg,#0a1f3d,#123a6d);border:1px solid rgba(232,197,106,.45);border-top:1px solid rgba(232,197,106,.45);color:#fff;text-align:left;max-width:min(420px,100%)}',
+'.jo-caixa-final.jo-menu-padrao .jo-tag{color:#9db8dd}',
+'.jo-caixa-final.jo-menu-padrao h3{color:#fff;font-size:21px}',
+'.jo-caixa-final.jo-menu-padrao .jo-historia{color:#dbeafe}',
+'.jo-caixa-final.jo-menu-padrao .jo-ganho{color:#f2d67e;font-size:13px;font-weight:800;margin:0 0 4px}',
+'.jo-caixa-final.jo-menu-padrao>.jo-menu-item:first-of-type{margin-top:14px}',
+'.jo-caixa-final.jo-menu-padrao>.jo-menu-item:last-of-type{margin-bottom:0}',
 '.jo-cena-texto{overflow:auto;min-height:0;flex:1;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}',
 '.jo-caixa-cena h3{margin:2px 0 4px;font-size:15px}',
 '.jo-caixa-cena .jo-tag{font-size:11.5px;letter-spacing:1.5px}',
@@ -360,7 +392,7 @@ var CSS_JO=[
 '.jo-caixa-cena .jo-verso-box .ref{font-size:11.5px;margin:0 0 3px}',
 '.jo-caixa-cena .jo-linha-botoes{margin-top:8px;flex:none}',
 '.jo-caixa-cena .jo-linha-botoes button{min-height:48px;padding:10px 12px;font-size:15px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
-'@media (max-width:420px){.jo-regra{font-size:10.5px;padding:6px}.jo-regra .jo-mini{display:none}.jo-vidas{font-size:24px;min-width:82px}.jo-hud .jo-num{min-width:62px}}',
+'@media (max-width:420px){.jo-regras{gap:5px}.jo-regra{font-size:10px;padding:5px;gap:5px}.jo-regra .jo-mini{grid-template-columns:repeat(3,10px)}.jo-regra .jo-mini i{width:10px;height:10px;font-size:8px}.jo-vidas{font-size:24px;min-width:82px}.jo-hud .jo-num{min-width:62px}}',
 '@media (prefers-reduced-motion: reduce){.jo-casa.achada .jo-carinha,.jo-casa.treme,.jo-vida.saindo{animation:none}}'
 ].join('\n');
 
@@ -735,17 +767,21 @@ function miniGrade(tipo){
   var cel=el('i');
   var r=Math.floor(i/3),c=i%3;
   if(tipo==='cor'){
-   cel.style.background=['#c9b8e8','#c9b8e8','#e8dcc2',
-    '#c9b8e8','#f2d06b','#e8dcc2','#e8dcc2','#e8dcc2','#b8d8a8'][i];
+   // Mesma cor com X: so uma ovelha naquela cor.
+   cel.style.background=['#b7a6e3','#b7a6e3','#f2d06b',
+    '#b7a6e3','#b7a6e3','#f2d06b','#b8d8a8','#b8d8a8','#8fc7e8'][i];
+   if(i===0||i===1||i===3){ cel.className='x'; cel.textContent='✕'; }
    if(i===4) cel.textContent='🐑';
   }else if(tipo==='linha'){
+   cel.style.background=['#f2d06b','#f2d06b','#8fc7e8',
+    '#f2d06b','#fff3c9','#8fc7e8','#b8d8a8','#b8d8a8','#8fc7e8'][i];
    if(r===1||c===1){ cel.className='x'; cel.textContent='✕'; }
    if(i===4) cel.textContent='🐑';
   }else{
+   cel.style.background=['#f2d06b','#f2d06b','#8fc7e8',
+    '#b8d8a8','#fff3c9','#8fc7e8','#b8d8a8','#e8a8b8','#e8a8b8'][i];
    if(i===4) cel.textContent='🐑';
-   else if(Math.abs(r-1)<=1&&Math.abs(c-1)<=1){
-    cel.className='x'; cel.textContent='✕';
-   }
+   else{ cel.className='x'; cel.textContent='✕'; }
   }
   mini.appendChild(cel);
  }
@@ -778,8 +814,22 @@ function montarOverlay(){
  carinhas.setAttribute('aria-label','Ovelhas achadas por cor');
  tela.appendChild(carinhas);
 
- // Sem slogan nem cartoes de regra na partida (David): so o
- // necessario pra jogar; as regras moram no pause.
+ // Faixa de regras visuais sempre visivel acima da grade
+ // (exemplo que o David mostrou): 3 cartoes com mini-grade.
+ // Toque 1x/2x continua no item Regras da pausa.
+ var regras=el('div','jo-regras');
+ regras.setAttribute('aria-label',
+  'Regras: 1 ovelha por cor, 1 ovelha por linha e coluna, ovelhas não se tocam');
+ [['cor','1 ovelha por cor'],
+  ['linha','1 ovelha por linha e coluna'],
+  ['toque','Ovelhas não se tocam']].forEach(function(par){
+  var cartao=el('div','jo-regra');
+  cartao.appendChild(miniGrade(par[0]));
+  cartao.appendChild(el('span','',par[1]));
+  regras.appendChild(cartao);
+ });
+ tela.appendChild(regras);
+
  var palco=el('div','jo-palco');
  var grade=el('div','jo-grade'); grade.id='jo-grade';
  grade.setAttribute('aria-label',
@@ -1042,7 +1092,7 @@ function prepararNivel(nivel,estadoRestaurado){
  pintarHud();
  // Entrada direta pra jogar (David, 27/12/2026): nada de painel
  // de regras/versiculo ao entrar no nivel - muita coisa pra ler.
- // Regras e referencia continuam na pausa.
+ // Regras so no item Regras do Menu Cristao.
  comecarPartida();
 }
 function montarGrade(){
@@ -1318,6 +1368,24 @@ function linhaBotoes(caixa,botoes){
  });
  caixa.appendChild(linha);
 }
+// Item do Menu Cristao: icone desenhado + texto, lista alinhada.
+var ICONES_MENU_CRISTAO={
+ continuar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',
+ regras:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>',
+ louvor:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>',
+ salvar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>',
+ avise:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.5 2.9.7a2 2 0 0 1 1.6 2z"/></svg>',
+ sair:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
+ voltar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>'
+};
+function itemMenuCristao(caixa,icone,texto,tipo,fn){
+ var b=el('button','jo-menu-item'+(tipo?' '+tipo:''));
+ b.type='button';
+ b.innerHTML=ICONES_MENU_CRISTAO[icone]||'';
+ b.appendChild(el('span','',texto));
+ b.onclick=fn; caixa.appendChild(b);
+ return b;
+}
 function caixaVersiculo(caixa,ref){
  var verso=el('div','jo-verso-box');
  verso.appendChild(el('p','ref','Está escrito em '+ref));
@@ -1335,13 +1403,17 @@ function caixaVersiculo(caixa,ref){
   });
  }catch(e){ corpo.textContent='Leia em '+ref+' na aba Bíblia.'; }
 }
-function mostrarPainelSimples(titulo,texto,botoes,ref){
+function mostrarPainelSimples(titulo,texto,botoes,ref,menu){
  E.modo='painel';
  var caixa=caixaPainel();
+ if(menu) caixa.className+=' jo-menu-padrao';
  caixa.appendChild(el('h3','',titulo));
  caixa.appendChild(el('p','jo-historia',texto));
  if(ref) caixaVersiculo(caixa,ref);
- linhaBotoes(caixa,botoes);
+ if(menu) botoes.forEach(function(b){
+  itemMenuCristao(caixa,b.icone||'continuar',b.texto,b.tipo,b.fn);
+ });
+ else linhaBotoes(caixa,botoes);
 }
 function botaoAviso(voltarFn){
  return {texto:'Avise o criador',classe:'jo-vermelho',
@@ -1369,11 +1441,24 @@ function continuarDoPause(){
 function botaoLouvorPause(classe,reabrir){
  var estado=null;
  try{ estado=window.RC_MIDIA?window.RC_MIDIA.estadoAtual():null; }catch(e){}
- return {texto:estado&&estado.tocando?'⏸️ Pausar o louvor':'🎵 Retomar o louvor',
+ return {texto:estado&&estado.tocando?'Pausar o louvor':'Retomar o louvor',
   classe:classe,fn:function(){
    try{ if(window.RC_MIDIA) window.RC_MIDIA.alternarPausa(); }catch(e){}
    if(reabrir) reabrir();
   }};
+}
+function abrirRegrasPause(){
+ var caixa=caixaPainel();
+ caixa.className+=' jo-menu-padrao';
+ caixa.appendChild(el('h3','','Regras'));
+ caixa.appendChild(el('p','jo-menu-sub',TITULO));
+ caixa.appendChild(el('p','jo-menu-info','Nível '+E.nivel+' · Lucas 15:4-6'));
+ caixa.appendChild(el('p','jo-historia',
+  '1 ovelha por cor, linha e coluna, sem encostar em outra.'));
+ caixa.appendChild(el('p','jo-historia',
+  'Toque 1 vez: marca ou desmarca X. Toque 2 vezes: tenta a ovelha.'));
+ itemMenuCristao(caixa,'voltar','Voltar','destaque',
+  function(){ abrirPause(true); });
 }
 function abrirPause(preservar){
  resolverToquePendente();
@@ -1386,41 +1471,43 @@ function abrirPause(preservar){
  E.modo='pause';
  salvarSnapshot();
  var caixa=caixaPainel();
- caixa.appendChild(el('p','jo-tag',
-  TITULO.toUpperCase()+' · PAUSA · NÍVEL '+E.nivel));
- caixa.appendChild(el('h3','',SLOGAN+' 🐑'));
- caixa.appendChild(el('p','jo-ref2','Está escrito em Lucas 15:4-6'));
- caixa.appendChild(el('p','jo-historia',
-  '1 ovelha por cor, 1 por linha e coluna, nenhuma encostando na outra. '+
-  'Toque 1 vez para marcar ou desmarcar X, sem perder vida. Toque 2 vezes seguidas no mesmo quadrado para tentar pôr a ovelha — só perde vida se tentar assim e errar.'));
- caixa.appendChild(el('p','jo-objetivo',
-  'Ovelhas achadas: '+E.achadas+' de '+E.n+
-  ' · Vidas: '+E.vidas+' · ⭐ '+E.pontos+' pontos'+
-  ' · Tempo: '+formatarTempo(E.segundos)));
- linhaBotoes(caixa,[
-  {texto:'Continuar',classe:'jo-azul',fn:function(){ continuarDoPause(); }},
-  botaoLouvorPause('jo-azul',function(){ abrirPause(true); }),
-  {texto:'Salvar',classe:'jo-amarelo',fn:function(){
-    var p=obterProgresso();
-    p.faseMaxima=Math.max(p.faseMaxima,E.nivel-1);
-    salvarProgresso(p);
-    salvarSnapshot();
-    mostrarPainelSimples('Progresso salvo ✓',
-     'Sua jornada está guardada na sua conta: você continua do nível '+
-     E.nivel+', exatamente onde estava.',
-     [{texto:'Continuar',classe:'jo-azul',fn:function(){
-        continuarDoPause();
-      }}]);
-   }},
-  botaoAviso(function(){ abrirPause(true); }),
-  {texto:'Sair',classe:'jo-preto',fn:function(){ fecharInterno(true); }}
- ]);
+ caixa.className+=' jo-menu-padrao';
+ caixa.appendChild(el('h3','','Menu'));
+ caixa.appendChild(el('p','jo-menu-sub',TITULO));
+ caixa.appendChild(el('p','jo-menu-info','Nível '+E.nivel+' · Lucas 15:4-6'));
+ caixa.appendChild(el('p','jo-menu-info',
+  E.achadas+' de '+E.n+' ovelhas · '+E.vidas+' vidas · '+
+  formatarTempo(E.segundos)));
+ itemMenuCristao(caixa,'continuar','Continuar','destaque',
+  function(){ continuarDoPause(); });
+ itemMenuCristao(caixa,'regras','Regras','',
+  function(){ abrirRegrasPause(); });
+ var louvor=botaoLouvorPause('',function(){ abrirPause(true); });
+ itemMenuCristao(caixa,'louvor',louvor.texto,'',louvor.fn);
+ itemMenuCristao(caixa,'salvar','Salvar','',function(){
+  var p=obterProgresso();
+  p.faseMaxima=Math.max(p.faseMaxima,E.nivel-1);
+  salvarProgresso(p);
+  salvarSnapshot();
+  mostrarPainelSimples('Progresso salvo',
+   'Sua jornada está guardada na sua conta: você continua do nível '+
+   E.nivel+', exatamente onde estava.',
+   [{texto:'Continuar',tipo:'destaque',fn:function(){
+      continuarDoPause();
+    }}],null,true);
+ });
+ itemMenuCristao(caixa,'avise','Avise o criador','',
+  function(){ abrirAvisoCriador(function(){ abrirPause(true); }); });
+ itemMenuCristao(caixa,'sair','Sair','sair',
+  function(){ fecharInterno(true); });
 }
 function abrirAvisoCriador(voltarFn){
  E.modo='aviso';
  var caixa=caixaPainel();
+ caixa.className+=' jo-menu-padrao';
  caixa.appendChild(el('h3','','Avise o criador'));
- caixa.appendChild(el('p','jo-ref2',
+ caixa.appendChild(el('p','jo-menu-sub',TITULO));
+ caixa.appendChild(el('p','jo-menu-info',
   'Fase: '+TITULO+' — Nível '+E.nivel+' (Lucas 15:4-6)'));
  caixa.appendChild(el('p','',
   'Encontrou um problema neste nível? Escreva aqui que o criador do jogo recebe.'));
@@ -1428,8 +1515,7 @@ function abrirAvisoCriador(voltarFn){
  texto.id='jo-aviso-texto'; texto.rows=4;
  texto.placeholder='Digite o problema aqui...';
  caixa.appendChild(texto);
- var linha=el('div','jo-linha-botoes');
- var enviar=el('button','jo-vermelho','Enviar aviso');
+ var enviar=itemMenuCristao(caixa,'avise','Enviar aviso','destaque',null);
  enviar.type='button';
  enviar.onclick=function(){
   var msg=texto.value.trim();
@@ -1439,14 +1525,10 @@ function abrirAvisoCriador(voltarFn){
    mostrarPainelSimples(ok?'Aviso enviado ✓':'Aviso guardado',
     ok?'Obrigado! O criador vai ver o problema neste nível.'
       :'Sem conexão com o banco agora: o aviso ficou guardado neste aparelho e sobe depois.',
-    [{texto:'Continuar',classe:'jo-azul',fn:voltarFn}]);
+    [{texto:'Continuar',tipo:'destaque',fn:voltarFn}],null,true);
   });
  };
- var voltar=el('button','jo-azul','Voltar');
- voltar.type='button';
- voltar.onclick=voltarFn;
- linha.append(enviar,voltar);
- caixa.appendChild(linha);
+ itemMenuCristao(caixa,'voltar','Voltar','',voltarFn);
  try{ texto.focus(); }catch(e){}
 }
 function enviarAvisoCriador(msg,cb){
@@ -1514,53 +1596,53 @@ function completarNivel(){
  tocarNotas([523,659,784,1047]);
  E.modo='painel';
  var caixa=caixaPainel(true,'final');
+ caixa.className+=' jo-menu-padrao';
  var texto=caixaCenaTexto(caixa);
  texto.appendChild(el('p','jo-tag',
   TITULO.toUpperCase()+' · NÍVEL '+E.nivel+' DE '+NIVEL_MAXIMO));
  texto.appendChild(el('h3','',
-  ultimo?'Todas as ovelhas achadas! 🏆':'Você achou todas! 🐑'));
+  ultimo?'Todas as ovelhas achadas!':'Você achou todas!'));
  texto.appendChild(el('p','jo-historia',
   ultimo
    ?'Nível 9999 completo! Como o pastor da parábola, você procurou cada ovelha perdida — e o céu se alegra por cada uma que volta.'
-   :'Beeeee! As '+E.n+' ovelhas perdidas foram encontradas.'));
- texto.appendChild(el('p','jo-objetivo',
-  '+1 ponto · '+
-  '⭐ '+E.pontos+' pontos · Tempo: '+formatarTempo(E.segundos)+
-  ' · Vidas restantes: '+E.vidas+
-  (E.erros===0?' · Sem errar nenhuma vez! ⭐':'')+
-  (ganhouPoderes?' · 🎁 +3 de cada poder: 💡🦁🐑':'')));
+   :'As '+E.n+' ovelhas perdidas foram encontradas.'));
+ // Vitoria curta no tema unico (David, 27/12/2026): sem faixa de
+ // placar detalhada, versiculo uma vez so e apenas Proximo e Sair.
+ // Avise o criador continua no Menu Cristao.
+ texto.appendChild(el('p','jo-ganho',
+  '+1 ponto'+(ganhouPoderes?' · +3 de cada poder':'')));
  caixaVersiculo(texto,'Lucas 15:6');
- var botoes=[];
- if(!ultimo) botoes.push({texto:'Próximo nível',classe:'jo-azul',
-  fn:function(){ prepararNivel(E.nivel+1,null); }});
- botoes.push({texto:'Jogar de novo',classe:'jo-verde',
-  fn:function(){ prepararNivel(E.nivel,null); }});
- botoes.push(botaoAviso(function(){ completarNivelPainelDeNovo(); }));
- botoes.push({texto:'Sair',classe:'jo-preto',
-  fn:function(){ fecharInterno(true); }});
- linhaBotoes(caixa,botoes);
+ if(ultimo){
+  itemMenuCristao(caixa,'continuar','Jogar de novo','destaque',
+   function(){ prepararNivel(E.nivel,null); });
+ }else{
+  itemMenuCristao(caixa,'continuar','Próximo nível','destaque',
+   function(){ prepararNivel(E.nivel+1,null); });
+ }
+ itemMenuCristao(caixa,'sair','Sair','sair',
+  function(){ fecharInterno(true); });
 }
 function completarNivelPainelDeNovo(){
  // Volta do aviso sem somar progresso de novo: só o painel.
  E.modo='painel';
  var ultimo=E.nivel>=NIVEL_MAXIMO;
  var caixa=caixaPainel(true,'final');
+ caixa.className+=' jo-menu-padrao';
  var texto=caixaCenaTexto(caixa);
  texto.appendChild(el('p','jo-tag',
   TITULO.toUpperCase()+' · NÍVEL '+E.nivel+' DE '+NIVEL_MAXIMO));
  texto.appendChild(el('h3','',
-  ultimo?'Todas as ovelhas achadas! 🏆':'Você achou todas! 🐑'));
- texto.appendChild(el('p','jo-objetivo',
-  '⭐ '+E.pontos+' pontos · Tempo: '+formatarTempo(E.segundos)));
+  ultimo?'Todas as ovelhas achadas!':'Você achou todas!'));
  caixaVersiculo(texto,'Lucas 15:6');
- var botoes=[];
- if(!ultimo) botoes.push({texto:'Próximo nível',classe:'jo-azul',
-  fn:function(){ prepararNivel(E.nivel+1,null); }});
- botoes.push({texto:'Jogar de novo',classe:'jo-verde',
-  fn:function(){ prepararNivel(E.nivel,null); }});
- botoes.push({texto:'Sair',classe:'jo-preto',
-  fn:function(){ fecharInterno(true); }});
- linhaBotoes(caixa,botoes);
+ if(ultimo){
+  itemMenuCristao(caixa,'continuar','Jogar de novo','destaque',
+   function(){ prepararNivel(E.nivel,null); });
+ }else{
+  itemMenuCristao(caixa,'continuar','Próximo nível','destaque',
+   function(){ prepararNivel(E.nivel+1,null); });
+ }
+ itemMenuCristao(caixa,'sair','Sair','sair',
+  function(){ fecharInterno(true); });
 }
 function perderNivel(){
  esquecerToquesCasa();
