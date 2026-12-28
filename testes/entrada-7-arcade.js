@@ -277,7 +277,7 @@ async function main() {
      !/manutenção/.test(texto(baixarJesusCriador)),
     'criador: Baixar ativo em Manutencao');
   // Tela gamer no Jesus: pause+descricao, logo, cronometro/moedas/
-  // Louvor, fala da Maria, joystick e 4 botoes no espaco 132x132.
+  // Louvor, so Jesus (sem fala da Maria), joystick e 4 botoes 132x132.
   if (jogarJesusCriador) jogarJesusCriador.click();
   const telaJesus = await esperar(() =>
     d.querySelector('.jj-tela'), 'jesus: tela gamer abre');
@@ -288,9 +288,9 @@ async function main() {
   ok(texto(d.querySelector('.jj-logo')).includes('Ministério de Jesus') &&
      texto(d.querySelector('.jj-topo-dir')).includes('Louvor'),
     'jesus tela gamer: logo + cronometro/moedas/Louvor no topo');
-  ok(texto(d.querySelector('.jj-chat-balao')).includes('vamos juntos') &&
-     !!d.querySelector('.jj-joy') && !!d.querySelector('.jj-lapis'),
-    'jesus tela gamer: fala da Maria + joystick + lapis');
+  ok(!texto(d.querySelector('.jj-chat-balao')).includes('vamos juntos') &&
+     !!d.querySelector('.jj-joy') && !d.querySelector('.jj-lapis'),
+    'jesus tela gamer: so Jesus, sem fala da Maria, joystick no lugar, sem lapis');
   ok(['jj-ensinar','jj-orar','jj-correr','jj-pular']
        .every(id => !!d.getElementById(id)),
     'jesus tela gamer: 4 botoes Ensinar/Orar/Correr/Pular');

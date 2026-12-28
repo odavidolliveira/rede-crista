@@ -14419,6 +14419,13 @@ const ARQUIVOS_JOGOS={
  cartas:['jogo-cartas.js','iniciarJogoCartas'],
  carro:['jogo-carro.js','iniciarJogoCarro']
 };
+// Versao dos arquivos sob demanda = numero do cache do SW.
+// Subir junto a cada pacote: a query nova nao casa com a
+// copia velha no aparelho, entao a correcao publicada chega
+// na PRIMEIRA abertura (sem query, o cache servia o jogo
+// antigo uma vez e atualizava em segundo plano — HUD antigo
+// do Jesus na foto do David, 28/12/2026).
+const VERSAO_ARQUIVOS_JOGOS=134;
 const promessasArquivosJogos={};
 let aberturaJogoPendente=0;
 function jogoJaCarregado(id){
@@ -14450,7 +14457,8 @@ function carregarArquivoSobDemanda(arquivo,tentativa){
    }else reject(new Error('Demorou para carregar '+arquivo));
   },12000);
   script.src=urlArquivoDoApp(arquivo)+
-   (tentativa?'?tentativa='+Date.now():'');
+   '?v='+VERSAO_ARQUIVOS_JOGOS+
+   (tentativa?'&tentativa='+Date.now():'');
   script.async=true;
   script.onload=()=>{ clearTimeout(relogio); resolve(); };
   script.onerror=()=>{
@@ -15160,7 +15168,8 @@ const ARTES_TITULO_JOGOS={
 const CACHE_JOGOS_BAIXADOS='rede-crista-jogos-baixados-v1';
 const THREE_BAIXAR_JOGO=
  'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
-const JOGOS_3D_BAIXAR={jesus:1,escolhe:1,davi:1,golias:1,arca:1};
+// Jesus leve (canvas 2D, sem Three.js) nao baixa motor 3D.
+const JOGOS_3D_BAIXAR={escolhe:1,davi:1,golias:1,arca:1};
 const ARQUIVOS_BAIXAR_JOGO={};
 Object.keys(ARQUIVOS_JOGOS).forEach(id=>{
  ARQUIVOS_BAIXAR_JOGO[id]=[ARQUIVOS_JOGOS[id][0]]
@@ -15182,7 +15191,8 @@ function urlsBaixarJogo(id){
   }
  }catch(e){}
  return (ARQUIVOS_BAIXAR_JOGO[id]||[]).map(a=>
-  a.indexOf('http')===0?a:new URL(a,base).href);
+  a.indexOf('http')===0?a:
+   new URL(a+'?v='+VERSAO_ARQUIVOS_JOGOS,base).href);
 }
 function baixarJogoSuportado(){
  // Cache API e service worker so existem em contexto seguro
@@ -15201,7 +15211,7 @@ async function verificarBaixadoJogo(id){
   const urls=urlsBaixarJogo(id);
   if(!urls.length) return 'nao';
   for(const url of urls){
-   if(!(await cache.match(url))) return 'nao';
+   if(!(await cache.match(url,{ignoreSearch:true}))) return 'nao';
   }
   return 'baixado';
  }catch(e){ return 'indisponivel'; }
