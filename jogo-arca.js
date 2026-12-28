@@ -3364,10 +3364,10 @@ function entrarNaSalaInterno(codigo,host,opcoes){
  }
  E.multi.canal=canal;
  var sessao=E;
- canal.on('presence',{event:'sync'},function(){
+ try{ canal.on('presence',{event:'sync'},function(){
   if(E!==sessao||!E.multi.canal) return;
   atualizarPresenca();
- });
+ }); }catch(e){}
  canal.on('broadcast',{event:'inicio'},function(msg){
   if(E===sessao) receberInicio(msg&&msg.payload);
  });

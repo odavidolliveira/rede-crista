@@ -2284,6 +2284,7 @@ function entrarNaSala(codigo,host,opcoes){
  // quando o bloqueio barra.
  if(E.entrandoSala) return;
  E.entrandoSala=true;
+ var _sessaoTrava=E; setTimeout(function(){ if(E===_sessaoTrava) E.entrandoSala=false; },6000);
  E.continuarPendente=null; E.salaEscolhida=null;
  garantirPodeJogar(function(pode){
   E.entrandoSala=false;
@@ -2364,9 +2365,9 @@ function entrarNaSalaInterno(codigo,host,opcoes){
  }
  E.multi.canal=canal;
  var sessao=E, respondeu=false;
- canal.on('presence',{event:'sync'},function(){
+ try{ canal.on('presence',{event:'sync'},function(){
   if(E===sessao&&E.multi.canal) atualizarPresenca();
- });
+ }); }catch(e){}
  canal.on('broadcast',{event:'estado'},function(msg){
   if(E!==sessao||E.multi.host) return;
   var novo=msg&&msg.payload;

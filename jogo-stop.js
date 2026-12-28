@@ -970,6 +970,26 @@ function limparSnapshotSeMeu(){
   if(snap&&snap.jogo===JOGO_ID) localStorage.removeItem(CHAVE_SNAPSHOT);
  }catch(e){}
 }
+function sairSalaTravada(){
+ // Emergencia (v1.91): conta presa na sala nao sai nem entra.
+ // So limpa snapshot/presenca do Stop desta conta; nao toca
+ // pontos, progresso, horas, eggs nem outra conta.
+ if(!E) return;
+ try{ limparSnapshotSeMeu(); }catch(e){}
+ E.continuarPendente=null; E.salaEscolhida=null;
+ E.entrandoSala=false;
+ try{ pararObservadoresSalas(); }catch(e){}
+ try{ pararDiretorioSalas(); }catch(e){}
+ try{ sairDaSala(); }catch(e){}
+ E.partida=null; E.publica=null;
+ try{ fecharChatJanela(); }catch(e){}
+ try{ fecharPainel(); }catch(e){}
+ if(E.callbacks&&E.callbacks.aoSairSala){
+  try{ E.callbacks.aoSairSala(); }catch(e){} }
+ E.modo='inicio';
+ E.avisoSala='Você saiu da sala travada. Pode entrar em outra sala agora. 🙏';
+ desenhar();
+}
 
 // ===== Partida (anfitriao manda; convidado recebe o estado) =====
 function novoJogador(id,nome,emoji,bot,numero){
@@ -1651,6 +1671,7 @@ function entrarNaSala(codigo,host,opcoes){
  // quando o bloqueio barra.
  if(E.entrandoSala) return;
  E.entrandoSala=true;
+ var _sessaoTrava=E; setTimeout(function(){ if(E===_sessaoTrava) E.entrandoSala=false; },6000);
  E.continuarPendente=null; E.salaEscolhida=null;
  garantirPodeJogar(function(pode){
   E.entrandoSala=false;
@@ -1732,9 +1753,9 @@ function entrarNaSalaInterno(codigo,host,opcoes){
  }
  E.multi.canal=canal;
  var sessao=E, respondeu=false;
- canal.on('presence',{event:'sync'},function(){
+ try{ canal.on('presence',{event:'sync'},function(){
   if(E===sessao&&E.multi.canal) atualizarPresenca();
- });
+ }); }catch(e){}
  canal.on('broadcast',{event:'estado'},function(msg){
   if(E!==sessao||E.multi.host) return;
   var novo=msg&&msg.payload;
@@ -2812,6 +2833,13 @@ function desenharInicio(corpo){
  ]);
  // Baixar jogo (David, 27/12/2026): discreto, abaixo do
  // Jogar; botao compartilhado do index (cache offline).
+ if(E.continuarPendente){
+  var destravarInicio=el('button','jstop-bots-btn',
+   'Sair da sala travada');
+  destravarInicio.type='button';
+  destravarInicio.onclick=function(){ sairSalaTravada(); };
+  cartao.appendChild(destravarInicio);
+ }
  if(window.RC_BAIXAR_JOGO)
   cartao.appendChild(RC_BAIXAR_JOGO.criarBotao('stop'));
  corpo.appendChild(cartao);
@@ -2997,6 +3025,13 @@ function desenharLobby(corpo){
  iniciar.disabled=!E.multi.host||!E.multi.conectado;
  iniciar.onclick=function(){ comecarPartidaSala(); };
  caixa.appendChild(iniciar);
+ if(!E.multi.conectado){
+  var destravar=el('button','jstop-bots-btn',
+   'Sair da sala travada');
+  destravar.type='button';
+  destravar.onclick=function(){ sairSalaTravada(); };
+  caixa.appendChild(destravar);
+ }
  if(E.multi.host){
   var tamanho=el('div','jstop-sala-tamanho');
   tamanho.style.gridTemplateColumns='repeat(5,48px)';
@@ -3060,6 +3095,11 @@ function desenharPartida(corpo){
   espera.appendChild(el('h3','','🛑 '+TITULO));
   espera.appendChild(el('p','jstop-texto',
    'Entrando na partida... 🙏'));
+  var destravarEspera=el('button','jstop-bots-btn',
+   'Sair da sala travada');
+  destravarEspera.type='button';
+  destravarEspera.onclick=function(){ sairSalaTravada(); };
+  espera.appendChild(destravarEspera);
   corpo.appendChild(espera);
   return;
  }
@@ -3494,6 +3534,8 @@ function abrirMenu(){
  });
  item('avise','Avise o criador','',function(){
   abrirAvisoCriador(); });
+ item('sair','Sair da sala travada','',function(){
+  sairSalaTravada(); });
  item('sair','Sair','sair',function(){
   fecharPainel(); sairDoJogo(); });
  caixa.appendChild(el('p','jstop-menu-nota',
@@ -3581,8 +3623,9 @@ function fecharInterno(){
 function sairDoJogo(){
  if(!E) return;
  var aoSair=E.callbacks.aoSair;
- limparSnapshotSeMeu();
- fecharInterno();
+ try{ limparSnapshotSeMeu(); }catch(e){}
+ try{ if(E.callbacks.aoSairSala) E.callbacks.aoSairSala(); }catch(e){}
+ try{ fecharInterno(); }catch(e){ E=null; }
  if(aoSair) aoSair();
 }
 function restaurarSnapshot(snap){
