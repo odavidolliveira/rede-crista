@@ -75,9 +75,10 @@ ele e não quebre o que já está certo nele.
   centralizada e alinhada. Lobby **rola na vertical até o fim** (mesa,
   esferas, bots, chat), sem rolar de lado. Chat da sala embaixo, microfone
   só no Menu Cristão (não na caixa de texto).
-- Aba Jogos limpa: carrosséis **Arcade** e **Em manutenção** (7 de
-  joystick em manutenção: capa/intro ficam, Jogar vira "Em manutenção",
-  Baixar visível desabilitado), Salão de Jogos recolhido por padrão, capa
+- Aba Jogos limpa: carrosséis **Arcade** (7 funcionando, Stop
+  incluído) e **Em manutenção** (7 de joystick: capa/intro ficam,
+  Jogar vira "Em manutenção", Baixar visível desabilitado), Salão de Jogos
+  recolhido por padrão, capa
   lateral só centraliza (nunca abre), sem linha/letrinhas/pontos no topo.
 
 ## Pause / Menu Cristão (não pode bugar em nenhuma situação)
@@ -164,6 +165,22 @@ ele e não quebre o que já está certo nele.
   barra de procurar, sem torre de botões e sem botões/menu no
   topo da lista; conversa à direita com a mesma barra padrão e
   caixa de texto padrão embaixo.
+
+## Checklist obrigatório antes de publicar jogo
+
+Nenhum jogo sobe sem conferir, no código e em simulação de entrada:
+intro visível sem etapa anterior, sair da primeira interface,
+Jogar/Continuar, Baixar só ao tocar, mesa redonda só com as cadeiras
+da sala, sentar automático, pause/Menu Cristão em intro, sala,
+partida, final, chat e teclado sem deslocar/cortar/sumir, tamanho
+celular em pé, estilo e slogan na arte, só primeiro nome, sair do
+app e voltar permanece no jogo/fase, recipiente do jogo nunca
+escondido ao montar, snapshot antigo/quebrado nunca congela a tela,
+canal de sala criado uma vez só (intro não assina o canal da sala;
+"N dentro" vem do diretório de salas) e toda espera de rede com
+teto e erro claro com voltar. Jogo que congelar/invisível entra em
+manutenção (capa/intro ficam) até passar no checklist inteiro e o
+David mandar reativar.
 
 ## Onde fica o quê
 
