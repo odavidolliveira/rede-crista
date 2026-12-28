@@ -1065,6 +1065,77 @@
       car.appendChild(card);
     });
   }
+  // Egg das Cartas (David, 28/12/2026): pacote roxo escondido
+  // na aba Igreja, 1 por dia, em 7 lugares diferentes conforme
+  // o dia: topo, slogan, busca, carrossel, criar igreja, fim da
+  // lista e detalhe da igreja. So procurar que ele esta la.
+  function diaHojeCartas() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') +
+      '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function eggCartasJaPegou() {
+    try {
+      var c = conta();
+      if (!c) return true;
+      var tudo = JSON.parse(localStorage.getItem('rc_desafio') || '{}');
+      var cartas = (((tudo[c.id] || {}).jogos || {}).cartas || {}).cartas || {};
+      return cartas.igrejaDia === diaHojeCartas();
+    } catch (e) { return false; }
+  }
+  function inserirEggCartas(caixa) {
+    if (!caixa || eggCartasJaPegou()) return;
+    if (caixa.querySelector('.ig-egg-cartas')) return;
+    var agora = new Date();
+    var inicioAno = new Date(agora.getFullYear(), 0, 0);
+    var diaDoAno = Math.floor((agora - inicioAno) / 86400000);
+    var lugar = diaDoAno % 7;
+    var botao = el('button', 'ig-egg-cartas');
+    botao.type = 'button';
+    botao.title = 'Um pacote escondido...';
+    botao.setAttribute('aria-label', 'Pacote escondido das Cartas Bíblicas');
+    botao.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<rect x="5" y="3" width="14" height="18" rx="2.5" fill="#7c3aed" ' +
+      'stroke="#f2d67e" stroke-width="1.6"/>' +
+      '<path d="M12 7v7M8.5 10.5h7" stroke="#f2d67e" stroke-width="2" ' +
+      'stroke-linecap="round"/></svg>';
+    botao.style.cssText = 'display:flex;margin:8px auto;width:46px;height:46px;' +
+      'border-radius:14px;border:1.5px solid rgba(232,197,106,.7);' +
+      'background:linear-gradient(160deg,#7c3aed,#2e1065);color:#f2d67e;' +
+      'align-items:center;justify-content:center;cursor:pointer;' +
+      'box-shadow:0 8px 20px rgba(0,0,0,.35);touch-action:manipulation';
+    botao.querySelector('svg').style.cssText = 'width:28px;height:28px';
+    botao.onclick = function () {
+      if (!exigirConta('pegar o pacote escondido')) return;
+      botao.disabled = true;
+      var abrir = function () {
+        if (window.RC_CARTAS && window.RC_CARTAS.resgatarPacoteIgreja()) {
+          avisoTela('Você achou o pacote escondido! Pacote Especiais ' +
+            'liberado nas Cartas Bíblicas.');
+          if (window.RC_ABRIR_CARTAS) window.RC_ABRIR_CARTAS();
+        } else {
+          avisoTela('O pacote de hoje já foi pego. Amanhã tem outro escondido.');
+          renderizar();
+        }
+      };
+      if (window.RC_CARTAS) { abrir(); return; }
+      var script = document.createElement('script');
+      script.src = 'jogo-cartas.js';
+      script.onload = abrir;
+      script.onerror = function () {
+        botao.disabled = false;
+        avisoTela('Não consegui pegar o pacote agora. Tente de novo.');
+      };
+      document.head.appendChild(script);
+    };
+    var ancoras = ['.ig-topo', '.ig-slogan', '.ig-busca',
+      '.ig-carrossel-caixa', '.ig-criar-abaixo', null, '.ig-detalhe'];
+    var ancora = ancoras[lugar]
+      ? caixa.querySelector(ancoras[lugar]) : null;
+    if (ancora && ancora.parentNode === caixa)
+      caixa.insertBefore(botao, ancora.nextSibling);
+    else caixa.appendChild(botao);
+  }
   function renderizar() {
     var caixa = document.getElementById('igreja-conteudo');
     if (!caixa) return;
@@ -1122,6 +1193,7 @@
         caixaForm.appendChild(corpoForm);
         caixa.appendChild(caixaForm);
       }
+      inserirEggCartas(caixa);
       return;
     }
     var estado = estadoOvelha(igreja);
@@ -1292,6 +1364,7 @@
     if (painel === 'formulario') corpo.appendChild(formularioIgreja());
     det.appendChild(corpo);
     caixa.appendChild(det);
+    inserirEggCartas(caixa);
   }
   // Item 9 (v82): sair como pastor — tira o nome da lista
   // dos 4 pastores, salva (aparelho + nuvem) e derruba o selo.
