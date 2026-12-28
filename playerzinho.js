@@ -3,8 +3,9 @@
 // - botão no lado esquerdo, na mesma reta e proporção (48px) do
 //   botão de cores, que fica no direito e expande pra cima;
 // - recolhido é um botão só; clicou, expande da esquerda pra
-//   direita até chegar nas cores, com anterior, pause, próximo
-//   e recolher;
+//   direita até chegar nas cores, com nota musical (clicar de
+//   novo recolhe), anterior, pause, próximo e o canguru de
+//   pular anúncio do YouTube (David, 28/12/2026);
 // - só aparece navegando nas abas com algo tocando (louvor, filme
 //   etc., pelo RC_MIDIA); pausou e recolheu, some, por não estar
 //   ativo;
@@ -58,7 +59,11 @@
     '#rc-playerzinho.visivel.aberto .rcp-anterior{transition-delay:.05s}',
     '#rc-playerzinho.visivel.aberto .rcp-pause{transition-delay:.1s}',
     '#rc-playerzinho.visivel.aberto .rcp-proxima{transition-delay:.15s}',
-    '#rc-playerzinho.visivel.aberto .rcp-recolher{transition-delay:.2s}',
+    '#rc-playerzinho.visivel.aberto .rcp-canguru{transition-delay:.2s}',
+    '#rc-playerzinho .rcp-canguru span{font-size:27px;line-height:1;pointer-events:none;',
+    'filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}',
+    '#rc-playerzinho .rcp-canguru.pulando span{animation:rcp-pulo .45s ease}',
+    '@keyframes rcp-pulo{0%{transform:none}40%{transform:translateY(-9px) rotate(-8deg)}100%{transform:none}}',
     '#rc-playerzinho .rcp-pause svg{width:28px;height:28px}'
   ].join('');
 
@@ -68,11 +73,11 @@
     proxima: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',
     pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
-    recolher: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
+    canguru: '<span aria-hidden="true">🦘</span>'
   };
 
   var raiz = null, btnPrincipal = null, btnAnterior = null,
-    btnPause = null, btnProxima = null, btnRecolher = null;
+    btnPause = null, btnProxima = null, btnCanguru = null;
   var aberto = false, ultimoEstado = null, assinatura = '';
 
   function midia() { return window.RC_MIDIA || null; }
@@ -108,17 +113,24 @@
       '<button type="button" class="rcp-anterior" title="Anterior" aria-label="Anterior">' + SVG.anterior + '</button>' +
       '<button type="button" class="rcp-pause" title="Pausar" aria-label="Pausar">' + SVG.pause + '</button>' +
       '<button type="button" class="rcp-proxima" title="Próxima" aria-label="Próxima">' + SVG.proxima + '</button>' +
-      '<button type="button" class="rcp-recolher" title="Recolher" aria-label="Recolher player">' + SVG.recolher + '</button>' +
+      '<button type="button" class="rcp-canguru" title="Pular anúncio" aria-label="Pular anúncio">' + SVG.canguru + '</button>' +
       '</div>';
     document.body.appendChild(raiz);
     btnPrincipal = raiz.querySelector('.rcp-principal');
     btnAnterior = raiz.querySelector('.rcp-anterior');
     btnPause = raiz.querySelector('.rcp-pause');
     btnProxima = raiz.querySelector('.rcp-proxima');
-    btnRecolher = raiz.querySelector('.rcp-recolher');
+    btnCanguru = raiz.querySelector('.rcp-canguru');
 
     btnPrincipal.addEventListener('click', function () { alternar(!aberto); });
-    btnRecolher.addEventListener('click', function () { alternar(false); });
+    btnCanguru.addEventListener('click', function () {
+      var m = midia();
+      btnCanguru.classList.remove('pulando');
+      void btnCanguru.offsetWidth;
+      btnCanguru.classList.add('pulando');
+      if (m && m.pularAnuncio) { try { m.pularAnuncio(); } catch (e) {} }
+      conferir(true);
+    });
     btnPause.addEventListener('click', function () {
       var m = midia();
       if (m && m.alternarPausa) { try { m.alternarPausa(); } catch (e) {} }
@@ -157,7 +169,8 @@
     if (!e && aberto) alternar(false);
     var nova = [mostrar ? 1 : 0, aberto ? 1 : 0, tocando ? 1 : 0,
       e ? e.chave : '', e && e.podeAnterior ? 1 : 0,
-      e && e.podeProxima ? 1 : 0].join('|');
+      e && e.podeProxima ? 1 : 0,
+      e && e.podePularAnuncio ? 1 : 0].join('|');
     if (!forcado && nova === assinatura) return;
     assinatura = nova;
     raiz.classList.toggle('visivel', mostrar);
@@ -171,6 +184,7 @@
     btnPause.setAttribute('aria-label', tocando ? 'Pausar' : 'Tocar');
     btnAnterior.disabled = !(e && e.podeAnterior);
     btnProxima.disabled = !(e && e.podeProxima);
+    btnCanguru.disabled = !(e && e.podePularAnuncio);
   }
 
   function iniciar() {

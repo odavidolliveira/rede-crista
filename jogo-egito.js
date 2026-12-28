@@ -393,13 +393,13 @@ function falar(texto){
     for(i=0;i<vozes.length;i++){
      if(!/^pt/i.test(vozes[i].lang||'')) continue;
      var p=/^pt[-_]BR$/i.test(vozes[i].lang||'')?2:0;
-     if(/natural|google|microsoft|francisca|ant[oô]nio|luciana|daniel/i
-        .test(vozes[i].name||'')) p+=3;
+     if(/francisca|luciana|maria|fernanda/i.test(vozes[i].name||'')) p+=5;
+     else if(/natural|google|microsoft/i.test(vozes[i].name||'')) p+=3;
      if(p>pontos){ pontos=p; voz=vozes[i]; }
     }
     partes.forEach(function(parte,indice){
      var u=new SpeechSynthesisUtterance(parte);
-     u.lang='pt-BR'; u.rate=0.88; u.pitch=1; u.volume=1;
+     u.lang='pt-BR'; u.rate=0.9; u.pitch=0.94; u.volume=1; // voz suave (David)
      if(voz) u.voice=voz;
      if(indice===partes.length-1){
       u.onend=u.onerror=function(){
@@ -553,7 +553,7 @@ function montarOverlay(){
  var start=el('div','je-start'); start.style.display='none';
  tela.append(canvas,virar,narracao,topo,joy,maozinha,botoes,dialogo,
   painel,mapa,start);
- E.container.appendChild(tela);
+ document.body.appendChild(tela);
  E.tela=tela; E.canvas=canvas; E.ctx=canvas.getContext('2d');
  E.virar=virar; E.narracaoEl=narracao; E.joyEl=joy; E.knob=knob;
  E.maozinhaEl=maozinha; E.botoesEl=botoes; E.dialogo=dialogo;
@@ -565,6 +565,8 @@ function ouvir(alvo,tipo,fn,opcoes){
 }
 function ligarEntradas(){
  ouvir(window,'resize',redimensionar);
+ ouvir(window,'orientationchange',function(){setTimeout(redimensionar,120);setTimeout(redimensionar,500);});
+ ouvir(document,'fullscreenchange',function(){setTimeout(redimensionar,120);setTimeout(redimensionar,500);});
  ouvir(document,'visibilitychange',function(){
   if(document.hidden) salvarSnapshot();
  });
@@ -611,6 +613,10 @@ function ligarEntradas(){
  }
  ouvir(joy,'pointerup',soltarJoy);
  ouvir(joy,'pointercancel',soltarJoy);
+ ouvir(joy,'lostpointercapture',soltarJoy);
+ ouvir(window,'pointerup',soltarJoy);
+ ouvir(window,'pointercancel',soltarJoy);
+ ouvir(window,'blur',function(){ soltarJoy({pointerId:E.joy.id}); });
  Array.prototype.forEach.call(E.botoesEl.children,function(b){
   var acao=b.dataset.acao;
   ouvir(b,'pointerdown',function(ev){
@@ -645,7 +651,10 @@ function definirModo(modo){
  var jogando=modo==='jogando'||modo==='cutscene';
  E.joyEl.style.display=jogando?'block':'none';
  E.botoesEl.style.display=jogando?'grid':'none';
- if(!jogando) E.maozinhaEl.style.display='none';
+ if(!jogando){ E.maozinhaEl.style.display='none';
+  E.joy.ativo=false; E.joy.id=null; E.joy.x=0; E.joy.y=0;
+  if(E.knob) E.knob.style.transform='translate(-50%,-50%)';
+  E.botoes={}; }
 }
 
 // ===== Mapa de checkpoints + intro START =====
@@ -805,7 +814,7 @@ function acaoPular(){
  // Combo do David: joystick para baixo + Pular = cajado vira cobra.
  if(agachando()&&f.poder){ lancarCobra(); return; }
  if(E.jogador.noChao){
-  E.jogador.vy=-640; E.jogador.noChao=false;
+  E.jogador.vy=640; E.jogador.noChao=false;
   som(520,.12,'square');
  }
 }
@@ -914,16 +923,16 @@ function atualizar(dt){
  }
  j.x=clamp(j.x,30,f.comprimento+260);
  // Gravidade e chão (buraco = cai e volta ao ponto seguro).
- j.vy+=1500*dt; j.y+=j.vy*dt;
+ j.vy=Math.max(-900,j.vy-1500*dt); j.y+=j.vy*dt;
  var alturaChao=0;
  E.blocos.forEach(function(bloco){
   if(bloco.quebrado) return;
   if(j.x>bloco.x-24&&j.x<bloco.x+80){
    var topo=bloco.y+52;
-   if(j.vy>=0&&j.y>=topo-26&&j.y<=topo+30) alturaChao=topo;
+   if(j.vy<=0&&j.y>=topo-26&&j.y<=topo+30) alturaChao=topo;
    // Bateu a cabeça no tijolinho: quebra.
-   if(j.vy<0&&j.y+78>bloco.y&&j.y<bloco.y+52){
-    bloco.quebrado=true; j.vy=60;
+   if(j.vy>0&&j.y+78>bloco.y&&j.y<bloco.y+52){
+    bloco.quebrado=true; j.vy=-60;
     som(300,.1,'square');
     if(bloco.premio){
      narrar('Achou uma coisa escondida no tijolinho! 🕊️');
@@ -932,7 +941,7 @@ function atualizar(dt){
    }
   }
  });
- if(alturaChao>0&&j.y<=alturaChao){
+ if(alturaChao>0&&j.vy<=0&&j.y<=alturaChao){
   j.y=alturaChao; j.vy=0; j.noChao=true;
  }else if(j.y<=0){
   if(chaoEm(j.x)){ j.y=0; j.vy=0; j.noChao=true; j.seguroX=j.x; }
@@ -968,7 +977,7 @@ function atualizar(dt){
    inimigo.passo+=dt*8;
   }
   if(Math.abs(dx)<42&&j.y<50){
-   if(j.vy<0&&j.y>26){ // pisou em cima
+   if(j.vy<0&&j.y>26){ // pisou em cima (caindo)
     inimigo.estado='caiu'; j.vy=420; som(700,.12,'square');
    }else{
     j.x=inimigo.x+(dx>=0?70:-70);
