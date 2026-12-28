@@ -12,9 +12,26 @@ ele e não quebre o que já está certo nele.
 
 ## Estado atual (atualizar a cada pacote)
 
-- **Publicado: v1.6 oficial** (28/12/2026). Histórico completo em
+- **Publicado: v1.7 oficial** (28/12/2026). Histórico completo em
   "Versão oficial" abaixo. Número do SW/cache é interno, nunca é
   nome de versão.
+- **Subiu junto na v1.7**: **Jesus fiel à
+  imagem, detalhe por detalhe** (David, 28/12/2026: "tá indo
+  bem, porém o personagem está bug; não fiel imagem
+  reconstruído; pode reconstruir fiel imagem, detalhe por
+  detalhe, pé, roupa, tudo, cara, rosto, detalhe, cabelo,
+  barba, detalhe"): o personagem agora é a própria imagem da
+  folha 360 guardada na Pasta Jesus (4 vistas recortadas com
+  fundo transparente, embutidas no `jogo-jesus.js` sob demanda),
+  sem redesenho em formas — rosto/barba/cabelo/roupa/pé da
+  imagem. Ver Pasta Jesus. SW local `rede-crista-v141`.
+  **Cinema —
+  Filmes e séries / The Chosen** na matriz (David,
+  28/12/2026): hoje nosso play leva pra web — filme/série de
+  player de fora sai do app pra web oficial em nova aba
+  (The Chosen em `watch.thechosen.tv`), Rede aberta atrás,
+  sem Play Store; YouTube segue dentro. Código já fazia
+  assim; rodada só registrou o padrão, sem mudar design.
 - **Subiu junto na v1.6**: Jesus refeito pelo
   **esboço salvo na Pasta Jesus** — o boneco curto anterior "não é
   ele" (David, 28/12/2026); agora proporção adulta, túnica longa
@@ -247,7 +264,7 @@ caminho de outro tipo nem inventa etapa.
 
 ## Modelo do site hoje atual (David, 28/12/2026)
 
-Foto do site como ele está hoje — **publicado v1.6 oficial**
+Foto do site como ele está hoje — **publicado v1.7 oficial**
 (ver "Estado atual"). É o modelo
 que manda: tela/aba nova nasce copiando este desenho, não
 inventando outro. Mudou o site, atualizar esta seção no mesmo
@@ -287,7 +304,7 @@ pacote.
   seleção de texto, sem alert com OK, esboço fiel ao que sobe.
 - **Ritmo de hoje**: segurar tudo local e subir junto numa
   versão oficial só quando o David mandar (v1.0 → v1.1 →
-  v1.2 → v1.3 → v1.4 → v1.5 → **v1.6**; próxima = pacote
+  v1.2 → v1.3 → v1.4 → v1.5 → v1.6 → **v1.7**; próxima = pacote
   segurado),
   conferindo a `main` antes (edição paralela) e teste de
   entrada verde antes de publicar.
@@ -307,6 +324,8 @@ detalhe não se repete fora da seção dele.
 - **Layout de tela** — celular em pé, tamanho, tela
 - **RedeChat** — aba Conversas, chat, áudio, foto, menu do chat
 - **Playerzinho do louvor** — aba Louvor, canguru, pular anúncio
+- **Cinema — Filmes e séries / The Chosen** — aba Cinema,
+  play leva pra web, sai do app, watch.thechosen.tv
 - **Versão oficial** — v1.0, v1.1, histórico, próxima versão
 
 ### Sistemas e funções
@@ -1233,6 +1252,14 @@ desabilitados, igual antes.
   pra busca rápida, com o Modelo do site hoje atual, e **sair
   e voltar pro app permanece no jogo, sem entrar na mão**
   (solo com snapshot reabre direto na partida).
+- **v1.7 — 28/12/2026**: **Jesus fiel à imagem, detalhe por
+  detalhe** — personagem é a própria imagem da folha 360 da
+  Pasta Jesus (4 vistas recortadas, fundo transparente,
+  embutidas no `jogo-jesus.js` sob demanda), sem redesenho em
+  formas; cara/rosto, barba, cabelo, roupa, pé e sandálias da
+  imagem. **Cinema — Filmes e séries / The Chosen** na matriz:
+  play de player de fora sai do app pra web oficial em nova
+  aba, YouTube segue dentro. SW interno `rede-crista-v141`.
 - Próxima: pacote segurado novo — só quando o David mandar
   subir junto.
 
@@ -1415,6 +1442,25 @@ Reis e rainhas que David não tinha citado entraram nas Comuns: Faraó, Saul, Da
   anúncio pelo `video_id` diferente do louvor, acelerar e
   buscar o fim, com nova tentativa; se não pegar, volta sem
   cor contando o restante (não fingir que pulou).
+
+## Cinema — Filmes e séries / The Chosen (David, 28/12/2026)
+
+- **Aba**: Cinema (Filmes). **Item**: filme/série na fileira.
+  **Função**: tocar na capa abre o detalhe na Rede; tocar no
+  **play** assiste.
+- **Hoje nosso play leva pra web** (David, 28/12/2026):
+  filme/série com player de fora **sai do app pra web** —
+  abre o player oficial em nova aba e a Rede Cristã continua
+  aberta atrás. Não manda pra Play Store nem obriga instalar
+  app pra assistir.
+- **The Chosen**: temporadas/episódios e **Os 3 Reis** levam
+  direto pra web oficial `watch.thechosen.tv` (episódio certo
+  no link), grátis, com áudio/legenda em português no player
+  deles. Aviso curto embaixo do play diz isso, sem alert.
+- Filme do YouTube segue tocando dentro da Rede (fachada com
+  play, player só nasce no toque, leve no A12); só sai pra
+  web quem é de player oficial de fora (ex.: The Chosen,
+  Madalena). Não remover capa, fileira nem design da aba.
 
 ## Siga o Profeta — carro 2D (David, 28/12/2026)
 - Esboço ilustrado aprovado por David ("Gostei do designe",
@@ -1878,6 +1924,30 @@ esboço/foto aprovada e regra nova decidida com o David.
   junto dos esboços frente/costas citados acima. É a
   referência do personagem 3D digitalizado no código:
   corrigir o boneco é voltar a estes esboços guardados.
+- **Jesus fiel à imagem, detalhe por detalhe** (David,
+  28/12/2026, testando a v1.6: "tá indo bem, porém o
+  personagem está bug"; "não fiel imagem reconstruído";
+  "pode reconstruir fiel imagem"; "detalhe por detalhe";
+  "pé, roupa, tudo"; "cara, rosto, detalhe"; "cabelo, barba,
+  detalhe"): boneco desenhado em formas no canvas **não é** o
+  Jesus do esboço e não volta. O personagem é a **própria
+  imagem** da folha 360 guardada acima: as 4 vistas (costas,
+  perfil, frente, três quartos) recortadas com fundo
+  transparente e embutidas em `jogo-jesus.js`
+  (`JESUS_IMG_360`/`desenharJesusImagem`, ~70KB, só baixa ao
+  abrir/baixar o jogo — nada forçado). Cara/rosto, barba,
+  cabelo ondulado, túnica longa com dobras, manto vermelho
+  com barra dourada, corda com borlas, mangas, mãos, pés e
+  sandálias de tiras são os da imagem, sem redesenho. Girar a
+  câmera mostra a vista mais perto (perfil/três quartos
+  espelhados pro outro lado), apertando de lado entre vistas
+  pra volta 360 não pular nem deixar fantasma de mistura;
+  andar/correr balança o corpo no passo, pular inclina,
+  ajoelhar abaixa, comer/trabalhar/ensinar balançam leve.
+  Boneco de formas (`desenharBoneco`) fica só de reserva
+  enquanto a imagem carrega e pros outros personagens.
+  Corrigir o personagem é voltar a esta imagem, detalhe por
+  detalhe — nunca redesenhar por cima.
 - **Modelo — controle, botões, câmera e personagem 3D**
   (David, 28/12/2026, guardado na Pasta Jesus): o conjunto
   que já funciona e nasce copiado nos jogos de personagem
