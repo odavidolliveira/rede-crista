@@ -388,7 +388,7 @@ var CSS_JD=[
 
 
 '.jd-joy{position:absolute;left:26px;bottom:26px;z-index:3;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);touch-action:none}',
-'.jd-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.78);border:2px solid rgba(20,50,80,.5);transform:translate(-50%,-50%);pointer-events:none}',
+'.jd-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.78);border:2px solid rgba(20,50,80,.5);transform:translate(-50%,-50%);pointer-events:none;will-change:transform}',
 '.jd-botoes{position:absolute;right:24px;bottom:30px;z-index:3;display:flex;flex-direction:column;gap:14px;align-items:flex-end}',
 '.jd-botoes button{border:2px solid rgba(255,255,255,.75);border-radius:999px;padding:16px 24px;font-size:15.5px;font-weight:bold;color:#fff;background:rgba(10,30,50,.6);cursor:pointer;touch-action:none;max-width:62vw;overflow-wrap:break-word;white-space:normal}',
 '.jd-painel{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(5,15,28,.55);padding:16px;box-sizing:border-box}',
@@ -932,16 +932,23 @@ function ouvir(alvo,evento,fn,opcoes){
 function ligarControles(){
  var joy=document.getElementById('jd-joy');
  var knob=document.getElementById('jd-knob');
+ // Joystick fluido (David, 28/12/2026): centro lido 1 vez no toque
+ // (sem medir a tela a cada movimento = sem travar no A12), zona
+ // morta 0,12 reescalada (sai do centro devagar, sem pulo).
+ var joyCentro=null;
  function moverJoy(e){
-  var r=joy.getBoundingClientRect();
-  var dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2);
-  var max=r.width/2-8, dist=Math.hypot(dx,dy);
-  if(dist>max&&dist>0){ dx=dx/dist*max; dy=dy/dist*max; }
-  knob.style.transform='translate(calc(-50% + '+dx+'px), calc(-50% + '+dy+'px))';
-  E.joy.x=max?dx/max:0; E.joy.y=max?dy/max:0;
+  if(!joyCentro){ var r=joy.getBoundingClientRect();
+   joyCentro={cx:r.left+r.width/2,cy:r.top+r.height/2,max:r.width/2-8}; }
+  var dx=e.clientX-joyCentro.cx, dy=e.clientY-joyCentro.cy, max=joyCentro.max;
+  var d=Math.hypot(dx,dy);
+  if(d>max){ dx=dx/d*max; dy=dy/d*max; d=max; }
+  var mag=max?d/max:0, suave=mag<0.12?0:(mag-0.12)/0.88;
+  E.joy.x=d?dx/d*suave:0; E.joy.y=d?dy/d*suave:0;
+  knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';
  }
  joy.addEventListener('pointerdown',function(e){
   e.preventDefault();
+  if(E.joy.ativo) return; joyCentro=null;
   try{ joy.setPointerCapture(e.pointerId); }catch(err){}
   E.joy.ativo=true; E.joy.id=e.pointerId; moverJoy(e);
  });
@@ -950,11 +957,16 @@ function ligarControles(){
  });
  function soltarJoy(e){
   if(e.pointerId!==E.joy.id) return;
-  E.joy.ativo=false; E.joy.x=0; E.joy.y=0;
+  E.joy.ativo=false; E.joy.id=null; E.joy.x=0; E.joy.y=0; joyCentro=null;
   knob.style.transform='translate(-50%,-50%)';
  }
  joy.addEventListener('pointerup',soltarJoy);
  joy.addEventListener('pointercancel',soltarJoy);
+ joy.addEventListener('lostpointercapture',soltarJoy);
+ ouvir(window,'pointerup',soltarJoy);
+ ouvir(window,'pointercancel',soltarJoy);
+ ouvir(window,'blur',function(){ soltarJoy({pointerId:E.joy.id}); });
+ ouvir(document,'visibilitychange',function(){ if(document.hidden) soltarJoy({pointerId:E.joy.id}); });
  ouvir(window,'resize',redimensionar);
  ouvir(document,'visibilitychange',function(){
   if(document.hidden){ salvarSnapshot(); pararVozCutscene(); }
