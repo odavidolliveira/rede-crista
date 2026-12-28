@@ -855,7 +855,12 @@ function cartaoMensagemCarta(mensagem,ctx){
    if(ctx.avisar)ctx.avisar('Carta '+carta.nome+' guardada no seu álbum.');
   });
  }
- if(!minha&&lida.tipo==='carta-troca'&&!processada){
+ var trocaCancelada=(ctx.trocasCanceladas||[]).indexOf(lida.partes[0])>=0;
+ if(!minha&&lida.tipo==='carta-troca'&&!processada&&trocaCancelada){
+  var bc=el('button','','Troca cancelada');bc.type='button';bc.disabled=true;
+  caixa.appendChild(bc);
+ }
+ if(!minha&&lida.tipo==='carta-troca'&&!processada&&!trocaCancelada){
   var aceitar=el('button','','Enviar uma de volta');aceitar.type='button';
   aceitar.onclick=function(){
    abrirPainelChat({outroId:mensagem.remetente_id,modo:'troca-resposta',

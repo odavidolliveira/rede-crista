@@ -23,7 +23,7 @@
 
   var TELAS_JOGO = '.jj-tela,.jd-tela,.jg-tela,.ja-tela,.jv-tela,' +
     '.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,' +
-    '.jsalve-tela,.je-tela';
+    '.jsalve-tela,.je-tela,.jcartas-tela,.jmapa-tela,.jquem-tela,.jpf-tela,.jcarro-tela';
 
   var css = [
     '#rc-playerzinho{position:fixed;left:12px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:70;',

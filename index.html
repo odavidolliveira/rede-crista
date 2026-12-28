@@ -2526,18 +2526,18 @@ function alternarCabecalho(){
 </script>
 
 <nav>
-<button class="active" data-aba="inicio" onclick="abrir('inicio',this)"><span class="emoji-nav">🌍️</span>Comunidade</button>
-<button data-aba="igreja" onclick="abrir('igreja',this)"><span class="emoji-nav">❤️‍🔥</span>Igreja</button>
-<button data-aba="biblia" onclick="abrir('biblia',this)"><span class="emoji-nav">📖️</span>Bíblia</button>
-<button data-aba="livros" onclick="abrir('livros',this)"><span class="emoji-nav">📚️</span>Biblioteca</button>
-<button data-aba="filmes" onclick="abrir('filmes',this)"><span class="emoji-nav">🎞️</span>Cinema</button>
-<button data-aba="louvor" onclick="abrir('louvor',this)"><span class="emoji-nav">🎵️</span>Louvor</button>
-<button data-aba="cursos" onclick="abrir('cursos',this)"><span class="emoji-nav">🎓️</span>Cursos</button>
-<button data-aba="desafio" onclick="abrir('desafio',this)"><span class="emoji-nav">🏆️</span>Desafios</button>
-<button data-aba="jogos" onclick="abrir('jogos',this)"><span class="emoji-nav">🎮️</span>Jogos</button>
-<button data-aba="conversas" onclick="abrir('conversas',this)"><span class="emoji-nav">💬️</span>RedeChat<span class="selo-nav" id="selo-conversas" style="display:none"></span></button>
-<button data-aba="circulo" onclick="abrir('circulo',this)"><span class="emoji-nav">👥️</span>Círculo</button>
-<button data-aba="perfil" onclick="abrir('perfil',this)"><span class="emoji-nav">👤️</span>Perfil</button>
+<button class="active" data-aba="inicio" onclick="abrir('inicio',this)"><span class="emoji-nav" aria-hidden="true">🌍️</span>Comunidade</button>
+<button data-aba="igreja" onclick="abrir('igreja',this)"><span class="emoji-nav" aria-hidden="true">❤️‍🔥</span>Igreja</button>
+<button data-aba="biblia" onclick="abrir('biblia',this)"><span class="emoji-nav" aria-hidden="true">📖️</span>Bíblia</button>
+<button data-aba="livros" onclick="abrir('livros',this)"><span class="emoji-nav" aria-hidden="true">📚️</span>Biblioteca</button>
+<button data-aba="filmes" onclick="abrir('filmes',this)"><span class="emoji-nav" aria-hidden="true">🎞️</span>Cinema</button>
+<button data-aba="louvor" onclick="abrir('louvor',this)"><span class="emoji-nav" aria-hidden="true">🎵️</span>Louvor</button>
+<button data-aba="cursos" onclick="abrir('cursos',this)"><span class="emoji-nav" aria-hidden="true">🎓️</span>Cursos</button>
+<button data-aba="desafio" onclick="abrir('desafio',this)"><span class="emoji-nav" aria-hidden="true">🏆️</span>Desafios</button>
+<button data-aba="jogos" onclick="abrir('jogos',this)"><span class="emoji-nav" aria-hidden="true">🎮️</span>Jogos</button>
+<button data-aba="conversas" onclick="abrir('conversas',this)"><span class="emoji-nav" aria-hidden="true">💬️</span>RedeChat<span class="selo-nav" id="selo-conversas" style="display:none"></span></button>
+<button data-aba="circulo" onclick="abrir('circulo',this)"><span class="emoji-nav" aria-hidden="true">👥️</span>Círculo</button>
+<button data-aba="perfil" onclick="abrir('perfil',this)"><span class="emoji-nav" aria-hidden="true">👤️</span>Perfil</button>
 </nav>
 
 <div id="seletor-tema" role="group" aria-label="Tema de cores do app">
@@ -2792,7 +2792,7 @@ function alternarCabecalho(){
 <p class="muted">Você chegou pelo link de recuperação. Escolha uma nova senha para a sua conta.</p>
 <label>Nova senha (mínimo 6 caracteres)</label>
 <input id="nova-senha" name="new-password" type="password" autocomplete="new-password" placeholder="Nova senha">
-<label>Repita a nova senha</label>
+<label for="nova-senha-confirma">Repita a nova senha</label>
 <input id="nova-senha-confirma" name="new-password-confirm" type="password" autocomplete="new-password" placeholder="Repita a nova senha">
 <div class="acoes"><button onclick="definirNovaSenha()">Salvar nova senha</button></div>
 </div>
@@ -2800,9 +2800,9 @@ function alternarCabecalho(){
 <div id="perfil-deslogado">
 <div class="card" id="form-entrar">
 <h3>Entrar</h3>
-<label>E-mail ou @usuário</label>
+<label for="login-id">E-mail ou @usuário</label>
 <input id="login-id" name="username" autocomplete="username" placeholder="voce@email.com ou @usuario">
-<label>Senha</label>
+<label for="login-senha">Senha</label>
 <input id="login-senha" name="password" type="password" autocomplete="current-password" placeholder="Sua senha">
 <div class="acoes"><button onclick="entrar()">Entrar</button>
 <button class="secundario" onclick="alternarForm(true)">Criar conta</button></div>
@@ -2812,7 +2812,7 @@ function alternarCabecalho(){
 <div class="card" id="form-recuperar" style="display:none">
 <h3>Recuperar senha</h3>
 <p class="muted">Digite o e-mail da sua conta. Enviaremos um link para você criar uma nova senha.</p>
-<label>E-mail</label>
+<label for="recuperar-email">E-mail</label>
 <input id="recuperar-email" name="email" type="email" autocomplete="email" placeholder="voce@email.com">
 <div class="acoes"><button onclick="pedirRecuperacaoSenha()">Enviar link</button>
 <button class="secundario" onclick="alternarForm(false)">Voltar para entrar</button></div>
@@ -2820,17 +2820,17 @@ function alternarCabecalho(){
 
 <div class="card" id="form-criar" style="display:none">
 <h3>Criar conta</h3>
-<label>Nome</label>
+<label for="cad-nome">Nome</label>
 <input id="cad-nome" name="name" autocomplete="name" placeholder="Seu nome">
-<label>@usuário</label>
+<label for="cad-usuario">@usuário</label>
 <input id="cad-usuario" name="username" autocomplete="username" placeholder="ex.: david.oliveira">
-<label>E-mail</label>
+<label for="cad-email">E-mail</label>
 <input id="cad-email" name="email" type="email" autocomplete="email" placeholder="voce@email.com">
-<label>Senha (mínimo 6 caracteres)</label>
+<label for="cad-senha">Senha (mínimo 6 caracteres)</label>
 <input id="cad-senha" name="new-password" type="password" autocomplete="new-password" placeholder="Crie uma senha">
 <label>Data de nascimento</label>
 <div class="rc-nasc-linha"><select id="cad-nasc-dia" autocomplete="bday-day" aria-label="Dia de nascimento"><option value="">Dia</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option></select><select id="cad-nasc-mes" autocomplete="bday-month" aria-label="Mês de nascimento"><option value="">Mês</option><option value="1">janeiro</option><option value="2">fevereiro</option><option value="3">março</option><option value="4">abril</option><option value="5">maio</option><option value="6">junho</option><option value="7">julho</option><option value="8">agosto</option><option value="9">setembro</option><option value="10">outubro</option><option value="11">novembro</option><option value="12">dezembro</option></select><input id="cad-nasc-ano" type="number" inputmode="numeric" autocomplete="bday-year" placeholder="Ano" aria-label="Ano de nascimento" min="1900" max="2100"></div>
-<label>Gênero</label>
+<label for="cad-genero">Gênero</label>
 <select id="cad-genero">
 <option value="">Selecione</option>
 <option value="masculino">Masculino</option>
@@ -4638,14 +4638,14 @@ try{ if(window.RC_AUTH) RC_AUTH.sincronizar(); }catch(e){}
 try{ if(typeof alternarMenuSelecaoBiblia==='function') alternarMenuSelecaoBiblia(id==='biblia'); }catch(e){}
 if(id!=='louvor'){ try{ if(typeof pararRadioLouvor==='function') pararRadioLouvor(); if(typeof limparEmbedSpotify==='function') limparEmbedSpotify(); }catch(e){} }
 try{ if(window.RC_MIDIA&&RC_MIDIA.pausarForaDaAba) RC_MIDIA.pausarForaDaAba(id); }catch(e){}
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-if(botao){ botao.classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>{b.classList.remove('active');b.removeAttribute('aria-current');});
+if(botao){ botao.classList.add('active'); botao.setAttribute('aria-current','page');
  try{ const barraAbas=botao.parentElement;
   if(barraAbas&&barraAbas.scrollTo) barraAbas.scrollTo({
    left:botao.offsetLeft-(barraAbas.clientWidth-botao.offsetWidth)/2,
    behavior:'smooth'}); }catch(e){}
 }
-else if(id==='circulo'){ const bp=document.querySelector('nav button[data-aba="circulo"]'); if(bp) bp.classList.add('active'); }
+else if(id==='circulo'){ const bp=document.querySelector('nav button[data-aba="circulo"]'); if(bp){ bp.classList.add('active'); bp.setAttribute('aria-current','page'); } }
 try{ tempoTrocarAba(id); }catch(e){}
 const sininho=document.getElementById('btn-notificacoes');
 if(sininho) sininho.classList.toggle('ativo',id==='notificacoes');
@@ -5958,6 +5958,7 @@ function definirAlarido(ligado){
    cancelarAgendamentosVersiculo12h();
    cancelarNotificacaoNatal();
    cancelarNotificacoesAvisos();
+   try{ if(window.RC_PUSH) RC_PUSH.desativar(); }catch(e){}
    try{ if(typeof pararMusicaStartJogo==='function')
     pararMusicaStartJogo(true); }catch(e){}
   }else{
@@ -7682,6 +7683,7 @@ async function entrar(){
  location.reload(); // nasce na gaveta da conta que entrou
 }
 async function sair(){
+ try{ if(window.RC_PUSH) await RC_PUSH.desativar(); }catch(e){}
  if(MODO_NUVEM){ try{ await salvarTemposNuvem(); }catch(e){} await sb.auth.signOut(); perfilNuvem=null; amizades=[]; notificacoes=[]; bloqueiosNuvem=[]; conversasApagadasNuvem=[]; perfilPublico=null; filtroFeed='todos'; try{ pararPresencaConvites(); }catch(e){} atualizarTela(); return; }
  localStorage.removeItem(LS_SESSAO); location.reload(); // volta para a gaveta do visitante
 }
@@ -8546,6 +8548,12 @@ async function alternarAmem(post){
  atualizarFeedECirculo();
 }
 async function comentar(post,area){
+ if(area.dataset.enviando) return false;
+ area.dataset.enviando='1';
+ try{ return await comentarUmaVez(post,area); }
+ finally{ delete area.dataset.enviando; }
+}
+async function comentarUmaVez(post,area){
  const conta=contaAtual();
  const texto=area.value.trim();
  if(!conta){ avisoTela('Entre na sua conta para comentar.'); irParaAba('perfil'); return; }
@@ -9061,6 +9069,12 @@ async function publicarTexto(texto,opcoes){
  atualizarTela(); return true;
 }
 async function publicar(){
+ const campo=document.getElementById('mensagem');
+ if(campo.dataset.enviando) return;
+ campo.dataset.enviando='1';
+ try{ await publicarUmaVez(); }finally{ delete campo.dataset.enviando; }
+}
+async function publicarUmaVez(){
  const tipo=document.getElementById('post-tipo').value;
  const visibilidade=document.getElementById('post-visibilidade').value;
  if(await publicarTexto(document.getElementById('mensagem').value,{tipo,visibilidade,destino:destinoEscolhido.comunidade,foto:fotoPostPendente,audio:audioPostPendente})){
@@ -9069,6 +9083,12 @@ async function publicar(){
  }
 }
 async function publicarDoPerfil(){
+ const campo=document.getElementById('perfil-mensagem');
+ if(campo.dataset.enviando) return;
+ campo.dataset.enviando='1';
+ try{ await publicarDoPerfilUmaVez(); }finally{ delete campo.dataset.enviando; }
+}
+async function publicarDoPerfilUmaVez(){
  const tipo=document.getElementById('perfil-post-tipo').value;
  const visibilidade=document.getElementById('perfil-post-visibilidade').value;
  if(await publicarTexto(document.getElementById('perfil-mensagem').value,{tipo,visibilidade,destino:destinoEscolhido.perfil,foto:fotoPerfilPendente,audio:audioPerfilPendente})){
@@ -9257,18 +9277,29 @@ async function carregarPostsNuvem(){
   // FK nomeada de novo: comentarios tambem liga publicacoes<->perfis.
   const rc=await sb.from('comentarios')
    .select('id,publicacao_id,autor_id,texto,removido,criado_em')
-   .order('criado_em',{ascending:true}).limit(2000);
+   .order('criado_em',{ascending:false}).limit(2000);
   if(rc.error&&/removido/.test(rc.error.message||'')){
    const rc2=await sb.from('comentarios').select('id,publicacao_id,autor_id,texto,criado_em')
-    .order('criado_em',{ascending:true}).limit(2000);
+    .order('criado_em',{ascending:false}).limit(2000);
    comentariosSemTabela=!!rc2.error;
-   comentariosNuvem=(!rc2.error&&rc2.data)?rc2.data:[];
+   comentariosNuvem=(!rc2.error&&rc2.data)?rc2.data.slice().reverse():[];
   }else{
    comentariosSemTabela=!!rc.error;
-   comentariosNuvem=(!rc.error&&rc.data)?rc.data.filter(c=>!c.removido):[];
+   comentariosNuvem=(!rc.error&&rc.data)?rc.data.filter(c=>!c.removido).reverse():[];
   }
   await anexarAutoresPublicos(comentariosNuvem);
  }catch(e){ comentariosSemTabela=true; comentariosNuvem=[]; }
+}
+function erroContaPT(error){
+ const m=String((error&&error.message)||error||'');
+ if(/invalid login credentials/i.test(m)) return 'E-mail/@usuário ou senha não conferem.';
+ if(/already registered|already been registered|user already/i.test(m)) return 'Esse e-mail já tem conta. Entre com ele ou recupere a senha.';
+ if(/password.*(at least|6)|weak password/i.test(m)) return 'A senha precisa ter pelo menos 6 caracteres.';
+ if(/invalid email|unable to validate email/i.test(m)) return 'Confira o e-mail digitado.';
+ if(/rate limit|too many/i.test(m)) return 'Muitas tentativas. Espere alguns minutos e tente de novo.';
+ if(/fetch|network|failed to fetch/i.test(m)) return 'Sem conexão agora. Confira a internet e tente de novo.';
+ if(/email not confirmed/i.test(m)) return 'Confirme seu e-mail pelo link que enviamos e depois entre.';
+ return 'Não consegui agora. Tente de novo em alguns minutos.';
 }
 async function criarContaNuvem(){
  if(!exigirTermosCadastro()) return;
@@ -9284,7 +9315,7 @@ async function criarContaNuvem(){
  if(senha.length<6) return avisoTela('A senha precisa de pelo menos 6 caracteres.');
  if(await usuarioJaExiste(usuario)) return avisoTela('Esse @usuário já existe. Escolha outro.');
  const {data,error}=await sb.auth.signUp({email,password:senha,options:{data:{nome,usuario,data_nascimento:cadastro.data_nascimento,genero:cadastro.genero},emailRedirectTo:'https://odavidolliveira.github.io/rede-crista/'}});
- if(error) return avisoTela('Não consegui criar a conta: '+error.message);
+ if(error) return avisoTela('Não consegui criar a conta. '+erroContaPT(error));
  if(data.user) rcCadastroSalvar(data.user.id,cadastro);
  if(!data.session){ await aposCriarConta(); avisoTela('Conta criada! Confirme pelo link que chegou no seu e-mail e depois entre aqui.'); alternarForm(false); return; }
  await carregarPerfilNuvem(data.user);
@@ -9305,7 +9336,7 @@ async function entrarNuvem(){
   email=emailDoUsuario;
  }
  const {data,error}=await sb.auth.signInWithPassword({email,password:senha});
- if(error) return avisoTela('Não consegui entrar: confira e-mail/@usuário e senha. ('+error.message+')');
+ if(error) return avisoTela('Não consegui entrar. '+erroContaPT(error));
  document.getElementById('login-senha').value='';
  await carregarPerfilNuvem(data.user);
  await carregarPostsNuvem(); atualizarTela();
@@ -9317,7 +9348,7 @@ async function pedirRecuperacaoSenha(){
  const email=document.getElementById('recuperar-email').value.trim().toLowerCase();
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return avisoTela('Digite o e-mail da sua conta.');
  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:urlRetornoSite()});
- if(error) return avisoTela('Não consegui enviar o link agora. Confira o e-mail e tente de novo em alguns minutos. ('+error.message+')');
+ if(error) return avisoTela('Não consegui enviar o link agora. '+erroContaPT(error));
  const campoLogin=(window.RC_AUTH&&RC_AUTH.elemento('login-id'))||document.getElementById('login-id'); if(campoLogin) campoLogin.value=email;
  alternarForm(false);
  avisoTela('Se houver uma conta com esse e-mail, enviamos um link de recuperação. Abra o e-mail, toque no link e crie uma nova senha aqui no site.');
@@ -9353,7 +9384,7 @@ async function definirNovaSenha(){
  if(senha!==confirma) return avisoTela('As senhas não são iguais. Confira e tente de novo.');
  if(!MODO_NUVEM||!sb) return avisoTela('Não consegui falar com o serviço de contas. Confira a internet e tente de novo.');
  const {data,error}=await sb.auth.updateUser({password:senha});
- if(error) return avisoTela('Não consegui salvar a nova senha. O link pode ter vencido: peça um novo em "Esqueci minha senha". ('+error.message+')');
+ if(error) return avisoTela('Não consegui salvar a nova senha. O link pode ter vencido: peça um novo em "Esqueci minha senha". '+erroContaPT(error));
  modoRecuperacaoSenha=false;
  document.getElementById('nova-senha').value='';
  document.getElementById('nova-senha-confirma').value='';
@@ -10388,9 +10419,9 @@ async function carregarMensagens(){
  if(!MODO_NUVEM||!sb||!perfilNuvem) return;
  const {data,error}=await sb.from('mensagens').select('*')
   .or('remetente_id.eq.'+perfilNuvem.id+',destinatario_id.eq.'+perfilNuvem.id)
-  .order('criado_em',{ascending:true}).limit(500);
+  .order('criado_em',{ascending:false}).limit(500);
  if(error){ mensagensSemTabela=tabelaMensagensFaltando(error); mensagensNuvem=[]; }
- else{ mensagensSemTabela=false; mensagensNuvem=data||[]; }
+ else{ mensagensSemTabela=false; mensagensNuvem=(data||[]).slice().reverse(); }
  const ids=[...new Set(mensagensNuvem.flatMap(m=>[m.remetente_id,m.destinatario_id]))]
   .filter(id=>id!==perfilNuvem.id&&!pessoasCache[id]);
  if(ids.length){
@@ -10504,7 +10535,7 @@ function abrirConversa(pessoa){
  carregarAmizades().then(()=>renderizarConversas(true));
  carregarConversasApagadas().then(()=>renderizarConversas());
  carregarMensagens().then(async()=>{ await marcarLidas(pessoa.id); renderizarConversas();
-  if(compartilhamentoPendente){ const pend=compartilhamentoPendente; compartilhamentoPendente=null; await enviarMensagem(pend); } });
+  if(compartilhamentoPendente){ const pend=compartilhamentoPendente; compartilhamentoPendente=null; await enviarMensagem(pend,true); } });
  renderizarConversas();
 }
 // ===== Limite de 1 mensagem fora do círculo =====
@@ -10570,8 +10601,12 @@ function avisoLimiteMensagem(pessoa,limite){
  if(acoes.childNodes.length) caixa.appendChild(acoes);
  return caixa;
 }
-async function enviarMensagem(texto){
+async function enviarMensagem(texto,interno){
  texto=(texto||'').trim(); if(!texto||!conversaAberta) return false;
+ if(!interno&&texto.startsWith('[[RC:')){
+  avisoTela('Essa mensagem é automática da Rede e não pode ser digitada. Use os botões do chat.');
+  return false;
+ }
  if(!texto.startsWith('[[RC:')&&bloquearPalavrao(texto,'a mensagem')) return false;
  if(spamBloqueado('chat',30,60)) return false;
  const conta=contaAtual(); if(!conta) return false;
@@ -10777,7 +10812,7 @@ function painelCompartilharChat(){
   const enviar=document.createElement('span'); enviar.textContent='Enviar ➤'; b.appendChild(enviar);
   b.onclick=async()=>{
    chatPainel='';
-   await enviarMensagem(textoCompartilhadoChat(abaCompartilharChat,item.id,item.titulo,item.subtitulo));
+   await enviarMensagem(textoCompartilhadoChat(abaCompartilharChat,item.id,item.titulo,item.subtitulo),true);
   };
   lista.appendChild(b);
  });
@@ -11008,7 +11043,7 @@ async function enviarMidiaChat(tipo,dados,duracao){
  }
  chatMidiasCache[id]={tipo,dados};
  const marcador='[[RC:'+tipo+'|'+id+(tipo==='audio'&&duracao?'|'+Math.round(duracao):'')+']]';
- return enviarMensagem(marcador);
+ return enviarMensagem(marcador,true);
 }
 async function carregarMidiasChat(ids){
  const faltam=[...new Set(ids)].filter(id=>id&&!chatMidiasCache[id]);
@@ -11471,7 +11506,7 @@ function renderizarConversaAberta(caixa,conta,textoDigitado,chatRolagemNoFim,rol
    await carregarArquivoSobDemanda('jogo-cartas.js');
    if(window.RC_CARTAS)window.RC_CARTAS.abrirPainelChat({
     outroId:conversaAberta,
-    enviarMensagem:texto=>enviarMensagem(texto),
+    enviarMensagem:texto=>enviarMensagem(texto,true),
     avisar:avisoTela,
     renderizar:()=>renderizarConversas(true)});
   }catch(e){ avisoTela('Não consegui abrir as cartas agora.'); }
@@ -11530,7 +11565,10 @@ function renderizarConversaAberta(caixa,conta,textoDigitado,chatRolagemNoFim,rol
    if(window.RC_CARTAS){
     const cartao=window.RC_CARTAS.cartaoMensagemCarta(m,{
      minhaId:conta.id,
-     enviarMensagem:texto=>enviarMensagem(texto),
+     trocasCanceladas:msgs.filter(x=>/^\[\[RC:carta-troca-cancela\|/.test(String(x.texto||'').trim()))
+      .map(x=>{const mm=String(x.texto).trim().match(/^\[\[RC:carta-troca-cancela\|([^|\]]*)/);
+       try{return mm?decodeURIComponent(mm[1]):'';}catch(e){return mm?mm[1]:'';}}),
+     enviarMensagem:texto=>enviarMensagem(texto,true),
      avisar:avisoTela,
      renderizar:()=>renderizarConversas(true)});
     if(cartao)t.appendChild(cartao); else t.textContent=previaMensagemChat(m.texto);
@@ -11644,6 +11682,9 @@ function renderizarConversaAberta(caixa,conta,textoDigitado,chatRolagemNoFim,rol
    area.style.height=Math.min(120,area.scrollHeight)+'px';
   }
   redondo.onclick=async()=>{
+   if(redondo.dataset.enviando) return;
+   redondo.dataset.enviando='1';
+   try{
    if(editandoMensagemChat){
     if(await salvarEdicaoMensagemChat(area.value)) area.value='';
    }else if(area.value.trim()){
@@ -11651,6 +11692,7 @@ function renderizarConversaAberta(caixa,conta,textoDigitado,chatRolagemNoFim,rol
    }else{
     await comecarGravacaoChat();
    }
+   }finally{ delete redondo.dataset.enviando; }
   };
   area.addEventListener('input',atualizarRedondo);
   area.onkeydown=e=>{
@@ -11900,7 +11942,7 @@ async function marcarTodasNotificacoesLidas(){
  atualizarSeloNotificacoes(); renderizarNotificacoes();
 }
 function textoNotificacao(n){
- const nome=n.ator&&n.ator.nome?n.ator.nome:'Alguém da comunidade';
+ const nome=n.ator&&n.ator.nome?primeiroNomeChat(n.ator):'Alguém da comunidade';
  if(n.tipo==='comentario') return nome+' comentou na sua publicação.';
  if(n.tipo==='amem') return nome+' deu Amém na sua publicação.';
  if(n.tipo==='oracao') return nome+' está orando pelo seu pedido.';
@@ -12264,7 +12306,8 @@ function mostrarConviteJogo(convite){
   {...(pessoasCache[convite.de.id]||{}),...convite.de},true)); }catch(e){}
  const meio=document.createElement('div'); meio.className='meio';
  const quem=document.createElement('div'); quem.className='quem';
- quem.textContent=convite.de.nome+' convida você a participar';
+ quem.textContent=primeiroNomeChat(convite.de)+' convida você a participar';
+ quem.title=convite.de.nome||'';
  const jogo=document.createElement('div'); jogo.className='jogo';
  jogo.textContent='🎮 '+convite.titulo;
  meio.append(quem,jogo);
@@ -14309,10 +14352,11 @@ function limparSnapshotJogo(id){
 // em outro app. Sem este marcador, a volta caia na aba Jogos
 // (a aba era restaurada, o jogo nao). O marcador guarda qual
 // jogo estava aberto (intro/lobby/partida) e a sala, se houver;
-// sair de verdade para a biblioteca limpa. Na reabertura, o app
-// volta para a intro desse jogo (Continuar retoma o snapshot/
-// sala; sala escolhida volta como "Entrar na sala"), nunca
-// direto na mesa nem na grade.
+// sair de verdade para a biblioteca limpa. Na reabertura, solo
+// com snapshot volta direto pra partida onde estava (David,
+// 28/12/2026: nada de entrar na mao); sem snapshot volta pra
+// intro desse jogo e sala escolhida volta como "Entrar na
+// sala", nunca direto na mesa nem na grade.
 const CHAVE_JOGO_ABERTO='rc_jogo_aberto';
 let jogoAbertoNestaPagina=false;
 function jogoAbertoNaTela(){
@@ -14432,7 +14476,8 @@ const ARQUIVOS_JOGOS={
 // na PRIMEIRA abertura (sem query, o cache servia o jogo
 // antigo uma vez e atualizava em segundo plano — HUD antigo
 // do Jesus na foto do David, 28/12/2026).
-const VERSAO_ARQUIVOS_JOGOS=137;
+const VERSAO_ARQUIVOS_JOGOS=140;
+window.VERSAO_ARQUIVOS_JOGOS=VERSAO_ARQUIVOS_JOGOS;
 const promessasArquivosJogos={};
 let aberturaJogoPendente=0;
 function jogoJaCarregado(id){
@@ -14982,9 +15027,9 @@ const CENAS_JOGOS={
 // Jogar entra no jogo; voltar retorna pra grade.
 const TELAS_JOGOS={
  jesus:{titulo:'Ministério de Jesus',secao:'🎮 Jogos em 3D',emoji:['✝️','🐑','☀️'],selo:'Popular',classe:'popular',
-  descricao:'Ande com Jesus pelos 3 anos do ministério dele, do batismo no Jordão à Santa Ceia.',
-  como:['Ande pelo mapa com o joystick e siga a missão que aparece na tela.','Chegue perto das pessoas e toque no botão da ação quando ele aparecer.','Ouça a Palavra nas cenas e avance missão por missão até a Santa Ceia.'],
-  regras:['São 33 missões, na ordem da Bíblia: Ano 1, Ano 2 e Ano 3.','Pontos: cada missão vale 1. Extras: ensinar +3, curar +3, milagre +2, salvar ovelha +5, ajudar +5. Morrer perde 2. Rejogar e vencer conta de novo. Cada easter egg escondido vale +3.','Você tem corações: orar e comer fruta da árvore recuperam.','O botão de ação só aparece na hora certa.']},
+  descricao:'Ande com Jesus pelo mapa livre, com a câmera girando em volta dele.',
+  como:['Ande pelo mapa livre com o joystick: pra cima é pra onde a câmera olha.','Arraste o dedo na tela para girar a câmera 360° em volta de Jesus.','Botões de ação aparecem conforme a situação.'],
+  regras:['Só 1 Jesus jogando: personagem secundário fica no mundo e não anda com ele.','Campo livre, sem parede nem limite.','Sair e voltar permanece no jogo.']},
  escolhe:{secao:'🎮 Jogos em 3D',
   como:['Ande com Davi pelo mapa grande usando o joystick — dá pra ir pra onde quiser, não é só uma estrada reta.','Segure 🏃 Correr pra atravessar o mapa e Pular pra passar as pedras.','Siga o feixe dourado até a bandeira da fase e escolha a resposta certa da história.','Explore os cantos do mapa: tem easter eggs escondidos esperando você achar.'],
   regras:['Cada fase fechada vale 1 ponto — rejogar e ganhar conta de novo.','São 10 fases, da vida de pastorzinho até a unção por Samuel.','Resposta errada não apaga seu progresso: tente de novo.','🥚 São 10 easter eggs escondidos no mapa (1 por fase, longe do caminho): cada um vale +3 pontos uma vez e fica no seu álbum. Os que faltam aparecem cinza com o nome lá.']},
@@ -14998,17 +15043,17 @@ const TELAS_JOGOS={
   como:['Escolha seu personagem da família de Noé.','Ache os animais espalhados e leve um por vez até a arca.','Animal pequeno vai no colo; animal grande, puxado pela corda.'],
   regras:['Cada animal que você entregar na arca vale 1 ponto.','1 jogador: 7 animais · 2: 14 · 3: 21 · 4: 28.','Sempre de dois em dois, como Deus mandou.','Na última fase a chuva vem: termine antes que ela chegue.','Bloqueado por 24 horas nos jogos multiplayer? Aqui você joga sozinho (1 jogador); a sala só abre quando o bloqueio acabar.','Na sala com amigos, o microfone fica dentro do pause.']},
  egito:{secao:'✨ Jogos animados',
-  como:['Ande com Moisés pelo mapa estilo Mario: pule buracos e espinhos, quebre os tijolinhos e ouça a narração durante a fase.','Joystick para andar (para baixo agacha); botões Pular, Correr, Agachar e Bater.','A partir da sarça, a mãozinha de Deus aponta o caminho quando você demora ou se perde.','Segure o joystick para baixo e aperte Pular: o cajado vira cobra e assusta quem vem atacar.'],
+  como:['Ande com Moisés pelo mapa estilo Mario: pule buracos e espinhos, quebre os tijolinhos e ouça a narração durante a fase.','Joystick para andar; botões Pular, Correr, Agachar/Cima e Cobra.','A partir da sarça, a mãozinha de Deus aponta o caminho quando você demora ou se perde.','Toque em Cobra: o cajado vira cobra e só assusta — Moisés não bate em ninguém.'],
   regras:['Cada fase fechada vale 1 ponto — rejogar e ganhar conta de novo. Easter egg escondido vale +3 uma vez.','São 4 etapas e 20 fases, do cestinho no rio ao Mar Vermelho, na ordem de Êxodo.','Os poderes são de Deus; Moisés só obedece.','Fases compridas, para aprender jogando e ouvindo a Bíblia.']},
  viuva:{secao:'✨ Jogos animados',
   como:['Ande pela casa da viúva e ore no quarto.','Saia, ouça Eliseu e pegue as 10 vasilhas emprestadas, uma por vez.','Volte para casa, feche a porta e veja o azeite encher tudo.'],
-  regras:['Cada fase fechada vale 1 ponto — rejogar e ganhar conta de novo.','São 10 vasilhas, carregadas uma por vez.','Você pode pedir ajuda aos filhos: eles carregam devagarinho.','O azeite só para quando não há mais vasilha nenhuma.']},
+  regras:['Cada fase fechada vale 1 ponto — rejogar e ganhar conta de novo.','São 10 vasilhas, carregadas uma por vez.','Você pode pedir ajuda aos filhos para buscar vasilha.','O azeite só para quando não há mais vasilha nenhuma.']},
  memoria:{secao:'✨ Jogos animados',
   como:['Vire duas cartinhas no mar.','Ache o casal: macho e fêmea do mesmo animal.','Junte todos os casais dentro da arca.'],
   regras:['Cada fase fechada vale 1 ponto — rejogar e ganhar conta de novo.','São 36 fases, com os casais subindo até 24.','O cronômetro começa quando as cartas são lançadas.','Troféus pela média por casal: menos de 5s 🐘 Memória de elefante · menos de 7,5s 🦁 Rei da selva · 25s ou mais 🦥 Preguiça.','O botão 🔄 embaralha de novo quando você quiser.']},
  infiltrado:{secao:'✨ Jogos animados',multiplayer:true,
   como:['Todo mundo recebe uma palavra da Bíblia — o infiltrado recebe uma parecida.','Na sua vez, descreva sua palavra em 20 segundos, sem falar a palavra.','Ouça todo mundo e vote em quem você acha que é o infiltrado.'],
-  regras:['Vencer a partida vale 1 ponto, que soma no seu total de jogador.','De 3 a 7 jogadores: 1 infiltrado. Com 8: 2 infiltrados. Sente num assento da sala para jogar.','Você pode pular sua vez quando quiser; senão, ela passa após 20 segundos.','Quem começa a falar, quem é o infiltrado e as palavras são sorteados a cada partida.','Depois que todos falam, a votação dura 10 segundos.','👼 Poder do Anjo: um cidadão secreto protege uma pessoa por votação — se ela for a mais votada, não morre. Só funciona com 4 ou mais vivos; com 3, não funciona mais.','🐑 Poder do Sacrifício: um cidadão secreto pode se sacrificar na votação (uso único): morre junto com o eliminado e a palavra do infiltrado aparece em vermelho para os cidadãos até o fim da partida.','Os poderes são sorteados entre os cidadãos — nunca caem no infiltrado.','No fim da partida, dê 👍 para quem jogou bem ou 🚫 denuncie quem desrespeitou, escrevendo o motivo: a denúncia vai para a moderação e o criador avaliarem no painel.',
+  regras:['Vencer a partida vale 1 ponto, que soma no seu total de jogador.','De 3 a 7 jogadores: 1 infiltrado. Com 8: 2 infiltrados. Ao entrar na sala, você senta sozinho na mesa.','Você pode pular sua vez quando quiser; senão, ela passa após 20 segundos.','Quem começa a falar, quem é o infiltrado e as palavras são sorteados a cada partida.','Depois que todos falam, a votação dura 10 segundos.','👼 Poder do Anjo: um cidadão secreto protege uma pessoa por votação — se ela for a mais votada, não morre. Só funciona com 4 ou mais vivos; com 3, não funciona mais.','🐑 Poder do Sacrifício: um cidadão secreto pode se sacrificar na votação (uso único): morre junto com o eliminado e a palavra do infiltrado aparece em vermelho para os cidadãos até o fim da partida.','Os poderes são sorteados entre os cidadãos — nunca caem no infiltrado.','No fim da partida, dê 👍 para quem jogou bem ou 🚫 denuncie quem desrespeitou, escrevendo o motivo: a denúncia vai para a moderação e o criador avaliarem no painel.',
   'Com 10 denúncias de pessoas diferentes, o jogador fica bloqueado por 24 horas nos jogos multiplayer e o perfil mostra o bloqueio. Jogos de 1 jogador continuam liberados.',
   'Na sala com amigos, o microfone fica dentro do pause.']},
  ovelhadoku:{secao:'✨ Jogos animados',
@@ -15016,36 +15061,36 @@ const TELAS_JOGOS={
   regras:['Passar de nível vale 1 ponto — rejogar e passar conta de novo.','1 ovelha por cor.','1 ovelha por linha e por coluna.','Ovelhas não podem se tocar, nem na diagonal.','1 toque marca ou desmarca o X, sem perder vida. 2 toques seguidos no mesmo quadrado tentam achar a ovelha.','Achou uma ovelha? Agora é com você: marque os X onde não pode ter outra — na mesma cor, na linha, na coluna e encostando nela.','Você tem 3 vidas em cabecinhas de ovelha: só perde vida ao tocar 2 vezes seguidas tentando pôr a ovelha e errar — aí uma vida vai embora, fica X vermelho na casa e o leão ruge!','São níveis de 1 até 9999, com a grade crescendo de 5x5 até 10x10 e musiquinha que muda a cada 10 fases.','Poderes embaixo: 💡 lâmpada clareia o quadrado que você tocar pra ver o que tem embaixo, 🦁 leão risca 3 X onde não tem ovelha e 🐑 cabecinha desvenda uma ovelha perdida. Você começa com 3 de cada e a cada 10 níveis ganha mais 3 de cada.']},
  desenho:{secao:'✨ Jogos animados',multiplayer:true,
   como:['Na sua vez, escolha 1 objeto bíblico entre 4 opções e desenhe em 1 minuto, sem escrever a palavra.','Quem assiste vê a lousa ao vivo e chuta no campo de comentários embaixo.','Quem acerta fica em cima com ✅. O desenhista não vê os comentários: na tela dele ficam as cores e as ferramentas.'],
-  regras:['De 2 a 10 jogadores, todos desenham uma vez — quem começa é sorteado, qualquer um pode ser o primeiro ou o último. Sente num assento da sala para jogar.','Tema bíblico: só objetos da Bíblia.','Pontos: acertou em até 10s = 3 pontos, em até 20s = 2, acertou = 1, não acertou = 0. O desenhista ganha 1 ponto por pessoa que acertar.','O desenhista pode liberar dicas clicando: 💡 a formação da palavra (_ _ _ _ _ _, quantas letras, palavras e espaços, com letras aparecendo aos poucos) e 📖 parte do versículo onde o objeto aparece, com a palavra escondida.','Cores, pincel fino/médio/grosso, borracha, desfazer e limpar ficam na tela do desenhista, no lugar dos comentários.','No fim da partida, dê 👍 para quem jogou bem ou 🚫 denuncie quem desrespeitou (inclusive desenho impróprio), escrevendo o motivo: a denúncia vai para a moderação e o criador avaliarem no painel.',
+  regras:['De 2 a 10 jogadores, todos desenham uma vez — quem começa é sorteado, qualquer um pode ser o primeiro ou o último. Ao entrar na sala, você senta sozinho na mesa.','Tema bíblico: só objetos da Bíblia.','Pontos: acertou em até 10s = 3 pontos, em até 20s = 2, acertou = 1, não acertou = 0. O desenhista ganha 1 ponto por pessoa que acertar.','O desenhista pode liberar dicas clicando: 💡 a formação da palavra (_ _ _ _ _ _, quantas letras, palavras e espaços, com letras aparecendo aos poucos) e 📖 parte do versículo onde o objeto aparece, com a palavra escondida.','Cores, pincel fino/médio/grosso, borracha, desfazer e limpar ficam na tela do desenhista, no lugar dos comentários.','No fim da partida, dê 👍 para quem jogou bem ou 🚫 denuncie quem desrespeitou (inclusive desenho impróprio), escrevendo o motivo: a denúncia vai para a moderação e o criador avaliarem no painel.',
   'Com 10 denúncias de pessoas diferentes, o jogador fica bloqueado por 24 horas nos jogos multiplayer e o perfil mostra o bloqueio. Jogos de 1 jogador continuam liberados.',
   'Na sala com amigos, o microfone fica dentro do pause.']},
  stop:{secao:'✨ Jogos animados',multiplayer:true,
   como:['A roleta gira sozinha no início de cada rodada, sorteia a letra e sai da tela. A letra fica no topo.','Preencha correndo os 8 temas da Bíblia com uma palavra só, sem espaço, começando com a letra sorteada.','Quem terminar aperta STOP! e trava todo mundo. O juiz confere tema por tema.'],
-  regras:['De 2 a 10 jogadores. Na mesa, um vê o outro; começou a partida, cada um só vê a própria tela. Sente num assento da sala para jogar.','São 8 temas sempre: 👤 Nome bíblico, 📍 Local, 🕐 Tempo, 📖 Livro da Bíblia, 🐑 Animal, 🏺 Objeto, 🍇 Alimento ou planta e ❤️ Virtude ou sentimento.','Uma palavra só por tema, sem espaço. O filtro barra ofensa.','As respostas aparecem tema por tema e o juiz fica 25 segundos em cada um, para todo mundo ver: valeu ✅, repetiu ou não valeu ❌. Quem já leu aperta Próximo e avança na hora, para todos juntos.','Acerto sozinho = 1 ponto. Dois ou mais com a mesma resposta = 0,5 ponto para cada um. Os pontos somam no seu total de jogador.','Quem apertar STOP primeiro 3 vezes na partida ganha +1 ponto extra.','São 5 rodadas. Se ninguém der STOP, a rodada trava sozinha em 90 segundos.','Nos três pontinhos ⋮: 🎤 microfone da sala, 🎵 áudio do louvor, 📖 regras e 🚪 sair.','No fim da partida, dê 👍 para quem jogou bem ou 🚫 denuncie quem desrespeitou, escrevendo o motivo: a denúncia vai para a moderação e o criador avaliarem no painel. Clicar no nome de um jogador no chat também abre a opção de denunciar.',
+  regras:['De 2 a 10 jogadores. Na mesa, um vê o outro; começou a partida, cada um só vê a própria tela. Ao entrar na sala, você senta sozinho na mesa.','São 8 temas sempre: 👤 Nome bíblico, 📍 Local, 🕐 Tempo, 📖 Livro da Bíblia, 🐑 Animal, 🏺 Objeto, 🍇 Alimento ou planta e ❤️ Virtude ou sentimento.','Uma palavra só por tema, sem espaço. O filtro barra ofensa.','As respostas aparecem tema por tema e o juiz fica 25 segundos em cada um, para todo mundo ver: valeu ✅, repetiu ou não valeu ❌. Quem já leu aperta Próximo e avança na hora, para todos juntos.','Acerto sozinho = 1 ponto. Dois ou mais com a mesma resposta = 0,5 ponto para cada um. Os pontos somam no seu total de jogador.','Quem apertar STOP primeiro 3 vezes na partida ganha +1 ponto extra.','São 5 rodadas. Se ninguém der STOP, a rodada trava sozinha em 90 segundos.','Nos três pontinhos ⋮: 🎤 microfone da sala, 🎵 áudio do louvor, 📖 regras e 🚪 sair.','No fim da partida, dê 👍 para quem jogou bem ou 🚫 denuncie quem desrespeitou, escrevendo o motivo: a denúncia vai para a moderação e o criador avaliarem no painel. Clicar no nome de um jogador no chat também abre a opção de denunciar.',
   'Com 10 denúncias de pessoas diferentes, o jogador fica bloqueado por 24 horas nos jogos multiplayer e o perfil mostra o bloqueio. Jogos de 1 jogador continuam liberados.']},
  uno:{secao:'✨ Jogos animados',multiplayer:true,
-  como:['Cada jogador recebe 6 cartas. Na sua vez, jogue uma carta da mesma cor ou do mesmo número da carta da mesa.','Sem carta para jogar? Compre 1 do monte — se servir, pode jogar a comprada.','Ficou com 1 carta? Você tem 8 segundos para apertar o botão JESUS! — o robô espera esse tempo.'],
-  regras:['De 2 a 4 jogadores, um em cada lado da mesa. Sente num assento da sala para jogar. O baralho tem 48 cartas: números de 1 a 8 nas 4 cores e 16 especiais. Cada cor tem 2 especiais com poderes diferentes, sem repetir, no lugar do 9 e do 10.','Cores: azul peixe 🐠, vermelha coração ♥, amarela anjinho 😇 e rosa ovelha 🐑.','🤍 Branca da Pomba 🕊️: joga em cima de qualquer cor e você escolhe a próxima cor.','⚫ Preta do corvo 🐦‍⬛: além de trocar a cor, manda o próximo comprar +4 e perder a vez. Não empilha.','🩷 Rosa da ovelha 🔄: escolha um jogador e troque a mão inteira com ele.','🩷 Rosa do presente 🎁: escolha um jogador e dê 1 carta do monte pra ele.','♥ Vermelha Vida: escolha um jogador e remova 1 carta dele, sem ver. Você decide ficar com ela ou devolver no monte. Se ele ficar sem carta por isso, compra 1 — ninguém vence pelo efeito dos outros.','♥ Vermelha de dar 💝: escolha um jogador e dê 1 carta da sua mão pra ele. Se só restar 1 carta na sua mão, ela não pode ser dada: você compra 1 do monte.','😇 Amarela da Cobra 🐍: o próximo compra +2 e perde a vez.','😇 Amarela de espiar 👀: escolha um jogador e veja a mão dele, só você.','🐠 Azul do Peixe na Rede 🕸️: bloqueia o próximo jogador, que perde a vez.','🐠 Azul de voltar ↩️: o sentido da mesa inverte. Com 2 jogadores, o próximo perde a vez e você joga de novo.','📖 Neutra do Versículo: joga em qualquer cor, aparece um versículo para você ler e a vez passa sem efeito. A cor da mesa continua a mesma.','😈 Roxa do Satanás: joga em qualquer cor e todos os outros compram +1 carta. A cor da mesa continua a mesma.','Ficou com 1 carta? Tem 8 segundos para gritar JESUS! (o robô espera). Não gritou nos 8 segundos, compra 2 cartas.','Quem zerar a mão jogando a última carta vence a partida e ganha +1 ponto no perfil.','Nos três pontinhos ⋮: 🎤 microfone da sala, 🎵 áudio do louvor, 📖 regras e 🚪 sair.','No fim da partida, dê 👍 para quem jogou bem ou 🚫 denuncie quem desrespeitou, escrevendo o motivo: a denúncia vai para a moderação e o criador avaliarem no painel. Clicar no nome de um jogador no chat também abre a opção de denunciar.',
+  como:['Cada jogador recebe 6 cartas. Na sua vez, jogue uma carta da mesma cor ou do mesmo número da carta da mesa.','Sem carta para jogar? Compre 1 do monte — se servir, pode jogar a comprada.','Ficou com 1 carta? Você tem 5 segundos para apertar o botão JESUS! — o robô espera esse tempo.'],
+  regras:['De 2 a 4 jogadores, um em cada lado da mesa. Ao entrar na sala, você senta sozinho na mesa. O baralho tem 48 cartas: números de 1 a 8 nas 4 cores e 16 especiais. Cada cor tem 2 especiais com poderes diferentes, sem repetir, no lugar do 9 e do 10.','Cores: azul peixe 🐠, vermelha coração ♥, amarela anjinho 😇 e rosa ovelha 🐑.','🤍 Branca da Pomba 🕊️: joga em cima de qualquer cor e você escolhe a próxima cor.','⚫ Preta do corvo 🐦‍⬛: além de trocar a cor, manda o próximo comprar +4 e perder a vez. Não empilha.','🩷 Rosa da ovelha 🔄: escolha um jogador e troque a mão inteira com ele.','🩷 Rosa do presente 🎁: escolha um jogador e dê 1 carta do monte pra ele.','♥ Vermelha Vida: escolha um jogador e remova 1 carta dele, sem ver. Você decide ficar com ela ou devolver no monte. Se ele ficar sem carta por isso, compra 1 — ninguém vence pelo efeito dos outros.','♥ Vermelha de dar 💝: escolha um jogador e dê 1 carta da sua mão pra ele. Se só restar 1 carta na sua mão, ela não pode ser dada: você compra 1 do monte.','😇 Amarela da Cobra 🐍: o próximo compra +2 e perde a vez.','😇 Amarela de espiar 👀: escolha um jogador e veja a mão dele, só você.','🐠 Azul do Peixe na Rede 🕸️: bloqueia o próximo jogador, que perde a vez.','🐠 Azul de voltar ↩️: o sentido da mesa inverte. Com 2 jogadores, o próximo perde a vez e você joga de novo.','📖 Neutra do Versículo: joga em qualquer cor, aparece um versículo para você ler e a vez passa sem efeito. A cor da mesa continua a mesma.','😈 Roxa do Satanás: joga em qualquer cor e todos os outros compram +1 carta. A cor da mesa continua a mesma.','Ficou com 1 carta? Tem 5 segundos para gritar JESUS! (o robô espera). Não gritou nos 5 segundos, compra 2 cartas.','Quem zerar a mão jogando a última carta vence a partida e ganha +1 ponto no perfil.','Nos três pontinhos ⋮: 🎤 microfone da sala, 🎵 áudio do louvor, 📖 regras e 🚪 sair.','No fim da partida, dê 👍 para quem jogou bem ou 🚫 denuncie quem desrespeitou, escrevendo o motivo: a denúncia vai para a moderação e o criador avaliarem no painel. Clicar no nome de um jogador no chat também abre a opção de denunciar.',
   'Com 10 denúncias de pessoas diferentes, o jogador fica bloqueado por 24 horas nos jogos multiplayer e o perfil mostra o bloqueio. Jogos de 1 jogador continuam liberados.']},
  salve:{secao:'✨ Jogos animados',multiplayer:true,
   como:['Uma palavra da Bíblia fica escondida, com o tema e uma dica de versículo na tela.','Na sua vez, toque numa letra do teclado da tela. Acertou, joga de novo.','Errou, o leão de verdade anda um passo pra ovelhinha. Complete a palavra e salve ela!'],
-  regras:['De 1 a 4 jogadores. Sente num assento da sala para jogar junto, ou jogue sozinho e com robôs.','São 5 palavras por partida, sorteadas de nomes, locais, objetos, animais, virtudes e livros da Bíblia.','Acertou a letra: ela aparece e você joga de novo. Errou: o leão anda um passo e a vez passa. Com 6 erros, o leão pega a ovelha.','Quem completar a palavra salva a ovelha e ganha +1 ponto no perfil — jogando sozinho também vale.','Acento não atrapalha: a letra A vale para Á, Ã e Â.','Nos três pontinhos ⋮: 🎤 microfone da sala, 🎵 áudio do louvor, 📖 regras e 🚪 sair.','No fim da partida, dê 👍 para quem jogou bem ou 🚫 denuncie quem desrespeitou, escrevendo o motivo: a denúncia vai para a moderação e o criador avaliarem no painel. Clicar no nome de um jogador no chat também abre a opção de denunciar.',
+  regras:['De 1 a 4 jogadores. Ao entrar na sala, você senta sozinho na mesa para jogar junto, ou jogue sozinho e com robôs.','São 5 palavras por partida, sorteadas de nomes, locais, objetos, animais, virtudes e livros da Bíblia.','Acertou a letra: ela aparece e você joga de novo. Errou: o leão anda um passo e a vez passa. Com 6 erros, o leão pega a ovelha.','Quem completar a palavra salva a ovelha e ganha +1 ponto no perfil — jogando sozinho também vale.','Acento não atrapalha: a letra A vale para Á, Ã e Â.','Nos três pontinhos ⋮: 🎤 microfone da sala, 🎵 áudio do louvor, 📖 regras e 🚪 sair.','No fim da partida, dê 👍 para quem jogou bem ou 🚫 denuncie quem desrespeitou, escrevendo o motivo: a denúncia vai para a moderação e o criador avaliarem no painel. Clicar no nome de um jogador no chat também abre a opção de denunciar.',
   'Com 10 denúncias de pessoas diferentes, o jogador fica bloqueado por 24 horas nos jogos multiplayer e o perfil mostra o bloqueio. Jogos de 1 jogador continuam liberados.']},
  pedras:{secao:'✨ Jogos animados',
-  como:['Arraste a pedra que cai para escolher a coluna. Ela não para de cair.','Sempre cai a menor pedra da grade; a Pomba do Espírito Santo cai aleatório e é neutra.','Junte duas pedras iguais para dobrar, de glória em glória.'],
+  como:['Arraste a pedra que cai para escolher a coluna. Ela não para de cair.','A pedra que cai vem de baixo do seu nível; a Pomba do Espírito Santo cai aleatório e é neutra.','Junte duas pedras iguais para dobrar, de glória em glória.'],
   regras:['Fase 1: 5 colunas até 512. Fase 2: 6 até 1024. Fase 3: 7 até 2048. Fase 4 sem fim: 8x8.','Toque num personagem com brilho dourado para usar o poder dele.','Jesus com Jesus vira Deus: transforma as pedras em volta em Jesus e deixa o espaço.']},
  quemsoueu:{secao:'✨ Jogando e aprendendo',
   como:['A sombra do personagem se mexe na sala. Ouça a narração e leia a dica.','Fácil: toque numa das 4 opções. Difícil: digite o nome.','Ao responder, o personagem aparece com a história e a referência.'],
-  regras:['São 100 personagens, incluindo Lázaro e os discípulos.','10 perguntas por fase, em 10 fases.','A narração usa a voz do narrador do jogo do Davi e pode desligar no Menu Cristão.']},
+  regras:['São 100 personagens, incluindo Lázaro e os discípulos.','10 perguntas por fase, em 10 fases.','A narração usa a voz suave do narrador e pode desligar no Menu Cristão.']},
  mapa:{secao:'✨ Jogando e aprendendo',
   como:['Arraste o mapa grande da Galileia com o dedo e navegue por cima dele.','Ouça a pergunta do narrador e toque no lugar certo.','Lugar acertado fica aceso na jornada.'],
   regras:['São 5 perguntas por fase.','O nível sobe a cada 5 fases e as perguntas ficam mais difíceis.','Sem setas: arrastar o mapa é o caminho. Dois dedos aproximam.']},
  cartas:{secao:'✨ Jogando e aprendendo',
-  como:['Abra o pacote Comum azul a cada 12 horas e o Especiais roxo a cada 24 horas.','Cada pacote vem 4 cartas; toque numa carta para conhecer quem era, a missão, o poder e o versículo.','Complete o álbum, ache eggs na Bíblia e na Igreja, doe e troque pelo chat.'],
+  como:['Abra o pacote Comum azul a cada 12 horas e o Especiais roxo a cada 24 horas.','Cada pacote vem 4 cartas; toque numa carta para conhecer quem era, a missão, o que fez e o versículo.','Complete o álbum, ache eggs na Bíblia e na Igreja, doe e troque pelo chat.'],
   regras:['Azul: 4 comuns; a cada 10 pacotes, uma 5ª carta boa de presente.','Roxo: 2 boas e 2 comuns; a cada 4 pacotes, as 4 vêm boas. Repetida pode vir.','Lendárias só Deus, Jesus e Espírito Santo. Não é partida: é colecionar e ensinar.']},
  carro:{secao:'✨ Jogando e aprendendo',
   como:['Acelerador e freio à direita; setas à esquerda só inclinam o carro no salto.','Colete as 20 moedas espalhadas, salte rampas e lacunas e chegue à bandeira.','O galão circular enche de azul: toque pra usar o nitro.'],
-  regras:['São 10 fases seguindo os profetas, com narração bíblica.','Vida em fluido vermelho sem números: queda tira 2, batida tira 1; se acabar, o carro quebra.','No chão as setas não empinam; no ar inclinam até 90°.']}
+  regras:['São 10 fases seguindo os profetas, com narração bíblica.','Vida em fluido vermelho com 5 espaços: queda tira 1, batida tira meio; se acabar, o carro quebra.','No chão as setas não empinam; no ar inclinam até 90°.']}
 };
 let telaJogoAberta=null;
 function textoProgressoTelaJogo(id){
@@ -15177,9 +15222,15 @@ const THREE_BAIXAR_JOGO=
  'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 // Jesus leve (canvas 2D, sem Three.js) nao baixa motor 3D.
 const JOGOS_3D_BAIXAR={escolhe:1,davi:1,golias:1,arca:1};
+const VOZES_BAIXAR_JOGO={
+ escolhe:['vozes-escolhe-1.js','vozes-escolhe-2.js'],
+ davi:['vozes-fuga-1.js','vozes-fuga-2.js','vozes-fuga-3.js','vozes-fuga-4.js'],
+ golias:['vozes-golias-1.js','vozes-golias-2.js'],
+ viuva:['vozes-viuva-1.js','vozes-viuva-2.js']};
 const ARQUIVOS_BAIXAR_JOGO={};
 Object.keys(ARQUIVOS_JOGOS).forEach(id=>{
  ARQUIVOS_BAIXAR_JOGO[id]=[ARQUIVOS_JOGOS[id][0]]
+  .concat(VOZES_BAIXAR_JOGO[id]||[])
   .concat(JOGOS_3D_BAIXAR[id]?[THREE_BAIXAR_JOGO]:[]);
 });
 function urlsBaixarJogo(id){
@@ -15256,6 +15307,12 @@ function criarBotaoBaixarJogo(id){
   botao.disabled=true;
   botao.style.opacity='.45';
   botao.style.cursor='default';
+  return botao;
+ }
+ if(!contaAtual()){
+  texto.textContent='Baixar jogo · entre na conta';
+  botao.title='Para baixar e jogar, entre na sua conta na aba Perfil.';
+  botao.onclick=()=>avisoTela('Para baixar e jogar, você precisa de uma conta. Entre ou crie a sua na aba Perfil.');
   return botao;
  }
  if(!baixarJogoSuportado()){
@@ -15369,7 +15426,15 @@ function iniciarJogoDireto(id,reiniciar){
  fecharTelaJogo(false,true);
  if(id==='jesus'){
   if(typeof abrirJogoJesus==='function'){
-   abrirJogoJesus(reiniciar?0:(p.concluiu>0?0:Math.min(p.faseMaxima,32)));
+   // Continuar retoma onde estava (posicao/camera do snapshot),
+   // nao recomeca do zero; reiniciar limpa o snapshot.
+   if(reiniciar) limparSnapshotJogo(id);
+   const snapJ=reiniciar?null:lerSnapshotJogo();
+   const retomaJ=snapJ&&snapJ.jogo==='jesus'&&
+    typeof snapJ.fase==='number';
+   abrirJogoJesus(reiniciar?0:retomaJ?snapJ.fase:
+    (p.concluiu>0?0:Math.min(p.faseMaxima,32)),
+    retomaJ?snapJ.estado||null:null);
   }else{
    const abertura=++aberturaJogoPendente;
    mostrarCarregandoJogo();
@@ -15593,9 +15658,8 @@ function abrirIntroStartJogo(id,reiniciar){
 }
 window.abrirIntroStartJogo=abrirIntroStartJogo;
 function abrirTelaJogo(id){
- // Pre-carrega o arquivo em segundo plano enquanto a pessoa le
- // a tela do jogo: apertar Jogar abre na hora.
- try{ preCarregarJogo(id); }catch(e){}
+ // Nada forcado (David): olhar a intro nao baixa o jogo.
+ // O arquivo so desce ao tocar em Jogar ou Baixar jogo.
  pararMusicaStartJogo(true);
  const meta=TELAS_JOGOS[id]; if(!meta) return;
  carregarBloqueioJogos(false);
@@ -15613,13 +15677,13 @@ function abrirTelaJogo(id){
  tela.hidden=false; tela.innerHTML='';
  const caixa=document.createElement('div');
  const emManutencao=jogoBloqueadoManutencao(id);
- const entradaSolo=!!JOGOS_ENTRADA_SOLO[id]||emManutencao;
+ const entradaSolo=!!JOGOS_ENTRADA_SOLO[id]||emManutencao||!contaAtual();
  const entradaDiretaCartas=id==='cartas'&&!emManutencao;
  // Interditado (Stop, David 28/12/2026): capa/intro ficam e
  // ninguem entra na sala. A intro e a do index, com Jogar e
  // Baixar em manutencao desabilitados e voltar de verdade;
  // sem isso a capa caia so num aviso sem intro.
- if((JOGOS_ENTRADA_SALAS[id]&&!emManutencao)||entradaDiretaCartas){
+ if(((JOGOS_ENTRADA_SALAS[id]&&!emManutencao)||entradaDiretaCartas)&&contaAtual()){
   // Sem etapa anterior (David, 27/12/2026): nada de topo com
   // titulo/slogan do index piscando antes da intro tematica
   // do jogo. So o aviso (vazio e escondido) para conta/
@@ -15998,11 +16062,12 @@ function desenharSalaoJogos(){
   const info=SALAO_JOGOS[sala.jogo];
   if(sala.dentro>0) algumaComGente=true;
   const lotada=sala.dentro>=sala.tamanhoSala;
+  const salaManutencao=jogoBloqueadoManutencao(sala.jogo);
   const emJogo=sala.fase!=='lobby';
   const card=document.createElement('button'); card.type='button';
   card.className='salao-card';
   card.dataset.jogo=sala.jogo; card.dataset.codigo=sala.codigo;
-  card.disabled=bloqueado||lotada;
+  card.disabled=bloqueado||lotada||salaManutencao;
   card.setAttribute('aria-label',
    info.titulo+', '+(sala.nomeSala||('sala de '+sala.anfitriao))+
    ', '+sala.dentro+' de '+sala.tamanhoSala+' dentro, '+
@@ -16034,7 +16099,8 @@ function desenharSalaoJogos(){
   pessoas.appendChild(contagem);
   const estado=document.createElement('span');
   estado.className='salao-estado '+(emJogo?'jogando':'esperando');
-  estado.textContent=bloqueado?'🚫 Bloqueado por 24 horas':
+  estado.textContent=salaManutencao?'Em manutenção':
+   bloqueado?'🚫 Bloqueado por 24 horas':
    lotada?'👀 Lotada':
    emJogo?(sala.jogo==='arca'?'▶ No jogo — entrar na fase':
     '▶ No jogo — entrar e acompanhar'):
@@ -19975,10 +20041,10 @@ async function carregarBiblioteca(){
  try{
   const resp=await sb.from('biblioteca_louvores')
    .select('id,video_id,titulo,autor,adicionado_por,status,criado_em,aprovado_em')
-   .order('criado_em',{ascending:true}).limit(500);
+   .order('criado_em',{ascending:false}).limit(500);
   if(resp.error){ bibliotecaSemTabela=bibliotecaFaltando(resp.error); bibliotecaCarregada=true; return; }
   bibliotecaSemTabela=false;
-  bibliotecaItens=(resp.data||[]).map(l=>({id:l.id,videoId:l.video_id,titulo:l.titulo,
+  bibliotecaItens=(resp.data||[]).slice().reverse().map(l=>({id:l.id,videoId:l.video_id,titulo:l.titulo,
    autor:l.autor||'',adicionadoPor:l.adicionado_por,status:l.status,criadoEm:l.criado_em}));
   const rv=await sb.from('biblioteca_votos').select('louvor_id,usuario_id,voto').limit(5000);
   bibliotecaVotos=rv.error?[]:(rv.data||[]).map(v=>({louvorId:v.louvor_id,usuarioId:v.usuario_id,voto:v.voto}));
@@ -23380,11 +23446,17 @@ document.addEventListener('visibilitychange',function(){
  // lobby), a volta e para a intro desse jogo, nao para a
  // grade da aba Jogos (David, 27/12/2026).
  var aberto=null;
- try{ aberto=JSON.parse(localStorage.getItem(
-  'rc_jogo_aberto')||'null'); }catch(e){}
  var IDS_ABERTO={jesus:1,escolhe:1,golias:1,davi:1,arca:1,
   egito:1,viuva:1,memoria:1,ovelhadoku:1,infiltrado:1,
   desenho:1,stop:1,uno:1,salve:1,pedras:1,quemsoueu:1,mapa:1,cartas:1,carro:1};
+ try{ aberto=JSON.parse(localStorage.getItem(
+  'rc_jogo_aberto')||'null'); }catch(e){
+  // Marcador antigo gravado em texto puro (Jesus ate a v1.6):
+  // aceita o id solto pra volta nao cair na entrada manual.
+  var bruto=null;
+  try{ bruto=localStorage.getItem('rc_jogo_aberto'); }catch(e2){}
+  if(bruto&&IDS_ABERTO[bruto]) aberto={id:bruto,em:Date.now()};
+ }
  if(!aberto||!IDS_ABERTO[aberto.id]||
     Date.now()-(aberto.em||0)>12*60*60*1000) aberto=null;
  if(!snap&&!aberto) return;
@@ -23406,6 +23478,48 @@ document.addEventListener('visibilitychange',function(){
    var ativa=document.querySelector('section.page.active');
    return ativa?ativa.id:'';
   }
+  // Volta direto pra partida onde estava (David, 28/12/2026:
+  // sair e voltar pro app nao pode obrigar a entrar na mao).
+  // Solo com snapshot reabre na partida restaurada; jogo de
+  // sala segue pela intro/Continuar (regra de 27/12/2026) e
+  // Manutencao pro publico segue congelada na intro (criador
+  // entra). Sem snapshot de partida, volta pra intro mesmo.
+  var JOGOS_SALA={infiltrado:1,desenho:1,stop:1,uno:1,
+   salve:1,arca:1};
+  function nomeSnap(id){
+   return id==='escolhe'?'davi':id==='davi'?'saul':id;
+  }
+  function snapDoAberto(id){
+   if(!snap||snap.jogo!==nomeSnap(id)) return null;
+   if(snap.donoId&&String(snap.donoId)!==String(conta.id))
+    return null;
+   return snap;
+  }
+  function abrirDireto(id,snapLocal){
+   if(typeof jogoBloqueadoManutencao==='function'&&
+      jogoBloqueadoManutencao(id)&&id!=='arca'){
+    if(typeof abrirTelaJogo==='function') abrirTelaJogo(id);
+    return;
+   }
+   try{ if(typeof fecharTelaJogo==='function')
+    fecharTelaJogo(false,true); }catch(e){}
+   if(id==='jesus'){
+    var faseJ=snapLocal&&typeof snapLocal.fase==='number'?
+     snapLocal.fase:0;
+    var estadoJ=snapLocal?snapLocal.estado||null:null;
+    if(typeof abrirJogoJesus==='function')
+     abrirJogoJesus(faseJ,estadoJ);
+    else if(typeof carregarJogoSobDemanda==='function')
+     carregarJogoSobDemanda('jesus').then(function(){
+      if(typeof abrirJogoJesus==='function')
+       abrirJogoJesus(faseJ,estadoJ);
+     }).catch(function(){});
+    return;
+   }
+   if(typeof abrirJogoDavi3D==='function')
+    abrirJogoDavi3D(id,snapLocal&&
+     typeof snapLocal.fase==='number'?snapLocal.fase:0);
+  }
   if(aberto){
    if(aberto.donoId&&String(aberto.donoId)!==String(conta.id))
     aberto=null;
@@ -23425,9 +23539,11 @@ document.addEventListener('visibilitychange',function(){
      if(abaAtiva2()!=='jogos') return;
      try{
       if(salaAberta&&salaAberta.codigo&&
-         {infiltrado:1,desenho:1,stop:1,uno:1,salve:1,arca:1}[idAberto]&&
+         JOGOS_SALA[idAberto]&&
          typeof abrirJogoDavi3D==='function')
        abrirJogoDavi3D(idAberto,0,{salaPendente:salaAberta});
+      else if(!JOGOS_SALA[idAberto]&&snapDoAberto(idAberto))
+       abrirDireto(idAberto,snapDoAberto(idAberto));
       else if(typeof abrirTelaJogo==='function')
        abrirTelaJogo(idAberto);
      }catch(e){}
@@ -23442,12 +23558,10 @@ document.addEventListener('visibilitychange',function(){
   // Jogo de sala nao abre sozinho (David, 27/12/2026): o
   // snapshot fica guardado e a pessoa entra pelo card, ve a
   // introducao e toca Continuar. Nao apaga o snapshot.
-  // Snapshot usa 'saul' para Davi fugindo de Saul e 'davi'
-  // para Deus escolhe Davi; os 3 de Davi estao em manutencao,
-  // entao nenhum reabre sozinho (e o snapshot nao e apagado).
-  if({infiltrado:1,desenho:1,stop:1,uno:1,salve:1,arca:1,
-      viuva:1,jesus:1,golias:1,saul:1,egito:1,davi:1}[snap.jogo])
-   return;
+  // Solo (incl. joystick em Manutencao) reabre direto onde
+  // estava (David, 28/12/2026); pro publico a Manutencao
+  // continua congelada na intro dentro de abrirDireto.
+  if(JOGOS_SALA[snap.jogo]) return;
   // A pessoa já foi pra outra aba enquanto a conta carregava:
   // não arranca ela de lá pra sala do jogo.
   var aba=abaAtiva();
@@ -23460,18 +23574,9 @@ document.addEventListener('visibilitychange',function(){
    var aba2=abaAtiva();
    if(aba2&&aba2!=='jogos') return;
    try{
-    if(snap.jogo==='jesus'){
-     if(typeof abrirJogoJesus==='function')
-      abrirJogoJesus(snap.fase||0,snap.estado||null);
-     else if(typeof carregarJogoSobDemanda==='function')
-      carregarJogoSobDemanda('jesus').then(function(){
-       if(typeof abrirJogoJesus==='function')
-        abrirJogoJesus(snap.fase||0,snap.estado||null);
-      }).catch(function(){});
-    }else if(typeof abrirJogoDavi3D==='function'){
-     var idApp=snap.jogo==='davi'?'escolhe':snap.jogo==='saul'?'davi':snap.jogo;
-     abrirJogoDavi3D(idApp,snap.fase||0);
-    }
+    var idApp=snap.jogo==='davi'?'escolhe':
+     snap.jogo==='saul'?'davi':snap.jogo;
+    abrirDireto(idApp,snap);
    }catch(e){}
   },350);
  },300);
@@ -24025,20 +24130,6 @@ window.abrirPastasPublicasLouvor=function(){
 <script src="cursos-desafios.js?v=97"></script>
 <script src="tema-icones.js?v=97"></script>
 <script src="selos-igreja.js?v=97"></script>
-<style id="biblia-chat-v81-css">
-/* v81 Bíblia/Chat/Online: RedeChat com lista em cima, conversa
-   com rolagem própria limitada e lápis recolhível; Diário com
-   destaque no perfil. Só variáveis de tema (azul/rosa/dark). */
-#conversas-conteudo .conversa-item.ativa{background:var(--fundo-suave);border-radius:14px}
-.chat-cabecalho{position:relative}
-.btn-lapis-chat{flex:none;width:38px;height:38px;padding:0;border-radius:50%;background:var(--fundo-suave);color:var(--primaria);font-size:17px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.chat-menu-lapis{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-.chat-menu-lapis .chat-menu-item{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;background:var(--fundo-suave);color:var(--titulo);border:1px solid var(--borda);border-radius:12px;padding:12px 14px;font:inherit;font-weight:700;font-size:14.5px;text-align:left;cursor:pointer;min-height:48px}
-.chat-menu-lapis .chat-menu-item.perigo,.chat-menu-lapis .btn-lixeira.chat-menu-item{background:#fdecec;color:#b3261e}
-.chat-mensagens{max-height:min(52dvh,480px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 2px 6px;clear:both}
-.perfil-paineis button.rc-diario-destaque{box-shadow:0 6px 16px rgba(11,47,82,.25),inset 0 0 0 2px var(--destaque)}
-#card-diario{border:1.5px solid var(--primaria)}
-</style>
 <style id="rc-capa-versiculo-v81">
 /* v81 (David, 27/12/2026): selinho Rede Cristã + Bíblia fica
    em todas as capas; versículo opcional; ajuste leve da capa. */

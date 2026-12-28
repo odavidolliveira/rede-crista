@@ -655,7 +655,7 @@ function carregarArquivoVoz(arquivo){
  liberarVozesGravadas(arquivo); // grupo anterior sai da memoria
  var promessa=new Promise(function(resolve){
   var sc=document.createElement('script');
-  sc.src=arquivo+'.js';
+  sc.src=arquivo+'.js?v='+(window.VERSAO_ARQUIVOS_JOGOS||137);
   sc.onload=function(){ arquivoVozAtual=arquivo; resolve(true); };
   sc.onerror=function(){ resolve(false); };
   document.head.appendChild(sc);

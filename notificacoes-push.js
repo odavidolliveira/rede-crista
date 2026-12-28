@@ -68,6 +68,8 @@
   // do botão que a pessoa toca (ativar() abaixo, se for chamado).
   async function sincronizar() {
     if (!suportaPush() || sincronizando) return false;
+    // Sino desligado ("Não quero ouvir"): nada de inscrever.
+    try { if (typeof alaridoLigado === 'function' && !alaridoLigado()) return false; } catch (e) {}
     if (Notification.permission !== 'granted') return false;
     if (!clienteSupabase() || !meuId()) return false;
     sincronizando = true;
