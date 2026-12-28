@@ -91,21 +91,22 @@ var CSS_JV=[
 
 
 '.jv-fala{position:absolute;top:78px;left:50%;transform:translateX(-50%);z-index:3;width:max-content;max-width:min(620px,92vw);box-sizing:border-box;max-height:36vh;max-height:36dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;overflow-wrap:break-word;line-height:1.4;background:rgba(255,248,230,.96);color:#4a3319;border-radius:22px;padding:9px 18px;font-weight:bold;font-size:14.5px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}',
-'.jv-joy{position:absolute;left:22px;bottom:22px;z-index:3;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.85);touch-action:none}',
-'.jv-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.9);transform:translate(-50%,-50%);pointer-events:none}',
+'.jv-joy{position:absolute;left:16px;bottom:16px;z-index:3;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.85);touch-action:none}',
+'.jv-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.9);transform:translate(-50%,-50%);pointer-events:none;will-change:transform}',
 /* Botoes no novo modelo do Ministerio de Jesus (David, 28/12/2026):
    circulos desenhados azul-marinho/borda dourada a direita, principal
-   grande azul embaixo; mesma geometria 212x212 do jogo-jesus.js. */
-'.jv-botoes{position:absolute;right:16px;bottom:16px;z-index:3;width:212px;height:212px}',
-'.jv-botoes button{position:absolute;border-radius:50%;border:3px solid #d9a441;background:radial-gradient(circle at 35% 28%,#1d4e7e,#0b2748 75%);color:#fff;font-family:inherit;font-weight:900;box-shadow:0 7px 18px rgba(0,0,0,.35);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px;touch-action:none;box-sizing:border-box;text-align:center;line-height:1.05}',
-'.jv-botoes button svg{display:block;flex:none}',
+   grande azul embaixo; mesma geometria 132x132 do joystick. */
+'.jv-botoes{position:absolute;right:16px;bottom:16px;z-index:3;width:132px;height:132px}',
+'.jv-botoes button{position:absolute;border-radius:50%;border:3px solid #d9a441;background:radial-gradient(circle at 35% 28%,#1d4e7e,#0b2748 75%);color:#fff;font-family:inherit;font-weight:900;box-shadow:0 7px 18px rgba(0,0,0,.35);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px;touch-action:none;box-sizing:border-box;text-align:center;line-height:1.05}',
+'.jv-botoes button svg{display:block;flex:none;width:20px;height:auto}',
+'#jv-acao svg{width:24px}',
 '.jv-botoes button .jv-btn-rotulo{display:block;max-width:100%;overflow-wrap:break-word}',
 '.jv-botoes button.ativo,.jv-botoes button:active{filter:brightness(1.35)}',
 '.jv-botoes button:disabled{opacity:.45;filter:grayscale(.6);cursor:default}',
-'#jv-correr{right:0;top:0;width:84px;height:84px;font-size:14px}',
-'#jv-ajuda{right:96px;top:44px;width:84px;height:84px;font-size:14px}',
-'#jv-pular{right:104px;bottom:0;width:84px;height:84px;font-size:14px}',
-'#jv-acao{right:0;bottom:0;width:118px;height:118px;font-size:16px;background:radial-gradient(circle at 35% 28%,#3d9be9,#0d5fa8 75%)}',
+'#jv-correr{right:0;top:0;width:52px;height:52px;font-size:11px}',
+'#jv-ajuda{right:60px;top:27px;width:52px;height:52px;font-size:11px}',
+'#jv-pular{right:65px;bottom:0;width:52px;height:52px;font-size:11px}',
+'#jv-acao{right:0;bottom:0;width:73px;height:73px;font-size:13px;background:radial-gradient(circle at 35% 28%,#3d9be9,#0d5fa8 75%)}',
 '.jv-dialogo{position:absolute;left:50%;top:74px;transform:translateX(-50%);z-index:6;width:min(560px,94vw);max-height:36vh;max-height:36dvh;flex-direction:column;background:rgba(20,32,54,.88);color:#eef4fb;border:1px solid rgba(255,217,77,.55);border-radius:14px;padding:10px 14px;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.4)}',
 '.jv-dialogo .jv-falante{color:#ffd94d;font-weight:bold;font-size:12px;letter-spacing:1px;margin:0 0 3px;text-transform:uppercase;flex:none;overflow-wrap:break-word}',
 '.jv-dialogo .jv-texto{font-size:clamp(13.5px,3.8vw,15px);line-height:1.45;margin:0;overflow:auto;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word}',
@@ -386,19 +387,23 @@ function ouvir(alvo,tipo,fn,opcoes){
 function ligarEntradas(){
  var joy=document.getElementById('jv-joy');
  var knob=document.getElementById('jv-knob');
+ // Joystick fluido (David, 28/12/2026): centro lido 1 vez no toque
+ // (sem medir a tela a cada movimento = sem travar no A12), zona
+ // morta 0,12 reescalada (sai do centro devagar, sem pulo).
+ var joyCentro=null;
  function moverJoy(ev){
-  var r=joy.getBoundingClientRect();
-  var cx=r.left+r.width/2, cy=r.top+r.height/2;
-  var dx=ev.clientX-cx, dy=ev.clientY-cy;
-  var max=r.width/2-8;
+  if(!joyCentro){ var r=joy.getBoundingClientRect();
+   joyCentro={cx:r.left+r.width/2,cy:r.top+r.height/2,max:r.width/2-8}; }
+  var dx=ev.clientX-joyCentro.cx, dy=ev.clientY-joyCentro.cy, max=joyCentro.max;
   var d=Math.hypot(dx,dy);
-  if(d>max){ dx=dx/d*max; dy=dy/d*max; }
-  E.joy.x=dx/max; E.joy.y=dy/max;
+  if(d>max){ dx=dx/d*max; dy=dy/d*max; d=max; }
+  var mag=max?d/max:0, suave=mag<0.12?0:(mag-0.12)/0.88;
+  E.joy.x=d?dx/d*suave:0; E.joy.y=d?dy/d*suave:0;
   knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';
  }
  ouvir(joy,'pointerdown',function(ev){
   ev.preventDefault();
-  E.joy.ativo=true; E.joy.id=ev.pointerId;
+  if(E.joy.ativo) return; joyCentro=null; E.joy.ativo=true; E.joy.id=ev.pointerId;
   try{ joy.setPointerCapture(ev.pointerId); }catch(e){}
   moverJoy(ev);
  });
@@ -407,7 +412,7 @@ function ligarEntradas(){
  });
  function soltarJoy(ev){
   if(ev.pointerId!==E.joy.id) return;
-  E.joy.ativo=false; E.joy.id=null; E.joy.x=0; E.joy.y=0;
+  E.joy.ativo=false; E.joy.id=null; E.joy.x=0; E.joy.y=0; joyCentro=null;
   knob.style.transform='translate(-50%,-50%)';
  }
  ouvir(joy,'pointerup',soltarJoy);
@@ -415,6 +420,7 @@ function ligarEntradas(){
  ouvir(window,'pointerup',soltarJoy);
  ouvir(window,'pointercancel',soltarJoy);
  ouvir(window,'blur',function(){soltarJoy({pointerId:E.joy.id});});
+ ouvir(document,'visibilitychange',function(){ if(document.hidden) soltarJoy({pointerId:E.joy.id}); });
  ouvir(joy,'pointercancel',soltarJoy);
 
  var acao=document.getElementById('jv-acao');
@@ -551,7 +557,11 @@ function cutsceneDaFase(indice){
  ];
  if(indice===1) return [{apresenta:true,falante:FASES[indice].titulo,ref:FASES[indice].ref,texto:FASES[indice].historia},
   {id:'vasilhas-prontas',falante:'Dentro de casa',ref:'2 Reis 4:5',
-   texto:'As vasilhas emprestadas estão guardadas na sala e os filhos ajudam a mãe. Agora feche a porta, como Eliseu ordenou, e derrame.'}
+   texto:'As vasilhas emprestadas estão guardadas na sala e os filhos ajudam a mãe. Agora feche a porta, como Eliseu ordenou, e derrame.'},
+  {id:'filho-vasilhas',falante:'O filho mais velho',ref:'2 Reis 4:5',
+   texto:'"Mãe, a gente traz as vasilhas pra senhora. Pode derramar!"'},
+  {id:'filho-novo-vasilhas',falante:'O filho mais novo',ref:'2 Reis 4:5',
+   texto:'"Eu também ajudo, mãe! Não vou deixar o credor levar a gente."'}
  ];
  return [{apresenta:true,falante:FASES[indice].titulo,ref:FASES[indice].ref,texto:FASES[indice].historia},
   {id:'vender',falante:'A palavra de Eliseu',ref:'2 Reis 4:7',
@@ -720,14 +730,18 @@ function falarCutscene(texto,quem){
 // rouco, comprador comum. Parece 3-4 narradores, nao um so.
 function perfilVoz(quem){
  var q=String(quem||'').toLowerCase();
+ // Voz crianca colocada (David): cada menino com a sua, bem
+ // diferente da narradora e da mae — mais novo mais agudo.
+ if(/filho mais novo|menino mais novo/.test(q))
+  return {personagem:1,rate:1.08,pitch:1.58,feminina:1};
+ if(/filho|menino|criança|crianca/.test(q))
+  return {personagem:1,rate:1.02,pitch:1.3,feminina:1};
  if(/viúva|viuva/.test(q)&&!/casa|levanta/.test(q))
   return {personagem:1,rate:0.88,pitch:0.98,feminina:1};
  if(/credor|cobrador/.test(q)&&!/sai/.test(q))
   return {personagem:1,rate:0.84,pitch:0.62,masculina:1};
  if(/eliseu/.test(q)&&!/palavra/.test(q))
   return {personagem:1,rate:0.84,pitch:0.76,masculina:1};
- if(/filho/.test(q))
-  return {personagem:1,rate:1.05,pitch:1.38,feminina:1};
  if(/comprador|vizinho/.test(q))
   return {personagem:1,rate:0.95,pitch:0.9,masculina:1};
  return {personagem:0,rate:0.9,pitch:0.94,feminina:1}; // narrador matriz
@@ -738,6 +752,7 @@ function falarCutsceneAparelho(texto,quem){
   if(typeof alaridoLigado==='function'&&!alaridoLigado()) return;
   if(!narradorLigado()) return; // texto continua no balao
   var limpo=String(texto)
+   .replace(/["“”«»]/g,'')
    .replace(/\s*\([^)]*\)\s*$/,'')
    .replace(/\.\.\./g,'. ')
    .replace(/\s*[\u2014\u2013]\s*/g,', ')
@@ -758,6 +773,7 @@ function falarCutsceneAparelho(texto,quem){
   });
   var meuToken=++vozTokenCutscene;
   vozAtivaCutscene=true;
+  try{ window.speechSynthesis.getVoices(); }catch(e){}
   window.speechSynthesis.cancel();
   setTimeout(function(){
    if(meuToken!==vozTokenCutscene) return; // avancou/pulou: nao fala
@@ -1462,8 +1478,12 @@ function apertarAcao(){
      texto:'"Traz-me ainda uma vasilha."'},
     {id:'filho-azeite',falante:'O filho mais velho',ref:'2 Reis 4:5-6',
      texto:'"Mãe, olha! Encheu outra — e a botija continua cheia!" Uma enche, outra vem, outra enche: o azeite continua correndo.'},
-    {id:'enche-3',falante:'Não há mais vasilha',ref:'2 Reis 4:6',
-     texto:'"Traz-me ainda uma vasilha." — "Não há mais vasilha nenhuma." Então o azeite parou. As 10 vasilhas estão cheias!'}
+    {id:'enche-3',falante:'A viúva',ref:'2 Reis 4:6',
+     texto:'"Traz-me ainda uma vasilha."'},
+    {id:'filho-sem-vasilha',falante:'O filho mais novo',ref:'2 Reis 4:6',
+     texto:'"Não há mais vasilha nenhuma, mãe!"'},
+    {id:'enche-fim',falante:'Não há mais vasilha',ref:'2 Reis 4:6',
+     texto:'Então o azeite parou. As 10 vasilhas estão cheias!'}
    ],function(){
     E.cheias=TOTAL_VASILHAS;
     E.nivelAtual=0;

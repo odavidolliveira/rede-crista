@@ -1,5 +1,6 @@
-// Teste repetível de entrada e saída dos 14 jogos ativos
-// (Jogando e aprendendo + Arcade; Manutencao fora),
+// Teste repetível de entrada e saída dos 12 jogos ativos
+// (Jogando e aprendendo + Arcade) + tela gamer do Jesus
+// e Egito/Viuva em Manutencao pelo acesso do criador,
 // da capa do carrossel até sair e reentrar (matriz em
 // PADRAO-REDE-CRISTA.md, checklist item 10). Sem publicar nada.
 //
@@ -167,7 +168,7 @@ async function main() {
   for (const f of ['jogo-egito.js', 'jogo-viuva.js', 'jogo-memoria.js',
     'jogo-infiltrado.js', 'jogo-ovelhadoku.js', 'jogo-desenho.js',
     'jogo-stop.js', 'jogo-uno.js', 'jogo-salve.js',
-    'jogo-pedras.js', 'jogo-quemsoueu.js', 'jogo-mapa.js', 'jogo-cartas.js', 'jogo-carro.js'])
+    'jogo-pedras.js', 'jogo-quemsoueu.js', 'jogo-mapa.js', 'jogo-cartas.js', 'jogo-carro.js', 'jogo-jesus.js'])
     w.eval(fs.readFileSync(path.join(RAIZ, f), 'utf8'));
   w.eval("document.getElementById('jogos').classList.add('active');" +
     'renderizarJogoDavi();');
@@ -189,7 +190,7 @@ async function main() {
   const biblioteca = id =>
     visivel(d.querySelector('.jogo-tile[data-jogo="' + id + '"]')) &&
     !d.querySelector('.je-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,' +
-      '.jstop-tela,.juno-tela,.jsalve-tela,.jpf-tela,.jquem-tela,.jmapa-tela,.jcartas-tela,.jv-tela');
+      '.jstop-tela,.juno-tela,.jsalve-tela,.jpf-tela,.jquem-tela,.jmapa-tela,.jcartas-tela,.jv-tela,.jj-tela');
 
   async function trazerCapa(id) {
     const card = await esperar(() =>
@@ -242,23 +243,23 @@ async function main() {
     'categorias: ' + titulos.join(' / '));
   const naCaixa = (caixaId, id) =>
     !!d.querySelector('#' + caixaId + ' .jogo-tile[data-jogo="' + id + '"]');
-  ok(naCaixa('jogos-aprendendo-conteudo', 'egito') &&
-     naCaixa('jogos-aprendendo-conteudo', 'viuva') &&
+  ok(!naCaixa('jogos-aprendendo-conteudo', 'egito') &&
+     !naCaixa('jogos-aprendendo-conteudo', 'viuva') &&
      naCaixa('jogos-aprendendo-conteudo', 'memoria') &&
      naCaixa('jogos-aprendendo-conteudo', 'ovelhadoku') &&
      naCaixa('jogos-aprendendo-conteudo', 'pedras') &&
      naCaixa('jogos-aprendendo-conteudo', 'quemsoueu') &&
      naCaixa('jogos-aprendendo-conteudo', 'mapa') &&
      naCaixa('jogos-aprendendo-conteudo', 'cartas'),
-    'aprendendo: egito/viuva/memoria/ovelhadoku/pedras/quemsoueu/mapa/cartas');
+    'aprendendo: memoria/ovelhadoku/pedras/quemsoueu/mapa/cartas/carro');
   ok(naCaixa('jogos-conteudo', 'infiltrado') &&
      naCaixa('jogos-conteudo', 'stop') &&
      naCaixa('jogos-conteudo', 'uno'),
     'arcade: jogos de sala');
   ok(naCaixa('jogos-manutencao-conteudo', 'jesus') &&
-     !naCaixa('jogos-manutencao-conteudo', 'egito') &&
-     !naCaixa('jogos-manutencao-conteudo', 'viuva'),
-    'manutencao: egito/viuva fora, pesados dentro');
+     naCaixa('jogos-manutencao-conteudo', 'egito') &&
+     naCaixa('jogos-manutencao-conteudo', 'viuva'),
+    'manutencao: jesus/egito/viuva dentro (12 ativos, 7 manutencao)');
 
   // ===== Acesso interno do criador em Manutencao =====
   console.log('\nManutencao: criador acessa, publico nao');
@@ -275,8 +276,32 @@ async function main() {
   ok(!!baixarJesusCriador && !baixarJesusCriador.disabled &&
      !/manutenção/.test(texto(baixarJesusCriador)),
     'criador: Baixar ativo em Manutencao');
-  d.querySelector('#jogo-tela-conteudo .jogo-tela-voltar').click();
+  // Tela gamer no Jesus: pause+descricao, logo, cronometro/moedas/
+  // Louvor, fala da Maria, joystick e 4 botoes no espaco 132x132.
+  if (jogarJesusCriador) jogarJesusCriador.click();
+  const telaJesus = await esperar(() =>
+    d.querySelector('.jj-tela'), 'jesus: tela gamer abre');
+  ok(!!telaJesus, 'jesus: tela gamer abre pelo Jogar do criador');
+  ok(!!d.querySelector('.jj-pause') && !!d.querySelector('.jj-card') &&
+     texto(d.querySelector('.jj-card')).length > 3,
+    'jesus tela gamer: pause apenas + descricao da missao');
+  ok(texto(d.querySelector('.jj-logo')).includes('Ministério de Jesus') &&
+     texto(d.querySelector('.jj-topo-dir')).includes('Louvor'),
+    'jesus tela gamer: logo + cronometro/moedas/Louvor no topo');
+  ok(texto(d.querySelector('.jj-chat-balao')).includes('vamos juntos') &&
+     !!d.querySelector('.jj-joy') && !!d.querySelector('.jj-lapis'),
+    'jesus tela gamer: fala da Maria + joystick + lapis');
+  ok(['jj-ensinar','jj-orar','jj-correr','jj-pular']
+       .every(id => !!d.getElementById(id)),
+    'jesus tela gamer: 4 botoes Ensinar/Orar/Correr/Pular');
+  const pauseJesus = d.querySelector('.jj-pause');
+  if (pauseJesus) pauseJesus.click();
   await dormir(200);
+  const sairJesus = botaoTexto(d.querySelector('.jj-tela'), 'Sair', true);
+  ok(!!sairJesus, 'jesus tela gamer: Sair no Menu Cristao do pause');
+  if (sairJesus) sairJesus.click();
+  await esperar(() => biblioteca('jesus'), 'jesus: biblioteca volta');
+  ok(biblioteca('jesus'), 'jesus: saiu da tela gamer, capa de volta');
   w.eval("perfilNuvem={id:'u2',nome:'Publico Teste'," +
     "usuario:'publico'};renderizarJogoDavi();");
   await dormir(150);
@@ -725,7 +750,7 @@ async function main() {
   ok(erros.length === 0, 'sem erros de script' +
     (erros.length ? ': ' + erros.slice(0, 3).join(' | ') : ''));
   console.log('\n' + (falhas ? falhas + ' FALHA(S)' :
-    'TODOS OS 14: capa -> intro -> partida -> sair -> reentrar OK'));
+    'TODOS OS 12 ATIVOS + TELA GAMER JESUS: capa -> intro -> partida -> sair -> reentrar OK'));
   process.exit(falhas ? 1 : 0);
 }
 main().catch(e => { console.error(e); process.exit(1); });

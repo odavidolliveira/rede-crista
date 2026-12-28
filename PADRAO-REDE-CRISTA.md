@@ -10,6 +10,195 @@ celular em pé, regras visuais sempre visíveis, poderes redondos embaixo,
 pause no Menu Cristão, vitória enxuta. Ao caprichar outro jogo, compare com
 ele e não quebre o que já está certo nele.
 
+## Estado atual (atualizar a cada pacote)
+
+- **Publicado: v1.3 oficial** (28/12/2026). Histórico completo em
+  "Versão oficial" abaixo. Número do SW/cache é interno, nunca é
+  nome de versão.
+- **Segurado local, sem publicar**: nada no momento da v1.3.
+  Correções novas seguram e sobem junto quando o David mandar —
+  aí viram a próxima versão oficial.
+- **Jogos: 19 no total — 12 ativos e 7 em Manutenção.**
+  - Ativos: Casais da Arca, OvelhaDoku, Pedras da Fé, Quem Sou Eu
+    Bíblico, Mapa Bíblico, Cartas Bíblicas, Siga o Profeta
+    (Jogando e aprendendo); Infiltrado, Desenho, Stop Bíblico,
+    Uno de Jesus, Salve a Ovelha (Arcade).
+  - Manutenção (público congelado, criador `@odavidolliveira`
+    entra pra testar): Ministério de Jesus, Deus escolhe Davi,
+    Davi fugindo de Saul, Davi contra o Gigante, De dois em
+    dois, Fugindo do Egito e A Viúva e o Azeite.
+- Jogo com bug congela em Manutenção até corrigir pela matriz,
+  passar no teste de entrada e no A12.
+
+## Como usar esta matriz (preferência da matriz)
+
+1. **A matriz manda**: jogo novo ou corrigido nasce copiando o
+   padrão guardado aqui (entrada, intro, capa, botão, joystick,
+   voz, pause), nunca inventando outro caminho.
+2. **Foto/esboço aprovado pelo David é referência fiel**: mesmo
+   tamanho, desenho, escrita, cores e proporção jogando no A12.
+   Se não alcança, avisar antes e mostrar o que realmente roda.
+3. **Reaproveitar primeiro**: código, arte, boneco, voz e botão
+   que já existem; criar só o caminho que falta.
+4. **Segurar e subir junto**: nada publica sem o David mandar;
+   antes de subir, checklist obrigatório + teste de entrada dos
+   jogos ativos + conferir a `main` (outro Muse pode ter subido).
+5. Regra nova decidida com o David entra **nesta matriz no mesmo
+   pacote**, na seção do assunto — não solta no fim do arquivo.
+   Se a regra nova muda uma antiga, corrigir a antiga no lugar
+   (nada de duas regras brigando).
+
+## Modelo — sistemas da Rede Cristã (David, 28/12/2026)
+
+Modelo-mestre pra jogo novo nascer certo: cada sistema abaixo
+resume o caminho e aponta a seção detalhada nesta matriz.
+Jogo novo copia o modelo inteiro do seu tipo; não mistura
+caminho de outro tipo nem inventa etapa.
+
+### Modelo — Jogos Arcade
+
+- Carrossel **Arcade** = jogos de sala/multiplayer rápidos:
+  **Infiltrado, Desenho, Stop Bíblico, Uno de Jesus e Salve
+  a Ovelha** (arquivos em "Onde fica o quê").
+- Todo Arcade segue: **capa → introdução de sala → sala/mesa
+  → partida → final**, com pause/Menu Cristão em todas as
+  telas e só primeiro nome.
+- Referência de sala certa: **Infiltrado** (intro, mesa,
+  primeiro nome, pause). Não quebrar o que está certo nele.
+- Arcade novo nasce copiando esse caminho + checklist de
+  publicação inteiro (canal observador incluso) antes de subir.
+
+### Modelo — Jogos Multiplayer (multijogador)
+
+- Multiplayer é o **sistema de sala** (abaixo): sala pública
+  sem código, trancar com senha, convite de amigo entrando
+  direto, bots quando o jogo tiver, chat da sala embaixo.
+- Entrada sempre pela intro; escolheu a sala, **senta direto**
+  em cadeira livre (sentar automático), sem tocar em cadeira.
+- Vez indicada na foto/nome (anel/luz), placar enxuto, final
+  curto com Próxima/Sair. Partida online não continua offline;
+  sair e voltar permanece na sala/jogo pelo marcador.
+- Canal da sala nunca congela a entrada: observador da intro
+  não trava, espera de rede tem teto e erro claro com voltar
+  (detalhe no checklist, item 7).
+
+### Modelo — Sistema de Capas
+
+- Capa de foto bonita **já visível ao entrar em Jogos**, sem
+  esperar carregar nem trocar desenho: `capas-jogos.js` na
+  abertura é a exceção leve; o jogo em si só baixa ao tocar.
+- Quadro exato **288×475**, preenche o card inteiro, sem
+  faixa preta, sem cortar nem esticar; **logotipo Rede Cristã
+  no topo** sem cobrir o título e sem duplicar quem já traz
+  na arte. Selo vira etiqueta por cima da arte.
+- Capa nova já nasce assim, leve e comprimida sem mexer no
+  desenho, e entra em `capas-jogos.js` no mesmo pacote
+  (detalhe em "Fluidez, estilo, capa, imagens e itens").
+
+### Modelo — Sistema de Introdução
+
+- Entrada **sempre pela intro** (exceto convite aceito):
+  nenhum jogo entra direto na mesa/partida, intro abre na
+  hora sem esperar rede, sem etapa anterior piscando.
+- **Solo/rápido**: arte vertical 3:4 com slogan dentro da
+  arte, só **Jogar/Continuar** embaixo (+ Baixar jogo, sair,
+  Menu Cristão e Itens quando tiver item com efeito).
+- **Sala/multiplayer**: arte larga no topo, tarjeta alinhada,
+  **Belém/Nazaré**, **Salas / Criar sala / Jogar** (+ Baixar).
+- Sem emojis, sem foto/moldura/caixa/segundo título na intro;
+  botão **Itens** em balão transparente sobre a arte quando
+  o jogo tem item com efeito (galeria + bio ao tocar).
+- Manutenção: capa/intro ficam, Jogar/Baixar viram
+  "Em manutenção" desabilitados pro público; criador entra.
+  Detalhe em "Intro dos jogos".
+
+### Modelo — Sistema de Sala
+
+- **Mesa redonda padrão** proporcional à tela, só as
+  cadeiras da sala (4 mostra 4, 8 mostra 8, 10 mostra 10),
+  sentar automático ao entrar, trocar de cadeira tocando
+  lugar vazio, levantar tocando no próprio.
+- Quantos jogadores: título uma vez, **esferas com número**
+  alinhadas (até 8 em 4+4; 10 em 5+5; Uno 2–4 numa fileira),
+  escolhida dourada; mudar realoca quem ficou fora.
+- Sala criada **pública sem código**; privacidade só
+  **trancar com senha**. Convidar amigos e Trancar menores
+  e finos; lobby rola na vertical até o fim, sem rolar de
+  lado; chat da sala embaixo, caixa de texto no limite de
+  baixo, microfone só no Menu Cristão.
+- Detalhe em "Sala / lobby e mesa".
+
+### Modelo — Sistema de Jogo
+
+- Um arquivo por jogo (`jogo-*.js`, IIFE,
+  `window.iniciarJogoX(container, callbacks)` +
+  `window.JOGO_X_DADOS`, retorna `{fechar, estado}`), sob
+  demanda ao tocar; **Baixar jogo** só ao tocar, pra offline.
+- Caminho de entrada dos primários (OvelhaDoku/Casais da
+  Arca): tela no `document.body`, `position:fixed; inset:0`
+  sem `100dvh` junto, conteúdo encolhendo pela altura,
+  classe nas listas `body:has`/trava central, sair remove a
+  tela e chama `aoSair` uma vez, reentrar funciona.
+- Celular em pé primeiro; deitado/fullscreen **só** em jogo
+  de virar a tela (joystick/carro/Jesus), com botão "Toque
+  para voltar deitado" ao sair e voltar.
+- Partida enxuta, vitória curta (Próxima/Sair), progresso
+  salvo até offline e sincronizado; sair e voltar permanece
+  no jogo. Fluidez só por baixo dos panos, sem remover
+  design. Jogo com bug congela em **Manutenção**.
+- Detalhe em "Caminho exato de entrada dos primários",
+  "Partida e final" e "Voltar, progresso e fluidez".
+
+### Modelo — Vozes
+
+- **Narrador** de todos os jogos: **voz suave** aprovada,
+  `rate 0.9`, `pitch 0.94`, frases curtas, mesmo
+  interruptor em todo jogo com narração.
+- Jogo de história: **narradores secundários** — cada
+  personagem com sua voz (**Voz de mulher**, **Voz do
+  profeta**, **Voz criança**, credor grave, homem comum),
+  parecendo 3–4 narradores; fala de personagem nunca sai
+  na voz do narrador. Egg sem narração.
+- Detalhe e perfis em "Voz dos personagens".
+
+### Modelo — Botão Pause
+
+- **Menu Cristão** em todo jogo: painel azul-marinho, itens
+  alinhados com ícone desenhado, **só Continuar dourado**,
+  ordem Continuar → Regras → Microfone da sala → Louvor →
+  Salvar → Avise o criador → Sair (extra só do jogo).
+- Botão padrão: **⋮ em esfera branca** no canto superior
+  direito, igual em intro/lobby/partida/final/chat, sempre
+  visível inclusive com teclado aberto.
+- **Exceção ação/deitados** (Jesus, Egito, Viúva, Carro):
+  **pause apenas** ❚❚ em círculo branco/borda dourada, sem
+  ⋮ nem botão duplicado.
+- Pause **não pode bugar em nenhuma situação**: abrir/fechar
+  recentra sempre, painel centralizado dentro da tela
+  acompanhando o teclado. Detalhe em "Pause / Menu Cristão"
+  e "Botões — padrão armazenado pra todos".
+
+## Índice
+
+1. Estado atual · Como usar esta matriz · Modelo (Arcade,
+   Multiplayer, Capas, Introdução, Sala, Jogo, Vozes, Pause) ·
+   Regras gerais do David
+2. Layout de tela · Intro dos jogos · Pedras da Fé ·
+   Quem Sou Eu Bíblico e Mapa Bíblico
+3. Voz dos personagens · Modelo construído (joystick, física,
+   pulo, articulação) · Jogos novos bugados ·
+   Caminho exato de entrada dos primários
+4. Sala / lobby e mesa · Pause / Menu Cristão · Partida e final ·
+   Voltar, progresso e fluidez · RedeChat
+5. Onde fica o quê · Código matriz ·
+   Checklist obrigatório de publicação de jogo
+6. Versão oficial · Cartas Bíblicas · Playerzinho do louvor ·
+   Siga o Profeta + modelo Mario · Sair e voltar deitado
+7. A Viúva e o Azeite · Botões padrão · Fugindo do Egito ·
+   Ministério de Jesus (Personagens Estilo Jesus Aprovado,
+   física/movimentos, esboço leve, HUD fiel à foto) ·
+   **Tela gamer — personagem controlado**
+
 ## Regras gerais do David
 
 - **Analisar e reaproveitar primeiro**: código e artes já geradas antes de
@@ -85,7 +274,7 @@ ele e não quebre o que já está certo nele.
   tocar nele limpa a sala pendente e começa solo/com bots, sem cair direto
   na sala.
 
-### Pedras da Fé — De glória em glória (nome e desenho do David, 28/12/2026)
+## Pedras da Fé — De glória em glória (nome e desenho do David, 28/12/2026)
 
 - Nome do jogo: **Pedras da Fé**. Intro **solo igual OvelhaDoku**,
   no tema único da Rede Cristã e no mesmo padrão bonito dos demais
@@ -139,7 +328,7 @@ ele e não quebre o que já está certo nele.
   Jesus e deixa o espaço dele vazio. Poder de Abraão e da Árvore da
   Vida ainda não definidos — não inventar sem o David.
 
-### Quem Sou Eu Bíblico e Mapa Bíblico (David, 28/12/2026)
+## Quem Sou Eu Bíblico e Mapa Bíblico (David, 28/12/2026)
 
 - Categorias do carrossel: **Jogando e aprendendo**, **Arcade** e
   **Manutenção**. Quem Sou Eu Bíblico (9º) e Mapa Bíblico (10º)
@@ -177,7 +366,7 @@ ele e não quebre o que já está certo nele.
   nome escrito por cima da arte; o toque é na placa pintada e o
   acerto acende brilho dourado em volta dela.
 
-### Voz dos personagens — narrador + narradores secundários (David, 28/12/2026)
+## Voz dos personagens — narrador + narradores secundários (David, 28/12/2026)
 
 - David ouviu as opções (grave, jovem, suave) e **aprovou a voz
   suave** como narrador padrão de **todos os jogos** da Rede.
@@ -202,8 +391,12 @@ ele e não quebre o que já está certo nele.
   `rate 0.88, pitch 0.98`; credor grave e rouco
   `rate 0.84, pitch 0.62` masculina; **Voz do profeta**
   (Eliseu) masculino grave e caloroso `rate 0.84, pitch 0.76`;
-  **Voz criança**
-  (filhos) jovem e animada `rate 1.05, pitch 1.38`; homem
+  **Voz criança** (filhos/meninos) colocada de verdade nas falas
+  deles, cada menino com a sua: mais velho `rate 1.02, pitch 1.3`,
+  mais novo mais agudo `rate 1.08, pitch 1.58` (David reclamou
+  que a voz dos meninos não estava colocada: fala de menino sai
+  no perfil dele, nunca no do narrador/mãe, e diálogo com menino
+  é passo próprio dele, não texto do narrador); homem
   comum `rate 0.95, pitch 0.9` masculina.
   Personagem novo entra num perfil desses (ou variação perto),
   nunca no perfil do narrador.
@@ -214,7 +407,7 @@ ele e não quebre o que já está certo nele.
 - Egg **não** tem narração (David, 28/12/2026): só aviso visual
   curto + som.
 
-### Modelo construído — joystick, física, pulo e articulação (David, 28/12/2026)
+## Modelo construído — joystick, física, pulo e articulação (David, 28/12/2026)
 
 Arquivado bonitinho pra qualquer um que leia o código entender o
 funcionamento e desenvolver jogo novo com base no modelo que já
@@ -227,12 +420,25 @@ andar pela casa). Jogo novo de joystick nasce copiando daqui.
 
 **Onde o joystick existe**
 
-- Só em jogo **deitado/de virar tela** (Egito, Viúva e os 5 de
-  manutenção; o Carro usa botões, sem joystick). Jogo em pé nunca
+- Só em jogo **deitado/de virar tela** (Jesus, Egito, Viúva e os
+  demais de joystick em Manutenção; o Carro usa botões, sem
+  joystick). Jogo em pé nunca
   ganha joystick nem trava orientação (ver "Segredo: sair e
   voltar deitado" abaixo).
-- Padrão visual/tamanho (Egito/Viúva): joystick analógico
-  transparente no canto inferior esquerdo, ~132px, knob ~58px;
+- Padrão visual/tamanho (David, 28/12/2026, corrigido por ele:
+  "os botões precisa ser do tamanho do joystick"): **joystick
+  manda no tamanho** — 132×132, knob 58px, e o **lado dos botões
+  encolhe até igualar** (caixa 132×132, círculos proporcionais:
+  pequenos 50–52px, grandes azuis 70–73px), alinhados na
+  mesma margem inferior. Nunca o contrário (joystick crescer até
+  os botões). **São 3 a 4 botões** (David, 28/12/2026) ocupando
+  esse mesmo espaço 132×132 do joystick: Jesus segue a foto
+  padrão (2 grandes em diagonal + 2 pequenos em diagonal);
+  Egito/Viúva = principal grande azul + 3 pequenos;
+  3 = principal grande azul + 2 pequenos, mesma caixa, sem
+  espalhar nem crescer. Nunca 5 no HUD: ação extra vai pro
+  Menu Cristão ou vira rótulo contextual do principal. Joystick analógico transparente no canto
+  inferior esquerdo;
   botões de ação desenhados (sem emoji) no canto inferior
   direito. Dois dedos ao mesmo tempo funcionam: joystick e botão
   têm `pointerId` próprio, um não rouba o toque do outro.
@@ -245,6 +451,16 @@ andar pela casa). Jogo novo de joystick nasce copiando daqui.
 - `setPointerCapture` no `pointerdown` e só move quem tem o
   `pointerId` guardado; movimento limitado ao raio do joystick
   (`x/y` entre -1 e 1), knob só com `transform` (leve no A12).
+- **Joystick fluido, nunca preso (David, 28/12/2026, reforço)**:
+  centro/raio lidos **uma vez no toque** e guardados — nunca
+  `getBoundingClientRect` a cada `pointermove` (isso travava no
+  A12). Segundo dedo no joystick **não rouba** o primeiro
+  (`if(ativo) return`). Solta também no `visibilitychange`
+  escondido. Zona morta **0,12 reescalada**: abaixo dela zero,
+  acima cresce suave de 0 a 1 (sem pulo ao sair do centro).
+  Knob com `pointer-events:none` + `will-change:transform`.
+  Vale nos 6: Jesus, Egito, Viúva, Arca, Davi e Golias — Arca/
+  Davi/Golias não tinham soltar na janela/blur e prendiam.
 
 **Convenção de sinais — nunca andar pro lado errado**
 
@@ -347,7 +563,7 @@ andar pela casa). Jogo novo de joystick nasce copiando daqui.
   baixar imagem e sem biblioteca — articulação é conta, não
   arquivo pesado, pra fluir no A12.
 
-### Jogos novos bugados — tela cheia/central (David, 28/12/2026)
+## Jogos novos bugados — tela cheia/central (David, 28/12/2026)
 
 - **Todos os novos** (Pedras da Fé, Quem Sou Eu Bíblico, Mapa
   Bíblico, Cartas Bíblicas, Fugindo do Egito, A Viúva e o Azeite)
@@ -360,7 +576,7 @@ andar pela casa). Jogo novo de joystick nasce copiando daqui.
   Egito/Viúva: fullscreen deitado é só deles (joystick), com resize
   pós-lock. Solo em pé nunca força fullscreen.
 
-### Caminho exato de entrada dos primários (David, 28/12/2026)
+## Caminho exato de entrada dos primários (David, 28/12/2026)
 
 Primários certos: **OvelhaDoku** (`jogo-ovelhadoku.js`, `.jo-tela`)
 e **Casais da Arca** (`jogo-memoria.js`, `.jm-tela` — não confundir
@@ -406,7 +622,7 @@ defeito no aparelho:
 7. **Sair**: `fecharInterno` remove a tela do `body`, limpa
    timers/listeners e chama `aoSair` uma vez; reentrar monta tela
    nova limpa (teste de entrada cobre capa → intro → partida →
-   Menu Cristão → sair → reentrar → voltar nos 14 ativos).
+   Menu Cristão → sair → reentrar → voltar nos jogos ativos).
 
 Conferido e alinhado em 28/12/2026: Pedras, Quem Sou Eu, Mapa e
 Cartas tiraram o `height:100dvh` (Cartas também os hacks de
@@ -437,37 +653,15 @@ eram `inset:0` (fullscreen deitado só no joystick deles).
   centralizada e alinhada. Lobby **rola na vertical até o fim** (mesa,
   esferas, bots, chat), sem rolar de lado. Chat da sala embaixo, microfone
   só no Menu Cristão (não na caixa de texto).
-- Aba Jogos limpa: carrosséis **Jogando e aprendendo** (solo de
-  ensino: Fugindo do Egito e A Viúva e o Azeite restaurados
-  28/12/2026 — 2D leve em canvas, sem Three.js — Casais da
+- Aba Jogos limpa: carrosséis **Jogando e aprendendo** (Casais da
   Arca, OvelhaDoku, Pedras da Fé, Quem Sou Eu Bíblico, Mapa
   Bíblico, Cartas Bíblicas e Siga o Profeta), **Arcade** (jogos
-  de sala: Infiltrado, Desenho,
-  Stop, Uno, Salve a Ovelha) e **Manutenção** (5 de joystick
-  pesados: capa/intro ficam,
-  Jogar vira "Em manutenção", Baixar visível desabilitado),
-  Salão de Jogos
-  recolhido por padrão, capa
-  lateral só centraliza (nunca abre), sem linha/letrinhas/pontos no topo.
-
-- **Pulo do Egito pulável de verdade (David, 28/12/2026)**: buraco/
-  espinho no máximo 220px, pulo alcança andando (~218px) e sobra
-  correndo, com folga de toque (coyote na borda + buffer antes de
-  pousar). Antes o pulo andando alcançava ~149px e o buraco tinha
-  até 280px: impossível pular.
-- **Mãe de Moisés não cruza o rio (David, 28/12/2026)**: ela para
-  na beira, solta o cesto e a fase finaliza ali — nada de andar em
-  cima da água até o fim do mapa.
-- **Fases do Egito em tamanho ideal (David, 28/12/2026)**: 9.500–
-  13.000px (andando ~1min, correndo ~40s por fase); antes 18–26 mil
-  era comprida demais. Personagem ilustrado (sombra, túnica com
-  degradê/dobras, rosto/cabelo/barba com volume) e narrador sempre
-  na voz suave da matriz.
-- **Egg sem narração (David, 28/12/2026)**: easter egg não é
-  narrado nem anunciado na história; só aviso visual curto + som.
-- **Mão de Deus ao enrolar (David, 28/12/2026)**: no Egito, 10s sem
-  andar faz a mão de Deus nas nuvens aparecer indicando o caminho
-  (mesma arte do Siga o Profeta), em todas as fases; andou, some.
+  de sala: Infiltrado, Desenho, Stop, Uno, Salve a Ovelha) e
+  **Manutenção** (7 jogos congelados pro público — lista no
+  "Estado atual" no topo: capa/intro ficam, Jogar vira
+  "Em manutenção", Baixar visível desabilitado; criador entra).
+  Salão de Jogos recolhido por padrão, capa lateral só
+  centraliza (nunca abre), sem linha/letrinhas/pontos no topo.
 
 ## Pause / Menu Cristão (não pode bugar em nenhuma situação)
 
@@ -482,6 +676,9 @@ eram `inset:0` (fullscreen deitado só no joystick deles).
   direito**, igual em intro, lobby, partida, final e chat — **sempre
   visível**, inclusive com teclado aberto e rolando o lobby (fixo no
   canto). Nos solos, pause no canto superior direito do HUD.
+  **Exceção dos jogos de ação/deitados** (Jesus, Egito, Viúva,
+  Carro): **pause apenas** ❚❚ em círculo branco/borda dourada,
+  sem ⋮ nem botão duplicado (ver "Botões — padrão armazenado").
 - Abrir/fechar **recentra sempre**: sem deslocamento, corte ou rolagem
   horizontal residual, no quadro seguinte ao toque também
   (`recentrarTelaJogo` + `requestAnimationFrame`).
@@ -594,7 +791,6 @@ mecânica fora do pedido.
   PC. Ícone novo em todos os lugares; se o Android segurar o antigo,
   reinstalar troca.
 
-
 ## RedeChat
 
 - **Celular**: lista com procura; pressionar a conversa aparece
@@ -642,45 +838,40 @@ mecânica fora do pedido.
 
 ## Checklist obrigatório antes de publicar jogo
 
-Nenhum jogo sobe sem conferir, no código e em simulação de entrada:
-intro visível sem etapa anterior, sair da primeira interface,
-Jogar/Continuar, Itens na intro quando o jogo tem itens/cartas/
-peças/poderes (galeria → bio ao tocar), Baixar só ao tocar, mesa redonda só com as cadeiras
-da sala, sentar automático, pause/Menu Cristão em intro, sala,
-partida, final, chat e teclado sem deslocar/cortar/sumir, tamanho
-celular em pé, estilo e slogan na arte, só primeiro nome, sair do
-app e voltar permanece no jogo/fase, recipiente do jogo nunca
-escondido ao montar, snapshot antigo/quebrado nunca congela a tela,
-narrador na voz suave e personagens com narradores secundários
-próprios (3 vozes no mínimo em jogo de história), joystick só em
-jogo de virar tela e nunca preso (solta em up/cancel/blur/pause),
-sinais do joystick/física/pulo/articulação pelo modelo construído
-(nunca andar pro lado errado, pulo alcança o buraco), sentar
-direto na mesa ao entrar na sala (sem pular a intro), carta nova
-com selo NOVA só na primeira vez da conta,
-canal de sala criado uma vez só (intro não assina o canal da sala;
-"N dentro" vem do diretório de salas) e toda espera de rede com
-teto e erro claro com voltar. Jogo que congelar/invisível entra em
-manutenção (capa/intro ficam) até passar no checklist inteiro e o
-David mandar reativar.
+Um checklist só, pra não ter duas listas brigando: o
+**"Checklist obrigatório de publicação de jogo"** numerado, na
+seção "Código matriz" abaixo. Nenhum jogo sobe sem passar nele
+inteiro — sem passar, segura local e junta.
 
 ## Onde fica o quê
 
-- `index.html` — núcleo, abas, carrosséis, carregador de jogos, baixar
-  offline, marcador de jogo aberto.
+- `index.html` — núcleo, abas, carrosséis, `ARQUIVOS_JOGOS`
+  (registro sob demanda), `JOGOS_EM_ATUALIZACAO` (Manutenção) +
+  `jogoBloqueadoManutencao(id)` (criador entra), baixar offline,
+  marcador de jogo aberto.
 - `jogo-*.js` — um arquivo por jogo (IIFE, `iniciarJogoX` +
-  `JOGO_X_DADOS`); Arcade: `jogo-memoria.js` (Casais da Arca),
-  `jogo-infiltrado.js`, `jogo-ovelhadoku.js`, `jogo-desenho.js`,
-  `jogo-stop.js`, `jogo-uno.js`, `jogo-salve.js`, `jogo-pedras.js`
-  (Pedras da Fé), `jogo-egito.js` (Fugindo do Egito, restaurado),
-  `jogo-viuva.js` (A Viúva e o Azeite, restaurado),
-  `jogo-quemsoueu.js` (Quem Sou Eu Bíblico) e `jogo-mapa.js`
-  (Mapa Bíblico), os dois em Jogando e aprendendo;
-  manutenção inclui
-  `jogo-arca.js` (De dois em dois, interface de salas).
-- `biblia-365.js` — aba Bíblia no tema do esboço nas 3 cores (menininho
-  azul, princesinha rosa, dark), diário, prova, certificado e camisa.
+  `JOGO_X_DADOS`), sob demanda ao tocar:
+  - Jogando e aprendendo: `jogo-memoria.js` (Casais da Arca),
+    `jogo-ovelhadoku.js`, `jogo-pedras.js`, `jogo-quemsoueu.js`,
+    `jogo-mapa.js`, `jogo-cartas.js`, `jogo-carro.js`
+    (Siga o Profeta).
+  - Arcade: `jogo-infiltrado.js`, `jogo-desenho.js`,
+    `jogo-stop.js`, `jogo-uno.js`, `jogo-salve.js`.
+  - Manutenção: `jogo-jesus.js` (Ministério de Jesus),
+    `jogo-davi.js` (Deus escolhe Davi / Davi fugindo de Saul),
+    `jogo-golias.js` (Davi contra o Gigante), `jogo-arca.js`
+    (De dois em dois — não confundir com Casais da Arca),
+    `jogo-egito.js` (Fugindo do Egito), `jogo-viuva.js`
+    (A Viúva e o Azeite).
+- `capas-jogos.js` — capas 288×475 com logotipo, na abertura pra
+  foto já estar na grade (exceção leve; jogo não entra junto).
+- `biblia-365.js` — aba Bíblia no tema do esboço nas 3 cores
+  (menininho azul, princesinha rosa, dark), diário, prova,
+  certificado e camisa.
 - `sw.js` / `manifest.webmanifest` — PWA, cache e ícone.
+- `testes/entrada-7-arcade.js` — teste repetível de entrada dos
+  jogos ativos (instruções no topo do arquivo).
+- `PADRAO-REDE-CRISTA.md` — esta matriz.
 
 ## Código matriz — por que não estava funcionando (David, 28/12/2026)
 
@@ -745,7 +936,7 @@ sem passar em todos os itens, não sobe; segura local e junta.
     partida; solo: intro → partida → pause), incluindo canal já
     assinado, snapshot pendente e sala antiga. `node --check` em
     tudo que foi tocado. Sem simulação, não publica. Teste
-    repetível dos 14 ativos (capa → intro → partida → sair →
+    repetível dos jogos ativos (12 hoje) (capa → intro → partida → sair →
     reentrar): `testes/entrada-7-arcade.js` (instruções no topo
     do arquivo). Sair tem que **remover a tela do jogo** e a
     biblioteca voltar com a capa — Desenho/Uno/Salve não
@@ -754,17 +945,22 @@ sem passar em todos os itens, não sobe; segura local e junta.
 11. **Segurar e juntar**: publicar só quando o David mandar, numa
     atualização só, conferindo a `main` antes (outro Muse pode
     ter publicado) e verificando versão/SW depois do merge.
-    Versão oficial: hoje nasceu a **v1.0** pro público (141
-    atualizações de construção até chegar nela); daqui pra
-    frente a sequência pública segue da v1.0, e número do SW
-    é interno e nunca vira nome de versão. Jogo com bug é
-    **congelado em Manutenção** até corrigir pela matriz.
-12. **Estilo Mario/carro**: jogo lateral novo segue o modelo
+    Versão oficial: a sequência pública nasceu na **v1.0**
+    (141 atualizações de construção até chegar nela) e segue
+    v1.1, v1.2… — conferir a atual no "Estado atual" no topo;
+    número do SW é interno e nunca vira nome de versão. Jogo
+    com bug é **congelado em Manutenção** até corrigir pela
+    matriz.
+12. **Espera de rede**: toda espera tem teto e erro claro com
+    voltar — nunca toque morto, tela branca nem "carregando"
+    pra sempre. Snapshot antigo/quebrado é validado e
+    descartado sem congelar.
+13. **Estilo Mario/carro**: jogo lateral novo segue o modelo
     construído do Siga o Profeta (formação da fase, `chaoEm`
     único, rampa colada em toda lacuna 150–225px, moedas na
     altura do personagem pegando a maioria, sem comando fica
     parado, seta só inclina no ar até 90°, nitro/vida fluida,
-    mão de Deus na placa, narrador suave) — simulação com robô
+    mão de Deus sem texto, vida em 5 espaços, só o total de moedas, narrador suave) — simulação com robô
     terminando as fases antes de subir.
 
 ## Versão oficial — v1.0 nasceu hoje (David, 28/12/2026)
@@ -802,6 +998,24 @@ carrossel Manutenção** e convite pro público segue fechado
 (ninguém entra por convite num jogo congelado). Conta comum e
 visitante veem capa/intro com Jogar/Baixar "Em manutenção"
 desabilitados, igual antes.
+
+**Histórico das versões oficiais** (atualizar a cada publicação):
+
+- **v1.0 — 28/12/2026**: primeira oficial, depois de 141
+  atualizações de construção. 14 ativos, 5 em Manutenção.
+- **v1.1 — 28/12/2026**: Ministério de Jesus leve por missão +
+  acesso interno do criador em Manutenção.
+- **v1.2 — 28/12/2026**: Jesus aprovado (roupa, física,
+  movimentos), Viúva/Egito/Carro melhorados.
+- **v1.3 — 28/12/2026**: tela gamer no Ministério de Jesus
+  (HUD fiel à foto: pause + descrição, logo, cronômetro,
+  moedas, Louvor, fala da Maria, joystick e 4 botões no mesmo
+  espaço 132×132), Egito/Viúva em Manutenção, Moisés e vozes
+  dos meninos corrigidos, joystick fluido nunca preso, matriz
+  top com Modelo — sistemas e Tela gamer — personagem
+  controlado.
+- Próxima: pacote segurado novo — só quando o David mandar
+  subir junto.
 
 **Referências certas**: OvelhaDoku (solo: regras visuais, layout,
 pause, vitória enxuta) e Infiltrado (sala: intro, mesa, primeiro
@@ -993,10 +1207,12 @@ Reis e rainhas que David não tinha citado entraram nas Comuns: Faraó, Saul, Da
   empina, direita afunda a frente, até 90°; no chão não
   empina). **Galão circular transparente de nitro** acima do
   acelerador, enchendo de água azul.
-- **Mão de Deus** no canto esquerdo indicando com o dedo:
-  "Siga o profeta — Fase N". **20 moedas** espalhadas por fase.
-- Vida em **fluido vermelho sem números** (10 níveis): cair de
-  altura tira 2, bater tira 1; se acabar, o carro quebra.
+- **Mão de Deus** no canto esquerdo indicando com o dedo,
+  **sem texto/placa** (só a mão nas nuvens). **20 moedas**
+  espalhadas por fase; HUD mostra **apenas o total**.
+- Vida em **fluido vermelho sem números, 5 espaços** menores e
+  centralizados: cair tira um espaço, bater tira meio; se
+  acabar, o carro quebra.
 - **10 fases** seguindo profetas (Samuel a João Batista), com
   narração bíblica suave no início e no fim de cada fase.
   Pouso bonito após inclinar enche um pouco do nitro.
@@ -1006,7 +1222,7 @@ Reis e rainhas que David não tinha citado entraram nas Comuns: Faraó, Saul, Da
   aprovado (jipe aberto, vila, oliveiras, rampa de madeira,
   moedas com estrela, botões desenhados sem emoji); **mão de
   Deus realista saindo das nuvens apontando** (recorte do
-  esboço) sobre a placa da fase; **sem acelerar o carro fica
+  esboço), sem placa de texto; **sem acelerar o carro fica
   parado** (não desce sozinho na ladeira); moedas na altura do
   carro e em arco baixo sobre a lacuna, pra pegar a maioria;
   toda lacuna tem rampa de madeira colada antes, largura
@@ -1084,17 +1300,17 @@ lacuna, moeda) nasce copiando esta formação do Siga o Profeta
 - Pouso: compara ângulo com a inclinação do chão — de teto
   (diferença >1,35) tira 1 e freia; queda de >330px ou
   vy>980 tira 2; giro bonito no ar (>0,7 rad) pousando certo
-  enche +22 de nitro. Cair na lacuna tira 2 e volta pra
-  antes dela, parado. Vida = fluido vermelho 10 níveis sem
-  número; zerou, quebra e tenta de novo.
+  enche +22 de nitro. Cair na lacuna volta pra antes dela,
+  parado. Vida = fluido vermelho em 5 espaços sem número
+  (cair tira um, bater meio); zerou, quebra e tenta de novo.
 - Nitro: galão circular transparente acima do acelerador
   enchendo azul; enche sozinho devagar (3,2/s), +4 por moeda,
   +22 pouso bonito; começa 35. Controles dois dedos com
   `pointerId` próprio (setas esquerda, pedais direita),
   soltam em up/cancel/pause/sair — nunca preso, igual joystick.
-- HUD do esboço: mão de Deus realista nas nuvens + placa
-  "Siga o profeta — Fase N" no canto esquerdo, vida fluida,
-  moedas 0/20, pause ⋮; narrador voz suave da matriz no
+- HUD atual: mão de Deus realista nas nuvens **sem texto** no
+  canto esquerdo, vida fluida em 5 espaços centralizada, só o
+  total de moedas, **pause apenas** ❚❚; narrador voz suave no
   início/fim com referência; snapshot guarda fase/x/moedas/
   vida/nitro e sair/voltar permanece (deitado pelo segredo
   acima, código de deitar só em jogo de virar tela).
@@ -1115,18 +1331,18 @@ lacuna, moeda) nasce copiando esta formação do Siga o Profeta
   (nunca em `setTimeout` solto de 350ms, que perde o gesto e o
   lock), travar `landscape`, depois recalcular o tamanho.
   Entrando pelo toque em Jogar o mesmo caminho já deita direto.
-- Vale pra **todos os deitados**: Siga o Profeta, Fugindo do
-  Egito, A Viúva e o Azeite e os de joystick em manutenção
-  (Ministério de Jesus, Deus escolhe Davi/Fugindo de Saul,
-  Davi contra o Gigante, De dois em dois). Jogo deitado novo
+- Vale pra **todos os deitados**: Siga o Profeta e os 7 em
+  Manutenção (Ministério de Jesus, Deus escolhe Davi, Davi
+  fugindo de Saul, Davi contra o Gigante, De dois em dois,
+  Fugindo do Egito, A Viúva e o Azeite). Jogo deitado novo
   nasce com `tentarDeitado()` + botão, nunca só com texto.
 - Voltar do fundo sem fechar o app: fullscreen também cai;
   no `visibilitychange` visível recalcula e o botão reaparece
   se estiver em pé. Em pé o jogo não anda cortado atrás do aviso.
 - **Deitar é SÓ dos jogos de virar tela (David, 28/12/2026):**
   `tentarDeitado()`/fullscreen/`orientation.lock('landscape')`
-  só existem nos jogos deitados (joystick/carro: Egito, Viúva,
-  Siga o Profeta e os 5 em manutenção). Jogo em pé (solo, sala,
+  só existem nos jogos deitados (joystick/carro: Siga o
+  Profeta e os 7 em Manutenção). Jogo em pé (solo, sala,
   cartas) **nunca** trava orientação nem força fullscreen —
   senão todos voltam virados/dobrados ao sair e voltar. Ao sair
   de jogo deitado, `exitFullscreen` + `orientation.unlock()`
@@ -1148,9 +1364,11 @@ lacuna, moeda) nasce copiando esta formação do Siga o Profeta
   Narrador = voz suave da matriz; cada personagem fala com a
   sua voz no aparelho, nos perfis das amostras que David ouviu
   e aprovou (28/12/2026) — **Voz de mulher** (viúva) feminina
-  quente e profunda (rate 0.88, pitch 0.98), profeta Eliseu
-  masculino grave e caloroso (0.84/0.76), **Voz criança**
-  (filhos) jovem e animada (1.05/1.38),
+  quente e profunda (rate 0.88, pitch 0.98), **Voz do profeta**
+  (Eliseu) masculino grave e caloroso (0.84/0.76), **Voz
+  criança** (filhos) colocada nas falas deles, cada menino com
+  a sua: mais velho (1.02/1.3), mais novo mais agudo
+  (1.08/1.58),
   credor grave e rouco (0.84/0.62), comprador comum (0.9) —
   preferindo voz feminina/masculina pt-BR conforme o
   personagem. Parece 3-4 narradores.
@@ -1162,8 +1380,8 @@ lacuna, moeda) nasce copiando esta formação do Siga o Profeta
   a vasilha.
 - **Botões no novo modelo Jesus** (David, 28/12/2026): saiu a
   coluna de pílulas; botões circulares desenhados (sem emoji)
-  azul-marinho/borda dourada à direita, na mesma geometria
-  212×212 do Ministério de Jesus — **Correr** (topo, ícone
+  azul-marinho/borda dourada à direita, geometria
+  132×132, do tamanho do joystick (família dos círculos do Jesus) — **Correr** (topo, ícone
   reaproveitado), **Ajuda** (filhos, no lugar do Orar; rótulo
   completo "Pedir ajuda aos filhos" no aria/title), **Pular**
   (ícone reaproveitado) e **Ação grande azul** embaixo (vasilha
@@ -1171,17 +1389,68 @@ lacuna, moeda) nasce copiando esta formação do Siga o Profeta
   Vender/Pagar dentro do círculo, sem apagar o ícone).
   **Pause apenas** ❚❚ branco/dourado no topo direito (saiu o
   ⋮); microfone do narrador e play do louvor seguem no topo,
-  em círculos azul-marinho/dourado. Joystick padrão 132/58
-  igual ao Jesus. Mecânica intacta; botão segurado nunca preso
+  em círculos azul-marinho/dourado. Joystick 132×132, knob 58, e botões do tamanho dele,
+  igual à regra da matriz. Mecânica intacta; botão segurado nunca preso
   (`lostpointercapture` incluso).
 
-- **Siga o Profeta:** mão de Deus **sem texto/placa**, só a mão nas nuvens apontando (David, 28/12/2026).
+## Botões — padrão armazenado pra todos (David, 28/12/2026)
+
+- David: botões bugados em todos — padrão guardado aqui e
+  conferido jogo a jogo. **Pause apenas** nos jogos de ação/
+  deitados (Jesus, Egito, Viúva, Carro): círculo branco borda
+  dourada com ❚❚ desenhado e centralizado, sem ⋮ nem botão
+  duplicado, abrindo o Menu Cristão. Nos demais, ⋮ em esfera
+  branca do Menu Cristão. Pause sempre visível e recentrando,
+  em toda situação (intro, partida, cutscene, teclado, volta).
+- **Foto padrão do Jesus — Sermão do Monte** (David,
+  28/12/2026: "Esse é padrão"): caixa 132×132 no canto direito,
+  do tamanho do joystick (botões encolhem até ele, nunca o
+  contrário), círculos azuis sólidos com borda dourada,
+  alinhados nos 4 cantos da caixa: **Ensinar** 70px grande no
+  canto superior esquerdo (livro aberto), **Orar** 52px pequeno
+  no superior direito (mãos orando), **Correr** 52px pequeno no
+  inferior esquerdo (corredor) e **Pular** 70px grande no
+  inferior direito (seta pra cima). Ícone desenhado + nome
+  embaixo do ícone, sem emoji. Grandes em diagonal
+  (Ensinar/Pular), pequenos em diagonal (Orar/Correr).
+  **Enquadramento da foto**: conjunto quadrado 132×132, bordas
+  externas dos 4 círculos alinhadas, respiro de 10px entre
+  grande e pequeno nos dois sentidos, sem encostar nem sobrar
+  faixa vazia de um lado só.
+- **Botões aprovados assim** (David, 28/12/2026, apontando o
+  canto dos botões do esboço padrão): disposição da imagem —
+  **Ensinar** grande azul à esquerda, **Orar** pequeno à direita
+  dele, **Correr** pequeno e **Pular** grande embaixo, alinhados
+  nos cantos da caixa do tamanho do joystick. Referência:
+  `workspace/imagine_media/media-generation-edite-a-primeira-imagem-manten-0-86e40dad-ee88-4120-a99b-7585032058a8.webp`.
+  Não desalinhar nem mudar tamanhos/posições sem novo esboço
+  aprovado por David.
+- **Botão de ação desenhado** (sem emoji), azul-marinho/borda
+  dourada no modelo Jesus; geometria do esboço aprovado não
+  muda sem o David aprovar outro esboço. **São 3 a 4 botões**
+  no espaço do joystick (caixa 132×132): principal grande azul
+  + 2 ou 3 pequenos. Ação extra fora do esboço
+  (Comer/Trabalhar do Jesus) vai pro Menu Cristão, não
+  polui o HUD; nunca um 5º botão na caixa.
+- **Salvar/armazenar sempre com retorno visível** ("Progresso
+  salvo/guardado") e snapshot junto: tocar em Salvar nunca pode
+  parecer que não fez nada. Sair e voltar permanece no jogo.
+- Botão segurado **nunca preso**: solta em `pointerup`,
+  `pointercancel`, `lostpointercapture`, `blur`, pause e sair;
+  joystick analógico 132/58 com botões do tamanho dele (caixa 132×132), zona morta 0,12 reescalada.
+- Jesus fiel ao esboço preparado: card de missão menor (não
+  gigante), moedas espalhadas pela região, personagens grandes
+  de costas (Jesus ~1/3 da tela, Maria/João ao lado), casas de
+  pedra/telha à esquerda, árvore grande, monte arredondado com
+  trilha, lago com barcos à direita, caminho de terra no meio,
+  Ensinar grande azul (desabilitado sem apagar pra cinza).
 
 ## Fugindo do Egito — botões modelo Jesus, narração só bíblica (David, 28/12/2026)
 
 - **Botões no novo modelo Jesus:** saíram as pílulas azuis;
   círculos desenhados sem emoji azul-marinho/borda dourada à
-  direita, geometria 212×212 — **Correr** (topo), **Cobra**
+  direita, geometria 132×132 do tamanho do joystick
+  (família dos círculos do Jesus) — **Correr** (topo), **Cobra**
   (só assusta, **ninguém bate em pessoa**: saiu o Bater; pular
   por cima também só assusta e o sujeito foge; na fase do
   hebreu, Moisés defende sem bater e o egípcio foge), **Cima**
@@ -1191,17 +1460,28 @@ lacuna, moeda) nasce copiando esta formação do Siga o Profeta
   **Pular grande azul** embaixo.
   **Pause apenas** ❚❚ branco/dourado no topo direito (saiu o
   ⋮); microfone do narrador e play do louvor em círculos
-  azul-marinho/dourado. Joystick padrão 132/58. Botão nunca
+  azul-marinho/dourado. Joystick 132×132, knob 58, botões do tamanho dele. Botão nunca
   preso (`lostpointercapture` incluso).
-- **Narração: não narra tudo, apenas o texto bíblico.** Voz só
-  nas falas das cutscenes (texto com referência) e no texto
-  final bíblico. Objetivo, história durante a fase e avisos de
-  jogo (caiu no buraco, espinhos, empurrão, tijolinho, egg) são
-  **só visuais**, sem voz.
+- **Narração: não narra tudo, apenas o texto bíblico — e o
+  texto bíblico FALA** (David: Moisés sem narração bíblica era
+  bug). A narração da fase andando fala a história de Êxodo na
+  voz suave (`narrarBiblico`); entrada cuja caixa traz instrução
+  de jogo guarda o texto bíblico falado no 3º item. Cutscene e
+  texto final também falam. Objetivo e avisos de jogo (caiu no
+  buraco, espinhos, empurrão, tijolinho, egg) são **só visuais**.
 - **Buraco de verdade:** fosso fundo escuro com parede de terra,
   borda quebrada e pedrinhas nas beiradas — dá pra ver de longe
   que ali não tem chão (antes era retângulo chapado no piso).
-  Cair volta pra **antes do buraco** (110px), não pra beirinha.
+  Cair volta pra **antes do buraco** (170px, buraco mais perto
+  atrás, nunca pra frente) **com a câmera saltando junto** —
+  sem o salto, o buraco aparecia do lado dele como se já tivesse
+  passado (teleporte visual, David). Espinhos idem.
+- **Andar por cima dos tijolinhos igual Mario, bem feito:**
+  fileira baixa (topo 157–192, pulo normal de 215 sobe sem
+  combo), pouso **varrido** (caindo rápido não atravessa nem
+  perde a janela), em pé em cima continua andando, cabeçada só
+  quando a cabeça cruza a base por baixo (pular do lado não
+  quebra nem trava).
 - **Mapa desenhado:** interior com parede de blocos, faixa
   azul/dourada com hieróglifos, colunas com capitel de lótus,
   base e sombra, tocha com suporte e chama; fora, nuvens,
@@ -1220,6 +1500,33 @@ lacuna, moeda) nasce copiando esta formação do Siga o Profeta
   listrado azul/dourado, Faraó 100, seguidores 88), rosto com
   olho/brilho, sobrancelha, boca e orelha. Canvas leve, sem
   baixar imagem.
+
+- **Pulo do Egito pulável de verdade (David, 28/12/2026)**: buraco/
+  espinho no máximo 220px, pulo alcança andando (~218px) e sobra
+  correndo, com folga de toque (coyote na borda + buffer antes de
+  pousar). Antes o pulo andando alcançava ~149px e o buraco tinha
+  até 280px: impossível pular.
+- **Mãe de Moisés não cruza o rio (David, 28/12/2026)**: ela para
+  na beira, solta o cesto e a fase finaliza ali — nada de andar em
+  cima da água até o fim do mapa.
+- **Fases do Egito em tamanho ideal (David, 28/12/2026)**: 9.500–
+  13.000px (andando ~1min, correndo ~40s por fase); antes 18–26 mil
+  era comprida demais. Personagem ilustrado (sombra, túnica com
+  degradê/dobras, rosto/cabelo/barba com volume) e narrador sempre
+  na voz suave da matriz.
+- **Egg sem narração (David, 28/12/2026)**: easter egg não é
+  narrado nem anunciado na história; só aviso visual curto + som.
+- **Mão de Deus ao enrolar (David, 28/12/2026)**: no Egito, 10s sem
+  andar faz a mão de Deus nas nuvens aparecer indicando o caminho
+  (mesma arte do Siga o Profeta), em todas as fases; andou, some.
+- **Moisés quebrado (David, 28/12/2026)**: túnica até o chão
+  escondia perna/pé e o boneco deslizava sem andar, barba/cabelo
+  cobriam o rosto e o cajado flutuava longe da mão. Conserto no
+  `desenharPessoa` do Egito: barra da túnica no joelho (vestido
+  longo só na mãe), perna articulada com joelho e sandália
+  visíveis e passo com amplitude, cabelo atrás/no topo sem cobrir
+  olho/nariz/boca, barba só no queixo e cajado segurado na mão da
+  frente (haste passa pelo punho, mão fecha por cima).
 
 ## Ministério de Jesus — mapa por missão + boneco reutilizável (David, 28/12/2026)
 
@@ -1299,6 +1606,17 @@ dourado, sem emoji.
   até passar no teste de entrada e no A12 sem travar — bug
   congela em Manutenção (regra da v1.0).
 
+### Personagens — batizado Estilo Jesus Aprovado (David, 28/12/2026)
+
+David batizou assim na matriz: **Personagens Estilo Jesus
+Aprovado**. Todo personagem de jogo de história/joystick nasce
+nesse estilo — boneco articulado reutilizável, roupa bíblica
+com dobras/manto/faixa/sandálias, cabelo e barba com volume,
+física do andar e movimentos (andar, correr, pular, ajoelhar,
+comer, trabalhar) como estados do mesmo boneco. Personagem
+novo não inventa outro desenho: troca cor da túnica, manto,
+véu, cabelo, altura e voz no mesmo boneco batizado.
+
 ### Jesus aprovado + física/movimentos (David, 28/12/2026)
 
 David aprovou o **Jesus de fundo branco** (roupa melhor, mais
@@ -1326,10 +1644,10 @@ personagem novo troca cor/manto/véu no mesmo boneco.
 - **Trabalhar** (botão Trabalhar): carpinteiro — tronco curvado,
   uma mão segura a madeira, a outra bate o martelo com serragem.
 - Ajoelhar/comer/trabalhar param o corpo na ação (joystick não
-  arrasta no meio); pular cancela a ação. Botões Comer/Trabalhar
-  desenhados sem emoji, azul-marinho/borda dourada, na mesma
-  geometria dos botões do modelo Jesus. Teclas: O ajoelha,
-  C come, T trabalha, espaço pula, Shift corre.
+  arrasta no meio); pular cancela a ação. Comer/Trabalhar ficam
+  no **Menu Cristão** (HUD só com os 4 botões da foto: Ensinar,
+  Orar, Correr, Pular). Teclas: O ajoelha, C come, T trabalha,
+  espaço pula, Shift corre.
 
 ### Esboço leve aprovado e montado (David, 28/12/2026)
 
@@ -1351,7 +1669,8 @@ com base nos códigos:
    topo esquerdo com círculo do livro com cruz sobreposto,
    título da missão e, embaixo, objetivo com pino dourado.
 5. **Joystick padrão** da matriz à esquerda: transparente
-   132px, knob 58px, analógico com zona morta 0,18, sinais do
+   132×132, knob 58px, botões do tamanho dele (caixa 132×132),
+   analógico com zona morta 0,12 reescalada, sinais do
    modelo construído e nunca preso.
 
 Montado segurado em Manutenção (público congelado, criador
@@ -1362,3 +1681,135 @@ pelo tema da história), boneco articulado reutilizável
 acompanhando), narrador voz suave + vozes dos personagens,
 mão de Deus ao enrolar 10s, snapshot sair/voltar e botão
 "Toque para voltar deitado" (deitar só em jogo de virar tela).
+
+### HUD fiel à foto + Manutenção Viúva/Egito — preferência da matriz (David, 28/12/2026)
+
+**Preferência da matriz**: o que está guardado aqui manda. Jogo
+novo ou corrigido nasce copiando o padrão da matriz (botão,
+joystick, pause, voz, capa, entrada), não inventando outro.
+Esboço/foto aprovada pelo David é a referência fiel: tamanho,
+desenho e escrita iguais jogando.
+
+**Ministério de Jesus — HUD idêntico à foto "Fabricando"**:
+
+1. **Botão fiel — foto padrão Sermão do Monte** (David:
+   "Esse é padrão"): desenho e escrita da foto, no tamanho do
+   joystick (caixa 132×132; botões encolhem até o joystick,
+   nunca o contrário), círculos azuis sólidos com borda dourada
+   alinhados nos 4 cantos: **Ensinar** grande 70px superior
+   esquerdo (livro aberto), **Orar** pequeno 52px superior
+   direito (mãos orando), **Correr** pequeno 52px inferior
+   esquerdo e **Pular** grande 70px inferior direito (seta).
+   Ícone + nome dentro, sem emoji.
+2. **Botão estudar/design mantido** — o conjunto da foto fica:
+   microfone + **Louvor** em pílula branca no topo direito
+   (microfone liga/desliga o narrador, Louvor pausa/retoma).
+3. **Descrição da foto** — pílula escura translúcida
+   arredondada no topo esquerdo, ao lado do pause, sem borda
+   dourada e sem caixa separada embaixo: livro aberto creme à
+   esquerda, título da missão em negrito branco e, logo
+   abaixo dentro da mesma pílula, pino dourado pequeno +
+   objetivo ("Suba ao monte e aperte Ensinar").
+4. **Topo da foto, nesta ordem** — pílulas azul-marinho com
+   borda dourada no topo direito: **cronômetro** (relógio branco
+   com aro dourado + 0:00 contando o tempo da missão), **moedas**
+   (moeda dourada com cruz + total, só o total) e pílula branca
+   **microfone + ▶ Louvor**.
+5. **Joystick da foto** — círculo grande transparente à
+   esquerda, 132×132, aro branco suave com brilho interno e
+   knob claro 58 no centro; lado dos botões do mesmo tamanho
+   (132×132). Nunca preso, mais fluido (ver modelo joystick).
+6. **Botão menu/pause da foto** — círculo branco puro ❚❚
+   (barras azul-marinho, **sem borda dourada**) no topo
+   esquerdo, antes da descrição da missão, abrindo o Menu
+   Cristão, sem botão duplicado.
+7. **Fala da foto** — pílula escura arredondada logo acima
+   do joystick: nome em azul claro ("Maria:") + fala em
+   branco ("vamos juntos!"), sem borda dourada. Fica **15
+   segundos**, some e fica só o **lápis pequeno** desenhado
+   (sem emoji); tocar no lápis abre pra escrever e a
+   mensagem fica 15s também.
+8. Logo "Ministério de Jesus / REDE CRISTÃ" com pomba
+   desenhada no topo centro, igual à foto.
+9. **Visual completo da foto "Fabricando"** (David,
+   28/12/2026) — cenário jogando igual à foto, desenho leve:
+   nuvens fofinhas, monte verde central com **cruz e multidão
+   no topo** e trilha subindo, casas de pedra com telha,
+   pérgula e barril à esquerda, **árvore grande em primeiro
+   plano** no canto esquerdo, muro de pedra e cerca de
+   madeira, caminho de terra central, lago à direita com
+   barcos de vela, **pier de madeira e vasos de barro**,
+   moedas douradas **com cruz** espalhadas, flores no
+   primeiro plano e **nomes Maria/João** sobre os seguidores
+   (Maria de vestido azul claro e véu azul), Jesus de costas
+   no centro. Temas noite/deserto mantêm o clima próprio sem
+   cruz no monte.
+
+**Manutenção — Viúva e Moisés (Egito)**: David mandou colocar
+**A Viúva e o Azeite** e **Fugindo do Egito** em Manutenção
+(bugados no teste dele). Entraram em `JOGOS_EM_ATUALIZACAO`
+(`egito:1, viuva:1`): capa/intro ficam no carrossel
+Manutenção, público vê "Em manutenção" e não joga/baixa,
+criador (@odavidolliveira) entra pra testar. Ativos passam a
+12; Manutenção passa a 7 (Jesus, os 3 de Davi, De dois em
+dois, Egito e Viúva). Só voltam quando corrigidos pela matriz
+e aprovados no teste de entrada + A12.
+
+### Tela gamer — personagem controlado (David, 28/12/2026)
+
+**É este o código que consigo construir.** Quando o David
+procurar **"tela gamer"** ou **"personagem controlado"**, é
+esta seção: o modelo pronto pra montar qualquer jogo em que a
+pessoa controla um personagem andando na tela (Jesus, Moisés,
+Viúva e os próximos). Jogo novo de personagem controlado nasce
+copiando daqui, sem inventar outra tela.
+
+**Referências aprovadas (fundo branco, fiéis ao código):**
+
+- Tela inteira deitada: `workspace/imagine_media/tela-padrao-fundo-branco.png`
+- Só os botões: `workspace/imagine_media/botoes-padrao-fundo-branco.png`
+
+**Enquadramento — um em cada canto, celular deitado:**
+
+- **Topo esquerdo:** botão menu/pause branco puro ❚❚ +
+  descrição da missão em pílula escura (título + objetivo).
+- **Topo centro:** logo do jogo / REDE CRISTÃ.
+- **Topo direito, nesta ordem:** cronômetro, moedas (só o
+  total) e microfone + Louvor em pílula branca.
+- **Embaixo à esquerda:** fala do personagem em pílula escura
+  (15s, some e fica só o lápis pequeno sem emoji) e, abaixo
+  dela, o **joystick** transparente 132×132, knob 58,
+  analógico, fluido e nunca preso.
+- **Embaixo à direita:** **3 a 4 botões** ocupando o mesmo
+  espaço do joystick (caixa 132×132, mesma margem): principal
+  grande azul + pequenos, círculos azuis sólidos com borda
+  dourada, ícone + nome, sem emoji, bordas alinhadas nos 4
+  cantos da caixa. No Jesus: Ensinar grande superior esquerdo,
+  Orar pequeno superior direito, Correr pequeno inferior
+  esquerdo, Pular grande inferior direito. Ação extra não vira
+  5º botão: vai pro Menu Cristão ou vira rótulo do principal.
+
+**Personagem controlado — o que o modelo já sabe fazer:**
+
+- Boneco articulado reutilizável (Estilo Jesus Aprovado):
+  roupa com dobras e balanço, cabelo/barba ou véu, sandálias;
+  trocar cor/manto/véu faz Maria, João e NPCs do mesmo boneco.
+- Física do andar: aceleração e freio suaves, pernas/braços em
+  oposição, tronco inclina leve; correr mais rápido e com mais
+  amplitude; pular com gravidade, pernas recolhidas e pouso
+  com amasso curto. Sinais do modelo construído (joystick,
+  física, pulo, articulação) valem aqui.
+- Movimentos como estados do mesmo boneco: parado respirando,
+  andar, correr, pular, ajoelhar/orar, comer, trabalhar,
+  ensinar de braços abertos e falar gesticulando.
+- Mapa por missão/região pequena montada ao entrar e desmontada
+  ao sair (leve no A12, canvas 2D DPR 1, sem baixar motor);
+  cenário desenhado fiel à foto aprovada, moedas espalhadas.
+- Vozes: narrador voz suave + voz de cada personagem (mulher,
+  profeta, criança, credor, homem comum); narração só do texto
+  bíblico, egg sem narração.
+- Pause apenas ❚❚ abrindo o Menu Cristão, sair e voltar
+  permanece no jogo (snapshot), botão "Toque para voltar
+  deitado" só em jogo de virar tela.
+- Bugou, congela em Manutenção: público não joga, criador
+  (@odavidolliveira) entra pra testar até corrigir pela matriz.

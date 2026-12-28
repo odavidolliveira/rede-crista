@@ -69,8 +69,8 @@ var FASES=[
   'Moisés viu um egípcio maltratando um hebreu, um dos seus irmãos, e foi defender o irmão. No jogo, ninguém bate em pessoa: o egípcio se assusta e foge. Mas Faraó soube do caso e quis matar Moisés.',
   'Atravesse a cidade e defenda o hebreu: chegue perto, sem bater em ninguém.',
   {comprimento:12000,hostil:true,
-   narracao:[[.02,'Pule os buracos e os espinhos, quebre os tijolinhos e siga pela cidade. Moisés está indo ver os irmãos.'],
-    [.55,'Ali na frente: um egípcio maltratando um hebreu. Chegue perto para defender o irmão, sem bater em ninguém.']],
+   narracao:[[.02,'Pule os buracos e os espinhos, quebre os tijolinhos e siga pela cidade. Moisés está indo ver os irmãos.','Moisés cresceu, saiu aos seus irmãos e viu o trabalho deles. Está escrito em Êxodo, capítulo 2.'],
+    [.55,'Ali na frente: um egípcio maltratando um hebreu. Chegue perto para defender o irmão, sem bater em ninguém.','Moisés viu um egípcio ferindo um hebreu, um dos seus irmãos.']],
    objetivos:[{x:.9,falante:'Narrador',ref:'Êxodo 2:12',efeito:'egipcio',
     texto:'Moisés defende o hebreu e o egípcio foge assustado. Mas Faraó soube de tudo e procurou matar Moisés. É hora de fugir!',
     voz:'Moisés defendeu o hebreu, um dos seus irmãos. Faraó soube do caso e procurou matar Moisés, mas ele fugiu para a terra de Midiã.'}]}),
@@ -86,7 +86,7 @@ var FASES=[
   'Moisés casou com Zípora e virou pastor das ovelhas de Jetro. Um dia, guiando o rebanho para o outro lado do deserto, chegou ao monte Horebe — o monte de Deus.',
   'Ande com as ovelhas até o monte Horebe.',
   {comprimento:11000,
-   narracao:[[.02,'Agora Moisés é pastor. É aqui que ele ganha o cajado — e vai andar sempre com ele.'],
+   narracao:[[.02,'Agora Moisés é pastor. É aqui que ele ganha o cajado — e vai andar sempre com ele.','Moisés apascentava o rebanho de Jetro e chegou ao monte de Deus, Horebe.'],
     [.5,'Quarenta anos de deserto ensinaram Moisés a ouvir. Deus estava preparando o libertador.']],
    objetivos:[{x:.35,falante:'Narrador',ref:'Êxodo 3:1',efeito:'cajado',
     texto:'Moisés pega o cajado de pastor. Guarde bem esse cajado: Deus vai usá-lo para libertar um povo inteiro.'},
@@ -106,8 +106,8 @@ var FASES=[
   'Moisés disse: mas eles não vão crer em mim. Deus perguntou: o que é isso na tua mão? Um cajado. Lança-o no chão — e o cajado virou cobra. Os poderes são de Deus; Moisés só obedece.',
   'Aprenda o sinal: segure o joystick para baixo e aperte Pular.',
   {cajado:true,poder:true,comprimento:10000,
-   narracao:[[.02,'Na caverna, Deus ensina o primeiro sinal. Segure o joystick para baixo e aperte Pular: Moisés joga o cajado para frente e ele vira cobra!'],
-    [.55,'A cobra assusta quem vem atacar Moisés, e o sujeito sai correndo para o outro lado.']],
+   narracao:[[.02,'Na caverna, Deus ensina o primeiro sinal. Segure o joystick para baixo e aperte Pular: Moisés joga o cajado para frente e ele vira cobra!','Deus perguntou a Moisés: o que é isso na tua mão? Ele respondeu: um cajado.'],
+    [.55,'A cobra assusta quem vem atacar Moisés, e o sujeito sai correndo para o outro lado.','Lança o cajado no chão. Ele o lançou, e o cajado se tornou em cobra.']],
    objetivos:[{x:.5,falante:'Deus',ref:'Êxodo 4:3',efeito:'cobra',acao:'cobra',
     texto:'Isso! O cajado virou cobra. Daqui para frente, quando alguém atacar Moisés, aperte Cobra para assustar, sem bater em ninguém.',
     voz:'Lança o cajado no chão. Ele o lançou, e o cajado se tornou em cobra. E Moisés fugiu dela.'},
@@ -118,7 +118,7 @@ var FASES=[
   'Atravesse o deserto de volta ao Egito.',
   {cajado:true,poder:true,comprimento:13000,hostil:true,
    narracao:[[.02,'A volta é longa. Enquanto Moisés anda, Deus explica: Faraó vai endurecer o coração, mas o povo vai sair.'],
-    [.5,'Se alguém vier atacar, você já sabe: para baixo e Pular, e a cobra assusta o sujeito.']],
+    [.5,'Se alguém vier atacar, você já sabe: para baixo e Pular, e a cobra assusta o sujeito.','Deus disse: quando voltares ao Egito, faze diante de Faraó os sinais que pus na tua mão.']],
    objetivos:[{x:.97,falante:'Narrador',ref:'Êxodo 4:23',efeito:'cut',
     texto:'O Egito aparece no horizonte. Deus manda dizer a Faraó: deixa o meu povo ir, para que me sirva.'}]}),
  F(1,'Fase 9 — Encontra Arão','Êxodo 4:27-28','cidade',
@@ -134,7 +134,7 @@ var FASES=[
   'Moisés e Arão juntaram todos os anciãos dos filhos de Israel. Arão falou as palavras de Deus e Moisés fez os sinais diante do povo. O povo creu e se inclinou em adoração.',
   'Junte os anciãos, um a um, seguindo a mãozinha de Deus.',
   {cajado:true,poder:true,comprimento:12000,
-   narracao:[[.02,'Vai juntando os anciãos pelo caminho. A mãozinha de Deus aponta para onde ir.']],
+   narracao:[[.02,'Vai juntando os anciãos pelo caminho. A mãozinha de Deus aponta para onde ir.','Moisés e Arão juntaram todos os anciãos dos filhos de Israel, e o povo creu.']],
    objetivos:[{x:.3,falante:'Narrador',ref:'Êxodo 4:29',efeito:'anciao',
     texto:'Primeiro ancião reunido. Continue: tem mais anciãos na frente.',
     voz:'Moisés e Arão juntaram todos os anciãos dos filhos de Israel.'},
@@ -148,7 +148,7 @@ var FASES=[
   'Depois disso, Moisés e Arão entraram e disseram a Faraó: assim diz o Senhor, Deus de Israel: deixa ir o meu povo, para que me celebre uma festa no deserto.',
   'Ande até a porta do castelo do Faraó.',
   {cajado:true,poder:true,comprimento:11000,seguidores:4,
-   narracao:[[.02,'Arão e os anciãos vêm atrás. O castelo do Faraó está logo ali na frente.']],
+   narracao:[[.02,'Arão e os anciãos vêm atrás. O castelo do Faraó está logo ali na frente.','Moisés e Arão disseram a Faraó: assim diz o Senhor, Deus de Israel, deixa ir o meu povo.']],
    objetivos:[{x:.97,falante:'Narrador',ref:'Êxodo 5:1',efeito:'cut',
     texto:'Chegaram ao castelo. Etapa 2 concluída: sinais aprendidos, povo reunido. Agora é diante do Faraó.',
     voz:'Assim diz o Senhor, Deus de Israel: deixa ir o meu povo, para que me celebre uma festa no deserto.'}]}),
@@ -157,7 +157,7 @@ var FASES=[
   'Moisés e Arão entraram diante de Faraó. Arão lançou o cajado no chão e ele virou cobra. Os magos do Egito fizeram o mesmo — mas a cobra de Arão engoliu as cobras deles. Mesmo assim, Faraó endureceu o coração.',
   'Ande pelo castelo até o Faraó e faça o sinal da cobra.',
   {cajado:true,poder:true,comprimento:11000,
-   narracao:[[.02,'Dentro do castelo, Moisés e Arão andam até o trono. Chegando perto do Faraó, faça o sinal: para baixo e Pular.']],
+   narracao:[[.02,'Dentro do castelo, Moisés e Arão andam até o trono. Chegando perto do Faraó, faça o sinal: para baixo e Pular.','Arão lançou o cajado diante de Faraó e dos seus servos, e ele se tornou em cobra.']],
    objetivos:[{x:.9,falante:'Faraó',ref:'Êxodo 7:13',efeito:'farao',acao:'cobra',
     texto:'A cobra de Arão engoliu as dos magos! Mas Faraó endureceu o coração e mandou Moisés voltar. Saia do castelo: Deus vai falar no meio da cidade.',
     voz:'A vara de Arão engoliu as varas dos magos. Todavia, o coração de Faraó se endureceu, e não os ouviu.'}]}),
@@ -216,7 +216,7 @@ var FASES=[
   'Faraó liberou o povo! Israel saiu do Egito às pressas, com a massa ainda sem fermentar. Moisés leva geral para o deserto, guiado pela coluna de nuvem de dia e de fogo à noite.',
   'Leve o povo pelo deserto, seguindo a coluna.',
   {cajado:true,poder:true,comprimento:13000,seguidores:8,
-   narracao:[[.02,'Faraó liberou! O povo saindo, Moisés levando geral para o deserto. A coluna de nuvem vai na frente, mostrando o caminho.'],
+   narracao:[[.02,'Faraó liberou! O povo saindo, Moisés levando geral para o deserto. A coluna de nuvem vai na frente, mostrando o caminho.','Faraó chamou Moisés e Arão de noite e disse: levantai-vos e saí do meio do meu povo.'],
     [.55,'Seiscentos mil homens a pé, fora as crianças. Deus não levou o povo pelo caminho curto: foi pelo deserto, rumo ao Mar Vermelho.']],
    objetivos:[{x:.97,falante:'Narrador',ref:'Êxodo 13:21',efeito:'cut',
     texto:'O povo acampa junto ao mar. Coluna de nuvem de dia, coluna de fogo à noite: Deus não sai da frente.'}]}),
@@ -224,7 +224,7 @@ var FASES=[
   'Faraó voltou atrás: que fizemos, deixando Israel ir? Ele aparelhou as carruagens e perseguiu o povo com todo o exército. Israel levantou os olhos e viu os egípcios vindo — e teve muito medo.',
   'Corra! O exército em carruagem vem atrás.',
   {cajado:true,poder:true,comprimento:13000,seguidores:8,hostil:true,
-   narracao:[[.02,'Cutscene: Faraó voltou atrás e mandou o exército em carruagem atrás do povo. Corre, Moisés!'],
+   narracao:[[.02,'Cutscene: Faraó voltou atrás e mandou o exército em carruagem atrás do povo. Corre, Moisés!','Faraó aparelhou as carruagens e tomou consigo todo o povo, e perseguiu os filhos de Israel.'],
     [.55,'O povo grita de medo, mas Moisés diz: não temais; estai quietos e vede o livramento do Senhor.']],
    objetivos:[{x:.97,falante:'Moisés',ref:'Êxodo 14:13',efeito:'carruagem',
     texto:'O Senhor pelejará por vós, e vós vos calareis. O mar está na frente, o exército atrás... e Deus manda marchar.'}]}),
@@ -233,7 +233,7 @@ var FASES=[
   'Atravesse o mar entre as paredes de água.',
   {cajado:true,poder:true,comprimento:9500,seguidores:8,
    egg:{id:'tabuas',x:.5,nome:'Tábuas da Lei escondidas'},
-   narracao:[[.02,'Moisés estende o cajado e o mar se abre! Parede de água inteira dos dois lados, peixes nadando dentro dela. Atravessa com o povo.'],
+   narracao:[[.02,'Moisés estende o cajado e o mar se abre! Parede de água inteira dos dois lados, peixes nadando dentro dela. Atravessa com o povo.','Moisés estendeu a mão sobre o mar, e as águas foram divididas. Israel passou pelo meio do mar em seco.'],
     [.55,'O chão é seco no meio do mar. Atrás, as carruagens do Egito entram também... mas Deus está cuidando de tudo.']],
    objetivos:[{x:.97,falante:'Narrador',ref:'Êxodo 14:28',efeito:'mar',
     texto:'O povo subiu do outro lado, saindo das águas. Então o mar voltou e caiu sobre os egípcios, com cavalos e carruagens. Não ficou nem um deles.'}]})
@@ -260,25 +260,26 @@ var CSS_JE=[
 '.je-topo-btn.desligado{opacity:.45;filter:grayscale(.6)}',
 '.je-topo-btn:active{filter:brightness(1.35)}',
 '.je-narracao{position:absolute;top:10px;left:12px;z-index:3;width:max-content;max-width:min(600px,calc(100vw - 200px));box-sizing:border-box;background:rgba(13,43,77,.82);color:#fff;border:1px solid rgba(255,217,77,.6);border-radius:18px;padding:7px 14px;font-size:13.5px;line-height:1.4;text-align:center;pointer-events:none}',
-'.je-joy{position:absolute;left:22px;bottom:22px;z-index:3;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.85);touch-action:none}',
-'.je-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.9);transform:translate(-50%,-50%);pointer-events:none}',
+'.je-joy{position:absolute;left:16px;bottom:16px;z-index:3;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.85);touch-action:none}',
+'.je-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.9);transform:translate(-50%,-50%);pointer-events:none;will-change:transform}',
 '.je-maozinha{position:absolute;left:14px;top:84px;z-index:3;width:132px;display:none;pointer-events:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.4))}',
 '.je-maozinha img{width:100%;display:block;border-radius:18px;animation:jeMaoAponta 1s ease-in-out infinite alternate}',
 '@keyframes jeMaoAponta{from{transform:translateX(0)}to{transform:translateX(10px)}}',
 /* Botoes no novo modelo do Ministerio de Jesus (David, 28/12/2026):
    circulos desenhados azul-marinho/borda dourada a direita, Pular
-   grande azul embaixo; mesma geometria 212x212 do jogo-jesus.js. */
-'.je-botoes{position:absolute;right:16px;bottom:16px;z-index:3;width:212px;height:212px}',
-'.je-botoes button{position:absolute;border-radius:50%;border:3px solid #d9a441;background:radial-gradient(circle at 35% 28%,#1d4e7e,#0b2748 75%);color:#fff;font-family:inherit;font-weight:900;box-shadow:0 7px 18px rgba(0,0,0,.35);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px;touch-action:none;box-sizing:border-box;text-align:center;line-height:1.05}',
-'.je-botoes button svg{display:block;flex:none}',
+   grande azul embaixo; mesma geometria 132x132 do joystick. */
+'.je-botoes{position:absolute;right:16px;bottom:16px;z-index:3;width:132px;height:132px}',
+'.je-botoes button{position:absolute;border-radius:50%;border:3px solid #d9a441;background:radial-gradient(circle at 35% 28%,#1d4e7e,#0b2748 75%);color:#fff;font-family:inherit;font-weight:900;box-shadow:0 7px 18px rgba(0,0,0,.35);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px;touch-action:none;box-sizing:border-box;text-align:center;line-height:1.05}',
+'.je-botoes button svg{display:block;flex:none;width:20px;height:auto}',
+'.je-botoes button[data-acao=pular] svg{width:24px}',
 '.je-botoes button.ativo,.je-botoes button:active{filter:brightness(1.35)}',
-'.je-botoes button[data-acao=correr]{right:0;top:0;width:84px;height:84px;font-size:14px}',
-'.je-botoes button[data-acao=cobra]{right:96px;top:44px;width:84px;height:84px;font-size:14px}',
-'.je-botoes button[data-acao=cima]{right:104px;bottom:0;width:84px;height:84px;font-size:14px}',
+'.je-botoes button[data-acao=correr]{right:0;top:0;width:52px;height:52px;font-size:11px}',
+'.je-botoes button[data-acao=cobra]{right:60px;top:27px;width:52px;height:52px;font-size:11px}',
+'.je-botoes button[data-acao=cima]{right:65px;bottom:0;width:52px;height:52px;font-size:11px}',
 '.je-vida{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:4;width:min(280px,34vw);height:20px;display:flex;gap:4px;padding:3px;box-sizing:border-box;background:linear-gradient(180deg,rgba(13,44,92,.92),rgba(6,25,55,.92));border:2px solid #f5c542;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}',
 '.je-vida span{flex:1;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}',
 '.je-vida i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(180deg,#ffb4b4,#f43f5e 45%,#be123c);transition:width .25s}',
-'.je-botoes button[data-acao=pular]{right:0;bottom:0;width:118px;height:118px;font-size:17px;background:radial-gradient(circle at 35% 28%,#3d9be9,#0d5fa8 75%)}',
+'.je-botoes button[data-acao=pular]{right:0;bottom:0;width:73px;height:73px;font-size:13px;background:radial-gradient(circle at 35% 28%,#3d9be9,#0d5fa8 75%)}',
 '.je-dialogo{position:absolute;left:50%;top:74px;transform:translateX(-50%);z-index:6;width:min(560px,94vw);max-height:38vh;flex-direction:column;background:rgba(13,43,77,.92);color:#eef4fb;border:1px solid rgba(255,217,77,.55);border-radius:14px;padding:10px 14px;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.4)}',
 '.je-dialogo .je-falante{color:#ffd94d;font-weight:bold;font-size:12px;letter-spacing:1px;margin:0 0 3px;text-transform:uppercase}',
 '.je-dialogo .je-texto{font-size:clamp(13.5px,3.8vw,15px);line-height:1.45;margin:0;overflow:auto}',
@@ -447,14 +448,20 @@ function pararVoz(){
  catch(e){}
 }
 // Narracao (David, 28/12/2026): nao narra tudo, apenas o texto
-// biblico (falas das cutscenes com referencia e o texto final).
-// Objetivo, historia durante a fase e avisos de jogo (buraco,
-// espinhos, empurrao, tijolinho, egg) sao so visuais, sem voz.
+// biblico. A narracao da fase (historia de Exodo andando) FALA o
+// texto biblico na voz suave; quando a caixa traz instrucao de
+// jogo, o 3o item da entrada e o texto biblico falado. Objetivo
+// e avisos de jogo (buraco, espinhos, empurrao, tijolinho, egg)
+// sao so visuais, sem voz. Cutscene e texto final tambem falam.
 function narrar(texto){
  if(!E||!E.narracaoEl) return;
  E.narracaoEl.textContent=texto;
  E.narracaoEl.style.display='block';
  E.narracaoAte=E.tempo+Math.max(4,texto.length/14);
+}
+function narrarBiblico(texto,textoFalado){
+ narrar(texto);
+ falar(textoFalado||texto);
 }
 
 // ===== Sons leves no aparelho =====
@@ -629,19 +636,23 @@ function ligarEntradas(){
  });
  // Joystick analógico igual ao dos outros jogos: 132px, knob 58px.
  var joy=E.joyEl;
+ // Joystick fluido (David, 28/12/2026): centro lido 1 vez no toque
+ // (sem medir a tela a cada movimento = sem travar no A12), zona
+ // morta 0,12 reescalada (sai do centro devagar, sem pulo).
+ var joyCentro=null;
  function moverJoy(ev){
-  var r=joy.getBoundingClientRect();
-  var dx=ev.clientX-(r.left+r.width/2);
-  var dy=ev.clientY-(r.top+r.height/2);
-  var max=r.width/2-10;
+  if(!joyCentro){ var r=joy.getBoundingClientRect();
+   joyCentro={cx:r.left+r.width/2,cy:r.top+r.height/2,max:r.width/2-10}; }
+  var dx=ev.clientX-joyCentro.cx, dy=ev.clientY-joyCentro.cy, max=joyCentro.max;
   var d=Math.hypot(dx,dy);
-  if(d>max){ dx=dx/d*max; dy=dy/d*max; }
-  E.joy.x=dx/max; E.joy.y=dy/max;
+  if(d>max){ dx=dx/d*max; dy=dy/d*max; d=max; }
+  var mag=max?d/max:0, suave=mag<0.12?0:(mag-0.12)/0.88;
+  E.joy.x=d?dx/d*suave:0; E.joy.y=d?dy/d*suave:0;
   E.knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';
  }
  ouvir(joy,'pointerdown',function(ev){
   ev.preventDefault();
-  E.joy.ativo=true; E.joy.id=ev.pointerId;
+  if(E.joy.ativo) return; joyCentro=null; E.joy.ativo=true; E.joy.id=ev.pointerId;
   try{ joy.setPointerCapture(ev.pointerId); }catch(e){}
   moverJoy(ev);
  });
@@ -650,7 +661,7 @@ function ligarEntradas(){
  });
  function soltarJoy(ev){
   if(ev.pointerId!==E.joy.id) return;
-  E.joy.ativo=false; E.joy.id=null; E.joy.x=0; E.joy.y=0;
+  E.joy.ativo=false; E.joy.id=null; E.joy.x=0; E.joy.y=0; joyCentro=null;
   E.knob.style.transform='translate(-50%,-50%)';
  }
  ouvir(joy,'pointerup',soltarJoy);
@@ -659,6 +670,7 @@ function ligarEntradas(){
  ouvir(window,'pointerup',soltarJoy);
  ouvir(window,'pointercancel',soltarJoy);
  ouvir(window,'blur',function(){ soltarJoy({pointerId:E.joy.id}); });
+ ouvir(document,'visibilitychange',function(){ if(document.hidden) soltarJoy({pointerId:E.joy.id}); });
  Array.prototype.forEach.call(E.botoesEl.children,function(b){
   var acao=b.dataset.acao;
   ouvir(b,'pointerdown',function(ev){
@@ -833,7 +845,7 @@ function prepararFase(fase){
     x+=larg2+900+rnd()*900;
    }else if(sorte<.85){
     // Fileira de tijolinhos: quebrar pode revelar coisa escondida.
-    var n=3+Math.floor(rnd()*3),altura=150+rnd()*70;
+    var n=3+Math.floor(rnd()*3),altura=105+rnd()*35; // topo 157-192: pulo normal (215) sobe sem combo
     for(var i=0;i<n;i++){
      E.blocos.push({id:fase+'-'+E.blocos.length,x:x+i*56,y:altura,
       quebrado:false,premio:rnd()<.22});
@@ -1017,15 +1029,22 @@ function atualizar(dt){
  // Gravidade e chão (buraco = cai e volta ao ponto seguro).
  if(j.noChao) E.coyoteAte=E.tempo+.12;
  var gravidade=(!j.noChao&&j.vy>0&&querendoCima())?920:1380;
+ var yAntes=j.y;
  j.vy=Math.max(-900,j.vy-gravidade*dt); j.y+=j.vy*dt;
  var alturaChao=0;
  E.blocos.forEach(function(bloco){
   if(bloco.quebrado) return;
   if(j.x>bloco.x-24&&j.x<bloco.x+80){
    var topo=bloco.y+52;
-   if(j.vy<=0&&j.y>=topo-26&&j.y<=topo+30) alturaChao=topo;
-   // Bateu a cabeça no tijolinho: quebra.
-   if(j.vy>0&&j.y+96>bloco.y&&j.y<bloco.y+52){
+   // Andar por cima igual Mario (David): pouso varrido — caindo
+   // rapido nao atravessa o tijolinho nem perde a janela de
+   // pouso; em pe em cima, continua em cima andando.
+   if(j.vy<=0&&yAntes>=topo-6&&j.y<=topo+8)
+    alturaChao=Math.max(alturaChao,topo);
+   // Bateu a cabeça no tijolinho: quebra. So quando a cabeca
+   // cruza a base por baixo (pular do lado nao quebra nem trava).
+   if(j.vy>0&&yAntes+96<=bloco.y+12&&j.y+96>bloco.y&&
+      j.x>bloco.x-6&&j.x<bloco.x+58){
     bloco.quebrado=true; j.vy=-60;
     som(300,.1,'square');
     if(bloco.premio){
@@ -1040,12 +1059,18 @@ function atualizar(dt){
  }else if(j.y<=0){
   if(chaoEm(j.x)){ j.y=0; j.vy=0; j.noChao=true; j.seguroX=j.x; }
   else if(j.y<-260){
+   // Buraco mais perto atras dele (caindo correndo pode passar
+   // da borda de la): volta pra antes DELE, nunca pra frente.
    var buraco=null;
    E.buracos.forEach(function(b){
-    if(j.x>b.x-40&&j.x<b.x+b.largura+40) buraco=b;
+    if(b.x<=j.x+40&&(!buraco||b.x>buraco.x)) buraco=b;
    });
-   j.x=buraco?Math.max(60,buraco.x-110):j.seguroX;
+   j.x=buraco?Math.max(60,buraco.x-170):j.seguroX;
    j.seguroX=j.x; j.y=0; j.vy=0; j.noChao=true;
+   // Camera salta junto: sem isso o buraco ficava do lado dele
+   // na tela, como se ja tivesse passado (teleporte visual).
+   E.camX=clamp(j.x-E.visaoLargura*.38,0,
+    Math.max(0,f.comprimento+400-E.visaoLargura));
    perderVida(2);
    if(E.modo==='jogando') narrar('Caiu no buraco! Volta aqui e pula com calma.');
   }else j.noChao=false;
@@ -1057,7 +1082,9 @@ function atualizar(dt){
   for(var i=0;i<E.espinhos.length;i++){
    var esp=E.espinhos[i];
    if(j.x>esp.x+8&&j.x<esp.x+esp.largura-8){
-    j.x=Math.max(60,esp.x-90); j.seguroX=j.x;
+    j.x=Math.max(60,esp.x-120); j.seguroX=j.x;
+    E.camX=clamp(j.x-E.visaoLargura*.38,0,
+     Math.max(0,f.comprimento+400-E.visaoLargura));
     perderVida(2);
     if(E.modo==='jogando') narrar('Espinhos! Pule por cima deles.');
     som(200,.15,'square');
@@ -1098,7 +1125,8 @@ function atualizar(dt){
  // Narração durante a fase.
  while(E.narracaoIdx<f.narracao.length&&
        j.x>=f.narracao[E.narracaoIdx][0]*f.comprimento){
-  narrar(f.narracao[E.narracaoIdx][1]);
+  narrarBiblico(f.narracao[E.narracaoIdx][1],
+   f.narracao[E.narracaoIdx][2]);
   E.narracaoIdx++;
  }
  // Objetivo alcançado (os de ação esperam o botão e seguram o
@@ -1864,39 +1892,45 @@ function desenharPessoa(ctx,x,yBase,dir,passo,roupa,pele,opcoes){
  // Personagem maior e ilustrado (David): altura escala o boneco
  // inteiro (cabeca, tunica, bracos), nao so estica a tunica.
  var alt=78,esc=(opcoes.altura||96)/78;
- var balanco=opcoes.parado||E.reduzido?0:Math.sin(passo)*7;
+ var balanco=opcoes.parado||E.reduzido?0:Math.sin(passo)*11;
  var agachado=opcoes.agachado?16:0;
  ctx.save(); ctx.translate(x,yBase); ctx.scale(dir*esc,esc);
  // Sombra no chão (ilustrado, sem pesar).
  ctx.fillStyle='rgba(60,40,10,.28)';
  ctx.beginPath(); ctx.ellipse(0,-2,24,6,0,0,6.2832); ctx.fill();
- // Pernas e chinelinho visível.
- ctx.strokeStyle=pele; ctx.lineWidth=8; ctx.lineCap='round';
- ctx.beginPath(); ctx.moveTo(0,-34+agachado);
- ctx.lineTo(balanco,-4); ctx.stroke();
- ctx.beginPath(); ctx.moveTo(0,-34+agachado);
- ctx.lineTo(-balanco,-4); ctx.stroke();
+ // Pernas articuladas e sandália visíveis (Moisés quebrado,
+ // David 28/12/2026: túnica até o chão escondia perna/pé e o
+ // boneco deslizava sem andar). Barra da túnica no joelho;
+ // vestido longo só na mãe (véu).
+ var barra=opcoes.veu?-8:-30;
+ ctx.strokeStyle=pele; ctx.lineWidth=9; ctx.lineCap='round';
+ [balanco,-balanco].forEach(function(pe){
+  ctx.beginPath(); ctx.moveTo(0,-36+agachado);
+  ctx.lineTo(pe*.55,-19+agachado*.5); // joelho
+  ctx.lineTo(pe,-4); ctx.stroke();
+ });
  ctx.fillStyle='#8a5a33';
- ctx.fillRect(balanco-4,-6,20,5);
- ctx.fillRect(-balanco-4,-6,20,5);
- // Túnica ilustrada: degradê, gola, dobras e barra bordada.
+ ctx.fillRect(balanco-4,-6,16,5);
+ ctx.fillRect(-balanco-4,-6,16,5);
+ // Túnica ilustrada: degradê leve, gola, dobras e barra bordada.
  var grad=ctx.createLinearGradient(-15,0,17,0);
- grad.addColorStop(0,roupa); grad.addColorStop(.55,'#ffffff55');
- grad.addColorStop(.56,roupa); grad.addColorStop(1,'#00000038');
+ grad.addColorStop(0,'rgba(0,0,0,.16)');
+ grad.addColorStop(.5,'rgba(255,255,255,.07)');
+ grad.addColorStop(1,'rgba(0,0,0,.24)');
  ctx.fillStyle=roupa;
  ctx.beginPath();
- ctx.moveTo(-16,-5); ctx.quadraticCurveTo(-14,-alt+30+agachado,-10,-alt+20+agachado);
+ ctx.moveTo(-16,barra); ctx.quadraticCurveTo(-14,-alt+30+agachado,-10,-alt+20+agachado);
  ctx.quadraticCurveTo(0,-alt+14+agachado,12,-alt+20+agachado);
- ctx.quadraticCurveTo(16,-alt+32+agachado,18,-5);
- ctx.quadraticCurveTo(0,1,-16,-5); ctx.closePath(); ctx.fill();
+ ctx.quadraticCurveTo(16,-alt+32+agachado,18,barra);
+ ctx.quadraticCurveTo(0,barra+6,-16,barra); ctx.closePath(); ctx.fill();
  ctx.fillStyle=grad; ctx.fill();
  ctx.strokeStyle='rgba(0,0,0,.22)'; ctx.lineWidth=2; ctx.stroke();
  ctx.strokeStyle='rgba(0,0,0,.18)';
  [-7,0,7].forEach(function(dx){
   ctx.beginPath(); ctx.moveTo(dx,-alt+42+agachado);
-  ctx.quadraticCurveTo(dx+balanco*.25,-24,dx+balanco*.45,-7); ctx.stroke();
+  ctx.quadraticCurveTo(dx+balanco*.25,barra+14,dx+balanco*.45,barra+2); ctx.stroke();
  });
- ret(ctx,-15,-11,32,5,'#d9a441');
+ ret(ctx,-15,barra-5,32,5,'#d9a441');
  ret(ctx,-13,-alt+38+agachado,28,7,'#a87b00');
  circulo(ctx,1,-alt+41+agachado,4,'#ffd94d');
  // Braços.
@@ -1906,8 +1940,14 @@ function desenharPessoa(ctx,x,yBase,dir,passo,roupa,pele,opcoes){
   ctx.beginPath(); ctx.moveTo(8,bracoY); ctx.lineTo(24,bracoY-34); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(-8,bracoY); ctx.lineTo(-24,bracoY-34); ctx.stroke();
  }else if(opcoes.atacando){
-  ctx.beginPath(); ctx.moveTo(8,bracoY); ctx.lineTo(38,bracoY+4); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(8,bracoY); ctx.lineTo(34,bracoY+6); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(-8,bracoY); ctx.lineTo(-18,bracoY+24); ctx.stroke();
+ }else if(opcoes.cajado){
+  // Mão da frente segura o cajado (não flutua longe do corpo).
+  ctx.beginPath(); ctx.moveTo(8,bracoY);
+  ctx.lineTo(20,bracoY+22); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-8,bracoY);
+  ctx.lineTo(-16-balanco*.6,bracoY+26); ctx.stroke();
  }else{
   ctx.beginPath(); ctx.moveTo(8,bracoY);
   ctx.lineTo(16+balanco*.6,bracoY+26); ctx.stroke();
@@ -1931,27 +1971,37 @@ function desenharPessoa(ctx,x,yBase,dir,passo,roupa,pele,opcoes){
  ctx.strokeStyle='rgba(90,50,20,.65)'; ctx.lineWidth=1.6;
  ctx.beginPath(); ctx.moveTo(11,-alt+10+agachado);
  ctx.lineTo(13,-alt+14+agachado); ctx.stroke(); // nariz
+ // Cabelo atrás e no topo, sem cobrir o rosto (olho/nariz/boca
+ // aparecem); barba só no queixo, abaixo da boca.
  ctx.fillStyle=opcoes.cabelo||'#3a2a18';
- ctx.beginPath(); ctx.arc(-2,-alt+6+agachado,13.5,3.2,6.2);
- ctx.quadraticCurveTo(-16,-alt+22+agachado,-11,-alt+26+agachado);
- ctx.quadraticCurveTo(-6,-alt+12+agachado,2,-alt+2+agachado);
+ ctx.beginPath(); ctx.arc(-2,-alt+7+agachado,13.5,2.7,5.9);
+ ctx.quadraticCurveTo(-17,-alt+24+agachado,-13,-alt+34+agachado);
+ ctx.quadraticCurveTo(-9,-alt+20+agachado,-8,-alt+8+agachado);
+ ctx.quadraticCurveTo(-4,-alt-4+agachado,4,-alt-3+agachado);
+ ctx.quadraticCurveTo(10,-alt+1+agachado,11,-alt+5+agachado);
+ ctx.quadraticCurveTo(4,-alt+1+agachado,-2,-alt+2+agachado);
  ctx.closePath(); ctx.fill();
  if(opcoes.barba){
   ctx.beginPath();
-  ctx.moveTo(2,-alt+13+agachado);
-  ctx.quadraticCurveTo(16,-alt+16+agachado,13,-alt+28+agachado);
-  ctx.quadraticCurveTo(7,-alt+38+agachado,1,-alt+30+agachado);
-  ctx.quadraticCurveTo(-3,-alt+20+agachado,2,-alt+13+agachado);
+  ctx.moveTo(-2,-alt+18+agachado);
+  ctx.quadraticCurveTo(4,-alt+21+agachado,11,-alt+20+agachado);
+  ctx.quadraticCurveTo(11,-alt+28+agachado,7,-alt+34+agachado);
+  ctx.quadraticCurveTo(2,-alt+36+agachado,-1,-alt+30+agachado);
+  ctx.quadraticCurveTo(-4,-alt+23+agachado,-2,-alt+18+agachado);
   ctx.fill();
  }
  if(opcoes.cajado){
+  // Cajado na mão: haste passa pelo punho e a mão fecha por cima.
+  var maoX=opcoes.atacando?34:20,maoY=bracoY+(opcoes.atacando?6:22);
+  var topoX=opcoes.atacando?52:20;
   ctx.strokeStyle='#7a5a2a'; ctx.lineWidth=5;
   ctx.beginPath();
-  ctx.moveTo(opcoes.atacando?44:24,-4);
-  ctx.lineTo(opcoes.atacando?58:20,-alt-16+agachado);
+  ctx.moveTo(opcoes.atacando?26:20,-3);
+  ctx.lineTo(topoX,-alt-14+agachado);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(opcoes.atacando?58:20,-alt-20+agachado,8,0,6.2832); ctx.stroke();
+  ctx.arc(topoX,-alt-18+agachado,7.5,0,6.2832); ctx.stroke();
+  circulo(ctx,maoX,maoY,5,pele);
  }
  if(opcoes.bebe){
   circulo(ctx,22,bracoY+16,9,'#f2c49b');
