@@ -117,6 +117,13 @@ html.rc-app-instalado #btn-instalar,html.rc-app-instalado #instalar-ajuda{displa
 <link rel="apple-touch-icon" sizes="192x192" href="icone-192.png">
 <style>
 *{box-sizing:border-box}
+/* Toque em botao sem quadrado nem selecao de texto (David, 28/12/2026):
+   vale pra rede inteira, jogos incluidos (abrem na mesma pagina).
+   Texto comum, versiculo (.verso) e campo de escrever continuam
+   selecionaveis; foco pelo teclado (:focus-visible) continua visivel. */
+html{-webkit-tap-highlight-color:transparent}
+button,a,[role="button"],[onclick],summary,label,input[type="button"],input[type="submit"],input[type="reset"]{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible),[role="button"]:focus:not(:focus-visible),summary:focus:not(:focus-visible){outline:none}
 html{scrollbar-gutter:stable}
 html,body{overflow-x:clip}
 .ja-tela,.jcartas-tela,.jcarro-tela,.jdes-tela,.je-tela,.ji-tela,.jmapa-tela,.jo-tela,.jpf-tela,.jquem-tela,.jsalve-tela,.jstop-tela,.juno-tela,.jv-tela{left:0!important;right:0!important;width:auto!important;max-width:100vw!important;margin:0!important;transform:none!important;box-sizing:border-box!important}
@@ -14425,7 +14432,7 @@ const ARQUIVOS_JOGOS={
 // na PRIMEIRA abertura (sem query, o cache servia o jogo
 // antigo uma vez e atualizava em segundo plano — HUD antigo
 // do Jesus na foto do David, 28/12/2026).
-const VERSAO_ARQUIVOS_JOGOS=134;
+const VERSAO_ARQUIVOS_JOGOS=137;
 const promessasArquivosJogos={};
 let aberturaJogoPendente=0;
 function jogoJaCarregado(id){
