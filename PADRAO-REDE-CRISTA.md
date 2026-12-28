@@ -177,7 +177,7 @@ ele e não quebre o que já está certo nele.
   nome escrito por cima da arte; o toque é na placa pintada e o
   acerto acende brilho dourado em volta dela.
 
-### Narrador + narradores secundários dos personagens (David, 28/12/2026)
+### Voz dos personagens — narrador + narradores secundários (David, 28/12/2026)
 
 - David ouviu as opções (grave, jovem, suave) e **aprovou a voz
   suave** como narrador padrão de **todos os jogos** da Rede.
@@ -196,11 +196,15 @@ ele e não quebre o que já está certo nele.
   filhos). A fala do personagem **nunca** sai na voz do narrador
   nem numa voz gravada única lendo todo mundo.
 - Perfis de personagem (voz do aparelho, preferindo feminina/
-  masculina pt-BR conforme o personagem; referência da Viúva):
-  mulher adulta `rate 0.92, pitch 1.12` feminina; vilão/credor
-  grave `rate 0.88, pitch 0.72` masculina; profeta/ancião calmo
-  `rate 0.86, pitch 0.82` masculina; criança/jovem `rate 1.0,
-  pitch 1.32`; homem comum `rate 0.95, pitch 0.9` masculina.
+  masculina pt-BR conforme o personagem; referência da Viúva,
+  amostras ouvidas e aprovadas por David em 28/12/2026):
+  **Voz de mulher** (viúva) feminina quente e profunda
+  `rate 0.88, pitch 0.98`; credor grave e rouco
+  `rate 0.84, pitch 0.62` masculina; **Voz do profeta**
+  (Eliseu) masculino grave e caloroso `rate 0.84, pitch 0.76`;
+  **Voz criança**
+  (filhos) jovem e animada `rate 1.05, pitch 1.38`; homem
+  comum `rate 0.95, pitch 0.9` masculina.
   Personagem novo entra num perfil desses (ou variação perto),
   nunca no perfil do narrador.
 - Narrativa de jogo de história **inclui falas dos personagens**
@@ -1008,6 +1012,17 @@ Reis e rainhas que David não tinha citado entraram nas Comuns: Faraó, Saul, Da
   toda lacuna tem rampa de madeira colada antes, largura
   contida e pouso nivelado, pra pular certinho. Narrador na
   voz suave da matriz.
+- HUD sem escrita nos botões (David, 28/12/2026): acelerador,
+  freio e nitro só com ícone desenhado bonito, sem
+  ACELERAR/FREIO/NITRO escritos; **vida menor, centralizada,
+  em 5 espaços** de fluido vermelho (bater tira meio espaço,
+  cair tira um); **pause apenas** no padrão bonito (círculo
+  branco, borda dourada, ❚❚ centralizado); moedas mostram
+  **apenas o total** na pílula dourada. Mapa e carro mais
+  realistas no canvas leve: casas de pedra com telha e
+  janela acesa, colinas com textura, sulcos de roda,
+  pedras/rachaduras, sombras, feixe do farol, porta com
+  maçaneta, lama e profeta com rosto/barba detalhados.
 - Sair e voltar (snapshot) no Carro: fullscreen na tela do
   jogo e trava deitado depois; se o Chrome recusar sem toque,
   mostra "Toque para voltar deitado" e pausa em pé, nunca
@@ -1131,14 +1146,92 @@ lacuna, moeda) nasce copiando esta formação do Siga o Profeta
   do diálogo.
 - **Vozes dos personagens:** não é um narrador só lendo tudo.
   Narrador = voz suave da matriz; cada personagem fala com a
-  sua voz no aparelho — viúva feminina (pitch 1.12), credor
-  grave (0.72), Eliseu calmo (0.82), filhos jovens (1.32),
-  comprador comum (0.9) — preferindo voz feminina/masculina
-  pt-BR conforme o personagem. Parece 3-4 narradores.
+  sua voz no aparelho, nos perfis das amostras que David ouviu
+  e aprovou (28/12/2026) — **Voz de mulher** (viúva) feminina
+  quente e profunda (rate 0.88, pitch 0.98), profeta Eliseu
+  masculino grave e caloroso (0.84/0.76), **Voz criança**
+  (filhos) jovem e animada (1.05/1.38),
+  credor grave e rouco (0.84/0.62), comprador comum (0.9) —
+  preferindo voz feminina/masculina pt-BR conforme o
+  personagem. Parece 3-4 narradores.
   Narrativa com falas dos filhos, da viúva respondendo, do
   comprador e do credor no fim.
+- **Pedir ajuda sem mensagem:** ao tocar em "Pedir ajuda aos
+  filhos", não aparece aviso nenhum ("filho vai devagarinho"
+  saiu — David, 28/12/2026); o filho simplesmente vai buscar
+  a vasilha.
+- **Botões no novo modelo Jesus** (David, 28/12/2026): saiu a
+  coluna de pílulas; botões circulares desenhados (sem emoji)
+  azul-marinho/borda dourada à direita, na mesma geometria
+  212×212 do Ministério de Jesus — **Correr** (topo, ícone
+  reaproveitado), **Ajuda** (filhos, no lugar do Orar; rótulo
+  completo "Pedir ajuda aos filhos" no aria/title), **Pular**
+  (ícone reaproveitado) e **Ação grande azul** embaixo (vasilha
+  de azeite desenhada; rótulo contextual Orar/Pegar/Guardar/
+  Vender/Pagar dentro do círculo, sem apagar o ícone).
+  **Pause apenas** ❚❚ branco/dourado no topo direito (saiu o
+  ⋮); microfone do narrador e play do louvor seguem no topo,
+  em círculos azul-marinho/dourado. Joystick padrão 132/58
+  igual ao Jesus. Mecânica intacta; botão segurado nunca preso
+  (`lostpointercapture` incluso).
+
+- **Siga o Profeta:** mão de Deus **sem texto/placa**, só a mão nas nuvens apontando (David, 28/12/2026).
+
+## Fugindo do Egito — botões modelo Jesus, narração só bíblica (David, 28/12/2026)
+
+- **Botões no novo modelo Jesus:** saíram as pílulas azuis;
+  círculos desenhados sem emoji azul-marinho/borda dourada à
+  direita, geometria 212×212 — **Correr** (topo), **Cobra**
+  (só assusta, **ninguém bate em pessoa**: saiu o Bater; pular
+  por cima também só assusta e o sujeito foge; na fase do
+  hebreu, Moisés defende sem bater e o egípcio foge), **Cima**
+  (opção ir pra cima: segurar Cima ou joystick pra cima +
+  Pular = pulo alto pra subir nos tijolinhos; segurando no ar
+  cai mais devagar; agachar continua no joystick pra baixo) e
+  **Pular grande azul** embaixo.
+  **Pause apenas** ❚❚ branco/dourado no topo direito (saiu o
+  ⋮); microfone do narrador e play do louvor em círculos
+  azul-marinho/dourado. Joystick padrão 132/58. Botão nunca
+  preso (`lostpointercapture` incluso).
+- **Narração: não narra tudo, apenas o texto bíblico.** Voz só
+  nas falas das cutscenes (texto com referência) e no texto
+  final bíblico. Objetivo, história durante a fase e avisos de
+  jogo (caiu no buraco, espinhos, empurrão, tijolinho, egg) são
+  **só visuais**, sem voz.
+- **Buraco de verdade:** fosso fundo escuro com parede de terra,
+  borda quebrada e pedrinhas nas beiradas — dá pra ver de longe
+  que ali não tem chão (antes era retângulo chapado no piso).
+  Cair volta pra **antes do buraco** (110px), não pra beirinha.
+- **Mapa desenhado:** interior com parede de blocos, faixa
+  azul/dourada com hieróglifos, colunas com capitel de lótus,
+  base e sombra, tocha com suporte e chama; fora, nuvens,
+  palmeiras e casas com janelas; piso com faixa e juntas.
+- **Fundo estilo Mario andando + vida no cenário:** parallax
+  em camadas com velocidades diferentes (nuvens, colinas,
+  pirâmides, casas/palmeiras e primeiro plano de grama mais
+  rápido) pra ver o fundo andando ao caminhar; **vida no
+  cenário em 5 espaços** de fluido vermelho no topo
+  centralizado (buraco/espinhos tiram um espaço, empurrão
+  meio; acabou, recomeça a fase; vida guardada no snapshot).
+  Narração com voz **apenas do texto bíblico** (`voz` do
+  objetivo quando o texto da caixa traz instrução de jogo).
+- **Personagens maiores e ilustrados:** altura escala o boneco
+  inteiro (Moisés 98, mãe 94 com véu, egípcios 94 com nemes
+  listrado azul/dourado, Faraó 100, seguidores 88), rosto com
+  olho/brilho, sobrancelha, boca e orelha. Canvas leve, sem
+  baixar imagem.
 
 ## Ministério de Jesus — mapa por missão + boneco reutilizável (David, 28/12/2026)
+
+- **Filha de Jairo sem caixa de diálogo grande** (David,
+  28/12/2026): ao concluir, caixa **pequena** só com título,
+  referência, versículo e pontos; as falas saem na voz dos
+  personagens, sem painel grande cobrindo a tela.
+- **Pause apenas melhorado e card menor** (David, 28/12/2026):
+  pause ❚❚ maior (56px), borda dourada grossa e barras
+  redondas; card da missão **diminuído** (não gigante, não
+  cobre a tela). **Moedas seguem espalhadas** pelo caminho da
+  região. Física não mexida nesta rodada.
 
 Desenho do David: **mapa por missão** fica mais leve e mais fácil
 que mundo gigante. Primeira coisa a montar é o jogo em si:
@@ -1205,6 +1298,38 @@ dourado, sem emoji.
   missões reusando boneco e região. Jogo continua em Manutenção
   até passar no teste de entrada e no A12 sem travar — bug
   congela em Manutenção (regra da v1.0).
+
+### Jesus aprovado + física/movimentos (David, 28/12/2026)
+
+David aprovou o **Jesus de fundo branco** (roupa melhor, mais
+perto da foto do jogo que ele queria): **assim deve ser ele no
+jogo** — túnica branca/creme com dobras, manto vermelho sobre o
+ombro com barra dourada, faixa na cintura, cabelo castanho
+comprido, barba e sandálias. O boneco reutilizável veste isso;
+personagem novo troca cor/manto/véu no mesmo boneco.
+
+**Física do andar e movimentos** (estados do mesmo boneco, por
+`dt`, canvas leve DPR 1):
+
+- **Andar**: joystick analógico com aceleração e freio suaves
+  (nunca desliza nem trava seco), pernas e braços em oposição
+  com `sin(passo)`, túnica/manto/cabelo balançando no passo,
+  tronco inclina leve; Maria e João acompanham no mesmo ritmo.
+- **Correr**: botão segurado — velocidade e passo maiores,
+  tronco inclina mais, braços/pernas com amplitude maior.
+- **Pular**: gravidade de verdade, pernas recolhidas e braços
+  pra cima no ar, pouso com amasso curto (squash).
+- **Ajoelhar** (botão Orar): os dois joelhos no chão, pés pra
+  trás, mãos juntas e cabeça baixa, narrador/personagem fala.
+- **Comer** (botão Comer): sentado de pernas cruzadas, mão com
+  pão indo até a boca repetindo.
+- **Trabalhar** (botão Trabalhar): carpinteiro — tronco curvado,
+  uma mão segura a madeira, a outra bate o martelo com serragem.
+- Ajoelhar/comer/trabalhar param o corpo na ação (joystick não
+  arrasta no meio); pular cancela a ação. Botões Comer/Trabalhar
+  desenhados sem emoji, azul-marinho/borda dourada, na mesma
+  geometria dos botões do modelo Jesus. Teclas: O ajoelha,
+  C come, T trabalha, espaço pula, Shift corre.
 
 ### Esboço leve aprovado e montado (David, 28/12/2026)
 

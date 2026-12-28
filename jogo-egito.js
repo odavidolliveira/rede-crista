@@ -66,13 +66,14 @@ var FASES=[
    objetivos:[{x:.97,falante:'Narrador',ref:'Êxodo 2:10',efeito:'palacio',
     texto:'Moisés já é homem feito. Um dia, ele sai para ver os irmãos hebreus trabalhando debaixo do chicote...'}]}),
  F(0,'Fase 3 — O egípcio e o hebreu','Êxodo 2:11-12','cidade',
-  'Moisés viu um egípcio ferindo um hebreu, um dos seus irmãos. Olhou para um lado e para o outro, feriu o egípcio e o escondeu na areia. No dia seguinte, o caso já era conhecido — e Faraó quis matá-lo.',
-  'Atravesse a cidade e defenda o hebreu: chegue perto e aperte Bater.',
+  'Moisés viu um egípcio maltratando um hebreu, um dos seus irmãos, e foi defender o irmão. No jogo, ninguém bate em pessoa: o egípcio se assusta e foge. Mas Faraó soube do caso e quis matar Moisés.',
+  'Atravesse a cidade e defenda o hebreu: chegue perto, sem bater em ninguém.',
   {comprimento:12000,hostil:true,
    narracao:[[.02,'Pule os buracos e os espinhos, quebre os tijolinhos e siga pela cidade. Moisés está indo ver os irmãos.'],
-    [.55,'Ali na frente: um egípcio maltratando um hebreu. Chegue perto e aperte o botão Bater.']],
-   objetivos:[{x:.9,falante:'Narrador',ref:'Êxodo 2:12',efeito:'egipcio',acao:'bater',
-    texto:'Moisés fere o egípcio e o esconde na areia. Mas Faraó soube de tudo e procurou matar Moisés. É hora de fugir!'}]}),
+    [.55,'Ali na frente: um egípcio maltratando um hebreu. Chegue perto para defender o irmão, sem bater em ninguém.']],
+   objetivos:[{x:.9,falante:'Narrador',ref:'Êxodo 2:12',efeito:'egipcio',
+    texto:'Moisés defende o hebreu e o egípcio foge assustado. Mas Faraó soube de tudo e procurou matar Moisés. É hora de fugir!',
+    voz:'Moisés defendeu o hebreu, um dos seus irmãos. Faraó soube do caso e procurou matar Moisés, mas ele fugiu para a terra de Midiã.'}]}),
  F(0,'Fase 4 — Fuga para Midiã','Êxodo 2:15','deserto',
   'Moisés fugiu da presença de Faraó e foi morar na terra de Midiã. Sentou-se junto a um poço, longe de casa, longe do palácio — mas não longe de Deus.',
   'Fuja pelo deserto até o poço de Midiã.',
@@ -98,7 +99,8 @@ var FASES=[
    narracao:[[.02,'A sarça está pegando fogo, mas não queima. Moisés se aproxima para ver essa grande visão.'],
     [.55,'Deus chama do meio da sarça: tira as sandálias dos pés, porque o lugar em que estás é terra santa.']],
    objetivos:[{x:.95,falante:'Deus',ref:'Êxodo 3:10',efeito:'sarça',
-    texto:'Vem, pois, agora, e eu te enviarei a Faraó, para que tires o meu povo do Egito. Etapa 1 concluída: o pastor virou chamado. O cajado continua na mão — e agora quem manda é Deus.'}]}),
+    texto:'Vem, pois, agora, e eu te enviarei a Faraó, para que tires o meu povo do Egito. Etapa 1 concluída: o pastor virou chamado. O cajado continua na mão — e agora quem manda é Deus.',
+    voz:'Vem, pois, agora, e eu te enviarei a Faraó, para que tires do Egito o meu povo, os filhos de Israel.'}]}),
  // ===== Etapa 2: os poderes são de Deus =====
  F(1,'Fase 7 — O cajado vira cobra','Êxodo 4:2-5','caverna',
   'Moisés disse: mas eles não vão crer em mim. Deus perguntou: o que é isso na tua mão? Um cajado. Lança-o no chão — e o cajado virou cobra. Os poderes são de Deus; Moisés só obedece.',
@@ -107,7 +109,8 @@ var FASES=[
    narracao:[[.02,'Na caverna, Deus ensina o primeiro sinal. Segure o joystick para baixo e aperte Pular: Moisés joga o cajado para frente e ele vira cobra!'],
     [.55,'A cobra assusta quem vem atacar Moisés, e o sujeito sai correndo para o outro lado.']],
    objetivos:[{x:.5,falante:'Deus',ref:'Êxodo 4:3',efeito:'cobra',acao:'cobra',
-    texto:'Isso! O cajado virou cobra. Daqui para frente, quando alguém atacar Moisés, segure para baixo e aperte Pular.'},
+    texto:'Isso! O cajado virou cobra. Daqui para frente, quando alguém atacar Moisés, aperte Cobra para assustar, sem bater em ninguém.',
+    voz:'Lança o cajado no chão. Ele o lançou, e o cajado se tornou em cobra. E Moisés fugiu dela.'},
     {x:.97,falante:'Narrador',ref:'Êxodo 4:6-7',efeito:'cut',
     texto:'Deus mostrou outro sinal: a mão de Moisés ficou leprosa e depois foi curada. E ainda prometeu: a água do rio viraria sangue. Sinais de Deus, não de Moisés.'}]}),
  F(1,'Fase 8 — Volta ao Egito','Êxodo 4:18-23','deserto',
@@ -133,7 +136,8 @@ var FASES=[
   {cajado:true,poder:true,comprimento:12000,
    narracao:[[.02,'Vai juntando os anciãos pelo caminho. A mãozinha de Deus aponta para onde ir.']],
    objetivos:[{x:.3,falante:'Narrador',ref:'Êxodo 4:29',efeito:'anciao',
-    texto:'Primeiro ancião reunido. Continue: tem mais anciãos na frente.'},
+    texto:'Primeiro ancião reunido. Continue: tem mais anciãos na frente.',
+    voz:'Moisés e Arão juntaram todos os anciãos dos filhos de Israel.'},
     {x:.55,falante:'Narrador',ref:'Êxodo 4:30',efeito:'anciao',
      texto:'Arão fala as palavras que Deus disse a Moisés, e os sinais são feitos diante do povo.'},
     {x:.8,falante:'Narrador',ref:'Êxodo 4:31',efeito:'anciao',
@@ -146,7 +150,8 @@ var FASES=[
   {cajado:true,poder:true,comprimento:11000,seguidores:4,
    narracao:[[.02,'Arão e os anciãos vêm atrás. O castelo do Faraó está logo ali na frente.']],
    objetivos:[{x:.97,falante:'Narrador',ref:'Êxodo 5:1',efeito:'cut',
-    texto:'Chegaram ao castelo. Etapa 2 concluída: sinais aprendidos, povo reunido. Agora é diante do Faraó.'}]}),
+    texto:'Chegaram ao castelo. Etapa 2 concluída: sinais aprendidos, povo reunido. Agora é diante do Faraó.',
+    voz:'Assim diz o Senhor, Deus de Israel: deixa ir o meu povo, para que me celebre uma festa no deserto.'}]}),
  // ===== Etapa 3: as dez pragas =====
  F(2,'Fase 12 — Diante do Faraó','Êxodo 7:10-13','castelo',
   'Moisés e Arão entraram diante de Faraó. Arão lançou o cajado no chão e ele virou cobra. Os magos do Egito fizeram o mesmo — mas a cobra de Arão engoliu as cobras deles. Mesmo assim, Faraó endureceu o coração.',
@@ -154,7 +159,8 @@ var FASES=[
   {cajado:true,poder:true,comprimento:11000,
    narracao:[[.02,'Dentro do castelo, Moisés e Arão andam até o trono. Chegando perto do Faraó, faça o sinal: para baixo e Pular.']],
    objetivos:[{x:.9,falante:'Faraó',ref:'Êxodo 7:13',efeito:'farao',acao:'cobra',
-    texto:'A cobra de Arão engoliu as dos magos! Mas Faraó endureceu o coração e mandou Moisés voltar. Saia do castelo: Deus vai falar no meio da cidade.'}]}),
+    texto:'A cobra de Arão engoliu as dos magos! Mas Faraó endureceu o coração e mandou Moisés voltar. Saia do castelo: Deus vai falar no meio da cidade.',
+    voz:'A vara de Arão engoliu as varas dos magos. Todavia, o coração de Faraó se endureceu, e não os ouviu.'}]}),
  F(2,'Fase 13 — Sangue e rãs','Êxodo 7:20; 8:6','cidade',
   'Moisés avisou o Faraó, voltou à cidade, levantou o cajado sobre o rio e a água virou sangue. Depois vieram as rãs: subiram do rio e cobriram a terra do Egito, com o povo correndo.',
   'Faça acontecer: cajado no rio, depois as rãs na cidade.',
@@ -248,17 +254,31 @@ var CSS_JE=[
 '.je-canvas{position:absolute;inset:0;display:block}',
 '.je-virar{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;text-align:center;background:#10283f;color:#fff;padding:24px;box-sizing:border-box}',
 '.je-topo{position:absolute;top:10px;right:12px;z-index:11;display:flex;align-items:center;gap:10px}',
-'.je-topo-btn{width:48px;height:48px;flex:none;border:1px solid rgba(20,30,45,.14);background:rgba(255,255,255,.97);color:#14181f;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22);font-size:20px;line-height:1}',
-'.je-topo-btn.desligado{opacity:.35}',
+'.je-topo-btn{width:52px;height:52px;flex:none;border:2px solid #d9a441;background:radial-gradient(circle at 35% 28%,#1d4e7e,#0b2748 75%);color:#f5c542;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 5px 14px rgba(0,0,0,.3);font-size:20px;line-height:1}',
+'#je-pause{background:#fff;color:#0b2748;gap:5px}',
+'#je-pause i{display:block;width:6px;height:20px;border-radius:3px;background:#0b2748}',
+'.je-topo-btn.desligado{opacity:.45;filter:grayscale(.6)}',
+'.je-topo-btn:active{filter:brightness(1.35)}',
 '.je-narracao{position:absolute;top:10px;left:12px;z-index:3;width:max-content;max-width:min(600px,calc(100vw - 200px));box-sizing:border-box;background:rgba(13,43,77,.82);color:#fff;border:1px solid rgba(255,217,77,.6);border-radius:18px;padding:7px 14px;font-size:13.5px;line-height:1.4;text-align:center;pointer-events:none}',
-'.je-joy{position:absolute;left:26px;bottom:26px;z-index:3;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);touch-action:none}',
-'.je-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.8);border:2px solid rgba(13,43,77,.55);transform:translate(-50%,-50%);pointer-events:none}',
+'.je-joy{position:absolute;left:22px;bottom:22px;z-index:3;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.85);touch-action:none}',
+'.je-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.9);transform:translate(-50%,-50%);pointer-events:none}',
 '.je-maozinha{position:absolute;left:14px;top:84px;z-index:3;width:132px;display:none;pointer-events:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.4))}',
 '.je-maozinha img{width:100%;display:block;border-radius:18px;animation:jeMaoAponta 1s ease-in-out infinite alternate}',
 '@keyframes jeMaoAponta{from{transform:translateX(0)}to{transform:translateX(10px)}}',
-'.je-botoes{position:absolute;right:22px;bottom:30px;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:10px}',
-'.je-botoes button{border:2px solid rgba(255,255,255,.8);border-radius:999px;padding:14px 18px;font-size:14.5px;font-weight:bold;color:#fff;background:#1a73c9;cursor:pointer;touch-action:none}',
-'.je-botoes button:active{background:#0d5aa8}',
+/* Botoes no novo modelo do Ministerio de Jesus (David, 28/12/2026):
+   circulos desenhados azul-marinho/borda dourada a direita, Pular
+   grande azul embaixo; mesma geometria 212x212 do jogo-jesus.js. */
+'.je-botoes{position:absolute;right:16px;bottom:16px;z-index:3;width:212px;height:212px}',
+'.je-botoes button{position:absolute;border-radius:50%;border:3px solid #d9a441;background:radial-gradient(circle at 35% 28%,#1d4e7e,#0b2748 75%);color:#fff;font-family:inherit;font-weight:900;box-shadow:0 7px 18px rgba(0,0,0,.35);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px;touch-action:none;box-sizing:border-box;text-align:center;line-height:1.05}',
+'.je-botoes button svg{display:block;flex:none}',
+'.je-botoes button.ativo,.je-botoes button:active{filter:brightness(1.35)}',
+'.je-botoes button[data-acao=correr]{right:0;top:0;width:84px;height:84px;font-size:14px}',
+'.je-botoes button[data-acao=cobra]{right:96px;top:44px;width:84px;height:84px;font-size:14px}',
+'.je-botoes button[data-acao=cima]{right:104px;bottom:0;width:84px;height:84px;font-size:14px}',
+'.je-vida{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:4;width:min(280px,34vw);height:20px;display:flex;gap:4px;padding:3px;box-sizing:border-box;background:linear-gradient(180deg,rgba(13,44,92,.92),rgba(6,25,55,.92));border:2px solid #f5c542;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}',
+'.je-vida span{flex:1;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}',
+'.je-vida i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(180deg,#ffb4b4,#f43f5e 45%,#be123c);transition:width .25s}',
+'.je-botoes button[data-acao=pular]{right:0;bottom:0;width:118px;height:118px;font-size:17px;background:radial-gradient(circle at 35% 28%,#3d9be9,#0d5fa8 75%)}',
 '.je-dialogo{position:absolute;left:50%;top:74px;transform:translateX(-50%);z-index:6;width:min(560px,94vw);max-height:38vh;flex-direction:column;background:rgba(13,43,77,.92);color:#eef4fb;border:1px solid rgba(255,217,77,.55);border-radius:14px;padding:10px 14px;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.4)}',
 '.je-dialogo .je-falante{color:#ffd94d;font-weight:bold;font-size:12px;letter-spacing:1px;margin:0 0 3px;text-transform:uppercase}',
 '.je-dialogo .je-texto{font-size:clamp(13.5px,3.8vw,15px);line-height:1.45;margin:0;overflow:auto}',
@@ -426,12 +446,15 @@ function pararVoz(){
  try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }
  catch(e){}
 }
+// Narracao (David, 28/12/2026): nao narra tudo, apenas o texto
+// biblico (falas das cutscenes com referencia e o texto final).
+// Objetivo, historia durante a fase e avisos de jogo (buraco,
+// espinhos, empurrao, tijolinho, egg) sao so visuais, sem voz.
 function narrar(texto){
  if(!E||!E.narracaoEl) return;
  E.narracaoEl.textContent=texto;
  E.narracaoEl.style.display='block';
  E.narracaoAte=E.tempo+Math.max(4,texto.length/14);
- falar(texto);
 }
 
 // ===== Sons leves no aparelho =====
@@ -476,7 +499,7 @@ function iniciarJogoEgito(container,callbacks){
    atacando:0,seguroX:120},
   camX:0,objetivoIdx:0,narracaoIdx:0,pragasAtivas:{},seguidores:0,
   blocos:[],buracos:[],espinhos:[],inimigos:[],cobra:null,animacao:null,
-  joy:{x:0,y:0,ativo:false,id:null},teclas:{},botoes:{},
+  joy:{x:0,y:0,ativo:false,id:null},teclas:{},botoes:{},vida:10,danoAte:0,
   ultimoMovimento:0,maozinhaAte:0,snapshotEm:0,
   reduzido:!!(window.matchMedia&&
    window.matchMedia('(prefers-reduced-motion: reduce)').matches),
@@ -532,9 +555,9 @@ function montarOverlay(){
   try{ if(window.RC_MIDIA) window.RC_MIDIA.alternarPausa(); }catch(e){}
   setTimeout(pintarPlay,350);
  };
- var pause=el('button','je-topo-btn','⋮'); pause.type='button';
- pause.id='je-pause';
- pause.setAttribute('aria-label','Menu Cristão'); pause.title='Menu Cristão';
+ var pause=el('button','je-topo-btn'); pause.type='button';
+ pause.id='je-pause'; pause.innerHTML='<i></i><i></i>';
+ pause.setAttribute('aria-label','Pausar'); pause.title='Pausar';
  pause.onclick=function(){
   if(E.modo!=='pause'&&E.modo!=='aviso'&&E.modo!=='painel') abrirPause();
  };
@@ -545,22 +568,36 @@ function montarOverlay(){
  var maoImg=el('img'); maoImg.alt='Mão de Deus indicando o caminho';
  maoImg.src='data:image/webp;base64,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';
  maozinha.appendChild(maoImg);
+ var vida=el('div','je-vida'); vida.setAttribute('aria-label','Vida');
+ var vidaSegs=[];
+ for(var vs=0;vs<5;vs++){ var esp=el('span'); var fl=el('i');
+  esp.appendChild(fl); vida.appendChild(esp); vidaSegs.push(fl); }
  var botoes=el('div','je-botoes');
- [['bater','Bater'],['pular','Pular'],['agachar','Agachar'],['correr','Correr']]
+ // Icones desenhados no modelo Jesus: Correr/Pular reaproveitados;
+ // Cobra (assustar, sem bater em pessoa) e Cima (ir pra cima).
+ var iconesBotao={
+  correr:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="4" r="1.8" fill="#fff" stroke="none"/><path d="M13 7l-3 3 2 3-2 6M10 10l-4 2M12 13l4 2 1 5M10 19l-4 1"/></svg>',
+  cobra:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M4 19c4 0 4-3 8-3s4-3 4-6"/><circle cx="17" cy="7" r="2.6" fill="#fff" stroke="none"/><path d="M19.5 5.5L22 4M19.5 8.5L22 10"/></svg>',
+  cima:'<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 8h-4.5v9h-5v-9H5z" fill="#fff"/></svg>',
+  pular:'<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 8h-4.5v9h-5v-9H5z" fill="#fff"/></svg>'};
+ [['cobra','Cobra'],['pular','Pular'],['cima','Cima'],['correr','Correr']]
  .forEach(function(par){
-  var b=el('button','',par[1]); b.type='button'; b.dataset.acao=par[0];
+  var b=el('button',''); b.type='button'; b.dataset.acao=par[0];
+  b.innerHTML=iconesBotao[par[0]]+'<span>'+par[1]+'</span>';
+  b.setAttribute('aria-label',par[1]); b.title=par[1];
   botoes.appendChild(b);
  });
  var dialogo=el('div','je-dialogo'); dialogo.style.display='none';
  var painel=el('div','je-painel'); painel.style.display='none';
  var mapa=el('div','je-mapa'); mapa.style.display='none';
  var start=el('div','je-start'); start.style.display='none';
- tela.append(canvas,virar,narracao,topo,joy,maozinha,botoes,dialogo,
+ tela.append(canvas,virar,narracao,vida,topo,joy,maozinha,botoes,dialogo,
   painel,mapa,start);
  document.body.appendChild(tela);
  E.tela=tela; E.canvas=canvas; E.ctx=canvas.getContext('2d');
  E.virar=virar; E.narracaoEl=narracao; E.joyEl=joy; E.knob=knob;
  E.maozinhaEl=maozinha; E.botoesEl=botoes; E.dialogo=dialogo;
+ E.vidaEl=vida; E.vidaSegs=vidaSegs;
  E.painel=painel; E.mapaEl=mapa; E.startEl=start; E.pauseBtn=pause;
 }
 function ouvir(alvo,tipo,fn,opcoes){
@@ -581,7 +618,7 @@ function ligarEntradas(){
   var k=ev.key.toLowerCase();
   E.teclas[k]=true;
   if(k===' '||k==='arrowup'||k==='w'){ ev.preventDefault(); acaoPular(); }
-  if(k==='e'||k==='j') acaoBater();
+  if(k==='e'||k==='j') acaoCobra();
   if(k==='escape'||k==='p'){
    if(E.modo==='pause') voltarDoPause();
    else if(E.modo!=='aviso'&&E.modo!=='painel') abrirPause();
@@ -626,12 +663,16 @@ function ligarEntradas(){
   var acao=b.dataset.acao;
   ouvir(b,'pointerdown',function(ev){
    ev.preventDefault();
-   E.botoes[acao]=true;
+   try{ b.setPointerCapture(ev.pointerId); }catch(e){}
+   E.botoes[acao]=true; b.classList.add('ativo');
    if(acao==='pular') acaoPular();
-   if(acao==='bater') acaoBater();
+   if(acao==='cobra') acaoCobra();
   });
-  ['pointerup','pointercancel','pointerleave'].forEach(function(tipo){
-   ouvir(b,tipo,function(){ E.botoes[acao]=false; });
+  ['pointerup','pointercancel','pointerleave','lostpointercapture']
+  .forEach(function(tipo){
+   ouvir(b,tipo,function(){
+    E.botoes[acao]=false; b.classList.remove('ativo');
+   });
   });
  });
 }
@@ -676,6 +717,7 @@ function definirModo(modo){
  E.modo=modo;
  var jogando=modo==='jogando'||modo==='cutscene';
  E.joyEl.style.display=jogando?'block':'none';
+ if(E.vidaEl) E.vidaEl.style.display=jogando?'flex':'none';
  E.botoesEl.style.display=jogando?'grid':'none';
  if(!jogando){ E.maozinhaEl.style.display='none';
   E.joy.ativo=false; E.joy.id=null; E.joy.x=0; E.joy.y=0;
@@ -760,7 +802,8 @@ function prepararFase(fase){
  E.fase=fase;
  E.jogador={x:120,y:0,vy:0,dir:1,passo:0,noChao:true,agachado:false,
   atacando:0,seguroX:120};
- E.camX=0; E.objetivoIdx=0; E.narracaoIdx=0;
+ E.camX=0; E.objetivoIdx=0; E.narracaoIdx=0; E.vida=10; E.danoAte=0;
+ pintarVida();
  E.pragasAtivas={}; E.seguidores=f.seguidores||0;
  E.cobra=null; E.animacao=null; E.ultimoMovimento=E.tempo;
  var rnd=rngSemente(1234+fase*777);
@@ -822,6 +865,22 @@ function chaoEm(x){
  }
  return true;
 }
+function pintarVida(){
+ if(!E||!E.vidaSegs) return;
+ E.vidaSegs.forEach(function(seg,i){
+  seg.style.width=(clamp(E.vida-i*2,0,2)/2*100)+'%';
+ });
+}
+function perderVida(n){
+ if(!E||E.tempo<(E.danoAte||0)) return;
+ E.danoAte=E.tempo+1;
+ E.vida=Math.max(0,E.vida-n); pintarVida();
+ if(E.vida<=0){
+  narrar('A vida acabou! Recomeçando a fase com calma.');
+  var fase=E.fase; prepararFase(fase); definirModo('jogando');
+  E.ultimoMovimento=E.tempo;
+ }
+}
 function objetivoAtual(){
  var f=FASES[E.fase];
  var o=f.objetivos[E.objetivoIdx];
@@ -831,8 +890,13 @@ function objetivoAtual(){
 
 // ===== Ações =====
 function agachando(){
- return E.botoes.agachar||E.teclas['arrowdown']||E.teclas['s']||
-  E.joy.y>.55;
+ return E.teclas['arrowdown']||E.teclas['s']||E.joy.y>.55;
+}
+// Opção ir pra cima (David): botão Cima ou joystick pra cima
+// segurado + Pular = pulo alto, pra subir nos tijolinhos e
+// plataformas; segurando no ar, cai mais devagar.
+function querendoCima(){
+ return !!(E.botoes.cima||E.joy.y<-.55||E.teclas['w']);
 }
 function acaoPular(){
  if(!E||E.modo!=='jogando') return;
@@ -841,33 +905,28 @@ function acaoPular(){
  if(agachando()&&f.poder){ lancarCobra(); return; }
  // Folga de toque no A12: pular logo depois da borda (coyote) ou
  // apertar um instante antes de pousar (buffer) também pula.
- if(E.jogador.noChao||E.tempo<=(E.coyoteAte||0)) executarPulo();
+ if(E.jogador.noChao||E.tempo<=(E.coyoteAte||0))
+  executarPulo(querendoCima());
  else E.puloBufferAte=E.tempo+.15;
 }
-function executarPulo(){
- E.jogador.vy=770; E.jogador.noChao=false;
+function executarPulo(alto){
+ E.jogador.vy=alto?950:770; E.jogador.noChao=false;
  E.coyoteAte=0; E.puloBufferAte=0;
  som(520,.12,'square');
 }
-function acaoBater(){
+// Sem bater em pessoa (David): o botão é Cobra — só assusta,
+// o sujeito sai correndo. Antes do cajado, avisa sem voz.
+function acaoCobra(){
  if(!E||E.modo!=='jogando') return;
- E.jogador.atacando=.32;
- som(220,.08,'square');
- var j=E.jogador;
- E.inimigos.forEach(function(inimigo){
-  if(inimigo.estado==='anda'&&
-     Math.abs(inimigo.x-j.x)<95&&Math.sign(inimigo.x-j.x)===j.dir){
-   inimigo.estado='caiu'; som(160,.2,'triangle');
-  }
- });
- var o=FASES[E.fase].objetivos[E.objetivoIdx];
- if(o&&o.acao==='bater'&&
-    Math.abs(o.x*FASES[E.fase].comprimento-j.x)<150){
-  dispararObjetivo(o);
+ var f=FASES[E.fase];
+ if(!f.poder){
+  narrar('A cobra vem depois da sarça ardente. Por enquanto, pule e siga.');
+  return;
  }
+ lancarCobra();
 }
 function lancarCobra(){
- var j=E.jogador;
+ var j=E.jogador; j.atacando=.32;
  E.cobra={x:j.x+j.dir*40,dir:j.dir,tempo:0};
  som(880,.18,'sawtooth');
  E.inimigos.forEach(function(inimigo){
@@ -926,7 +985,7 @@ function mostrarCutscene(o){
  linha.appendChild(continuar);
  d.appendChild(linha);
  d.style.display='flex';
- falar(o.texto);
+ falar(o.voz||o.texto); // narração apenas do texto bíblico
 }
 
 // ===== Atualização =====
@@ -957,7 +1016,8 @@ function atualizar(dt){
   f.comprimento+260);
  // Gravidade e chão (buraco = cai e volta ao ponto seguro).
  if(j.noChao) E.coyoteAte=E.tempo+.12;
- j.vy=Math.max(-900,j.vy-1380*dt); j.y+=j.vy*dt;
+ var gravidade=(!j.noChao&&j.vy>0&&querendoCima())?920:1380;
+ j.vy=Math.max(-900,j.vy-gravidade*dt); j.y+=j.vy*dt;
  var alturaChao=0;
  E.blocos.forEach(function(bloco){
   if(bloco.quebrado) return;
@@ -965,7 +1025,7 @@ function atualizar(dt){
    var topo=bloco.y+52;
    if(j.vy<=0&&j.y>=topo-26&&j.y<=topo+30) alturaChao=topo;
    // Bateu a cabeça no tijolinho: quebra.
-   if(j.vy>0&&j.y+78>bloco.y&&j.y<bloco.y+52){
+   if(j.vy>0&&j.y+96>bloco.y&&j.y<bloco.y+52){
     bloco.quebrado=true; j.vy=-60;
     som(300,.1,'square');
     if(bloco.premio){
@@ -980,18 +1040,26 @@ function atualizar(dt){
  }else if(j.y<=0){
   if(chaoEm(j.x)){ j.y=0; j.vy=0; j.noChao=true; j.seguroX=j.x; }
   else if(j.y<-260){
-   j.x=j.seguroX; j.y=0; j.vy=0; j.noChao=true;
-   narrar('Caiu no buraco! Volta aqui e pula com calma.');
+   var buraco=null;
+   E.buracos.forEach(function(b){
+    if(j.x>b.x-40&&j.x<b.x+b.largura+40) buraco=b;
+   });
+   j.x=buraco?Math.max(60,buraco.x-110):j.seguroX;
+   j.seguroX=j.x; j.y=0; j.vy=0; j.noChao=true;
+   perderVida(2);
+   if(E.modo==='jogando') narrar('Caiu no buraco! Volta aqui e pula com calma.');
   }else j.noChao=false;
  }else j.noChao=false;
- if(j.noChao&&E.tempo<=(E.puloBufferAte||0)) executarPulo();
+ if(j.noChao&&E.tempo<=(E.puloBufferAte||0))
+  executarPulo(querendoCima());
  // Espinhos: volta ao ponto seguro, sem perder ponto.
  if(j.noChao&&j.y===0){
   for(var i=0;i<E.espinhos.length;i++){
    var esp=E.espinhos[i];
    if(j.x>esp.x+8&&j.x<esp.x+esp.largura-8){
     j.x=Math.max(60,esp.x-90); j.seguroX=j.x;
-    narrar('Espinhos! Pule por cima deles.');
+    perderVida(2);
+    if(E.modo==='jogando') narrar('Espinhos! Pule por cima deles.');
     som(200,.15,'square');
     break;
    }
@@ -1012,11 +1080,13 @@ function atualizar(dt){
    inimigo.passo+=dt*8;
   }
   if(Math.abs(dx)<42&&j.y<50){
-   if(j.vy<0&&j.y>26){ // pisou em cima (caindo)
-    inimigo.estado='caiu'; j.vy=420; som(700,.12,'square');
+   if(j.vy<0&&j.y>26){ // pulou por cima: assusta e foge, sem bater
+    inimigo.estado='foge'; inimigo.dir=inimigo.x>=j.x?1:-1;
+    j.vy=420; som(700,.12,'square');
    }else{
     j.x=inimigo.x+(dx>=0?70:-70);
-    narrar('O egípcio te empurrou! Aperte Bater ou use a cobra.');
+    perderVida(1);
+    narrar(f.poder?'O egípcio te empurrou! Aperte Cobra para assustar.':'O egípcio te empurrou! Pule por cima dele.');
    }
   }
  });
@@ -1095,7 +1165,7 @@ function salvarSnapshot(){
    jogo:JOGO_ID,fase:E.fase,salvoEm:Date.now(),
    estado:{x:E.jogador.x,dir:E.jogador.dir,
     objetivoIdx:E.objetivoIdx,narracaoIdx:E.narracaoIdx,
-    seguidores:E.seguidores,pragasAtivas:E.pragasAtivas,
+    seguidores:E.seguidores,pragasAtivas:E.pragasAtivas,vida:E.vida,
     blocosQuebrados:E.blocos.filter(function(b){ return b.quebrado; })
      .map(function(b){ return b.id; }),
     eggColetado:!!(E.eggFase&&E.eggFase.coletado)}
@@ -1125,6 +1195,8 @@ function restaurarEstado(estado){
  if(isFinite(estado.seguidores))
   E.seguidores=clamp(Math.floor(estado.seguidores),0,60);
  if(estado.pragasAtivas) E.pragasAtivas=estado.pragasAtivas;
+ if(isFinite(estado.vida)) E.vida=clamp(estado.vida,1,10);
+ pintarVida();
  if(Array.isArray(estado.blocosQuebrados)){
   E.blocos.forEach(function(b){
    if(estado.blocosQuebrados.indexOf(b.id)>=0) b.quebrado=true;
@@ -1247,7 +1319,7 @@ function voltarDoPause(){
  E.ultimoMovimento=E.tempo;
  if(E.modo==='cutscene'){
   var o=FASES[E.fase].objetivos[E.objetivoIdx-1];
-  if(o) falar(o.texto);
+  if(o) falar(o.voz||o.texto);
  }
 }
 function abrirRegrasPause(){
@@ -1258,8 +1330,10 @@ function abrirRegrasPause(){
  caixa.appendChild(el('p','je-menu-sub',TITULO));
  caixa.appendChild(el('p','je-menu-info',fase.titulo+' · '+fase.ref));
  caixa.appendChild(el('p','je-historia',
-  'Ande com o joystick e use Pular, Bater, Agachar e Correr. '+
-  'Joystick para baixo + Pular joga o cajado e ele vira cobra. '+
+  'Ande com o joystick e use Pular, Cima, Cobra e Correr. '+
+  'Segure Cima (ou joystick pra cima) e aperte Pular para ir pra cima, subindo nos tijolinhos. '+
+  'Ninguém bate em pessoa: a Cobra só assusta e o sujeito foge. '+
+  'A vida fica no cenário, em 5 espaços. '+
   'Cumpra o objetivo da fase e chegue na bandeira: 1 fase = 1 ponto.'));
  itemMenuCristao(caixa,'voltar','Voltar','destaque',
   function(){ abrirPause(true); });
@@ -1397,7 +1471,7 @@ function mostrarPainelFaseCompleta(ultima,p){
   '+1 ponto · ⭐ '+p.pontos+' pontos'));
  caixaVersiculo(caixa,ultima?FINAL_REF:fase.ref);
  if(ultima){
-  falar(FINAL_TITULO+' '+FINAL_TEXTO);
+  falar(FINAL_TEXTO); // so o texto biblico, sem o titulo
   linhaBotoes(caixa,[
    {texto:'Jogar de novo',classe:'je-verde',fn:function(){
      fecharPainel(); mostrarMapa();
@@ -1483,21 +1557,88 @@ function desenharFundo(ctx,f){
   return;
  }
  if(f.cenario==='caverna'||f.cenario==='castelo'||f.cenario==='palacio'){
-  // Interior: colunas e tochas passando devagar (parallax leve).
+  // Interior desenhado (David: mapa): parede de blocos com faixa
+  // azul/dourada, hieroglifos simples, colunas com capitel e base,
+  // tocha com suporte — parallax leve, sem baixar imagem.
+  var interior=f.cenario!=='caverna';
+  if(interior){
+   ret(ctx,0,0,larg,34,'#123a6d');
+   ret(ctx,0,34,larg,7,'#d9a441');
+   ctx.fillStyle='rgba(255,217,77,.9)';
+   for(var hx=18-(E.camX*.2%64);hx<larg;hx+=64){
+    circulo(ctx,hx,17,5,'rgba(255,217,77,.9)');
+    ret(ctx,hx+16,9,4,16,'rgba(255,217,77,.75)');
+    ret(ctx,hx+30,12,12,4,'rgba(255,217,77,.75)');
+   }
+   // Blocos da parede atras das colunas.
+   ctx.strokeStyle='rgba(146,110,52,.35)'; ctx.lineWidth=2;
+   for(var by=84;by<CHAO_Y;by+=64){
+    ctx.beginPath(); ctx.moveTo(0,by); ctx.lineTo(larg,by); ctx.stroke();
+   }
+   for(var bx=-(E.camX*.35%128);bx<larg;bx+=128){
+    ctx.beginPath(); ctx.moveTo(bx,64); ctx.lineTo(bx,CHAO_Y); ctx.stroke();
+   }
+  }
   var passo=260,desloc=-(E.camX*.35%passo);
   for(var cx=desloc-passo;cx<larg+passo;cx+=passo){
-   ret(ctx,cx,60,44,CHAO_Y-60,f.cenario==='caverna'?'#4a3828':'#d9b96a');
-   ret(ctx,cx-8,48,60,20,f.cenario==='caverna'?'#5a4632':'#b8933d');
-   ret(ctx,cx-8,CHAO_Y-24,60,24,f.cenario==='caverna'?'#5a4632':'#b8933d');
-   if(f.cenario!=='caverna'){
-    circulo(ctx,cx+130,120+Math.sin(E.tempo*7+cx)*2,10,'#ff9f2e');
-    circulo(ctx,cx+130,126,6,'#ffd94d');
+   var colCor=f.cenario==='caverna'?'#4a3828':'#e3c078';
+   var colEsc=f.cenario==='caverna'?'#5a4632':'#b8933d';
+   ret(ctx,cx+6,74,44,CHAO_Y-98,'rgba(90,60,20,.25)'); // sombra
+   ret(ctx,cx,66,44,CHAO_Y-90,colCor);
+   ret(ctx,cx,66,12,CHAO_Y-90,'rgba(255,255,255,.28)');
+   ret(ctx,cx+34,66,10,CHAO_Y-90,'rgba(90,60,20,.28)');
+   // Capitel de lotus + base.
+   ctx.fillStyle=colEsc;
+   ctx.beginPath();
+   ctx.moveTo(cx-10,66); ctx.lineTo(cx+2,42); ctx.lineTo(cx+14,58);
+   ctx.lineTo(cx+22,40); ctx.lineTo(cx+30,58); ctx.lineTo(cx+42,42);
+   ctx.lineTo(cx+54,66); ctx.closePath(); ctx.fill();
+   ret(ctx,cx-8,CHAO_Y-26,60,12,colEsc);
+   ret(ctx,cx-14,CHAO_Y-14,72,14,colEsc);
+   if(interior){
+    // Tocha com suporte na parede entre as colunas.
+    var tx=cx+130,trem=E.reduzido?0:Math.sin(E.tempo*7+cx)*2;
+    circulo(ctx,tx,118+trem,26,'rgba(255,170,60,.22)');
+    ret(ctx,tx-3,126,6,34,'#6b4a2a');
+    ret(ctx,tx-9,120,18,10,'#8a5a33');
+    ctx.fillStyle='#ff9f2e';
+    ctx.beginPath();
+    ctx.moveTo(tx-10,122); ctx.quadraticCurveTo(tx-4,96+trem,tx,88+trem);
+    ctx.quadraticCurveTo(tx+5,98+trem,tx+10,122);
+    ctx.closePath(); ctx.fill();
+    circulo(ctx,tx,112+trem,6,'#ffd94d');
    }
   }
   return;
  }
- // Céu aberto: sol, pirâmides/templos e cidade 2D ao fundo.
+ // Céu aberto: sol, nuvens, pirâmides/templos e cidade 2D ao fundo.
  circulo(ctx,larg-110,74,34,'#ffd94d');
+ circulo(ctx,larg-110,74,46,'rgba(255,217,77,.25)');
+ ctx.fillStyle='rgba(255,255,255,.92)';
+ for(var nu=0;nu<4;nu++){
+  var nx=((nu*337-E.camX*.12+E.tempo*5)%(larg+240)+larg+240)%(larg+240)-120;
+  var ny=52+nu*30;
+  circulo(ctx,nx,ny,24,'rgba(255,255,255,.92)');
+  circulo(ctx,nx+28,ny+4,18,'rgba(255,255,255,.92)');
+  circulo(ctx,nx-28,ny+5,17,'rgba(255,255,255,.92)');
+ }
+ // Colinas ao fundo (parallax Mario: cada camada anda numa
+ // velocidade — nuvens devagar, colinas no meio, casas mais
+ // rápido e o primeiro plano mais rápido ainda).
+ ctx.fillStyle='rgba(120,170,110,.55)';
+ ctx.beginPath(); ctx.moveTo(0,CHAO_Y);
+ for(var hx2=0;hx2<=larg;hx2+=60)
+  ctx.lineTo(hx2,CHAO_Y-70-Math.abs(Math.sin((hx2+E.camX*.3)*.006))*90);
+ ctx.lineTo(larg,CHAO_Y); ctx.closePath(); ctx.fill();
+ ctx.strokeStyle='rgba(60,70,90,.7)'; ctx.lineWidth=2.5; ctx.lineCap='round';
+ for(var pass=0;pass<5;pass++){
+  var pax=((pass*271-E.camX*.18+E.tempo*26)%(larg+120)+larg+120)%(larg+120)-60;
+  var pay=64+(pass*37)%110+Math.sin(E.tempo*3+pass)*4;
+  var asa=E.reduzido?0:Math.sin(E.tempo*9+pass*2)*5;
+  ctx.beginPath();
+  ctx.moveTo(pax-11,pay+asa); ctx.quadraticCurveTo(pax-4,pay-5,pax,pay);
+  ctx.quadraticCurveTo(pax+4,pay-5,pax+11,pay+asa); ctx.stroke();
+ }
  var passo2=520,desloc2=-(E.camX*.22%passo2);
  for(var px2=desloc2-passo2;px2<larg+passo2;px2+=passo2){
   ctx.fillStyle='rgba(217,185,106,.8)';
@@ -1512,6 +1653,21 @@ function desenharFundo(ctx,f){
   ret(ctx,cx3,CHAO_Y-86,120,86,'rgba(232,207,154,.95)');
   ret(ctx,cx3+14,CHAO_Y-112,92,26,'rgba(201,162,90,.95)');
   ret(ctx,cx3+48,CHAO_Y-52,26,52,'rgba(120,84,40,.9)');
+  ret(ctx,cx3+18,CHAO_Y-66,20,20,'rgba(90,60,20,.55)');
+  ret(ctx,cx3+82,CHAO_Y-66,20,20,'rgba(90,60,20,.55)');
+  // Palmeira entre as casas.
+  var px3=cx3+168;
+  ctx.strokeStyle='#7a5a2a'; ctx.lineWidth=8; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(px3,CHAO_Y);
+  ctx.quadraticCurveTo(px3+10,CHAO_Y-70,px3+26,CHAO_Y-118); ctx.stroke();
+  ctx.strokeStyle='#3d8a3a'; ctx.lineWidth=6;
+  for(var fo=-2;fo<=2;fo++){
+   ctx.beginPath(); ctx.moveTo(px3+26,CHAO_Y-118);
+   ctx.quadraticCurveTo(px3+26+fo*26,CHAO_Y-142,
+    px3+26+fo*44,CHAO_Y-112+Math.abs(fo)*8); ctx.stroke();
+  }
+  circulo(ctx,px3+20,CHAO_Y-112,6,'#a87b00');
+  circulo(ctx,px3+32,CHAO_Y-110,6,'#a87b00');
  }
  if(f.cenario==='rio'){
   ret(ctx,0,CHAO_Y-6,larg,10,'#3fa7e0');
@@ -1563,11 +1719,61 @@ function desenharChao(ctx,f){
    var bloco=Math.floor(x/160);
    var calcada=f.cenario==='cidade'||f.cenario==='castelo'||
     f.cenario==='palacio'||bloco%3===0;
-   ret(ctx,sx(x),CHAO_Y,Math.min(160,seg[1]-x),540-CHAO_Y,
+   var largSeg=Math.min(160,seg[1]-x);
+   ret(ctx,sx(x),CHAO_Y,largSeg,540-CHAO_Y,
     f.cenario==='mar'?'#e8d9a8':calcada?'#c9b896':'#d9b96a');
+   // Faixa de cima + junta dos blocos: piso desenhado, nao chapado.
+   ret(ctx,sx(x),CHAO_Y,largSeg,9,'rgba(255,244,200,.75)');
+   ret(ctx,sx(x),CHAO_Y+34,largSeg,3,'rgba(120,84,40,.35)');
+   ret(ctx,sx(x),CHAO_Y,3,540-CHAO_Y,'rgba(120,84,40,.35)');
   }
  });
- ret(ctx,0,CHAO_Y,larg,5,'rgba(120,84,40,.55)');
+ // Buraco de verdade (David): fosso fundo escuro com parede de
+ // terra, borda quebrada e pedrinhas — da pra ver de longe que
+ // ali nao tem chao (antes era um retangulo chapado no piso).
+ E.buracos.forEach(function(b){
+  if(b.x+b.largura<inicio||b.x>fim) return;
+  var bx=sx(b.x);
+  var gradBur=ctx.createLinearGradient(0,CHAO_Y,0,540);
+  gradBur.addColorStop(0,'#4a3319'); gradBur.addColorStop(.35,'#2b1d0e');
+  gradBur.addColorStop(1,'#120b05');
+  ctx.fillStyle=gradBur;
+  ctx.fillRect(bx,CHAO_Y,b.largura,540-CHAO_Y);
+  // Parede de terra dos dois lados do fosso.
+  ctx.fillStyle='rgba(146,104,52,.9)';
+  ctx.beginPath();
+  ctx.moveTo(bx,CHAO_Y); ctx.lineTo(bx+16,CHAO_Y+26);
+  ctx.lineTo(bx+10,540); ctx.lineTo(bx,540); ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(bx+b.largura,CHAO_Y); ctx.lineTo(bx+b.largura-16,CHAO_Y+26);
+  ctx.lineTo(bx+b.largura-10,540); ctx.lineTo(bx+b.largura,540);
+  ctx.closePath(); ctx.fill();
+  // Borda quebrada com pedrinhas nas beiradas.
+  ctx.fillStyle='#8a6a3a';
+  [[bx-8,7],[bx+4,5],[bx+b.largura-12,6],[bx+b.largura+2,7]]
+  .forEach(function(pedra){
+   ctx.beginPath();
+   ctx.moveTo(pedra[0],CHAO_Y+2); ctx.lineTo(pedra[0]+pedra[1],CHAO_Y-6);
+   ctx.lineTo(pedra[0]+pedra[1]*2,CHAO_Y+2); ctx.closePath(); ctx.fill();
+  });
+ });
+ // Primeiro plano estilo Mario: tufos e pedrinhas na frente
+ // do chão, andando mais rápido que a câmera ao caminhar.
+ for(var fg=0;fg<26;fg++){
+  var fx=((fg*113-E.camX*1.14)%(larg+90)+larg+90)%(larg+90)-45;
+  if(fg%3===0){
+   ctx.fillStyle='rgba(90,66,38,.85)';
+   ctx.beginPath(); ctx.ellipse(fx,532,13,6,0,0,7); ctx.fill();
+  }else{
+   ctx.strokeStyle=f.cenario==='deserto'?'rgba(150,116,52,.9)':'rgba(62,130,52,.9)';
+   ctx.lineWidth=3.5; ctx.lineCap='round';
+   ctx.beginPath();
+   ctx.moveTo(fx,540); ctx.lineTo(fx-7,518);
+   ctx.moveTo(fx+5,540); ctx.lineTo(fx+6,514);
+   ctx.moveTo(fx+10,540); ctx.lineTo(fx+18,520);
+   ctx.stroke();
+  }
+ }
  // Espinhos.
  E.espinhos.forEach(function(esp){
   if(esp.x+esp.largura<inicio||esp.x>fim) return;
@@ -1655,10 +1861,12 @@ function desenharObjetos(ctx,f){
 }
 function desenharPessoa(ctx,x,yBase,dir,passo,roupa,pele,opcoes){
  opcoes=opcoes||{};
- var alt=opcoes.altura||78;
+ // Personagem maior e ilustrado (David): altura escala o boneco
+ // inteiro (cabeca, tunica, bracos), nao so estica a tunica.
+ var alt=78,esc=(opcoes.altura||96)/78;
  var balanco=opcoes.parado||E.reduzido?0:Math.sin(passo)*7;
  var agachado=opcoes.agachado?16:0;
- ctx.save(); ctx.translate(x,yBase); ctx.scale(dir,1);
+ ctx.save(); ctx.translate(x,yBase); ctx.scale(dir*esc,esc);
  // Sombra no chão (ilustrado, sem pesar).
  ctx.fillStyle='rgba(60,40,10,.28)';
  ctx.beginPath(); ctx.ellipse(0,-2,24,6,0,0,6.2832); ctx.fill();
@@ -1710,7 +1918,16 @@ function desenharPessoa(ctx,x,yBase,dir,passo,roupa,pele,opcoes){
  circulo(ctx,0,-alt+10+agachado,13,pele);
  ctx.fillStyle='rgba(255,255,255,.35)';
  ctx.beginPath(); ctx.ellipse(4,-alt+5+agachado,7,9,-.4,0,6.2832); ctx.fill();
- circulo(ctx,6,-alt+9+agachado,1.8,'#241610'); // olho
+ circulo(ctx,6,-alt+9+agachado,2.1,'#241610'); // olho
+ circulo(ctx,6.7,-alt+8.2+agachado,.7,'#fff');
+ ctx.strokeStyle='rgba(36,22,16,.8)'; ctx.lineWidth=1.7;
+ ctx.beginPath(); ctx.moveTo(2.5,-alt+5+agachado);
+ ctx.lineTo(9,-alt+4.4+agachado); ctx.stroke(); // sobrancelha
+ ctx.strokeStyle='rgba(120,60,40,.75)'; ctx.lineWidth=1.5;
+ ctx.beginPath(); ctx.moveTo(7,-alt+17+agachado);
+ ctx.quadraticCurveTo(10,-alt+18.4+agachado,12.4,-alt+17+agachado);
+ ctx.stroke(); // boca
+ circulo(ctx,-4,-alt+11+agachado,3.2,pele); // orelha
  ctx.strokeStyle='rgba(90,50,20,.65)'; ctx.lineWidth=1.6;
  ctx.beginPath(); ctx.moveTo(11,-alt+10+agachado);
  ctx.lineTo(13,-alt+14+agachado); ctx.stroke(); // nariz
@@ -1740,6 +1957,35 @@ function desenharPessoa(ctx,x,yBase,dir,passo,roupa,pele,opcoes){
   circulo(ctx,22,bracoY+16,9,'#f2c49b');
   ret(ctx,10,bracoY+20,26,16,'#fff3d6');
  }
+ if(opcoes.veu){
+  // Veu da mae de Moises caindo pelos ombros.
+  ctx.fillStyle=opcoes.veu;
+  ctx.beginPath();
+  ctx.arc(-1,-alt+7+agachado,15,3.4,6.1);
+  ctx.quadraticCurveTo(-19,-alt+34+agachado,-13,-alt+44+agachado);
+  ctx.quadraticCurveTo(-8,-alt+26+agachado,-7,-alt+8+agachado);
+  ctx.quadraticCurveTo(2,-alt-6+agachado,11,-alt+2+agachado);
+  ctx.quadraticCurveTo(15,-alt+16+agachado,13,-alt+30+agachado);
+  ctx.quadraticCurveTo(9,-alt+18+agachado,8,-alt+6+agachado);
+  ctx.closePath(); ctx.fill();
+  ret(ctx,-13,-alt-4+agachado,26,5,'#d9a441');
+ }
+ if(opcoes.nemes){
+  // Nemes egipcio: pano listrado azul/dourado dos soldados.
+  ctx.fillStyle='#12568f';
+  ctx.beginPath();
+  ctx.moveTo(-14,-alt+2+agachado); ctx.lineTo(14,-alt+2+agachado);
+  ctx.lineTo(17,-alt+30+agachado); ctx.lineTo(8,-alt+30+agachado);
+  ctx.lineTo(7,-alt+12+agachado); ctx.lineTo(-7,-alt+12+agachado);
+  ctx.lineTo(-8,-alt+30+agachado); ctx.lineTo(-17,-alt+30+agachado);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#d9a441'; ctx.lineWidth=2.4;
+  [-11,-5,1,7,12].forEach(function(dx){
+   ctx.beginPath(); ctx.moveTo(dx,-alt+3+agachado);
+   ctx.lineTo(dx*1.25,-alt+29+agachado); ctx.stroke();
+  });
+  ret(ctx,-14,-alt-3+agachado,28,6,'#d9a441');
+ }
  if(opcoes.coroa){
   ctx.fillStyle='#ffd94d';
   ctx.beginPath();
@@ -1755,10 +2001,11 @@ function desenharJogador(ctx,f){
  var x=sx(j.x),y=CHAO_Y-j.y;
  if(f.personagem==='mae'){
   desenharPessoa(ctx,x,y,j.dir,j.passo,'#7a4a7a','#c98a5a',
-   {bebe:true,cabelo:'#241610',agachado:j.agachado});
+   {bebe:true,cabelo:'#241610',veu:'#5b3a6b',altura:94,
+    agachado:j.agachado});
  }else{
   desenharPessoa(ctx,x,y,j.dir,j.passo,'#12568f','#c98a5a',
-   {cajado:f.cajado||E.fase>=4,barba:E.fase>=4,
+   {altura:98,cajado:f.cajado||E.fase>=4,barba:E.fase>=4,
     atacando:j.atacando>0,agachado:j.agachado,
     bracosCima:E.tempo<(j.bracosAte||0)});
  }
@@ -1772,7 +2019,7 @@ function desenharSeguidores(ctx,f){
   var roupa=i===0&&E.fase>=8?'#2e7a4f':
    ['#8a5a33','#7a4a7a','#a83a3a','#3a6b8a'][i%4];
   desenharPessoa(ctx,sx(fx),CHAO_Y,1,j.passo-i*.7,roupa,'#c98a5a',
-   {altura:72,barba:i<4});
+   {altura:88,barba:i<4});
  }
 }
 function desenharNpcs(ctx,f){
@@ -1782,11 +2029,12 @@ function desenharNpcs(ctx,f){
   if(x<-90||x>E.visaoLargura+90) return;
   if(inimigo.estado==='caiu'){
    ctx.save(); ctx.translate(x,CHAO_Y-8); ctx.rotate(1.35);
-   desenharPessoa(ctx,0,0,1,0,'#a83a3a','#a86a42',{parado:true});
+   desenharPessoa(ctx,0,0,1,0,'#a83a3a','#a86a42',
+    {parado:true,nemes:true,altura:94});
    ctx.restore();
   }else{
    desenharPessoa(ctx,x,CHAO_Y,inimigo.dir,inimigo.passo,
-    '#a83a3a','#a86a42',{});
+    '#a83a3a','#a86a42',{nemes:true,altura:94});
   }
  });
  // NPC do objetivo atual: Arão, ancião, Faraó no trono, egípcio.
@@ -1798,15 +2046,16 @@ function desenharNpcs(ctx,f){
     ret(ctx,ox+16,CHAO_Y-132,74,132,'#a87b00');
     ret(ctx,ox+8,CHAO_Y-148,90,24,'#ffd94d');
     desenharPessoa(ctx,ox+52,CHAO_Y-34,-1,0,'#7a1f2b','#a86a42',
-     {parado:true,coroa:true,altura:84});
+     {parado:true,coroa:true,nemes:true,altura:100});
    }else if(o.efeito==='anciao'||o.efeito==='arao'){
     desenharPessoa(ctx,ox,CHAO_Y,-1,0,
      o.efeito==='arao'?'#2e7a4f':'#6b4a2a','#c98a5a',
-     {parado:true,barba:true,cabelo:'#ddd'});
+     {parado:true,barba:true,cabelo:'#ddd',altura:94});
     ctx.font='22px Arial'; ctx.textAlign='center';
     ctx.fillText('❗',ox,CHAO_Y-104);
-   }else if(o.acao==='bater'){
-    desenharPessoa(ctx,ox,CHAO_Y,-1,E.tempo*6,'#a83a3a','#a86a42',{});
+   }else if(o.efeito==='egipcio'){
+    desenharPessoa(ctx,ox,CHAO_Y,-1,E.tempo*6,'#a83a3a','#a86a42',
+     {nemes:true,altura:94});
     desenharPessoa(ctx,ox+64,CHAO_Y,-1,0,'#8a7a5a','#c98a5a',
      {parado:true,agachado:true});
     ctx.font='22px Arial'; ctx.textAlign='center';

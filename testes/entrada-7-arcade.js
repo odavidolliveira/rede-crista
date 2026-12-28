@@ -319,9 +319,13 @@ async function main() {
      /Fugindo do Egito/.test(texto(telaEgito)),
     'egito: mapa de checkpoints visivel');
   const menuEgito = d.getElementById('je-pause');
-  ok(!!menuEgito && texto(menuEgito) === '⋮' &&
-     /Menu Cristão/.test(menuEgito.getAttribute('aria-label') || ''),
-    'egito: ⋮ Menu Cristao no mapa');
+  ok(!!menuEgito &&
+     /Pausar/.test(menuEgito.getAttribute('aria-label') || ''),
+    'egito: pause apenas no mapa (modelo Jesus)');
+  const botoesEgito = telaEgito.querySelectorAll('.je-botoes button');
+  ok(botoesEgito.length === 4 &&
+     [...botoesEgito].every(b => b.querySelector('svg')),
+    'egito: botoes circulares desenhados modelo Jesus');
   menuEgito.click();
   await dormir(150);
   ok(!!botaoTexto(telaEgito, 'Continuar', true) &&
@@ -389,9 +393,9 @@ async function main() {
   ok(!!telaViuva && visivel(telaViuva),
     'viuva: cutscene/casa visivel');
   const menuViuva = d.getElementById('jv-pause');
-  ok(!!menuViuva && texto(menuViuva) === '⋮' &&
-     /Menu Cristão/.test(menuViuva.getAttribute('aria-label') || ''),
-    'viuva: ⋮ Menu Cristao na cutscene');
+  ok(!!menuViuva && menuViuva.querySelectorAll('i').length === 2 &&
+     /Pausar/.test(menuViuva.getAttribute('aria-label') || ''),
+    'viuva: pause apenas (modelo Jesus) na cutscene');
   menuViuva.click();
   await dormir(150);
   ok(!!botaoTexto(telaViuva, 'Continuar', true) &&
@@ -419,6 +423,15 @@ async function main() {
   ok(telaViuva.querySelector('.jv-joy') &&
      telaViuva.querySelector('.jv-joy').style.display !== 'none',
     'viuva: partida com joystick visivel');
+  // Botoes no novo modelo Jesus: circulos desenhados com icone+rotulo
+  const botoesViuva = ['jv-correr', 'jv-ajuda', 'jv-pular', 'jv-acao']
+    .map(id => d.getElementById(id));
+  ok(botoesViuva.every(b => !!b && !!b.querySelector('svg') &&
+     !!b.querySelector('.jv-btn-rotulo')),
+    'viuva: botoes modelo Jesus (Correr/Ajuda/Pular/Acao desenhados)');
+  ok(/Pedir ajuda aos filhos/.test(
+     d.getElementById('jv-ajuda').getAttribute('aria-label') || ''),
+    'viuva: Ajuda mantem pedir ajuda aos filhos');
   d.getElementById('jv-pause').click();
   await dormir(150);
   const sairViuva = botaoTexto(telaViuva, 'Sair', true);
@@ -528,14 +541,15 @@ async function main() {
         mundo && mundo.style.transform !== antes,
         'mapa: Galileia arrastavel sem setas, pinos e narracao');
     } else if (jogo.id === 'carro') {
-      ok(texto(tela).includes('Siga o profeta') &&
-        texto(tela).includes('0/20') &&
-        !!botaoTexto(tela, 'ACELERAR') &&
-        !!botaoTexto(tela, 'FREIO') &&
-        !!botaoTexto(tela, 'NITRO') &&
+      ok(!botaoTexto(tela, 'ACELERAR') &&
+        !botaoTexto(tela, 'FREIO') &&
+        !botaoTexto(tela, 'NITRO') &&
+        tela.querySelectorAll('.jcarro-vida span').length === 5 &&
+        tela.querySelector('.jcarro-moedas').textContent.trim() === '✦0' &&
+        !!tela.querySelector('#jcarro-pause svg') &&
         w.JOGO_CARRO_DADOS.fases.length === 10 &&
         w.JOGO_CARRO_DADOS.estado().terreno.moedas.length === 20,
-        'carro: mao de Deus, 20 moedas, pedais, nitro e 10 fases');
+        'carro: botoes sem escrita, vida 5 espacos, so total, pause e 10 fases');
     } else {
       ok(texto(tela).includes('1 ovelha por cor'),
         'ovelhadoku: regras visuais sempre visiveis');
