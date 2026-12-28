@@ -74,7 +74,7 @@ var CSS_JV=[
 '.jv-tela{position:fixed;inset:0;z-index:999;overscroll-behavior:none;background:#2b1d12;overflow:hidden;touch-action:none;font-family:Poppins,Noto Color Emoji,Segoe UI Emoji,Apple Color Emoji,Arial,sans-serif}',
 '.jv-tela button,.jv-tela textarea{font-family:inherit;font-weight:600}',
 '.jv-canvas{position:absolute;inset:0;display:block}',
-'.jv-virar{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;text-align:center;background:#10283f;color:#fff;padding:24px;box-sizing:border-box}',
+'.jv-virar{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;text-align:center;background:#10283f;color:#fff;padding:24px;box-sizing:border-box}',
 '.jv-hud{position:absolute;top:0;left:0;right:0;z-index:9;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px 10px;box-sizing:border-box;padding:10px 12px;pointer-events:none;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}',
 '.jv-hud-esq{display:flex;flex-direction:column;gap:2px;max-width:64%;min-width:0;overflow-wrap:break-word}',
 '.jv-hud-esq b{font-size:15px}.jv-hud-esq span{font-size:12.5px;line-height:1.35}',
@@ -220,16 +220,12 @@ function iniciarJogoViuva(container,callbacks){
 
  montarOverlay();
  ligarEntradas();
- try{
-  var prom=E.tela.requestFullscreen&&E.tela.requestFullscreen();
-  if(prom&&prom.catch) prom.catch(function(){});
- }catch(e){}
- setTimeout(function(){
-  try{ if(screen.orientation&&screen.orientation.lock)
-   screen.orientation.lock('landscape').catch(function(){}); }catch(e){}
-  setTimeout(redimensionar,150); setTimeout(redimensionar,600);
- },350);
+ tentarDeitado();
  redimensionar();
+ // volta do snapshot sem toque: a rotacao assenta depois; confere
+ // de novo para o botao de deitar aparecer se ficar em pe
+ setTimeout(redimensionar,150); setTimeout(redimensionar,600);
+ setTimeout(redimensionar,1400);
  if(callbacks.restaurarEstado){
   prepararFase(E.fase,false);
   restaurarEstadoViuva(callbacks.restaurarEstado);
@@ -345,10 +341,8 @@ function montarOverlay(){
  tela.appendChild(painel);
 
  var virar=el('div','jv-virar'); virar.id='jv-virar';
- var virarCaixa=el('div','');
- virarCaixa.append(el('b','','Vire o celular de lado'),
-  el('p','','Todos os jogos são deitados, pra não confundir.'));
- virar.appendChild(virarCaixa);
+ virar.innerHTML='<div><button type="button" style="font:inherit;font-weight:800;font-size:19px;color:#10283f;background:linear-gradient(180deg,#ffe27a,#f5c542);border:0;border-radius:999px;padding:16px 26px;box-shadow:0 8px 24px rgba(0,0,0,.35)">Toque para voltar deitado</button><p style="margin:14px 0 0">Este jogo joga com o celular de lado.</p></div>';
+ virar.onclick=function(){ tentarDeitado(); };
  tela.appendChild(virar);
 
  document.body.appendChild(tela);
@@ -408,6 +402,7 @@ function ligarEntradas(){
  ouvir(document,'fullscreenchange',function(){setTimeout(redimensionar,120);setTimeout(redimensionar,500);});
  ouvir(document,'visibilitychange',function(){
   if(document.hidden){ pararVozCutscene(); salvarSnapshotViuva(); }
+  else{ setTimeout(redimensionar,120); setTimeout(redimensionar,600); }
  });
  ouvir(window,'pagehide',function(){ salvarSnapshotViuva(); });
  ouvir(document,'keydown',function(ev){
@@ -432,6 +427,27 @@ function ligarEntradas(){
   if(k==='e'||k===' ') E.acaoSegurando=false;
  });
 }
+// SEGREDO (David, 28/12/2026): sair e voltar restaura o jogo
+// SEM toque, e o Chrome so aceita tela cheia + travar deitado
+// com gesto do usuario (ativacao transitoria). Sem gesto, o
+// requestFullscreen e recusado, o lock nao pega e a tela fica
+// em pe com o aviso de virar. Por isso o aviso e um BOTAO:
+// o toque nele e o gesto que libera fullscreen e, na promessa
+// dele (nunca em setTimeout solto), o lock landscape.
+function tentarDeitado(){
+ var tela=document.getElementById('jogo-viuva-tela');
+ function travar(){
+  try{ if(screen.orientation&&screen.orientation.lock)
+   screen.orientation.lock('landscape').catch(function(){}); }catch(e){}
+  setTimeout(redimensionar,180); setTimeout(redimensionar,650);
+ }
+ try{
+  var prom=!document.fullscreenElement&&tela&&
+   tela.requestFullscreen&&tela.requestFullscreen();
+  if(prom&&prom.then) prom.then(travar).catch(function(){});
+  else travar();
+ }catch(e){}
+}
 function redimensionar(){
  if(!E||!E.canvas) return;
  E._modoDesenhado=null;
@@ -445,7 +461,7 @@ function redimensionar(){
  // A casa inteira cabe na tela: sem camera andando, sem mapa grande.
  var virar=document.getElementById('jv-virar');
  if(virar) virar.style.display=
-  (window.innerHeight>window.innerWidth&&window.innerWidth<900)?'flex':'none';
+  (E.largura<E.altura&&E.largura<900)?'flex':'none';
  E.escala=Math.min(E.largura/1000,E.altura/620); if(!isFinite(E.escala)||E.escala<=0)E.escala=0.36;
  E.ox=(E.largura-1000*E.escala)/2;
  E.oy=(E.altura-620*E.escala)/2;
@@ -497,6 +513,10 @@ function cutsceneDaFase(indice){
    texto:'"Meu marido temia ao Senhor, e o credor veio para levar os meus dois filhos para serem servos. E eu não tenho nada em casa, senão uma botija de azeite."'},
   {id:'cobrador-sai',falante:'O credor sai',ref:'2 Reis 4:1',
    texto:'O credor vai embora, mas a ameaça fica. Antes de sair para clamar a Eliseu, a viúva vai orar no quarto.'},
+  {id:'filho-medo',falante:'O filho mais novo',ref:'2 Reis 4:1',
+   texto:'"Mãe, ele vai levar a gente embora?"'},
+  {id:'viuva-fe',falante:'A viúva',ref:'2 Reis 4:1',
+   texto:'"Não, meu filho. O Senhor, a quem o pai de vocês servia, não vai nos desamparar."'},
   {id:'ir-orar',falante:'A viúva',ref:'Salmos 62:8',
    texto:'"Derramai perante ele o vosso coração; Deus é o nosso refúgio." Ande pela casa até o quarto e ore.'}
  ];
@@ -613,6 +633,11 @@ function falarCutscene(texto,quem){
   if(typeof alaridoLigado==='function'&&!alaridoLigado()) return;
   if(!narradorLigado()) return;
   var limpo=limparTextoVoz(texto);
+  // Personagem falando = voz propria no aparelho (a gravada e uma
+  // voz so); narrador segue a voz suave da matriz.
+  if(perfilVoz(quem).personagem){
+   falarCutsceneAparelho(texto,quem); return;
+  }
   var entrada=VOZES_GRAVADAS[limpo];
   if(!entrada||typeof Audio==='undefined'){
    falarCutsceneAparelho(texto,quem); return;
@@ -658,6 +683,24 @@ function falarCutscene(texto,quem){
   });
  }catch(e){ try{ falarCutsceneAparelho(texto,quem); }catch(e2){} }
 }
+// Perfis de voz: narrador suave da matriz (rate 0.9, pitch 0.94,
+// Francisca/Luciana/Maria/Fernanda) e cada personagem com a sua:
+// viuva feminina, credor grave, Eliseu calmo, filhos jovens,
+// comprador comum. Parece 3-4 narradores, nao um so lendo tudo.
+function perfilVoz(quem){
+ var q=String(quem||'').toLowerCase();
+ if(/viúva|viuva/.test(q)&&!/casa|levanta/.test(q))
+  return {personagem:1,rate:0.92,pitch:1.12,feminina:1};
+ if(/credor|cobrador/.test(q)&&!/sai/.test(q))
+  return {personagem:1,rate:0.88,pitch:0.72,masculina:1};
+ if(/eliseu/.test(q)&&!/palavra/.test(q))
+  return {personagem:1,rate:0.86,pitch:0.82,masculina:1};
+ if(/filho/.test(q))
+  return {personagem:1,rate:1.0,pitch:1.32,feminina:1};
+ if(/comprador|vizinho/.test(q))
+  return {personagem:1,rate:0.95,pitch:0.9,masculina:1};
+ return {personagem:0,rate:0.9,pitch:0.94,feminina:1}; // narrador matriz
+}
 function falarCutsceneAparelho(texto,quem){
  try{
   if(!('speechSynthesis' in window)||!texto) return;
@@ -692,17 +735,22 @@ function falarCutsceneAparelho(texto,quem){
     var vozes=window.speechSynthesis.getVoices()||[];
     // prefere voz natural pt-BR do aparelho (Google/Microsoft/nomes
     // conhecidos); senao a primeira pt-BR, senao qualquer pt
+    var perfil=perfilVoz(quem);
     var voz=null,i,pontos=-1;
     for(i=0;i<vozes.length;i++){
      if(!/^pt/i.test(vozes[i].lang||'')) continue;
+     var nome=vozes[i].name||'';
      var p=/^pt[-_]BR$/i.test(vozes[i].lang||'')?2:0;
-     if(/natural|google|microsoft|francisca|ant[oô]nio|luciana|daniel/i
-        .test(vozes[i].name||'')) p+=3;
+     if(/natural|google|microsoft/i.test(nome)) p+=2;
+     if(perfil.feminina&&
+        /francisca|luciana|maria|fernanda|camila|vitoria|vitória/i.test(nome)) p+=4;
+     if(perfil.masculina&&
+        /ant[oô]nio|daniel|ricardo|felipe|thiago|jo[aã]o/i.test(nome)) p+=4;
      if(p>pontos){ pontos=p; voz=vozes[i]; }
     }
     partes.forEach(function(parte,indice){
      var u=new SpeechSynthesisUtterance(parte);
-     u.lang='pt-BR'; u.rate=0.9; u.pitch=0.94; u.volume=1; // voz suave (David)
+     u.lang='pt-BR'; u.rate=perfil.rate; u.pitch=perfil.pitch; u.volume=1;
      if(voz) u.voice=voz;
      if(indice===partes.length-1){
       u.onend=u.onerror=function(){
@@ -774,13 +822,14 @@ function atoresCutscene(){
  E.cena='casa';
  E.posicaoCena=null;
  if(!passo) return;
+ var pid=passo.id||''; // apresentacao da fase nao tem id
  if(passo.cena==='fora'){
   E.cena='fora';
   E.eliseu.visivel=true;
-  if(passo.id==='sai-casa'){
+  if(pid==='sai-casa'){
    E.posicaoCena={x:interpolar(500,590,t),y:interpolar(438,486,t),dir:1};
    E.eliseu.x=680; E.eliseu.y=486;
-  }else if(passo.id==='volta-casa'){
+  }else if(pid==='volta-casa'){
    E.posicaoCena={x:interpolar(590,500,t),y:interpolar(486,438,t),dir:-1};
    E.eliseu.x=interpolar(680,880,t); E.eliseu.y=486;
   }else{
@@ -789,28 +838,28 @@ function atoresCutscene(){
   }
   return;
  }
- if(passo.id.indexOf('enche-')===0){
+ if(pid.indexOf('enche-')===0){
   E.posicaoCena={x:MESA.x-118,y:MESA.y+66,dir:1};
   return;
  }
- if(passo.id==='orando'||passo.id==='depois-oracao'){
+ if(pid==='orando'||pid==='depois-oracao'){
   E.posicaoCena={x:ORACAO.x,y:ORACAO.y,dir:-1,
-   ajoelhada:passo.id==='orando'};
+   ajoelhada:pid==='orando'};
   return;
  }
- if(passo.id==='cobrador-entra'){
+ if(pid==='cobrador-entra'){
   c.visivel=true;
   c.x=interpolar(PORTA.x,PORTA.x,t);
   c.y=interpolar(612,452,t);
   E.portaAberta=t>0.25;
- }else if(passo.id==='cobrador-cobra'||passo.id==='viuva-responde'){
+ }else if(pid==='cobrador-cobra'||pid==='viuva-responde'){
   c.visivel=true; c.x=PORTA.x; c.y=452; E.portaAberta=true;
- }else if(passo.id==='cobrador-sai'){
+ }else if(pid==='cobrador-sai'){
   c.visivel=true;
   c.x=PORTA.x;
   c.y=interpolar(452,612,t);
   E.portaAberta=t<0.8;
- }else if(passo.id==='ir-orar'){
+ }else if(pid==='ir-orar'){
   E.portaAberta=true;
  }
 }
@@ -1375,8 +1424,10 @@ function apertarAcao(){
    iniciarCutscene([
     {id:'enche-1',falante:'A porta se fecha',ref:'2 Reis 4:5',
      texto:'Ela fecha a porta sobre si e sobre os filhos. O filho traz uma vasilha, e ela começa a derramar da botija — e o azeite não acaba.'},
-    {id:'enche-2',falante:'Vasilha após vasilha',ref:'2 Reis 4:5-6',
-     texto:'"Traz-me ainda uma vasilha." Uma enche, outra vem, outra enche — o azeite continua correndo da botija pequena.'},
+    {id:'enche-2',falante:'A viúva',ref:'2 Reis 4:6',
+     texto:'"Traz-me ainda uma vasilha."'},
+    {id:'filho-azeite',falante:'O filho mais velho',ref:'2 Reis 4:5-6',
+     texto:'"Mãe, olha! Encheu outra — e a botija continua cheia!" Uma enche, outra vem, outra enche: o azeite continua correndo.'},
     {id:'enche-3',falante:'Não há mais vasilha',ref:'2 Reis 4:6',
      texto:'"Traz-me ainda uma vasilha." — "Não há mais vasilha nenhuma." Então o azeite parou. As 10 vasilhas estão cheias!'}
    ],function(){
@@ -1403,8 +1454,12 @@ function apertarAcao(){
   }else if(E.etapa==='pagar'){
    E.dividaPaga=true;
    iniciarCutscene([
+    {id:'comprador',falante:'O comprador',ref:'2 Reis 4:7',
+     texto:'"Azeite puro, do melhor! Levo todas as vasilhas."'},
     {id:'pagando',falante:'A dívida paga',ref:'2 Reis 4:7',
      texto:'A viúva entrega o valor ao credor, junto à porta. Os filhos estão livres — ninguém vai levá-los.'},
+    {id:'credor-fim',falante:'O credor',ref:'2 Reis 4:7',
+     texto:'"Está paga. A dívida acabou — os meninos ficam com a mãe."'},
     {id:'sobrou',falante:'E ainda sobrou',ref:'2 Reis 4:7',
      texto:'"Paga a tua dívida; e tu e teus filhos vivei do resto." Sobrou azeite para viver.'}
    ],function(){ completarFase(); });
@@ -1551,10 +1606,11 @@ function quadro(agora){
  if(!E||E.fechado) return;
  var dt=clamp((agora-E.ultimoQuadro)/1000,0,0.05);
  E.ultimoQuadro=agora;
- atualizar(dt);
+ try{ atualizar(dt); }catch(e){}
  /* Atras de pause/painel, desenha um quadro so (fundo certo). */
  if(E.modo==='jogando'||E.modo==='cutscene'||E._modoDesenhado!==E.modo){
-  desenhar(); E._modoDesenhado=E.modo;
+  try{ desenhar(); E._modoDesenhado=E.modo; }
+  catch(e){ E._modoDesenhado=null; }
  }
  E.raf=requestAnimationFrame(quadro);
 }
@@ -1791,7 +1847,7 @@ function desenharCasa(ctx){
   if(E.fase===0){ mostrar=i<E.guardadas; }
   else if(E.fase===1){
    if(E.modo==='cutscene'&&E.cutscene&&
-      E.cutscene.passos[E.cutscene.indice].id.indexOf('enche-')===0){
+      (E.cutscene.passos[E.cutscene.indice].id||'').indexOf('enche-')===0){
     mostrar=false; // na cutscene elas ficam enfileiradas junto a mesa
    }else{ mostrar=true; nivel=i<E.cheias?1:0; }
   }else{
@@ -1804,7 +1860,7 @@ function desenharCasa(ctx){
  // Cutscene do azeite: 10 vasilhas enfileiradas enchendo.
  if(E.modo==='cutscene'&&E.cutscene){
   var passo=E.cutscene.passos[E.cutscene.indice];
-  if(passo.id.indexOf('enche-')===0){
+  if((passo.id||'').indexOf('enche-')===0){
    var etapaNum=parseInt(passo.id.slice(6),10);
    var t=E.reduzido?1:clamp(E.cutscene.tempo/2.4,0,1);
    var cheiasVisiveis=(etapaNum-1)*3.4+t*3.4;
@@ -1933,7 +1989,9 @@ function desenharFora(ctx){
  desenharMarcador(ctx,pontoInteracao());
 }
 function desenhar(){
- if(!E||!E.ctx) return;
+ if(!E||!E.canvas) return;
+ if(!E.ctx){ try{ E.ctx=E.canvas.getContext('2d'); }catch(e){} }
+ if(!E.ctx) return;
  var ctx=E.ctx;
  ctx.setTransform(1,0,0,1,0,0);
  ctx.fillStyle='#241708';

@@ -609,6 +609,10 @@ var CSS_LIMPO_SALA_PARTIDA=[
 '.jsalve-inicio-limpo .jsalve-jogar-grande{background:linear-gradient(180deg,#f2d67e,#c9a13b);color:#0a1f3d;box-shadow:0 13px 28px rgba(0,0,0,.40),inset 0 2px 0 rgba(255,255,255,.45)}',
 '.jsalve-inicio-limpo .jsalve-jogar-grande svg{fill:currentColor;stroke:none}',
 '.jsalve-inicio-limpo .jsalve-pesquisar-painel{background:linear-gradient(165deg,#fffdf6,#f6efdc)}',
+'.jsalve-inicio-limpo .jsalve-solo-escolha{background:linear-gradient(165deg,#fffdf6,#f6efdc);color:#173a5e;border:2px solid #e8c56a;border-radius:18px;padding:12px 14px 14px;margin-top:12px;box-shadow:0 10px 22px rgba(0,0,0,.30);box-sizing:border-box}',
+'.jsalve-inicio-limpo .jsalve-solo-escolha .jsalve-bots-rotulo{margin:0;text-align:center}',
+'.jsalve-inicio-limpo .jsalve-solo-escolha .jsalve-chips{justify-content:center;margin:10px 0 0}',
+'.jsalve-inicio-limpo .jsalve-jogar-sozinho{background:rgba(255,255,255,.10);color:#fff;border:2px solid rgba(255,255,255,.75);box-shadow:0 10px 22px rgba(0,0,0,.30)}',
 '.jsalve-sala-padrao-wrap{max-width:520px}',
 '.jsalve-tela .jsalve-corpo .jsalve-mesa-redonda{width:min(100%,420px)}',
 '.jsalve-sala-info{text-align:center;margin:6px 0;font-size:13.5px;font-weight:800}',
@@ -2337,6 +2341,13 @@ function comecarPartidaSolo(){
  });
 }
 function comecarPartidaSoloInterno(){
+ // Escolha solo sempre disponivel (David, 28/12/2026):
+ // sala pendente/continuar nao pode tomar o Jogar nem
+ // arrastar a pessoa pra sala quando ela quer sozinho.
+ E.continuarPendente=null; E.salaEscolhida=null;
+ if(E.callbacks.aoSairSala){
+  try{ E.callbacks.aoSairSala(); }catch(e){}
+ }
  pararObservadoresSalas();
  pararDiretorioSalas();
  sairDaSala();
@@ -2975,30 +2986,41 @@ function desenharInicio(corpo){
    icone:ICONE_PESSOAS,
    fn:function(){ E.callbacks.convidarAmigos(); }}
  ]);
- painel.appendChild(el('p','jsalve-bots-rotulo',
-  'Jogar com bots — quantos?'));
+  cartao.appendChild(painel);
+ }
+ // Sozinho visivel na intro (David, 28/12/2026): antes a
+ // escolha ficava escondida dentro de Salas e o Jogar podia
+ // virar Entrar na sala sem dar pra escolher sozinho.
+ var solo=el('div','jsalve-solo-escolha');
+ solo.appendChild(el('p','jsalve-bots-rotulo',
+  'Sozinho ou com bots — quantos jogadores?'));
  var chips=el('div','jsalve-chips jsalve-sala-tamanho');
  chips.style.gridTemplateColumns='repeat(4,48px)';
  [1,2,3,4].forEach(function(n){
   var chip=el('button','jsalve-chip'+(E.totalSolo===n?' ativo':''),
    String(n));
   chip.type='button';
+  chip.setAttribute('aria-label',n===1?
+   'Jogar sozinho, 1 jogador':
+   'Jogar com bots, '+n+' jogadores');
   chip.onclick=function(){ E.totalSolo=n; desenhar(); };
   chips.appendChild(chip);
  });
- painel.appendChild(chips);
-  cartao.appendChild(painel);
- }
- linhaBotoes(cartao,[
-  {texto:E.continuarPendente?'Continuar':
-    E.salaEscolhida?'Entrar na sala':'Jogar',
-   classe:'jsalve-verde jsalve-jogar-grande',
-   icone:ICONE_JOGAR,
-   fn:function(){
-    if(E.continuarPendente) continuarSnapshotPendente();
-    else if(E.salaEscolhida) entrarSalaEscolhida();
-    else comecarPartidaSolo(); }}
- ]);
+ solo.appendChild(chips);
+ cartao.appendChild(solo);
+ var acoesInicio=[];
+ if(E.continuarPendente) acoesInicio.push({
+  texto:'Continuar',classe:'jsalve-verde jsalve-jogar-grande',
+  icone:ICONE_JOGAR,fn:function(){ continuarSnapshotPendente(); }});
+ else if(E.salaEscolhida) acoesInicio.push({
+  texto:'Entrar na sala',classe:'jsalve-verde jsalve-jogar-grande',
+  icone:ICONE_JOGAR,fn:function(){ entrarSalaEscolhida(); }});
+ acoesInicio.push({
+  texto:'Jogar sozinho',
+  classe:(E.continuarPendente||E.salaEscolhida)?
+   'jsalve-jogar-sozinho':'jsalve-verde jsalve-jogar-grande',
+  icone:ICONE_JOGAR,fn:function(){ comecarPartidaSolo(); }});
+ linhaBotoes(cartao,acoesInicio);
  // Baixar jogo (David, 27/12/2026): discreto, abaixo do
  // Jogar; botao compartilhado do index (cache offline).
  if(window.RC_BAIXAR_JOGO)

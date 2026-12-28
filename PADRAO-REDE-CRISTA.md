@@ -69,6 +69,13 @@ ele e não quebre o que já está certo nele.
   direto na mesa, nenhuma etapa anterior pisca, intro abre na hora sem
   esperar rede. Salão de Jogos também passa pela intro com a sala
   escolhida ("Entrar na sala").
+- **Salve a Ovelha — sozinho visível** (David, 28/12/2026): a escolha
+  **Sozinho ou com bots — quantos jogadores?** (esferas 1–4) e o botão
+  **Jogar sozinho** ficam visíveis na intro, fora do painel Salas.
+  Sala pendente/Continuar não toma o caminho solo: **Entrar na sala** ou
+  **Continuar** pode vir primeiro, mas **Jogar sozinho** continua ao lado;
+  tocar nele limpa a sala pendente e começa solo/com bots, sem cair direto
+  na sala.
 
 ### Pedras da Fé — De glória em glória (nome e desenho do David, 28/12/2026)
 
@@ -100,9 +107,19 @@ ele e não quebre o que já está certo nele.
 - Mecânica: peça **cai de cima sem parar**; **arrastar a pedra leve**
   pra escolher a coluna (só troca coluna/transform, sem redesenhar
   a grade no arrasto, pra não travar no A12), tocar na coluna ou
-  setas também; sempre cai a **menor peça que tiver na grade** (enquanto tiver
-  2 só cai 2; menor virou 4, só cai 4), fora a Pomba aleatória. Duas
-  iguais juntam e **dobram**.
+  setas também. Duas iguais juntam e **dobram**.
+- **Sorteio da pedra (correção da gafe, David 28/12/2026):** cair
+  sempre a menor da grade foi **removido** — a pedra pousava em cima
+  da igual, dobrava e já trocava pra próxima: não acumulava, nunca
+  usava a grade (foto fase 3: duas 32 e grade vazia; fase 4: nem uma
+  linha enchia) e a fase terminava sozinha arrastando + Descer.
+  Agora cai pedra **sorteada numa faixa abaixo da maior da grade**
+  (maior−6 até maior−3, pesos 35/30/20/15; no começo 2 ou 4), fora a
+  Pomba aleatória: acumula, **tela bem cheia**, pede planejamento de
+  coluna e **Deus difícil**. Simulação: mesma coluna nunca fecha a
+  fase 1 (grade enche); jogando bem, fase 1 ~150 pedras, Jesus ~450
+  e Deus ~500 na fase 4. Pintura da grade é **incremental** (casa só
+  troca imagem quando muda; nascer não redesenha) pra não travar.
 - Fases (cada uma recomeça grade vazia): **1** — 5 colunas, meta 512;
   **2** — 6 colunas, meta 1024; **3** — 7 colunas, meta 2048;
   **4 sem fim** — grade **8x8**, personagens continuando a dobrar.
@@ -125,9 +142,15 @@ ele e não quebre o que já está certo nele.
   **100 personagens ilustrados** (incluindo Lázaro e discípulos),
   **sombra se mexendo** na sala, pergunta bíblica com texto e
   referência; **fácil com 4 opções**, **difícil digitando**;
-  narração lendo dica/opções com a **voz do narrador do jogo do
-  Davi** (mesmo interruptor `rc_narrador_jogos`, ritmo e voz pt-BR;
-  falas novas sem gravação própria usam esse caminho).
+  narração lendo dica/opções com a **voz suave padrão da Rede**
+  (abaixo; mesmo interruptor `rc_narrador_jogos`).
+  **Ilustração de verdade** (David, 28/12/2026: desenho genérico
+  fraco não serve): os 100 personagens com retrato ilustrado no
+  padrão Cartas/entrada do app — 66 reaproveitam as folhas v2 das
+  Cartas Bíblicas e os 34 que faltavam têm folhas próprias no mesmo
+  estilo (`~/workspace/projects/quem-folhas/`), comprimidas leves
+  dentro do arquivo sob demanda; sombra se mexendo na pergunta,
+  revelação ilustrada ao responder.
 - **Mapa Bíblico** — slogan **"Jornada da Fé"**, capa pode ser um
   mapa: arte aprovada
   `~/workspace/projects/media-generation-capa-vertical-3-4-de-jogo-mobi-0-7a9d73ee-8e57-4588-8134-e0ff13a1e64e.webp`;
@@ -138,6 +161,179 @@ ele e não quebre o que já está certo nele.
   **fica aceso**, **nível sobe a cada 5 fases**, narração do
   narrador do Davi. Arrastar reaproveita o ajuste da capa do
   perfil (janela + camada-mundo só com `transform`, leve no A12).
+  **Fase nova apaga os lugares acesos** e vem com **textos novos e
+  possibilidades novas** (David, 28/12/2026, fase 2 repetiu e não
+  tinha mais pra onde ir): ordem dos 5 lugares embaralhada por
+  fase e pergunta diferente a cada fase (10 textos por lugar).
+  Os **nomes já estão pintados nas placas do desenho** — nada de
+  nome escrito por cima da arte; o toque é na placa pintada e o
+  acerto acende brilho dourado em volta dela.
+
+### Narrador + narradores secundários dos personagens (David, 28/12/2026)
+
+- David ouviu as opções (grave, jovem, suave) e **aprovou a voz
+  suave** como narrador padrão de **todos os jogos** da Rede.
+- Padrão do narrador: `rate 0.9`, `pitch 0.94`, preferência por
+  vozes suaves pt-BR do aparelho (Francisca/Luciana/Maria/
+  Fernanda; depois natural/neural/Google/Microsoft), sem baixar
+  nada.
+- Fala em **frases curtas** (caminho do Fugindo do Egito, partes de
+  até ~90 caracteres) pra não travar nem cortar no Android/A12;
+  mesmo interruptor `rc_narrador_jogos` em todo jogo com narração.
+- **Não é um narrador só lendo tudo** (David, 28/12/2026): jogo
+  com história/personagens tem **narradores secundários** — cada
+  personagem fala com a **sua voz**, diferente da do narrador e
+  da dos outros, pra parecer **3-4 narradores** no jogo (foi o que
+  o David viu/ouviu na Viúva: narrador + viúva + credor/Eliseu/
+  filhos). A fala do personagem **nunca** sai na voz do narrador
+  nem numa voz gravada única lendo todo mundo.
+- Perfis de personagem (voz do aparelho, preferindo feminina/
+  masculina pt-BR conforme o personagem; referência da Viúva):
+  mulher adulta `rate 0.92, pitch 1.12` feminina; vilão/credor
+  grave `rate 0.88, pitch 0.72` masculina; profeta/ancião calmo
+  `rate 0.86, pitch 0.82` masculina; criança/jovem `rate 1.0,
+  pitch 1.32`; homem comum `rate 0.95, pitch 0.9` masculina.
+  Personagem novo entra num perfil desses (ou variação perto),
+  nunca no perfil do narrador.
+- Narrativa de jogo de história **inclui falas dos personagens**
+  (não só o narrador contando): pelo menos o protagonista e um
+  secundário falando, além do narrador — 3 vozes no mínimo
+  quando a história tem quem fale.
+- Egg **não** tem narração (David, 28/12/2026): só aviso visual
+  curto + som.
+
+### Modelo construído — joystick, física, pulo e articulação (David, 28/12/2026)
+
+Arquivado bonitinho pra qualquer um que leia o código entender o
+funcionamento e desenvolver jogo novo com base no modelo que já
+está construído, sem reinventar nem repetir os bugs que o David
+viu (andando pro lado errado, joystick preso, mãe de Moisés
+voando igual foguete, pulo que não pulava o buraco). Referências
+vivas: **Fugindo do Egito** (`jogo-egito.js`, plataforma de fase
+andando pra frente) e **A Viúva e o Azeite** (`jogo-viuva.js`,
+andar pela casa). Jogo novo de joystick nasce copiando daqui.
+
+**Onde o joystick existe**
+
+- Só em jogo **deitado/de virar tela** (Egito, Viúva e os 5 de
+  manutenção; o Carro usa botões, sem joystick). Jogo em pé nunca
+  ganha joystick nem trava orientação (ver "Segredo: sair e
+  voltar deitado" abaixo).
+- Padrão visual/tamanho (Egito/Viúva): joystick analógico
+  transparente no canto inferior esquerdo, ~132px, knob ~58px;
+  botões de ação desenhados (sem emoji) no canto inferior
+  direito. Dois dedos ao mesmo tempo funcionam: joystick e botão
+  têm `pointerId` próprio, um não rouba o toque do outro.
+- **Joystick nunca fica preso** (bug que o David viu): solta e
+  zera (`x=0, y=0`, knob no centro) em `pointerup`,
+  `pointercancel` e `lostpointercapture` no próprio joystick e
+  na janela, no `blur` da janela, ao pausar/abrir Menu Cristão,
+  ao sair do modo jogando e ao fechar o jogo. Botão de ação idem:
+  `pointerup`/`pointercancel`/`pointerleave` desliga.
+- `setPointerCapture` no `pointerdown` e só move quem tem o
+  `pointerId` guardado; movimento limitado ao raio do joystick
+  (`x/y` entre -1 e 1), knob só com `transform` (leve no A12).
+
+**Convenção de sinais — nunca andar pro lado errado**
+
+- Leitura do dedo: `dx = clientX - centroX`, `dy = clientY -
+  centroY`, limitado ao raio; `joy.x = dx/max`, `joy.y = dy/max`.
+  Ou seja: **`joy.x > 0` = direita, `joy.x < 0` = esquerda;
+  `joy.y > 0` = baixo, `joy.y < 0` = cima** (sinal da tela, onde
+  o y cresce pra baixo). Não inverter sinal na leitura nem no
+  uso: foi sinal trocado que fez personagem andar/voar pro lado
+  errado.
+- Direção do corpo sai do mesmo sinal do movimento:
+  `dir = entrada > 0 ? 1 : -1` (Egito; na Viúva só troca com
+  `|dx| > 0.12`, pra não piscar virando). O personagem é
+  **desenhado olhando pra direita** (olho, nariz, cajado e bebê
+  no lado `+x`) e o desenho espelha com `ctx.scale(dir, 1)`.
+  Se anda pra direita olhando pra esquerda, o erro está no
+  desenho/`dir`, nunca "consertar" invertendo o joystick.
+- Teclado espelha o mesmo sinal (seta/A = -1, seta/D = +1,
+  cima/W = `dy` negativo, baixo/S = `dy` positivo), pra PC e
+  celular andarem igual.
+- Zona morta ~0,18: dedo quase no centro não anda nem treme.
+  Fora dela é analógico de verdade — empurrar pouco anda devagar
+  (`entrada = joy.x` multiplica a velocidade), empurrar tudo
+  anda na velocidade cheia.
+
+**Andar na fase (física do jogador)**
+
+- Tudo por `dt` (segundos desde o quadro anterior, teto
+  `dt <= 0,05`): posição anda `velocidade * dt`, nunca por
+  quadro fixo — senão o jogo acelera/trava conforme o aparelho.
+- Egito (plataforma): andando **195px/s**, correndo (botão
+  Correr/Shift) **300px/s**, agachado 35% disso. `j.x` preso nos
+  limites da fase (e a mãe para na beira do rio); câmera segue
+  suave mirando o jogador a 38% da largura
+  (`camX += (alvo - camX) * min(1, dt*7)`), sem tranco.
+- Viúva (casa): andando **238px/s**, correndo **385px/s**, nos
+  dois eixos; diagonal normalizada (`dx/d`, `dy/d` vezes
+  `min(1, d)`) pra não andar mais rápido na diagonal. Colisão
+  com móvel/parede empurra de volta pelo menor caminho
+  (`colidirCasa`), sem atravessar nem ficar preso dentro.
+- Objetivo/fim de fase confere depois de andar, no mesmo
+  `atualizar(dt)`; snapshot salva a cada ~2s andando.
+
+**Pulo e gravidade — o conserto (plataforma, modelo Egito)**
+
+- No mundo da plataforma, **`j.y` é altura acima do chão**
+  (`y = 0` no chão, positivo subindo) — o contrário do y da
+  tela. A conversão acontece **só no desenho**
+  (`yTela = CHAO_Y - j.y`). Misturar os dois sinais foi o
+  "efeito arrebatamento": a mãe subia igual foguete.
+- Pular: `vy = 770` (positivo = sobe) e `noChao = false`.
+  Gravidade puxa pra baixo: `vy -= 1380 * dt`, com teto de
+  queda `vy >= -900`; `j.y += vy * dt`. Altura do pulo
+  ~215px, tempo no ar ~1,1s: alcança **~218px andando e
+  ~335px correndo** — por isso buraco/espinho tem no máximo
+  **220px** (antes o pulo alcançava ~149px e o buraco tinha
+  até 280px: impossível, David viu).
+- Pouso: descendo (`vy <= 0`) e `j.y <= altura do chão`
+  (chão normal ou topo de bloco) → `j.y = chão`, `vy = 0`,
+  `noChao = true` e grava o ponto seguro (`seguroX`).
+  Sobre buraco não tem chão (`chaoEm` falso): continua caindo
+  e, passando de `y < -260`, volta ao ponto seguro sem perder
+  ponto. Espinho no chão idem: volta pra antes dele.
+- Bater a cabeça subindo (`vy > 0`) em bloco quebra o bloco e
+  `vy = -60` (começa a cair). Pisar em inimigo caindo
+  (`vy < 0` por cima) derruba o inimigo e quica `vy = 420`.
+  Bater só acerta inimigo **na frente** (`sign(dx) === dir`).
+- Folga de toque no A12: **coyote** (pular até 0,12s depois de
+  sair da borda ainda pula) e **buffer** (apertar Pular até
+  0,15s antes de pousar pula ao pousar). Sem isso o pulo
+  "não responde" no dedo.
+- Combo não confunde com pulo: joystick pra baixo
+  (`joy.y > 0,55`) + Pular é o sinal do cajado (cobra), não
+  pula; agachar só no chão. Botão de ação dispara no
+  `pointerdown` (pular/bater na hora), segurar só vale pra
+  correr/agachar — soltar sempre desliga.
+- Viúva não tem plataforma: o Pular dela é visual (0,45s,
+  sobe ~34px em curva seno e volta), sem mudar posição nem
+  colisão da casa. Não copiar gravidade pra jogo de casa, nem
+  pulo visual pra jogo de plataforma.
+
+**Articulação do personagem (andar desenhado)**
+
+- `passo` só acumula andando (`dt*9` andando, `dt*13`
+  correndo); parado, o corpo para junto — nada de perna
+  mexendo no lugar.
+- Balanço `sin(passo)`: pernas em oposição (`+balanço` /
+  `-balanço`), braços ao contrário das pernas, barra do
+  vestido balança junto na Viúva. Amplitude pequena (5–7px):
+  articulação visível sem virar boneco de posto.
+- Estados mudam a articulação, não o desenho inteiro:
+  agachado baixa o corpo, atacando estende o braço da frente,
+  braços pra cima no louvor/praga, ajoelhada na oração,
+  carregando vasilha/bebê no lado da frente (`dir`).
+- Sombra elíptica no chão embaixo do personagem (na Viúva ela
+  fica no chão enquanto o corpo sobe no pulo visual); respiro
+  leve parado; `prefers-reduced-motion` zera balanço/respiro.
+- Personagem ilustrado (túnica com degradê/dobras, rosto,
+  cabelo/barba/véu com volume) desenhado em canvas leve, sem
+  baixar imagem e sem biblioteca — articulação é conta, não
+  arquivo pesado, pra fluir no A12.
 
 ### Jogos novos bugados — tela cheia/central (David, 28/12/2026)
 
@@ -198,7 +394,7 @@ defeito no aparelho:
 7. **Sair**: `fecharInterno` remove a tela do `body`, limpa
    timers/listeners e chama `aoSair` uma vez; reentrar monta tela
    nova limpa (teste de entrada cobre capa → intro → partida →
-   Menu Cristão → sair → reentrar → voltar nos 13 ativos).
+   Menu Cristão → sair → reentrar → voltar nos 14 ativos).
 
 Conferido e alinhado em 28/12/2026: Pedras, Quem Sou Eu, Mapa e
 Cartas tiraram o `height:100dvh` (Cartas também os hacks de
@@ -210,8 +406,14 @@ eram `inset:0` (fullscreen deitado só no joystick deles).
 - **Mesa redonda padrão**, proporcional à tela: painel quadrado
   `min(100%,420px)`, mesa central de 54% com ícone do jogo + "SALA",
   **só as cadeiras da sala** (4 mostra 4, 8 mostra 8, 10 mostra 10).
-- **Sentar automático** ao conectar (anfitrião, convidado, Belém/Nazaré);
-  tocar lugar vazio troca; tocar no próprio levanta e não senta sozinho.
+- **Sentar direto na mesa ao entrar na sala** (sentar automático):
+  escolheu a sala na intro (Belém/Nazaré, Salas, Criar sala ou
+  convite), já senta numa cadeira livre sem precisar tocar em
+  cadeira nenhuma — vale pra anfitrião e convidado. Isso não
+  pula a intro: entrada é sempre pela intro (acima); o "direto"
+  é não ficar em pé esperando toque depois de entrar. Tocar
+  lugar vazio troca de cadeira; tocar no próprio levanta e não
+  senta sozinho de novo.
 - Salas criadas são **públicas, sem código**; opção de **trancar com
   senha** (cadeado aberto/fechado + "Sala pública/trancada"; tirar senha é
   lixeira pequena desenhada). Convite de amigo entra direto.
@@ -226,14 +428,34 @@ eram `inset:0` (fullscreen deitado só no joystick deles).
 - Aba Jogos limpa: carrosséis **Jogando e aprendendo** (solo de
   ensino: Fugindo do Egito e A Viúva e o Azeite restaurados
   28/12/2026 — 2D leve em canvas, sem Three.js — Casais da
-  Arca, OvelhaDoku, Pedras da Fé, Quem Sou Eu Bíblico e Mapa
-  Bíblico), **Arcade** (jogos de sala: Infiltrado, Desenho,
+  Arca, OvelhaDoku, Pedras da Fé, Quem Sou Eu Bíblico, Mapa
+  Bíblico, Cartas Bíblicas e Siga o Profeta), **Arcade** (jogos
+  de sala: Infiltrado, Desenho,
   Stop, Uno, Salve a Ovelha) e **Manutenção** (5 de joystick
   pesados: capa/intro ficam,
   Jogar vira "Em manutenção", Baixar visível desabilitado),
   Salão de Jogos
   recolhido por padrão, capa
   lateral só centraliza (nunca abre), sem linha/letrinhas/pontos no topo.
+
+- **Pulo do Egito pulável de verdade (David, 28/12/2026)**: buraco/
+  espinho no máximo 220px, pulo alcança andando (~218px) e sobra
+  correndo, com folga de toque (coyote na borda + buffer antes de
+  pousar). Antes o pulo andando alcançava ~149px e o buraco tinha
+  até 280px: impossível pular.
+- **Mãe de Moisés não cruza o rio (David, 28/12/2026)**: ela para
+  na beira, solta o cesto e a fase finaliza ali — nada de andar em
+  cima da água até o fim do mapa.
+- **Fases do Egito em tamanho ideal (David, 28/12/2026)**: 9.500–
+  13.000px (andando ~1min, correndo ~40s por fase); antes 18–26 mil
+  era comprida demais. Personagem ilustrado (sombra, túnica com
+  degradê/dobras, rosto/cabelo/barba com volume) e narrador sempre
+  na voz suave da matriz.
+- **Egg sem narração (David, 28/12/2026)**: easter egg não é
+  narrado nem anunciado na história; só aviso visual curto + som.
+- **Mão de Deus ao enrolar (David, 28/12/2026)**: no Egito, 10s sem
+  andar faz a mão de Deus nas nuvens aparecer indicando o caminho
+  (mesma arte do Siga o Profeta), em todas as fases; andou, some.
 
 ## Pause / Menu Cristão (não pode bugar em nenhuma situação)
 
@@ -291,6 +513,52 @@ eram `inset:0` (fullscreen deitado só no joystick deles).
   jogos visíveis ao entrar na aba Jogos, carregamento com limite de tempo
   e erro claro com voltar — **nunca tela branca**. Sem animações infinitas
   decorativas pesadas; respeitar `prefers-reduced-motion`.
+
+### Fluidez, estilo, capa, imagens e itens — modelo conferido (David, 28/12/2026)
+
+Conferência da matriz pra ninguém pesar o app nem quebrar o
+visual mexendo "pra fluir": fluidez é **só por baixo dos panos**,
+sem remover design de nenhuma aba, sem mudar visual nem
+mecânica fora do pedido.
+
+- **Fluidez no A12**: jogo (`jogo-*.js`) **não** entra na abertura
+  nem no cache essencial do SW — carrega sob demanda ao tocar e
+  só baixa pra offline se tocar em **Baixar jogo**. As **capas**
+  são a exceção de propósito: `capas-jogos.js` vem na abertura
+  pra foto bonita já estar na grade ao entrar em Jogos, sem
+  esperar carregar nem trocar desenho; por isso capa é leve e
+  comprimida, e não se pendura imagem pesada nela. Tela parada
+  (pause/mapa/painel) não redesenha atrás; grade/lista redesenha
+  só a casa que mudou; efeito só com `transform`/`opacity`, sem
+  blur animado, partícula infinita nem biblioteca nova; canvas
+  2D leve com DPR contido no celular fraco.
+- **Estilo**: ilustração bonita na pegada da entrada do app
+  (azul-marinho/dourado, busto grande expressivo nas cartas/
+  personagens), tema próprio de cada jogo dentro do padrão da
+  rede, slogan dentro da arte, **sem emoji** no lugar de desenho
+  e sem desenho genérico fraco onde o David pediu ilustração.
+  Esboço mostrado é fiel ao que vai subir; visual novo só depois
+  do aval dele.
+- **Capa**: quadro exato **288×475**, preenche o card inteiro sem
+  faixa preta, sem cortar nem esticar a arte, **logotipo Rede
+  Cristã no topo** sem cobrir o título e sem duplicar quem já
+  traz na arte (detalhe nos dois itens abaixo). Capa nova já
+  nasce assim, leve, e entra em `capas-jogos.js` no mesmo pacote.
+- **Imagens**: analisar e **reaproveitar** arte já gerada antes
+  de criar (folhas das Cartas servem Quem Sou Eu, por exemplo);
+  comprimir **sem mexer no desenho** — sem mudar visual, corte
+  ou filtro, e sem borrar a ponto de ficar ruim no celular.
+  Personagem/carta em folha única comprimida dentro do arquivo
+  do jogo sob demanda, recorte por `background-position`: nada
+  de baixar imagem por carta/personagem, nada forçado na
+  abertura. Imagem nova pesada não entra no cache essencial.
+- **Itens**: jogo com item/carta/peça/poder com efeito tem botão
+  **Itens** em balão transparente sobre a arte da intro, galeria
+  reaproveitando o que o jogo já tem e **bio ao tocar**, mesmo
+  caminho no Menu Cristão e nas Regras, sem duplicar galeria.
+  Jogo sem item com efeito não ganha o botão. Item novo nasce
+  com ilustração no estilo, bio do efeito real e entrada na
+  galeria — item sem bio não entra.
 - **Capa preenche o card inteiro sem cortar** (David, 28/12/2026:
   "capas só Cartas preenche certo design"; Quem/Pedras com faixas
   pretas cima/baixo): toda capa em `capas-jogos.js` no quadro exato
@@ -301,6 +569,14 @@ eram `inset:0` (fullscreen deitado só no joystick deles).
   própria arte ampliada, desfocada e colorida (sem faixa preta);
   `object-fit:cover` no quadro de mesma proporção preenche sem corte.
   Capa nova já nasce 288×475.
+- **Logotipo Rede Cristã no topo de toda capa** (David, 28/12/2026:
+  a maioria das capas não tinha o logotipo; colocar em cima e dar uma
+  atualizada nas capas da aba Jogos): capa sem logotipo ganha faixa
+  azul-marinho/dourada no topo com o emblema (livro + cruz) e
+  "REDE CRISTÃ", arte inteira abaixo da faixa sem cobrir o título do
+  jogo; capa que já traz o logotipo na arte (Quem Sou Eu, Mapa,
+  Cartas) fica como está, sem duplicar. Capa nova já nasce com o
+  logotipo no topo.
 - Intro do app: só a arte nova (emblema cruz dourada e pomba), sem
   elemento antigo por cima, sem "CARREGANDO" fantasma, proporcional no
   PC. Ícone novo em todos os lugares; se o Android segurar o antigo,
@@ -363,6 +639,13 @@ partida, final, chat e teclado sem deslocar/cortar/sumir, tamanho
 celular em pé, estilo e slogan na arte, só primeiro nome, sair do
 app e voltar permanece no jogo/fase, recipiente do jogo nunca
 escondido ao montar, snapshot antigo/quebrado nunca congela a tela,
+narrador na voz suave e personagens com narradores secundários
+próprios (3 vozes no mínimo em jogo de história), joystick só em
+jogo de virar tela e nunca preso (solta em up/cancel/blur/pause),
+sinais do joystick/física/pulo/articulação pelo modelo construído
+(nunca andar pro lado errado, pulo alcança o buraco), sentar
+direto na mesa ao entrar na sala (sem pular a intro), carta nova
+com selo NOVA só na primeira vez da conta,
 canal de sala criado uma vez só (intro não assina o canal da sala;
 "N dentro" vem do diretório de salas) e toda espera de rede com
 teto e erro claro com voltar. Jogo que congelar/invisível entra em
@@ -416,11 +699,18 @@ sem passar em todos os itens, não sobe; segura local e junta.
    "Em manutenção" desabilitado, Baixar visível sem funcionar,
    convite/Salão/marcador/snapshot não entram na sala interditada.
 5. **Mesa**: redonda padrão proporcional, só as cadeiras da sala,
-   sentar automático, esferas de quantos jogadores alinhadas,
-   só primeiro nome, caixa de texto no limite de baixo.
+   sentar direto/automático ao entrar na sala (sem tocar em
+   cadeira e sem pular a intro), esferas de quantos jogadores
+   alinhadas, só primeiro nome, caixa de texto no limite de baixo.
 6. **Tela/estilo/slogan**: celular em pé primeiro, arte temática
    com slogan dentro, sem emojis na intro/lobby/menu, tema leve
    só no fundo, nada estoura a largura, conteúdo alto e alinhado.
+   Capa 288×475 preenchendo o card com logotipo no topo, imagens
+   reaproveitadas/comprimidas sem mexer no desenho dentro do
+   arquivo sob demanda, itens com galeria + bio quando o jogo
+   tem item com efeito, e fluidez só por baixo dos panos (nada
+   pesado na abertura além das capas, efeito só
+   `transform`/`opacity`).
 7. **Canal observador (causa do congelamento)**: observador da
    intro **não pode congelar a entrada**. Se assinar o mesmo canal
    da sala, entrar espera a remoção (`removeChannel` é assíncrono,
@@ -441,7 +731,7 @@ sem passar em todos os itens, não sobe; segura local e junta.
     partida; solo: intro → partida → pause), incluindo canal já
     assinado, snapshot pendente e sala antiga. `node --check` em
     tudo que foi tocado. Sem simulação, não publica. Teste
-    repetível dos 12 ativos (capa → intro → partida → sair →
+    repetível dos 14 ativos (capa → intro → partida → sair →
     reentrar): `testes/entrada-7-arcade.js` (instruções no topo
     do arquivo). Sair tem que **remover a tela do jogo** e a
     biblioteca voltar com a capa — Desenho/Uno/Salve não
@@ -450,6 +740,13 @@ sem passar em todos os itens, não sobe; segura local e junta.
 11. **Segurar e juntar**: publicar só quando o David mandar, numa
     atualização só, conferindo a `main` antes (outro Muse pode
     ter publicado) e verificando versão/SW depois do merge.
+12. **Estilo Mario/carro**: jogo lateral novo segue o modelo
+    construído do Siga o Profeta (formação da fase, `chaoEm`
+    único, rampa colada em toda lacuna 150–225px, moedas na
+    altura do personagem pegando a maioria, sem comando fica
+    parado, seta só inclina no ar até 90°, nitro/vida fluida,
+    mão de Deus na placa, narrador suave) — simulação com robô
+    terminando as fases antes de subir.
 
 **Referências certas**: OvelhaDoku (solo: regras visuais, layout,
 pause, vitória enxuta) e Infiltrado (sala: intro, mesa, primeiro
@@ -498,10 +795,23 @@ botões que saem fazem o resto descer e a arte ficar maior.
 
 - **Carta**: uma por vez no meio da tela, figura ilustrada bem
   desenhada no estilo da arte aprovada, **apenas o nome** em cima,
-  selo **NOVA** quando é nova. Embaixo da figura: quem ele era,
-  o que ele tinha que fazer (missão), poderes etc. e o versículo
-  com caminho pra pesquisar. Sem força/número de poder de jogo:
+  selo **NOVA** quando é nova. Embaixo da figura, as **3 opções
+  com destaque e textos alinhados** (David, 28/12/2026): cada uma
+  em caixinha própria com borda dourada, rótulo dourado em coluna
+  fixa e texto começando sempre no mesmo ponto — **Quem era**,
+  **Missão** e **O que fez** (não é "Poder"). Depois o versículo:
+  **clicar no versículo abre a caixa de texto pra ler junto** com
+  a carta (David, 28/12/2026), sem sair pra aba Bíblia — dentro
+  da caixa fica o Abrir na Bíblia. Sem força/número de poder:
   é pra ensinar. Nomes na sequência bíblica.
+- **Carta nova de verdade**: selo **NOVA** só quando a conta
+  ainda não tinha aquela carta (quantidade 0 antes de abrir/
+  receber); repetida pode vir, mas vem **sem** selo NOVA.
+  Carta nova entrando no jogo nasce completa: nome na lista da
+  raridade e na sequência bíblica, figura ilustrada na folha,
+  Quem era/Missão/O que fez, versículo e entrada na distribuição
+  (ou egg, se for secreta além das 100) — nunca carta sem
+  ilustração nem fora do álbum sem ser secreta.
 - **Pacote**: pacotinho top igual ao da arte (azul Comum, roxo
   Especiais), toque para abrir, mostra abrindo antes de revelar.
   Pacote **inteiro visível**, sem cortar o fim, e **sem escrita
@@ -606,6 +916,17 @@ Reis e rainhas que David não tinha citado entraram nas Comuns: Faraó, Saul, Da
   pause/play, próxima e **canguru 🦘 de pular anúncio** do
   YouTube no lugar do antigo botão de recolher. Pause, pular
   faixa e voltar continuam como estavam.
+- **Canguru com cronômetro (David, 28/12/2026):** anúncio
+  pulável libera após **5s** — até lá o canguru fica **sem
+  cor com cronômetro em cima** (5s, 4s, 3s...); zerou, o
+  cronômetro sai, o canguru **acende a cor** e clicar pula.
+  Anúncio que não pula (bumper de até 6s, ou salto pro fim
+  que o player não aceita) fica sem cor contando o tempo
+  restante. Sem anúncio, canguru sem cor e sem clique falso.
+  A API do YouTube não tem pular oficial: pular é detectar o
+  anúncio pelo `video_id` diferente do louvor, acelerar e
+  buscar o fim, com nova tentativa; se não pegar, volta sem
+  cor contando o restante (não fingir que pulou).
 
 ## Siga o Profeta — carro 2D (David, 28/12/2026)
 - Esboço ilustrado aprovado por David ("Gostei do designe",
@@ -626,3 +947,142 @@ Reis e rainhas que David não tinha citado entraram nas Comuns: Faraó, Saul, Da
   Pouso bonito após inclinar enche um pouco do nitro.
 - Canvas 2D leve (DPR 1), deitado igual Egito/Viúva, arquivo
   sob demanda; capa/intro recortadas do esboço aprovado.
+- Correção do David no A12 (28/12/2026): design fiel ao esboço
+  aprovado (jipe aberto, vila, oliveiras, rampa de madeira,
+  moedas com estrela, botões desenhados sem emoji); **mão de
+  Deus realista saindo das nuvens apontando** (recorte do
+  esboço) sobre a placa da fase; **sem acelerar o carro fica
+  parado** (não desce sozinho na ladeira); moedas na altura do
+  carro e em arco baixo sobre a lacuna, pra pegar a maioria;
+  toda lacuna tem rampa de madeira colada antes, largura
+  contida e pouso nivelado, pra pular certinho. Narrador na
+  voz suave da matriz.
+- Sair e voltar (snapshot) no Carro: fullscreen na tela do
+  jogo e trava deitado depois; se o Chrome recusar sem toque,
+  mostra "Toque para voltar deitado" e pausa em pé, nunca
+  joga em pé cortado.
+
+### Modelo construído — jogo estilo Mario (carro/plataforma lateral)
+
+Estilo inventado com o David e já corrigido no A12: jogo novo
+nesse estilo (andar/correr de lado, fase comprida, rampa,
+lacuna, moeda) nasce copiando esta formação do Siga o Profeta
+(`jogo-carro.js`), não inventando física do zero.
+
+**Formação da fase (gerarFase, determinística por fase):**
+- Terreno é uma linha de pontos a cada 170px, altura variando
+  suave (clamp -150..120), comprimento 5200 + 450 por fase;
+  começo e fim planos (500px) pra largar/chegar sem cair.
+  Mesma fase = mesmo terreno sempre (semente fixa por fase),
+  pra snapshot/continuar cair no mesmo lugar.
+- `chaoEm(x)` é a verdade do chão: devolve a altura do solo
+  naquele x ou `null` dentro de lacuna. Física e desenho leem
+  só dele — nunca duas contas de chão diferentes.
+- Lacuna: 2 + fase/2 por fase, largura contida 150–225px
+  (mais que isso não pula certinho), **rampa de madeira
+  colada antes de toda lacuna** (252px, sobe 92px em curva
+  seno) e trecho nivelado antes/depois (pouso na mesma altura
+  da saída). Lacuna sem rampa ou com outro lado mais alto =
+  bug que o David já viu, não repetir.
+- Moedas: 20 por fase espalhadas pelo comprimento inteiro,
+  fileira na altura do carro (~84px acima do chão) e arco
+  baixo sobre a lacuna seguindo a trajetória do salto;
+  coleta com ímã leve (70×82px). Moeda alta demais = só 6 de
+  20 na fase 1, já corrigido: tem que dar pra pegar a maioria
+  (robô de teste pega 17–19/20 sem perder vida).
+- Visual estilo Mario bíblico: céu, nuvens, montanhas em
+  camadas (parallax), vila, oliveiras, estrada de chão/barro
+  com grama, terra com estratos, placa de madeira com cruz
+  antes da lacuna, bandeira de chegada. Canvas 2D leve
+  (DPR 1), desenho por código, sem baixar imagem pesada;
+  personagem/veículo ilustrado no canvas (jipe aberto,
+  profeta dirigindo, bandeirinha com cruz, poeira).
+
+**Física (passo(dt), tudo por dt com teto):**
+- No chão: acelerar +640px/s², freio/ré -540, nitro +950
+  (consome 38/s), arrasto leve, ladeira empurra só com
+  velocidade (|vx|>30: -sin(inclinação)*380). Velocidade
+  clamp -330..780. **Sem comando = parado**: freio de mão
+  suave zera vx e o carro NÃO desce sozinho na ladeira
+  (correção do David; carro andando sem acelerar é bug).
+- Inclinação do chão sai de `chaoEm(x±42)` (atan2) e o carro
+  gira suave até ela; subida íngreme batendo rápido
+  (|inclinação|>1,05 e |vx|>330) tira 1 de vida.
+- Sair do chão: borda/lacuna com vx>170 vira salto com
+  vy=-clamp(vx*0,58, 300, 480) — é a rampa que lança; crista
+  em velocidade também lança. No ar: gravidade 1280px/s²,
+  acelerar/freio ainda empurram pouco (±170), nitro +620.
+- Setas só no ar: esquerda empina, direita afunda a frente,
+  velocidade angular ±5,2 rad/s², clamp ±3,4, ângulo até
+  ±90°; no chão seta não faz nada (desenho do David).
+- Pouso: compara ângulo com a inclinação do chão — de teto
+  (diferença >1,35) tira 1 e freia; queda de >330px ou
+  vy>980 tira 2; giro bonito no ar (>0,7 rad) pousando certo
+  enche +22 de nitro. Cair na lacuna tira 2 e volta pra
+  antes dela, parado. Vida = fluido vermelho 10 níveis sem
+  número; zerou, quebra e tenta de novo.
+- Nitro: galão circular transparente acima do acelerador
+  enchendo azul; enche sozinho devagar (3,2/s), +4 por moeda,
+  +22 pouso bonito; começa 35. Controles dois dedos com
+  `pointerId` próprio (setas esquerda, pedais direita),
+  soltam em up/cancel/pause/sair — nunca preso, igual joystick.
+- HUD do esboço: mão de Deus realista nas nuvens + placa
+  "Siga o profeta — Fase N" no canto esquerdo, vida fluida,
+  moedas 0/20, pause ⋮; narrador voz suave da matriz no
+  início/fim com referência; snapshot guarda fase/x/moedas/
+  vida/nitro e sair/voltar permanece (deitado pelo segredo
+  acima, código de deitar só em jogo de virar tela).
+
+## Segredo: sair e voltar deitado (David, 28/12/2026)
+
+- **O problema:** sair do app e voltar restaura o jogo deitado
+  (snapshot) **sem toque nenhum**, e o Chrome só aceita
+  `requestFullscreen` + `screen.orientation.lock('landscape')`
+  com **gesto do usuário** (ativação transitória). Sem gesto o
+  fullscreen é recusado, o lock não pega e o jogo abre **em pé**
+  com o aviso "Vire o celular de lado" — foi o que o David viu
+  no Fugindo do Egito. Não é bug do snapshot nem do resize:
+  é regra do navegador, não tem como forçar sem toque.
+- **A solução (todos os jogos deitados):** o aviso de virar é um
+  **botão "Toque para voltar deitado"** — o toque nele é o gesto
+  que libera: fullscreen na tela do jogo e, **na promessa dele**
+  (nunca em `setTimeout` solto de 350ms, que perde o gesto e o
+  lock), travar `landscape`, depois recalcular o tamanho.
+  Entrando pelo toque em Jogar o mesmo caminho já deita direto.
+- Vale pra **todos os deitados**: Siga o Profeta, Fugindo do
+  Egito, A Viúva e o Azeite e os de joystick em manutenção
+  (Ministério de Jesus, Deus escolhe Davi/Fugindo de Saul,
+  Davi contra o Gigante, De dois em dois). Jogo deitado novo
+  nasce com `tentarDeitado()` + botão, nunca só com texto.
+- Voltar do fundo sem fechar o app: fullscreen também cai;
+  no `visibilitychange` visível recalcula e o botão reaparece
+  se estiver em pé. Em pé o jogo não anda cortado atrás do aviso.
+- **Deitar é SÓ dos jogos de virar tela (David, 28/12/2026):**
+  `tentarDeitado()`/fullscreen/`orientation.lock('landscape')`
+  só existem nos jogos deitados (joystick/carro: Egito, Viúva,
+  Siga o Profeta e os 5 em manutenção). Jogo em pé (solo, sala,
+  cartas) **nunca** trava orientação nem força fullscreen —
+  senão todos voltam virados/dobrados ao sair e voltar. Ao sair
+  de jogo deitado, `exitFullscreen` + `orientation.unlock()`
+  sempre, pra não prender o resto do app deitado.
+
+## A Viúva e o Azeite — tela marrom e vozes (David, 28/12/2026)
+
+- **Tela marrom (causa):** o passo de apresentação da fase não
+  tem `id`; `atoresCutscene`/`desenharCasa` liam `passo.id.indexOf`
+  sem guarda, o quadro quebrava antes de desenhar e a tela
+  congelava no fundo marrom. Regra: passo de cutscene sem `id`
+  é normal — sempre `(passo.id||'')`; e o loop do quadro nunca
+  morre por erro de um quadro (try/catch + próximo rAF sempre).
+- **Voltar em pé:** botão "Toque para voltar deitado" aparece
+  sempre que largura < altura (conferido de novo 150/600/1400ms
+  após entrar/voltar, porque a rotação assenta depois), acima
+  do diálogo.
+- **Vozes dos personagens:** não é um narrador só lendo tudo.
+  Narrador = voz suave da matriz; cada personagem fala com a
+  sua voz no aparelho — viúva feminina (pitch 1.12), credor
+  grave (0.72), Eliseu calmo (0.82), filhos jovens (1.32),
+  comprador comum (0.9) — preferindo voz feminina/masculina
+  pt-BR conforme o personagem. Parece 3-4 narradores.
+  Narrativa com falas dos filhos, da viúva respondendo, do
+  comprador e do credor no fim.
