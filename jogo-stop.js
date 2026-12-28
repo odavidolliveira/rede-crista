@@ -928,7 +928,10 @@ function voltarOndeEstava(){
  salvarSnapshot();
  if(E.multi.ativo&&E.multi.canal){
   // reconecta na sala: anuncia presenca de novo; anfitriao
-  // republica a partida, convidado pede o estado atual
+  // republica a partida, convidado pede o estado atual.
+  // Sem limpar a assinatura, o anti-loop barrava o track e a
+  // presenca nunca voltava depois de esconder o app.
+  E._presencaAnunciada=null;
   anunciarPresenca();
   if(E.multi.host&&E.partida) publicarEstado();
   else if(!E.multi.host)
@@ -1356,17 +1359,20 @@ function garantirObservadoresSalas(){
  });
 }
 function pararObservadoresSalas(){
- if(!E||!E.observadoresSalas) return;
+ if(!E||!E.observadoresSalas) return Promise.resolve();
  var cliente=obterSupabase();
+ var remocoes=[];
  Object.keys(E.observadoresSalas).forEach(function(codigo){
   var canal=E.observadoresSalas[codigo].canal;
   if(!canal) return;
   try{
-   if(cliente&&cliente.removeChannel) cliente.removeChannel(canal);
+   if(cliente&&cliente.removeChannel)
+    remocoes.push(cliente.removeChannel(canal));
    else if(canal.unsubscribe) canal.unsubscribe();
   }catch(e){}
  });
  E.observadoresSalas={};
+ return Promise.all(remocoes).catch(function(){});
 }
 function garantirDiretorioSalas(){
  if(!E) return null;
@@ -1719,6 +1725,30 @@ function entrarNaSalaInterno(codigo,host,opcoes){
    'Para jogar junto é preciso estar com a sua conta da Rede aberta neste aparelho. Você pode jogar com bots agora.';
   desenhar(); return;
  }
+ if(!(opcoes&&opcoes._canaisLimpos)){
+  // Causa do congelamento (David, 28/12/2026, v1.92): os
+  // observadores da intro assinam o MESMO canal da sala
+  // (stop-PADRAO1/2). removeChannel e assincrono; criar o
+  // canal da sala na mesma hora devolvia o canal ja assinado
+  // e canal.on('broadcast') lancava erro sem protecao: o
+  // lobby aparecia "Falando/conectando" e nunca assinava,
+  // sem timer de falha. Espera a remocao (teto 1,5s) antes.
+  var sessaoEntrada=E;
+  E.avisoSala='Falando com o servidor da Rede... 🙏';
+  desenhar();
+  var limpezas=[];
+  try{ limpezas.push(pararObservadoresSalas()); }catch(e){}
+  try{ limpezas.push(sairDaSala()); }catch(e){}
+  var seguirEntrada=function(){
+   if(E!==sessaoEntrada) return;
+   entrarNaSalaInterno(codigo,host,
+    Object.assign({},opcoes,{_canaisLimpos:true}));
+  };
+  Promise.race([Promise.all(limpezas),
+   new Promise(function(res){ setTimeout(res,1500); })])
+   .then(seguirEntrada,seguirEntrada);
+  return;
+ }
  pararObservadoresSalas();
  sairDaSala();
  var padrao=salaPadraoPorCodigo(codigo);
@@ -1780,11 +1810,15 @@ function entrarNaSalaInterno(codigo,host,opcoes){
   desenhar(); return;
  }
  E.multi.canal=canal;
- var sessao=E, respondeu=false;
+ var sessao=E, respondeu=false, ligouTudo=true;
+ var ligarBroadcast=function(evento,fn){
+  try{ canal.on('broadcast',{event:evento},fn); return true; }
+  catch(e){ return false; }
+ };
  try{ canal.on('presence',{event:'sync'},function(){
   if(E===sessao&&E.multi.canal) atualizarPresenca();
  }); }catch(e){}
- canal.on('broadcast',{event:'estado'},function(msg){
+ ligouTudo=ligarBroadcast('estado',function(msg){
   if(E!==sessao||E.multi.host) return;
   var novo=msg&&msg.payload;
   if(!novo) return;
@@ -1806,16 +1840,16 @@ function entrarNaSalaInterno(codigo,host,opcoes){
   desenhar();
   registrarProgressoFim();
  });
- canal.on('broadcast',{event:'chat'},function(msg){
+ ligouTudo=ligarBroadcast('chat',function(msg){
   var p=msg&&msg.payload;
   if(E!==sessao||!p||p.id===E.multi.meuId) return;
   adicionarMensagemChat(p,false);
  });
- canal.on('broadcast',{event:'acao'},function(msg){
+ ligouTudo=ligarBroadcast('acao',function(msg){
   if(E!==sessao||!E.multi.host) return;
   receberAcao(msg&&msg.payload);
  });
- canal.on('broadcast',{event:'lobby'},function(msg){
+ ligouTudo=ligarBroadcast('lobby',function(msg){
   var p=msg&&msg.payload;
   if(E!==sessao||E.multi.host||!p) return;
   if(p.de&&E.multi.hostId&&p.de!==E.multi.hostId) return;
@@ -1824,9 +1858,26 @@ function entrarNaSalaInterno(codigo,host,opcoes){
   if(typeof p.completarBots==='boolean') E.completarBots=p.completarBots;
   if(E.modo==='lobby') desenhar();
  });
- canal.on('broadcast',{event:'voz'},function(msg){
+ ligouTudo=ligarBroadcast('voz',function(msg){
   if(E===sessao) receberSinalVoz(msg&&msg.payload);
  });
+ if(!ligouTudo){
+  // Canal reaproveitado ja assinado: remove e tenta uma vez
+  // com canal limpo; se falhar de novo, volta pra intro com
+  // aviso claro. Nunca lobby congelado sem responder.
+  if(opcoes&&opcoes._tentouCanal){
+   sairDaSala(); E.modo='inicio';
+   E.avisoSala='Não consegui abrir a sala agora. Tente de novo ou jogue com bots.';
+   desenhar(); return;
+  }
+  var sessaoRetry=E;
+  Promise.resolve(sairDaSala()).catch(function(){}).then(function(){
+   if(E!==sessaoRetry) return;
+   entrarNaSalaInterno(codigo,host,Object.assign({},opcoes,
+    {_canaisLimpos:false,_tentouCanal:true}));
+  });
+  return;
+ }
  var timerFalha=setTimeout(function(){
   if(E!==sessao||respondeu) return;
   respondeu=true; sairDaSala(); E.modo='inicio';
@@ -2067,10 +2118,12 @@ function sairDaSala(){
   try{ if(canal.untrack) canal.untrack(); }catch(e){}
   var cliente=obterSupabase();
   try{
-   if(cliente&&cliente.removeChannel) cliente.removeChannel(canal);
+   if(cliente&&cliente.removeChannel)
+    return cliente.removeChannel(canal).catch(function(){});
    else if(canal.unsubscribe) canal.unsubscribe();
   }catch(e){}
  }
+ return Promise.resolve();
 }
 function sentadosDaSala(){
  return E.multi.presenca.filter(function(p){
