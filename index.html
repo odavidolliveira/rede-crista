@@ -14381,6 +14381,19 @@ window.addEventListener('pagehide',()=>{
 const JOGOS_EM_ATUALIZACAO={escolhe:1,golias:1,davi:1,jesus:1,
  arca:1};
 window.RC_JOGOS_EM_ATUALIZACAO=JOGOS_EM_ATUALIZACAO;
+// Acesso interno do criador (David, 28/12/2026): jogo em
+// Manutencao continua congelado pro publico, mas a conta do
+// criador (@odavidolliveira, ehCriador) entra, joga e baixa
+// pra testar o design de verdade. Categoria/carrossel nao
+// mudam e convite pro publico segue fechado.
+function jogoBloqueadoManutencao(id){
+ return !!JOGOS_EM_ATUALIZACAO[id]&&
+  !(typeof ehCriador==='function'&&ehCriador());
+}
+window.RC_JOGO_BLOQUEADO_MANUTENCAO=jogoBloqueadoManutencao;
+window.RC_EH_CRIADOR=function(){
+ return typeof ehCriador==='function'&&ehCriador();
+};
 const ARQUIVOS_JOGOS={
  jesus:['jogo-jesus.js','abrirJogoJesus'],
  escolhe:['jogo-davi.js','iniciarJogoDavi3D'],
@@ -14464,7 +14477,7 @@ function preCarregarJogo(id,avisosCriador){
  // moram no jogo-jesus.js e so a conta do David pre-carrega
  // esse arquivo para le-los no Perfil; o jogo segue suspenso.
  const contaPre=(typeof contaAtual==='function')?contaAtual():null;
- if(JOGOS_EM_ATUALIZACAO[id]&&!(avisosCriador&&id==='jesus'&&
+ if(jogoBloqueadoManutencao(id)&&!(avisosCriador&&id==='jesus'&&
     contaPre&&contaPre.usuario==='odavidolliveira')) return;
  // Segundo plano, sem travar a tela: quando a pessoa apertar
  // Jogar, o arquivo ja esta interpretado.
@@ -14494,7 +14507,7 @@ function preCarregarJogosSalas(){
  if(!abaJogos||!abaJogos.classList.contains('active')) return;
  preCargaSalasIniciada=true;
  const fila=['infiltrado','desenho','stop','uno','salve','arca']
-  .filter(id=>!jogoJaCarregado(id)&&!JOGOS_EM_ATUALIZACAO[id]);
+  .filter(id=>!jogoJaCarregado(id)&&!jogoBloqueadoManutencao(id));
  const proximo=()=>{
   if(document.hidden){ setTimeout(proximo,1500); return; }
   const id=fila.shift(); if(!id) return;
@@ -14598,7 +14611,7 @@ function abrirJogoDavi3D(id,fase,opcoes){
  // Suspenso (Em manutencao): nunca entra direto na partida.
  // Os solo mostram a intro do index; arca mostra a intro de
  // salas do proprio arquivo, sem sala de convite/salao.
- if(JOGOS_EM_ATUALIZACAO[id]){
+ if(jogoBloqueadoManutencao(id)){
   if(id!=='arca'){ abrirTelaJogo(id); return; }
   if(opcoes&&opcoes.sala) opcoes={...opcoes,sala:null};
  }
@@ -15211,7 +15224,7 @@ function criarBotaoBaixarJogo(id){
  const texto=document.createElement('span');
  texto.textContent='Baixar jogo';
  botao.append(icone,texto);
- if(JOGOS_EM_ATUALIZACAO[id]){
+ if(jogoBloqueadoManutencao(id)){
   // Suspenso (David, 27/12/2026): o botao de baixar fica
   // visivel na intro, mas sem funcionar enquanto o jogo
   // estiver em manutencao. Reativar (tirar da lista) volta
@@ -15326,7 +15339,7 @@ window.RC_BAIXAR_JOGO={criarBotao:criarBotaoBaixarJogo,
 function iniciarJogoDireto(id,reiniciar){
  // Suspenso: so a intro, nunca a partida (arca segue para a
  // intro de salas dela em abrirJogoDavi3D).
- if(JOGOS_EM_ATUALIZACAO[id]&&id!=='arca'){
+ if(jogoBloqueadoManutencao(id)&&id!=='arca'){
   abrirTelaJogo(id); return;
  }
  pararMusicaStartJogo(true);
@@ -15369,7 +15382,7 @@ async function jogarDaTelaJogo(id,reiniciar){
   voltar.onclick=()=>fecharTelaJogo(true);
   aviso.appendChild(voltar);
  };
- if(id!=='arca'&&JOGOS_EM_ATUALIZACAO[id]){
+ if(id!=='arca'&&jogoBloqueadoManutencao(id)){
   mostrarAviso((caixa)=>{
    const pp=document.createElement('p');
    pp.textContent='Em manutenção'; caixa.appendChild(pp);
@@ -15578,7 +15591,7 @@ function abrirTelaJogo(id){
  mostrarBibliotecaJogos(false);
  tela.hidden=false; tela.innerHTML='';
  const caixa=document.createElement('div');
- const emManutencao=!!JOGOS_EM_ATUALIZACAO[id];
+ const emManutencao=jogoBloqueadoManutencao(id);
  const entradaSolo=!!JOGOS_ENTRADA_SOLO[id]||emManutencao;
  const entradaDiretaCartas=id==='cartas'&&!emManutencao;
  // Interditado (Stop, David 28/12/2026): capa/intro ficam e
@@ -15698,7 +15711,7 @@ function abrirTelaJogo(id){
  const p0=contaAtual()?dadosJogoBiblico(id):null;
  const jogar=document.createElement('button'); jogar.type='button';
  jogar.className='jogo-tela-jogar';
- if(JOGOS_EM_ATUALIZACAO[id]){
+ if(jogoBloqueadoManutencao(id)){
   jogar.textContent='Em manutenção';
   jogar.disabled=true;
   jogar.style.opacity='.65';
@@ -15715,7 +15728,7 @@ function abrirTelaJogo(id){
  // sobre a arte, no tema do jogo, alinhado no padrao; so solo com
  // itens/poderes. A galeria/bio mora no arquivo do jogo,
  // carregado sob demanda ao tocar (nada forcado).
- if((id==='ovelhadoku'||id==='pedras')&&!JOGOS_EM_ATUALIZACAO[id]){
+ if((id==='ovelhadoku'||id==='pedras')&&!jogoBloqueadoManutencao(id)){
   const btnItens=document.createElement('button');
   btnItens.type='button';
   btnItens.className='jogo-tela-itens';
@@ -15760,7 +15773,7 @@ function abrirTelaJogo(id){
   };
   caixa.appendChild(convidar);
  }
- if(p0&&p0.faseMaxima>0&&!JOGOS_EM_ATUALIZACAO[id]){
+ if(p0&&p0.faseMaxima>0&&!jogoBloqueadoManutencao(id)){
   const reiniciar=document.createElement('button'); reiniciar.type='button';
   reiniciar.className='jogo-tela-fase1 jogo-entrada-extra';
   reiniciar.textContent=id==='jesus'?'Começar do Ano 1':id==='ovelhadoku'?'Começar do nível 1':'Começar da fase 1';
@@ -15908,7 +15921,7 @@ function salasDoSalao(){
  return todas;
 }
 async function entrarSalaSalao(sala){
- if(JOGOS_EM_ATUALIZACAO[sala.jogo]){ abrirTelaJogo(sala.jogo); return; }
+ if(jogoBloqueadoManutencao(sala.jogo)){ abrirTelaJogo(sala.jogo); return; }
  if(!contaAtual()){ irParaAba('perfil'); return; }
  if(!(await garantirMultiplayerLiberado())){
   avisoConviteJogo(textoBloqueioMultiplayer());
@@ -16111,6 +16124,7 @@ function renderizarJogoDavi(){
   'categorias:aprendendo/arcade/manutencao:'+Object.keys(JOGOS_EM_ATUALIZACAO).sort().join(','),
   'capas:'+(window.CAPAS_JOGOS_IMG?Object.keys(window.CAPAS_JOGOS_IMG).length:0),
   contaGrade?(contaGrade.id||contaGrade.usuario):'visitante',
+  (typeof ehCriador==='function'&&ehCriador())?'criador':'publico',
   bloqueadoMultiplayer()?Math.ceil((bloqueioJogos.bloqueadoAte-Date.now())/60000):0
  ].concat(Object.keys(JOGOS_BIBLICOS).map(id=>{
   if(!contaGrade) return id+':-';
@@ -16295,7 +16309,7 @@ function ordenarCapasJogos(caixa){
  ordenadas.forEach(capa=>caixa.appendChild(capa));
 }
 function rotuloEntrarJogoGiro(id){
- if(JOGOS_EM_ATUALIZACAO[id]) return 'Em manutenção';
+ if(jogoBloqueadoManutencao(id)) return 'Em manutenção';
  if((id==='infiltrado'||id==='desenho'||id==='stop'||id==='uno'||id==='salve')&&bloqueadoMultiplayer())
   return '🚫 Bloqueado';
  const snap=lerSnapshotJogo();

@@ -260,6 +260,43 @@ async function main() {
      !naCaixa('jogos-manutencao-conteudo', 'viuva'),
     'manutencao: egito/viuva fora, pesados dentro');
 
+  // ===== Acesso interno do criador em Manutencao =====
+  console.log('\nManutencao: criador acessa, publico nao');
+  ok(w.eval("jogoBloqueadoManutencao('jesus')") === false,
+    'criador: Ministerio de Jesus liberado internamente');
+  await tocarCapa('jesus');
+  const introJesusCriador = d.getElementById('jogo-tela-conteudo');
+  const jogarJesusCriador = botaoTexto(introJesusCriador, 'Jogar') ||
+    botaoTexto(introJesusCriador, 'Continuar');
+  const baixarJesusCriador = botaoTexto(introJesusCriador, 'Baixar');
+  ok(!!jogarJesusCriador && !jogarJesusCriador.disabled &&
+     !/manutenção/.test(texto(jogarJesusCriador)),
+    'criador: Jogar ativo em Manutencao');
+  ok(!!baixarJesusCriador && !baixarJesusCriador.disabled &&
+     !/manutenção/.test(texto(baixarJesusCriador)),
+    'criador: Baixar ativo em Manutencao');
+  d.querySelector('#jogo-tela-conteudo .jogo-tela-voltar').click();
+  await dormir(200);
+  w.eval("perfilNuvem={id:'u2',nome:'Publico Teste'," +
+    "usuario:'publico'};renderizarJogoDavi();");
+  await dormir(150);
+  ok(w.eval("jogoBloqueadoManutencao('jesus')") === true,
+    'publico: Ministerio de Jesus segue congelado');
+  await tocarCapa('jesus');
+  const introJesusPublico = d.getElementById('jogo-tela-conteudo');
+  const jogarJesusPublico = botaoTexto(introJesusPublico, 'Em manutenção');
+  const baixarJesusPublico = botaoTexto(introJesusPublico, 'Baixar');
+  ok(!!jogarJesusPublico && jogarJesusPublico.disabled,
+    'publico: Jogar vira Em manutencao desabilitado');
+  ok(!!baixarJesusPublico && baixarJesusPublico.disabled &&
+     /manutenção/.test(texto(baixarJesusPublico)),
+    'publico: Baixar em manutencao desabilitado');
+  d.querySelector('#jogo-tela-conteudo .jogo-tela-voltar').click();
+  await dormir(200);
+  w.eval("perfilNuvem={id:'u1',nome:'David Teste'," +
+    "usuario:'odavidolliveira'};renderizarJogoDavi();");
+  await dormir(150);
+
   // ===== Fugindo do Egito restaurado =====
   console.log('\nFugindo do Egito');
   await tocarCapa('egito');

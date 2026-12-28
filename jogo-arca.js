@@ -79,6 +79,10 @@ var TITULO='De dois em dois';
 // "Em atualizacao". Lista unica no index
 // (JOGOS_EM_ATUALIZACAO); reativar = tirar 'arca' de la.
 function emAtualizacao(){
+ // Criador acessa em Manutencao pra testar (David, 28/12/2026);
+ // pro publico continua congelado.
+ if(typeof window.RC_JOGO_BLOQUEADO_MANUTENCAO==='function')
+  return window.RC_JOGO_BLOQUEADO_MANUTENCAO('arca');
  return !!(window.RC_JOGOS_EM_ATUALIZACAO&&
   window.RC_JOGOS_EM_ATUALIZACAO.arca);
 }
@@ -2925,7 +2929,7 @@ function mostrarInicio(){
    {texto:bloqueadoMultiplayer()?'Convidar bloqueado':
      'Convidar amigos',classe:'ja-azul',
     icone:ICONE_PESSOAS,
-    desabilitado:bloqueadoMultiplayer(),
+    desabilitado:bloqueadoMultiplayer()||!!(window.RC_JOGOS_EM_ATUALIZACAO&&window.RC_JOGOS_EM_ATUALIZACAO.arca),
     fn:function(){ E.callbacks.convidarAmigos(); }}
   ]);
   cartao.appendChild(painel);
@@ -3009,7 +3013,7 @@ function mostrarEscolha(){
  if(E.callbacks.convidarAmigos) linhaBotoes(caixa,[
   {texto:bloqueadoMultiplayer()?'🚫 Convidar bloqueado':
     '👥 Convidar amigos online',classe:'ja-verde',
-   desabilitado:bloqueadoMultiplayer()||emAtualizacao(),
+   desabilitado:bloqueadoMultiplayer()||!!(window.RC_JOGOS_EM_ATUALIZACAO&&window.RC_JOGOS_EM_ATUALIZACAO.arca),
    fn:function(){
    E.callbacks.convidarAmigos();
   }}
@@ -3552,7 +3556,9 @@ function mostrarLobby(){
  }});
  linhaBotoes(caixa,botoes);
  if(E.callbacks.convidarAmigos) linhaBotoes(caixa,[
-  {texto:'Convidar amigos',classe:'ja-verde',fn:function(){
+  {texto:'Convidar amigos',classe:'ja-verde',
+   desabilitado:!!(window.RC_JOGOS_EM_ATUALIZACAO&&window.RC_JOGOS_EM_ATUALIZACAO.arca),
+   fn:function(){
    E.callbacks.convidarAmigos(E.multi.codigo,
      Math.max(1,E.multi.presenca.length));
   }}

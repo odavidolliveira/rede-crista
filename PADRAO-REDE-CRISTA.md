@@ -19,6 +19,14 @@ ele e não quebre o que já está certo nele.
   baixo dos panos, sem mudar visual nem mecânica.
 - **Segurar e subir junto**: mudanças ficam locais; publicar só quando o
   David mandar, numa atualização só (ele aprova a permissão do GitHub).
+- **Design fiel de verdade (David, 28/12/2026)**: imagem/esboço
+  bonito mostrado ao David tem que ser a **mesma coisa jogando**
+  — mesmo cenário, personagem, HUD, botões, cores e proporção
+  na tela do A12. Nada de imagem bonitona de vitrine e jogo
+  diferente ao abrir: se a implementação não alcança o esboço,
+  avisar antes e mostrar o esboço do que realmente vai rodar.
+  Jogo em Manutenção continua sendo testado pelo criador (abaixo)
+  justamente pra conferir essa fidelidade antes de liberar.
 - **Nada forçado**: plataforma leve no A12; jogo só baixa se a pessoa tocar
   em **Baixar jogo**, pra jogar offline. Nada baixa sozinho.
 - **Sem emojis** nas intros, lobby, menu e telas novas. Sem alertas nativos
@@ -696,8 +704,10 @@ sem passar em todos os itens, não sobe; segura local e junta.
    dentro da tela acompanhando o teclado, só Continuar dourado.
 4. **Jogar/baixar**: Jogar/Continuar e **Baixar jogo** só ao tocar,
    nada forçado; manutenção = capa/intro ficam, Jogar vira
-   "Em manutenção" desabilitado, Baixar visível sem funcionar,
-   convite/Salão/marcador/snapshot não entram na sala interditada.
+   "Em manutenção" desabilitado pro público, Baixar visível sem
+   funcionar, convite/Salão/marcador/snapshot não entram na sala
+   interditada — **exceto a conta do criador**, que acessa,
+   joga e baixa em Manutenção pra testar (acesso interno).
 5. **Mesa**: redonda padrão proporcional, só as cadeiras da sala,
    sentar direto/automático ao entrar na sala (sem tocar em
    cadeira e sem pular a intro), esferas de quantos jogadores
@@ -740,6 +750,11 @@ sem passar em todos os itens, não sobe; segura local e junta.
 11. **Segurar e juntar**: publicar só quando o David mandar, numa
     atualização só, conferindo a `main` antes (outro Muse pode
     ter publicado) e verificando versão/SW depois do merge.
+    Versão oficial: hoje nasceu a **v1.0** pro público (141
+    atualizações de construção até chegar nela); daqui pra
+    frente a sequência pública segue da v1.0, e número do SW
+    é interno e nunca vira nome de versão. Jogo com bug é
+    **congelado em Manutenção** até corrigir pela matriz.
 12. **Estilo Mario/carro**: jogo lateral novo segue o modelo
     construído do Siga o Profeta (formação da fase, `chaoEm`
     único, rampa colada em toda lacuna 150–225px, moedas na
@@ -747,6 +762,42 @@ sem passar em todos os itens, não sobe; segura local e junta.
     parado, seta só inclina no ar até 90°, nitro/vida fluida,
     mão de Deus na placa, narrador suave) — simulação com robô
     terminando as fases antes de subir.
+
+## Versão oficial — v1.0 nasceu hoje (David, 28/12/2026)
+
+Foram **141 atualizações para a construção do site** até chegar
+aqui: recalculando desde o começo são 141 atualizações, e a
+numeração antiga (v1.64–v1.99 e o SW interno) era só contagem
+de construção, **não versão pro público** — ela ainda não estava
+no ar pro público. **Decisão do David: hoje começa de fato a
+versão oficial, a v1.0**, liberada pro público: testes
+finalizados e matriz pronta para a criação de jogos sem bugs.
+A sequência pública segue daqui pra frente a partir da v1.0;
+o número do SW/cache (ex.: `rede-crista-v112`) é **interno e
+independente** e nunca vira nome de versão. Antes de publicar,
+conferir na matriz qual é a próxima versão e anunciar só esse
+número.
+
+**Jogo com bug é congelado**: jogo que estiver com bug entra em
+**Manutenção** e fica em manutenção (capa/intro ficam, Jogar/
+Baixar desabilitados) até ser corrigido seguindo a matriz e
+passar no teste de entrada; só então volta ativo. Da v1.0 pra
+frente segue assim: jogo novo nasce pela matriz sem bug, e o
+que bugar congela em Manutenção em vez de ficar quebrado pro
+público.
+
+**Acesso interno do criador (David, 28/12/2026)**: em
+Manutenção é congelado **pro público**, não pro criador. A conta
+`@odavidolliveira` (`ehCriador()` no index) entra, joga, baixa e
+retoma snapshot dos jogos em Manutenção pra testar design e
+correção; programação interna é `jogoBloqueadoManutencao(id)`
+(manutenção **e** não-criador) em todos os caminhos de entrada
+(carrossel, intro, Jogar, Baixar, Salão, arquivo do jogo como o
+`emAtualizacao()` do De dois em dois). O jogo **continua no
+carrossel Manutenção** e convite pro público segue fechado
+(ninguém entra por convite num jogo congelado). Conta comum e
+visitante veem capa/intro com Jogar/Baixar "Em manutenção"
+desabilitados, igual antes.
 
 **Referências certas**: OvelhaDoku (solo: regras visuais, layout,
 pause, vitória enxuta) e Infiltrado (sala: intro, mesa, primeiro
@@ -1086,3 +1137,103 @@ lacuna, moeda) nasce copiando esta formação do Siga o Profeta
   pt-BR conforme o personagem. Parece 3-4 narradores.
   Narrativa com falas dos filhos, da viúva respondendo, do
   comprador e do credor no fim.
+
+## Ministério de Jesus — mapa por missão + boneco reutilizável (David, 28/12/2026)
+
+Desenho do David: **mapa por missão** fica mais leve e mais fácil
+que mundo gigante. Primeira coisa a montar é o jogo em si:
+**boneco de Jesus + movimentos dele**, guardando tudo na matriz
+pra reutilizar a programação depois (Maria, João, discípulos,
+NPCs e os outros jogos de joystick nascem do mesmo boneco).
+Esboço fiel aprovado antes de montar — tela deitada, Jesus de
+costas caminhando com Maria e João, vila de pedra, monte, lago,
+tarjeta da missão no topo, joystick transparente à esquerda e
+botões desenhados à direita (Ensinar grande azul, Orar, Correr,
+Pular), relógio/moedas/louvor/pause no topo, azul-marinho e
+dourado, sem emoji.
+
+**Mapa por missão (leve no A12)**
+
+- Nada de mundo gigante inteiro na memória: cada missão é uma
+  **região pequena própria** (vila/monte/lago/rio/deserto daquela
+  história), montada só ao entrar nela e desmontada ao sair.
+  Reaproveitar as missões que já existem em `jogo-jesus.js`
+  (`missoesJesus()`: título, referência, objetivo, falas,
+  versículo) — o que muda é o mapa, não a história.
+- Região pequena = poucos objetos: casas/árvores/pedras repetidas
+  por instância ou geometria compartilhada, distância de desenho
+  curta com névoa dourada escondendo o fim, sombra falsa/barata,
+  resolução dinâmica (DPR baixo no A12) e efeitos como truque
+  leve: folha/pássaro/água em planos animados e partículas
+  poucas, nunca física pesada de cada folha.
+- Entrar na missão baixa/monta só aquela região (regra da
+  plataforma leve: nada forçado); terminar volta pro mapa de
+  missões/checkpoints. Save individual por conta, sair e voltar
+  permanece na missão (snapshot + segredo de voltar deitado).
+- HUD do esboço é o padrão: tarjeta da missão alinhada no topo
+  esquerdo, relógio/moedas/louvor/pause no topo direito,
+  joystick padrão da matriz à esquerda (nunca preso, sinais do
+  modelo construído), botões de ação desenhados à direita com o
+  botão principal da missão maior (Ensinar/Orar conforme a
+  missão). Menu Cristão no pause, narrador voz suave + vozes dos
+  personagens (3-4 narradores), mão de Deus se enrolar.
+
+**Boneco de Jesus — modelo reutilizável (montar primeiro)**
+
+- Um boneco articulado só, em hierarquia: quadril → tronco →
+  cabeça (cabelo/barba), ombro → cotovelo → mão dos dois lados,
+  quadril → joelho → pé das duas pernas, túnica/manto por cima
+  balançando com o passo. Personagem novo = mesmo boneco trocando
+  cor da túnica, cabelo/barba, altura e acessório (cajado, rede,
+  véu) — nunca montar outro do zero.
+- Movimentos são **estados** do mesmo boneco, por `dt`:
+  parado respirando, andar, correr (passo mais largo/rápido,
+  tronco inclina), pular e pousar, subir ladeira inclinando,
+  orar (ajoelha, mãos juntas, cabeça baixa), ensinar (braços
+  abertos pra multidão), falar gesticulando, carregar/segurar.
+  Pernas e braços em oposição com `sin(passo)` igual à
+  articulação do modelo construído; roupa balança no mesmo ritmo.
+- Câmera atrás do Jesus (terceira pessoa, como o esboço),
+  seguindo suave e girando arrastando o dedo na metade direita;
+  joystick move em relação à câmera, corpo vira pro lado que
+  anda (sinal nunca invertido — modelo construído).
+- Maria e João acompanham seguindo o caminho do Jesus com atraso
+  (mesmo boneco, outros parâmetros), sem travar no cenário.
+- Ordem de construção combinada: 1) esboço aprovado, 2) boneco +
+  movimentos numa região de teste (Sermão do Monte), 3) missão
+  completa com objetivo/Ensinar/narração, 4) só então as outras
+  missões reusando boneco e região. Jogo continua em Manutenção
+  até passar no teste de entrada e no A12 sem travar — bug
+  congela em Manutenção (regra da v1.0).
+
+### Esboço leve aprovado e montado (David, 28/12/2026)
+
+David aprovou o esboço que roda no celular fraco e mandou montar
+com os botões **exatamente como a imagem**, guardando na matriz
+com base nos códigos:
+
+1. **Botões exatamente os da imagem** — desenhados (sem emoji),
+   azul-marinho com borda dourada, à direita: **Correr** (topo),
+   **Orar**, **Pular** e **Ensinar grande azul** embaixo. Ensinar
+   só acende perto do alvo (e com os itens coletados).
+2. **Botão pause apenas** — círculo branco com ❚❚ no topo
+   direito, abrindo o Menu Cristão; nenhum outro botão de pause
+   ou menu duplicado na tela.
+3. **Moedas ok** — pílula azul-marinho/dourada com moeda ★ e
+   total no topo direito; moedas espalhadas na região valem +5,
+   missão concluída +10.
+4. **Card de missão idêntico** — tarjeta azul-marinho/dourada no
+   topo esquerdo com círculo do livro com cruz sobreposto,
+   título da missão e, embaixo, objetivo com pino dourado.
+5. **Joystick padrão** da matriz à esquerda: transparente
+   132px, knob 58px, analógico com zona morta 0,18, sinais do
+   modelo construído e nunca preso.
+
+Montado segurado em Manutenção (público congelado, criador
+testa): canvas 2D leve DPR 1 sem Three.js nem baixar motor,
+região pequena por missão (vila/monte/lago/rio/deserto/noite
+pelo tema da história), boneco articulado reutilizável
+(Jesus de costas com manto vermelho, Maria de véu azul e João
+acompanhando), narrador voz suave + vozes dos personagens,
+mão de Deus ao enrolar 10s, snapshot sair/voltar e botão
+"Toque para voltar deitado" (deitar só em jogo de virar tela).
