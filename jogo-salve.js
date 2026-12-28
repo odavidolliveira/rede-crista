@@ -1,4 +1,6 @@
 // ===== Salve a Ovelha (forca biblica multiplayer) =====
+// Padrao da Rede Crista (interface, sala, mesa, pause, layout):
+// ver PADRAO-REDE-CRISTA.md na raiz do repo antes de mexer.
 // Desenho aprovado por David (2026-12-26): 1 a 4 jogadores,
 // palavra biblica sorteada, tema + dica de versiculo na tela,
 // teclado de letras A-Z na tela; cada erro o leao anda um
@@ -273,7 +275,7 @@ var CSS_SALVE=[
 '.jsalve-subtitulo{font-size:11.5px;opacity:.85;font-weight:700}',
 '.jsalve-btn-redondo{width:44px;height:44px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.94);color:#123a6d;font-size:17px;cursor:pointer;line-height:1}',
 '.jsalve-btn-redondo.jsalve-mic-ligado{background:#2e8a4f;color:#fff;border-color:#bff0cf}',
-'.jsalve-corpo{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;padding:4px 12px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;-webkit-overflow-scrolling:touch}',
+'.jsalve-corpo{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:clip;overscroll-behavior:contain;padding:4px 12px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;-webkit-overflow-scrolling:touch}',
 '.jsalve-cartao{background:rgba(255,255,255,.97);color:#173a5e;border-radius:18px;padding:16px;max-width:620px;margin:8px auto;box-shadow:0 8px 20px rgba(4,25,50,.35);box-sizing:border-box;overflow-wrap:break-word}',
 '.jsalve-cartao h3{margin:2px 0 8px;font-size:19px;color:#123a6d}',
 '.jsalve-tag{letter-spacing:2px;font-size:11.5px;font-weight:800;color:#1b5fae;margin:0}',
@@ -303,7 +305,7 @@ var CSS_SALVE=[
 '.jsalve-sala-slogan{display:block;font-size:12px;font-weight:700;opacity:.92;margin-top:2px}',
 '.jsalve-sala-pill{display:flex;justify-content:center;margin:8px auto 2px}',
 '.jsalve-sala-pill span{background:rgba(255,255,255,.92);color:#14532d;border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.2);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-'.jsalve-tela .jsalve-corpo .jsalve-mesa-redonda{position:relative;aspect-ratio:1;width:min(94vw,420px);margin:8px auto 2px;padding:0;box-sizing:border-box;border-radius:24px;background:linear-gradient(180deg,#0a1f3d,#123a6d);border:1.5px solid rgba(232,197,106,.55);box-shadow:0 6px 14px rgba(4,18,38,.30)}',
+'.jsalve-tela .jsalve-corpo .jsalve-mesa-redonda{position:relative;aspect-ratio:1;width:min(100%,420px);margin:8px auto 2px;padding:0;box-sizing:border-box;border-radius:24px;background:linear-gradient(180deg,#0a1f3d,#123a6d);border:1.5px solid rgba(232,197,106,.55);box-shadow:0 6px 14px rgba(4,18,38,.30)}',
 '.jsalve-tela .jsalve-corpo .jsalve-mesa-redonda .jsalve-centro-mesa{position:absolute;left:50%;top:50%;width:54%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 25%,#16406f,#0d2c56);border:3px solid #e8c56a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#f2d67e;min-width:0;padding:10px 4px;box-sizing:border-box}',
 '.jsalve-mesa-redonda .jsalve-centro-mesa svg{width:36px;height:36px;fill:none;stroke:#f2d67e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
 '.jsalve-mesa-redonda .jsalve-centro-mesa span{font-size:11px;font-weight:900;letter-spacing:3px;color:#ffd54f}',
@@ -466,11 +468,11 @@ var CSS_SALVE=[
 '.jsalve-chat-barra input{flex:1;min-width:0;border:1px solid #cfd9e6;border-radius:999px;padding:12px 15px;font-size:16px;outline:0}',
 '.jsalve-chat-enviar{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:#1b5fae;color:#fff;font-size:17px;font-weight:900;cursor:pointer}',
 '.jsalve-chat-aviso{flex:none;text-align:center;font-size:12.5px;font-weight:800;color:#c92b3a;min-height:0;padding:0 12px}',
-'.jsalve-painel-fundo{position:fixed;inset:0;z-index:1002;background:rgba(6,25,48,.62);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}',
+'.jsalve-painel-fundo{position:fixed;inset:0;z-index:1002;background:rgba(6,25,48,.62);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow:hidden}',
 '.jsalve-painel{background:#fff;color:#173a5e;border-radius:20px;padding:18px;max-width:480px;width:100%;max-height:88dvh;overflow:auto;box-sizing:border-box}',
 '.jsalve-painel h3{margin:2px 0 8px;color:#123a6d;font-size:19px}',
 '.jsalve-regras-texto{font-size:14.5px;line-height:1.6}',
-'.jsalve-menu-padrao{background:linear-gradient(180deg,#0a1f3d,#123a6d)!important;color:#fff;border:1px solid rgba(232,197,106,.45);border-radius:24px;padding:22px 18px;max-width:420px;box-shadow:0 18px 44px rgba(0,0,0,.45)}',
+'.jsalve-menu-padrao{background:linear-gradient(180deg,#0a1f3d,#123a6d)!important;color:#fff;border:1px solid rgba(232,197,106,.45);border-radius:24px;padding:22px 18px;width:100%;max-width:420px;max-height:88dvh;overflow:auto;box-sizing:border-box;box-shadow:0 18px 44px rgba(0,0,0,.45)}',
 '.jsalve-menu-padrao h3{font-size:19px;margin:0 0 4px;color:#fff}',
 '.jsalve-menu-sub{color:#9db8dd;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;margin:0 0 16px}',
 '.jsalve-menu-item{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;cursor:pointer;border:1.5px solid rgba(232,197,106,.45);background:rgba(255,255,255,.07);color:#fff;border-radius:16px;padding:16px;margin:0 0 10px;font-size:16px;font-weight:800}',
@@ -607,7 +609,7 @@ var CSS_LIMPO_SALA_PARTIDA=[
 '.jsalve-inicio-limpo .jsalve-jogar-grande svg{fill:currentColor;stroke:none}',
 '.jsalve-inicio-limpo .jsalve-pesquisar-painel{background:linear-gradient(165deg,#fffdf6,#f6efdc)}',
 '.jsalve-sala-padrao-wrap{max-width:520px}',
-'.jsalve-tela .jsalve-corpo .jsalve-mesa-redonda{width:min(94vw,420px)}',
+'.jsalve-tela .jsalve-corpo .jsalve-mesa-redonda{width:min(100%,420px)}',
 '.jsalve-sala-info{text-align:center;margin:6px 0;font-size:13.5px;font-weight:800}',
 '.jsalve-sala-tamanho{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px 0 2px}',
 '.jsalve-sala-tamanho-rotulo{width:100%;text-align:center;font-size:13.5px;font-weight:900}',
@@ -615,6 +617,9 @@ var CSS_LIMPO_SALA_PARTIDA=[
 // esfera branca com tres pontinhos, canto superior direito,
 // na intro, no lobby e na partida. Sem engrenagem/sol.
 '.jsalve-menu-cristao-btn{width:44px!important;height:44px!important;flex:none;border-radius:50%!important;border:1px solid rgba(20,30,45,.14)!important;background:rgba(255,255,255,.97)!important;color:#14181f!important;font-size:19px!important;font-weight:900;cursor:pointer;line-height:1;box-shadow:0 4px 16px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;padding:0;margin-left:auto}',
+'.jsalve-inicio-topo-limpo .jsalve-menu-cristao-btn,.jsalve-sala-topo .jsalve-menu-cristao-btn,.jsalve-fim-menu{position:fixed;top:calc(8px + env(safe-area-inset-top));right:max(10px,calc(50% - 250px));z-index:1000}',
+'.jsalve-sala-topo{padding-right:56px}',
+'.jsalve-painel-fundo .jsalve-painel{max-height:100%}',
 '.jsalve-sala-topo{padding-left:56px}',
 // Quantos jogadores (David, 27/12/2026): titulo uma vez e
 // esferas so com o numero, alinhadas de 4 em 4 (sala de
@@ -635,22 +640,29 @@ var CSS_LIMPO_SALA_PARTIDA=[
 '.jsalve-partida-limpa .jsalve-oponentes{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:0}',
 '.jsalve-partida-limpa .jsalve-oponente{padding:5px 2px;border-radius:14px}',
 '.jsalve-partida-limpa .jsalve-oponente.vez{border-color:#f2d67e;background:rgba(242,214,126,.16);box-shadow:0 0 0 1.5px #f2d67e}',
-'.jsalve-partida-limpa .jsalve-oponente .jsalve-nome{white-space:normal;overflow:visible;text-overflow:clip;font-size:11.5px;line-height:1.15;min-height:27px;display:flex;align-items:center;justify-content:center}',
+'.jsalve-partida-limpa .jsalve-oponente .jsalve-nome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:1.2;min-height:15px;display:block;text-align:center}',
 '.jsalve-partida-limpa .jsalve-cartas-count{display:inline-block;white-space:nowrap;font-size:11.5px;padding:3px 8px;border-radius:999px}',
 '.jsalve-partida-limpa .jsalve-cena{margin:2px 0 0}',
 '.jsalve-partida-limpa .jsalve-trilha{height:92px}',
 '.jsalve-partida-limpa .jsalve-passos{display:none}',
-'.jsalve-partida-limpa .jsalve-partida-padrao{margin:-15px auto 0;position:relative;z-index:2}',
+'.jsalve-partida-limpa .jsalve-partida-padrao{margin:4px auto 0;position:relative;z-index:2}',
+'.jsalve-partida-limpa .jsalve-partida-padrao span{padding:3px 10px;font-size:11.5px}',
 '.jsalve-partida-limpa .jsalve-dica{border:1.5px solid #e8c56a;border-radius:16px;padding:9px 13px;margin:7px 0 4px;box-shadow:0 6px 16px rgba(4,18,38,.25)}',
 '.jsalve-partida-limpa .jsalve-tema{display:inline-block;background:#e6f0dd;color:#2e7d32;border-radius:999px;padding:2px 10px;letter-spacing:.6px;text-transform:uppercase}',
 '.jsalve-partida-limpa .jsalve-dica-texto{font-size:14.5px;margin:5px 0 2px}',
 '.jsalve-partida-limpa .jsalve-dica-ref{display:block;text-align:right}',
-'.jsalve-partida-limpa .jsalve-palavra{gap:6px;padding:5px 0 1px}',
-'.jsalve-partida-limpa .jsalve-lacuna{width:34px;height:44px;min-width:34px;display:flex;align-items:center;justify-content:center;font-size:26px;border-radius:10px;padding:0;box-sizing:border-box}',
+'.jsalve-partida-limpa .jsalve-palavra{flex-wrap:nowrap;width:100%;box-sizing:border-box;gap:6px;padding:5px 0 1px}',
+'.jsalve-partida-limpa .jsalve-lacuna{flex:1 1 0;width:auto;max-width:34px;height:44px;min-width:0;display:flex;align-items:center;justify-content:center;font-size:clamp(15px,calc((100vw - 72px)/var(--jsalve-lacunas,8)*.72),26px);border-radius:10px;padding:0;box-sizing:border-box}',
 '.jsalve-partida-limpa .jsalve-lacuna.vazia{background:rgba(255,255,255,.35);color:#fff}',
 '.jsalve-partida-limpa .jsalve-aviso{min-height:18px;margin:3px 0 1px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
 '.jsalve-partida-limpa .jsalve-teclado{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:4px 0 8px}',
-'.jsalve-partida-limpa .jsalve-letra{flex:0 0 calc((100% - 40px)/9);padding:13px 0;font-size:16px}'
+'.jsalve-partida-limpa .jsalve-letra{flex:0 0 calc((100% - 40px)/9);padding:13px 0;font-size:16px}',
+// Lobby rolavel ate o fim (David, 27/12/2026): mesa,
+// quantos jogadores, bots e chat alcancaveis rolando na
+// vertical, sem rolagem horizontal.
+'.jsalve-corpo:has(>.jsalve-sala-acoes){overflow-y:auto;overflow-x:clip;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}',
+'.jsalve-corpo:has(>.jsalve-sala-acoes)>*{flex:none}',
+'.jsalve-corpo:has(>.jsalve-sala-acoes)>.jsalve-sala-acoes{flex:1 0 auto;min-height:0}'
 ];
 
 // Teclado aberto (David 27/12): a tela fixa do jogo e a janela
@@ -660,14 +672,22 @@ var CSS_LIMPO_SALA_PARTIDA=[
 function ligarTecladoVisualJogos(){
  if(window.__rcTecladoVisualJogos||!window.visualViewport) return;
  window.__rcTecladoVisualJogos=true;
- var seletor='.ji-tela,.jstop-tela,.juno-tela,.jsalve-tela,'+
-  '.jstop-chat-janela,.juno-chat-janela,.jsalve-chat-janela';
+ // Pause em todas as situacoes (David, 27/12/2026): o fundo
+ // do painel tambem acompanha o teclado, senao o Menu Cristao
+ // abre centrado na tela cheia e fica atras do teclado.
+ var seletor='.ji-tela,.jdes-tela,.jstop-tela,.juno-tela,'+
+  '.jsalve-tela,.jstop-chat-janela,.juno-chat-janela,'+
+  '.jsalve-chat-janela,.jdes-painel-fundo,.jstop-painel-fundo,'+
+  '.juno-painel-fundo,.jsalve-painel-fundo';
  function ajustar(){
   var vv=window.visualViewport;
   document.querySelectorAll(seletor).forEach(function(el){
    el.style.height=vv.height+'px';
    el.style.top=vv.offsetTop+'px';
    el.style.bottom='auto';
+   el.style.left='0px';
+   el.style.width='';
+   el.style.right='0px';
   });
  }
  window.visualViewport.addEventListener('resize',ajustar);
@@ -728,6 +748,12 @@ function obterSupabase(){
 function meuNome(){
  var u=obterUsuario();
  return (u&&(u.nome||u.usuario))||'Você';
+}
+function primeiroNome(nome){
+ // Padrao sempre (David, 27/12/2026): so o primeiro nome
+ // em lobby/partida, uma linha. Nome completo fica no
+ // title/denuncia quando precisa identificar.
+ return String(nome||'').trim().split(/\s+/)[0]||'';
 }
 function linhaBotoes(caixa,botoes){
  var linha=el('div','jsalve-linha-botoes');
@@ -794,7 +820,9 @@ function verificarStatusAvaliacao(){
   return Promise.resolve(true);
  }
  var sessao=E, promessa;
- try{ promessa=cliente.rpc('status_bloqueio_jogos'); }
+ try{ promessa=Promise.race([cliente.rpc('status_bloqueio_jogos'),
+   new Promise(function(res){ setTimeout(function(){
+    res({error:'tempo',data:null}); },3500); })]); }
  catch(e){
   E.avaliacao.estado='indisponivel';
   return Promise.resolve(true);
@@ -1053,14 +1081,12 @@ function restaurarSalaSnapshot(snap){
  var sala=estado.sala;
  if(!sala||!sala.codigo) return false;
  if(!estado.partida&&!estado.publica) return false;
- E.modo='lobby'; desenhar();
- garantirPodeJogar(function(pode){
-  if(!E) return;
-  if(!pode){ desenhar(); return; }
-  entrarNaSala(String(sala.codigo).toUpperCase(),!!sala.host,
-   {nomeSala:sala.nomeSala||'',restaurar:estado,
-    salvoEm:snap.salvoEm||Date.now()});
- });
+ // Sem lobby piscando antes da partida restaurada: fica na
+ // intro ate a sala abrir ja na partida (entrarNaSala confere
+ // o bloqueio e entrarNaSalaInterno desenha o destino).
+ entrarNaSala(String(sala.codigo).toUpperCase(),!!sala.host,
+  {nomeSala:sala.nomeSala||'',restaurar:estado,
+   salvoEm:snap.salvoEm||Date.now()});
  return true;
 }
 function limparSnapshotSeMeu(){
@@ -1131,7 +1157,7 @@ function comecarPartida(jogadores){
  E.progressoRegistrado=null;
  E.modo='partida';
  E.partida.aviso='Começou! Palavra 1 de '+PALAVRAS_POR_PARTIDA+
-  '. Vez de '+E.partida.jogadores[E.partida.vez].nome+'.';
+  '. Vez de '+primeiroNome(E.partida.jogadores[E.partida.vez].nome)+'.';
  agendarBot();
  publicarEstado();
  desenhar();
@@ -1249,7 +1275,7 @@ function resolverRodada(salvador){
   salvou:salvou,salvadorId:salvador?salvador.id:null,
   salvadorNome:salvador?salvador.nome:null};
  p.aviso=salvou
-  ?('🐑 '+salvador.nome+' completou '+p.palavra+
+  ?('🐑 '+primeiroNome(salvador.nome)+' completou '+p.palavra+
     ' e salvou a ovelha! +1 ponto ⭐')
   :('🦁 O leão pegou a ovelha... a palavra era '+p.palavra+'.');
  if(p.rodada>=PALAVRAS_POR_PARTIDA){
@@ -1270,7 +1296,7 @@ function terminarPartida(){
    (a.numero||99)-(b.numero||99); });
  var campeao=ordenados[0];
  p.vencedorId=campeao?campeao.id:null;
- p.aviso='🏆 '+(campeao?campeao.nome:'')+
+ p.aviso='🏆 '+(campeao?primeiroNome(campeao.nome):'')+
   ' venceu o Salve a Ovelha!';
  publicarEstado();
  desenhar();
@@ -1284,7 +1310,7 @@ function proximaRodada(){
  // a vez passa para o jogador seguinte ao que fechou a anterior
  avancarVez();
  p.aviso='Palavra '+p.rodada+' de '+PALAVRAS_POR_PARTIDA+
-  '. Vez de '+p.jogadores[p.vez].nome+'.';
+  '. Vez de '+primeiroNome(p.jogadores[p.vez].nome)+'.';
  agendarBot();
  publicarEstado();
  desenhar();
@@ -1302,7 +1328,7 @@ function escolherLetra(jogadorId,letra){
  if(letrasDaPalavra(p.palavra).indexOf(letra)>=0){
   p.certas.push(letra);
   if(palavraCompleta(p)){ resolverRodada(jogador); return true; }
-  p.aviso='✅ '+jogador.nome+' acertou '+letra+'!';
+  p.aviso='✅ '+primeiroNome(jogador.nome)+' acertou '+letra+'!';
   agendarBot();
  }else{
   p.erradas.push(letra);
@@ -1785,10 +1811,21 @@ function desenharListaSalasAbertas(lista){
  });
 }
 function entrarNaSala(codigo,host,opcoes){
- E.continuarPendente=null;
+ // Clique repetido nao enfileira entradas (David, 27/12/2026):
+ // uma entrada por vez; a trava solta quando a sala abre ou
+ // quando o bloqueio barra.
+ if(E.entrandoSala) return;
+ E.entrandoSala=true;
+ E.continuarPendente=null; E.salaEscolhida=null;
  garantirPodeJogar(function(pode){
+  E.entrandoSala=false;
   if(pode) entrarNaSalaInterno(codigo,host,opcoes);
  });
+}
+function entrarSalaEscolhida(){
+ var sala=E.salaEscolhida; if(!sala||!sala.codigo) return;
+ entrarNaSala(String(sala.codigo).toUpperCase(),!!sala.host,
+  {nomeSala:sala.nomeSala||'',trancada:!!sala.trancada});
 }
 function entrarNaSalaInterno(codigo,host,opcoes){
  var cliente=obterSupabase(), usuario=obterUsuario();
@@ -1908,7 +1945,7 @@ function entrarNaSalaInterno(codigo,host,opcoes){
     E.multi.conectado=true; E.avisoSala='';
     sentarAutomatico();
     if(E.callbacks.aoEntrarSala){
-     try{ E.callbacks.aoEntrarSala(codigo); }catch(e){}
+     try{ E.callbacks.aoEntrarSala(codigo,!!E.multi.host); }catch(e){}
     }
     anunciarPresenca();
     atualizarBotaoMicrofone();
@@ -2343,8 +2380,7 @@ function desenharMensagensChat(){
   var minha=msg.id===E.multi.meuId;
   var balao=el('div','jsalve-msg'+(minha?' minha':''));
   var nome=el('button','jsalve-msg-nome',
-   (msg.emoji||'😀')+' '+msg.nome+(msg.bot?' 🤖':'')+
-   (minha?' (você)':''));
+   (msg.emoji||'😀')+' '+primeiroNome(msg.nome)+(msg.bot?' 🤖':''));
   nome.type='button';
   nome.title=minha||msg.bot?'':'Toque para denunciar';
   nome.onclick=function(){
@@ -2368,6 +2404,11 @@ function abrirChatJanela(){
  janela.id='jsalve-chat-janela';
  var topo=el('div','jsalve-chat-topo');
  topo.appendChild(el('b','','💬 Chat'));
+ var menuChat=el('button','jsalve-menu-cristao-btn','⋮');
+ menuChat.type='button'; menuChat.style.marginLeft='auto';
+ menuChat.setAttribute('aria-label','Menu Cristão');
+ menuChat.onclick=function(){ abrirMenu(); };
+ topo.appendChild(menuChat);
  var fechar=el('button','jsalve-chat-x','✕');
  fechar.type='button';
  fechar.setAttribute('aria-label','Fechar o chat e voltar à mesa');
@@ -2883,11 +2924,13 @@ function desenharInicio(corpo){
   cartao.appendChild(painel);
  }
  linhaBotoes(cartao,[
-  {texto:E.continuarPendente?'Continuar':'Jogar',
+  {texto:E.continuarPendente?'Continuar':
+    E.salaEscolhida?'Entrar na sala':'Jogar',
    classe:'jsalve-verde jsalve-jogar-grande',
    icone:ICONE_JOGAR,
    fn:function(){
     if(E.continuarPendente) continuarSnapshotPendente();
+    else if(E.salaEscolhida) entrarSalaEscolhida();
     else comecarPartidaSolo(); }}
  ]);
  // Baixar jogo (David, 27/12/2026): discreto, abaixo do
@@ -2901,6 +2944,8 @@ function desenharInicio(corpo){
 function sairSalaPadrao(){
  if(typeof fecharChatJanela==='function') fecharChatJanela();
  limparSnapshotSeMeu();
+ E.salaEscolhida=null;
+ if(E.callbacks.aoSairSala){ try{ E.callbacks.aoSairSala(); }catch(e){} }
  sairDaSala(); E.modo='inicio'; E.avisoSala=''; desenhar();
 }
 function desenharTopoSalaPadrao(corpo){
@@ -2943,7 +2988,7 @@ function atualizarChatSalaPadrao(){
   var balao=el('div','jsalve-chat-sala-msg'+
    (msg.id===E.multi.meuId?' minha':''));
   balao.appendChild(el('b','',
-   (msg.nome||'Jogador')+': '));
+   primeiroNome(msg.nome||'Jogador')+': '));
   balao.appendChild(document.createTextNode(msg.texto||''));
   caixa.appendChild(balao);
  });
@@ -3013,7 +3058,7 @@ function desenharAssentosLobby(corpo){
     ocupante?String(ocupante.nome||'?').trim().charAt(0).toUpperCase():'+');
    botao.appendChild(avatar);
    botao.appendChild(el('div','jsalve-nome',
-    ocupante?ocupante.nome:
+    ocupante?primeiroNome(ocupante.nome):
     'sentar'));
    botao.dataset.assento=String(numero);
    botao.onclick=function(){ alternarAssento(numero); };
@@ -3148,7 +3193,7 @@ function desenharPartida(corpo){
   item.setAttribute('data-jsalve-jogador',j.id);
   item.appendChild(el('div','jsalve-avatar',j.emoji));
   item.appendChild(el('div','jsalve-nome',
-   j.nome+(j.id===E.multi.meuId?' (você)':'')+
+   primeiroNome(j.nome)+
    (E.voz.falando[j.id]?' 🎙️':'')));
   item.appendChild(el('span','jsalve-cartas-count',
    '🐑 '+j.salvasPartida+' · ⭐ '+j.pontosPartida));
@@ -3195,6 +3240,10 @@ function desenharPartida(corpo){
  palavraCaixa.id='jsalve-palavra';
  var mostrar=(publica.fase==='intervalo'&&publica.palavraRevelada)
   ?publica.palavraRevelada.split(''):publica.lacunas;
+ // Lacunas sempre numa fileira alinhada (David): encolhem
+ // conforme a quantidade, sem orfa embaixo.
+ palavraCaixa.style.setProperty('--jsalve-lacunas',
+  String(Math.max(1,mostrar.length)));
  mostrar.forEach(function(ch){
   palavraCaixa.appendChild(el('span',
    'jsalve-lacuna'+(ch==='_'?' vazia':''),ch));
@@ -3204,7 +3253,7 @@ function desenharPartida(corpo){
  var textoAviso=publica.aviso||'';
  if(!textoAviso&&eu&&publica.fase==='jogando')
   textoAviso=minhaVez?'Sua vez.':
-   'Vez de '+(vezJogador?vezJogador.nome:'')+'...';
+   'Vez de '+(vezJogador?primeiroNome(vezJogador.nome):'')+'...';
  var aviso=el('div','jsalve-aviso',textoAviso);
  aviso.id='jsalve-aviso-partida';
  caixa.appendChild(aviso);
@@ -3231,20 +3280,25 @@ function desenharPartida(corpo){
 function desenharFim(corpo,publica){
  registrarProgressoFim();
  var cartao=el('div','jsalve-cartao');
+ var menuFim=el('button','jsalve-menu-btn jsalve-menu-cristao-btn jsalve-fim-menu','⋮');
+ menuFim.type='button';
+ menuFim.setAttribute('aria-label','Menu Cristão');
+ menuFim.onclick=function(){ abrirMenu(); };
+ cartao.appendChild(menuFim);
  cartao.appendChild(el('p','jsalve-tag','FIM DA PARTIDA'));
  var campeao=publica.jogadores.filter(function(j){
   return j.id===publica.vencedorId; })[0];
  var euCampeao=publica.vencedorId===E.multi.meuId;
  cartao.appendChild(el('h3','',euCampeao?
   '🏆 Você venceu o Salve a Ovelha!':
-  '🏆 Campeão: '+(campeao?campeao.nome:'')));
+  '🏆 Campeão: '+(campeao?primeiroNome(campeao.nome):'')));
  cartao.appendChild(el('p','jsalve-texto',
   '“Alegrai-vos comigo, porque já achei a minha ovelha perdida.” — Lucas 15:6'));
  if(publica.ultimaPalavra)
   cartao.appendChild(el('p','jsalve-objetivo',
    publica.ultimaPalavra.salvou
     ?('🐑 Última palavra: '+publica.ultimaPalavra.palavra+
-      ' — salva por '+publica.ultimaPalavra.salvadorNome+'!')
+      ' — salva por '+primeiroNome(publica.ultimaPalavra.salvadorNome)+'!')
     :('🦁 Última palavra: '+publica.ultimaPalavra.palavra+
       ' — o leão pegou a ovelha.')));
  if(E.avaliacao.aviso)
@@ -3261,7 +3315,7 @@ function desenharFim(corpo,publica){
   linha.appendChild(el('div','jsalve-avatar',ehCampeao?'🏆':j.emoji));
   var info=el('div','jsalve-fim-info');
   info.appendChild(el('div','jsalve-fim-nome',
-   j.nome+(j.id===E.multi.meuId?' (você)':'')+(j.bot?' 🤖':'')));
+   primeiroNome(j.nome)+(j.bot?' 🤖':'')));
   info.appendChild(el('div','jsalve-fim-sub',
    '🐑 '+j.salvasPartida+
    (j.salvasPartida===1?' ovelha salva':' ovelhas salvas')+
@@ -3315,6 +3369,11 @@ function mostrarAviso(texto){
 }
 function caixaPainel(){
  fecharPainel();
+ // Abrir o menu na intro tambem recentra (David, 27/12/2026):
+ // o toque no pause pode fazer o navegador rolar de lado
+ // depois do clique, entao confere de novo no proximo quadro.
+ if(window.requestAnimationFrame)
+  requestAnimationFrame(recentrarTelaJogo);
  var fundo=el('div','jsalve-painel-fundo');
  fundo.id='jsalve-painel';
  fundo.setAttribute('role','dialog');
@@ -3323,9 +3382,26 @@ function caixaPainel(){
  fundo.onclick=function(ev){
   if(ev.target===fundo) fecharPainel(); };
  E.raiz.appendChild(fundo);
+ if(window.visualViewport){ var vv=window.visualViewport;
+  fundo.style.height=vv.height+'px';
+  fundo.style.top=vv.offsetTop+'px'; fundo.style.bottom='auto'; }
  return caixa;
 }
+function recentrarTelaJogo(){
+ // Intro, lobby e partida sempre centralizados (David,
+ // 27/12/2026): sem rolagem horizontal residual no corpo/pagina
+ // e a tela fixa nunca guarda deslocamento/largura da janela
+ // visivel. Vale ao abrir e ao fechar o Menu Cristao/pause.
+ if(E&&E.corpo) E.corpo.scrollLeft=0;
+ document.querySelectorAll('.jsalve-tela').forEach(function(t){
+  t.style.left='0px'; t.style.width=''; t.style.right='0px';
+ });
+ if(document.documentElement) document.documentElement.scrollLeft=0;
+ if(document.body) document.body.scrollLeft=0;
+ if(window.scrollX) window.scrollTo(0,window.scrollY);
+}
 function fecharPainel(){
+ recentrarTelaJogo();
  var painel=document.getElementById('jsalve-painel');
  if(painel&&painel.parentNode)
   painel.parentNode.removeChild(painel);
@@ -3586,9 +3662,11 @@ function iniciarJogoSalve(container,callbacks){
  var snap=null;
  try{ snap=JSON.parse(localStorage.getItem(
   CHAVE_SNAPSHOT)||'null'); }catch(e){}
+ if(callbacks.salaPendente&&callbacks.salaPendente.codigo)
+  E.salaEscolhida=callbacks.salaPendente;
  var convite=callbacks.salaConvite||null;
  if(convite){
-  E.modo='lobby';
+  E.modo='inicio';
   desenhar();
   garantirPodeJogar(function(pode){
    if(!E) return;

@@ -1,4 +1,6 @@
 // ===== OvelhaDoku (quebra-cabeça estilo Sudoku) =====
+// Padrao da Rede Crista (interface, sala, mesa, pause, layout):
+// ver PADRAO-REDE-CRISTA.md na raiz do repo antes de mexer.
 // Desenho do David: grade de cores igual ao jogo dos gatos —
 // 1 ovelha por cor, 1 por linha e coluna, ovelhas não podem se
 // tocar (nem na diagonal). Slogan: "Encontre as ovelhas perdidas".
@@ -325,8 +327,8 @@ var CSS_JO=[
 '.jo-poder small{font-size:10.5px;line-height:1.05;font-weight:800;color:#9a7c55;white-space:nowrap}',
 '.jo-limpar{background:#fffdf7;color:#7a5a36;width:min(100%,78px);aspect-ratio:1;border-radius:50%;padding:6px!important;font-size:13px;font-weight:900;line-height:1.15;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box}',
 '.jo-fala{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:6;width:max-content;max-width:min(620px,92vw);box-sizing:border-box;overflow-wrap:break-word;line-height:1.4;background:rgba(255,248,230,.97);color:#4a3319;border-radius:22px;padding:9px 18px;font-weight:bold;font-size:14.5px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.28);pointer-events:none}',
-'.jo-painel{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(60,42,22,.5);padding:16px;box-sizing:border-box}',
-'.jo-caixa{background:rgba(43,32,20,.97);color:#f7ead9;border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:20px 22px;max-width:660px;width:100%;max-height:94%;max-height:94dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 18px 50px rgba(0,0,0,.5);box-sizing:border-box}',
+'.jo-painel{position:absolute;inset:0;z-index:7;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(60,42,22,.5);padding:16px;box-sizing:border-box}',
+'.jo-caixa{background:rgba(43,32,20,.97);color:#f7ead9;border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:20px 22px;max-width:660px;width:100%;max-height:min(94dvh,100%);overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 18px 50px rgba(0,0,0,.5);box-sizing:border-box}',
 '.jo-caixa h3{margin:4px 0 8px;font-size:20px;color:#fff}',
 '.jo-tag{letter-spacing:2px;font-size:11.5px;font-weight:bold;color:#ffd94d;margin:0}',
 '.jo-ref2{color:#d8c3a5;font-size:12.5px}',
@@ -342,7 +344,7 @@ var CSS_JO=[
 // Menu Cristao (padrao escolhido pelo David, 27/12/2026): painel
 // azul-marinho tema unico da rede, itens alinhados com icone
 // desenhado, so Continuar dourado em destaque, sem colorido.
-'.jo-menu-padrao{background:linear-gradient(180deg,#0a1f3d,#123a6d)!important;color:#fff;border:1px solid rgba(232,197,106,.45);border-radius:24px;padding:22px 18px;max-width:420px;box-shadow:0 18px 44px rgba(0,0,0,.45)}',
+'.jo-menu-padrao{background:linear-gradient(180deg,#0a1f3d,#123a6d)!important;color:#fff;border:1px solid rgba(232,197,106,.45);border-radius:24px;padding:22px 18px;max-width:420px;box-shadow:0 18px 44px rgba(0,0,0,.45);width:100%;max-height:100%;overflow:auto;box-sizing:border-box}',
 '.jo-menu-padrao h3{font-size:19px;margin:0 0 4px;color:#fff}',
 '.jo-menu-sub{color:#9db8dd;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;margin:0 0 12px}',
 '.jo-menu-info{color:#dbeafe;font-size:13.5px;font-weight:700;line-height:1.5;margin:0 0 4px}',
@@ -397,6 +399,7 @@ var CSS_JO=[
 ].join('\n');
 
 function injetarCss(){
+ ligarTecladoVisualSolo();
  if(document.getElementById('jogo-ovelhadoku-css')) return;
  var style=document.createElement('style');
  style.id='jogo-ovelhadoku-css';
@@ -1334,7 +1337,34 @@ function usarOvelha(){
 }
 
 // ===== Painéis =====
+// Pause em todas as situacoes (David, 27/12/2026): abrir/fechar
+// recentra sem rolagem lateral residual e a tela acompanha o
+// teclado (aviso ao criador), painel sempre dentro da tela.
+function recentrarTelaJogo(){
+ if(document.documentElement) document.documentElement.scrollLeft=0;
+ if(document.body) document.body.scrollLeft=0;
+ if(window.scrollX) window.scrollTo(0,window.scrollY);
+ if(E&&E.tela){ E.tela.style.left='0px'; E.tela.style.right='0px';
+  E.tela.style.width=''; }
+}
+function ligarTecladoVisualSolo(){
+ if(window.__rcTecladoVisualSolo||!window.visualViewport) return;
+ window.__rcTecladoVisualSolo=true;
+ function ajustar(){
+  var vv=window.visualViewport;
+  document.querySelectorAll('.jm-tela,.jo-tela').forEach(function(el){
+   el.style.height=vv.height+'px'; el.style.top=vv.offsetTop+'px';
+   el.style.bottom='auto'; el.style.left='0px';
+   el.style.width=''; el.style.right='0px';
+  });
+ }
+ window.visualViewport.addEventListener('resize',ajustar);
+ window.visualViewport.addEventListener('scroll',ajustar);
+}
 function caixaPainel(cena,extra){
+ recentrarTelaJogo();
+ if(window.requestAnimationFrame)
+  requestAnimationFrame(recentrarTelaJogo);
  var painel=document.getElementById('jo-painel');
  painel.innerHTML='';
  painel.className='jo-painel'+(cena?' jo-painel-cena':'')+
@@ -1351,6 +1381,7 @@ function caixaCenaTexto(caixa){
  return texto;
 }
 function fecharPainel(){
+ recentrarTelaJogo();
  var painel=document.getElementById('jo-painel');
  if(painel){
   painel.style.display='none';

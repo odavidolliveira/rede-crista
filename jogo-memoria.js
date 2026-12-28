@@ -1,4 +1,6 @@
 // ===== Casais da Arca (jogo de memória leve) =====
+// Padrao da Rede Crista (interface, sala, mesa, pause, layout):
+// ver PADRAO-REDE-CRISTA.md na raiz do repo antes de mexer.
 // Desenho do David: a arca em cima, balançando sobre as águas, e
 // embaixo o mar azul com as cartinhas. Clicar nas cartas e achar os
 // animais iguais — os casais de dois em dois (dois leões, duas
@@ -158,7 +160,7 @@ var CSS_JM=[
 '@keyframes jm-balanco{0%,100%{transform:translateX(-50%) rotate(-2.4deg) translateY(0)}50%{transform:translateX(-50%) rotate(2.4deg) translateY(-5px)}}',
 '.jm-arca{width:clamp(124px,36vw,184px);line-height:0}.jm-arca svg{width:100%;height:auto;display:block}',
 '.jm-dentro{position:absolute;left:50%;top:30%;transform:translateX(-50%);z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:1px;width:52%;font-size:clamp(12.5px,3.4vw,17px);min-height:1.2em;text-shadow:0 1px 3px rgba(255,255,255,.8)}',
-'.jm-ondas{position:absolute;left:-44px;right:0;bottom:-4px;height:26px;pointer-events:none;background:radial-gradient(circle at 14px -4px,transparent 15px,rgba(255,255,255,.55) 16px,transparent 17px);background-size:44px 26px}',
+'.jm-ondas{position:absolute;left:-44px;right:0;bottom:-4px;height:26px;pointer-events:none;background:radial-gradient(circle at 14px -4px,transparent 15px,rgba(255,255,255,.55) 16px,transparent 17px);background-size:44px 26px;animation:jm-onda 3.2s linear infinite;will-change:transform}',
 '@keyframes jm-onda{from{transform:translateX(0)}to{transform:translateX(44px)}}',
 '.jm-hud{position:absolute;top:0;left:0;right:0;z-index:4;display:flex;justify-content:flex-end;align-items:center;box-sizing:border-box;padding:10px 12px;pointer-events:none;color:#123a5c}',
 '.jm-hud-esq{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:break-word;text-shadow:0 1px 3px rgba(255,255,255,.8)}',
@@ -192,8 +194,8 @@ var CSS_JM=[
 '.jm-leaozao .jm-leao{font-size:clamp(150px,52vw,280px);line-height:1;animation:jm-rugir 1.6s ease-in-out 3}',
 '@keyframes jm-rugir{0%,100%{transform:scale(1) rotate(-2deg)}30%{transform:scale(1.14) rotate(2deg)}55%{transform:scale(1.05) rotate(-1deg)}}',
 '.jm-leaozao b{color:#fff;font-size:clamp(17px,5vw,24px);text-shadow:0 2px 8px rgba(0,0,0,.65);overflow-wrap:break-word}',
-'.jm-painel{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(5,25,45,.55);padding:16px;box-sizing:border-box}',
-'.jm-caixa{background:rgba(13,32,54,.97);color:#eef4fb;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:20px 22px;max-width:660px;width:100%;max-height:94%;max-height:94dvh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 18px 50px rgba(0,0,0,.5);box-sizing:border-box}',
+'.jm-painel{position:absolute;inset:0;z-index:7;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(5,25,45,.55);padding:16px;box-sizing:border-box}',
+'.jm-caixa{background:rgba(13,32,54,.97);color:#eef4fb;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:20px 22px;max-width:660px;width:100%;max-height:min(94dvh,100%);overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-wrap:break-word;box-shadow:0 18px 50px rgba(0,0,0,.5);box-sizing:border-box}',
 '.jm-caixa h3{margin:4px 0 8px;font-size:20px;color:#fff}',
 '.jm-tag{letter-spacing:2px;font-size:11.5px;font-weight:bold;color:#ffd94d;margin:0}',
 '.jm-ref2{color:#b9c9da;font-size:12.5px}',
@@ -208,7 +210,7 @@ var CSS_JM=[
 // Menu Cristao (padrao escolhido pelo David, 27/12/2026): painel
 // azul-marinho tema unico da rede, itens alinhados com icone
 // desenhado, so Continuar dourado em destaque, sem colorido.
-'.jm-menu-padrao{background:linear-gradient(180deg,#0a1f3d,#123a6d)!important;color:#fff;border:1px solid rgba(232,197,106,.45);border-radius:24px;padding:22px 18px;max-width:420px;box-shadow:0 18px 44px rgba(0,0,0,.45)}',
+'.jm-menu-padrao{background:linear-gradient(180deg,#0a1f3d,#123a6d)!important;color:#fff;border:1px solid rgba(232,197,106,.45);border-radius:24px;padding:22px 18px;max-width:420px;box-shadow:0 18px 44px rgba(0,0,0,.45);width:100%;max-height:100%;overflow:auto;box-sizing:border-box}',
 '.jm-menu-padrao h3{font-size:19px;margin:0 0 4px;color:#fff}',
 '.jm-menu-sub{color:#9db8dd;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;margin:0 0 12px}',
 '.jm-menu-info{color:#dbeafe;font-size:13.5px;font-weight:700;line-height:1.5;margin:0 0 4px}',
@@ -266,6 +268,7 @@ var CSS_JM=[
 ].join('\n');
 
 function injetarCss(){
+ ligarTecladoVisualSolo();
  if(document.getElementById('jogo-memoria-css')) return;
  var style=document.createElement('style');
  style.id='jogo-memoria-css';
@@ -854,10 +857,37 @@ function virarCarta(carta){
 }
 
 // ===== Painéis =====
+// Pause em todas as situacoes (David, 27/12/2026): abrir/fechar
+// recentra sem rolagem lateral residual e a tela acompanha o
+// teclado (aviso ao criador), painel sempre dentro da tela.
+function recentrarTelaJogo(){
+ if(document.documentElement) document.documentElement.scrollLeft=0;
+ if(document.body) document.body.scrollLeft=0;
+ if(window.scrollX) window.scrollTo(0,window.scrollY);
+ if(E&&E.tela){ E.tela.style.left='0px'; E.tela.style.right='0px';
+  E.tela.style.width=''; }
+}
+function ligarTecladoVisualSolo(){
+ if(window.__rcTecladoVisualSolo||!window.visualViewport) return;
+ window.__rcTecladoVisualSolo=true;
+ function ajustar(){
+  var vv=window.visualViewport;
+  document.querySelectorAll('.jm-tela,.jo-tela').forEach(function(el){
+   el.style.height=vv.height+'px'; el.style.top=vv.offsetTop+'px';
+   el.style.bottom='auto'; el.style.left='0px';
+   el.style.width=''; el.style.right='0px';
+  });
+ }
+ window.visualViewport.addEventListener('resize',ajustar);
+ window.visualViewport.addEventListener('scroll',ajustar);
+}
 // cena=true: faixa pequena no topo, cena limpa embaixo (intro/fim de
 // fase). O texto vai numa area rolavel e os botoes ficam sempre
 // acessiveis embaixo da faixa, pequenos.
 function caixaPainel(cena,extra){
+ recentrarTelaJogo();
+ if(window.requestAnimationFrame)
+  requestAnimationFrame(recentrarTelaJogo);
  var painel=document.getElementById('jm-painel');
  painel.innerHTML='';
  painel.className='jm-painel'+(cena?' jm-painel-cena':'')+
@@ -875,6 +905,7 @@ function caixaCenaTexto(caixa){
  return texto;
 }
 function fecharPainel(){
+ recentrarTelaJogo();
  var painel=document.getElementById('jm-painel');
  if(painel){ painel.style.display='none'; painel.innerHTML='';
   painel.className='jm-painel'; }

@@ -1,4 +1,6 @@
 // ===== Uno de Jesus (jogo animado multiplayer) =====
+// Padrao da Rede Crista (interface, sala, mesa, pause, layout):
+// ver PADRAO-REDE-CRISTA.md na raiz do repo antes de mexer.
 // Desenho do David (2026-12-26): 2 a 4 jogadores, mesa um em
 // cada lado; cores azul peixe, vermelha coracao, amarela
 // anjinho e rosa ovelha (sem verde); carta branca da Pomba
@@ -196,7 +198,7 @@ function naoZeraPorEfeito(partida,jogador,ctx){
  if(jogador&&jogador.mao.length===0){
   comprarCartas(partida,jogador,1);
   ctx.avisoExtra=(ctx.avisoExtra?ctx.avisoExtra+' ':'')+
-   jogador.nome+' ficou sem carta e comprou 1 do monte.';
+   primeiroNome(jogador.nome)+' ficou sem carta e comprou 1 do monte.';
  }
  marcarUmCarta(partida,jogador);
 }
@@ -219,7 +221,7 @@ var EFEITOS_ESPECIAIS={
   ctx.partida.corAtual=ctx.corEscolhida;
   var vitima=jogadorNaPosicao(ctx.partida,1);
   comprarCartas(ctx.partida,vitima,4);
-  ctx.avisoExtra='🐦‍⬛ '+vitima.nome+' comprou 4 cartas e perdeu a vez!';
+  ctx.avisoExtra='🐦‍⬛ '+primeiroNome(vitima.nome)+' comprou 4 cartas e perdeu a vez!';
   return {avanco:2};
  },
  'troca-maos':function(ctx){
@@ -229,7 +231,7 @@ var EFEITOS_ESPECIAIS={
   alvo.mao=minha;
   if(ctx.jogador.mao.length>1) ctx.jogador.gritou=false;
   if(alvo.mao.length>1) alvo.gritou=false;
-  ctx.avisoExtra='🐑 '+ctx.jogador.nome+' trocou a mão inteira com '+alvo.nome+'!';
+  ctx.avisoExtra='🐑 '+primeiroNome(ctx.jogador.nome)+' trocou a mão inteira com '+primeiroNome(alvo.nome)+'!';
   naoZeraPorEfeito(ctx.partida,alvo,ctx);
   return {avanco:1};
  },
@@ -240,26 +242,26 @@ var EFEITOS_ESPECIAIS={
   ctx.partida.pendenteVida={de:ctx.jogador.id,alvoId:alvo.id,
    carta:removida,
    botEm:ctx.jogador.bot?Date.now()+1000:0};
-  ctx.avisoExtra='♥ '+ctx.jogador.nome+' removeu 1 carta de '+alvo.nome+'...';
+  ctx.avisoExtra='♥ '+primeiroNome(ctx.jogador.nome)+' removeu 1 carta de '+primeiroNome(alvo.nome)+'...';
   naoZeraPorEfeito(ctx.partida,alvo,ctx);
   return {avanco:1,pendente:'vida'};
  },
  'cobra':function(ctx){
   var vitima=jogadorNaPosicao(ctx.partida,1);
   comprarCartas(ctx.partida,vitima,2);
-  ctx.avisoExtra='🐍 A Cobra pegou '+vitima.nome+': comprou +2 e perdeu a vez!';
+  ctx.avisoExtra='🐍 A Cobra pegou '+primeiroNome(vitima.nome)+': comprou +2 e perdeu a vez!';
   return {avanco:2};
  },
  'rede':function(ctx){
   var vitima=jogadorNaPosicao(ctx.partida,1);
-  ctx.avisoExtra='🕸️ '+vitima.nome+' caiu na rede e perdeu a vez!';
+  ctx.avisoExtra='🕸️ '+primeiroNome(vitima.nome)+' caiu na rede e perdeu a vez!';
   return {avanco:2};
  },
  'dar-do-monte':function(ctx){
   var alvo=jogadorPartida(ctx.alvoId);
   comprarCartas(ctx.partida,alvo,1);
   saiuDoUm(ctx.partida,alvo);
-  ctx.avisoExtra='🎁 '+ctx.jogador.nome+' deu 1 carta do monte pra '+alvo.nome+'!';
+  ctx.avisoExtra='🎁 '+primeiroNome(ctx.jogador.nome)+' deu 1 carta do monte pra '+primeiroNome(alvo.nome)+'!';
   return {avanco:1};
  },
  'dar-carta':function(ctx){
@@ -267,7 +269,7 @@ var EFEITOS_ESPECIAIS={
   // ser dada (ninguem zera a mao dando carta); compra 1.
   if(ctx.jogador.mao.length<=1){
    comprarCartas(ctx.partida,ctx.jogador,1);
-   ctx.avisoExtra='💝 '+ctx.jogador.nome+' só tinha 1 carta e comprou 1 do monte.';
+   ctx.avisoExtra='💝 '+primeiroNome(ctx.jogador.nome)+' só tinha 1 carta e comprou 1 do monte.';
    return {avanco:1};
   }
   var alvo=jogadorPartida(ctx.alvoId);
@@ -277,7 +279,7 @@ var EFEITOS_ESPECIAIS={
   var dada=ctx.jogador.mao.splice(indice,1)[0];
   alvo.mao.push(dada);
   saiuDoUm(ctx.partida,alvo);
-  ctx.avisoExtra='💝 '+ctx.jogador.nome+' deu 1 carta da mão pra '+alvo.nome+'!';
+  ctx.avisoExtra='💝 '+primeiroNome(ctx.jogador.nome)+' deu 1 carta da mão pra '+primeiroNome(alvo.nome)+'!';
   return {avanco:1};
  },
  'espia':function(ctx){
@@ -285,16 +287,16 @@ var EFEITOS_ESPECIAIS={
   ctx.partida.pendenteEspia={de:ctx.jogador.id,alvoId:alvo.id,
    alvoNome:alvo.nome,cartas:alvo.mao.slice(),
    botEm:ctx.jogador.bot?Date.now()+1000:0};
-  ctx.avisoExtra='👀 '+ctx.jogador.nome+' está espiando a mão de '+alvo.nome+'...';
+  ctx.avisoExtra='👀 '+primeiroNome(ctx.jogador.nome)+' está espiando a mão de '+primeiroNome(alvo.nome)+'...';
   return {avanco:1,pendente:'espia'};
  },
  'volta-sentido':function(ctx){
   ctx.partida.sentido*=-1;
   if(ctx.partida.jogadores.length===2){
-   ctx.avisoExtra='↩️ '+ctx.jogador.nome+' voltou o sentido: o próximo perdeu a vez e joga de novo!';
+   ctx.avisoExtra='↩️ '+primeiroNome(ctx.jogador.nome)+' voltou o sentido: o próximo perdeu a vez e joga de novo!';
    return {avanco:2};
   }
-  ctx.avisoExtra='↩️ '+ctx.jogador.nome+' voltou o sentido da mesa!';
+  ctx.avisoExtra='↩️ '+primeiroNome(ctx.jogador.nome)+' voltou o sentido da mesa!';
   return {avanco:1};
  },
  'versiculo':function(ctx){
@@ -309,7 +311,7 @@ var EFEITOS_ESPECIAIS={
   ctx.partida.pendenteVersiculo={de:ctx.jogador.id,
    texto:v.texto,ref:v.ref,
    botEm:ctx.jogador.bot?Date.now()+1000:0};
-  ctx.avisoExtra='📖 '+ctx.jogador.nome+' tirou a carta do Versículo.';
+  ctx.avisoExtra='📖 '+primeiroNome(ctx.jogador.nome)+' tirou a carta do Versículo.';
   return {avanco:1,pendente:'versiculo'};
  },
  'satanas':function(ctx){
@@ -457,7 +459,7 @@ var CSS_UNO=[
 '.juno-subtitulo{font-size:11.5px;opacity:.85;font-weight:700}',
 '.juno-btn-redondo{width:44px;height:44px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.94);color:#123a6d;font-size:17px;cursor:pointer;line-height:1}',
 '.juno-btn-redondo.juno-mic-ligado{background:#2e8a4f;color:#fff;border-color:#bff0cf}',
-'.juno-corpo{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;padding:4px 12px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;-webkit-overflow-scrolling:touch}',
+'.juno-corpo{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:clip;overscroll-behavior:contain;padding:4px 12px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;-webkit-overflow-scrolling:touch}',
 '.juno-cartao{background:rgba(255,255,255,.97);color:#173a5e;border-radius:18px;padding:16px;max-width:620px;margin:8px auto;box-shadow:0 8px 20px rgba(4,25,50,.35);box-sizing:border-box;overflow-wrap:break-word}',
 '.juno-cartao h3{margin:2px 0 8px;font-size:19px;color:#123a6d}',
 '.juno-tag{letter-spacing:2px;font-size:11.5px;font-weight:800;color:#1b5fae;margin:0}',
@@ -487,7 +489,7 @@ var CSS_UNO=[
 '.juno-sala-slogan{display:block;font-size:12px;font-weight:700;opacity:.92;margin-top:2px}',
 '.juno-sala-pill{display:flex;justify-content:center;margin:8px auto 2px}',
 '.juno-sala-pill span{background:rgba(255,255,255,.92);color:#0b2f52;border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.2);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-'.juno-tela .juno-corpo .juno-mesa-redonda{position:relative;aspect-ratio:1;width:min(94vw,420px);margin:8px auto 2px;padding:0;box-sizing:border-box;border-radius:24px;background:linear-gradient(180deg,#3d0a14,#6d1226);border:1.5px solid rgba(232,197,106,.55);box-shadow:0 6px 14px rgba(4,18,38,.30)}',
+'.juno-tela .juno-corpo .juno-mesa-redonda{position:relative;aspect-ratio:1;width:min(100%,420px);margin:8px auto 2px;padding:0;box-sizing:border-box;border-radius:24px;background:linear-gradient(180deg,#3d0a14,#6d1226);border:1.5px solid rgba(232,197,106,.55);box-shadow:0 6px 14px rgba(4,18,38,.30)}',
 '.juno-tela .juno-corpo .juno-mesa-redonda .juno-centro-mesa{position:absolute;left:50%;top:50%;width:54%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 25%,#7d1830,#4d0d1e);border:3px solid #e8c56a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#f2d67e;min-width:0;padding:10px 4px;box-sizing:border-box}',
 '.juno-mesa-redonda .juno-centro-mesa svg{width:36px;height:36px;fill:none;stroke:#f2d67e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
 '.juno-mesa-redonda .juno-centro-mesa span{font-size:11px;font-weight:900;letter-spacing:3px;color:#ffd54f}',
@@ -662,11 +664,11 @@ var CSS_UNO=[
 '.juno-chat-barra input{flex:1;min-width:0;border:1px solid #cfd9e6;border-radius:999px;padding:12px 15px;font-size:16px;outline:0}',
 '.juno-chat-enviar{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:#1b5fae;color:#fff;font-size:17px;font-weight:900;cursor:pointer}',
 '.juno-chat-aviso{flex:none;text-align:center;font-size:12.5px;font-weight:800;color:#c92b3a;min-height:0;padding:0 12px}',
-'.juno-painel-fundo{position:fixed;inset:0;z-index:1002;background:rgba(6,25,48,.62);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}',
+'.juno-painel-fundo{position:fixed;inset:0;z-index:1002;background:rgba(6,25,48,.62);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow:hidden}',
 '.juno-painel{background:#fff;color:#173a5e;border-radius:20px;padding:18px;max-width:480px;width:100%;max-height:88dvh;overflow:auto;box-sizing:border-box}',
 '.juno-painel h3{margin:2px 0 8px;color:#123a6d;font-size:19px}',
 '.juno-regras-texto{font-size:14.5px;line-height:1.6}',
-'.juno-menu-padrao{background:linear-gradient(180deg,#0a1f3d,#123a6d)!important;color:#fff;border:1px solid rgba(232,197,106,.45);border-radius:24px;padding:22px 18px;max-width:420px;box-shadow:0 18px 44px rgba(0,0,0,.45)}',
+'.juno-menu-padrao{background:linear-gradient(180deg,#0a1f3d,#123a6d)!important;color:#fff;border:1px solid rgba(232,197,106,.45);border-radius:24px;padding:22px 18px;width:100%;max-width:420px;max-height:88dvh;overflow:auto;box-sizing:border-box;box-shadow:0 18px 44px rgba(0,0,0,.45)}',
 '.juno-menu-padrao h3{font-size:19px;margin:0 0 4px;color:#fff}',
 '.juno-menu-sub{color:#9db8dd;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;margin:0 0 16px}',
 '.juno-menu-item{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;cursor:pointer;border:1.5px solid rgba(232,197,106,.45);background:rgba(255,255,255,.07);color:#fff;border-radius:16px;padding:16px;margin:0 0 10px;font-size:16px;font-weight:800}',
@@ -878,7 +880,7 @@ var CSS_LIMPO_SALA_PARTIDA=[
 '.juno-inicio-limpo .juno-jogar-grande svg{fill:currentColor;stroke:none}',
 '.juno-inicio-limpo .juno-pesquisar-painel{background:linear-gradient(165deg,#fffdf6,#f6efdc)}',
 '.juno-sala-padrao-wrap{max-width:520px}',
-'.juno-tela .juno-corpo .juno-mesa-redonda{width:min(94vw,420px)}',
+'.juno-tela .juno-corpo .juno-mesa-redonda{width:min(100%,420px)}',
 '.juno-sala-info{text-align:center;margin:6px 0;font-size:13.5px;font-weight:800}',
 '.juno-sala-tamanho{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px 0 2px}',
 '.juno-sala-tamanho-rotulo{width:100%;text-align:center;font-size:13.5px;font-weight:900}',
@@ -886,6 +888,9 @@ var CSS_LIMPO_SALA_PARTIDA=[
 // esfera branca com tres pontinhos, canto superior direito,
 // na intro, no lobby e na partida. Sem engrenagem/sol.
 '.juno-menu-cristao-btn{width:44px!important;height:44px!important;flex:none;border-radius:50%!important;border:1px solid rgba(20,30,45,.14)!important;background:rgba(255,255,255,.97)!important;color:#14181f!important;font-size:19px!important;font-weight:900;cursor:pointer;line-height:1;box-shadow:0 4px 16px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;padding:0;margin-left:auto}',
+'.juno-inicio-topo-limpo .juno-menu-cristao-btn,.juno-sala-topo .juno-menu-cristao-btn,.juno-fim-menu{position:fixed;top:calc(8px + env(safe-area-inset-top));right:max(10px,calc(50% - 250px));z-index:1000}',
+'.juno-sala-topo{padding-right:56px}',
+'.juno-painel-fundo .juno-painel{max-height:100%}',
 '.juno-sala-topo{padding-left:56px}',
 // Quantos jogadores (David, 27/12/2026): titulo uma vez e
 // esferas so com o numero, alinhadas de 4 em 4 (sala de
@@ -961,8 +966,29 @@ var CSS_LIMPO_SALA_PARTIDA=[
 '.juno-bio-carta{display:flex;justify-content:center;margin:10px 0}',
 '.juno-bio-carta .juno-carta{width:150px;height:232px}',
 '.juno-bio-nome{text-align:center;font-size:20px;font-weight:900;color:#123a6d;margin:2px 0}',
-'.juno-bio-qtd{text-align:center;font-size:12.5px;font-weight:800;color:#5b6b7f;margin:2px 0 8px}'
+'.juno-bio-qtd{text-align:center;font-size:12.5px;font-weight:800;color:#5b6b7f;margin:2px 0 8px}',
 
+// Mao dentro da tela (David, 27/12/2026): cartas encolhem
+// e sobrepoem conforme a quantidade, sem cortar nas bordas;
+// Chat e monte/descarte tambem proporcionais ao celular.
+'.juno-tela .juno-partida-limpa{grid-template-columns:minmax(60px,76px) minmax(0,1fr) minmax(60px,76px);overflow:hidden}',
+'.juno-partida-limpa>*{min-width:0;max-width:100%}',
+'.juno-partida-limpa .juno-oponente{width:auto;max-width:76px}',
+'.juno-partida-limpa .juno-centro{width:100%;max-width:100%;min-width:0;box-sizing:border-box}',
+'.juno-partida-limpa .juno-mesa-wrap .juno-carta,.juno-partida-limpa .juno-monte{width:min(76px,21vw);height:auto;aspect-ratio:76/118}',
+'.juno-partida-limpa .juno-cor-atual{right:0}',
+'.juno-partida-limpa .juno-mao{width:100%;max-width:100%;min-width:0;overflow:hidden;justify-content:center;padding:22px 14px 8px;box-sizing:border-box}',
+'.juno-partida-limpa .juno-mao .juno-carta{flex:0 1 64px;width:64px;min-width:0;height:auto;aspect-ratio:64/99;margin-left:-12px}',
+'.juno-partida-limpa .juno-mao .juno-carta:first-child{margin-left:0}',
+'.juno-partida-limpa .juno-mao .juno-carta:last-child{margin-right:0}',
+'.juno-partida-limpa .juno-acoes{width:100%;max-width:100%;min-width:0;box-sizing:border-box}',
+'.juno-partida-limpa .juno-acoes button{min-width:0;max-width:100%;box-sizing:border-box}',
+// Lobby rolavel ate o fim (David, 27/12/2026): mesa,
+// quantos jogadores, bots e chat alcancaveis rolando na
+// vertical, sem rolagem horizontal.
+'.juno-corpo:has(>.juno-sala-acoes){overflow-y:auto;overflow-x:clip;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}',
+'.juno-corpo:has(>.juno-sala-acoes)>*{flex:none}',
+'.juno-corpo:has(>.juno-sala-acoes)>.juno-sala-acoes{flex:1 0 auto;min-height:0}'
 ];
 
 // Teclado aberto (David 27/12): a tela fixa do jogo e a janela
@@ -972,14 +998,22 @@ var CSS_LIMPO_SALA_PARTIDA=[
 function ligarTecladoVisualJogos(){
  if(window.__rcTecladoVisualJogos||!window.visualViewport) return;
  window.__rcTecladoVisualJogos=true;
- var seletor='.ji-tela,.jstop-tela,.juno-tela,.jsalve-tela,'+
-  '.jstop-chat-janela,.juno-chat-janela,.jsalve-chat-janela';
+ // Pause em todas as situacoes (David, 27/12/2026): o fundo
+ // do painel tambem acompanha o teclado, senao o Menu Cristao
+ // abre centrado na tela cheia e fica atras do teclado.
+ var seletor='.ji-tela,.jdes-tela,.jstop-tela,.juno-tela,'+
+  '.jsalve-tela,.jstop-chat-janela,.juno-chat-janela,'+
+  '.jsalve-chat-janela,.jdes-painel-fundo,.jstop-painel-fundo,'+
+  '.juno-painel-fundo,.jsalve-painel-fundo';
  function ajustar(){
   var vv=window.visualViewport;
   document.querySelectorAll(seletor).forEach(function(el){
    el.style.height=vv.height+'px';
    el.style.top=vv.offsetTop+'px';
    el.style.bottom='auto';
+   el.style.left='0px';
+   el.style.width='';
+   el.style.right='0px';
   });
  }
  window.visualViewport.addEventListener('resize',ajustar);
@@ -1039,6 +1073,12 @@ function obterSupabase(){
 function meuNome(){
  var u=obterUsuario();
  return (u&&(u.nome||u.usuario))||'Você';
+}
+function primeiroNome(nome){
+ // Padrao sempre (David, 27/12/2026): so o primeiro nome
+ // em lobby/partida, uma linha. Nome completo fica no
+ // title/denuncia quando precisa identificar.
+ return String(nome||'').trim().split(/\s+/)[0]||'';
 }
 function linhaBotoes(caixa,botoes){
  var linha=el('div','juno-linha-botoes');
@@ -1105,7 +1145,9 @@ function verificarStatusAvaliacao(){
   return Promise.resolve(true);
  }
  var sessao=E, promessa;
- try{ promessa=cliente.rpc('status_bloqueio_jogos'); }
+ try{ promessa=Promise.race([cliente.rpc('status_bloqueio_jogos'),
+   new Promise(function(res){ setTimeout(function(){
+    res({error:'tempo',data:null}); },3500); })]); }
  catch(e){
   E.avaliacao.estado='indisponivel';
   return Promise.resolve(true);
@@ -1364,14 +1406,12 @@ function restaurarSalaSnapshot(snap){
  var sala=estado.sala;
  if(!sala||!sala.codigo) return false;
  if(!estado.partida&&!estado.publica) return false;
- E.modo='lobby'; desenhar();
- garantirPodeJogar(function(pode){
-  if(!E) return;
-  if(!pode){ desenhar(); return; }
-  entrarNaSala(String(sala.codigo).toUpperCase(),!!sala.host,
-   {nomeSala:sala.nomeSala||'',restaurar:estado,
-    salvoEm:snap.salvoEm||Date.now()});
- });
+ // Sem lobby piscando antes da partida restaurada: fica na
+ // intro ate a sala abrir ja na partida (entrarNaSala confere
+ // o bloqueio e entrarNaSalaInterno desenha o destino).
+ entrarNaSala(String(sala.codigo).toUpperCase(),!!sala.host,
+  {nomeSala:sala.nomeSala||'',restaurar:estado,
+   salvoEm:snap.salvoEm||Date.now()});
  return true;
 }
 function limparSnapshotSeMeu(){
@@ -1488,7 +1528,7 @@ function aplicarPenalidadeGrito(){
   var jogador=jogadorPartida(item.id);
   if(jogador&&!jogador.gritou&&jogador.mao.length===1){
    comprarCartas(p,jogador,2);
-   textos.push(jogador.nome+
+   textos.push(primeiroNome(jogador.nome)+
     ' esqueceu de gritar JESUS! e comprou 2 cartas. 😅');
   }
   return false;
@@ -1526,7 +1566,7 @@ function agendarBot(){
 function terminarPartida(vencedor){
  var p=E.partida;
  p.fase='fim'; p.vencedorId=vencedor.id; p.pendenteGrito=null;
- p.aviso='🏆 '+vencedor.nome+' venceu o Uno de Jesus!';
+ p.aviso='🏆 '+primeiroNome(vencedor.nome)+' venceu o Uno de Jesus!';
  publicarEstado();
  desenhar();
  registrarProgressoFim();
@@ -1543,11 +1583,11 @@ function finalizarJogada(jogador,avanco,avisoExtra,nomeEspecial){
   if(jogador.bot&&Math.random()<0.85){
    jogador.gritou=true;
    p.aviso=(avisoExtra?avisoExtra+' ':'')+
-    jogador.nome+' gritou JESUS! ✝️';
+    primeiroNome(jogador.nome)+' gritou JESUS! ✝️';
   }else{
    marcarUmCarta(p,jogador);
    p.aviso=(avisoExtra?avisoExtra+' ':'')+
-    jogador.nome+' ficou com 1 carta... 👀';
+    primeiroNome(jogador.nome)+' ficou com 1 carta... 👀';
   }
  }else p.aviso=''; // carta jogada nao ganha explicacao (David)
  avancarVez(avanco||1);
@@ -1561,7 +1601,7 @@ function marcarEfeito(jogador,emoji,texto,tipo){
  E.partida.efeitoVisual={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),
   emoji:emoji||'✨',tipo:tipo||'poder',
   quemEmoji:jogador?jogador.emoji:'',
-  quem:(jogador?jogador.emoji+' '+jogador.nome:''),texto:texto};
+  quem:(jogador?jogador.emoji+' '+primeiroNome(jogador.nome):''),texto:texto};
 }
 function jogarCarta(jogadorId,cartaId,corEscolhida,alvoId,cartaDadaId){
  var p=E.partida;
@@ -1609,8 +1649,8 @@ function jogarCarta(jogadorId,cartaId,corEscolhida,alvoId,cartaDadaId){
   avisoExtra=ctx.avisoExtra||'';
  }
  if(esp) marcarEfeito(jogador,esp.emoji,
-  avisoExtra||(jogador.nome+' jogou '+esp.nome+'!'),esp.efeito);
- var nome=esp?(esp.emoji+' '+esp.nome):
+  avisoExtra||(primeiroNome(jogador.nome)+' jogou '+esp.nome+'!'),esp.efeito);
+ var nome=esp?(esp.emoji+' '+primeiroNome(esp.nome)):
   (corPorId(carta.cor).emoji+' '+carta.valor);
  if(pendente){
   p.pendenteAvanco=avanco;
@@ -1638,11 +1678,11 @@ function decidirVida(jogadorId,decisao){
  if(decisao==='ficar'){
   jogador.mao.push(carta);
   if(jogador.mao.length>1) jogador.gritou=false;
-  avisoExtra='♥ '+jogador.nome+' ficou com a carta removida de '+(alvo?alvo.nome:'')+'.';
+  avisoExtra='♥ '+primeiroNome(jogador.nome)+' ficou com a carta removida de '+(alvo?primeiroNome(alvo.nome):'')+'.';
  }else{
   p.monte.push(carta);
   p.monte=embaralhar(p.monte);
-  avisoExtra='♥ '+jogador.nome+' devolveu a carta removida no monte.';
+  avisoExtra='♥ '+primeiroNome(jogador.nome)+' devolveu a carta removida no monte.';
  }
  marcarEfeito(jogador,'♥',avisoExtra,'vida');
  return finalizarJogada(jogador,p.pendenteAvanco||1,
@@ -1716,8 +1756,8 @@ function gritarJesus(jogadorId){
  jogador.gritou=true;
  p.pendenteGrito=listaPendenteGrito(p).filter(
   function(item){ return item.id!==jogador.id; });
- p.aviso=jogador.nome+' gritou JESUS! ✝️';
- marcarEfeito(jogador,'✝️',jogador.nome+' gritou JESUS!','grito');
+ p.aviso=primeiroNome(jogador.nome)+' gritou JESUS! ✝️';
+ marcarEfeito(jogador,'✝️',primeiroNome(jogador.nome)+' gritou JESUS!','grito');
  if(jogador.id===E.multi.meuId){
   var prog=obterProgresso();
   prog.gritos=(prog.gritos||0)+1;
@@ -2239,10 +2279,21 @@ function desenharListaSalasAbertas(lista){
  });
 }
 function entrarNaSala(codigo,host,opcoes){
- E.continuarPendente=null;
+ // Clique repetido nao enfileira entradas (David, 27/12/2026):
+ // uma entrada por vez; a trava solta quando a sala abre ou
+ // quando o bloqueio barra.
+ if(E.entrandoSala) return;
+ E.entrandoSala=true;
+ E.continuarPendente=null; E.salaEscolhida=null;
  garantirPodeJogar(function(pode){
+  E.entrandoSala=false;
   if(pode) entrarNaSalaInterno(codigo,host,opcoes);
  });
+}
+function entrarSalaEscolhida(){
+ var sala=E.salaEscolhida; if(!sala||!sala.codigo) return;
+ entrarNaSala(String(sala.codigo).toUpperCase(),!!sala.host,
+  {nomeSala:sala.nomeSala||'',trancada:!!sala.trancada});
 }
 function entrarNaSalaInterno(codigo,host,opcoes){
  var cliente=obterSupabase(), usuario=obterUsuario();
@@ -2362,7 +2413,7 @@ function entrarNaSalaInterno(codigo,host,opcoes){
     E.multi.conectado=true; E.avisoSala='';
     sentarAutomatico();
     if(E.callbacks.aoEntrarSala){
-     try{ E.callbacks.aoEntrarSala(codigo); }catch(e){}
+     try{ E.callbacks.aoEntrarSala(codigo,!!E.multi.host); }catch(e){}
     }
     anunciarPresenca();
     atualizarBotaoMicrofone();
@@ -2810,8 +2861,7 @@ function desenharMensagensChat(){
   var minha=msg.id===E.multi.meuId;
   var balao=el('div','juno-msg'+(minha?' minha':''));
   var nome=el('button','juno-msg-nome',
-   (msg.emoji||'😀')+' '+msg.nome+(msg.bot?' 🤖':'')+
-   (minha?' (você)':''));
+   (msg.emoji||'😀')+' '+primeiroNome(msg.nome)+(msg.bot?' 🤖':''));
   nome.type='button';
   nome.title=minha||msg.bot?'':'Toque para denunciar';
   nome.onclick=function(){
@@ -2835,6 +2885,11 @@ function abrirChatJanela(){
  janela.id='juno-chat-janela';
  var topo=el('div','juno-chat-topo');
  topo.appendChild(el('b','','💬 Chat'));
+ var menuChat=el('button','juno-menu-cristao-btn','⋮');
+ menuChat.type='button'; menuChat.style.marginLeft='auto';
+ menuChat.setAttribute('aria-label','Menu Cristão');
+ menuChat.onclick=function(){ abrirMenu(); };
+ topo.appendChild(menuChat);
  var fechar=el('button','juno-chat-x','✕');
  fechar.type='button';
  fechar.setAttribute('aria-label','Fechar o chat e voltar à mesa');
@@ -3364,11 +3419,13 @@ function desenharInicio(corpo){
   cartao.appendChild(painel);
  }
  linhaBotoes(cartao,[
-  {texto:E.continuarPendente?'Continuar':'Jogar',
+  {texto:E.continuarPendente?'Continuar':
+    E.salaEscolhida?'Entrar na sala':'Jogar',
    classe:'juno-verde juno-jogar-grande',
    icone:ICONE_JOGAR,
    fn:function(){
     if(E.continuarPendente) continuarSnapshotPendente();
+    else if(E.salaEscolhida) entrarSalaEscolhida();
     else comecarPartidaSolo(); }}
  ]);
  // Baixar jogo (David, 27/12/2026): discreto, abaixo do
@@ -3382,6 +3439,8 @@ function desenharInicio(corpo){
 function sairSalaPadrao(){
  if(typeof fecharChatJanela==='function') fecharChatJanela();
  limparSnapshotSeMeu();
+ E.salaEscolhida=null;
+ if(E.callbacks.aoSairSala){ try{ E.callbacks.aoSairSala(); }catch(e){} }
  sairDaSala(); E.modo='inicio'; E.avisoSala=''; desenhar();
 }
 function desenharTopoSalaPadrao(corpo){
@@ -3424,7 +3483,7 @@ function atualizarChatSalaPadrao(){
   var balao=el('div','juno-chat-sala-msg'+
    (msg.id===E.multi.meuId?' minha':''));
   balao.appendChild(el('b','',
-   (msg.nome||'Jogador')+': '));
+   primeiroNome(msg.nome||'Jogador')+': '));
   balao.appendChild(document.createTextNode(msg.texto||''));
   caixa.appendChild(balao);
  });
@@ -3494,7 +3553,7 @@ function desenharAssentosLobby(corpo){
     ocupante?String(ocupante.nome||'?').trim().charAt(0).toUpperCase():'+');
    botao.appendChild(avatar);
    botao.appendChild(el('div','juno-nome',
-    ocupante?ocupante.nome:
+    ocupante?primeiroNome(ocupante.nome):
     'sentar'));
    botao.dataset.assento=String(numero);
    botao.onclick=function(){ alternarAssento(numero); };
@@ -3707,7 +3766,7 @@ function abrirEscolhaAlvo(carta){
  (E.publica?E.publica.jogadores:[]).forEach(function(j){
   if(j.id===E.multi.meuId||!j.cartas) return;
   var b=el('button','juno-alvo-btn',
-   j.emoji+' '+j.nome+' · 🃏 '+j.cartas+
+   j.emoji+' '+primeiroNome(j.nome)+' · 🃏 '+j.cartas+
    (j.cartas===1?' carta':' cartas'));
   b.type='button';
   b.onclick=function(){
@@ -3725,7 +3784,7 @@ function abrirEscolhaCartaDada(carta,alvo){
  var esp=ESPECIAIS[carta.especial];
  caixa.appendChild(el('h3','',esp.emoji+' '+esp.nome));
  caixa.appendChild(el('p','juno-texto',
-  'Escolha a carta da sua mão que vai pra '+alvo.nome+':'));
+  'Escolha a carta da sua mão que vai pra '+primeiroNome(alvo.nome)+':'));
  var grade=el('div','juno-cartas-grade');
  var minhaMao=(E.publica&&E.publica.maos&&
   E.publica.maos[E.multi.meuId])||[];
@@ -3750,7 +3809,7 @@ function abrirEspia(pendente){
     document.getElementById('juno-painel')) return;
  E.painelPendenteChave=chave;
  var caixa=caixaPainel();
- caixa.appendChild(el('h3','','👀 Mão de '+pendente.alvoNome));
+ caixa.appendChild(el('h3','','👀 Mão de '+primeiroNome(pendente.alvoNome)));
  caixa.appendChild(el('p','juno-texto',
   'Só você está vendo. Guarde bem esse segredo! 🤫'));
  var grade=el('div','juno-cartas-grade');
@@ -3945,7 +4004,7 @@ function desenharPartida(corpo){
   item.setAttribute('data-juno-jogador',j.id);
   item.appendChild(el('div','juno-avatar',j.emoji));
   item.appendChild(el('div','juno-nome',
-   j.nome+
+   primeiroNome(j.nome)+
    (E.voz.falando[j.id]?' 🎙️':'')));
   item.appendChild(el('span','juno-cartas-count',
    j.cartas+(j.cartas===1?' carta':' cartas')+
@@ -4035,7 +4094,8 @@ function desenharPartida(corpo){
   elm.dataset.cartaId=carta.id;
   var meio=(minhaMao.length-1)/2;
   elm.style.setProperty('--juno-giro',
-   ((indiceMao-meio)*3.5)+'deg');
+   ((indiceMao-meio)*Math.min(3.5,
+    14/Math.max(1,minhaMao.length-1)))+'deg');
   elm.style.zIndex=String(indiceMao+1);
   elm.disabled=!jogavel;
   elm.onclick=function(){
@@ -4106,13 +4166,18 @@ function desenharPartida(corpo){
 function desenharFim(corpo,publica){
  registrarProgressoFim();
  var cartao=el('div','juno-cartao');
+ var menuFim=el('button','juno-menu-btn juno-menu-cristao-btn juno-fim-menu','⋮');
+ menuFim.type='button';
+ menuFim.setAttribute('aria-label','Menu Cristão');
+ menuFim.onclick=function(){ abrirMenu(); };
+ cartao.appendChild(menuFim);
  cartao.appendChild(el('p','juno-tag','FIM DA PARTIDA'));
  var campeao=publica.jogadores.filter(function(j){
   return j.id===publica.vencedorId; })[0];
  var euCampeao=publica.vencedorId===E.multi.meuId;
  cartao.appendChild(el('h3','',euCampeao?
   '🏆 Você venceu o Uno de Jesus! +1 ponto ⭐':
-  '🏆 Campeão: '+(campeao?campeao.nome:'')));
+  '🏆 Campeão: '+(campeao?primeiroNome(campeao.nome):'')));
  if(E.somFimUno!==publica.id){
   E.somFimUno=publica.id; tocarSomUno('vitoria');
  }
@@ -4120,7 +4185,7 @@ function desenharFim(corpo,publica){
  podio.appendChild(el('div','juno-avatar',
   campeao?campeao.emoji:'🏆'));
  podio.appendChild(el('div','juno-podio-nome',
-  '🏆 '+(campeao?campeao.nome:'')));
+  '🏆 '+(campeao?primeiroNome(campeao.nome):'')));
  cartao.appendChild(podio);
  cartao.appendChild(el('p','juno-texto',
   '“Tudo posso naquele que me fortalece.” — Filipenses 4:13'));
@@ -4138,7 +4203,7 @@ function desenharFim(corpo,publica){
   linha.appendChild(el('div','juno-avatar',ehCampeao?'🏆':j.emoji));
   var info=el('div','juno-fim-info');
   info.appendChild(el('div','juno-fim-nome',
-   j.nome+(j.id===E.multi.meuId?' (você)':'')+(j.bot?' 🤖':'')));
+   primeiroNome(j.nome)+(j.bot?' 🤖':'')));
   info.appendChild(el('div','juno-fim-sub',
    ehCampeao?'⭐ +1 ponto no perfil':
    '🃏 ficou com '+j.cartas+(j.cartas===1?' carta':' cartas')));
@@ -4190,6 +4255,11 @@ function mostrarAviso(texto){
 }
 function caixaPainel(){
  fecharPainel();
+ // Abrir o menu na intro tambem recentra (David, 27/12/2026):
+ // o toque no pause pode fazer o navegador rolar de lado
+ // depois do clique, entao confere de novo no proximo quadro.
+ if(window.requestAnimationFrame)
+  requestAnimationFrame(recentrarTelaJogo);
  var fundo=el('div','juno-painel-fundo');
  fundo.id='juno-painel';
  fundo.setAttribute('role','dialog');
@@ -4198,9 +4268,26 @@ function caixaPainel(){
  fundo.onclick=function(ev){
   if(ev.target===fundo) fecharPainel(); };
  E.raiz.appendChild(fundo);
+ if(window.visualViewport){ var vv=window.visualViewport;
+  fundo.style.height=vv.height+'px';
+  fundo.style.top=vv.offsetTop+'px'; fundo.style.bottom='auto'; }
  return caixa;
 }
+function recentrarTelaJogo(){
+ // Intro, lobby e partida sempre centralizados (David,
+ // 27/12/2026): sem rolagem horizontal residual no corpo/pagina
+ // e a tela fixa nunca guarda deslocamento/largura da janela
+ // visivel. Vale ao abrir e ao fechar o Menu Cristao/pause.
+ if(E&&E.corpo) E.corpo.scrollLeft=0;
+ document.querySelectorAll('.juno-tela').forEach(function(t){
+  t.style.left='0px'; t.style.width=''; t.style.right='0px';
+ });
+ if(document.documentElement) document.documentElement.scrollLeft=0;
+ if(document.body) document.body.scrollLeft=0;
+ if(window.scrollX) window.scrollTo(0,window.scrollY);
+}
 function fecharPainel(){
+ recentrarTelaJogo();
  var painel=document.getElementById('juno-painel');
  if(painel&&painel.parentNode)
   painel.parentNode.removeChild(painel);
@@ -4561,9 +4648,11 @@ function iniciarJogoUno(container,callbacks){
  var snap=null;
  try{ snap=JSON.parse(localStorage.getItem(
   CHAVE_SNAPSHOT)||'null'); }catch(e){}
+ if(callbacks.salaPendente&&callbacks.salaPendente.codigo)
+  E.salaEscolhida=callbacks.salaPendente;
  var convite=callbacks.salaConvite||null;
  if(convite){
-  E.modo='lobby';
+  E.modo='inicio';
   desenhar();
   garantirPodeJogar(function(pode){
    if(!E) return;
