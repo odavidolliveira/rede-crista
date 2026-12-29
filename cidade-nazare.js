@@ -291,13 +291,21 @@
       shader.uniforms.uPeX = { value: 0 };
       shader.uniforms.uPeZ = { value: 0 };
       shader.uniforms.uPeF = { value: 0 };
+      shader.uniforms.uPasso2X = { value: 0 };
+      shader.uniforms.uPasso2Z = { value: 0 };
+      shader.uniforms.uPasso2T = { value: -99 };
+      shader.uniforms.uPasso2F = { value: 0 };
+      shader.uniforms.uVentoX = { value: 0.7 };
+      shader.uniforms.uVentoZ = { value: 0.7 };
       shader.uniforms.uAmp = { value: 0.05 };
       shader.uniforms.uFreq = { value: 1.3 };
       mat.userData.shader = shader;
       shader.vertexShader = 'uniform float uTempo;\nuniform float uVento;\n' +
         'uniform float uAmp;\nuniform float uFreq;\n' +
         'uniform float uPassoX;\nuniform float uPassoZ;\nuniform float uPassoT;\nuniform float uPassoF;\n' +
-        'uniform float uPeX;\nuniform float uPeZ;\nuniform float uPeF;\n' + shader.vertexShader;
+        'uniform float uPeX;\nuniform float uPeZ;\nuniform float uPeF;\n' +
+        'uniform float uPasso2X;\nuniform float uPasso2Z;\nuniform float uPasso2T;\nuniform float uPasso2F;\n' +
+        'uniform float uVentoX;\nuniform float uVentoZ;\n' + shader.vertexShader;
       shader.vertexShader = shader.vertexShader.replace(
         '#include <begin_vertex>',
         '#include <begin_vertex>\n' +
@@ -307,14 +315,22 @@
         '  float gAlt = clamp(transformed.y / 0.55, 0.0, 1.0);\n' +
         '  float gBala = sin(uTempo * uFreq + gFase) * (0.25 + uVento)\n' +
         '    * uAmp + sin(uTempo * uFreq * 2.1 + gFase * 1.7) * uAmp * 0.15;\n' +
-        '  transformed.x += gBala * gAlt * gAlt;\n' +
-        '  transformed.z += gBala * 0.6 * gAlt * gAlt;\n' +
+        '  transformed.x += gBala * gAlt * gAlt * uVentoX;\n' +
+        '  transformed.z += gBala * gAlt * gAlt * uVentoZ;\n' +
         '  float pDist = distance(gPos.xz, vec2(uPassoX, uPassoZ));\n' +
-        '  float pDec = exp(-(uTempo - uPassoT) * 1.6) * exp(-pDist * pDist / 0.45) * uPassoF;\n' +
+        '  float pIdade = uTempo - uPassoT;\n' +
+        '  float pDec = exp(-pIdade * 1.3) * (1.0 + 0.30 * sin(pIdade * 5.0)) * exp(-pDist * pDist / 0.45) * uPassoF;\n' +
         '  vec2 pDir = (gPos.xz - vec2(uPassoX, uPassoZ)) / max(pDist, 0.05);\n' +
         '  transformed.x += pDir.x * 0.12 * pDec * gAlt;\n' +
         '  transformed.z += pDir.y * 0.12 * pDec * gAlt;\n' +
         '  transformed.y *= (1.0 - 0.50 * pDec * gAlt);\n' +
+        '  float p2Dist = distance(gPos.xz, vec2(uPasso2X, uPasso2Z));\n' +
+        '  float p2Idade = uTempo - uPasso2T;\n' +
+        '  float p2Dec = exp(-p2Idade * 1.3) * (1.0 + 0.30 * sin(p2Idade * 5.0)) * exp(-p2Dist * p2Dist / 0.45) * uPasso2F;\n' +
+        '  vec2 p2Dir = (gPos.xz - vec2(uPasso2X, uPasso2Z)) / max(p2Dist, 0.05);\n' +
+        '  transformed.x += p2Dir.x * 0.12 * p2Dec * gAlt;\n' +
+        '  transformed.z += p2Dir.y * 0.12 * p2Dec * gAlt;\n' +
+        '  transformed.y *= (1.0 - 0.50 * p2Dec * gAlt);\n' +
         '  float peDist = distance(gPos.xz, vec2(uPeX, uPeZ));\n' +
         '  float pe = exp(-peDist * peDist / 0.12) * uPeF;\n' +
         '  transformed.y *= (1.0 - 0.45 * pe * gAlt);\n' +
@@ -351,14 +367,22 @@
     grupo.add(mesh);
     // Vento com a mola Prime (k=18, c=5): rajada não dá tranco na grama.
     var estado = { vento: 0, vel: 0, tempo: 0,
-      passo: { x: 0, z: 0, t: -99, f: 0 }, pe: { x: 0, z: 0, f: 0 } };
+      passo: { x: 0, z: 0, t: -99, f: 0 }, passo2: { x: 0, z: 0, t: -99, f: 0 },
+      pe: { x: 0, z: 0, f: 0 }, ventoDir: { x: 0.7, z: 0.7 } };
     // atualizar(dt, tempo, vento, peX, peZ): peX/peZ = posicao de Jesus
     // (a grama debaixo do pe dele fica amassada enquanto ele esta ali);
     // passo(x, z, forca) marca o ultimo passo (a grama abre e volta).
-    function atualizar(dt, tempo, vento, peX, peZ) {
+    function atualizar(dt, tempo, vento, peX, peZ, ventoX, ventoZ) {
       vento = vento || 0;
       estado.tempo = tempo;
       if (peX !== undefined) { estado.pe.x = peX; estado.pe.z = peZ; estado.pe.f = 1; }
+      /* v1.27 — vento com direção: a grama balança para onde o vento/
+         o movimento vai, não só para um lado fixo. */
+      if (ventoX !== undefined && ventoZ !== undefined && Math.hypot(ventoX, ventoZ) > 0.05) {
+        var vdM = Math.hypot(ventoX, ventoZ);
+        estado.ventoDir.x += ((ventoX / vdM) - estado.ventoDir.x) * Math.min(1, dt * 2);
+        estado.ventoDir.z += ((ventoZ / vdM) - estado.ventoDir.z) * Math.min(1, dt * 2);
+      }
       if (dt > 0.05) dt = 0.05;
       var acc = -18 * (estado.vento - vento) - 5 * estado.vel;
       estado.vel += acc * dt;
@@ -371,6 +395,12 @@
         shader.uniforms.uPassoZ.value = estado.passo.z;
         shader.uniforms.uPassoT.value = estado.passo.t;
         shader.uniforms.uPassoF.value = estado.passo.f;
+        shader.uniforms.uPasso2X.value = estado.passo2.x;
+        shader.uniforms.uPasso2Z.value = estado.passo2.z;
+        shader.uniforms.uPasso2T.value = estado.passo2.t;
+        shader.uniforms.uPasso2F.value = estado.passo2.f;
+        shader.uniforms.uVentoX.value = estado.ventoDir.x;
+        shader.uniforms.uVentoZ.value = estado.ventoDir.z;
         shader.uniforms.uPeX.value = estado.pe.x;
         shader.uniforms.uPeZ.value = estado.pe.z;
         shader.uniforms.uPeF.value = estado.pe.f;
@@ -378,7 +408,7 @@
     }
     return {
       mesh: mesh, quantidade: plantadas, atualizar: atualizar,
-      passo: function (x, z, forca) { estado.passo = { x: x, z: z, t: estado.tempo, f: forca || 0.65 }; },
+      passo: function (x, z, forca, pe) { if (pe === 'D') estado.passo2 = { x: x, z: z, t: estado.tempo, f: forca || 0.65 }; else estado.passo = { x: x, z: z, t: estado.tempo, f: forca || 0.65 }; },
       remover: function () { folhaGeo.dispose(); mat.dispose(); }
     };
   }

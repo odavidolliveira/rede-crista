@@ -751,9 +751,8 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 .jogo-start-heroi .jogo-tela-cena{text-align:center;font-size:100px;margin-bottom:8px}
 .jogo-start-heroi h3{font-size:30px;margin:5px 0 7px}
 .jogo-start-heroi .desc{max-width:30em}
-.jogo-start-botao{margin-top:22px;background:#fff;color:#14532d;border:none;border-radius:999px;padding:16px 52px;font-size:26px;font-weight:900;letter-spacing:2px;cursor:pointer;box-shadow:0 7px 0 rgba(0,0,0,.32);animation:jogoStartPulsa 1.6s ease-in-out infinite}
+.jogo-start-botao{margin-top:22px;background:#fff;color:#14532d;border:none;border-radius:999px;padding:16px 52px;font-size:26px;font-weight:900;letter-spacing:2px;cursor:pointer;box-shadow:0 7px 0 rgba(0,0,0,.32)}
 .jogo-start-botao:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.32)}
-@keyframes jogoStartPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 @media (max-width:380px){.jogo-start-heroi .jogo-tela-cena{font-size:82px}.jogo-start-heroi h3{font-size:26px}.jogo-start-botao{font-size:23px;padding:14px 42px}}
 @keyframes jogoStartFundo{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 .jogo-start-heroi{background-size:180% 180%;animation:jogoStartFundo 9s ease-in-out infinite}
@@ -813,7 +812,6 @@ nav button .selo-nav{background:#b3261e;color:#fff;border-radius:20px;padding:0 
 .salao-lista{display:grid;grid-template-columns:1fr;gap:12px}
 @media (min-width:760px){.salao-lista{grid-template-columns:1fr 1fr}}
 .salao-card{display:flex;gap:12px;align-items:stretch;width:100%;box-sizing:border-box;text-align:left;border:2px solid var(--borda,#d7e3f2);background:var(--cartao,#fff);color:var(--texto,#173a5e);border-radius:18px;padding:12px;cursor:pointer;overflow-wrap:break-word}
-.salao-card:active{transform:scale(.99)}
 .salao-card:disabled{opacity:.72;cursor:default}
 .salao-cena{flex:none;width:74px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff;min-height:74px}
 .salao-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -877,7 +875,7 @@ header{position:relative;padding-left:78px;padding-right:78px}
 .btn-sininho .emoji-sino{font-family:'Noto Color Emoji','Segoe UI Emoji','Apple Color Emoji',sans-serif;font-size:23px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
 .btn-sininho.desligado .emoji-sino{opacity:.55;filter:grayscale(.5) drop-shadow(0 1px 2px rgba(0,0,0,.45))}
 /* Painelzinho do sino: abre ali mesmo, igual ao seletor de cor do tema */
-.painel-sino{position:absolute;top:50px;right:0;width:min(320px,calc(100vw - 28px));background:var(--cartao);color:var(--texto);border:2px solid var(--destaque);border-radius:18px;padding:14px;box-shadow:0 14px 34px rgba(0,0,0,.35);text-align:left;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.95);transform-origin:top right;pointer-events:none;transition:opacity .25s ease,transform .25s ease,visibility .25s}
+.painel-sino{position:absolute;top:50px;right:0;width:min(320px,calc(100vw - 28px));background:var(--cartao);color:var(--texto);border:2px solid var(--destaque);border-radius:18px;padding:14px;box-shadow:0 14px 34px rgba(0,0,0,.35);text-align:left;opacity:0;visibility:hidden;transform:translateY(-8px);transform-origin:top right;pointer-events:none;transition:opacity .25s ease,transform .25s ease,visibility .25s}
 .painel-sino.aberto{opacity:1;visibility:visible;transform:none;pointer-events:auto}
 .painel-sino .titulo-sino{margin:0 0 10px;font-weight:700;color:var(--titulo)}
 .opcao-alarido{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:54px;padding:12px 14px;margin:0 0 8px;border-radius:14px;font-size:16px;text-align:left;cursor:pointer;background:var(--fundo-suave);color:var(--texto);border:2px solid var(--borda)}
@@ -1273,7 +1271,6 @@ body[data-tema="dark"] .autor-qtd{color:#a8d4f7}
 .prateleira{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:20px 14px;padding-top:4px}
 .livro-pe{background:none;border:0;padding:0;text-align:left;display:flex;flex-direction:column;cursor:pointer;font-family:var(--fonte-app);color:var(--texto)}
 .capa-livro{position:relative;aspect-ratio:2/3;border-radius:4px 10px 10px 4px;background:linear-gradient(160deg,var(--capa1,#12568f),var(--capa2,#0b2f52));color:#ffffff;padding:16px 11px 13px 18px;display:flex;flex-direction:column;border:1px solid rgba(0,0,0,.3);box-shadow:inset 5px 0 0 rgba(0,0,0,.30),inset 8px 0 0 rgba(255,255,255,.16),0 7px 15px rgba(0,0,0,.28);transition:transform .15s ease}
-.livro-pe:hover .capa-livro,.livro-pe:focus-visible .capa-livro{transform:translateY(-4px)}
 .capa-livro::before{content:"";position:absolute;top:7px;right:7px;bottom:7px;left:14px;border:1px solid rgba(232,199,102,.65);border-radius:3px;pointer-events:none}
 .capa-ornamento{text-align:center;color:#e8c766;font-size:13px;line-height:1;margin:2px 0 7px}
 .capa-titulo{font-family:var(--fonte-leitura);font-weight:700;font-size:15px;line-height:1.28;text-align:center;overflow-wrap:break-word}
@@ -1385,11 +1382,10 @@ body[data-tema="dark"] .estrela-diaria.ativa{color:#e8c766;text-shadow:0 1px 6px
 /* Chave de temas: tres bolinhas no canto direito */
 #seletor-tema{position:fixed;right:12px;bottom:96px;z-index:70;display:flex;flex-direction:column-reverse;align-items:center;gap:10px}
 @media (min-width:768px){#seletor-tema{top:84px;bottom:auto;flex-direction:column}}
-.opcoes-tema{display:flex;flex-direction:column;gap:10px;max-height:0;opacity:0;transform:translateY(14px) scale(.7);pointer-events:none;transition:max-height .35s ease,opacity .25s ease,transform .35s ease}
+.opcoes-tema{display:flex;flex-direction:column;gap:10px;max-height:0;opacity:0;transform:translateY(14px);pointer-events:none;transition:max-height .35s ease,opacity .25s ease,transform .35s ease}
 #seletor-tema.aberto .opcoes-tema{max-height:190px;opacity:1;transform:none;pointer-events:auto}
 .bolinha-tema{position:relative;width:48px;height:48px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.9);cursor:pointer;color:#ffffff;overflow:hidden;box-shadow:inset -5px -7px 12px rgba(0,0,0,.38),inset 4px 5px 9px rgba(255,255,255,.45),0 7px 16px rgba(0,0,0,.42);transition:transform .15s ease}
 .bolinha-tema::after{content:"";position:absolute;top:5px;left:9px;width:18px;height:11px;border-radius:50%;background:rgba(255,255,255,.55);transform:rotate(-24deg);pointer-events:none}
-.bolinha-tema:active{transform:scale(.93)}
 .bolinha-tema svg{width:32px;height:32px;position:relative;z-index:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 .bolinha-tema.azul{background:radial-gradient(circle at 32% 26%,#7cc0f5 0%,#2e86d6 45%,#0b3f73 100%)}
 .bolinha-tema.rosa{background:radial-gradient(circle at 32% 26%,#ffb3d1 0%,#f27bab 45%,#a1124e 100%)}
@@ -1492,23 +1488,22 @@ nav::-webkit-scrollbar{display:none}
 nav button{flex:0 0 auto;min-width:70px}
 nav button .emoji-nav{display:block;font-size:21px;line-height:1.15;margin:0 auto 2px;font-family:'Noto Color Emoji','Segoe UI Emoji','Apple Color Emoji',sans-serif;font-weight:400}
 @media (min-width:768px){nav button{min-width:0}nav button .emoji-nav{display:inline;font-size:17px;margin:0 6px 0 0}}
-/* Aba ativa em circulo azul elevado + cores da pagina no estilo
+/* Aba ativa em circulo azul (David, 29/12/2026: sem zoom nas abas - o icone nao levanta nem aumenta, so muda a cor/fundo) + cores da pagina no estilo
    do esboco (David, 27/12/2026): pagina clara azul-marinho/
    dourado, cartoes brancos arredondados, barra de baixo branca
-   e o icone da aba ativa dentro do circulo azul elevado. */
+   e o icone da aba ativa dentro do circulo azul. */
 body:not([data-tema="feminino"]):not([data-tema="dark"]){background:#eef4fb}
 body:not([data-tema="feminino"]):not([data-tema="dark"])::before{background:linear-gradient(180deg,#f7fbff 0%,#eef4fb 45%,#e2edf8 100%)}
 body:not([data-tema="feminino"]):not([data-tema="dark"]) .card,
 body:not([data-tema="feminino"]):not([data-tema="dark"]) .post{background:rgba(255,255,255,.97);border-color:#dbe7f3;border-radius:18px;box-shadow:0 4px 16px rgba(11,47,82,.08)}
 body:not([data-tema="feminino"]):not([data-tema="dark"]) main h2{color:#0b2f52;text-shadow:none}
 @media (max-width:767px){
- /* Espaco em cima pra o circulo elevado nao ser cortado pela
-    rolagem lateral da barra (overflow-y escondido). */
+ /* Espaco em cima da barra (o circulo ja nao levanta mais; padding mantido). */
  nav{background:rgba(255,255,255,.98);border-top:1px solid #dbe7f3;box-shadow:0 -6px 20px rgba(11,47,82,.14);padding:20px 2px 8px}
  nav button{color:#7a8aa0;position:relative}
- nav button .emoji-nav{width:46px;height:46px;margin:0 auto 2px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid transparent;box-sizing:border-box;filter:grayscale(.55);opacity:.75;transition:transform .25s ease,opacity .25s ease,filter .25s ease}
+ nav button .emoji-nav{width:46px;height:46px;margin:0 auto 2px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid transparent;box-sizing:border-box;filter:grayscale(.55);opacity:.75;transition:opacity .25s ease,filter .25s ease}
  nav button.active{color:#0b2f52;font-weight:800}
- nav button.active .emoji-nav{background:radial-gradient(circle at 32% 26%,#2e86d6 0%,#12568f 55%,#0b2f52 100%);border-color:#ffffff;box-shadow:0 0 0 2px rgba(201,162,39,.55),0 8px 18px rgba(11,47,82,.35),inset -4px -6px 10px rgba(0,0,0,.35),inset 3px 4px 8px rgba(255,255,255,.35);transform:translateY(-16px);filter:none;opacity:1;font-size:23px}
+ nav button.active .emoji-nav{background:radial-gradient(circle at 32% 26%,#2e86d6 0%,#12568f 55%,#0b2f52 100%);border-color:#ffffff;box-shadow:0 0 0 2px rgba(201,162,39,.55),0 8px 18px rgba(11,47,82,.35),inset -4px -6px 10px rgba(0,0,0,.35),inset 3px 4px 8px rgba(255,255,255,.35);filter:none;opacity:1}
 }
 @media (prefers-reduced-motion:reduce){
  nav button .emoji-nav{transition:none}
@@ -1546,7 +1541,6 @@ button,input,textarea,select{font-family:var(--fonte-app)}
 .filmes-fileira::-webkit-scrollbar{display:none}
 .filme-cartao{flex:0 0 148px;scroll-snap-align:start;background:none;border:0;padding:0;text-align:left;cursor:pointer;font-family:var(--fonte-app);color:var(--texto);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .filme-capa{position:relative;display:block;width:148px;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,var(--primaria),var(--primaria-escura));box-shadow:0 8px 18px rgba(0,0,0,.30);transition:transform .18s ease}
-.filme-cartao:hover .filme-capa,.filme-cartao:focus-visible .filme-capa{transform:translateY(-4px) scale(1.02)}
 .filme-cartao.aberto .filme-capa{outline:3px solid var(--destaque);outline-offset:2px}
 .filme-capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .filme-capa .capa-sem-foto{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;text-align:center;color:#fff}
@@ -1611,10 +1605,10 @@ button,input,textarea,select{font-family:var(--fonte-app)}
 .egg-claquete{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:egg-claquete 2.4s ease forwards}
 .egg-claquete-emoji{font-size:min(42vw,220px);line-height:1;animation:egg-bater .5s ease 2}
 .egg-claquete-texto{font-size:min(14vw,72px);font-weight:900;color:#f5d67b;text-shadow:0 4px 18px rgba(0,0,0,.65);letter-spacing:.04em}
-@keyframes egg-bater{0%,100%{transform:rotate(0)}35%{transform:rotate(-13deg) scale(1.06)}70%{transform:rotate(5deg)}}
-@keyframes egg-claquete{0%{opacity:0;transform:scale(.7)}12%{opacity:1;transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+@keyframes egg-bater{0%,100%{transform:rotate(0)}35%{transform:rotate(-13deg)}70%{transform:rotate(5deg)}}
+@keyframes egg-claquete{0%{opacity:0}12%{opacity:1}82%{opacity:1}100%{opacity:0}}
 .egg-coracao{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:min(38vw,190px);animation:egg-bater-coracao 2s ease forwards}
-@keyframes egg-bater-coracao{0%{opacity:0;transform:scale(.4)}18%{opacity:1;transform:scale(1.15)}32%{transform:scale(.92)}46%{transform:scale(1.12)}62%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+@keyframes egg-bater-coracao{0%{opacity:0}18%{opacity:1}32%{opacity:1}46%{opacity:1}62%{opacity:1}85%{opacity:1}100%{opacity:0}}
 .egg-coroa{position:fixed;z-index:9994;font-size:40px;pointer-events:none;animation:egg-pular 2.2s ease forwards}
 @keyframes egg-pular{0%{transform:translateY(0) rotate(0)}25%{transform:translateY(-58px) rotate(-14deg)}50%{transform:translateY(0) rotate(10deg)}72%{transform:translateY(-34px) rotate(-8deg)}100%{transform:translateY(0);opacity:0}}
 .egg-porta{position:absolute;top:0;bottom:0;width:51%;background:linear-gradient(90deg,#5b3a1e,#7a4e28 55%,#5b3a1e);transition:transform .85s ease;box-shadow:inset 0 0 0 6px rgba(0,0,0,.25)}
@@ -1641,11 +1635,11 @@ button,input,textarea,select{font-family:var(--fonte-app)}
 nav button .emoji-nav.egg-globo-gira{display:inline-block;animation:egg-globo-girar 1.4s ease}
 @keyframes egg-globo-girar{from{transform:rotate(0)}to{transform:rotate(720deg)}}
 .egg-estrela-cadente{position:fixed;left:-80px;top:10vh;z-index:9994;font-size:44px;line-height:1;pointer-events:none;filter:drop-shadow(0 0 12px rgba(245,214,123,.95));text-shadow:-20px 7px 10px rgba(245,214,123,.75),-42px 15px 16px rgba(245,214,123,.45),-68px 24px 22px rgba(245,214,123,.25);animation:egg-estrela-cadente 2.2s ease-in forwards}
-@keyframes egg-estrela-cadente{0%{left:-80px;top:10vh;transform:rotate(-18deg) scale(.7);opacity:0}12%{opacity:1}100%{left:105vw;top:52vh;transform:rotate(-18deg) scale(1.15);opacity:.9}}
+@keyframes egg-estrela-cadente{0%{left:-80px;top:10vh;transform:rotate(-18deg);opacity:0}12%{opacity:1}100%{left:105vw;top:52vh;transform:rotate(-18deg);opacity:.9}}
 .egg-luz-dourada{position:fixed;inset:0;z-index:9991;pointer-events:none;background:radial-gradient(circle at 50% 38%,rgba(255,236,170,.75),rgba(245,214,123,.38) 42%,rgba(245,214,123,0) 72%);opacity:0;animation:egg-luz-dourada 2.8s ease forwards}
 @keyframes egg-luz-dourada{0%{opacity:0}22%{opacity:1}70%{opacity:.85}100%{opacity:0}}
 .egg-trofeu-gigante{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:min(52vw,280px);line-height:1;filter:drop-shadow(0 14px 22px rgba(0,0,0,.4));animation:egg-trofeu-pular 2.6s ease forwards}
-@keyframes egg-trofeu-pular{0%{opacity:0;transform:translateY(60px) scale(.5)}16%{opacity:1;transform:translateY(-46px) scale(1.08)}34%{transform:translateY(0) scale(1)}52%{transform:translateY(-34px) rotate(-4deg)}68%{transform:translateY(0) rotate(3deg)}84%{transform:translateY(-16px)}100%{opacity:0;transform:translateY(0) scale(1.04)}}
+@keyframes egg-trofeu-pular{0%{opacity:0;transform:translateY(60px)}16%{opacity:1;transform:translateY(-46px)}34%{transform:translateY(0)}52%{transform:translateY(-34px) rotate(-4deg)}68%{transform:translateY(0) rotate(3deg)}84%{transform:translateY(-16px)}100%{opacity:0;transform:translateY(0)}}
 .egg-coruja{position:fixed;right:18px;top:76px;z-index:9994;font-size:64px;line-height:1;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4));animation:egg-coruja 3.6s ease forwards}
 @keyframes egg-coruja{0%{opacity:0;transform:translateY(-18px)}12%{opacity:1;transform:translateY(0) rotate(-5deg)}30%{transform:translateY(-6px) rotate(5deg)}50%{transform:translateY(0) rotate(-4deg)}70%{transform:translateY(-6px) rotate(4deg)}86%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
 #perfil-avatar{cursor:pointer}
@@ -1670,7 +1664,7 @@ nav button .emoji-nav.egg-globo-gira{display:inline-block;animation:egg-globo-gi
 }
 .egg-animal-card{position:relative}
 .egg-animal{position:absolute;right:8px;bottom:4px;z-index:3;background:none;border:none;box-shadow:none;padding:2px;margin:0;font-size:25px;line-height:1;cursor:pointer;opacity:.88;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
-.egg-animal:hover{opacity:1;transform:scale(1.12)}
+.egg-animal:hover{opacity:1}
 .egg-animal.fugindo{animation:egg-animal-fugir 1.15s ease forwards}
 @keyframes egg-animal-fugir{0%{transform:translate(0,0)}25%{transform:translate(-46px,-58px) rotate(-14deg)}55%{transform:translate(-110px,-8px) rotate(10deg)}80%{transform:translate(-170px,-44px) rotate(-8deg);opacity:.9}100%{transform:translate(-240px,0);opacity:0}}
 @media (prefers-reduced-motion: reduce){.egg-animal.fugindo{animation-duration:.01s!important}}
@@ -1746,7 +1740,7 @@ nav button .emoji-nav.egg-globo-gira{display:inline-block;animation:egg-globo-gi
 .egg-voa span{display:block;font-size:60px;line-height:1;animation:egg-pomba-bater .45s ease-in-out infinite alternate}
 @keyframes egg-voa-tela{0%{left:-90px;top:24vh;transform:scaleX(-1)}45%{top:12vh}100%{left:105vw;top:20vh;transform:scaleX(-1)}}
 .livro-pe.egg-livro-abrindo .capa-livro{transform-origin:left center;animation:egg-livro-abrir .8s ease forwards}
-@keyframes egg-livro-abrir{0%{transform:perspective(600px) rotateY(0)}60%{transform:perspective(600px) rotateY(-72deg) scale(1.05)}100%{transform:perspective(600px) rotateY(-18deg)}}
+@keyframes egg-livro-abrir{0%{transform:perspective(600px) rotateY(0)}60%{transform:perspective(600px) rotateY(-72deg)}100%{transform:perspective(600px) rotateY(-18deg)}}
 .curso-yt-inst{margin:0 0 6px;font-weight:600}
 .curso-yt-painel{margin-top:12px}
 .curso-yt-aula.ativa{color:var(--primaria);font-weight:700}
@@ -1885,7 +1879,6 @@ nav button .emoji-nav.egg-globo-gira{display:inline-block;animation:egg-globo-gi
 @media (max-width:767px){
  nav{padding:12px 2px 6px}
  nav button .emoji-nav{width:38px;height:38px;font-size:19px}
- nav button.active .emoji-nav{transform:translateY(-10px);font-size:20px}
 }
 /* Perfil aprovado: capa padrao com logo pequena e versiculo */
 .perfil-capa,.perfil-visita-capa{height:132px;position:relative}
@@ -1973,7 +1966,7 @@ body[data-tema="dark"] #rc-playerzinho .rcp-fundo{background:radial-gradient(cir
  nav{padding:14px 2px calc(4px + env(safe-area-inset-bottom,0px))}
  nav button{min-width:62px;font-size:9.5px}
  nav button .emoji-nav{width:36px;height:36px;font-size:18px}
- nav button.active .emoji-nav{transform:translateY(-13px);font-size:19px;background:radial-gradient(circle at 32% 26%,#2e86d6 0%,#12568f 55%,#0b2f52 100%);border-color:#fff;box-shadow:0 0 0 2px rgba(201,162,39,.55),0 8px 18px rgba(11,47,82,.35)}
+ nav button.active .emoji-nav{background:radial-gradient(circle at 32% 26%,#2e86d6 0%,#12568f 55%,#0b2f52 100%);border-color:#fff;box-shadow:0 0 0 2px rgba(201,162,39,.55),0 8px 18px rgba(11,47,82,.35)}
  body[data-tema="feminino"] nav button.active{color:#a1124e}
  body[data-tema="feminino"] nav button.active .emoji-nav{background:radial-gradient(circle at 32% 26%,#ffb3d1 0%,#f27bab 55%,#a1124e 100%);box-shadow:0 0 0 2px rgba(217,138,75,.6),0 8px 18px rgba(161,18,78,.35)}
  body[data-tema="dark"] nav button.active{color:#e8c766}
@@ -3587,6 +3580,11 @@ function criarYoutube(container,opcoes){
  // pro fim nao pegar, o anuncio e dos que nao pulam e o
  // cronometro passa a contar o tempo restante, sem acender.
  let anuncioId='', anuncioPuloFalhou=false, anuncioTentativasPulo=0;
+ // Canguru (correcao 29/12/2026): ultima posicao conhecida do
+ // louvor de verdade, gravada so quando NAO e anuncio. Durante
+ // o anuncio o getCurrentTime do YouTube e o tempo do anuncio,
+ // e gravar ele em descritor.tempo poluia a posicao do louvor.
+ let ultimoTempoVideo=0, ultimoTempoVideoOk=false;
  let entrada=null;
  function dadosAtuais(){
   const d=(entrada&&entrada.descritor.dados)||{};
@@ -3728,17 +3726,28 @@ function criarYoutube(container,opcoes){
   // Canguru do playerzinho (David, 28/12/2026): anuncio do
   // YouTube roda com outro video_id. Sem cor com cronometro
   // em cima (5s, 4s...) enquanto nao pode pular; zerou, o
-  // cronometro sai, o canguru acende a cor e clicar pula
-  // (acelera e busca o fim do anuncio). Anuncio que nao pula
-  // (bumper de ate 6s ou salto que o player nao aceita) fica
-  // sem cor contando o tempo restante. Sem anuncio, nao toca
-  // no louvor.
+  // cronometro sai, o canguru acende a cor e clicar pula.
+  // Como pula (correcao 29/12/2026): NAO e por seek. A API do
+  // YouTube nao tem funcao de pular anuncio, e durante o
+  // anuncio ela ignora seekTo e setPlaybackRate (o botao de
+  // pular so existe dentro do iframe, que a pagina nao alcanca
+  // por ser outra origem). Por isso o pulo antigo nao fazia
+  // nada: o anuncio tocava ate o fim e o canguru apagava.
+  // O pulo agora recarrega o louvor (loadVideoById) na posicao
+  // salva — recarregar o mesmo video costuma voltar sem o
+  // pre-roll; se vier outro anuncio, o canguru acende de novo
+  // (outro video_id, contadores zerados). Anuncio que nao pula
+  // (bumper de ate 6s ou recarga que nao livrou) fica sem cor
+  // contando o tempo restante. Sem anuncio, nao toca no louvor.
   estadoAnuncio:function(){
    if(!player||!player.getVideoData) return null;
    let atual='';
    try{ const dv=player.getVideoData(); atual=dv&&dv.video_id||''; }catch(e){}
    if(!videoEsperado||!atual||atual===videoEsperado){
     anuncioId=''; anuncioPuloFalhou=false; anuncioTentativasPulo=0;
+    try{ const t=player.getCurrentTime?numero(player.getCurrentTime()):0;
+     if(isFinite(t)&&t>=0){ ultimoTempoVideo=t; ultimoTempoVideoOk=true; }
+    }catch(e){}
     return {emAnuncio:false,podePular:false,esperaSegundos:0,restanteSegundos:0};
    }
    if(atual!==anuncioId){
@@ -3757,34 +3766,45 @@ function criarYoutube(container,opcoes){
   pularAnuncio:function(){
    const est=controles.estadoAnuncio();
    if(!est||!est.emAnuncio||!est.podePular) return false;
+   if(!player||!player.loadVideoById||!videoEsperado) return false;
    const idDoAnuncio=anuncioId;
    anuncioTentativasPulo++;
+   // Recarrega o louvor na posicao salva (veja o comentario do
+   // estadoAnuncio): seekTo e setPlaybackRate sao ignorados
+   // durante o anuncio, entao o pulo antigo nao fazia nada.
+   const inicio=ultimoTempoVideoOk?ultimoTempoVideo:
+    numero(entrada?entrada.descritor.tempo:0);
    try{
-    const taxas=player.getAvailablePlaybackRates?player.getAvailablePlaybackRates():null;
-    if(taxas&&taxas.length&&player.setPlaybackRate)
-     player.setPlaybackRate(Math.max.apply(null,taxas));
-   }catch(e){}
-   try{
-    const dur=player.getDuration?numero(player.getDuration()):0;
-    if(dur>0&&player.seekTo) player.seekTo(dur,true);
-   }catch(e){}
+    player.loadVideoById({videoId:videoEsperado,
+     startSeconds:Math.max(0,inicio)});
+   }catch(e){ return false; }
    try{ if(player.playVideo) player.playVideo(); }catch(e){}
-   // Se o salto nao pegar (anuncio dos que nao pulam), tenta
-   // de novo uma vez; persistindo, volta sem cor contando o
-   // restante, em vez de fingir que pulou.
+   // Se a recarga nao livrou (veio outro anuncio com o MESMO
+   // id, ou o anuncio continua), tenta de novo uma vez, mas
+   // so se ele ja estiver liberado de novo: recarregado, o
+   // anuncio recomeca do zero e precisa dos 5s outra vez — o
+   // canguru conta e acende de novo para outra tentativa da
+   // pessoa. Depois de 2 toques no MESMO anuncio sem sair,
+   // marca sem pular e conta o restante, em vez de fingir.
    setTimeout(function(){
     if(destruido||anuncioId!==idDoAnuncio||anuncioPuloFalhou) return;
     const depois=controles.estadoAnuncio();
     if(!depois||!depois.emAnuncio) return;
-    if(depois.restanteSegundos>1){
-     if(anuncioTentativasPulo<2) controles.pularAnuncio();
-     else anuncioPuloFalhou=true;
-    }
-   },900);
+    if(depois.restanteSegundos<=1) return;
+    if(anuncioTentativasPulo>=2){ anuncioPuloFalhou=true; return; }
+    if(depois.podePular) controles.pularAnuncio();
+   },1500);
    return true;
   },
   getTempo:function(){
-   if(player&&player.getCurrentTime) return player.getCurrentTime();
+   if(player&&player.getCurrentTime){
+    try{
+     const dv=player.getVideoData?player.getVideoData():null;
+     const emAnuncio=!!(dv&&dv.video_id&&videoEsperado&&dv.video_id!==videoEsperado);
+     if(emAnuncio&&ultimoTempoVideoOk) return ultimoTempoVideo;
+    }catch(e){}
+    return player.getCurrentTime();
+   }
    return entrada?numero(entrada.descritor.tempo):0;
   },
   getDuracao:function(){
@@ -3824,6 +3844,7 @@ function criarYoutube(container,opcoes){
   d.videoId=novas.videoId||''; videoEsperado=d.videoId; d.titulo=novas.titulo||'Vídeo';
   anuncioId=''; anuncioPuloFalhou=false; anuncioTentativasPulo=0;
   d.autor=novas.autor||''; d.tempo=numero(novas.inicio); d.duracao=0;
+  ultimoTempoVideo=d.tempo; ultimoTempoVideoOk=true;
   d.tocando=novas.autoplay!==false;
   d.dados=Object.assign({},novas.dados||{});
   tentativas=0;
@@ -3848,6 +3869,10 @@ function criarYoutube(container,opcoes){
   dados:Object.assign({},opcoes.dados||{},
    opcoes.playlistId?{playlistId:opcoes.playlistId}:{})
  },controles,opcoes);
+ // Posicao inicial do louvor (inicio ou ponto salvo): se o
+ // pre-roll comecar antes de qualquer conferir do playerzinho,
+ // o pulo recarrega daqui, e nao da posicao da faixa anterior.
+ ultimoTempoVideo=numero(entrada.descritor.tempo); ultimoTempoVideoOk=true;
  if(entrada.descritor.tocando) ativar(entrada,true);
  montar();
  return {entrada:entrada,
@@ -5462,8 +5487,7 @@ function renderizarCursosGiro(caixa){
   cartoes.forEach((cartao,i)=>{
    const d=i-indice+f, ad=Math.abs(d);
    const x=d*66, giro=Math.max(-52,Math.min(52,d*-40));
-   const escala=Math.max(.62,1-ad*.13);
-   cartao.style.transform='translateX('+x+'%) translateZ('+(-ad*95)+'px) rotateY('+giro+'deg) scale('+escala+')';
+   cartao.style.transform='translateX('+x+'%) translateZ('+(-ad*95)+'px) rotateY('+giro+'deg)';
    cartao.style.zIndex=String(50-Math.round(ad*10));
    cartao.style.opacity=ad>3.4?'0':String(Math.max(.35,1-ad*.24));
    cartao.style.pointerEvents=ad>3.4?'none':'auto';
@@ -10206,8 +10230,7 @@ function renderizarCirculo(){
    cartoes.forEach((cartao,i)=>{
     const d=i-indice+f, ad=Math.abs(d);
     const x=d*66, giro=Math.max(-52,Math.min(52,d*-40));
-    const escala=Math.max(.62,1-ad*.13);
-    cartao.style.transform='translateX('+x+'%) translateZ('+(-ad*95)+'px) rotateY('+giro+'deg) scale('+escala+')';
+    cartao.style.transform='translateX('+x+'%) translateZ('+(-ad*95)+'px) rotateY('+giro+'deg)';
     cartao.style.zIndex=String(50-Math.round(ad*10));
     cartao.style.opacity=ad>3.4?'0':String(Math.max(.35,1-ad*.24));
     cartao.style.pointerEvents=ad>3.4?'none':'auto';
@@ -14495,7 +14518,7 @@ const ARQUIVOS_JOGOS={
 // na PRIMEIRA abertura (sem query, o cache servia o jogo
 // antigo uma vez e atualizava em segundo plano — HUD antigo
 // do Jesus na foto do David, 28/12/2026).
-const VERSAO_ARQUIVOS_JOGOS=166;
+const VERSAO_ARQUIVOS_JOGOS=171;
 window.VERSAO_ARQUIVOS_JOGOS=VERSAO_ARQUIVOS_JOGOS;
 const promessasArquivosJogos={};
 let aberturaJogoPendente=0;
@@ -16482,8 +16505,7 @@ function desenharJogosGirando(frac,grupo){
   }
   capa.dataset.foraGiro='';
   const x=d*80, giro=Math.max(-48,Math.min(48,d*-36));
-  const escala=Math.max(.58,1-ad*.15);
-  capa.style.transform='translateX('+x+'%) translateZ('+(-ad*95)+'px) rotateY('+giro+'deg) scale('+escala+')';
+  capa.style.transform='translateX('+x+'%) translateZ('+(-ad*95)+'px) rotateY('+giro+'deg)';
   capa.style.zIndex=String(50-Math.round(ad*10));
   capa.style.opacity=String(Math.max(.35,1-ad*.24));
   capa.style.pointerEvents='auto';
@@ -21413,8 +21435,7 @@ function criarPrateleira(lista,prog){
   botoes.forEach((btn,i)=>{
    const d=i-indice+frac, ad=Math.abs(d);
    const x=d*62, giro=Math.max(-52,Math.min(52,d*-40));
-   const escala=Math.max(.62,1-ad*.13);
-   btn.style.transform='translateX('+x+'%) translateZ('+(-ad*95)+'px) rotateY('+giro+'deg) scale('+escala+')';
+   btn.style.transform='translateX('+x+'%) translateZ('+(-ad*95)+'px) rotateY('+giro+'deg)';
    btn.style.zIndex=String(50-Math.round(ad*10));
    btn.style.opacity=ad>3.4?'0':String(Math.max(.35,1-ad*.24));
    btn.style.pointerEvents=ad>3.4?'none':'auto';
@@ -24250,7 +24271,6 @@ document.addEventListener('visibilitychange',function(){
  nav{padding:8px 2px calc(4px + env(safe-area-inset-bottom,0px))}
  nav button{min-width:58px;font-size:9px;padding:4px 0}
  nav button .emoji-nav{width:32px;height:32px;font-size:16px;margin-bottom:1px}
- nav button.active .emoji-nav{transform:translateY(-6px);font-size:17px}
 }
 /* Setas de todos os botoes: fortes, visiveis, cor do tema. */
 .jogos-giro-seta,.livros-seta,.filmes-seta,.circulo-giro-seta,#cursos-conteudo .circulo-giro-seta{width:42px;height:42px;flex:none;border-radius:50%;border:none;background:var(--primaria);color:var(--sobre-primaria);font-size:24px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 3px 10px rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation}
@@ -24940,7 +24960,7 @@ setTimeout(function(){ verificarBanimento(false); },2500);
 .rc-chat-quem span{display:block;font-size:12.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc-chat-pontinhos{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--sobre-primaria);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .rc-chat-menu{position:absolute;top:calc(56px + env(safe-area-inset-top,0px));right:10px;z-index:5;display:grid;grid-template-columns:repeat(4,66px);gap:8px;background:linear-gradient(180deg,#0a1f3d,#123a6d);border:1px solid rgba(232,197,106,.55);border-radius:20px;box-shadow:0 14px 34px rgba(0,0,0,.45);padding:10px}
-.rc-chat-menu .chat-menu-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:66px;height:66px;box-sizing:border-box;background:rgba(255,255,255,.08);color:#f2d67e;border:1.5px solid rgba(232,197,106,.45);border-radius:16px;padding:0;cursor:pointer;touch-action:manipulation}.rc-chat-menu .chat-menu-item:active{transform:scale(.96)}.rc-chat-menu .chat-menu-item svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}.rc-chat-menu .chat-menu-item span{display:block;font-size:11px;font-weight:800;line-height:1.1}.rc-chat-menu .chat-menu-item.destaque{background:linear-gradient(180deg,#f2d67e,#c9a13b);color:#0a1f3d;border:0}
+.rc-chat-menu .chat-menu-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:66px;height:66px;box-sizing:border-box;background:rgba(255,255,255,.08);color:#f2d67e;border:1.5px solid rgba(232,197,106,.45);border-radius:16px;padding:0;cursor:pointer;touch-action:manipulation}.rc-chat-menu .chat-menu-item svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}.rc-chat-menu .chat-menu-item span{display:block;font-size:11px;font-weight:800;line-height:1.1}.rc-chat-menu .chat-menu-item.destaque{background:linear-gradient(180deg,#f2d67e,#c9a13b);color:#0a1f3d;border:0}
 .rc-chat-menu .chat-menu-item.perigo,.rc-chat-menu .btn-lixeira.chat-menu-item{background:rgba(255,255,255,.08);color:#ffb4ab}
 .rc-chat-mensagens{flex:1;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;padding:12px 12px 6px;clear:both}
 .rc-chat-mensagens .balao{float:none;align-self:flex-start;max-width:84%;margin:4px 0;box-shadow:0 1px 3px rgba(0,0,0,.14)}
