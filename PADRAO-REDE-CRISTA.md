@@ -12,6 +12,27 @@ ele e não quebre o que já está certo nele.
 
 ## Estado atual (atualizar a cada pacote)
 
+- **Publicado: v1.19 oficial** (29/12/2026): pacote dos
+  testes nos jogos junto — molde de capa transparente na
+  matriz (selo atual sempre no mesmo local, título no lugar
+  marcado), intro nova do Siga o Profeta com slogan
+  **Acelere na fé**, 2048 fluido com setas maiores, Casais
+  da Arca mostrando as cartas antes de esconder, pasta
+  **Funcionamento de jogo** (sair/voltar modelo Arca),
+  botão Itens do OvelhaDoku baixinho no limite do slogan,
+  voz suave da matriz no Quem Sou Eu, Mapa e Siga o
+  Profeta (voz feia eliminada), botão enquadrar no Mapa,
+  artes novas dos pacotes das Cartas (azul Comum e roxa
+  Especiais) e texto preto no botão Abrir na Bíblia,
+  Infiltrado com botão Desistir, poder desenhado funcional
+  sem emoji, mensagens só no diário e final limpo, Que
+  Desenho sem emoji, só a lousa, topo modelo Infiltrado,
+  dica liberada automática e quem desenha vê quem acertou,
+  sair do final volta para a sala nos jogos de sala e
+  botão **Levantar da mesa** com foto de perfil no assento
+  nos jogos de mesa. Contagem **7** Jogando e aprendendo +
+  **5** Arcade + **1** Manutenção (Fabricando, só criador).
+
 - **Publicado: v1.18 oficial** (29/12/2026): **capas v10
   aprovadas postadas todas** — só o **título/nome bonito
   casado na arte** da capa que já estava no ar, igual ao
@@ -455,6 +476,36 @@ caminho de outro tipo nem inventa etapa.
   Esboços rejeitados não são referência. Desenho reserva
   de capa que não carregou é o do próprio jogo, nunca o do
   Jesus.
+- **Molde de capa salvo** (David, 29/12/2026: "Isso salva
+  na matriz"), em `workspace/projects/capas-molde/`:
+  `molde-capa-transparente.png` é o molde final **576×950**
+  (card **288×475**), com **fundo transparente** — nunca
+  branco —, só a moldura dourada fina da margem padrão e o
+  **selo atual já no lugar** por cima da cena.
+  `molde-capa-exemplo-titulo.png` é o mesmo molde com
+  **TÍTULO DO JOGO** marcando onde o título fica; é só
+  exemplo e não entra na capa de verdade. Prévias:
+  `previa-molde-escura.jpg` e `previa-molde.jpg`; detalhe e
+  passo a passo no `README.md` da mesma pasta.
+- **Selo do molde**: é o selo atual das capas v10, **sem
+  mudar desenho e sempre no mesmo local**: canto superior
+  direito, **x 461–559, y 26–161** no arquivo 576×950,
+  livro aberto com cruz dourada em cima e REDE CRISTÃ
+  embaixo, dourado, sem círculo, sem caixa e sem faixa.
+  Não mover, não redesenhar, não trocar de canto e não
+  repetir: a cena entra sem selo e o molde põe o dele.
+- **Título no molde**: zona **x 36–448, y 30–300**, parte
+  de cima da capa, sem invadir o canto do selo. Só o
+  título/nome do jogo, grande e bonito, casado na arte no
+  jeito de cada jogo (igual ao Stop), sem caixa de texto,
+  sem título escrito à mão e **sem slogan pintado** —
+  slogan fica na intro. Margem de segurança
+  **x 28–548, y 24–926**; rodapé central
+  **x 188–388, y 842–918** livre para o selo Novo do
+  carrossel. Quem for fazer capa nova gera/refaz a cena
+  já pensando nesse quadro, coloca o molde transparente
+  por cima sem mover o selo e só então comprime leve para
+  `capas-jogos.js`, subindo cache/query junto ao publicar.
 
 ### Modelo — Sistema de Introdução
 
@@ -468,7 +519,9 @@ caminho de outro tipo nem inventa etapa.
   **Belém/Nazaré**, **Salas / Criar sala / Jogar** (+ Baixar).
 - Sem emojis, sem foto/moldura/caixa/segundo título na intro;
   botão **Itens** em balão transparente sobre a arte quando
-  o jogo tem item com efeito (galeria + bio ao tocar).
+  o jogo tem item com efeito (galeria + bio ao tocar). No
+  **OvelhaDoku**, Itens fica dentro da arte, bem baixinho no
+  limite da faixa do slogan (detalhe em "Intro dos jogos").
 - Manutenção: capa/intro ficam, Jogar/Baixar viram
   "Em manutenção" desabilitados pro público; criador entra.
   Detalhe em "Intro dos jogos".
@@ -478,7 +531,16 @@ caminho de outro tipo nem inventa etapa.
 - **Mesa redonda padrão** proporcional à tela, só as
   cadeiras da sala (4 mostra 4, 8 mostra 8, 10 mostra 10),
   sentar automático ao entrar, trocar de cadeira tocando
-  lugar vazio, levantar tocando no próprio.
+  lugar vazio, levantar tocando no próprio. Na sala tem
+  **botão Levantar da mesa** visível (David, 29/12/2026):
+  sentado, ele levanta; em pé, o mesmo botão vira
+  **Sentar na mesa** e senta no primeiro lugar livre (sem
+  sentar sozinho depois de levantar na mão). No meu
+  assento da mesa vai a **foto de perfil de verdade**,
+  igual em todos os jogos que sentam na mesa (Stop,
+  Infiltrado, Desenho, Uno e Salve a Ovelha); a foto dos
+  outros não trafega na presença (data URI pesado), fica a
+  inicial dourada, e lugar vazio é o + de sentar.
 - Quantos jogadores: título uma vez, **esferas com número**
   alinhadas (até 8 em 4+4; 10 em 5+5; Uno 2–4 numa fileira),
   escolhida dourada; mudar realoca quem ficou fora.
@@ -650,7 +712,8 @@ detalhe não se repete fora da seção dele.
 - **Sala / lobby e mesa** — cadeiras, esferas, quantos jogadores
 - **Pause / Menu Cristão** — Continuar dourado, Sair, não bugar
 - **Partida e final** — vitória, Próxima, final curto
-- **Voltar, progresso e fluidez** — sair e voltar, snapshot, leve
+- **Voltar, progresso e fluidez** — sair e voltar sem pausa, snapshot,
+  Funcionamento de jogo (modelo Casais da Arca), leve
 - **Fluidez, estilo, capa, imagens e itens** — A12, arte, item, bio
 - **Voz dos personagens** — voz de mulher, profeta, criança, credor
 - **Botões — padrão armazenado pra todos** — botão, enquadramento, Ação
@@ -759,7 +822,11 @@ detalhe não se repete fora da seção dele.
   baixo da arte, centralizado), escrito **Itens** com ícone desenhado,
   fundo transparente e borda/texto no **tema do jogo** (Uno vinho/
   dourado, Infiltrado roxo, OvelhaDoku azul-marinho/dourado). Não fica
-  solto entre arte e Jogar nem ao lado da tarjeta. Tocar abre
+  solto entre arte e Jogar nem ao lado da tarjeta. **OvelhaDoku**
+  (David, 29/12/2026): o botão fica **dentro da arte, bem baixinho
+  no limite da faixa do slogan** (abaixo de "Encontre as ovelhas
+  perdidas.", encostando no limite de baixo da arte), sem pendurar
+  para fora da borda. Tocar abre
   a galeria dos itens; tocar num item/carta/peça abre a **bio** do que
   ele faz, com Voltar aos itens e Fechar. Mesmo caminho no Menu
   Cristão (extra **Itens**) e nas Regras, sem duplicar galeria/bio.
@@ -1172,6 +1239,20 @@ eram `inset:0` (fullscreen deitado só no joystick deles).
   é não ficar em pé esperando toque depois de entrar. Tocar
   lugar vazio troca de cadeira; tocar no próprio levanta e não
   senta sozinho de novo.
+- **Botão Levantar na sala** (David, 29/12/2026), em todos os
+  jogos de mesa (Stop, Infiltrado, Desenho, Uno e Salve a
+  Ovelha): botão visível no lobby, abaixo da contagem de
+  sentados e antes de Convidar/Trancar. Sentado, diz
+  **Levantar da mesa** e levanta na hora (mesmo caminho de
+  tocar no próprio assento, `levantouManual`, sem sentar
+  sozinho de novo); em pé, diz **Sentar na mesa** e senta no
+  primeiro lugar livre, desabilitado se a sala estiver lotada
+  ou ainda conectando. **Foto na mesa**: o meu assento mostra
+  a foto de perfil de verdade (redonda, preenchendo o círculo
+  do assento), igual nos cinco jogos; sem foto, fica a inicial
+  dourada. A foto dos outros não vai na presença (data URI
+  pesado pra rede do celular), então os outros assentos seguem
+  com a inicial dourada e o nome embaixo, só primeiro nome.
 - Salas criadas são **públicas, sem código**; opção de **trancar com
   senha** (cadeado aberto/fechado + "Sala pública/trancada"; tirar senha é
   lixeira pequena desenhada). Convite de amigo entra direto.
@@ -1231,12 +1312,34 @@ eram `inset:0` (fullscreen deitado só no joystick deles).
 - Vez indicada com **círculo/anel em volta da foto** (Infiltrado) ou luz
   em quem está na vez (Uno: JESUS! em 5s, descartar em 10s, sem explicar
   cada carta). Empate no Infiltrado: rodada de desempate só dos empatados
-  descrevendo, resto vota entre eles. Na vez da pessoa, o chat já abre.
+  descrevendo, resto vota entre eles. Na vez da pessoa, o campo de
+  escrever a pista já abre. **Mensagens fora da tela** (29/12/2026): as
+  pistas não aparecem na partida nem no final, só pelo **diário de
+  dicas** (livrinho por rodada); **tela final sem mensagens e sem
+  ícones de diário/chat**. **Botão de poder desenhado, sem emoji**:
+  tocar no Sacrifício antes da votação prepara (2 toques) e ele entra
+  sozinho na votação; na votação, 2 toques confirmam. **Botão Desistir** no Menu Cristão
+  (partida/lobby) e na intro com Continuar pendente: abandona
+  partida/sala de vez, limpa snapshot e marcador da sala e volta pra
+  intro limpa — sair e voltar não carrega outra sala guardada.
 - Stop: placar só **líder e vice**; tema em balão bem exposto, textos
   secundários pequenos, botões só com texto.
 - Desenho: lousa sempre visível e proporcional (maior pra quem desenha,
   menor pra quem assiste), ferramentas compactas embaixo, cores em
-  fileira sem órfãs, foto de perfil verdadeira da conta local.
+  fileira sem órfãs, foto de perfil verdadeira da conta local. **Tela final sem emoji**
+  (29/12/2026): troféu, repetir, estrela, curtir, denunciar, bot e
+  confirmar são **ícones desenhados**; placar e avaliação usam foto
+  verdadeira ou inicial do nome no avatar, nunca o emoji do jogador.
+  **Topo modelo Infiltrado** (29/12/2026): cronômetro em círculo à
+  esquerda, Menu Cristão no canto direito, card colado no topo.
+  **Só a lousa, sem excesso branco em volta** (quadro transparente
+  na proporção 4/3 da lousa); o espaço que sobra vai pro chat.
+  **Dica liberada aparece sozinha** (máscara e versículo atualizam
+  no lugar e o chat rola pro fim ao montar), sem clicar no chat.
+  **Quem desenha vê quem acertou** (29/12/2026): cada acerto vira
+  etiqueta acima da lousa com fotinha + **primeiro nome** e check
+  desenhado (sem emoji); a faixa atualiza **na hora, mesmo com o
+  dedo na lousa**, sem redesenhar a tela nem derrubar o traço.
 - OvelhaDoku (referência): faixa de **regras visuais sempre visível**
   (1 ovelha por cor / por linha e coluna / não se tocam, mini-grades),
   **X branco grande** preenchendo o quadrado, ovelha grande e visível no
@@ -1256,6 +1359,46 @@ eram `inset:0` (fullscreen deitado só no joystick deles).
   Nunca cai na aba Jogos. Sair de verdade limpa o marcador.
 - Pontos/fase/nível e jogo em andamento salvam até offline e sincronizam
   quando a internet volta; partida de sala online não continua offline.
+
+### Funcionamento de jogo — sair, navegar nos apps e voltar (modelo Casais da Arca)
+
+Conferido no aparelho em 29/12/2026: no Casais da Arca, sair da Rede,
+navegar entre os aplicativos do celular e voltar cai **exatamente no
+jogo, sem pausa e sem entrar na mão**. Esse é o padrão de funcionamento
+para todo jogo solo. O efeito vem de três peças juntas — não remover
+nenhuma ao mexer num jogo:
+
+1. **Não pausar ao esconder.** `visibilitychange` (hidden) e `pagehide`
+   **só salvam**; nunca abrem Menu Cristão/pause, nunca fecham a tela e
+   nunca reiniciam a partida. Se o Android mantém a página viva, a volta
+   é a mesma tela no mesmo estado, sem tocar em nada. (O relógio do
+   Casais é `setInterval` de 1s: escondido, o navegador segura o timer,
+   então o tempo não corre enquanto está em outro app.)
+2. **Snapshot contínuo da partida** em `rc_jogo_em_andamento`
+   (`{jogo, fase, estado, salvoEm}`, dono carimbado pelo index): o jogo
+   salva a cada ~2s jogando (throttle) e de novo ao esconder/fechar a
+   página. Só salva jogando ou pausado no meio da partida — intro e
+   painel de fase completa nunca sobrescrevem. O estado guarda a partida
+   inteira para reconstruir igual (no Casais: ordem das cartas, achadas,
+   carta virada esperando o par, achados, tentativas e segundos).
+   Snapshot é validado ao restaurar; quebrado/velho/outra conta é
+   descartado sem congelar e sem apagar o progresso.
+3. **Marcador do jogo aberto** `rc_jogo_aberto` (JSON `{id, em, donoId,
+   sala}`), renovado ao esconder a página se a tela do jogo está aberta.
+   Se o Android matar/recarregar a página em outro app, a reabertura lê
+   marcador + snapshot e volta direto pra partida restaurada, sem cair
+   na aba Jogos e sem tocar Jogar/Continuar. Sem snapshot (estava na
+   intro/lobby) volta pra intro daquele jogo; jogo de sala volta com
+   Continuar/Entrar na sala; Manutenção pro público segue congelada na
+   intro (criador entra). Se a pessoa já foi pra outra aba, não arranca
+   ela de lá. Sair de verdade pelo botão do jogo limpa marcador e
+   snapshot (saiu porque quis).
+
+Ressalva conferida no código (29/12/2026): quando a página é
+recarregada, o Casais restaura a partida igual, mas ainda abre o Menu
+Cristão pausado (`abrirPause(true)` em `jogo-memoria.js`). O padrão
+aprovado é voltar **sem pausa** também nesse caminho; ao mexer nisso,
+restaurar já jogando, com o relógio retomando do segundo guardado.
 - Abertura leve: scripts de jogo sob demanda (só ao tocar), capas dos
   jogos visíveis ao entrar na aba Jogos, carregamento com limite de tempo
   e erro claro com voltar — **nunca tela branca**. Sem animações infinitas
@@ -1288,8 +1431,10 @@ mecânica fora do pedido.
   do aval dele.
 - **Capa**: quadro exato **288×475** (arquivo 576×950),
   preenche o card inteiro sem faixa preta e sem sobra
-  desfocada, **sem título do jogo**, só o **nome Rede Cristã
-  no topo**. Padrão, tamanho, objetivo e referência em
+  desfocada, com **só o título/nome do jogo casado na arte**
+  na zona do molde e o **selo atual sempre no mesmo local**
+  (canto superior direito), sem slogan pintado. Padrão,
+  tamanho, objetivo, referência e molde transparente em
   **Modelo — Sistema de Capas**. Capa nova já nasce assim,
   leve, e entra em `capas-jogos.js` no mesmo pacote.
 - **Imagens**: analisar e **reaproveitar** arte já gerada antes
@@ -1316,14 +1461,18 @@ mecânica fora do pedido.
   com a própria arte ampliada e desfocada ficou feio e desenquadrado
   (sobra em cima e embaixo em Mapa/Pedras/Quem Sou Eu); isso está
   proibido. Arte de outra proporção é refeita a partir da referência
-  salva, estendendo a cena até preencher o quadro nítido, sem título
-  do jogo e sem recorte apertado com zoom. Capa nova já nasce
-  288×475 (arquivo 576×950).
-- **Nome Rede Cristã no topo de toda capa** (David, 28–29/12/2026):
-  faixa azul-marinho fina no topo com o emblema (livro + cruz),
-  "REDE CRISTÃ" e linha dourada, por cima da cena que preenche o
-  quadro inteiro; sem título do jogo e sem duplicar logotipo que
-  já venha na arte. Capa nova já nasce assim.
+  salva, estendendo a cena até preencher o quadro nítido, com só o
+  título/nome casado na arte e sem recorte apertado com zoom. Capa
+  nova já nasce 288×475 (arquivo 576×950), pelo molde salvo.
+- **Selo Rede Cristã em toda capa** (David, 29/12/2026): é o selo
+  atual das capas v10, sem mudar desenho e sempre no mesmo local,
+  canto superior direito do molde transparente
+  (`workspace/projects/capas-molde/molde-capa-transparente.png`),
+  por cima da cena que preenche o quadro inteiro; sem faixa no
+  topo, sem círculo e sem duplicar selo que já venha na arte.
+  Título do jogo fica na zona x 36–448, y 30–300 do molde, sem
+  invadir o canto do selo e sem slogan pintado. Capa nova já
+  nasce assim.
 - Intro do app: só a arte nova (emblema cruz dourada e pomba), sem
   elemento antigo por cima, sem "CARREGANDO" fantasma, proporcional no
   PC. Ícone novo em todos os lugares; se o Android segurar o antigo,
@@ -1430,7 +1579,11 @@ sem passar em todos os itens, não sobe; segura local e junta.
    **centralizada bem no meio do botão** (caractere `‹` renderiza
    torto conforme a fonte), 44px, toque fácil, volta de verdade
    (`aoSair`). Lobby/partida sem voltar duplicado: sair pelo
-   **Menu Cristão**; final com Sair/Voltar no padrão.
+   **Menu Cristão**; final com Sair/Voltar no padrão. **Jogo de
+   sala: o botão de sair da tela final volta para a sala**
+   (lobby da mesma sala, "Voltar para a sala"), nunca para a
+   aba Jogos (David, 29/12/2026); sair de verdade continua no
+   Menu Cristão. Sozinho com bots, Sair fecha o jogo.
 3. **Pause/Menu Cristão**: ⋮ esfera branca canto superior direito
    **sempre visível** (intro, lobby, partida, final, chat, teclado,
    rolando), abrir/fechar recentra sem deslocar/cortar, painel
@@ -1443,8 +1596,12 @@ sem passar em todos os itens, não sobe; segura local e junta.
    joga e baixa em Manutenção pra testar (acesso interno).
 5. **Mesa**: redonda padrão proporcional, só as cadeiras da sala,
    sentar direto/automático ao entrar na sala (sem tocar em
-   cadeira e sem pular a intro), esferas de quantos jogadores
-   alinhadas, só primeiro nome, caixa de texto no limite de baixo.
+   cadeira e sem pular a intro), **botão Levantar da mesa** no
+   lobby (em pé vira Sentar na mesa, sem sentar sozinho depois
+   de levantar na mão), **foto de perfil no meu assento** igual
+   em todos os jogos de mesa (outros com inicial dourada),
+   esferas de quantos jogadores alinhadas, só primeiro nome,
+   caixa de texto no limite de baixo.
 6. **Tela/estilo/slogan**: celular em pé primeiro, arte temática
    com slogan dentro, sem emojis na intro/lobby/menu, tema leve
    só no fundo, nada estoura a largura, conteúdo alto e alinhado.
@@ -1637,6 +1794,7 @@ desabilitados, igual antes.
 - **v1.16 — 29/12/2026 (publicada, oficial)**: pacote das abas junto (Comunidade, Igreja, Bíblia, Louvor, Cursos, Desafios, Perfil).
 - **v1.17 — 29/12/2026 (publicada, oficial)**: capas grandes, slogan em cima sem título (2048 aprovada), gavetas/reciclado, card vazio do Arcade fora, certificado HD novo, Louvor 5 botões alinhados. SW interno `rede-crista-v159`.
 - **v1.18 — 29/12/2026 (publicada, oficial)**: capas v10 aprovadas postadas todas, só título casado na capa do ar sem slogan pintado, selo integrado e capa do Jesus no Fabricando. SW interno `rede-crista-v160`.
+- **v1.19 — 29/12/2026 (publicada, oficial)**: pacote dos testes nos jogos junto (molde de capa, intro Siga o Profeta, 2048 fluido, Casais espiada, Funcionamento de jogo, Itens baixinho, voz suave Quem Sou Eu/Mapa/Siga, artes pacotes Cartas, Infiltrado Desistir/poder/diário, Que Desenho limpo, sair do final volta pra sala, Levantar da mesa com foto). SW interno `rede-crista-v161`.
 - **v1.11 — 29/12/2026**: **Jesus Test v9 no Fabricando**: aparência do
   Personagem Jesus Test v9 portada para o `jogo-fabricando.js` (só
   `criarJesus` + paleta do gramado; poses, física Prime, joystick,
@@ -1721,6 +1879,15 @@ botões que saem fazem o resto descer e a arte ficar maior.
   Pacote **inteiro visível**, sem cortar o fim, e **sem escrita
   Comum/Especiais duplicada acima** — o nome já está no pacotinho
   (David, 28/12/2026, foto no A12).
+- **Artes dos pacotes** (aprovadas por David, 29/12/2026:
+  "Perfeito"): arte própria inteira de cada pacote, criada do
+  zero com margem — **azul Comum** (estrela, cruz, Bíblia aberta)
+  e **roxa Especiais** (coroa, pomba), mesma composição, só muda
+  cor e símbolo. Nada de recorte da capa (ficou feio). Originais
+  768×1216 em `~/workspace/projects/cartas-pacotes-artes/`
+  (`pacote-comum.jpg`, `pacote-especiais.jpg`); no jogo vão
+  embutidas leves (336×532) em `PAC_AZUL`/`PAC_ROXO` do
+  `jogo-cartas.js` sob demanda.
 - **Álbum colecionáveis**: só a página (Página N · x/9), grade de
   cartas com espaço vazio numerado do que falta, sem desenho do
   pacote; tocar numa carta abre a carta grande.

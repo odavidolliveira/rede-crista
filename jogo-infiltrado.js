@@ -378,6 +378,8 @@ var ICONE_CASA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8
 var ICONE_SETA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 var ICONE_CADEADO='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 var ICONE_LIXEIRA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
+var ICONE_CORDEIRO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 10.5a3.2 3.2 0 0 1 .6-6.3 4 4 0 0 1 7.8 0 3.2 3.2 0 0 1 .6 6.3c.9.7 1.5 1.8 1.5 3v1H6v-1c0-1.2.6-2.3 1.5-3z"/><path d="M8.5 18.5v2M15.5 18.5v2M9.5 10h.01M14.5 10h.01"/></svg>';
+var ICONE_ANJO='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="4.5" rx="4" ry="1.6"/><path d="M12 8v8M7 11c-2.5-.5-4-2.3-4.2-5 2.2.2 3.9 1.2 4.9 3M17 11c2.5-.5 4-2.3 4.2-5-2.2.2-3.9 1.2-4.9 3M8.5 20c1-1.6 2.2-2.4 3.5-2.4s2.5.8 3.5 2.4"/></svg>';
 var ICONE_CADEADO_ABERTO='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.8-1.3"/></svg>';
 var SALAS_PADRAO=[
  {codigo:'PADRAO1',nome:'Belém',icone:'estrela'},
@@ -471,6 +473,9 @@ var CSS_JI=[
 '.ji-mesa-redonda .ji-assento.meu .ji-avatar{outline:2px solid #e8c56a;outline-offset:2px}',
 '.ji-mesa-redonda .ji-assento.anfitriao .ji-avatar{box-shadow:0 0 0 2px #fff,0 6px 14px rgba(4,18,38,.35)}',
 '.ji-mesa-redonda .ji-nome{color:#fff;font-size:10.5px;font-weight:700;max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 auto}',
+'.ji-mesa-redonda .ji-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}',
+'.ji-levantar-btn{display:block;width:100%;border:0;border-radius:14px;padding:13px 10px;margin-top:10px;background:rgba(255,255,255,.96);color:#123a6d;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.22)}',
+'.ji-levantar-btn:disabled{opacity:.65;cursor:default}',
 '.ji-assento-status{display:inline-block;margin-top:2px;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:900;background:rgba(255,255,255,.88);color:#173a5e}',
 '.ji-assento-status.pronto{background:#22b573;color:#fff}',
 '.ji-assento-status.fechado{background:rgba(0,0,0,.45);color:#fff}',
@@ -593,7 +598,12 @@ var CSS_JI=[
 '@keyframes ji-danca{from{transform:rotate(-10deg) translateY(0)}to{transform:rotate(10deg) translateY(-10px)}}',
 '.ji-barra-pular{position:sticky;bottom:0;max-width:620px;margin:10px auto 0;padding:8px 0 2px}',
 '.ji-barra-pular button{width:100%;border:0;border-radius:14px;padding:16px;font-size:15.5px;font-weight:800;color:#fff;background:#5b6b7c;cursor:pointer;box-shadow:0 8px 20px rgba(0,40,80,.4)}',
-'.ji-poder-secreto{text-align:center;font-weight:800;font-size:14px;margin:2px 0 8px;color:#7c4a03;background:#fff3d6;border:2px dashed #e8b93d;border-radius:999px;padding:6px 12px}',
+'.ji-poder-secreto{text-align:center;font-weight:800;font-size:14px;margin:2px 0 8px;color:#7c4a03;background:#fff3d6;border:2px dashed #e8b93d;border-radius:999px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;touch-action:manipulation}',
+'.ji-poder-secreto svg,.ji-sacrificio svg,.ji-poder-caixa h4 svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}',
+'.ji-poder-secreto.preparado{background:#8f1d2c;color:#fff;border-color:#ffd94d}',
+'.ji-poder-secreto.armado{outline:3px solid #d64550}',
+'.ji-poder-secreto:disabled{opacity:.65;cursor:default}',
+'.ji-sacrificio{display:flex;align-items:center;justify-content:center;gap:8px}',
 '.ji-palavra-revelada{max-width:620px;margin:8px auto;text-align:center;font-weight:800;font-size:15.5px;color:#fff;background:linear-gradient(135deg,#d64550,#8f1d2c);border:2px solid #ffd94d;border-radius:14px;padding:11px 14px;box-shadow:0 8px 20px rgba(0,40,80,.4);overflow-wrap:break-word}',
 '.ji-poder-caixa{max-width:620px;margin:10px auto;background:rgba(255,248,230,.97);color:#4a3319;border:2px dashed #e8b93d;border-radius:16px;padding:14px;box-shadow:0 8px 20px rgba(0,40,80,.3);box-sizing:border-box}',
 '.ji-poder-caixa h4{margin:0 0 6px;font-size:15.5px}',
@@ -887,7 +897,7 @@ var CSS_LIMPO_SALA_PARTIDA=[
  '.ji-partida-limpa .ji-chat-wrap .ji-chat{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;margin:0}',
  '.ji-partida-limpa .ji-chat-wrap .ji-entrada{flex:none}',
  '.ji-partida-limpa .ji-chat-linha{flex:none;margin-top:auto}',
- '.ji-partida-limpa .ji-poder-caixa{order:15;flex:0 1 auto;min-height:0;overflow-y:auto}',
+ '.ji-partida-limpa .ji-poder-caixa{order:15;flex:none;width:min(100%,520px);max-height:38dvh;overflow-y:auto;box-sizing:border-box}',
  '.ji-partida-limpa>.ji-chat{order:15;flex:none}',
  '.ji-partida-limpa .ji-partida-padrao{order:20;flex:none;width:min(100%,520px);margin:6px auto 0}',
  '.ji-partida-limpa .ji-falar-grande,.ji-partida-limpa .ji-votar-grande{min-height:44px;padding:10px;font-size:16px;border-radius:14px}',
@@ -990,7 +1000,7 @@ function obterUsuario(){
  if(typeof contaAtual==='function'){
   try{
    var c=contaAtual();
-   return c?{id:c.id||c.usuario,nome:c.nome||c.usuario,usuario:c.usuario}:null;
+   return c?{id:c.id||c.usuario,nome:c.nome||c.usuario,usuario:c.usuario,foto:c.foto||''}:null;
   }catch(e){}
  }
  return null;
@@ -1294,6 +1304,8 @@ function salvarSnapshot(){
   localStorage.setItem(CHAVE_SNAPSHOT,JSON.stringify({
    jogo:JOGO_ID,fase:0,salvoEm:Date.now(),
    estado:{partida:E.partida,publica:E.publica,segredo:E.segredo,
+    sacrificioPreparado:!!E.sacrificioPreparado,
+    meuSacrificioUsado:!!E.meuSacrificioUsado,
     totalSolo:E.totalSolo,sala:dadosSalaSnapshot()}
   }));
  }catch(e){}
@@ -1429,6 +1441,7 @@ function comecarPartida(jogadores){
  };
  E.progressoSalvoPartida=null;
  E.minhaProtecao=null; E.sacrificioArmado=false;
+ E.sacrificioPreparado=false; E.avisoPoder='';
  E.meuSacrificioUsado=false;
  // meu segredo (anfitrião ou solo)
  var eu=jogadores.filter(function(j){ return j.id===E.multi.meuId; })[0];
@@ -1749,6 +1762,66 @@ function protecaoDoBot(jogador){
   return escolher(cidadaos).id;
  return escolher(candidatos).id;
 }
+function dispararSacrificioPreparado(){
+ if(!E||!E.sacrificioPreparado||!E.publica||
+    E.publica.fase!=='votacao') return false;
+ if(!E.segredo||E.segredo.poder!=='sacrificio'||
+    E.meuSacrificioUsado||E.segredo.poderUsado){
+  E.sacrificioPreparado=false; return false;
+ }
+ var eu=E.publica.jogadores.filter(function(j){
+  return j.id===E.multi.meuId; })[0];
+ if(!eu||!eu.vivo||
+    (E.publica.desempateAtivo&&
+     (E.publica.desempateIds||[]).indexOf(E.multi.meuId)<0)){
+  E.sacrificioPreparado=false;
+  E.avisoPoder='O Sacrifício não entrou nesta votação.';
+  return false;
+ }
+ E.sacrificioPreparado=false; E.sacrificioArmado=false;
+ E.meuSacrificioUsado=true; E.avisoPoder='';
+ acaoMinha('sacrificio');
+ return true;
+}
+function clicarPoderSecreto(publica){
+ if(!E.segredo) return;
+ if(E.segredo.poder==='anjo'){
+  E.avisoPoder=publica.fase==='votacao'?
+   'Escolha abaixo quem o Anjo vai proteger.':
+   'O Anjo protege uma pessoa na votação.';
+  desenhar();
+  var caixa=document.querySelector('.ji-poder-caixa');
+  if(caixa&&caixa.scrollIntoView)
+   caixa.scrollIntoView({block:'nearest'});
+  return;
+ }
+ if(E.segredo.poder!=='sacrificio') return;
+ if(E.meuSacrificioUsado||E.segredo.poderUsado){
+  E.avisoPoder='Você já usou o Sacrifício nesta partida.';
+  desenhar(); return;
+ }
+ if(E.sacrificioPreparado&&publica.fase!=='votacao'){
+  E.sacrificioPreparado=false; E.sacrificioArmado=false;
+  E.avisoPoder='Sacrifício cancelado.';
+  desenhar(); salvarSnapshot(); return;
+ }
+ if(!E.sacrificioArmado){
+  E.sacrificioArmado=true;
+  E.avisoPoder=publica.fase==='votacao'?
+   'Toque de novo para se sacrificar e revelar a palavra.':
+   'Toque de novo para preparar o Sacrifício para a votação.';
+  desenhar(); return;
+ }
+ E.sacrificioArmado=false;
+ if(publica.fase==='votacao'){
+  E.meuSacrificioUsado=true; E.avisoPoder='';
+  acaoMinha('sacrificio');
+ }else{
+  E.sacrificioPreparado=true;
+  E.avisoPoder='Sacrifício preparado: entra sozinho na votação.';
+ }
+ desenhar(); salvarSnapshot();
+}
 function iniciarVotacao(){
  var p=E.partida;
  p.fase='votacao'; p.votos={};
@@ -1763,6 +1836,7 @@ function iniciarVotacao(){
   }
  });
  publicarEstado(); desenhar(); salvarSnapshot();
+ dispararSacrificioPreparado();
 }
 function iniciarComputacao(){
  var p=E.partida;
@@ -2454,6 +2528,8 @@ function entrarNaSalaInterno(codigo,host,opcoes){
   E.partida=restaurar.partida||null;
   E.publica=restaurar.publica||null;
   E.segredo=restaurar.segredo||null;
+  E.sacrificioPreparado=!!restaurar.sacrificioPreparado;
+  E.meuSacrificioUsado=!!restaurar.meuSacrificioUsado;
   E.totalSolo=restaurar.totalSolo||E.totalSolo;
   if(restaurar.sala){
    if(restaurar.sala.tamanhoSala)
@@ -2495,6 +2571,7 @@ function entrarNaSalaInterno(codigo,host,opcoes){
   E.publicaRecebidaEm=Date.now();
   E.modo='partida';
   desenhar(); registrarProgressoFim();
+  dispararSacrificioPreparado();
  });
  ligouTudo=ligarBroadcast('segredo',function(msg){
   var p=msg&&msg.payload;
@@ -3412,10 +3489,24 @@ function desenharJogadores(corpo,publica){
  });
  corpo.appendChild(grade);
 }
-function sairSalaPadrao(){
- E.salaEscolhida=null;
+function desistirDaPartida(){
+ // Desistir (David, 29/12/2026): abandona a partida/sala de
+ // vez e volta pra intro limpa. Limpa o snapshot e o marcador
+ // da sala, senao sair e voltar carregava outra sala/partida
+ // guardada em vez de comecar do zero.
+ if(!E) return;
+ limparSnapshotSeMeu();
+ E.continuarPendente=null; E.salaEscolhida=null;
  if(E.callbacks.aoSairSala){ try{ E.callbacks.aoSairSala(); }catch(e){} }
- sairDaSala(); E.modo='inicio'; E.avisoSala=''; desenhar();
+ sairDaSala();
+ E.partida=null; E.publica=null; E.segredo=null;
+ E.pausado=false; E.prazoCongelado=null;
+ E.modo='inicio'; E.avisoSala='';
+ fecharPainel();
+ desenhar();
+}
+function sairSalaPadrao(){
+ desistirDaPartida();
 }
 function desenharTopoSalaPadrao(corpo){
  var caixa=el('div','ji-sala-padrao-wrap');
@@ -3572,8 +3663,26 @@ function desenharAssentosLobby(corpo){
     ('Assento '+numero+': '+ocupante.nome+
      (meu?' (você, toque para levantar)':'')):
     ('Assento '+numero+' vazio, toque para sentar'));
-   var avatar=el('div','ji-avatar',
-    ocupante?String(ocupante.nome||'?').trim().charAt(0).toUpperCase():'+');
+   var avatar=el('div','ji-avatar');
+   // Foto de perfil no meu assento da mesa, igual em todos
+   // os jogos que sentam na mesa (David, 29/12/2026). A foto
+   // dos outros nao trafega na presenca (data URI pesado):
+   // fica a inicial dourada, como ja era.
+   var fotoMesa='';
+   if(meu){
+    var uFoto=obterUsuario();
+    fotoMesa=(uFoto&&uFoto.foto)||'';
+    if(!fotoMesa&&typeof contaAtual==='function'){
+     try{ var cFoto=contaAtual();
+      fotoMesa=(cFoto&&cFoto.foto)||''; }catch(e){}
+    }
+   }
+   if(fotoMesa&&/^data:image\//.test(fotoMesa)){
+    var imgMesa=document.createElement('img');
+    imgMesa.src=fotoMesa; imgMesa.alt='';
+    avatar.appendChild(imgMesa);
+   }else avatar.textContent=ocupante?
+    String(ocupante.nome||'?').trim().charAt(0).toUpperCase():'+';
    botao.appendChild(avatar);
    botao.appendChild(el('div','ji-nome',
     ocupante?primeiroNome(ocupante.nome):
@@ -3598,7 +3707,7 @@ function abrirLivroDicas(){
  if(rodada>publica.rodada) rodada=publica.rodada;
  E.livroRodada=rodada;
  var caixa=caixaPainel();
- caixa.appendChild(el('h3','','📙 Dicas por rodada'));
+ caixa.appendChild(el('h3','','📙 Diário de dicas'));
  var chips=el('div','ji-chips');
  for(var r=1;r<=publica.rodada;r++){
   (function(r){
@@ -3626,39 +3735,24 @@ function abrirLivroDicas(){
   fn:function(){ fecharPainel(); }}]);
 }
 function desenharChat(corpo,publica,noTopo){
- // Embaixo: faixa com a última pista e, no canto, livrinho 📙 e
- // botão redondo de chat 💬 juntinhos (exemplo de David).
- // No final (noTopo), dicas/chat ficam la em cima, com os
- // redondos antes da faixa, sem poluir o final (David).
- // Na minha vez o chat ja abre pronto para escrever (David,
- // 27/12/2026), sem precisar procurar o botao; se fechar, nao
- // reabre na mesma vez. Fora da vez, abre/recolhe as pistas.
+ // Mensagens fora da tela (David, 29/12/2026): as pistas nao
+ // aparecem mais na partida nem no final; so pelo diario
+ // (livrinho de dicas por rodada). Na minha vez fica so o
+ // campo de escrever a pista.
  var wrap=el('div','ji-chat-wrap');
  var atuais=publica.descricoes.filter(function(d){
   return (d.rodada||1)===publica.rodada; });
  var total=atuais.length;
- var ultima=total?atuais[total-1]:null;
  var minhaVez=publica.fase==='descricao'&&
   publica.ordem[publica.turno]===E.multi.meuId;
  var chaveVez=minhaVez?[publica.id,publica.rodada,publica.turno,
   publica.desempateAtivo?'desempate':'normal'].join('|'):'';
  if(minhaVez&&E.chatVezChave!==chaveVez){
   E.chatVezChave=chaveVez;
-  E.escrevendo=true; E.chatAberto=true; E.focarDescricao=true;
+  E.escrevendo=true; E.focarDescricao=true;
  }
  if(!minhaVez){ E.escrevendo=false; E.chatVezChave=''; }
- if(E.chatAberto){
-  var chat=el('div','ji-chat');
-  if(!atuais.length)
-   chat.appendChild(el('div','ji-msg','Nenhuma pista nesta rodada ainda.'));
-  atuais.slice(-14).forEach(function(d){
-   var msg=el('div','ji-msg');
-   msg.append(el('b','',primeiroNome(d.nome)+': '),document.createTextNode(d.texto));
-   chat.appendChild(msg);
-  });
-  wrap.appendChild(chat);
-  setTimeout(function(){ chat.scrollTop=chat.scrollHeight; },0);
- }
+ E.chatAberto=false;
  if(minhaVez&&E.escrevendo){
   var entrada=el('div','ji-entrada');
   var campo=document.createElement('input');
@@ -3667,9 +3761,6 @@ function desenharChat(corpo,publica,noTopo){
   campo.type='text';
   campo.maxLength=140;
   campo.placeholder='Descreva sem falar a palavra...';
-  // Anti "senha salva" do Android: atributos completos desde a
-  // criacao + somente leitura ate o foco (libera logo apos focar,
-  // para o teclado abrir sem o gerenciador de senhas oferecer).
   campo.setAttribute('autocomplete','off');
   campo.setAttribute('autocorrect','off');
   campo.setAttribute('autocapitalize','sentences');
@@ -3715,40 +3806,14 @@ function desenharChat(corpo,publica,noTopo){
    setTimeout(function(){ try{ campo.focus(); }catch(e){} },60);
   }
  }
- var linhaChat=el('div','ji-chat-linha');
- var previa=el('div','ji-msg ji-chat-previa');
- if(ultima){
-  previa.appendChild(el('b','',primeiroNome(ultima.nome)+': '));
-  previa.appendChild(document.createTextNode(ultima.texto));
- }else{
-  previa.textContent=minhaVez?
-   '🎤 Sua vez: escreva sua pista.':
-   '💬 As pistas aparecem aqui.';
- }
- linhaChat.appendChild(previa);
  var livro=el('button','ji-btn-chat-redondo','📙');
  livro.type='button';
- livro.setAttribute('aria-label','Dicas das rodadas');
- livro.title='Dicas das rodadas';
+ livro.setAttribute('aria-label','Diário de dicas');
+ livro.title='Diário de dicas';
+ if(total) livro.appendChild(el('span','ji-chat-contagem',String(total)));
  livro.onclick=function(){ abrirLivroDicas(); };
- var botao=el('button','ji-btn-chat-redondo','💬');
- botao.type='button';
- botao.setAttribute('aria-label',minhaVez?
-  'Escrever minha pista':'Ver as pistas da rodada');
- botao.setAttribute('aria-expanded',
-  (minhaVez?E.escrevendo:E.chatAberto)?'true':'false');
- if(total) botao.appendChild(el('span','ji-chat-contagem',String(total)));
- botao.onclick=function(){
-  if(minhaVez){
-   E.escrevendo=!E.escrevendo;
-   E.chatAberto=E.escrevendo;
-   E.focarDescricao=E.escrevendo;
-  }else E.chatAberto=!E.chatAberto;
-  desenhar();
- };
- wrap.appendChild(linhaChat);
  var redondos=el('div','ji-botoes-redondos');
- redondos.append(livro,botao);
+ redondos.append(livro);
  if(noTopo){ corpo.appendChild(redondos); corpo.appendChild(wrap); }
  else{ corpo.appendChild(wrap); corpo.appendChild(redondos); }
  return wrap;
@@ -3928,6 +3993,9 @@ function desenharInicio(corpo){
     else if(E.salaEscolhida) entrarSalaEscolhida();
     else comecarPartidaSolo(); }}
  ]);
+ if(E.continuarPendente||E.salaEscolhida)
+  linhaBotoes(cartao,[{texto:'Desistir',
+   classe:'ji-preto',fn:function(){ desistirDaPartida(); }}]);
  // Baixar jogo (David, 27/12/2026): discreto, abaixo do
  // Jogar; botao compartilhado do index (cache offline).
  if(window.RC_BAIXAR_JOGO)
@@ -3950,7 +4018,23 @@ function desenharLobby(corpo){
  if(lotada)
   caixa.appendChild(el('p','ji-sala-info',
    'Sala lotada — aguardando um lugar.'));
- /*limpo: o lugar vazio ja diz + sentar*/
+ // Botao Levantar na sala (David, 29/12/2026): sentado,
+ // levanta da mesa; em pe, o mesmo botao senta de novo no
+ // primeiro lugar livre. Tocar no proprio assento tambem
+ // levanta, como ja era.
+ var levantar=el('button','ji-levantar-btn',
+  E.multi.sentado?'Levantar da mesa':'Sentar na mesa');
+ levantar.type='button';
+ levantar.disabled=!E.multi.conectado||
+  (!E.multi.sentado&&lotada);
+ levantar.onclick=function(){
+  if(E.multi.sentado) alternarAssento(E.multi.assento);
+  else{
+   E.multi.levantouManual=false;
+   sentarAutomatico(); desenhar();
+  }
+ };
+ caixa.appendChild(levantar);
  var dupla=el('div','ji-sala-dupla');
  var convidar=el('button','',
   'Convidar amigos');
@@ -4045,10 +4129,31 @@ function desenharPartida(corpo){
  }else if(E.segredo){
   cresce.appendChild(el('div','ji-palavra',E.segredo.palavra));
   // Nao fala o que a pessoa e: descobre pelas pistas.
-  if(E.segredo.poder==='anjo')
-   cresce.appendChild(el('p','ji-poder-secreto','👼 Anjo'));
-  else if(E.segredo.poder==='sacrificio')
-   cresce.appendChild(el('p','ji-poder-secreto','🐑 Sacrifício'));
+  if(E.segredo.poder==='anjo'||E.segredo.poder==='sacrificio'){
+   var ehSacrificio=E.segredo.poder==='sacrificio';
+   var jaUsouPoder=ehSacrificio&&
+    (!!E.meuSacrificioUsado||!!E.segredo.poderUsado);
+   var rotuloPoder=!ehSacrificio?'Anjo':
+    jaUsouPoder?'Sacrifício usado':
+    E.sacrificioPreparado?'Sacrifício preparado para a votação':
+    E.sacrificioArmado?
+     (publica.fase==='votacao'?
+      'Toque de novo para se sacrificar':
+      'Toque de novo para preparar o Sacrifício'):
+     'Sacrifício';
+   var botaoPoder=el('button','ji-poder-secreto'+
+    (E.sacrificioPreparado?' preparado':'')+
+    (E.sacrificioArmado?' armado':''));
+   botaoPoder.type='button';
+   botaoPoder.disabled=jaUsouPoder;
+   botaoPoder.setAttribute('aria-label',rotuloPoder);
+   botaoPoder.innerHTML=(ehSacrificio?ICONE_CORDEIRO:ICONE_ANJO)+
+    '<span>'+rotuloPoder+'</span>';
+   botaoPoder.onclick=function(){ clicarPoderSecreto(publica); };
+   cresce.appendChild(botaoPoder);
+   if(E.avisoPoder)
+    cresce.appendChild(el('p','ji-objetivo',E.avisoPoder));
+  }
  }else{
   cresce.appendChild(el('div','ji-palavra','👀'));
   cresce.appendChild(el('p','ji-papel','👀 Assistindo'));
@@ -4221,26 +4326,29 @@ function desenharPartida(corpo){
    (!publica.desempateAtivo||
     (publica.desempateIds||[]).indexOf(E.multi.meuId)>=0)){
    var caixaSacrificio=el('div','ji-poder-caixa');
-   caixaSacrificio.appendChild(el('h4','','🐑 Seu poder de Sacrifício'));
+   var tituloSacrificio=el('h4');
+   tituloSacrificio.innerHTML=ICONE_CORDEIRO+' Seu poder de Sacrifício';
+   caixaSacrificio.appendChild(tituloSacrificio);
    var jaUsou=!!E.meuSacrificioUsado||!!E.segredo.poderUsado;
    if(jaUsou){
     caixaSacrificio.appendChild(el('p','',
-     'Você já usou o sacrifício nesta partida. 🐑'));
+     'Você já usou o sacrifício nesta partida.'));
    }else{
     caixaSacrificio.appendChild(el('p','',
      'Morra junto e revele a palavra do infiltrado. Uso único.'));
     var botaoS=el('button','ji-sacrificio'+
-     (E.sacrificioArmado?' armado':''),
-     E.sacrificioArmado?
-      '🐑 Tem certeza? Toque de novo para se sacrificar':
-      '🐑 Sacrificar-se e revelar a palavra');
+     (E.sacrificioArmado?' armado':''));
+    botaoS.innerHTML=ICONE_CORDEIRO+'<span>'+
+     (E.sacrificioArmado?
+      'Tem certeza? Toque de novo para se sacrificar':
+      'Sacrificar-se e revelar a palavra')+'</span>';
     botaoS.type='button';
     botaoS.onclick=function(){
      if(!E.sacrificioArmado){
       E.sacrificioArmado=true; desenhar(); return;
      }
-     E.sacrificioArmado=false;
-     E.meuSacrificioUsado=true;
+     E.sacrificioArmado=false; E.sacrificioPreparado=false;
+     E.meuSacrificioUsado=true; E.avisoPoder='';
      acaoMinha('sacrificio');
      desenhar();
     };
@@ -4257,15 +4365,17 @@ function desenharPartida(corpo){
  }
  if(publica.fase==='descricao'||publica.fase==='sorteio'||
     publica.fase==='palavra'||publica.fase==='chamada'){
-  E.meuVoto=null; E.minhaProtecao=null; E.sacrificioArmado=false;
+  E.meuVoto=null; E.minhaProtecao=null;
  }
+ if(publica.fase==='computando'||publica.fase==='resultado')
+  E.sacrificioArmado=false;
  atualizarTempoTela();
  atualizarQuemFalando();
 }
 function desenharFim(corpo,publica){
  corpo.className='ji-corpo ji-fase-fim';
- // Dicas/chat la em cima no final, nao embaixo (David).
- desenharChat(corpo,publica,true);
+ // Final sem mensagens nem icones de diario/chat (David,
+ // 29/12/2026): so resultado, acoes e jogadores revelados.
  var infiltradoVenceu=publica.vencedor==='infiltrados';
  var titulo=el('div','ji-final-titulo',
   infiltradoVenceu?'O inimigo venceu 🔥':
@@ -4293,11 +4403,15 @@ function desenharFim(corpo,publica){
      }); }}]);
   else acoes.appendChild(el('p','ji-texto',
    'Esperando o anfitrião chamar para outra partida...'));
-  linhaBotoes(acoes,[{texto:'Sair da sala',
+  // Sair do final em sala volta pra sala (David, 29/12/2026):
+  // lobby da mesma sala, nunca aba Jogos. Sair de verdade
+  // continua no Menu Cristao (Sair/Desistir).
+  linhaBotoes(acoes,[{texto:'Voltar para a sala',
    classe:'ji-menu-item sair',icone:iconeSair,
-   fn:function(){ limparSnapshotSeMeu(); sairDaSala();
-    E.modo='inicio';
-    E.partida=null; E.publica=null; E.segredo=null; desenhar(); }}]);
+   fn:function(){
+    E.partida=null; E.publica=null; E.segredo=null;
+    E.modo='lobby'; anunciarSalaAberta(); desenhar();
+   }}]);
  }else{
   linhaBotoes(acoes,[{texto:'Jogar de novo',
    classe:'ji-menu-item destaque',icone:iconeJogar,
@@ -4474,7 +4588,8 @@ function abrirMenu(){
   pausar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>',
   baralho:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v11"/></svg>',
   avise:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.5 2.9.7a2 2 0 0 1 1.6 2z"/></svg>',
-  sair:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>'
+  sair:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
+  desistir:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg>'
  };
  function item(icone,texto,tipo,fn){
   var b=el('button','ji-menu-item'+(tipo?' '+tipo:''));
@@ -4507,6 +4622,10 @@ function abrirMenu(){
  });
  item('avise','Avise o criador','',function(){
   abrirAvisoCriador(); });
+ if(E.modo==='partida'||E.modo==='lobby'||
+    E.continuarPendente||E.salaEscolhida)
+  item('desistir','Desistir','sair',function(){
+   desistirDaPartida(); });
  item('sair','Sair','sair',function(){ fecharInterno(true); });
  caixa.appendChild(el('p','ji-menu-nota',
   (E.pausado?(E.multi.ativo?
@@ -4592,6 +4711,8 @@ function restaurarSoloPendente(restaurado){
     restaurado.partida.fase!=='fim'){
   E.partida=restaurado.partida;
   E.segredo=restaurado.segredo||null;
+  E.sacrificioPreparado=!!restaurado.sacrificioPreparado;
+  E.meuSacrificioUsado=!!restaurado.meuSacrificioUsado;
   // snapshot de antes dos poderes: completa os campos novos
   E.partida.jogadores.forEach(function(j){
    if(j.poder===undefined) j.poder=null;
@@ -4647,7 +4768,8 @@ function iniciarJogoInfiltrado(container,callbacks){
   modo:'inicio',chatAberto:false,escrevendo:false,
   chatVezChave:'',focarDescricao:false,totalSolo:6,tamanhoSala:8,completarBots:true,
   avisoSala:'',rascunho:'',meuVoto:null,ultimoPar:null,
-  minhaProtecao:null,sacrificioArmado:false,meuSacrificioUsado:false,
+  minhaProtecao:null,sacrificioArmado:false,sacrificioPreparado:false,
+  avisoPoder:'',meuSacrificioUsado:false,
   partida:null,publica:null,publicaRecebidaEm:0,segredo:null,
   progressoSalvoPartida:null,pausado:false,prazoCongelado:null,
   avaliacao:{estado:'carregando',bloqueadoAte:0,likes:0,
@@ -4765,7 +4887,11 @@ function fecharInterno(avisarSaida){
  if(!E) return;
  desligarVoltarOndeEstava();
  var sessao=E;
- if(avisarSaida) limparSnapshotSeMeu();
+ if(avisarSaida){
+  limparSnapshotSeMeu();
+  if(sessao.callbacks.aoSairSala){
+   try{ sessao.callbacks.aoSairSala(); }catch(e){} }
+ }
  else salvarSnapshot();
  pararObservadoresSalas();
  pararDiretorioSalas();

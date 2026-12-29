@@ -263,6 +263,9 @@ var CSS_STOP=[
 '.jstop-mesa-redonda .jstop-assento.meu .jstop-avatar{outline:2px solid #e8c56a;outline-offset:2px}',
 '.jstop-mesa-redonda .jstop-assento.anfitriao .jstop-avatar{box-shadow:0 0 0 2px #fff,0 6px 14px rgba(4,18,38,.35)}',
 '.jstop-mesa-redonda .jstop-nome{color:#fff;font-size:10.5px;font-weight:700;max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 auto}',
+'.jstop-mesa-redonda .jstop-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}',
+'.jstop-levantar-btn{display:block;width:100%;border:0;border-radius:14px;padding:13px 10px;margin-top:10px;background:rgba(255,255,255,.96);color:#123a6d;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.22)}',
+'.jstop-levantar-btn:disabled{opacity:.65;cursor:default}',
 '.jstop-assento-status{display:inline-block;margin-top:2px;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:900;background:rgba(255,255,255,.88);color:#123a6d}',
 '.jstop-assento-status.pronto{background:#22b573;color:#fff}',
 '.jstop-assento-status.fechado{background:rgba(0,0,0,.45);color:#fff}',
@@ -615,7 +618,7 @@ function obterUsuario(){
  if(typeof contaAtual==='function'){
   try{
    var c=contaAtual();
-   return c?{id:c.id||c.usuario,nome:c.nome||c.usuario,usuario:c.usuario}:null;
+   return c?{id:c.id||c.usuario,nome:c.nome||c.usuario,usuario:c.usuario,foto:c.foto||''}:null;
   }catch(e){}
  }
  return null;
@@ -3082,8 +3085,26 @@ function desenharAssentosLobby(corpo){
     ('Assento '+numero+': '+ocupante.nome+
      (meu?' (você, toque para levantar)':'')):
     ('Assento '+numero+' vazio, toque para sentar'));
-   var avatar=el('div','jstop-avatar',
-    ocupante?String(ocupante.nome||'?').trim().charAt(0).toUpperCase():'+');
+   var avatar=el('div','jstop-avatar');
+   // Foto de perfil no meu assento da mesa, igual em todos
+   // os jogos que sentam na mesa (David, 29/12/2026). A foto
+   // dos outros nao trafega na presenca (data URI pesado):
+   // fica a inicial dourada, como ja era.
+   var fotoMesa='';
+   if(meu){
+    var uFoto=obterUsuario();
+    fotoMesa=(uFoto&&uFoto.foto)||'';
+    if(!fotoMesa&&typeof contaAtual==='function'){
+     try{ var cFoto=contaAtual();
+      fotoMesa=(cFoto&&cFoto.foto)||''; }catch(e){}
+    }
+   }
+   if(fotoMesa&&/^data:image\//.test(fotoMesa)){
+    var imgMesa=document.createElement('img');
+    imgMesa.src=fotoMesa; imgMesa.alt='';
+    avatar.appendChild(imgMesa);
+   }else avatar.textContent=ocupante?
+    String(ocupante.nome||'?').trim().charAt(0).toUpperCase():'+';
    botao.appendChild(avatar);
    botao.appendChild(el('div','jstop-nome',
     ocupante?primeiroNome(ocupante.nome):
@@ -3117,7 +3138,23 @@ function desenharLobby(corpo){
  if(lotada)
   caixa.appendChild(el('p','jstop-sala-info',
    'Sala lotada — aguardando um lugar.'));
- /*limpo: o lugar vazio ja diz + sentar*/
+ // Botao Levantar na sala (David, 29/12/2026): sentado,
+ // levanta da mesa; em pe, o mesmo botao senta de novo no
+ // primeiro lugar livre. Tocar no proprio assento tambem
+ // levanta, como ja era.
+ var levantar=el('button','jstop-levantar-btn',
+  E.multi.sentado?'Levantar da mesa':'Sentar na mesa');
+ levantar.type='button';
+ levantar.disabled=!E.multi.conectado||
+  (!E.multi.sentado&&lotada);
+ levantar.onclick=function(){
+  if(E.multi.sentado) alternarAssento(E.multi.assento);
+  else{
+   E.multi.levantouManual=false;
+   sentarAutomatico(); desenhar();
+  }
+ };
+ caixa.appendChild(levantar);
  var dupla=el('div','jstop-sala-dupla');
  var convidar=el('button','',
   'Convidar amigos');
@@ -3558,6 +3595,15 @@ function desenharFim(corpo,publica){
    }},
   {texto:'💬 Chat',classe:'jstop-azul',
    fn:function(){ abrirChatJanela(); }},
+  // Sair do final em sala volta pra sala (David, 29/12/2026):
+  // lobby da mesma sala, nunca aba Jogos. Sozinho com bots,
+  // Sair fecha o jogo como antes.
+  E.multi.ativo?
+  {texto:'🚪 Voltar para a sala',classe:'jstop-preto',
+   fn:function(){
+    E.partida=null; E.publica=null;
+    E.modo='lobby'; anunciarSalaAberta(); desenhar();
+   }}:
   {texto:'🚪 Sair',classe:'jstop-preto',fn:function(){
     sairDoJogo(); }}
  ]);
