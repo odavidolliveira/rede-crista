@@ -396,9 +396,7 @@
     var card = el('div', 'enem');
     card.appendChild(el('h3', null, '🎓 Enem bíblico'));
     card.appendChild(el('p', 'enem-sub',
-      '66 provas, uma por livro da Bíblia, 30 perguntas cada com ' +
-      'gabarito no final. Livro por livro, na ordem: o próximo só ' +
-      'abre fechando o anterior com 30/30. Certificado só com 100%.'));
+      'Uma prova por livro, com 30 perguntas e gabarito no final.'));
     card.appendChild(barraProgresso(feitos, LIVROS_N));
     card.appendChild(el('p', 'enem-aviso',
       feitos + ' de 66 livros · ' + totalMelhores(e) +
@@ -630,7 +628,7 @@
     ctx.strokeRect(56, 56, 968, 648);
     ctx.textAlign = 'center'; ctx.fillStyle = '#0b2f52';
     ctx.font = '700 34px Georgia,serif';
-    ctx.fillText('📖 Rede Cristã', 540, 128);
+    ctx.fillText('Rede Cristã', 540, 128);
     ctx.font = '700 58px Georgia,serif';
     ctx.fillText('Certificado', 540, 202);
     ctx.font = '700 25px Georgia,serif'; ctx.fillStyle = '#8a5a1e';
@@ -712,7 +710,6 @@
   }
   function blocoCertificado(e) {
     var caixaCert = el('div');
-    caixaCert.appendChild(el('h3', null, '🏆 Seu certificado'));
     var confirmado = !!(e.certificado && e.certificado.nomeConfirmado);
     if (!confirmado || editandoNomeCertificado)
       caixaCert.appendChild(blocoNomeCertificado(e));
@@ -727,29 +724,18 @@
       'Certificado do Enem bíblico: ' + TEXTO_CERTIFICADO);
     desenharCertificado(canvas, e);
     caixaCert.appendChild(canvas);
-    var baixar = botao('⬇ Baixar certificado', true, function () {
+    var baixar = botao('Baixar certificado', true, function () {
       var a = document.createElement('a');
       a.href = canvas.toDataURL('image/png');
       a.download = 'certificado-enem-biblico.png';
       a.click();
-    });
-    var compartilhar = botao('Compartilhar', false, function () {
-      canvas.toBlob(function (blob) {
-        var arquivo = blob && new File([blob],
-          'certificado-enem-biblico.png', { type: 'image/png' });
-        if (arquivo && navigator.canShare &&
-            navigator.canShare({ files: [arquivo] })) {
-          navigator.share({ files: [arquivo],
-            title: TEXTO_CERTIFICADO }).catch(function () {});
-        } else baixar.click();
-      }, 'image/png');
     });
     var corrigir = botao('Corrigir nome', false, function () {
       editandoNomeCertificado = true;
       if (tela === 'resultado') mostrarResultado();
       else { tela = 'cartao'; renderizar(); }
     });
-    caixaCert.appendChild(acoes([baixar, compartilhar, corrigir]));
+    caixaCert.appendChild(acoes([baixar, corrigir]));
     return caixaCert;
   }
 

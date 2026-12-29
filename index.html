@@ -276,7 +276,9 @@ body[data-tema="dark"] .biblia-busca input{background:var(--fundo-suave)}
 .verso{font-family:var(--fonte-leitura);font-size:16.5px;line-height:1.65;margin:8px 0}
 .verso b{color:var(--primaria);font-size:12px;margin-right:6px}
 .verso.destaque{background:#fff3cd;border-radius:8px;padding:6px}
+.verso.lendo{background:#e3f0ff;border-radius:8px;padding:6px;box-shadow:inset 3px 0 0 #2f6fb2}
 .navcap{display:flex;justify-content:space-between;gap:8px;margin:14px 0}
+.navcap-texto button{background:none;border:0;box-shadow:none;color:var(--primaria);font-weight:700;padding:10px 6px}
 .resultado-busca{background:rgba(250,252,255,.95);border:1px solid var(--borda);border-radius:12px;padding:12px;margin:10px 0;cursor:pointer}
 .avatar{width:76px;height:76px;border-radius:50%;background:var(--primaria);color:white;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
@@ -1016,7 +1018,7 @@ body.selecao-biblia-aberta main{padding-bottom:300px}
 .menu-sel-fechar{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;padding:0;font-size:15px}
 .menu-sel-cores{display:flex;gap:12px;justify-content:center;margin:12px 0 4px}
 .menu-sel-cores .btn-cor{width:36px;height:36px}
-.menu-sel-acoes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.menu-sel-acoes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
 .menu-sel-acoes button{background:rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:10px 2px;font-size:12px;font-weight:600}
 .menu-sel-acoes button b{display:block;font-size:18px;margin-bottom:3px;font-weight:400}
 .menu-sel-extra{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
@@ -1187,8 +1189,12 @@ body.com-player main{padding-bottom:210px}
 #louvor .player-unico-controles button{width:42px;height:42px}
 #louvor .player-unico-controles .player-unico-play{width:56px;height:56px;background:var(--primaria);color:var(--sobre-primaria)}
 #louvor .player-unico-controles .player-unico-play svg{width:22px;height:22px}
-#louvor .player-unico-acoes button{min-height:40px;padding:8px 12px;font-size:13.5px}
-#louvor .pasta-cabecalho{font-size:15.5px;min-height:40px}
+#louvor .player-unico-titulo .muted{display:block;font-size:13px;color:var(--texto-suave);margin-top:2px}
+#louvor .player-unico-controles{width:100%;box-sizing:border-box}
+#louvor .player-unico-acoes{justify-content:center;align-items:center}
+#louvor .player-unico-acoes button{flex:0 1 150px;min-height:36px;padding:7px 14px;font-size:13px}
+#louvor .pasta-cabecalho{font-size:14.5px;min-height:44px;padding:6px 2px;box-sizing:border-box}
+#louvor .pasta-cabecalho .seta-pasta{font-size:13.5px;margin-left:auto;text-align:right}
 #louvor .louvor-linha{gap:10px;padding:10px 0}
 #louvor .louvor-capa{width:44px;height:44px}
 #louvor .louvor-capa svg{width:30px;height:30px}
@@ -1226,8 +1232,9 @@ body.com-player main{padding-bottom:210px}
 .leitor-livro p.selecionado{outline:2px solid var(--primaria)}
 .leitor-livro p.marca-amarelo{background:#fff0a6}.leitor-livro p.marca-verde{background:#c9f0d2}
 .leitor-livro p.marca-azul{background:#c4e2fb}.leitor-livro p.marca-rosa{background:#ffd6e7}.leitor-livro p.marca-roxo{background:#e8d5ff}
-.leitor-barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
-.leitor-barra button{padding:10px 14px}
+.leitor-barra{display:flex;gap:8px;flex-wrap:nowrap;align-items:center;justify-content:center;margin:12px auto;max-width:520px}
+.leitor-barra button{padding:10px 14px;flex:1 1 0;min-width:0;text-align:center}
+#biblia-conteudo.recolhido .verso,#biblia-conteudo.recolhido .nota-verso,#biblia-conteudo.recolhido .navcap{display:none}
 .painel-trecho{background:var(--fundo-suave);border:1px solid var(--borda);border-radius:12px;padding:14px;margin:12px 0}
 .em-breve-livros{background:linear-gradient(160deg,#fdf6dd,#fffaf0);border:1px solid var(--destaque)}
 .btn-em-breve{background:var(--destaque);color:var(--primaria-escura)}
@@ -1354,6 +1361,7 @@ body[data-tema="dark"] .verso.marca-rosa,body[data-tema="dark"] .leitor-livro p.
 body[data-tema="dark"] .verso.marca-roxo,body[data-tema="dark"] .leitor-livro p.marca-roxo{background:#4a2d6b}
 body[data-tema="dark"] .verso.selecionado{background:#6b5a12}
 body[data-tema="dark"] .verso.destaque{background:#3a3410}
+body[data-tema="dark"] .verso.lendo{background:#17324f}
 body[data-tema="dark"] .selo-autoria,body[data-tema="dark"] .caixa-selo,body[data-tema="dark"] .diaria-celebracao,body[data-tema="dark"] .em-breve-livros{background:#1a2839}
 body[data-tema="dark"] .selo-autoria b,body[data-tema="dark"] .caixa-selo b,body[data-tema="dark"] .diaria-celebracao{color:#eef4fb}
 body[data-tema="dark"] .caixa-selo span{color:#b9c9da}
@@ -2114,6 +2122,7 @@ body[data-tema="dark"] .perfil-acoes button.secundario{color:#eef4fb}
  padding:11px 2px;cursor:pointer;text-align:left;min-height:58px}
 .perfil-paineis button .rc-painel-icone{flex:none;width:36px;height:36px;border-radius:10px;
  display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
+.perfil-paineis button .rc-painel-icone svg{width:21px;height:21px;flex:none}
 .perfil-paineis button .rc-painel-texto{flex:1;min-width:0}
 .perfil-paineis button .rc-painel-texto small{display:block;font-size:11.5px;
  font-weight:500;color:var(--texto-suave);margin-top:1px}
@@ -2561,7 +2570,6 @@ function alternarCabecalho(){
 <h2>🌍️ Comunidade</h2>
 <p class="muted">Um espaço para compartilhar sua fé.</p>
 <div id="mensagem-sistema"></div>
-<div id="mensagem-sistema-cartas"></div>
 <div id="comunicado-natal"></div>
 
 <div class="card composer-card">
@@ -2647,7 +2655,6 @@ function alternarCabecalho(){
 
 <section id="cursos" class="page">
 <h2><span class="aba-titulo-icone" aria-hidden="true">🎓</span>Escola Bíblica</h2>
-<p class="muted">Cursos da comunidade e em vídeo, aqui dentro. No fim, cursos de fora com certificado.</p>
 <div id="cursos-conteudo"></div>
 <div id="devocional-conteudo" style="display:none"></div>
 <div id="devocional-notificacao" style="display:none"></div>
@@ -2707,7 +2714,6 @@ function alternarCabecalho(){
 
 <section id="louvor" class="page">
 <h2><span class="aba-titulo-icone" aria-hidden="true">🎵</span>Louvor</h2>
-<p class="muted">Louvor tocando aqui dentro, sem sair da Rede Cristã.</p>
 <div class="card">
 <div class="louvor-busca-linha"><div class="busca-louvor busca-youtube-louvor"><span class="icone-youtube" aria-hidden="true"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#e62117"/><path d="M11 5.5l8 4.5-8 4.5z" fill="#fff"/></svg></span><input id="busca-youtube" placeholder="Buscar no YouTube ou colar o link" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarYoutubeLouvor();}"></div><button type="button" id="btn-buscar-youtube" onclick="buscarYoutubeLouvor()">Buscar</button></div>
 <div class="louvor-atalhos" role="group" aria-label="Rádio, letras e pastas públicas">
@@ -2715,7 +2721,7 @@ function alternarCabecalho(){
 <button type="button" id="btn-letra-louvor" onclick="alternarPainelLouvorExtra('letra')" aria-expanded="false" aria-controls="painel-letra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg><b>Letras</b></button>
 <button type="button" id="btn-pastas-publicas" onclick="abrirPastasPublicasLouvor()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>Pastas públicas</b></button>
 </div>
-<p class="muted" id="youtube-aviso">Busque pelo nome: os vídeos aparecem aqui embaixo e tocam aqui dentro, sem abrir o YouTube.</p>
+<p class="muted" id="youtube-aviso" hidden></p>
 </div>
 <div id="playlists-tema-louvor"></div>
 <div id="youtube-resultado"></div>
@@ -3000,7 +3006,7 @@ function alternarCabecalho(){
 <div class="card" id="card-diario" style="display:none">
 <h3>Este é seu diário</h3>
 <p class="muted">Seu devocional guardado: versículos, notas e o que Deus falou com você. É privado — só você vê.</p>
-<div class="acoes"><button type="button" onclick="if(window.RC_B365)RC_B365.abrirDiario()">🎀 Abrir meu diário</button></div>
+<div class="acoes"><button type="button" onclick="if(window.RC_B365)RC_B365.abrirDiario()">Abrir meu diário</button></div>
 <div id="diario-conteudo"></div>
 </div>
 
@@ -3008,7 +3014,7 @@ function alternarCabecalho(){
 </div>
 
 <div class="card" id="card-segredos" style="display:none">
-<h3>📖 Álbum de conquistas</h3>
+<h3>Álbum de conquistas</h3>
 <p class="muted">Gire as páginas do álbum: easter eggs, seu perfil e cada jogo, cada um na sua página. Os coloridos você já achou; os cinza ainda faltam — arraste a página ou use Anterior e Próxima.</p>
 <div id="segredos-colecao"></div>
 </div>
@@ -7097,35 +7103,8 @@ async function notificarMensagemSistemaUmaVez(){
  }catch(e){}
  finally{ notificandoSistema=false; }
 }
-const MENSAGEM_SISTEMA_CARTAS=
- "Cartas Bíblicas chegou! Colecione e aprenda.\n"+
- "Pacote Comum a cada 12h, Especiais a cada 24h, 4 cartas por pacote. "+
- "Complete o álbum, ache eggs na Bíblia e na Igreja, doe e troque pelo chat.";
-function renderizarMensagemSistemaCartas(){
- const caixa=document.getElementById('mensagem-sistema-cartas'); if(!caixa)return;
- if(caixa.firstChild)return; // eterna: monta uma vez, nao expira
- const card=document.createElement('article');
- card.className='card mensagem-sistema mensagem-sistema-cartas';
- const cab=document.createElement('div'); cab.className='mensagem-sistema-cab';
- const avatar=document.createElement('div');
- avatar.className='mensagem-sistema-avatar'; avatar.textContent='🃏';
- avatar.setAttribute('aria-hidden','true');
- const quem=document.createElement('div');
- const nome=document.createElement('b'); nome.textContent='Rede Cristã';
- const selo=document.createElement('span');
- selo.textContent='📌 Mensagem do sistema · Cartas Bíblicas';
- quem.append(nome,selo); cab.append(avatar,quem);
- const texto=document.createElement('p');
- texto.className='mensagem-sistema-texto';
- texto.textContent=MENSAGEM_SISTEMA_CARTAS;
- const abrir=document.createElement('button'); abrir.type='button';
- abrir.textContent='Abrir Cartas Bíblicas';
- abrir.style.marginTop='10px';
- abrir.onclick=()=>{ irParaAba('jogos'); abrirTelaJogo('cartas'); };
- card.append(cab,texto,abrir); caixa.appendChild(card);
-}
 function prepararMensagemSistema(){
- try{ renderizarMensagemSistema(); renderizarMensagemSistemaCartas(); }catch(e){}
+ try{ renderizarMensagemSistema(); }catch(e){}
  carregarMensagemSistema(false);
  notificarMensagemSistemaUmaVez();
 }
@@ -7306,7 +7285,7 @@ function prepararNatal(){ prepararComunicados(); }
 function abrirComunicadoPeloLink(){
  irParaAba('inicio');
  window.scrollTo({top:0,behavior:'smooth'});
- renderizarComunicados(); renderizarMensagemSistema(); renderizarMensagemSistemaCartas();
+ renderizarComunicados(); renderizarMensagemSistema();
 }
 function abrirNatalPeloLink(){ abrirComunicadoPeloLink(); }
 function renderizarCartaoDevocional6h(){
@@ -13516,7 +13495,7 @@ function secaoSegredosPessoa(pessoa){
  const {dados,completo}=dadosAlbumPessoa(pessoa);
  const caixa=document.createElement('div');
  const h=document.createElement('h3');
- h.textContent='📖 Álbum de conquistas de '+(pessoa.nome||'').split(' ')[0];
+ h.textContent='Álbum de conquistas de '+(pessoa.nome||'').split(' ')[0];
  caixa.appendChild(h);
  const card=document.createElement('div'); card.className='card';
  if(dados){
@@ -14502,7 +14481,7 @@ const ARQUIVOS_JOGOS={
 // na PRIMEIRA abertura (sem query, o cache servia o jogo
 // antigo uma vez e atualizava em segundo plano — HUD antigo
 // do Jesus na foto do David, 28/12/2026).
-const VERSAO_ARQUIVOS_JOGOS=148;
+const VERSAO_ARQUIVOS_JOGOS=154;
 window.VERSAO_ARQUIVOS_JOGOS=VERSAO_ARQUIVOS_JOGOS;
 const promessasArquivosJogos={};
 let aberturaJogoPendente=0;
@@ -15021,7 +15000,12 @@ const CAPAS_JOGOS_CENAS={
  desenho:'<rect x="34" y="20" width="80" height="74" rx="6" fill="#fff7e0"/><path d="M44 94 L30 138 M104 94 L118 138 M74 94 v34" stroke="#8a5a33" stroke-width="7" stroke-linecap="round"/><path d="M48 62 Q66 40 88 54 Q98 62 104 62 Q98 62 88 70 Q66 84 48 62 Z" fill="none" stroke="#2563eb" stroke-width="5"/><circle cx="62" cy="58" r="3.4" fill="#2563eb"/><path d="M104 108 L128 84 l8 8 L112 116 l-11 3 Z" fill="#f59e0b"/><circle cx="34" cy="112" r="13" fill="#fff7e0"/><circle cx="29" cy="108" r="4" fill="#ef4444"/><circle cx="39" cy="108" r="4" fill="#22c55e"/><circle cx="34" cy="118" r="4" fill="#3b82f6"/>',
  stop:'<circle cx="56" cy="66" r="42" fill="#fff7e0"/><path d="M56 24 a42 42 0 0 1 36 21 L56 66 Z" fill="#ef4444"/><path d="M92 45 a42 42 0 0 1 0 42 L56 66 Z" fill="#f59e0b"/><path d="M92 87 a42 42 0 0 1-36 21 V66 Z" fill="#22c55e"/><path d="M56 108 a42 42 0 0 1-42-42 h42 Z" fill="#3b82f6"/><path d="M14 66 a42 42 0 0 1 42-42 v42 Z" fill="#a855f7"/><circle cx="56" cy="66" r="15" fill="#fff"/><text x="56" y="74" text-anchor="middle" font-size="20" font-weight="800" fill="#1d4ed8">B</text><path d="M56 14 l7 12 h-14 Z" fill="#f5d67b"/><path d="M112 62 l22-8 6 16-6 16-22-8 Z" fill="#dc2626"/><text x="123" y="84" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">STOP</text>',
  uno:'<rect x="22" y="44" width="46" height="70" rx="8" fill="#1565c0" transform="rotate(-16 45 79)"/><rect x="84" y="44" width="46" height="70" rx="8" fill="#d81b60" transform="rotate(16 107 79)"/><rect x="51" y="32" width="46" height="72" rx="8" fill="#c62828"/><ellipse cx="74" cy="68" rx="15" ry="22" fill="#fff" transform="rotate(24 74 68)"/><text x="74" y="77" text-anchor="middle" font-size="22" font-weight="800" fill="#c62828">7</text><path d="M102 30 q10-12 24-10 q-3 11-14 14 q9 2 11 9 q-13 2-21-5 Z" fill="#fff"/><path d="M30 128 h88" stroke="#f5d67b" stroke-width="6" stroke-linecap="round"/>',
- salve:'<ellipse cx="98" cy="92" rx="26" ry="18" fill="#d97706"/><circle cx="122" cy="80" r="15" fill="#b45309"/><circle cx="124" cy="78" r="8" fill="#f2c894"/><circle cx="127" cy="76" r="1.8" fill="#1f2937"/><path d="M84 106 l-8 18 M108 106 l6 18" stroke="#b45309" stroke-width="7" stroke-linecap="round"/><ellipse cx="42" cy="104" rx="19" ry="14" fill="#fff"/><circle cx="24" cy="98" r="8" fill="#fff"/><circle cx="22" cy="97" r="2" fill="#334155"/><path d="M34 116 l-6 14 M52 116 l8 12" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/><path d="M62 84 q8-6 14 0 M58 98 q8-6 14 0" stroke="rgba(255,255,255,.75)" stroke-width="4" fill="none" stroke-linecap="round"/><text x="40" y="52" text-anchor="middle" font-size="19" font-weight="800" fill="#fff" letter-spacing="3">A _ E</text>'
+ salve:'<ellipse cx="98" cy="92" rx="26" ry="18" fill="#d97706"/><circle cx="122" cy="80" r="15" fill="#b45309"/><circle cx="124" cy="78" r="8" fill="#f2c894"/><circle cx="127" cy="76" r="1.8" fill="#1f2937"/><path d="M84 106 l-8 18 M108 106 l6 18" stroke="#b45309" stroke-width="7" stroke-linecap="round"/><ellipse cx="42" cy="104" rx="19" ry="14" fill="#fff"/><circle cx="24" cy="98" r="8" fill="#fff"/><circle cx="22" cy="97" r="2" fill="#334155"/><path d="M34 116 l-6 14 M52 116 l8 12" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/><path d="M62 84 q8-6 14 0 M58 98 q8-6 14 0" stroke="rgba(255,255,255,.75)" stroke-width="4" fill="none" stroke-linecap="round"/><text x="40" y="52" text-anchor="middle" font-size="19" font-weight="800" fill="#fff" letter-spacing="3">A _ E</text>',
+ pedras:'<circle cx="74" cy="58" r="34" fill="rgba(245,214,123,.35)"/><path d="M74 96 V62 M74 74 L54 56 M74 70 L94 52 M74 62 L62 42 M74 62 L86 42" stroke="#f5d67b" stroke-width="6" stroke-linecap="round"/><circle cx="54" cy="52" r="9" fill="#f5d67b"/><circle cx="94" cy="48" r="9" fill="#f5d67b"/><circle cx="74" cy="38" r="11" fill="#ffe9a8"/><ellipse cx="40" cy="122" rx="22" ry="13" fill="#94a3b8"/><ellipse cx="108" cy="122" rx="22" ry="13" fill="#64748b"/><ellipse cx="74" cy="130" rx="26" ry="14" fill="#c9a13b"/>',
+ quemsoueu:'<ellipse cx="74" cy="66" rx="30" ry="38" fill="rgba(15,23,42,.75)"/><circle cx="74" cy="44" r="17" fill="rgba(15,23,42,.85)"/><text x="74" y="82" text-anchor="middle" font-size="44" font-weight="800" fill="#f5d67b">?</text><path d="M34 128 q20-12 40 0 q20-12 40 0 v14 q-20-12-40 0 q-20-12-40 0 Z" fill="#fff7e0"/>',
+ mapa:'<path d="M22 34 q26-14 52 0 q26 14 52 0 v88 q-26 14-52 0 q-26-14-52 0 Z" fill="#f2ead8"/><path d="M48 26 v88 M100 26 v88" stroke="#d9c9a3" stroke-width="4"/><path d="M34 96 Q58 58 82 76 T118 48" stroke="#b45309" stroke-width="5" fill="none" stroke-dasharray="1 9" stroke-linecap="round"/><path d="M104 30 a13 13 0 1 1-13 13 a13 13 0 0 1 13-13" fill="#dc2626"/><circle cx="104" cy="43" r="5" fill="#fff"/><path d="M104 54 l-7 16 h14 Z" fill="#dc2626"/>',
+ cartas:'<rect x="24" y="38" width="48" height="72" rx="8" fill="#1565c0" transform="rotate(-12 48 74)"/><rect x="76" y="38" width="48" height="72" rx="8" fill="#7c3aed" transform="rotate(12 100 74)"/><rect x="50" y="28" width="48" height="76" rx="8" fill="#fff7e0"/><path d="M74 44 v34 M60 58 h28" stroke="#c9a13b" stroke-width="7" stroke-linecap="round"/><circle cx="74" cy="44" r="17" fill="none" stroke="#c9a13b" stroke-width="4"/>',
+ carro:'<path d="M14 118 Q52 96 84 104 T140 88" stroke="#8a5a33" stroke-width="10" fill="none" stroke-linecap="round"/><rect x="34" y="66" width="62" height="26" rx="9" fill="#dc2626"/><path d="M48 66 l10-18 h26 l12 18 Z" fill="#0284c7"/><circle cx="52" cy="96" r="12" fill="#1f2937"/><circle cx="52" cy="96" r="5" fill="#e5e7eb"/><circle cx="88" cy="96" r="12" fill="#1f2937"/><circle cx="88" cy="96" r="5" fill="#e5e7eb"/><circle cx="118" cy="44" r="13" fill="#f5b921"/><path d="M118 38 v12 M112 44 h12" stroke="#8a5a00" stroke-width="4" stroke-linecap="round"/>'
 };
 function arteCapaJogo(id){
  if(id==='fabricando'){
@@ -15042,7 +15026,7 @@ function arteCapaJogo(id){
   arte.appendChild(img); return arte;
  }
  arte.innerHTML='<svg viewBox="0 0 148 150" preserveAspectRatio="xMidYMid meet">'
-  +(CAPAS_JOGOS_CENAS[id]||CAPAS_JOGOS_CENAS.jesus)
+  +(CAPAS_JOGOS_CENAS[id]||CAPAS_JOGOS_CENAS.memoria)
   +'<path d="M0 132 Q40 118 78 128 T148 124 V150 H0 Z" fill="rgba(0,0,0,.30)"/></svg>';
  return arte;
 }
@@ -17349,73 +17333,181 @@ async function abrirLivro(i){
  const voltar=document.createElement('button'); voltar.textContent='← Livros'; voltar.onclick=mostrarLivros; c.appendChild(voltar);
 }
 let versoDestaqueAtual=null;
-// Ouvir o capitulo (David, 28/12/2026): a Biblia nao tinha
-// ler/parar de ler como a Biblioteca. Reaproveita a mesma voz
-// em portugues (vozPortuguesLivro) e o mesmo ritmo; um
-// versiculo por fala, pra nao cortar capitulo longo no A12.
-let audioBibliaChave=null;
-function pararLeituraBiblia(){
- try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){}
- audioBibliaChave=null;
- const btn=document.getElementById('btn-ouvir-biblia');
- if(btn) btn.textContent='Ouvir este capítulo';
- const btnLivro=document.getElementById('btn-ouvir-livro');
- if(btnLivro) btnLivro.textContent='Ouvir esta página';
+// Ouvir a Biblia (David, 28-29/12/2026): botao de ler o
+// capitulo e o versiculo/trecho selecionado, sempre na voz
+// suave padrao da Rede (rate 0.9, pitch 0.94, vozes suaves
+// pt-BR do aparelho). Frases curtas de ate ~90 caracteres,
+// um pedaco por fala, pra nao cortar capitulo longo no A12.
+// Pausar/continuar/parar no mesmo botao; o versiculo que esta
+// sendo lido fica aceso na tela.
+function vozNarradorSuave(){
+ try{
+  const vozes=(window.speechSynthesis.getVoices()||[])
+   .filter(v=>/^pt[-_]BR/i.test(v.lang));
+  const lista=vozes.length?vozes:(window.speechSynthesis.getVoices()||[])
+   .filter(v=>/^pt/i.test(v.lang));
+  const suaves=['francisca','luciana','maria','fernanda'];
+  for(const nome of suaves){
+   const v=lista.find(x=>x.name.toLowerCase().includes(nome));
+   if(v) return v;
+  }
+  return lista.find(v=>/natural|neural|google|microsoft/i.test(v.name))
+   ||lista[0]||null;
+ }catch(e){ return null; }
 }
-function alternarLeituraBiblia(i,cap){
- if(!('speechSynthesis' in window)){
-  avisoTela('Este aparelho não tem leitura por áudio no navegador.'); return;
+// Aquece a lista de vozes do aparelho (no Android ela chega
+// depois); sem isso a primeira leitura pode sair na voz errada.
+try{
+ if('speechSynthesis' in window){
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.addEventListener('voiceschanged',
+   ()=>window.speechSynthesis.getVoices());
  }
+}catch(e){}
+function frasesCurtasLeitura(texto){
+ const limpo=String(texto||'').replace(/\s+/g,' ').trim();
+ if(!limpo) return [];
+ const frases=limpo.match(/[^.!?;:]+[.!?;:]?/g)||[limpo];
+ const pedacos=[];
+ frases.forEach(f=>{
+  let resto=f.trim();
+  while(resto.length>90){
+   let corte=resto.lastIndexOf(' ',90);
+   if(corte<40) corte=90;
+   pedacos.push(resto.slice(0,corte).trim());
+   resto=resto.slice(corte).trim();
+  }
+  if(resto) pedacos.push(resto);
+ });
+ return pedacos;
+}
+let audioBibliaChave=null;   // 'cap:i:cap' ou 'ver:i:cap:v:fim:trecho'
+let audioBibliaPausado=false;
+let audioBibliaGeracao=0;
+function rotuloBotaoCapitulo(){
+ if(!audioBibliaChave||!audioBibliaChave.startsWith('cap:'))
+  return 'Ativar narrador';
+ return 'Desativar narrador';
+}
+function atualizarBotoesLeituraBiblia(){
  const btn=document.getElementById('btn-ouvir-biblia');
- const chave=i+':'+cap;
- if(audioBibliaChave===chave&&window.speechSynthesis.speaking&&!window.speechSynthesis.paused){
-  window.speechSynthesis.pause();
-  if(btn) btn.textContent='Continuar ouvindo';
-  return;
+ if(btn){ btn.textContent=rotuloBotaoCapitulo(); btn.setAttribute('aria-pressed',audioBibliaChave&&audioBibliaChave.startsWith('cap:')?'true':'false'); }
+ const btnLivro=document.getElementById('btn-ouvir-livro');
+ if(btnLivro&&!audioBibliaChave) btnLivro.textContent='Ouvir esta página';
+}
+function limparVersoLendo(){
+ document.querySelectorAll('#biblia-conteudo .verso.lendo')
+  .forEach(el=>el.classList.remove('lendo'));
+}
+function pararLeituraBiblia(){
+ audioBibliaGeracao++;
+ try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){}
+ audioBibliaChave=null; audioBibliaPausado=false;
+ limparVersoLendo();
+ atualizarBotoesLeituraBiblia();
+ if(typeof menuSelecaoAberto!=='undefined'&&menuSelecaoAberto
+  &&typeof renderizarMenuSelecaoBiblia==='function')
+  renderizarMenuSelecaoBiblia();
+}
+// falas: [{texto, verso}] — verso acende na tela ao ser lido.
+function comecarLeituraBiblia(chave,falas){
+ if(!('speechSynthesis' in window)){
+  avisoTela('Este aparelho não tem leitura por áudio no navegador.');
+  return false;
  }
- if(audioBibliaChave===chave&&window.speechSynthesis.paused){
-  window.speechSynthesis.resume();
-  if(btn) btn.textContent='Pausar leitura';
-  return;
- }
- const versos=(BIBLIA[i]&&BIBLIA[i].chapters[cap])||[];
- if(!versos.length) return;
+ if(!falas.length) return false;
  window.speechSynthesis.cancel();
- audioBibliaChave=chave;
- const falas=[LIVROS[i]+', capítulo '+(cap+1)+'.'].concat(versos);
- falas.forEach((texto,idx)=>{
-  const u=new SpeechSynthesisUtterance(String(texto).trim());
-  u.lang='pt-BR'; u.rate=0.95;
-  try{ const voz=typeof vozPortuguesLivro==='function'?vozPortuguesLivro():null;
-   if(voz) u.voice=voz; }catch(e){}
+ const geracao=++audioBibliaGeracao;
+ audioBibliaChave=chave; audioBibliaPausado=false;
+ const voz=vozNarradorSuave();
+ falas.forEach((fala,idx)=>{
+  const u=new SpeechSynthesisUtterance(fala.texto);
+  u.lang='pt-BR'; u.rate=0.9; u.pitch=0.94;
+  if(voz) u.voice=voz;
+  if(fala.verso) u.onstart=()=>{
+   if(geracao!==audioBibliaGeracao) return;
+   limparVersoLendo();
+   const el=document.getElementById('v'+fala.verso);
+   if(el) el.classList.add('lendo');
+  };
   if(idx===falas.length-1) u.onend=()=>{
-   if(audioBibliaChave===chave&&!window.speechSynthesis.speaking){
-    audioBibliaChave=null;
-    if(btn) btn.textContent='Ouvir este capítulo';
-   }
+   if(geracao!==audioBibliaGeracao) return;
+   audioBibliaChave=null; audioBibliaPausado=false;
+   limparVersoLendo();
+   atualizarBotoesLeituraBiblia();
+   if(typeof menuSelecaoAberto!=='undefined'&&menuSelecaoAberto
+    &&typeof renderizarMenuSelecaoBiblia==='function')
+    renderizarMenuSelecaoBiblia();
   };
   window.speechSynthesis.speak(u);
  });
- if(btn) btn.textContent='Pausar leitura';
+ atualizarBotoesLeituraBiblia();
+ return true;
+}
+// Toque de novo no mesmo botao: pausa; tocando de novo, continua.
+function pausarOuContinuarBiblia(chave){
+ if(audioBibliaChave!==chave) return false;
+ if(audioBibliaPausado){
+  window.speechSynthesis.resume();
+  audioBibliaPausado=false;
+ }else{
+  window.speechSynthesis.pause();
+  audioBibliaPausado=true;
+ }
+ atualizarBotoesLeituraBiblia();
+ return true;
+}
+function alternarLeituraBiblia(i,cap){
+ const chave='cap:'+i+':'+cap;
+ if(audioBibliaChave===chave){ pararLeituraBiblia(); return; }
+ const versos=(BIBLIA[i]&&BIBLIA[i].chapters[cap])||[];
+ if(!versos.length) return;
+ const falas=[{texto:LIVROS[i]+', capítulo '+(cap+1)+'.'}];
+ versos.forEach((texto,v)=>{
+  frasesCurtasLeitura(texto).forEach(t=>falas.push({texto:t,verso:v+1}));
+ });
+ comecarLeituraBiblia(chave,falas);
+}
+// Ler so o versiculo/trecho selecionado, com a referencia antes.
+function chaveLeituraSelecao(sel){
+ return 'ver:'+sel.livro+':'+sel.capitulo+':'+sel.versiculo+':'
+  +(sel.versiculoFim||sel.versiculo)+':'+(sel.trecho?'trecho':'inteiro')
+  +':'+sel.texto.length;
+}
+function alternarLeituraSelecaoBiblia(){
+ const sel=versoSelecionado; if(!sel) return;
+ const chave=chaveLeituraSelecao(sel);
+ if(pausarOuContinuarBiblia(chave)){
+  renderizarMenuSelecaoBiblia(); return;
+ }
+ const falas=[{texto:referenciaSelecaoBiblia(sel)+'.',verso:sel.versiculo}];
+ frasesCurtasLeitura(sel.texto)
+  .forEach(t=>falas.push({texto:t,verso:sel.versiculo}));
+ if(comecarLeituraBiblia(chave,falas)) renderizarMenuSelecaoBiblia();
 }
 function abrirCapitulo(i,cap,verso,semRolar){
- if(audioBibliaChave&&audioBibliaChave!==i+':'+cap) pararLeituraBiblia();
+ if(audioBibliaChave&&audioBibliaChave!=='cap:'+i+':'+cap) pararLeituraBiblia();
  livroAtual=i; capAtual=cap; versoDestaqueAtual=verso||null;
  if(versoSelecionado&&(versoSelecionado.livro!==i||versoSelecionado.capitulo!==cap+1)) versoSelecionado=null;
  salvarPosicaoBiblia(i,cap); try{ renderizarContinuarLendo(); }catch(e){}
- const c=document.getElementById('biblia-conteudo'); c.innerHTML='';
+ const c=document.getElementById('biblia-conteudo'); c.innerHTML=''; c.classList.remove('recolhido');
  const h=document.createElement('h3'); h.textContent=LIVROS[i]+' '+ (cap+1); c.appendChild(h);
  const barraAudio=document.createElement('div'); barraAudio.className='leitor-barra';
+ const recolher=document.createElement('button'); recolher.type='button';
+ recolher.className='secundario'; recolher.textContent='Recolher texto';
+ recolher.setAttribute('aria-expanded','true');
+ recolher.onclick=()=>{
+  const recolhido=c.classList.toggle('recolhido');
+  recolher.textContent=recolhido?'Mostrar texto':'Recolher texto';
+  recolher.setAttribute('aria-expanded',recolhido?'false':'true');
+  if(recolhido){ try{ c.scrollIntoView({block:'start'}); }catch(e){} }
+ };
  const ouvir=document.createElement('button'); ouvir.type='button';
  ouvir.id='btn-ouvir-biblia';
- ouvir.textContent=(audioBibliaChave===i+':'+cap&&'speechSynthesis' in window&&window.speechSynthesis.paused)
-  ?'Continuar ouvindo'
-  :(audioBibliaChave===i+':'+cap?'Pausar leitura':'Ouvir este capítulo');
+ ouvir.textContent=rotuloBotaoCapitulo();
+ ouvir.setAttribute('aria-pressed',audioBibliaChave==='cap:'+i+':'+cap?'true':'false');
  ouvir.onclick=()=>alternarLeituraBiblia(i,cap);
- const parar=document.createElement('button'); parar.type='button';
- parar.className='secundario'; parar.textContent='Parar de ler';
- parar.onclick=pararLeituraBiblia;
- barraAudio.append(ouvir,parar); c.appendChild(barraAudio);
+ barraAudio.append(recolher,ouvir); c.appendChild(barraAudio);
  BIBLIA[i].chapters[cap].forEach((texto,v)=>{
   const marca=marcacaoDoVerso(i,cap+1,v+1);
   const p=document.createElement('p');
@@ -17436,11 +17528,11 @@ function abrirCapitulo(i,cap,verso,semRolar){
    nota.append(rot,document.createTextNode(marca.nota)); c.appendChild(nota);
   }
  });
- const nav=document.createElement('div'); nav.className='navcap';
- const ant=document.createElement('button'); ant.textContent='← Anterior';
+ const nav=document.createElement('div'); nav.className='navcap navcap-texto';
+ const ant=document.createElement('button'); ant.type='button'; ant.textContent='Anterior';
  ant.onclick=()=>{ if(cap>0) abrirCapitulo(i,cap-1); else if(i>0) abrirCapitulo(i-1,BIBLIA[i-1].chapters.length-1); };
- const livros=document.createElement('button'); livros.textContent='Livros'; livros.onclick=mostrarLivros;
- const prox=document.createElement('button'); prox.textContent='Próximo →';
+ const livros=document.createElement('button'); livros.type='button'; livros.textContent='Livros'; livros.onclick=mostrarLivros;
+ const prox=document.createElement('button'); prox.type='button'; prox.textContent='Próximo';
  prox.onclick=()=>{ if(cap<BIBLIA[i].chapters.length-1) abrirCapitulo(i,cap+1); else if(i<65) abrirCapitulo(i+1,0); };
  nav.append(ant,livros,prox); c.appendChild(nav);
  try{ renderizarMenuSelecaoBiblia(); }catch(e){}
@@ -17933,6 +18025,9 @@ function renderizarMenuSelecaoBiblia(){
   b.append(i,document.createTextNode(rotulo));
   b.onclick=fn; acoes.appendChild(b); return b;
  };
+ const lendoSel=audioBibliaChave===chaveLeituraSelecao(sel);
+ acao('🔊',lendoSel?(audioBibliaPausado?'Continuar':'Pausar'):'Ouvir',
+  alternarLeituraSelecaoBiblia);
  acao('⭐','Marcar',()=>marcarVerso(corAtual?null:'amarelo'));
  acao('📋','Copiar',copiarSelecaoBiblia);
  acao('📷','Imagem',imagemSelecaoBiblia);
@@ -17946,7 +18041,7 @@ function renderizarMenuSelecaoBiblia(){
    const caixa=document.getElementById('nota-verso-menu'); if(caixa) caixa.focus(); };
   extra.appendChild(nota);
   const diario=document.createElement('button'); diario.type='button';
-  diario.textContent='📔 Diário';
+  diario.textContent='Diário';
   diario.onclick=async()=>{
    const caixa=document.getElementById('nota-verso-menu');
    if(await adicionarAoDiario(referenciaSelecaoBiblia(sel),sel.texto,
@@ -19055,12 +19150,12 @@ function botaoPastaLouvor(item){
  const b=document.createElement('button'); b.type='button';
  const guardado=estaNaPasta(item);
  b.className='btn-pasta'+(guardado?' guardado':'');
- b.textContent=guardado?'✓ Na pasta':'📁 Guardar';
+ b.textContent=guardado?'Na pasta':'Guardar';
  b.title=guardado?'Tirar da minha pasta':'Guardar na minha pasta';
  b.onclick=e=>{ e.stopPropagation(); alternarPastaLouvor(item);
   const agora=estaNaPasta(item);
   b.className='btn-pasta'+(agora?' guardado':'');
-  b.textContent=agora?'✓ Na pasta':'📁 Guardar'; };
+  b.textContent=agora?'Na pasta':'Guardar'; };
  return b;
 }
 function renderizarPastaLouvores(){
@@ -19070,7 +19165,7 @@ function renderizarPastaLouvores(){
  const cab=document.createElement('button'); cab.type='button'; cab.className='pasta-cabecalho';
  cab.setAttribute('aria-expanded',minhaPastaAberta?'true':'false');
  const rot=document.createElement('span');
- rot.textContent='Minha pasta de louvores'+(contaAtual()?' ('+minhaPastaLouvores().length+')':'');
+ rot.textContent='Minha pasta de louvores';
  const seta=document.createElement('span'); seta.className='seta-pasta';
  seta.textContent=minhaPastaAberta?'▲ fechar':'▼ abrir';
  cab.append(rot,seta);
@@ -19095,7 +19190,7 @@ function renderizarPastaLouvores(){
  }
  if(!lista.length){
   const p=document.createElement('p'); p.className='muted';
-  p.textContent='Sua pasta está vazia. Busque um louvor aqui em cima e toque em 📁 Guardar: ele fica salvo na sua conta, pronto para ouvir e compartilhar no chat.';
+  p.textContent='Sua pasta está vazia. Busque um louvor aqui em cima e toque em Guardar: ele fica salvo na sua conta, pronto para ouvir e compartilhar no chat.';
   card.appendChild(p);
  }else if(!visiveis.length){
   const p=document.createElement('p'); p.className='muted';
@@ -19362,7 +19457,7 @@ function atualizarPlayer(){
 }
 function avisoYoutube(texto){
  const aviso=document.getElementById('youtube-aviso');
- if(aviso) aviso.textContent=texto;
+ if(aviso){ aviso.textContent=texto||''; aviso.hidden=!texto; }
 }
 async function fetchComTempo(url,ms){
  const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
@@ -19518,11 +19613,6 @@ function alternarPlayYoutubeLouvor(botao){
 }
 function controlesPlayerUnico(daPasta){
  const wrap=document.createElement('div');
- if(daPasta){
-  const pos=document.createElement('p'); pos.className='player-unico-pos';
-  pos.textContent=rotuloFilaPasta+' · '+(indicePastaLouvor+1)+' de '+filaPastaLouvor.length;
-  wrap.appendChild(pos);
- }
  const div=document.createElement('div'); div.className='player-unico-controles';
  if(daPasta){
   const ant=document.createElement('button'); ant.type='button';
@@ -19624,9 +19714,7 @@ async function tocarYoutubeAqui(videoId,titulo,autorTexto,publicavel,opcoes){
     if(filho!==molduraExistente) filho.remove();
    });
    montarAbaixoYoutube(caixa,titulo,autorTexto,daPasta,publicavel,videoId);
-   avisoYoutube(daPasta
-    ? 'Tocando a '+rotuloFilaPasta+' em sequência: quando este terminar, o próximo entra sozinho.'
-    : 'Tocando aqui dentro, pelo player do YouTube, sem sair da Rede Cristã.');
+   avisoYoutube('');
    if(louvorNaTela&&!(opcoes&&(opcoes.semRolar||opcoes.automatico)))
     caixa.scrollIntoView({behavior:'smooth',block:'center'});
    return;
@@ -19699,9 +19787,7 @@ async function tocarYoutubeAqui(videoId,titulo,autorTexto,publicavel,opcoes){
   moldura.appendChild(frame);
  }
  montarAbaixoYoutube(caixa,titulo,autorTexto,daPasta,publicavel,videoId);
- avisoYoutube(daPasta
-  ? 'Tocando a '+rotuloFilaPasta+' em sequência: quando este terminar, o próximo entra sozinho.'
-  : 'Tocando aqui dentro, pelo player do YouTube, sem sair da Rede Cristã.'+(publicavel?' Se este vídeo é do seu canal, você pode publicar ele como seu louvor aqui embaixo, aceitando a política de autoria.':''));
+ avisoYoutube(!daPasta&&publicavel?'Se este vídeo é do seu canal, você pode publicar ele como seu louvor aqui embaixo, aceitando a política de autoria.':'');
  if(louvorNaTela&&!(opcoes&&(opcoes.semRolar||opcoes.automatico))) caixa.scrollIntoView({behavior:'smooth',block:'center'});
 }
 function montarAbaixoYoutube(caixa,titulo,autorTexto,daPasta,publicavel,videoId){
@@ -20170,8 +20256,8 @@ function botaoBibliotecaLouvor(item){
  const existente=item.videoId?itemNaBiblioteca(item.videoId):null;
  b.className='btn-biblioteca'+(existente?' na-rede':'');
  b.textContent=existente
-  ? (existente.status==='aprovado'?'✓ Na Pasta da Rede':'⏳ Em avaliação')
-  : '🎶 Pasta da Rede';
+  ? (existente.status==='aprovado'?'Na Pasta da Rede':'Em avaliação')
+  : 'Pasta da Rede';
  b.title=existente?'Este louvor já está na Pasta da Rede':'Adicionar à Pasta da Rede para avaliação';
  b.onclick=e=>{ e.stopPropagation(); adicionarBiblioteca(item); };
  return b;
@@ -20259,9 +20345,7 @@ function renderizarPastaRede(){
  const cab=document.createElement('button'); cab.type='button'; cab.className='pasta-cabecalho';
  cab.setAttribute('aria-expanded',pastaRedeAberta?'true':'false');
  const rot=document.createElement('span');
- rot.textContent='Pasta da Rede — biblioteca musical'+(bibliotecaCarregada&&!bibliotecaSemTabela
-  ? ' ('+aprovados.length+' aprovado'+(aprovados.length===1?'':'s')
-    +(avaliacao.length?' · '+avaliacao.length+' em avaliação':'')+')' : '');
+ rot.textContent='Pasta da Rede';
  const seta=document.createElement('span'); seta.className='seta-pasta';
  seta.textContent=pastaRedeAberta?'▲ fechar':'▼ abrir';
  cab.append(rot,seta);
@@ -20285,7 +20369,7 @@ function renderizarPastaRede(){
  }
  const como=document.createElement('p'); como.className='muted';
  como.textContent=contaAtual()
-  ? 'Para adicionar: busque um louvor aqui em cima e toque em 🎶 Pasta da Rede. Ele entra em avaliação.'
+  ? 'Para adicionar: busque um louvor aqui em cima e toque em Pasta da Rede. Ele entra em avaliação.'
   : 'Você pode ouvir tudo sem conta. Para adicionar ou votar, entre na sua conta na aba Perfil.';
  card.appendChild(como);
  const hA=document.createElement('h3'); hA.textContent='✅ Aprovados'; card.appendChild(hA);
@@ -21617,10 +21701,8 @@ function selecionarTrechoLivro(elemento,texto,chave){
  painel.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function vozPortuguesLivro(){
- try{
-  const vozes=window.speechSynthesis.getVoices()||[];
-  return vozes.find(v=>/^pt[-_]BR/i.test(v.lang))||vozes.find(v=>/^pt/i.test(v.lang))||null;
- }catch(e){ return null; }
+ // Mesma voz suave do narrador da Biblia/Rede.
+ try{ return vozNarradorSuave(); }catch(e){ return null; }
 }
 function alternarAudioLivro(){
  if(!('speechSynthesis' in window)){
@@ -21643,7 +21725,7 @@ function alternarAudioLivro(){
  window.speechSynthesis.cancel();
  frases.forEach(frase=>{
   const u=new SpeechSynthesisUtterance(frase.trim());
-  u.lang='pt-BR'; u.rate=0.95;
+  u.lang='pt-BR'; u.rate=0.9; u.pitch=0.94;
   const voz=vozPortuguesLivro(); if(voz) u.voice=voz;
   u.onend=()=>{
    if(!window.speechSynthesis.speaking&&btn) btn.textContent='Ouvir esta página';
@@ -21658,7 +21740,7 @@ function pararAudioLivro(){
  if(btn) btn.textContent='Ouvir esta página';
  try{ if(typeof audioBibliaChave!=='undefined') audioBibliaChave=null; }catch(e){}
  const btnBiblia=document.getElementById('btn-ouvir-biblia');
- if(btnBiblia) btnBiblia.textContent='Ouvir este capítulo';
+ if(btnBiblia) btnBiblia.textContent='Ativar narrador';
 }
 try{ renderizarLivros(); }catch(e){}
 function avisarEmBreveLivros(){
@@ -22216,8 +22298,6 @@ function playerCursoYoutube(src,titulo,curso,indiceAula){
 }
 function renderizarCursosYoutube(caixa){
  const h=document.createElement('h3'); h.className='filmes-secao'; h.textContent='📺 Cursos em vídeo';
- const p=document.createElement('p'); p.className='muted';
- p.textContent='Cursos gratuitos do YouTube tocando aqui dentro, sem sair da Rede Cristã. Passe o dedo e toque num curso para assistir; feche para parar o vídeo.';
  const fileira=document.createElement('div'); fileira.className='cursos-video-fileira';
  fileira.setAttribute('aria-label','Cursos em vídeo: passe o dedo para ver mais');
  const detalhe=document.createElement('div'); detalhe.className='curso-video-detalhe';
@@ -22292,7 +22372,7 @@ function renderizarCursosYoutube(caixa){
   };
   fileira.appendChild(cartao);
  });
- caixa.append(h,p,fileira,detalhe);
+ caixa.append(h,fileira,detalhe);
 }
 // ===== Cursos gratuitos de fora (por último na aba Cursos) =====
 const CURSOS_EXTERNOS=[
@@ -23360,7 +23440,7 @@ document.addEventListener('visibilitychange',function(){
      (capas-jogos.js) ficam na abertura, de proposito. -->
 <script src="notificacoes-push.js?v=97"></script>
 <script src="enem-biblico.js?v=97"></script>
-<script src="biblia-365.js?v=97"></script>
+<script src="biblia-365.js?v=147"></script>
 
 <script>
 /* RC-PERFIL-MENU v1: perfil limpo + respiro do menu.
@@ -24055,8 +24135,13 @@ document.addEventListener('visibilitychange',function(){
  if(window.__rcEsbocoV78) return; window.__rcEsbocoV78=true;
  // v82: Diario e o primeiro botao do perfil; icone,
  // subtitulo e destaque acompanham a nova ordem.
- var ICONES=[['#12568f','📖'],['#d9a93f','🏆'],['#2e86d6','👥'],
-             ['#c2185b','🖼️'],['#6d4fc2','🎓'],['#e7548c','🎵']];
+ var ICONES=[
+  ['#12568f','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-1.5-1.6-4-2.4-8-2.4v14c4 0 6.5.8 8 2.4 1.5-1.6 4-2.4 8-2.4v-14c-4 0-6.5.8-8 2.4z"/><path d="M12 6v14"/></svg>'],
+  ['#d9a93f','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 21h8M10 17h4l.5 4h-5z"/></svg>'],
+  ['#2e86d6','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.7-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M15.8 14.7c2.4.1 4.1 1.5 4.7 4.3"/></svg>'],
+  ['#c2185b','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg>'],
+  ['#6d4fc2','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v6"/></svg>'],
+  ['#e7548c','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>']];
  var SUBS=['Continue sua leitura devocional de hoje','','Seus amigos na Rede',
            'Suas publicações no perfil','Cursos em andamento','Louvores salvos'];
  function organizar(){
@@ -24085,7 +24170,7 @@ document.addEventListener('visibilitychange',function(){
    var icone=document.createElement('span');
    icone.className='rc-painel-icone'; icone.setAttribute('aria-hidden','true');
    icone.style.background=(ICONES[idx]||ICONES[0])[0];
-   icone.textContent=(ICONES[idx]||ICONES[0])[1];
+   icone.innerHTML=(ICONES[idx]||ICONES[0])[1];
    rotulo.className='rc-painel-texto';
    if(SUBS[idx]){
     var sub=document.createElement('small'); sub.textContent=SUBS[idx];

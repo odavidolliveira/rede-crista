@@ -1,6 +1,6 @@
 // Teste repetível de entrada e saída dos 12 jogos ativos
-// (Jogando e aprendendo + Arcade) + tela gamer do Jesus
-// e Egito/Viuva em Manutencao pelo acesso do criador,
+// (Jogando e aprendendo + Arcade) + Fabricando em
+// Manutencao pelo acesso do criador (publico nao ve),
 // da capa do carrossel até sair e reentrar (matriz em
 // PADRAO-REDE-CRISTA.md, checklist item 10). Sem publicar nada.
 //
@@ -256,279 +256,35 @@ async function main() {
      naCaixa('jogos-conteudo', 'stop') &&
      naCaixa('jogos-conteudo', 'uno'),
     'arcade: jogos de sala');
-  ok(naCaixa('jogos-manutencao-conteudo', 'jesus') &&
-     naCaixa('jogos-manutencao-conteudo', 'egito') &&
-     naCaixa('jogos-manutencao-conteudo', 'viuva'),
-    'manutencao: jesus/egito/viuva dentro (12 ativos, 7 manutencao)');
+  ok(naCaixa('jogos-manutencao-conteudo', 'fabricando') &&
+     !naCaixa('jogos-manutencao-conteudo', 'jesus') &&
+     !naCaixa('jogos-manutencao-conteudo', 'egito') &&
+     !naCaixa('jogos-manutencao-conteudo', 'viuva'),
+    'manutencao: so Fabricando na lista (12 ativos, 1 manutencao)');
 
   // ===== Acesso interno do criador em Manutencao =====
   console.log('\nManutencao: criador acessa, publico nao');
-  ok(w.eval("jogoBloqueadoManutencao('jesus')") === false,
-    'criador: Ministerio de Jesus liberado internamente');
-  await tocarCapa('jesus');
-  const introJesusCriador = d.getElementById('jogo-tela-conteudo');
-  const jogarJesusCriador = botaoTexto(introJesusCriador, 'Jogar') ||
-    botaoTexto(introJesusCriador, 'Continuar');
-  const baixarJesusCriador = botaoTexto(introJesusCriador, 'Baixar');
-  ok(!!jogarJesusCriador && !jogarJesusCriador.disabled &&
-     !/manutenção/.test(texto(jogarJesusCriador)),
-    'criador: Jogar ativo em Manutencao');
-  ok(!!baixarJesusCriador && !baixarJesusCriador.disabled &&
-     !/manutenção/.test(texto(baixarJesusCriador)),
-    'criador: Baixar ativo em Manutencao');
-  // Tela gamer no Jesus: pause+descricao, logo, cronometro/moedas/
-  // Louvor, so Jesus (sem fala da Maria), joystick e 4 botoes 132x132.
-  if (jogarJesusCriador) jogarJesusCriador.click();
-  const telaJesus = await esperar(() =>
-    d.querySelector('.jj-tela'), 'jesus: tela gamer abre');
-  ok(!!telaJesus, 'jesus: tela gamer abre pelo Jogar do criador');
-  ok(!!d.querySelector('.jj-pause') && !d.querySelector('.jj-card') &&
-     !d.querySelector('.jj-logo'),
-    'jesus campo limpo: pause apenas, sem card de missao nem logo');
-  ok(!d.getElementById('jj-louvor') && !d.getElementById('jj-mic') &&
-     !texto(d.querySelector('.jj-tela')).includes('Louvor'),
-    'jesus campo limpo: sem Louvor nem audio no topo');
-  ok(!!d.querySelector('.jj-joy') && !d.querySelector('.jj-lapis') &&
-     !d.querySelector('.jj-chat-balao'),
-    'jesus campo limpo: so Jesus, joystick no lugar, sem lapis nem fala');
-  ok(['jj-ensinar','jj-orar','jj-correr','jj-pular']
-       .every(id => !!d.getElementById(id)),
-    'jesus campo limpo: 4 botoes Acao/Orar/Correr/Pular');
-  // Botao Acao multiplo (David): sem situacao fica "Acao";
-  // perto de uma situacao vira a acao necessaria (Comer etc.).
-  const btnAcao = d.getElementById('jj-ensinar');
-  ok(texto(btnAcao).includes('Ação'),
-    'jesus: botao Acao sem situacao no campo limpo');
-  w.eval('JOGO_JESUS_DADOS.estado().situacoes=' +
-    '[{acao:"comer",x:JOGO_JESUS_DADOS.estado().x,' +
-    'y:JOGO_JESUS_DADOS.estado().y,raio:4}]');
-  await dormir(350);
-  ok(texto(btnAcao).includes('Comer') &&
-     btnAcao.dataset.acao === 'comer',
-    'jesus: Acao vira Comer perto da situacao');
-  btnAcao.click();
-  ok(w.eval('JOGO_JESUS_DADOS.estado().acao') === 'comer',
-    'jesus: tocar faz a acao necessaria (comer)');
-  w.eval('JOGO_JESUS_DADOS.estado().situacoes=[];' +
-    'JOGO_JESUS_DADOS.estado().acao=null');
-  await dormir(350);
-  ok(texto(btnAcao).includes('Ação'),
-    'jesus: sem situacao volta pra Acao');
-  // 360 no dedo + mapa livre: arrastar gira a camera em volta
-  // do Jesus e o joystick anda em relacao a camera, sem limite.
-  const canvasJesus = d.getElementById('jj-canvas');
-  const dedo = (tipo, x, y) => {
-    const ev = new w.MouseEvent(tipo, { bubbles: true, clientX: x, clientY: y });
-    Object.defineProperty(ev, 'pointerId', { value: 77 });
-    canvasJesus.dispatchEvent(ev);
-  };
-  const camAntes = w.eval('JOGO_JESUS_DADOS.estado().camAngulo');
-  dedo('pointerdown', 100, 200); dedo('pointermove', 500, 200); dedo('pointerup', 500, 200);
-  const camDepois = w.eval('JOGO_JESUS_DADOS.estado().camAngulo');
-  ok(Math.abs(camDepois - camAntes) > 3,
-    'jesus 360: arrastar o dedo gira a camera em volta');
-  w.eval('JOGO_JESUS_DADOS.estado().joy.y = -1');
-  await dormir(500);
-  const andouLivre = w.eval('Math.hypot(JOGO_JESUS_DADOS.estado().x,' +
-    'JOGO_JESUS_DADOS.estado().y)');
-  w.eval('JOGO_JESUS_DADOS.estado().joy.y = 0');
-  ok(andouLivre > 0.5, 'jesus 360: joystick anda no mapa livre');
-  // Sair e voltar pro app sem entrar na mao (David): snapshot
-  // grava posicao/camera e o marcador rc_jogo_aberto continua
-  // JSON do index (texto puro apagava o marcador).
-  w.eval('JOGO_JESUS_DADOS.snapshot.salvar(true)');
-  const marcadorJesus = JSON.parse(
-    w.localStorage.getItem('rc_jogo_aberto') || 'null');
-  const snapJesus = JSON.parse(
-    w.localStorage.getItem('rc_jogo_em_andamento') || 'null');
-  ok(marcadorJesus && marcadorJesus.id === 'jesus' &&
-     snapJesus && snapJesus.jogo === 'jesus' &&
-     typeof snapJesus.estado.x === 'number',
-    'jesus: snapshot + marcador JSON pra voltar direto');
-  const pauseJesus = d.querySelector('.jj-pause');
-  if (pauseJesus) pauseJesus.click();
+  ok(w.eval("jogoBloqueadoManutencao('fabricando')") === false,
+    'criador: Fabricando liberado internamente');
+  await tocarCapa('fabricando');
+  const introFabCriador = d.getElementById('jogo-tela-conteudo');
+  const jogarFabCriador = botaoTexto(introFabCriador, 'Jogar') ||
+    botaoTexto(introFabCriador, 'Continuar');
+  ok(!!jogarFabCriador && !jogarFabCriador.disabled &&
+     !/manutenção/.test(texto(jogarFabCriador)),
+    'criador: Jogar ativo no Fabricando');
+  d.querySelector('#jogo-tela-conteudo .jogo-tela-voltar').click();
   await dormir(200);
-  const menuJesus = texto(d.querySelector('.jj-painel'));
-  ok(menuJesus.includes('Continuar') && menuJesus.includes('Regras') &&
-     !/louvor/i.test(menuJesus) && menuJesus.includes('Salvar') &&
-     menuJesus.includes('Avise o criador') &&
-     !menuJesus.includes('Comer') && !menuJesus.includes('Trabalhar'),
-    'jesus: menu original da matriz, sem Comer/Trabalhar');
-  const sairJesus = botaoTexto(d.querySelector('.jj-tela'), 'Sair', true);
-  ok(!!sairJesus, 'jesus campo limpo: Sair no Menu Cristao do pause');
-  if (sairJesus) sairJesus.click();
-  await esperar(() => biblioteca('jesus'), 'jesus: biblioteca volta');
-  ok(biblioteca('jesus'), 'jesus: saiu da tela gamer, capa de volta');
   w.eval("perfilNuvem={id:'u2',nome:'Publico Teste'," +
     "usuario:'publico'};renderizarJogoDavi();");
   await dormir(150);
-  ok(w.eval("jogoBloqueadoManutencao('jesus')") === true,
-    'publico: Ministerio de Jesus segue congelado');
-  await tocarCapa('jesus');
-  const introJesusPublico = d.getElementById('jogo-tela-conteudo');
-  const jogarJesusPublico = botaoTexto(introJesusPublico, 'Em manutenção');
-  const baixarJesusPublico = botaoTexto(introJesusPublico, 'Baixar');
-  ok(!!jogarJesusPublico && jogarJesusPublico.disabled,
-    'publico: Jogar vira Em manutencao desabilitado');
-  ok(!!baixarJesusPublico && baixarJesusPublico.disabled &&
-     /manutenção/.test(texto(baixarJesusPublico)),
-    'publico: Baixar em manutencao desabilitado');
-  d.querySelector('#jogo-tela-conteudo .jogo-tela-voltar').click();
-  await dormir(200);
-  w.eval("perfilNuvem={id:'u1',nome:'David Teste'," +
+  ok(w.eval("jogoBloqueadoManutencao('fabricando')") === true,
+    'publico: Fabricando segue congelado');
+  ok(!d.querySelector('.jogo-tile[data-jogo="fabricando"]'),
+    'publico: capa Fabricando nao aparece');
+  w.eval("perfilNuvem={id:'u1',nome:'Criador Teste'," +
     "usuario:'odavidolliveira'};renderizarJogoDavi();");
   await dormir(150);
-
-  // ===== Fugindo do Egito restaurado =====
-  console.log('\nFugindo do Egito');
-  await tocarCapa('egito');
-  const introEgito = d.getElementById('jogo-tela-conteudo');
-  ok(visivel(introEgito) &&
-     !!introEgito.querySelector('.jogo-arte-tematica'),
-    'egito: intro tematica visivel pela capa');
-  const baixarEgito = botaoTexto(introEgito, 'Baixar');
-  ok(!!baixarEgito && !baixarEgito.disabled &&
-     !/manutenção/.test(texto(baixarEgito)),
-    'egito: Baixar jogo ativo na intro');
-  const jogarEgito = botaoTexto(introEgito, 'Jogar') ||
-    botaoTexto(introEgito, 'Continuar');
-  ok(!!jogarEgito && !jogarEgito.disabled,
-    'egito: Jogar/Continuar ativo (fora da manutencao)');
-  jogarEgito.click();
-  const telaEgito = await esperar(() => d.querySelector('.je-tela'),
-    'egito: tela do jogo abre');
-  ok(!!telaEgito && visivel(telaEgito) &&
-     /Fugindo do Egito/.test(texto(telaEgito)),
-    'egito: mapa de checkpoints visivel');
-  const menuEgito = d.getElementById('je-pause');
-  ok(!!menuEgito &&
-     /Pausar/.test(menuEgito.getAttribute('aria-label') || ''),
-    'egito: pause apenas no mapa (modelo Jesus)');
-  const botoesEgito = telaEgito.querySelectorAll('.je-botoes button');
-  ok(botoesEgito.length === 4 &&
-     [...botoesEgito].every(b => b.querySelector('svg')),
-    'egito: botoes circulares desenhados modelo Jesus');
-  menuEgito.click();
-  await dormir(150);
-  ok(!!botaoTexto(telaEgito, 'Continuar', true) &&
-     !!botaoTexto(telaEgito, 'Regras', true) &&
-     !!botaoTexto(telaEgito, 'Salvar', true) &&
-     !!botaoTexto(telaEgito, 'Sair', true),
-    'egito: Menu Cristao completo');
-  botaoTexto(telaEgito, 'Regras', true).click();
-  await dormir(150);
-  ok(/joystick/i.test(texto(telaEgito)),
-    'egito: Regras no Menu Cristao');
-  botaoTexto(telaEgito, 'Voltar', true).click();
-  await dormir(150);
-  botaoTexto(telaEgito, 'Continuar', true).click();
-  await dormir(150);
-  const checkpoint = botoesEm(telaEgito)
-    .find(b => b.classList.contains('je-checkpoint') &&
-      !b.classList.contains('travado'));
-  ok(!!checkpoint, 'egito: checkpoint liberado');
-  checkpoint.click();
-  await dormir(200);
-  const startEgito = botoesEm(telaEgito)
-    .find(b => /Jogar/.test(texto(b)));
-  ok(!!startEgito, 'egito: Jogar da fase');
-  startEgito.click();
-  await dormir(350);
-  ok(!!telaEgito.querySelector('.je-joy') &&
-     telaEgito.querySelector('.je-joy').style.display !== 'none',
-    'egito: partida com joystick visivel');
-  d.getElementById('je-pause').click();
-  await dormir(150);
-  const sairEgito = botaoTexto(telaEgito, 'Sair', true);
-  ok(!!sairEgito, 'egito: Sair no Menu Cristao da partida');
-  sairEgito.click();
-  await esperar(() => biblioteca('egito'), 'egito: biblioteca volta');
-  ok(biblioteca('egito'), 'egito: saiu de verdade, capa de volta');
-  await tocarCapa('egito');
-  const voltarEgito =
-    d.querySelector('#jogo-tela-conteudo .jogo-tela-voltar');
-  ok(!!voltarEgito && !!voltarEgito.querySelector('svg'),
-    'egito: reentrou na intro, seta SVG');
-  voltarEgito.click();
-  await dormir(250);
-  ok(biblioteca('egito'), 'egito: voltar da intro cai na biblioteca');
-
-
-  // ===== A Viuva e o Azeite restaurada =====
-  console.log('\nA Viuva e o Azeite');
-  await tocarCapa('viuva');
-  const introViuva = d.getElementById('jogo-tela-conteudo');
-  ok(visivel(introViuva) &&
-     !!introViuva.querySelector('.jogo-arte-tematica'),
-    'viuva: intro tematica visivel pela capa');
-  const baixarViuva = botaoTexto(introViuva, 'Baixar');
-  ok(!!baixarViuva && !baixarViuva.disabled &&
-     !/manutenção/.test(texto(baixarViuva)),
-    'viuva: Baixar jogo ativo na intro');
-  const jogarViuva = botaoTexto(introViuva, 'Jogar') ||
-    botaoTexto(introViuva, 'Continuar');
-  ok(!!jogarViuva && !jogarViuva.disabled,
-    'viuva: Jogar/Continuar ativo (fora da manutencao)');
-  jogarViuva.click();
-  const telaViuva = await esperar(() => d.querySelector('.jv-tela'),
-    'viuva: tela do jogo abre');
-  ok(!!telaViuva && visivel(telaViuva),
-    'viuva: cutscene/casa visivel');
-  const menuViuva = d.getElementById('jv-pause');
-  ok(!!menuViuva && menuViuva.querySelectorAll('i').length === 2 &&
-     /Pausar/.test(menuViuva.getAttribute('aria-label') || ''),
-    'viuva: pause apenas (modelo Jesus) na cutscene');
-  menuViuva.click();
-  await dormir(150);
-  ok(!!botaoTexto(telaViuva, 'Continuar', true) &&
-     !!botaoTexto(telaViuva, 'Regras', true) &&
-     !!botaoTexto(telaViuva, 'Salvar', true) &&
-     !!botaoTexto(telaViuva, 'Sair', true),
-    'viuva: Menu Cristao completo');
-  botaoTexto(telaViuva, 'Regras', true).click();
-  await dormir(150);
-  ok(/10 vasilhas/.test(texto(telaViuva)),
-    'viuva: Regras no Menu Cristao');
-  botaoTexto(telaViuva, 'Voltar', true).click();
-  await dormir(150);
-  botaoTexto(telaViuva, 'Continuar', true).click();
-  await dormir(150);
-  // Avanca a cutscene ate a partida (joystick visivel)
-  for (let i = 0; i < 12; i++) {
-    const joy = telaViuva.querySelector('.jv-joy');
-    if (joy && joy.style.display !== 'none') break;
-    const cont = botaoTexto(telaViuva, 'Continuar', true);
-    if (!cont) break;
-    cont.click();
-    await dormir(400);
-  }
-  ok(telaViuva.querySelector('.jv-joy') &&
-     telaViuva.querySelector('.jv-joy').style.display !== 'none',
-    'viuva: partida com joystick visivel');
-  // Botoes no novo modelo Jesus: circulos desenhados com icone+rotulo
-  const botoesViuva = ['jv-correr', 'jv-ajuda', 'jv-pular', 'jv-acao']
-    .map(id => d.getElementById(id));
-  ok(botoesViuva.every(b => !!b && !!b.querySelector('svg') &&
-     !!b.querySelector('.jv-btn-rotulo')),
-    'viuva: botoes modelo Jesus (Correr/Ajuda/Pular/Acao desenhados)');
-  ok(/Pedir ajuda aos filhos/.test(
-     d.getElementById('jv-ajuda').getAttribute('aria-label') || ''),
-    'viuva: Ajuda mantem pedir ajuda aos filhos');
-  d.getElementById('jv-pause').click();
-  await dormir(150);
-  const sairViuva = botaoTexto(telaViuva, 'Sair', true);
-  ok(!!sairViuva, 'viuva: Sair no Menu Cristao da partida');
-  sairViuva.click();
-  await esperar(() => biblioteca('viuva'), 'viuva: biblioteca volta');
-  ok(biblioteca('viuva'), 'viuva: saiu de verdade, capa de volta');
-  await tocarCapa('viuva');
-  const voltarViuva =
-    d.querySelector('#jogo-tela-conteudo .jogo-tela-voltar');
-  ok(!!voltarViuva && !!voltarViuva.querySelector('svg'),
-    'viuva: reentrou na intro, seta SVG');
-  voltarViuva.click();
-  await dormir(250);
-  ok(biblioteca('viuva'), 'viuva: voltar da intro cai na biblioteca');
 
   // ===== Solo aprendendo: Casais, OvelhaDoku, Pedras, Quem Sou, Mapa =====
   for (const jogo of [
@@ -807,7 +563,7 @@ async function main() {
   ok(erros.length === 0, 'sem erros de script' +
     (erros.length ? ': ' + erros.slice(0, 3).join(' | ') : ''));
   console.log('\n' + (falhas ? falhas + ' FALHA(S)' :
-    'TODOS OS 12 ATIVOS + TELA GAMER JESUS: capa -> intro -> partida -> sair -> reentrar OK'));
+    'TODOS OS 12 ATIVOS + FABRICANDO SO CRIADOR: capa -> intro -> partida -> sair -> reentrar OK'));
   process.exit(falhas ? 1 : 0);
 }
 main().catch(e => { console.error(e); process.exit(1); });

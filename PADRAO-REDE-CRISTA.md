@@ -12,7 +12,30 @@ ele e não quebre o que já está certo nele.
 
 ## Estado atual (atualizar a cada pacote)
 
-- **Publicado: v1.15 oficial** (29/12/2026). Histórico completo em
+- **Publicado: v1.16 oficial** (29/12/2026): pacote das abas junto — capas reserva sem Jesus repetido, sem mensagem de sistema das Cartas na Comunidade, textos da Igreja, Bíblia com narrador suave e só 2 botões, Bíblia 365 limpa, certificado no layout do código e camisa Arte em breve com + do criador, Louvor sem textos e player alinhado sem emoji, Cursos limpo com setas só no PC, Desafios/Enem com descrição curta e Perfil com ícones desenhados sem emoji. Fabricando v1.15 e Manutenção só com ele, só criador, intactos. Histórico completo em
+- **Subiu na v1.16** (29/12/2026): **Escola
+  Bíblica/Cursos limpa**: sem subtítulo da aba e sem explicação
+  dos **Cursos em vídeo**; botões **Devocional de hoje** e
+  **Devocional das 6h** com texto menor, mesma largura/altura e
+  alinhados; setas do carrossel de cursos **só no PC**
+  (mouse), alinhadas uma de cada lado — no celular passa o
+  dedo.
+- **Subiu na v1.16** (29/12/2026): **aba Bíblia —
+  voz do narrador e botão de ler** melhorados: leitura do
+  capítulo e do versículo/trecho selecionado na **voz suave
+  padrão** (`rate 0.9`, `pitch 0.94`), frases curtas e
+  versículo sendo lido aceso na tela. No capítulo aberto ficam
+  **só 2 botões alinhados e centralizados**: **Recolher texto**
+  (sobe/recolhe o texto aberto; vira **Mostrar texto**) e
+  **Ativar narrador**/**Desativar narrador**. Sem botão
+  **Parar de ler** duplicado. Ver Voz dos personagens.
+- **Subiu na v1.16** (29/12/2026): **aba Bíblia
+  limpa**: navegação do capítulo **Anterior / Livros /
+  Próximo** só em texto, sem caixa de botão; Bíblia 365 **sem
+  etiqueta NOVO**, sem a explicação dos 66 livros e sem a
+  explicação do calendário.
+
+- **Publicado: v1.10 oficial** (29/12/2026). Histórico completo em
   "Versão oficial" abaixo. Número do SW/cache é interno, nunca é
   nome de versão.
 - **Preparado na v1.12 (não subiu)**: **Aprimoramento de movimento** (David,
@@ -295,6 +318,16 @@ caminho de outro tipo nem inventa etapa.
 - Capa nova já nasce assim, leve e comprimida sem mexer no
   desenho, e entra em `capas-jogos.js` no mesmo pacote
   (detalhe em "Fluidez, estilo, capa, imagens e itens").
+- **Capas sem título (esboço aguardando aprovação,
+  29/12/2026)**: refazer 7 de Jogando e aprendendo + 5 do
+  Arcade + 1 da Manutenção, arte sem o título pintado (só o
+  logotipo Rede Cristã no topo), Manutenção com 1 capa e só
+  o criador usando. Esboço em celular e as 13 capas prontas
+  em `workspace/projects/capas-sem-titulo/`; visual só entra
+  no jogo depois da aprovação. Desenho reserva de capa que
+  não carregou é o do próprio jogo, nunca o do Jesus
+  (corrigido segurado: Pedras/Quem/Mapa/Cartas/Carro caíam
+  no desenho do Jesus e pareciam 6 Jesus ao carregar).
 
 ### Modelo — Sistema de Introdução
 
@@ -399,15 +432,41 @@ pacote.
   Conversas (RedeChat), Louvor, Jogos, Cursos, Desafio,
   Filmes, Livros e Perfil — menu inferior deslizando, nome
   Rede Cristã em todas as abas, celular em pé primeiro.
-- **Comunidade**: feed com postar, feed sistema eterno das
-  Cartas no topo, impróprio moderado; **Bíblia**: busca,
+- **Comunidade**: feed com postar, sem mensagem de sistema
+  das Cartas (removida a pedido em 29/12/2026, segurada),
+  impróprio moderado; **Bíblia**: busca,
   versículo do dia, diário/prova/certificado, ouvir capítulo,
-  versículo selecionável pra copiar; **Igreja**: lista com km,
-  sem postar exemplo; **RedeChat**: foto/áudio, menu com
+  versículo selecionável pra copiar; certificado (365 e Enem)
+  no layout padrão que já estava no código (creme, borda
+  dourada), sem emoji, sem título acima, baixar sem emoji e
+  sem botão compartilhar; camisa 2027 sem preço e sem texto
+  explicativo na tela, por enquanto só "Arte em breve" para
+  quem vê e botão + só para o criador adicionar a arte depois
+  (imagem adicionada expande com X e setas estilo carta,
+  guardada neste aparelho) — tudo segurado em 29/12/2026;
+  **Igreja**: lista com km,
+  cadastro de ministério/igreja com texto simples de convite,
+  Feed/Anúncios/Ovelhas explicados em frase curta (textos
+  melhorados em 29/12/2026, segurados), sem postar exemplo; **RedeChat**: foto/áudio, menu com
   rótulos (Cartas/Tema/Bloquear/Apagar), microfone igual zap,
   áudio pausa os demais sons; **Louvor**: playerzinho com
   canguru de pular anúncio (cronômetro, acende ao zerar).
 - **Jogos hoje: 20 — 12 ativos listados + 1 em Manutenção listado + 7 fora da lista** (lista no
+  canguru de pular anúncio (cronômetro, acende ao zerar), sem
+  subtítulo e sem texto explicando a playlist em sequência
+  (removidos em 29/12/2026, segurados); player só título e
+  nome do cantor/autor suave (sem linha da playlist), botões
+  Guardar/Em avaliação menores sem emoji alinhados ao player,
+  controles alinhados ao centro e as duas pastas só com o
+  título (sem quantidade), título menor no tamanho de botão
+  padrão e cabeçalhos alinhados (29/12/2026, segurado);
+  **Desafios**: descrição do carrossel padrão de uma linha só
+  e cartão do Enem bíblico só com o básico da descrição
+  (29/12/2026, segurado); **Perfil**: lista Diário, Álbum de
+  conquistas, Meu círculo, Minhas publicações, Meus cursos e
+  Meus louvores com ícone desenhado branco no quadrado
+  colorido, sem emoji (29/12/2026, segurado).
+- **Jogos hoje: 19 — 12 ativos + 7 em Manutenção** (lista no
   "Estado atual"), carrosséis **Jogando e aprendendo / Arcade /
   Manutenção**, capa de foto 288×475 com logotipo já visível,
   entrada sempre pela intro, Menu Cristão/pause apenas,
@@ -725,6 +784,26 @@ detalhe não se repete fora da seção dele.
   quando a história tem quem fale.
 - Egg **não** tem narração (David, 28/12/2026): só aviso visual
   curto + som.
+- **Aba Bíblia — botão de ler** (David, 29/12/2026): o narrador
+  da Bíblia é a mesma **voz suave padrão** dos jogos
+  (`vozNarradorSuave`, `rate 0.9`, `pitch 0.94`, preferência
+  Francisca/Luciana/Maria/Fernanda e vozes naturais pt-BR do
+  aparelho, lista de vozes aquecida no `voiceschanged`).
+  No capítulo aberto ficam **só 2 botões alinhados e
+  centralizados** (David, 29/12/2026): **Recolher texto**, que
+  recolhe/sobe o texto aberto e vira **Mostrar texto**, e
+  **Ativar narrador**, que lê o capítulo inteiro em frases
+  curtas e vira **Desativar narrador** para parar. Sem botão
+  **Parar de ler** duplicado. Tocar num versículo abre
+  **Ouvir** no menu da seleção e lê só aquele
+  versículo/trecho, com a referência antes. O versículo que
+  está sendo lido fica aceso (`.verso.lendo`). Trocar de
+  capítulo para a leitura anterior. A Biblioteca (Livros) usa
+  a mesma voz suave. A navegação do capítulo (**Anterior /
+  Livros / Próximo**) é **só texto**, sem caixa de botão
+  (`.navcap-texto`, David, 29/12/2026). A Bíblia 365 não tem
+  etiqueta **NOVO** nem textos de explicação (66 livros e
+  calendário), só o título e os botões (David, 29/12/2026).
 
 ## Modelo construído — joystick, física, pulo e articulação (David, 28/12/2026)
 
@@ -1592,11 +1671,9 @@ Reis e rainhas que David não tinha citado entraram nas Comuns: Faraó, Saul, Da
   suave desenhado moderno **com rótulo embaixo do desenho**
   (Cartas em destaque dourado, Tema, Bloquear, Apagar) — só o
   desenho David não entendeu (28/12/2026).
-- **Feed:** mensagem do sistema eterna das Cartas no topo da
-  Comunidade, texto aprovado por David: "Cartas Bíblicas
-  chegou! Colecione e aprenda. Pacote Comum a cada 12h,
-  Especiais a cada 24h, 4 cartas por pacote. Complete o álbum,
-  ache eggs na Bíblia e na Igreja, doe e troque pelo chat."
+- **Feed:** sem mensagem do sistema das Cartas na
+  Comunidade (removida a pedido em 29/12/2026, segurada no
+  pacote local, sem publicar).
 - Capa aprovada por David (Ok): arte vertical 3:4 Cartas
   Bíblicas / Colecione e aprenda, recortada leve na capa do
   carrossel; tela do jogador é a ilustrada aprovada.
