@@ -193,15 +193,22 @@ function executarArtefato(S){
  var estilo=el('style');estilo.textContent=CSS_ARTEFATO;tela.appendChild(estilo);
  // Topo pedido pelo David (29/12/2026): sem o balao amarelo do
  // titulo; os botoes de teste (Campo/Mesa/Bancada/Agachar) sobem
- // para o lugar dele e o estado ("Ajoelhado, orando") vai para o
- // cantinho superior direito, pequeno.
+ // para o lugar dele e o estado ("Ajoelhado, orando") fica bem no
+ // cantinho superior direito, pequeno e longe dos botoes.
+ // O estado sai de dentro do .topo: o .topo tem transform, e isso
+ // prendia o position:fixed do estado ao bloco central dos botoes
+ // (era o "aqui nao" da foto de 29/12/2026, estado colado no
+ // Agachar). Fora do .topo, o fixed vale para a tela inteira.
  var estiloTopo=el('style');
  estiloTopo.textContent='#jfab-v15 .topo{top:calc(12px + env(safe-area-inset-top,0px))}'
-  +'#jfab-v15 .estado{position:fixed;z-index:7;'
-  +'top:calc(14px + env(safe-area-inset-top,0px));right:14px;'
+  +'#jfab-v15 .estado{position:fixed;z-index:7;pointer-events:none;'
+  +'top:calc(10px + env(safe-area-inset-top,0px));'
+  +'right:calc(10px + env(safe-area-inset-right,0px));'
   +'font-size:11.5px;padding:5px 11px;max-width:42vw}';
  tela.appendChild(estiloTopo);
  var corpo=el('div');corpo.innerHTML=HTML_ARTEFATO;tela.appendChild(corpo);
+ var elEstadoTopo=corpo.querySelector('.estado');
+ if(elEstadoTopo)corpo.appendChild(elEstadoTopo);
  // Shim de sessao: registra o loop e os ouvintes de janela/documento
  // do artefato para poder parar tudo ao fechar. Nao toca no artefato.
  S.rafOriginal=window.requestAnimationFrame;
