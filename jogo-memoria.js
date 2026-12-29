@@ -94,9 +94,9 @@ var FASES=[
   historia:'Os animais vêm vindo de dois em dois: aves, gado e tudo o que rasteja sobre a terra. Entraram com Noé na arca, macho e fêmea, como Deus ordenou. São mais casais desta vez — preste atenção onde cada um se esconde.',
   objetivo:'Ache os 8 casais de macho e fêmea, com menos tentativas.'},
  {titulo:'Fase 3 — O Senhor fechou a porta',ref:'Gênesis 7:16',casais:10,colunas:5,
-  espiada:0,
-  historia:'A chuva vem vindo e a arca balança mais forte. Faltam os últimos casais: sem espiada desta vez, só a sua memória. Quando todos entrarem, o Senhor fecha a porta.',
-  objetivo:'Ache os 10 casais de macho e fêmea, sem espiada.'}
+  espiada:3600,
+  historia:'A chuva vem vindo e a arca balança mais forte. Faltam os últimos casais: olhe bem as cartas antes de elas se esconderem. Quando todos entrarem, o Senhor fecha a porta.',
+  objetivo:'Ache os 10 casais de macho e fêmea, depois da espiada.'}
 ];
 // Fases 4 a 36 (David pediu mais niveis): os casais sobem de 11 ate
 // 24 e depois ficam em 24, com especies novas entrando no baralho.
@@ -120,9 +120,10 @@ var FASES=[
   var cap=capitulos[Math.min(capitulos.length-1,Math.floor((n-4)/6))];
   FASES.push({
    titulo:'Fase '+n+' — '+cap[0],ref:cap[1],casais:casais,
-   colunas:casais<=10?5:6,espiada:0,
+   colunas:casais<=10?5:6,
+   espiada:Math.min(6500,1800+casais*180),
    historia:cap[2],
-   objetivo:'Ache os '+casais+' casais de macho e fêmea, sem espiada.'});
+   objetivo:'Ache os '+casais+' casais de macho e fêmea, depois da espiada.'});
  }
 })();
 
