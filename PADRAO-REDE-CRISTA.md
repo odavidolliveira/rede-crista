@@ -12,6 +12,23 @@ ele e não quebre o que já está certo nele.
 
 ## Estado atual (atualizar a cada pacote)
 
+- **Publicado: v1.22 oficial — fluidez geral e liberação
+  de dados na matriz** (29/12/2026): análise organizada por gaveta,
+  abertura, aba, carrossel, movimento/ação e sob demanda,
+  com script que roda sempre fora do site
+  (`~/workspace/projects/rede-crista-testes/fluidez-geral.js`)
+  e protocolo em **Fluidez geral — script, etapas e
+  protocolo** abaixo. Medido: abertura local **3.818 KB**
+  (index 2.263 KB + capas 1.130 KB, exceção de propósito +
+  scripts de aba), **381 KB liberáveis** movendo script de
+  aba (Igreja, selos, Bíblia 365, Enem, Cursos) para sob
+  demanda em rodada própria, sem remover design; nenhum
+  duplicado, nenhum arquivo sem referência, jogos fora da
+  abertura e do cache essencial (1.735 KB), carrosséis com
+  snap e toque suave, sintaxe verde nos 59 arquivos e nos
+  24 scripts da página. Nada do app mudou nesta rodada;
+  liberar os 381 KB é decisão/rodada separada, com teste
+  aba por aba e no A12.
 - **Publicado: v1.21 oficial** (29/12/2026): no Fabricando,
   a descrição do que o Jesus está fazendo ("Parado,
   respirando", "Ajoelhado, orando") fica **bem no cantinho
@@ -390,7 +407,7 @@ definitivo. Jogo nunca vai para reciclagem.
 | 06 Conteúdo sob demanda | cinema, comunicados, devocionais, fundos, livros, natal | 31 arquivos | só carrega ao abrir a aba, data ou livro |
 | 07 Sistema e publicação | matriz, SW, manifest, workflow, Supabase, ícones e telas de entrada usados | 15 arquivos | versão oficial separada do cache interno; publicar só com ordem |
 | 08 Reciclado fora do app | sem referência ou duplicado | 9 arquivos, 6.134.231 bytes | manifesto com hash; voltar só com referência e registro |
-| 09 Testes fora do site | teste de entrada que executa jogos | 1 arquivo | fora da pasta do site; não carrega no app |
+| 09 Testes fora do site | teste de entrada que executa jogos e script de fluidez geral | 2 arquivos | fora da pasta do site; não carrega no app; fluidez roda antes de publicar |
 
 - **Blindagem dos jogos**: arquivo de jogo guardado continua
   no repo mesmo fora da lista. Tirar da grade não é apagar.
@@ -865,6 +882,8 @@ detalhe não se repete fora da seção dele.
 - **Voltar, progresso e fluidez** — sair e voltar sem pausa, snapshot,
   Funcionamento de jogo (modelo Casais da Arca), leve
 - **Fluidez, estilo, capa, imagens e itens** — A12, arte, item, bio
+- **Fluidez geral — script, etapas e protocolo** — liberação
+  de dados, abertura, aba, carrossel, movimento, rodar sempre
 - **Voz dos personagens** — voz de mulher, profeta, criança, credor
 - **Botões — padrão armazenado pra todos** — botão, enquadramento, Ação
 - **Segredo: sair e voltar deitado** — fullscreen, virar tela, landscape
@@ -1628,6 +1647,62 @@ mecânica fora do pedido.
   PC. Ícone novo em todos os lugares; se o Android segurar o antigo,
   reinstalar troca.
 
+### Fluidez geral — script, etapas e protocolo (David, 29/12/2026)
+
+Fluxo organizado para maximizar tempo e análise: um script
+só confere a fluidez geral inteira, sempre do mesmo jeito,
+antes de publicar e quando algo travar. Ele mora **fora do
+site** (gaveta 09), não pesa o app e não executa o app —
+só lê, mede e compila sintaxe.
+
+- **Script**: `~/workspace/projects/rede-crista-testes/fluidez-geral.js`
+  - Rodar: `node ~/workspace/projects/rede-crista-testes/fluidez-geral.js`
+  - Guardar relatório: acrescentar
+    `--md ~/workspace/projects/rede-crista-testes/relatorio-fluidez-AAAA-MM-DD.md`
+  - `--json` para comparar número com a rodada anterior.
+  - Sai com erro só em sintaxe quebrada, jogo/motor 3D na
+    abertura ou conteúdo sob demanda no cache essencial.
+    O resto é aviso com número: decide-se com calma, sem
+    remover design de aba nenhuma.
+- **Etapas, sempre nesta ordem**:
+  1. **Dados** — inventário por gaveta, duplicado exato e
+     arquivo sem referência. Sem referência não apaga: vai
+     para o reciclado com manifesto, e jogo nunca recicla.
+  2. **Abertura** — peso local ao abrir (index + scripts da
+     página) e o **liberável**: script que só serve uma aba
+     carrega ao abrir a aba, igual a jogo sob demanda.
+     Capas ficam na abertura (exceção de propósito).
+  3. **Abas** — cada aba do menu: o que ela monta ao abrir
+     em `abrir(id)` e qual arquivo dela já vem na abertura.
+     Aba monta uma vez e mostra; voltar não remonta tudo.
+  4. **Carrosséis** — fileira que rola de lado tem
+     `scroll-snap` e rolagem suave de toque; grade de Jogos
+     gira com `transform`, sem redesenhar card parado.
+  5. **Movimento e ação** — animação infinita, `transition`
+     nomeando a propriedade (nunca `all`), sem blur animado,
+     timer/rAF só com a tela viva, listener de rolagem
+     passivo e `prefers-reduced-motion` respeitado.
+  6. **Sob demanda** — jogo, voz, livro, comunicado e fundo
+     fora da abertura e do cache essencial do SW; só baixa
+     ao tocar/entrar. Cache essencial enxuto e contado.
+  7. **Sintaxe** — compila todo `.js` e os scripts inline
+     do index, sem rodar. Depois vêm o teste de entrada
+     (capa → intro → partida → sair → reentrar) e o A12.
+- **Quando rodar**: antes de toda publicação; ao criar aba,
+  jogo, capa ou carrossel novo; ao relato de travamento; e
+  na liberação de dados de cada pacote, comparando com o
+  relatório anterior (abertura e liberável não sobem sem
+  motivo registrado aqui).
+- **Ordem de conserto** (só por baixo dos panos): primeiro
+  tirar peso da abertura (sob demanda), depois redesenho
+  repetido (só a casa que mudou), depois animação/timer
+  escondido, por último comprimir imagem sem mexer no
+  desenho. Visual e mecânica só mudam com pedido dele.
+- **Registro**: número novo entra no Estado atual e nesta
+  seção no mesmo pacote; relatório datado fica na gaveta 09
+  fora do repo. Segurar continua segurar: rodar o script
+  não publica nada.
+
 ## RedeChat
 
 - **Celular**: lista com procura; pressionar a conversa aparece
@@ -1947,6 +2022,7 @@ desabilitados, igual antes.
 - **v1.19 — 29/12/2026 (publicada, oficial)**: pacote dos testes nos jogos junto (molde de capa, intro Siga o Profeta, 2048 fluido, Casais espiada, Funcionamento de jogo, Itens baixinho, voz suave Quem Sou Eu/Mapa/Siga, artes pacotes Cartas, Infiltrado Desistir/poder/diário, Que Desenho limpo, sair do final volta pra sala, Levantar da mesa com foto). SW interno `rede-crista-v161`.
 - **v1.20 — 29/12/2026 (publicada, oficial)**: Fabricando sem balão amarelo, botões de teste em cima, descrição da ação no cantinho, sair e voltar deitado e capa nova do Infiltrado. SW interno `rede-crista-v162`.
 - **v1.21 — 29/12/2026 (publicada, oficial)**: descrição da ação bem no cantinho superior direito, longe dos botões de cima, e pasta **Modelo — Sistema de Jogos 3D (esboço Prime)** na matriz. SW interno `rede-crista-v163`.
+- **v1.22 — 29/12/2026 (publicada, oficial)**: só matriz — seção **Fluidez geral — script, etapas e protocolo**, com análise/liberação de dados organizada por gaveta, abertura, aba, carrossel, movimento/ação e sob demanda; script fora do site roda sempre antes de publicar. Nada do app mudou; SW interno continua `rede-crista-v163`.
 - **v1.11 — 29/12/2026**: **Jesus Test v9 no Fabricando**: aparência do
   Personagem Jesus Test v9 portada para o `jogo-fabricando.js` (só
   `criarJesus` + paleta do gramado; poses, física Prime, joystick,
