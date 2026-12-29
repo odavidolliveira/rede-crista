@@ -12,7 +12,7 @@ ele e não quebre o que já está certo nele.
 
 ## Estado atual (atualizar a cada pacote)
 
-- **Publicado: v1.8 oficial** (28/12/2026). Histórico completo em
+- **Publicado: v1.9 oficial** (29/12/2026). Histórico completo em
   "Versão oficial" abaixo. Número do SW/cache é interno, nunca é
   nome de versão.
 - **Subiu junto na v1.7**: **Jesus fiel à
@@ -1281,6 +1281,13 @@ desabilitados, igual antes.
   rodada: nenhum código mudou, o patch de física do Prime não
   foi aplicado no jogo. SW interno `rede-crista-v141` (sem
   mudança).
+- **v1.9 — 29/12/2026**: **Ministério de Jesus — Fabricando**:
+  entrada duplicada só do criador em Manutenção, sem capa de
+  foto (só cor, escrito Fabricando e o nome do jogo), Mapa 1
+  (50 oliveiras, 1 montanha, caminho de terra, céu azul, sol e
+  nuvens) com o Jesus aprimorado dos ajustes novos e botão
+  Ação múltipla (Comer/Trabalhar/Ensinar). Prime guardado
+  intacto. SW interno `rede-crista-v142`.
 - Próxima: pacote segurado novo — só quando o David mandar
   subir junto.
 
