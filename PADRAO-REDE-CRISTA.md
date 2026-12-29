@@ -12,6 +12,65 @@ ele e não quebre o que já está certo nele.
 
 ## Estado atual (atualizar a cada pacote)
 
+- **Publicado: v1.17 oficial** (29/12/2026): pacote segurado
+  junto — **capas grandes e bonitas, cada uma do seu jeito**
+  igual à plataforma de hoje (tile do carrossel maior,
+  198px/54vw, cena inteira sem sobra desfocada), **slogan em
+  cima** integrado à arte e **sem título do jogo** nas
+  demais; **Pedras da Fé 2048** aprovada no esboço v6 e
+  postada como aprovada. Selo de autenticidade Rede Cristã
+  no canto. Contagem **7** Jogando e aprendendo + **5**
+  Arcade + **1** Manutenção (Fabricando, só criador, capa
+  neutra escrita mantida). Junto: gavetas/reciclado fora do
+  app, teste de entrada isolado fora do site, card vazio do
+  Arcade fora, certificado modelo novo HD, Louvor player
+  com 5 botões alinhados e pasta desenhada sem emoji.
+  Padrão completo em **Modelo — Sistema de Capas**.
+
+- **Segurado local, sem publicar — certificado modelo novo**
+  (29/12/2026): modelo atualizado aprovado por enquanto
+  aplicado nos certificados da **Bíblia em 365 dias** e do
+  **Enem bíblico**: vertical **HD full 2400×3000**, papel
+  creme, margem dupla azul-marinho/dourada com cantos
+  ornamentados, **selo da Rede** (cruz dourada com pomba) no
+  topo e no selo com fita, letras elegantes em serifada,
+  assinatura elegante com floreio dourado e data. Sem emoji,
+  sem título acima, baixar sem emoji e sem compartilhar.
+  Mesmo desenho nos dois; só mudam conquista, narrativa,
+  slogan e versículo. Baixar testado local (PNG válido);
+  ainda sem teste no aparelho.
+
+- **Segurado local, sem publicar — card vazio do Arcade no
+  reciclado** (29/12/2026): a foto mostrou Arcade **1 de 6**
+  com card vazio/escuro na frente. Causa: `jogo-jesus.js`
+  (`renderizarCardJesus`) reinseria o card do Jesus original
+  no Arcade mesmo ele estando fora da lista, e o card ia sem
+  arte/título/botão dentro. Correção segurada: Jesus fora da
+  lista não monta card em carrossel nenhum; a grade remove
+  qualquer card fora da lista (e Fabricando fora do criador)
+  ao montar o giro. Contagem conferida: **7** Jogando e
+  aprendendo, **5** Arcade, **1** Manutenção (Fabricando, só
+  criador). O card vazio foi para o reciclado como registro
+  sem arquivo; o jogo do Jesus original continua guardado e
+  congelado, nada apagado.
+
+- **Segurado local, sem publicar — gavetas, reciclado e alerta**
+  (29/12/2026): auditoria contou **97 arquivos** no repo
+  (26.724.960 bytes). **9 arquivos sem referência** saíram do
+  app para o reciclado fora do repo
+  (`~/workspace/projects/rede-crista-reciclado/`, manifesto com
+  tamanho e hash): `vozes-1.js` até `vozes-7.js` e os ícones
+  duplicados `icone.svg`/`icone-maskable.svg`, total
+  **6.134.231 bytes**. Nada foi apagado definitivo. O teste de
+  entrada saiu da pasta do site para
+  `~/workspace/projects/rede-crista-testes/` porque ele executa
+  os jogos numa simulação (`runScripts` + `eval`) e era o
+  suspeito mais forte do alerta de risco; o site não carrega
+  esse teste. Jogos **não** vão para reciclagem: 19 arquivos
+  `jogo-*.js`, 20 registros — 12 ativos + 1 Manutenção listado
+  (Fabricando, só criador) + 7 fora da lista guardados e
+  congelados. Ver **Gavetas da Rede** abaixo.
+
 - **Publicado: v1.16 oficial** (29/12/2026): pacote das abas junto — capas reserva sem Jesus repetido, sem mensagem de sistema das Cartas na Comunidade, textos da Igreja, Bíblia com narrador suave e só 2 botões, Bíblia 365 limpa, certificado no layout do código e camisa Arte em breve com + do criador, Louvor sem textos e player alinhado sem emoji, Cursos limpo com setas só no PC, Desafios/Enem com descrição curta e Perfil com ícones desenhados sem emoji. Fabricando v1.15 e Manutenção só com ele, só criador, intactos. Histórico completo em
 - **Subiu na v1.16** (29/12/2026): **Escola
   Bíblica/Cursos limpa**: sem subtítulo da aba e sem explicação
@@ -272,6 +331,47 @@ ele e não quebre o que já está certo nele.
    mesmo pacote, na sua categoria, pra achar com Ctrl+F sem
    ler a matriz inteira.
 
+## Gavetas da Rede — versão, padrão, contagem e blindagem (David, 29/12/2026)
+
+A Rede fica organizada em gavetas para achar rápido, sem
+pesar o app e sem misturar usado com guardado. Cada arquivo
+novo entra numa gaveta só, com versão oficial do pacote,
+padrão da seção dele nesta matriz e contagem atualizada no
+mesmo pacote. Arquivo sem referência não fica solto no site:
+vai para o reciclado fora do repo, com manifesto, sem apagar
+definitivo. Jogo nunca vai para reciclagem.
+
+| Gaveta | O que guarda | Contagem 29/12/2026 | Regra |
+|---|---|---:|---|
+| 01 Site e abas | `index.html`, abas, capas, player, igreja, Bíblia, cursos | 11 arquivos | aba pesada carrega sob demanda; design não sai sem pedido |
+| 02 Jogos usados | 12 ativos + Fabricando em Manutenção + motor 3D dele | 13 registros, 14 arquivos | capa → intro → partida → sair → reentrar; só baixa ao tocar |
+| 03 Jogos guardados blindados | 7 fora da lista, congelados | 7 registros, 6 arquivos | não aparecem na grade; público não entra; criador testa; nada apagado |
+| 04 Personagem | Jesus 2D, 3D e Ajuste, Pasta Jesus | 3 pastas rotuladas fora do repo | Prime intacto; ajuste só em cópia |
+| 05 Vozes usadas | narrador suave e vozes dos jogos guardados | 10 arquivos `vozes-*.js` nomeados | só com o jogo que usa, sob demanda |
+| 06 Conteúdo sob demanda | cinema, comunicados, devocionais, fundos, livros, natal | 31 arquivos | só carrega ao abrir a aba, data ou livro |
+| 07 Sistema e publicação | matriz, SW, manifest, workflow, Supabase, ícones e telas de entrada usados | 15 arquivos | versão oficial separada do cache interno; publicar só com ordem |
+| 08 Reciclado fora do app | sem referência ou duplicado | 9 arquivos, 6.134.231 bytes | manifesto com hash; voltar só com referência e registro |
+| 09 Testes fora do site | teste de entrada que executa jogos | 1 arquivo | fora da pasta do site; não carrega no app |
+
+- **Blindagem dos jogos**: arquivo de jogo guardado continua
+  no repo mesmo fora da lista. Tirar da grade não é apagar.
+  Reativar é tirar o id de `JOGOS_FORA_DA_LISTA` e conferir
+  capa, intro, pause, sair e reentrar antes de publicar.
+- **Contagem manda**: mudou arquivo, gaveta ou registro,
+  atualizar esta tabela e o Estado atual no mesmo pacote.
+- **Alerta de risco**: não foi achado vírus nem executável
+  escondido. O alerta pesa porque a pasta é código que roda:
+  `index.html` grande, muitos jogos, service worker/push,
+  Supabase de CDN, imagens embutidas e o teste que executava
+  os jogos com `runScripts`/`eval`. O teste foi isolado fora
+  do site. O workflow de publicação só gera os PNG do ícone
+  a partir dos `.png.b64` e sobe o site; ele fica na gaveta 07.
+- **Fluidez das abas**: abertura carrega núcleo, capas e os
+  scripts das abas principais; jogos, cinema, comunicados,
+  devocionais, fundos do versículo, livros e vozes nomeadas
+  ficam sob demanda. Reciclado fora do repo não pesa abertura,
+  busca nem pacote de publicação.
+
 ## Modelo — sistemas da Rede Cristã (David, 28/12/2026)
 
 Modelo-mestre pra jogo novo nascer certo: cada sistema abaixo
@@ -311,21 +411,42 @@ caminho de outro tipo nem inventa etapa.
 - Capa de foto bonita **já visível ao entrar em Jogos**, sem
   esperar carregar nem trocar desenho: `capas-jogos.js` na
   abertura é a exceção leve; o jogo em si só baixa ao tocar.
-- Quadro exato **288×475**, preenche o card inteiro, sem
-  faixa preta, sem cortar nem esticar; **logotipo Rede Cristã
-  no topo** sem cobrir o título e sem duplicar quem já traz
-  na arte. Selo vira etiqueta por cima da arte.
-- Capa nova já nasce assim, leve e comprimida sem mexer no
-  desenho, e entra em `capas-jogos.js` no mesmo pacote
-  (detalhe em "Fluidez, estilo, capa, imagens e itens").
-- **Capas sem título (esboço aguardando aprovação,
-  29/12/2026)**: refazer 7 de Jogando e aprendendo + 5 do
-  Arcade + 1 da Manutenção, arte sem o título pintado (só o
-  logotipo Rede Cristã no topo), Manutenção com 1 capa e só
-  o criador usando. Esboço em celular e as 13 capas prontas
-  em `workspace/projects/capas-sem-titulo/`; visual só entra
-  no jogo depois da aprovação. Desenho reserva de capa que
-  não carregou é o do próprio jogo, nunca o do Jesus
+- **Tamanho da capa**: quadro exato **288×475** no card
+  (proporção 0,606); arquivo de trabalho em **576×950**
+  (2×, para não ficar desfocado no celular) e comprimido
+  leve ao entrar em `capas-jogos.js`. O tile do carrossel
+  segue a mesma proporção, cena em 100%.
+- **Objetivo**: capa bonita e nítida já visível ao entrar
+  em Jogos, com o tema e a jogatina do jogo reconhecíveis
+  de olhar, **sem título do jogo pintado** e só o **nome
+  Rede Cristã no topo** (faixa azul-marinho fina, emblema
+  livro + cruz, linha dourada). Contagem: **7** Jogando e
+  aprendendo + **5** Arcade + **1** Manutenção (só o
+  criador usando).
+- **Referência**: a arte de cena salva de cada jogo (a que
+  está no ar em `capas-jogos.js`) é a referência; capa se
+  refaz **a partir dela**, mesma cena/cores/tema, ajustando
+  o enquadramento para o quadro da capa. Os 5 do Arcade
+  seguem o mesmo padrão de tema (cena rica preenchendo o
+  quadro) e são o modelo de enquadramento para os outros.
+- **Enquadramento**: cena preenche o quadro inteiro, de
+  cima a baixo, sem faixa preta, **sem sobra desfocada em
+  cima ou embaixo**, sem esticar e sem recorte apertado que
+  corte cabeça/assunto ou amplie a arte até borrar. Arte de
+  outra proporção é refeita/reenquadrada na proporção da
+  capa; **nunca** completar com a própria arte ampliada e
+  desfocada (era o defeito de Mapa/Pedras/Quem Sou Eu no
+  ar, 29/12/2026). Tirar o título é estender a cena, não
+  cortar a faixa do título e dar zoom no resto.
+- **Capas v7 aprovadas e publicadas na v1.17**
+  (29/12/2026): 13 capas em `workspace/projects/capas-v7/`
+  (`capas/*.jpg` 576×950, `esboco-celular.jpg`,
+  `todas-as-capas.jpg`), aplicadas em `capas-jogos.js`
+  (320×528) com cache/query subindo junto. Esboços
+  rejeitados (`capas-sem-titulo/`, `capas-sem-titulo-v2/`,
+  `capas-suaves-v3/`, v4/v5/v6 como folha) não são
+  referência; só a capa 2048 da v6 foi aprovada como está. Desenho reserva de capa que não
+  carregou é o do próprio jogo, nunca o do Jesus
   (corrigido segurado: Pedras/Quem/Mapa/Cartas/Carro caíam
   no desenho do Jesus e pareciam 6 Jesus ao carregar).
 
@@ -437,8 +558,12 @@ pacote.
   impróprio moderado; **Bíblia**: busca,
   versículo do dia, diário/prova/certificado, ouvir capítulo,
   versículo selecionável pra copiar; certificado (365 e Enem)
-  no layout padrão que já estava no código (creme, borda
-  dourada), sem emoji, sem título acima, baixar sem emoji e
+  no modelo novo aprovado por enquanto em 29/12/2026
+  (vertical HD full 2400×3000, papel creme, margem dupla
+  azul-marinho/dourada, selo da Rede com cruz dourada e
+  pomba, letras serifadas elegantes e assinatura com
+  floreio), sem título acima,
+  baixar sem emoji e
   sem botão compartilhar; camisa 2027 sem preço e sem texto
   explicativo na tela, por enquanto só "Arte em breve" para
   quem vê e botão + só para o criador adicionar a arte depois
@@ -494,6 +619,7 @@ detalhe não se repete fora da seção dele.
 ### Site, abas e estado
 
 - **Estado atual** — publicado, segurado, pacote, versão
+- **Gavetas da Rede** — gaveta, contagem, blindagem, reciclado, alerta
 - **Como usar esta matriz** — matriz manda, reaproveitar, segurar
 - **Modelo do site hoje atual** — abas, site inteiro, foto de hoje
 - **Regras gerais do David** — design, primeiro nome, botão sem quadrado
@@ -1154,11 +1280,12 @@ mecânica fora do pedido.
   e sem desenho genérico fraco onde o David pediu ilustração.
   Esboço mostrado é fiel ao que vai subir; visual novo só depois
   do aval dele.
-- **Capa**: quadro exato **288×475**, preenche o card inteiro sem
-  faixa preta, sem cortar nem esticar a arte, **logotipo Rede
-  Cristã no topo** sem cobrir o título e sem duplicar quem já
-  traz na arte (detalhe nos dois itens abaixo). Capa nova já
-  nasce assim, leve, e entra em `capas-jogos.js` no mesmo pacote.
+- **Capa**: quadro exato **288×475** (arquivo 576×950),
+  preenche o card inteiro sem faixa preta e sem sobra
+  desfocada, **sem título do jogo**, só o **nome Rede Cristã
+  no topo**. Padrão, tamanho, objetivo e referência em
+  **Modelo — Sistema de Capas**. Capa nova já nasce assim,
+  leve, e entra em `capas-jogos.js` no mesmo pacote.
 - **Imagens**: analisar e **reaproveitar** arte já gerada antes
   de criar (folhas das Cartas servem Quem Sou Eu, por exemplo);
   comprimir **sem mexer no desenho** — sem mudar visual, corte
@@ -1179,19 +1306,18 @@ mecânica fora do pedido.
   pretas cima/baixo): toda capa em `capas-jogos.js` no quadro exato
   **288×475**, igual à do Cartas, e o tile do carrossel na mesma
   proporção com a cena em 100% — sem faixa reservada embaixo, selo
-  vira etiqueta por cima da arte. Arte de outra proporção entra
-  inteira (nunca cortada, nunca esticada) com o fundo preenchido pela
-  própria arte ampliada, desfocada e colorida (sem faixa preta);
-  `object-fit:cover` no quadro de mesma proporção preenche sem corte.
-  Capa nova já nasce 288×475.
-- **Logotipo Rede Cristã no topo de toda capa** (David, 28/12/2026:
-  a maioria das capas não tinha o logotipo; colocar em cima e dar uma
-  atualizada nas capas da aba Jogos): capa sem logotipo ganha faixa
-  azul-marinho/dourada no topo com o emblema (livro + cruz) e
-  "REDE CRISTÃ", arte inteira abaixo da faixa sem cobrir o título do
-  jogo; capa que já traz o logotipo na arte (Quem Sou Eu, Mapa,
-  Cartas) fica como está, sem duplicar. Capa nova já nasce com o
-  logotipo no topo.
+  vira etiqueta por cima da arte. **Correção 29/12/2026**: completar
+  com a própria arte ampliada e desfocada ficou feio e desenquadrado
+  (sobra em cima e embaixo em Mapa/Pedras/Quem Sou Eu); isso está
+  proibido. Arte de outra proporção é refeita a partir da referência
+  salva, estendendo a cena até preencher o quadro nítido, sem título
+  do jogo e sem recorte apertado com zoom. Capa nova já nasce
+  288×475 (arquivo 576×950).
+- **Nome Rede Cristã no topo de toda capa** (David, 28–29/12/2026):
+  faixa azul-marinho fina no topo com o emblema (livro + cruz),
+  "REDE CRISTÃ" e linha dourada, por cima da cena que preenche o
+  quadro inteiro; sem título do jogo e sem duplicar logotipo que
+  já venha na arte. Capa nova já nasce assim.
 - Intro do app: só a arte nova (emblema cruz dourada e pomba), sem
   elemento antigo por cima, sem "CARREGANDO" fantasma, proporcional no
   PC. Ícone novo em todos os lugares; se o Android segurar o antigo,
@@ -1275,7 +1401,7 @@ inteiro — sem passar, segura local e junta.
   (menininho azul, princesinha rosa, dark), diário, prova,
   certificado e camisa.
 - `sw.js` / `manifest.webmanifest` — PWA, cache e ícone.
-- `testes/entrada-7-arcade.js` — teste repetível de entrada dos
+- `~/workspace/projects/rede-crista-testes/entrada-7-arcade.js` — teste repetível de entrada dos
   jogos ativos (instruções no topo do arquivo).
 - `PADRAO-REDE-CRISTA.md` — esta matriz.
 
@@ -1351,7 +1477,7 @@ sem passar em todos os itens, não sobe; segura local e junta.
     assinado, snapshot pendente e sala antiga. `node --check` em
     tudo que foi tocado. Sem simulação, não publica. Teste
     repetível dos jogos ativos (12 hoje) (capa → intro → partida → sair →
-    reentrar): `testes/entrada-7-arcade.js` (instruções no topo
+    reentrar): `~/workspace/projects/rede-crista-testes/entrada-7-arcade.js` (instruções no topo
     do arquivo). Sair tem que **remover a tela do jogo** e a
     biblioteca voltar com a capa — Desenho/Uno/Salve não
     removiam e a pessoa ficava presa no lobby morto
@@ -1502,6 +1628,8 @@ desabilitados, igual antes.
 - **v1.13 — 29/12/2026 (publicada, oficial)**: **Jesus limpo + só Jesus Fabricando em Manutenção**: o `jogo-fabricando.js` passa a ser o código único limpo (v1.12: 1 só `criarJesus`, 1 só Jesus na cena, sem imagem por cima, sem seguidores, sem sombra, `suave()` única, `rndChao`/`rndMundo`, campo morto removido); o modelo antigo/duplicado (v1.9, simples) já tinha saído na v1.11 e não volta. Em Manutenção fica só o Fabricando: saíram da lista `escolhe, golias, davi, jesus, arca, egito, viuva` — reativados, arquivos guardados, nada apagado (o Jesus original, `jogo-jesus.js`, não foi apagado). **Atenção do David antes de subir**: tirar o `jesus` original da Manutenção reativa o jogo antigo pro público — ele estava congelado por bug. **Forma A, por ordem do David (29/12/2026, "Pública")**: os 7 voltaram ativos pro público, incluindo o `jesus` original bugado, sem correção. SW interno `rede-crista-v146`. Falhas conhecidas herdadas: v9 NÃO foi aprovada (55%); mechas da frente/laterais estáticas; nada conferido em captura do jogo rodando. Prime guardado intacto.
 - **v1.14 — 29/12/2026 (publicada, oficial)**: **Os 7 fora da plataforma — só Jesus Fabricando na lista**: os 7 (`escolhe, golias, davi, jesus, arca, egito, viuva`) voltam a ficar congelados em `JOGOS_EM_ATUALIZACAO` (a v1.13 tinha reativado eles, forma A) e somem da plataforma com `JOGOS_FORA_DA_LISTA` (forma B): grade, carrosséis (Manutenção, Arcade, Jogando e aprendendo), card do Jesus original e Salão de Jogos (a `arca` tinha sala padrão no Salão). Arquivos `.js` guardados, nada apagado, nada apagado da matriz, Jesus original não apagado, criador continua entrando pra testar. Na plataforma ficam só Jesus Fabricando em Manutenção e os 12 ativos listados. SW interno `rede-crista-v147`. Falhas conhecidas herdadas: v9 NÃO foi aprovada (55%); mechas da frente/laterais estáticas; nada conferido em captura do jogo rodando. Prime guardado intacto.
 - **v1.15 — 29/12/2026 (publicada, oficial)**: **Modelo 3D direto do artefato — Personagem Jesus Test v9, sem adaptar**: o `jogo-fabricando.js` passa a ser a cópia direta do artefato (script, HTML e CSS byte a byte); motor Three.js r186 do artefato (`three-r186.min.js`, arquivo novo), com efeito filme (ACESFilmicToneMapping, exposição 1.06, SRGBColorSpace, sol quente, luz de céu e de contorno, nevoeiro, céu em degradê, vinheta), sem sombra no chão; física 3D do artefato (andar 2.6 / correr 5.4, gravidade 8.8, pulo vy 3.45, buffer 0.15 s, coyote 0.12 s, mistura taxa 4.6); cenário campo verde limpo do artefato (o Mapa 1 adaptado sai). Na plataforma continuam só Jesus Fabricando em Manutenção e os 12 ativos listados; os 7 fora da lista continuam fora. SW interno `rede-crista-v148`. Falhas conhecidas herdadas: v9 NÃO foi aprovada (55%); vermelho do manto é textura em degradê, não 0xa31621; nada conferido em captura do jogo rodando. Prime guardado intacto.
+- **v1.16 — 29/12/2026 (publicada, oficial)**: pacote das abas junto (Comunidade, Igreja, Bíblia, Louvor, Cursos, Desafios, Perfil).
+- **v1.17 — 29/12/2026 (publicada, oficial)**: capas grandes, slogan em cima sem título (2048 aprovada), gavetas/reciclado, card vazio do Arcade fora, certificado HD novo, Louvor 5 botões alinhados. SW interno `rede-crista-v159`.
 - **v1.11 — 29/12/2026**: **Jesus Test v9 no Fabricando**: aparência do
   Personagem Jesus Test v9 portada para o `jogo-fabricando.js` (só
   `criarJesus` + paleta do gramado; poses, física Prime, joystick,
@@ -1694,6 +1822,15 @@ Reis e rainhas que David não tinha citado entraram nas Comuns: Faraó, Saul, Da
   anúncio pelo `video_id` diferente do louvor, acelerar e
   buscar o fim, com nova tentativa; se não pegar, volta sem
   cor contando o restante (não fingir que pulou).
+- **Player da aba Louvor — 5 alinhados (David, 29/12/2026,
+  segurado):** numa fileira só, menor e alinhado com o play:
+  **pasta desenhada** (guardar na minha pasta, só o desenho,
+  sem texto), anterior, play, próxima e **pasta desenhada +
+  escrita pequena e elegante** (Pasta da Rede): a escrita fica
+  no novo lugar mostrando o estado — **rede**, **em avaliação**
+  ou **na rede** — em letra pequena, sem emoji e sem fileira
+  de ações embaixo. Guardado/já na rede acende a cor do botão;
+  o nome completo fica no title/aria-label.
 
 ## Cinema — Filmes e séries / The Chosen (David, 28/12/2026)
 

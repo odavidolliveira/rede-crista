@@ -1193,6 +1193,16 @@ body.com-player main{padding-bottom:210px}
 #louvor .player-unico-controles{width:100%;box-sizing:border-box}
 #louvor .player-unico-acoes{justify-content:center;align-items:center}
 #louvor .player-unico-acoes button{flex:0 1 150px;min-height:36px;padding:7px 14px;font-size:13px}
+/* Player Louvor (David, 29/12/2026): 5 botoes alinhados numa
+   fileira so — pasta desenhada (guardar, so desenho), anterior,
+   play, proxima e pasta desenhada + rede. Sem emoji. */
+#louvor .player-unico-controles{gap:10px}
+#louvor .player-unico-controles .btn-pasta-player{width:42px;height:42px;flex:none}
+#louvor .player-unico-controles .btn-rede-player{width:auto;height:42px;flex:none;border-radius:999px;padding:0 11px;gap:5px;background:var(--fundo-suave);color:var(--primaria)}
+#louvor .player-unico-controles .btn-rede-player .rede-rotulo{font-size:11px;font-weight:600;letter-spacing:.03em;line-height:1;white-space:nowrap}
+#louvor .player-unico-controles .btn-pasta-player svg{width:20px;height:20px;flex:none}
+#louvor .player-unico-controles .btn-rede-player svg{width:18px;height:18px;flex:none}
+#louvor .player-unico-controles .btn-pasta-player.guardado,#louvor .player-unico-controles .btn-rede-player.na-rede{background:var(--primaria);color:var(--sobre-primaria)}
 #louvor .pasta-cabecalho{font-size:14.5px;min-height:44px;padding:6px 2px;box-sizing:border-box}
 #louvor .pasta-cabecalho .seta-pasta{font-size:13.5px;margin-left:auto;text-align:right}
 #louvor .louvor-linha{gap:10px;padding:10px 0}
@@ -1901,8 +1911,8 @@ nav button .emoji-nav.egg-globo-gira{display:inline-block;animation:egg-globo-gi
    Quem/Pedras com faixas pretas cima/baixo, Cartas preenchia
    certo). Tile na proporcao exata da capa 288/475, cena 100%
    sem faixa reservada; selo vira etiqueta por cima da arte. */
-.jogos-palco.grade-jogos{height:288px}
-.jogos-palco.grade-jogos .jogo-tile{width:min(164px,43vw);margin-left:min(-82px,-21.5vw);top:6px;aspect-ratio:288/475;padding:0;overflow:hidden}
+.jogos-palco.grade-jogos{height:346px}
+.jogos-palco.grade-jogos .jogo-tile{width:min(198px,54vw);margin-left:min(-99px,-27vw);top:6px;aspect-ratio:288/475;padding:0;overflow:hidden}
 .jogos-palco.grade-jogos .jogo-cena{margin:0;min-height:0;width:100%;height:100%}
 .jogos-palco.grade-jogos .jogo-cena .capa-jogo-arte{display:block;width:100%;height:100%}
 .jogos-palco.grade-jogos .jogo-cena svg{width:100%;height:100%}
@@ -4621,7 +4631,7 @@ async function usuarioJaExiste(usuario){
 <!-- Capas dos jogos na abertura (pedido do David, 27/12/2026):
      ao entrar na aba Jogos, a capa de foto bonita de hoje ja
      esta la, sem esperar carregar nem trocar de desenho. -->
-<script src="capas-jogos.js?v=107"></script>
+<script src="capas-jogos.js?v=159"></script>
 <script>
 const ABAS_MENU=['inicio','igreja','biblia','livros','filmes','louvor','cursos','desafio','jogos','conversas','circulo','perfil'];
 function abrir(id,botao){
@@ -14415,7 +14425,7 @@ window.addEventListener('pagehide',()=>{
 // Egito e A Viuva e o Azeite restaurados (David,
 // 28/12/2026): 2D leve em canvas, sem Three.js, DPR 1 no
 // celular; capa/intro/Jogar/Baixar/Menu Cristao conferidos
-// no teste da capa em testes/entrada-7-arcade.js.
+// no teste da capa em ~/workspace/projects/rede-crista-testes/entrada-7-arcade.js.
 // David, 28/12/2026: Fugindo do Egito (Moises) e A Viuva e o
 // Azeite tambem entram em Manutencao (bugados no teste dele):
 // congelados pro publico, criador entra pra testar. Preferencia
@@ -14440,6 +14450,7 @@ window.RC_JOGOS_EM_ATUALIZACAO=JOGOS_EM_ATUALIZACAO;
 // trazer um de volta pra lista, basta tirar o id desta lista.
 const JOGOS_FORA_DA_LISTA={escolhe:1,golias:1,davi:1,jesus:1,arca:1,egito:1,viuva:1};
 function jogoForaDaLista(id){return !!JOGOS_FORA_DA_LISTA[id];}
+window.RC_JOGO_FORA_DA_LISTA=jogoForaDaLista;
 // Acesso interno do criador (David, 28/12/2026): jogo em
 // Manutencao continua congelado pro publico, mas a conta do
 // criador (@odavidolliveira, ehCriador) entra, joga e baixa
@@ -14481,7 +14492,7 @@ const ARQUIVOS_JOGOS={
 // na PRIMEIRA abertura (sem query, o cache servia o jogo
 // antigo uma vez e atualizava em segundo plano — HUD antigo
 // do Jesus na foto do David, 28/12/2026).
-const VERSAO_ARQUIVOS_JOGOS=154;
+const VERSAO_ARQUIVOS_JOGOS=159;
 window.VERSAO_ARQUIVOS_JOGOS=VERSAO_ARQUIVOS_JOGOS;
 const promessasArquivosJogos={};
 let aberturaJogoPendente=0;
@@ -16561,6 +16572,17 @@ function selecionarAbaJogosGiro(aba){
   catch(e){ try{ caixa.scrollIntoView(); }catch(err){} }
 }
 function deduplicarCapasJogos(){
+ // Card fora da lista nao volta pra grade (David, 29/12/2026:
+ // card vazio/escuro do Jesus original no Arcade, 1 de 6; vai
+ // pro reciclado). Blindagem contra qualquer caminho que
+ // reinsira card guardado: fora da lista sai dos tres
+ // carrosseis e da caixa escondida; Fabricando so pro criador.
+ document.querySelectorAll('#jogos .jogo-tile[data-jogo]').forEach(capa=>{
+  const id=capa.dataset.jogo;
+  if(jogoForaDaLista(id)||
+     (id==='fabricando'&&!(typeof ehCriador==='function'&&ehCriador())))
+   capa.remove();
+ });
  // Cada jogo uma vez so (David, 27/12/2026: Ministerio de
  // Jesus duplicado, contador 8 de 15). Causa: o card real do
  // Ministerio podia esperar escondido em #jogo-jesus-conteudo
@@ -19146,16 +19168,20 @@ function alternarPastaLouvor(item){
  carregarPastaNuvem().then(()=>salvarPastaNuvem());
  renderizarPastaLouvores(); renderizarLouvor();
 }
-function botaoPastaLouvor(item){
+function botaoPastaLouvor(item,soDesenho){
  const b=document.createElement('button'); b.type='button';
- const guardado=estaNaPasta(item);
- b.className='btn-pasta'+(guardado?' guardado':'');
- b.textContent=guardado?'Na pasta':'Guardar';
- b.title=guardado?'Tirar da minha pasta':'Guardar na minha pasta';
- b.onclick=e=>{ e.stopPropagation(); alternarPastaLouvor(item);
-  const agora=estaNaPasta(item);
-  b.className='btn-pasta'+(agora?' guardado':'');
-  b.textContent=agora?'Na pasta':'Guardar'; };
+ function pintar(){
+  const guardado=estaNaPasta(item);
+  b.className='btn-pasta'+(soDesenho?' btn-pasta-player':'')+(guardado?' guardado':'');
+  // No player e so o desenho da pasta, sem texto e sem emoji
+  // (David, 29/12/2026); o nome fica no title/aria-label.
+  if(soDesenho) b.innerHTML=svgPasta();
+  else b.textContent=guardado?'Na pasta':'Guardar';
+  b.title=guardado?'Tirar da minha pasta':'Guardar na minha pasta';
+  b.setAttribute('aria-label',guardado?'Na minha pasta. Toque para tirar':'Guardar na minha pasta');
+ }
+ pintar();
+ b.onclick=e=>{ e.stopPropagation(); alternarPastaLouvor(item); pintar(); };
  return b;
 }
 function renderizarPastaLouvores(){
@@ -19302,6 +19328,8 @@ function cartaoCapaLouvor(item,tocando){
 }
 function svgPlay(){ return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>'; }
 function svgPause(){ return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'; }
+// Pasta desenhada (mesmo desenho de Pastas publicas), sem emoji.
+function svgPasta(){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>'; }
 function tocandoAgora(l){
  return audioLouvor&&filaLouvor[indiceLouvor]&&filaLouvor[indiceLouvor].id===l.id&&!audioLouvor.paused;
 }
@@ -19797,13 +19825,15 @@ function montarAbaixoYoutube(caixa,titulo,autorTexto,daPasta,publicavel,videoId)
   if(autorTexto){ const sp=document.createElement('span'); sp.className='muted'; sp.textContent=autorTexto; t.appendChild(sp); }
   caixa.appendChild(t);
  }
- caixa.appendChild(controlesPlayerUnico(daPasta));
- {
-  const acoesPasta=document.createElement('div'); acoesPasta.className='player-unico-acoes';
-  acoesPasta.appendChild(botaoPastaLouvor({titulo:titulo||'Louvor',autor:autorTexto||'',videoId:videoId}));
-  acoesPasta.appendChild(botaoBibliotecaLouvor({titulo:titulo||'Louvor',autor:autorTexto||'',videoId:videoId}));
-  caixa.appendChild(acoesPasta);
- }
+ // 5 alinhados numa fileira so (David, 29/12/2026): pasta
+ // desenhada (guardar, so desenho) + anterior + play + proxima
+ // + pasta desenhada com rede. Sem fileira de acoes embaixo.
+ const controles=controlesPlayerUnico(daPasta);
+ const fileira=controles.querySelector('.player-unico-controles');
+ const itemPlayer={titulo:titulo||'Louvor',autor:autorTexto||'',videoId:videoId};
+ fileira.insertBefore(botaoPastaLouvor(itemPlayer,true),fileira.firstChild);
+ fileira.appendChild(botaoBibliotecaLouvor(itemPlayer,true));
+ caixa.appendChild(controles);
 }
 function mostrarYoutubeVideo(videoId,titulo,autorTexto){
  return tocarYoutubeAqui(videoId,titulo,autorTexto,false);
@@ -20251,14 +20281,23 @@ async function adicionarBiblioteca(item){
  const caixa=document.getElementById('pasta-rede');
  if(caixa) caixa.scrollIntoView({behavior:'smooth',block:'start'});
 }
-function botaoBibliotecaLouvor(item){
+function botaoBibliotecaLouvor(item,pastaRede){
  const b=document.createElement('button'); b.type='button';
  const existente=item.videoId?itemNaBiblioteca(item.videoId):null;
- b.className='btn-biblioteca'+(existente?' na-rede':'');
- b.textContent=existente
+ b.className='btn-biblioteca'+(pastaRede?' btn-rede-player':'')+(existente?' na-rede':'');
+ // No player: pasta desenhada + escrita pequena e elegante
+ // no novo lugar, sem emoji (David, 29/12/2026). A escrita
+ // mostra o estado: rede, em avaliacao ou na rede.
+ if(pastaRede) b.innerHTML=svgPasta()+'<span class="rede-rotulo">'
+  +(existente?(existente.status==='aprovado'?'na rede':'em avaliação'):'rede')
+  +'</span>';
+ else b.textContent=existente
   ? (existente.status==='aprovado'?'Na Pasta da Rede':'Em avaliação')
   : 'Pasta da Rede';
- b.title=existente?'Este louvor já está na Pasta da Rede':'Adicionar à Pasta da Rede para avaliação';
+ b.title=existente
+  ? (existente.status==='aprovado'?'Este louvor já está na Pasta da Rede':'Este louvor está em avaliação na Pasta da Rede')
+  : 'Adicionar à Pasta da Rede para avaliação';
+ b.setAttribute('aria-label',b.title);
  b.onclick=e=>{ e.stopPropagation(); adicionarBiblioteca(item); };
  return b;
 }
@@ -23439,8 +23478,8 @@ document.addEventListener('visibilitychange',function(){
      jogo antes da primeira tela (fluidez no A12). As capas
      (capas-jogos.js) ficam na abertura, de proposito. -->
 <script src="notificacoes-push.js?v=97"></script>
-<script src="enem-biblico.js?v=97"></script>
-<script src="biblia-365.js?v=147"></script>
+<script src="enem-biblico.js?v=158"></script>
+<script src="biblia-365.js?v=158"></script>
 
 <script>
 /* RC-PERFIL-MENU v1: perfil limpo + respiro do menu.
