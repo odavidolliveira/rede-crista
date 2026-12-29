@@ -2,20 +2,22 @@
 // Entrada duplicada do Ministério de Jesus (David, 29/12/2026):
 // Mapa 1 teste (grama, caminho de terra, 50 oliveiras, morros,
 // 1 montanha, céu azul, sol com brilho e nuvens) + Jesus dos
-// ajustes novos (combo v1.10, Prime: mão detalhada, comer sem
-// levantar a mão acima da boca, martelar com maço de madeira do
-// tempo de Jesus, orar de palmas juntas, ensinar de palma pra
-// cima). Só o criador entra; fica em Manutenção, sem capa de
+// ajustes novos (v1.11, Jesus Test v9: rosto esculpido, nariz em grupo,
+// olhos amendoados, cabelo em mechas sem careca, faixa vermelha com
+// barra dourada, mãos com dedos e pés com sandálias de tiras).
+// Só o criador entra; fica em Manutenção, sem capa de
 // foto (só cor, escrito Fabricando e o nome do jogo). O Prime
 // guardado na matriz continua intacto: aqui é cópia de teste.
 (function(){
 'use strict';
-// v1.10 — COMBO TOP (David, 29/12/2026: "Solta logo mano"): ajuste Prime
+// v1.11 — JESUS TEST v9 (David, 29/12/2026): aparência do Personagem Jesus Test v9
+// portada para o Fabricando; ajuste Prime da v1.10 mantido intacto abaixo.
 // portado da pasta ~/workspace/jesus-fisica-prime/ (CONGELADA, nunca
 // editada; sha256 764197c7e508e84108145ead99f64185dce72c917f9fadb036634dc5a2ef0fbe).
 // Números de tempo/física portam direto; amplitudes de roupa são adaptação
-// de unidade (ver RESUMO-PUBLICAR.md). Jesus modelo atual v8; correção v9
-// (careca/faixa/nariz) pendente e registrada na matriz.
+// de unidade (ver RESUMO-PUBLICAR.md). Aparência: Jesus Test v9, adaptado
+// para Three.js r128 (sem CapsuleGeometry, sem MeshPhysicalMaterial com
+// sheen, sem texturas externas — só cores); ver RESUMO-V111.md.
 var FABRICANDO_PRIME={
  vyPulo:3.6,gravidade:7.5,pousoMs:160,squashPouso:0.88,controleAr:0.6,bufferPuloMs:120,
  misturaEstado:6,respiroParado:0.03,respiroAndando:0.015,
@@ -255,11 +257,11 @@ function montar(S,carregando){
 
  (function chao(){
   var c=document.createElement('canvas');c.width=c.height=512;
-  var g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,512,512);
+  var g=c.getContext('2d');g.fillStyle='#dcefc6';g.fillRect(0,0,512,512);
   var s=1234567;function rnd(){return (s=(s*16807)%2147483647)/2147483647;}
   for(var i=0;i<26000;i++){
    var v=205+Math.floor(rnd()*50);
-   g.fillStyle='rgba('+(v-40)+','+(v-25)+','+(v-70)+','+(0.16+rnd()*0.25)+')';
+   g.fillStyle='rgba('+(v-70)+','+(v-10)+','+(v-85)+','+(0.16+rnd()*0.25)+')';
    g.fillRect(rnd()*512,rnd()*512,1+rnd()*2.4,1+rnd()*3.2);
   }
   for(i=0;i<2600;i++){
@@ -274,7 +276,7 @@ function montar(S,carregando){
   var geo=new THREE.PlaneGeometry(TAM,TAM,176,176);
   geo.rotateX(-Math.PI/2);
   var pos=geo.attributes.position,cores=[];
-  var gramaA=new THREE.Color(0x5d9c3c),gramaB=new THREE.Color(0x86bd52),
+  var gramaA=new THREE.Color(0x4f8f3a),gramaB=new THREE.Color(0x6fae4e),
    seca=new THREE.Color(0xb7a558),terra=new THREE.Color(0xd9bd8a),
    terraBorda=new THREE.Color(0xb08d5a),pedra=new THREE.Color(0x9a8d7c),
    alto=new THREE.Color(0x8d99a6),tmp=new THREE.Color();
@@ -283,10 +285,10 @@ function montar(S,carregando){
    pos.setY(i,py);
    var ruido=0.5+0.5*Math.sin(px*1.7+pz*2.3)*Math.sin(px*0.43-pz*0.61);
    tmp.copy(gramaA).lerp(gramaB,ruido);
-   tmp.lerp(seca,0.35*suave(0.55,0.9,0.5+0.5*Math.sin(px*0.16-2)*Math.cos(pz*0.13)));
+   tmp.lerp(seca,0.12*suave(0.55,0.9,0.5+0.5*Math.sin(px*0.16-2)*Math.cos(pz*0.13)));
    var incl=Math.abs(altura(px+1.4,pz)-py)+Math.abs(altura(px,pz+1.4)-py);
-   tmp.lerp(pedra,suave(0.9,2.4,incl)*0.8);
-   tmp.lerp(alto,suave(24,38,py)*0.75);
+   tmp.lerp(pedra,suave(0.9,2.4,incl)*0.5);
+   tmp.lerp(alto,suave(24,38,py)*0.45);
    var d=distCaminho(px,pz);
    tmp.lerp(terraBorda,(1-suave(3.4,5.2,d))*0.9);
    tmp.lerp(terra,(1-suave(1.7,3.1,d)));
@@ -505,20 +507,163 @@ function montar(S,carregando){
   scene.add(bancada);
  })();
 
- // Jesus aprimorado dos ajustes: túnica longa creme com dobras,
- // faixa vermelha com barra dourada, corda com borlas, cabelo
- // ondulado, barba, mãos com dedos e sandálias de tiras.
+ // Jesus Test v9 (v1.11): túnica longa creme com dobras em lathe,
+ // faixa vermelha com barra dourada e cauda longa, corda com borlas,
+ // rosto esculpido com nariz em grupo e olhos amendoados, cabelo em
+ // mechas sem careca, barba em mechas, mãos com dedos e pés com
+ // sandálias de tiras. Só criarJesus mudou; poses e física iguais.
  var J=criarJesus(THREE,material,peca);
  scene.add(J.raiz);
  J.raiz.traverse(function(o){if(o.isMesh)o.castShadow=false;}); // sem sombra embaixo do Jesus (Prime)
  function criarJesus(THREE,material,peca){
-  var pele=material(0xc98d64),tunica=material(0xf3ead6),
-   tunicaSombra=material(0xe2d4b8),faixa=material(0xa31621), // faixa vermelha (David, 29/12/2026); azul claro fica só como opção guardada
-   cabelo=material(0x4a2f1d),corda=material(0x9a743f),
-   couro=material(0x7a4a21);
+  // v1.11 — Jesus Test v9 adaptado para Three.js r128 (David, 29/12/2026).
+  // SEM CapsuleGeometry (não existe em r128): cilindros/esferas/tubos/lathe.
+  // SEM MeshPhysicalMaterial com sheen: só MeshStandardMaterial, só cores,
+  // sem texturas externas. Estrutura e proporções do Personagem Jesus Test v9
+  // (~/workspace/ts-spaces/personagem-jesus-test/index.html), reescaladas
+  // para o esqueleto do Fabricando — as articulações (quadril 0.98, tronco
+  // 1.18, cabeça 0.62, ombro 0.42, cotovelo -0.54, pulso -0.38) NÃO mudaram,
+  // então andar/correr/pular/orar/comer/trabalhar/ensinar continuam iguais.
+  var pele=material(0xc98d64),peleS=material(0xb57e52),
+   tunica=material(0xf3ead6),tunicaSombra=material(0xe2d4b8),
+   faixaMat=material(0xa31621,{side:THREE.DoubleSide}), // faixa vermelha (David, 29/12/2026)
+   ouro=material(0xd4af37,{roughness:0.4,metalness:0.5}),
+   cabelo=material(0x4a2f1d),cabeloClaro=material(0x6b4423),
+   cabeloMedio=material(0x5f3c1d),cabeloEscuro=material(0x33200f),
+   barbaEscura=material(0x3a2412),
+   cordaMat=material(0x9a743f),couro=material(0x7a4a21),
+   brancoOlho=material(0xf6ecd8,{roughness:0.24}),
+   irisMat=material(0x9a6a30,{roughness:0.25}),
+   pupilaMat=material(0x1a0d05,{roughness:0.25}),
+   brilhoOlho=material(0xffffff,{roughness:0.1}),
+   unhaMat=material(0xeccdb2,{roughness:0.38}),
+   labioSup=material(0xa55a40,{roughness:0.48}),
+   labioInf=material(0xbc7754,{roughness:0.46}),
+   linhaBoca=material(0x4f2818,{roughness:0.6}),
+   narinaMat=material(0x241105,{roughness:0.92}),
+   cilioMat=material(0x2e1a0c,{roughness:0.6}),
+   sobraMat=material(0x3a2412,{roughness:0.66}),
+   sobraFinaMat=material(0x6b4423,{roughness:0.72});
+  var matsFios=[cabeloMedio,cabeloClaro,cabelo,cabeloMedio,cabeloClaro];
+  var matsBarba=[cabeloClaro,cabeloMedio,cabelo,cabeloClaro,cabeloMedio];
+
+  function esf(r,mat,sx,sy,sz){
+   var m=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),mat);
+   m.scale.set(sx||1,sy||1,sz||1);return m;
+  }
+  function cil(r1,r2,h,mat,seg){
+   return new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg||10),mat);
+  }
+  function tubo(pts,raio,mat){
+   return new THREE.Mesh(new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3(pts),24,raio,8),mat);
+  }
+  function membroGeo(r1,r2){
+   var g=new THREE.CylinderGeometry(r2,r1,1,10,1);
+   g.translate(0,-0.5,0);return g;
+  }
+  // mecha de cabelo/barba: fita ondulada em S que afina na ponta
+  // (do Test v9, sem textura: só cor sólida)
+  function mechaMacia(comprimento,largura,fase,mat,curvaX,curvaZ,onda,arcoX,arcoZ){
+   var LIN=16,COL=5,pos=[],idx=[];
+   for(var i=0;i<=LIN;i++){
+    var t=i/LIN;
+    var cx=Math.sin(t*6.4+fase)*onda*Math.pow(t,0.75)+(curvaX||0)*t*t
+     +(arcoX||0)*Math.sin(t*Math.PI);
+    var cz=(curvaZ||0)*t*t+Math.sin(t*4.6+fase*1.7)*onda*0.45*t
+     +(arcoZ||0)*Math.sin(t*Math.PI);
+    var perfil=0.40+0.62*Math.sin(Math.min(t*1.5,1)*Math.PI*0.55);
+    var afina=t>0.36?Math.pow(Math.cos((t-0.36)/0.64*Math.PI/2),0.72)*0.90+0.10:1;
+    var w=largura*perfil*afina;
+    for(var j=0;j<=COL;j++){
+     var u=j/COL,sv=u*2-1;
+     var torce=Math.sin(t*4.4+fase*1.3)*0.36;
+     pos.push(cx+sv*w/2*Math.cos(torce),
+      -t*comprimento+Math.abs(sv)*0.030*t*t*t,
+      cz+sv*w/2*Math.sin(torce)*0.62+(1-sv*sv)*0.011-sv*sv*0.009);
+    }
+   }
+   for(var a=0;a<LIN;a++)for(var b=0;b<COL;b++){
+    var k=a*(COL+1)+b;idx.push(k,k+COL+1,k+1,k+1,k+COL+1,k+COL+2);
+   }
+   var g=new THREE.BufferGeometry();g.setIndex(idx);
+   g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));
+   g.computeVertexNormals();
+   return new THREE.Mesh(g,mat);
+  }
+  // dobras verticais esculpidas num lathe (túnica, saia, manga)
+  function dobrasLathe(geo,amp,freq,ampBase){
+   var pos=geo.attributes.position;
+   for(var i=0;i<pos.count;i++){
+    var x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+    var r=Math.hypot(x,z);if(r<0.001)continue;
+    var ang=Math.atan2(x,z);
+    var f=ampBase==null?1:clamp((ampBase-y)/0.9,0.15,1);
+    var d=(Math.sin(ang*freq)*0.62+Math.sin(ang*freq*2.7+1.3)*0.38)*amp*f;
+    pos.setX(i,x+x/r*d);pos.setZ(i,z+z/r*d);
+   }
+   geo.computeVertexNormals();return geo;
+  }
+  // fita de tecido com drapeado macio ao longo de uma curva (manto)
+  function fitaTecido(pontos,larguras,mat,eixo){
+   var curva=new THREE.CatmullRomCurve3(pontos);
+   var N=48,COL=10,pos=[],idx=[];
+   var dica=eixo||new THREE.Vector3(1,0,0);
+   function larguraEm(t){
+    if(!Array.isArray(larguras[0]))return larguras[0]+(larguras[1]-larguras[0])*t;
+    for(var i=0;i<larguras.length-1;i++){
+     var a=larguras[i],b=larguras[i+1];
+     if(t<=b[0])return a[1]+(b[1]-a[1])*((t-a[0])/Math.max(b[0]-a[0],0.001));
+    }
+    return larguras[larguras.length-1][1];
+   }
+   for(var i=0;i<=N;i++){
+    var t=i/N,p=curva.getPoint(t),tan=curva.getTangent(t);
+    var lado=dica.clone().addScaledVector(tan,-dica.dot(tan)).normalize();
+    var normal=new THREE.Vector3().crossVectors(lado,tan).normalize();
+    if(normal.z<0&&Math.abs(tan.z)<0.6)normal.negate();
+    var meia=larguraEm(t)/2;
+    for(var j=0;j<=COL;j++){
+     var u=j/COL,sv=u*2-1;
+     var dobra=(Math.sin(sv*2.55+t*4.1)*0.025+Math.sin(sv*5.1-t*6.8)*0.009
+      +Math.sin(t*9.5+sv*1.4)*0.007)*(1-Math.abs(sv)*0.26)*(0.40+0.60*Math.sin(Math.min(t*1.12,1)*Math.PI))
+      -sv*sv*0.017+Math.sin(t*12.0+sv*2.2)*0.011*Math.pow(Math.abs(sv),3)
+      +Math.sin(sv*1.6-t*2.7)*0.010+(1-sv*sv)*0.004*Math.sin(t*Math.PI);
+     var meiaOnd=meia*(1+Math.sin(t*10.5+1.2)*0.050+Math.sin(t*23.0)*0.018);
+     var q=p.clone().addScaledVector(lado,sv*meiaOnd).addScaledVector(normal,dobra)
+      .addScaledVector(tan,Math.sin(t*13.5+(sv>0?0:2.2))*0.013*Math.pow(Math.abs(sv),3)
+       +Math.sin(t*6.0+sv*1.8)*0.006);
+     pos.push(q.x,q.y,q.z);
+    }
+   }
+   for(var a=0;a<N;a++)for(var b=0;b<COL;b++){
+    var k=a*(COL+1)+b;idx.push(k,k+COL+1,k+1,k+1,k+COL+1,k+COL+2);
+   }
+   var g=new THREE.BufferGeometry();g.setIndex(idx);
+   g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));
+   g.computeVertexNormals();
+   return new THREE.Mesh(g,mat);
+  }
+  // manga solta: perfil de sino com dobras, da origem para baixo
+  function mangaGeo(perfil,ampDobra){
+   var pts=perfil.slice().reverse().map(function(q){return new THREE.Vector2(q[0],q[1]);});
+   var g=new THREE.LatheGeometry(pts,32);
+   var pos=g.attributes.position;
+   for(var i=0;i<pos.count;i++){
+    var x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+    var r=Math.hypot(x,z);if(r<0.001)continue;
+    var ang=Math.atan2(x,z),t=clamp(-y,0,1);
+    var d=(Math.sin(ang*7+0.6)*0.6+Math.sin(ang*13)*0.4)*ampDobra*(0.35+t*0.85);
+    pos.setX(i,x+x/r*d);pos.setZ(i,z+z/r*d);
+    if(y<-0.97)pos.setY(i,y+Math.sin(ang*7+0.6)*0.018);
+   }
+   g.computeVertexNormals();return g;
+  }
+
   var raiz=new THREE.Group();
   var corpo=new THREE.Group();raiz.add(corpo);
-  // pernas articuladas (coxa, canela, pé com sandália)
+
+  // ---- pernas articuladas (coxa, canela — sob a túnica — e pé v9) ----
   function perna(lado){
    var quadril=new THREE.Group();
    quadril.position.set(0.16*lado,0.98,0);corpo.add(quadril);
@@ -526,99 +671,521 @@ function montar(S,carregando){
    var joelho=new THREE.Group();joelho.position.set(0,-0.5,0);quadril.add(joelho);
    peca(joelho,new THREE.CylinderGeometry(0.085,0.07,0.46,8),pele,0,-0.23,0);
    var pe=new THREE.Group();pe.position.set(0,-0.46,0);joelho.add(pe);
-   peca(pe,new THREE.BoxGeometry(0.13,0.05,0.3),pele,0,-0.02,0.07);
-   peca(pe,new THREE.BoxGeometry(0.15,0.03,0.34),couro,0,-0.055,0.07);
-   var tira=peca(pe,new THREE.BoxGeometry(0.14,0.025,0.05),couro,0,0.015,0.1);
-   tira.rotation.x=0.35;
-   for(var d=-1;d<=1;d++)
-    peca(pe,new THREE.BoxGeometry(0.035,0.04,0.09),pele,d*0.045,-0.02,0.24);
+   // pé do esboço v9: calcanhar, arco, dorso, antepé largo e 5 dedos
+   // com unhas, sobre sola de couro com tiras cruzadas e tira no tornozelo
+   var sola=esf(0.084,couro,0.72,0.15,1.78);sola.position.set(0,-0.050,0.052);pe.add(sola);
+   var solaFrente=esf(0.060,couro,0.92,0.16,1.05);solaFrente.position.set(0,-0.046,0.128);pe.add(solaFrente);
+   var calcanharSola=esf(0.052,couro,0.82,0.20,0.95);calcanharSola.position.set(0,-0.052,-0.038);pe.add(calcanharSola);
+   var calcanhar=esf(0.044,pele,0.80,0.82,0.95);calcanhar.position.set(0,-0.012,-0.038);pe.add(calcanhar);
+   var arco=esf(0.058,pele,0.66,0.52,1.45);arco.position.set(0,-0.016,0.030);pe.add(arco);
+   var dorsoPe=esf(0.052,pele,0.72,0.46,1.30);dorsoPe.position.set(0,-0.020,0.072);dorsoPe.rotation.x=0.16;pe.add(dorsoPe);
+   var antepe=esf(0.052,pele,0.94,0.42,0.95);antepe.position.set(0,-0.030,0.118);pe.add(antepe);
+   var tornozeloPele=esf(0.040,pele,0.85,0.95,0.95);tornozeloPele.position.set(0,0.012,-0.012);pe.add(tornozeloPele);
+   [-1,1].forEach(function(l2){
+    var maleolo=esf(0.014,pele,0.7,0.9,0.9);
+    maleolo.position.set(l2*0.034,0.004,-0.010);pe.add(maleolo);
+   });
+   var dedosPe=[0.030,0.026,0.023,0.019,0.015];
+   for(var d=0;d<5;d++){
+    var ordem=lado>0?d:4-d;
+    var comp=dedosPe[ordem],raioD=0.0145-ordem*0.0017;
+    var dx=-0.038+d*0.019;
+    var dedoG=new THREE.Group();
+    dedoG.position.set(dx,-0.036,0.152-Math.abs(ordem-0.6)*0.004);
+    dedoG.rotation.y=(d-2)*0.05;pe.add(dedoG);
+    var fal1=new THREE.Mesh(membroGeo(raioD,raioD*0.9),pele);
+    fal1.rotation.x=Math.PI/2-0.22;fal1.scale.y=comp*0.55;fal1.scale.z=0.9;
+    fal1.position.set(0,0.001,comp*0.30);dedoG.add(fal1);
+    var fal2=new THREE.Mesh(membroGeo(raioD*0.86,raioD*0.78),pele);
+    fal2.rotation.x=Math.PI/2-0.38;fal2.scale.y=comp*0.38;fal2.scale.z=0.9;
+    fal2.position.set(0,-0.003,comp*0.78);dedoG.add(fal2);
+    var unha=esf(raioD*0.72,unhaMat,0.85,0.34,1.15);
+    unha.position.set(0,raioD*0.72,comp*0.92);unha.rotation.x=-0.35;dedoG.add(unha);
+   }
+   // tiras cruzadas de couro sobre o dorso + poste entre os dedos
+   [[-0.040,0.122,0.038,0.028],[0.040,0.122,-0.038,0.028],
+    [-0.042,0.034,0.040,0.112],[0.042,0.034,-0.040,0.112]].forEach(function(q){
+    pe.add(tubo([new THREE.Vector3(q[0],-0.038,q[1]),
+     new THREE.Vector3(q[0]*0.30,0.006,(q[1]+q[3])/2),
+     new THREE.Vector3(q[2],-0.038,q[3])],0.0102,couro));
+   });
+   pe.add(tubo([new THREE.Vector3(-0.044,-0.036,0.104),
+    new THREE.Vector3(0,-0.008,0.122),
+    new THREE.Vector3(0.044,-0.036,0.104)],0.0082,couro));
+   var poste=new THREE.Mesh(membroGeo(0.0062,0.0062),couro);
+   poste.position.set(lado*-0.019,-0.018,0.150);poste.scale.y=0.050;poste.rotation.x=0.42;pe.add(poste);
+   var noPoste=esf(0.009,couro,1,0.75,1);noPoste.position.set(lado*-0.019,-0.006,0.138);pe.add(noPoste);
+   var tornozelo=new THREE.Mesh(new THREE.TorusGeometry(0.047,0.0085,10,30),couro);
+   tornozelo.rotation.x=Math.PI/2-0.12;tornozelo.position.set(0,0.034,-0.010);pe.add(tornozelo);
+   [-1,1].forEach(function(l2){
+    pe.add(tubo([new THREE.Vector3(l2*0.044,-0.040,0.020),
+     new THREE.Vector3(l2*0.047,-0.004,0.002),
+     new THREE.Vector3(l2*0.045,0.030,-0.010)],0.0078,couro));
+   });
    return {quadril:quadril,joelho:joelho,pe:pe};
   }
   var pernaE=perna(-1),pernaD=perna(1);
-  // túnica longa com barra e dobras
-  var saia=peca(corpo,new THREE.CylinderGeometry(0.34,0.55,1.05,14),tunica,0,0.78,0);
-  saia.scale.z=0.82;
-  var barra=peca(corpo,new THREE.CylinderGeometry(0.56,0.58,0.09,14),tunicaSombra,0,0.3,0);
-  barra.scale.z=0.82;
-  for(var i=0;i<8;i++){
-   var ang=i/8*Math.PI*2;
-   var dobra=peca(corpo,new THREE.BoxGeometry(0.035,0.95,0.035),tunicaSombra,
-    Math.sin(ang)*0.46,0.78,Math.cos(ang)*0.38);
-   dobra.rotation.z=Math.sin(ang)*0.16;
-   dobra.rotation.x=-Math.cos(ang)*0.16;
-  }
+
+  // ---- túnica longa: saia lathe com dobras verticais até o tornozelo ----
+  var saiaGeo=dobrasLathe(new THREE.LatheGeometry([
+   [0.55,0.14],[0.545,0.26],[0.52,0.44],[0.48,0.62],
+   [0.42,0.78],[0.37,0.90],[0.335,1.00],[0.33,1.10]
+  ].map(function(p){return new THREE.Vector2(p[0],p[1]);}),64),0.016,13,1.0);
+  var saia=new THREE.Mesh(saiaGeo,tunica);saia.scale.z=0.82;corpo.add(saia);
+  var barraSaia=new THREE.Mesh(new THREE.TorusGeometry(0.545,0.012,10,64),tunicaSombra);
+  barraSaia.rotation.x=Math.PI/2;barraSaia.position.y=0.15;saia.add(barraSaia);
+
   var tronco=new THREE.Group();tronco.position.set(0,1.18,0);corpo.add(tronco);
-  var peito=peca(tronco,new THREE.CylinderGeometry(0.3,0.36,0.62,14),tunica,0,0.22,0);
-  peito.scale.z=0.8;
-  // faixa vermelha diagonal, com barra dourada, ponta longa atrás
-  var faixaMesh=peca(tronco,new THREE.BoxGeometry(0.24,0.95,0.05),faixa,-0.05,0.2,0.25);
-  faixaMesh.rotation.z=0.62;
-  var barraFaixa=peca(tronco,new THREE.BoxGeometry(0.26,0.06,0.06),material(0xd4af37),-0.05,-0.26,0.26);
-  barraFaixa.rotation.z=0.62; // barra dourada da faixa vermelha
-  var faixaCostas=peca(tronco,new THREE.BoxGeometry(0.24,1.15,0.05),faixa,0.12,-0.05,-0.27);
-  faixaCostas.rotation.z=0.35;
-  // corda na cintura com nó e borlas
-  var cintura=peca(tronco,new THREE.TorusGeometry(0.35,0.035,8,20),corda,0,-0.08,0);
-  cintura.rotation.x=Math.PI/2;cintura.scale.z=0.85;
-  peca(tronco,new THREE.SphereGeometry(0.06,8,7),corda,0.14,-0.1,0.3);
+  // peito da túnica em lathe com dobras + ombros + decote em V
+  var peitoGeo=dobrasLathe(new THREE.LatheGeometry([
+   [0.30,0.0],[0.315,0.14],[0.335,0.30],[0.345,0.44],[0.34,0.52],
+   [0.315,0.59],[0.27,0.63],[0.20,0.66],[0.13,0.675]
+  ].map(function(p){return new THREE.Vector2(p[0],p[1]);}),64),0.009,17,null);
+  var peito=new THREE.Mesh(peitoGeo,tunica);peito.scale.z=0.80;peito.position.y=-0.04;tronco.add(peito);
+  var ombrosTunica=esf(0.20,tunica,1.6,0.4,0.85);ombrosTunica.position.y=0.50;tronco.add(ombrosTunica);
+  (function(){
+   var g=new THREE.BufferGeometry();
+   var v=new Float32Array([
+    -0.10,0.56,0.26,  0.10,0.56,0.26,  0,0.44,0.30,
+    -0.10,0.56,0.26,  0,0.44,0.30,     -0.04,0.50,0.28,
+     0.10,0.56,0.26,  0.04,0.50,0.28,  0,0.44,0.30]);
+   g.setAttribute('position',new THREE.BufferAttribute(v,3));g.computeVertexNormals();
+   tronco.add(new THREE.Mesh(g,pele));
+   [-1,1].forEach(function(lado){
+    tronco.add(tubo([new THREE.Vector3(lado*0.10,0.565,0.26),
+     new THREE.Vector3(lado*0.055,0.50,0.285),
+     new THREE.Vector3(lado*0.006,0.435,0.305)],0.009,tunicaSombra));
+   });
+  })();
+
+  // ---- manto v9: faixa larga vermelha em diagonal com barra dourada,
+  // drapeado no ombro, cauda longa até a panturrilha, volta na cintura ----
+  var faixaMesh=fitaTecido([
+   new THREE.Vector3(0.27,0.52,0.16),new THREE.Vector3(0.26,0.44,0.26),
+   new THREE.Vector3(0.17,0.32,0.31),new THREE.Vector3(0.03,0.20,0.33),
+   new THREE.Vector3(-0.11,0.08,0.32),new THREE.Vector3(-0.21,-0.04,0.29),
+   new THREE.Vector3(-0.27,-0.14,0.26),new THREE.Vector3(-0.29,-0.20,0.24)],
+   [[0,0.20],[0.22,0.28],[0.52,0.31],[0.80,0.29],[0.93,0.24],[1,0.15]],faixaMat);
+  tronco.add(faixaMesh);
+  var barraFaixa=peca(tronco,new THREE.BoxGeometry(0.30,0.05,0.02),ouro,-0.235,-0.09,0.29);
+  barraFaixa.rotation.z=0.62; // barra dourada atravessando a faixa vermelha
+  var drapeOmbro=fitaTecido([
+   new THREE.Vector3(0.26,0.44,0.24),new THREE.Vector3(0.28,0.52,0.06),
+   new THREE.Vector3(0.27,0.46,-0.16),new THREE.Vector3(0.24,0.32,-0.26)],
+   [[0,0.21],[0.5,0.23],[1,0.21]],faixaMat);
+  tronco.add(drapeOmbro);
+  var faixaCostas=fitaTecido([
+   new THREE.Vector3(0.28,0.10,0.28),new THREE.Vector3(0.32,-0.15,0.38),
+   new THREE.Vector3(0.33,-0.40,0.42),new THREE.Vector3(0.31,-0.62,0.41),
+   new THREE.Vector3(0.28,-0.80,0.39),new THREE.Vector3(0.26,-0.88,0.37)],
+   [[0,0.22],[0.30,0.25],[0.58,0.24],[0.82,0.20],[0.95,0.15],[1,0.10]],faixaMat);
+  tronco.add(faixaCostas);
+  var voltaCintura=fitaTecido([
+   new THREE.Vector3(-0.30,0.02,0.26),new THREE.Vector3(-0.33,0.0,-0.03),
+   new THREE.Vector3(0,-0.01,-0.30),new THREE.Vector3(0.33,0.01,-0.03),
+   new THREE.Vector3(0.30,0.04,0.27)],
+   [[0,0.22],[0.5,0.21],[1,0.22]],faixaMat,new THREE.Vector3(0,1,0));
+  tronco.add(voltaCintura);
+
+  // ---- corda: 2 voltas + nó + 2 borlas (grupo; pose() balança rotation.z) ----
+  var corda=new THREE.Group();tronco.add(corda);
+  var corda1=new THREE.Mesh(new THREE.TorusGeometry(0.35,0.03,10,64),cordaMat);
+  corda1.rotation.x=Math.PI/2;corda1.scale.set(1,0.86,1);corda1.position.y=-0.08;corda.add(corda1);
+  var corda2=new THREE.Mesh(new THREE.TorusGeometry(0.345,0.021,10,64),cordaMat);
+  corda2.rotation.x=Math.PI/2;corda2.scale.set(1,0.86,1);corda2.position.y=-0.115;corda.add(corda2);
+  var no=esf(0.06,cordaMat,1.15,0.80,0.70);no.position.set(0.14,-0.10,0.30);corda.add(no);
   [-0.03,0.05].forEach(function(dx){
-   peca(tronco,new THREE.CylinderGeometry(0.018,0.018,0.3,6),corda,0.14+dx,-0.28,0.31);
-   peca(tronco,new THREE.ConeGeometry(0.045,0.12,7),corda,0.14+dx,-0.47,0.31);
+   var fio=cil(0.018,0.018,0.3,cordaMat,6);fio.position.set(0.14+dx,-0.28,0.31);corda.add(fio);
+   var borla=new THREE.Mesh(new THREE.ConeGeometry(0.045,0.12,7),cordaMat);
+   borla.rotation.x=Math.PI;borla.position.set(0.14+dx,-0.47,0.31);corda.add(borla);
   });
-  // cabeça: rosto, cabelo ondulado, barba
+
+  // ---- cabeça v9: tudo dentro de um grupo em escala 1.78, para portar
+  // as coordenadas do Test v9 sem reescrever nenhuma — rosto oval
+  // esculpido, nariz em grupo, olhos amendoados, boca serena, bigode e
+  // barba em mechas, cabelo com casca MAIOR que a cabeça + mechas ----
   var cabeca=new THREE.Group();cabeca.position.set(0,0.62,0);tronco.add(cabeca);
-  peca(cabeca,new THREE.SphereGeometry(0.21,18,14),pele,0,0.14,0);
-  var nariz=new THREE.Group();nariz.position.set(0,0.1,0.19);cabeca.add(nariz);
-  peca(nariz,new THREE.BoxGeometry(0.05,0.12,0.05),pele,0,0.03,0);
-  peca(nariz,new THREE.SphereGeometry(0.035,8,7),pele,0,-0.04,0.02);
-  [-1,1].forEach(function(l){peca(nariz,new THREE.SphereGeometry(0.02,8,7),pele,0.035*l,-0.05,0.01);}); // ponte + ponta + asas
+  var HC0=new THREE.Group();HC0.scale.setScalar(1.78);HC0.position.y=-0.053;cabeca.add(HC0);
+  var pescocoG=new THREE.Group();HC0.add(pescocoG);
+  var HC=new THREE.Group();HC.position.set(0,0.030,0);HC0.add(HC);
+
+  // pescoço afunilado que funde nos ombros
+  (function(){
+   var perfil=[[0.092,-0.175],[0.078,-0.125],[0.062,-0.070],[0.054,-0.020],
+    [0.051,0.025],[0.054,0.062],[0.050,0.085]]
+    .map(function(p){return new THREE.Vector2(p[0],p[1]);});
+   var pescoco=new THREE.Mesh(new THREE.LatheGeometry(perfil,32),pele);
+   pescoco.scale.z=0.88;pescoco.position.z=-0.004;pescocoG.add(pescoco);
+   var pomo=esf(0.014,pele,0.85,0.72,0.52);
+   pomo.position.set(0,-0.014,0.043);pescocoG.add(pomo);
+   [-1,1].forEach(function(lado){
+    var trap=esf(0.054,pele,1.35,0.44,0.78);
+    trap.position.set(lado*0.080,-0.128,-0.012);
+    trap.rotation.z=lado*-0.42;pescocoG.add(trap);
+   });
+  })();
+
+  // rosto oval esculpido: testa suave, maçãs, mandíbula que afina
+  var rostoGeo=(function(){
+   var g=new THREE.SphereGeometry(0.118,40,28),pos=g.attributes.position;
+   function ss(a,b,x){var t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
+   for(var i=0;i<pos.count;i++){
+    var x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+    var nx=x/0.118,ny=y/0.118,nz=z/0.118;
+    var largura=0.90+0.055*Math.exp(-Math.pow((ny+0.04)/0.30,2))
+     -0.24*ss(-0.22,-0.95,ny)+0.015*ss(0.45,0.95,ny);
+    x*=largura;
+    z*=0.94-0.05*ss(0,-0.9,ny);
+    if(nz>0.15){
+     z+=0.0038*Math.exp(-Math.pow((ny-0.32)/0.15,2))*nz;
+     z-=0.0036*Math.exp(-Math.pow((Math.abs(nx)-0.33)/0.19,2))
+      *Math.exp(-Math.pow((ny-0.17)/0.14,2))*nz;
+     z+=0.0042*Math.exp(-Math.pow((Math.abs(nx)-0.56)/0.23,2))
+      *Math.exp(-Math.pow((ny+0.04)/0.23,2))*nz;
+     z-=0.0022*Math.exp(-Math.pow((ny+0.36)/0.12,2))*nz;
+     if(ny<-0.74)z+=0.006*ss(-0.74,-1,ny)*nz;
+     if(ny>0.40)z*=0.975;
+    }
+    if(ny<0)y*=1.08;
+    pos.setXYZ(i,x,y,z);
+   }
+   g.computeVertexNormals();return g;
+  })();
+  var rosto=new THREE.Mesh(rostoGeo,pele);
+  rosto.scale.set(0.94,1.13,1);rosto.position.y=0.082;HC.add(rosto);
   [-1,1].forEach(function(lado){
-   peca(cabeca,new THREE.SphereGeometry(0.034,8,7),material(0x2b1a10),0.075*lado,0.18,0.19); // olhos maiores (v1.10)
-   var sobrancelha=peca(cabeca,new THREE.BoxGeometry(0.09,0.02,0.02),cabelo,0.075*lado,0.245,0.2);
-   sobrancelha.rotation.z=-0.12*lado;
-   peca(cabeca,new THREE.SphereGeometry(0.045,8,7),pele,0.21*lado,0.13,0);
+   var orelha=esf(0.025,pele,0.36,0.86,0.60);
+   orelha.position.set(lado*0.092,0.066,-0.004);HC.add(orelha);
+   var orelhaInt=esf(0.015,peleS,0.28,0.68,0.48);
+   orelhaInt.position.set(lado*0.097,0.066,-0.002);HC.add(orelhaInt);
+   HC.add(tubo([new THREE.Vector3(lado*0.098,0.082,0.006),
+    new THREE.Vector3(lado*0.101,0.066,-0.004),
+    new THREE.Vector3(lado*0.097,0.050,-0.002)],0.0028,peleS));
   });
-  var boca=peca(cabeca,new THREE.BoxGeometry(0.09,0.018,0.02),material(0x9a5a44),0,0.015,0.2);
-  boca.rotation.x=0.15;
-  var topo=peca(cabeca,new THREE.SphereGeometry(0.23,18,14),cabelo,0,0.22,-0.035);
-  topo.scale.set(1,0.92,1);
+
+  // nariz reto: glabela, ponte, dorso, ponta, asas, narinas, columela
+  (function(){
+   var glabela=esf(0.0135,pele,1.25,0.72,0.52);
+   glabela.position.set(0,0.114,0.099);HC.add(glabela);
+   var ponte=cil(0.0126,0.0126,0.042,pele,10);
+   ponte.position.set(0,0.086,0.105);ponte.rotation.x=0.09;ponte.scale.set(0.92,1,0.82);HC.add(ponte);
+   var dorso=esf(0.0138,pele,0.86,1.72,0.60);
+   dorso.position.set(0,0.076,0.106);dorso.rotation.x=0.08;HC.add(dorso);
+   [-1,1].forEach(function(lado){
+    var parede=esf(0.0115,pele,0.62,1.85,0.62);
+    parede.position.set(lado*0.0105,0.074,0.101);parede.rotation.x=0.08;
+    parede.rotation.z=lado*0.10;HC.add(parede);
+   });
+   var supraponta=esf(0.0118,pele,0.94,0.72,0.80);
+   supraponta.position.set(0,0.056,0.110);HC.add(supraponta);
+   var ponta=esf(0.0142,pele,1.10,0.86,0.96);
+   ponta.position.set(0,0.045,0.115);HC.add(ponta);
+   var columela=esf(0.0068,pele,0.78,1.20,0.78);
+   columela.position.set(0,0.033,0.109);HC.add(columela);
+   [-1,1].forEach(function(lado){
+    var asa=esf(0.0112,pele,1.14,0.88,0.96);
+    asa.position.set(lado*0.0162,0.038,0.107);asa.rotation.y=lado*0.38;HC.add(asa);
+    var asaTopo=esf(0.0078,pele,0.90,0.62,0.74);
+    asaTopo.position.set(lado*0.0148,0.045,0.103);HC.add(asaTopo);
+    var narina=esf(0.0064,narinaMat,1.38,0.62,0.72);
+    narina.position.set(lado*0.0088,0.0318,0.1150);narina.rotation.z=lado*-0.28;HC.add(narina);
+   });
+   var filtro=esf(0.0072,peleS,0.52,1.1,0.40);
+   filtro.position.set(0,0.022,0.103);HC.add(filtro);
+  })();
+
+  // olhos amendoados, serenos, simétricos, olhando para frente
   [-1,1].forEach(function(lado){
-   for(var k=0;k<3;k++){
-    var mecha=peca(cabeca,new THREE.CylinderGeometry(0.055,0.04,0.52,7),cabelo,
-     lado*(0.19+k*0.015),-0.08-k*0.03,-0.03-k*0.035);
-    mecha.rotation.z=lado*0.1;
-    mecha.rotation.x=0.08*k;
+   var cx=lado*0.0395,cy=0.1080;
+   var olhoG=new THREE.Group();olhoG.position.set(cx,cy,0);HC.add(olhoG);
+   var cavidade=esf(0.0200,peleS,1.46,0.78,0.30);
+   cavidade.position.set(0,0.001,0.094);cavidade.rotation.y=lado*-0.10;olhoG.add(cavidade);
+   var branco=esf(0.0184,brancoOlho,1.42,0.74,0.42);
+   branco.position.set(0,0,0.0985);branco.rotation.y=lado*-0.08;olhoG.add(branco);
+   var iris=new THREE.Mesh(new THREE.CircleGeometry(0.0119,24),irisMat);
+   iris.position.set(0,-0.0004,0.1078);olhoG.add(iris);
+   var pupila=new THREE.Mesh(new THREE.CircleGeometry(0.0052,20),pupilaMat);
+   pupila.position.set(0,-0.0004,0.1086);olhoG.add(pupila);
+   var brilho=esf(0.0027,brilhoOlho,1,1,0.5);
+   brilho.position.set(-0.0038,0.0040,0.1083);olhoG.add(brilho);
+   var caruncula=esf(0.0032,material(0xc98a72,{roughness:0.55}),1,0.75,0.5);
+   caruncula.position.set(-lado*0.0215,-0.0012,0.100);olhoG.add(caruncula);
+   var palpebra=esf(0.0172,pele,1.52,0.34,0.36);
+   palpebra.position.set(0,0.0134,0.0964);palpebra.rotation.y=lado*-0.08;olhoG.add(palpebra);
+   var palpebraBaixo=esf(0.0152,pele,1.42,0.30,0.30);
+   palpebraBaixo.position.set(0,-0.0106,0.0968);palpebraBaixo.rotation.y=lado*-0.08;olhoG.add(palpebraBaixo);
+   olhoG.add(tubo([new THREE.Vector3(-lado*0.0272,0.0006,0.0995),
+    new THREE.Vector3(-lado*0.0165,0.0078,0.1052),
+    new THREE.Vector3(-lado*0.004,0.0106,0.1074),
+    new THREE.Vector3(lado*0.010,0.0102,0.1060),
+    new THREE.Vector3(lado*0.021,0.0066,0.1022),
+    new THREE.Vector3(lado*0.0272,0.0010,0.0966)],0.0023,cilioMat));
+   // sobrancelha longa e arqueada, cheia na raiz e afilando na cauda
+   var sobraG=new THREE.Group();
+   sobraG.position.set(cx,0.1275,0.1035);sobraG.rotation.y=lado*-0.20;HC.add(sobraG);
+   var sobra=tubo([new THREE.Vector3(-lado*0.029,-0.0024,0.002),
+    new THREE.Vector3(-lado*0.015,0.0026,0.004),
+    new THREE.Vector3(lado*0.002,0.0058,0.003),
+    new THREE.Vector3(lado*0.018,0.0020,0.000),
+    new THREE.Vector3(lado*0.030,-0.0036,-0.004)],0.0044,sobraMat);
+   sobra.scale.z=0.55;sobraG.add(sobra);
+   var sobraFina=tubo([new THREE.Vector3(-lado*0.024,0.0018,0.001),
+    new THREE.Vector3(-lado*0.008,0.0052,0.003),
+    new THREE.Vector3(lado*0.010,0.0046,0.001),
+    new THREE.Vector3(lado*0.025,-0.0008,-0.004)],0.0020,sobraFinaMat);
+   sobraFina.scale.z=0.5;sobraG.add(sobraFina);
+  });
+
+  // boca serena e cheia, livre da barba e do bigode
+  (function(){
+   [-1,1].forEach(function(lado){
+    var lobo=esf(0.0146,labioSup,1.52,0.50,0.60);
+    lobo.position.set(lado*0.0130,0.0134,0.0976);lobo.rotation.z=lado*-0.10;HC.add(lobo);
+    var canto=esf(0.0052,material(0x8a4c38,{roughness:0.58}),1.05,0.62,0.60);
+    canto.position.set(lado*0.0292,0.0104,0.0926);HC.add(canto);
+   });
+   var cupido=esf(0.0062,labioSup,1.15,0.55,0.55);
+   cupido.position.set(0,0.0152,0.0985);HC.add(cupido);
+   var labioInf=esf(0.0156,labioInf,1.70,0.66,0.62);
+   labioInf.position.set(0,0.0018,0.0976);HC.add(labioInf);
+   HC.add(tubo([new THREE.Vector3(-0.0292,0.0116,0.0946),
+    new THREE.Vector3(-0.0145,0.0074,0.1016),
+    new THREE.Vector3(-0.004,0.0094,0.1030),
+    new THREE.Vector3(0.004,0.0094,0.1030),
+    new THREE.Vector3(0.0145,0.0074,0.1016),
+    new THREE.Vector3(0.0292,0.0116,0.0946)],0.0020,linhaBoca));
+  })();
+
+  // bigode varrido em mechas finas ligando na barba, sem cobrir a boca
+  [-1,1].forEach(function(lado){
+   for(var f=0;f<3;f++){
+    var bigode=mechaMacia(0.028+f*0.005,0.013-f*0.0015,lado*(2.1+f*1.3),
+     matsBarba[(f+1)%5],lado*0.012,0.004,0.0026);
+    bigode.position.set(lado*(0.003+f*0.007),0.033-f*0.002,0.098-f*0.002);
+    bigode.rotation.z=lado*(1.28-f*0.22);bigode.rotation.y=lado*-0.14;HC.add(bigode);
    }
   });
-  var costas=peca(cabeca,new THREE.BoxGeometry(0.34,0.62,0.1),cabelo,0,-0.12,-0.17);
-  costas.rotation.x=0.06;
-  var barba=peca(cabeca,new THREE.SphereGeometry(0.16,14,11),cabelo,0,-0.03,0.1);
-  barba.scale.set(0.88,1.05,0.72); // barba afinada, sem cobrir a boca (v1.10)
-  var queixo=peca(cabeca,new THREE.ConeGeometry(0.1,0.3,10),cabelo,0,-0.24,0.1);
-  queixo.rotation.x=Math.PI;
-  // braços articulados com mão detalhada (palma, dedos, polegar)
+
+  // barba curta e cheia seguindo a mandíbula, em mechas — sem bloco escuro
+  (function(){
+   var fundoGeo=new THREE.SphereGeometry(0.100,32,24);
+   var pos=fundoGeo.attributes.position;
+   for(var i=0;i<pos.count;i++){
+    var x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+    var teto=-0.048+Math.pow(Math.abs(x)/0.082,2)*0.078;
+    if(z>-0.02&&y>teto){
+     var f=0.78;pos.setXYZ(i,x*f,y*f-0.014,z*f);
+    }
+   }
+   fundoGeo.computeVertexNormals();
+   var fundo=new THREE.Mesh(fundoGeo,barbaEscura);
+   fundo.scale.set(0.70,0.50,0.67);fundo.position.set(0,-0.033,-0.005);HC.add(fundo);
+   for(var camada=0;camada<3;camada++){
+    var n=23-camada*3;
+    for(var k=0;k<n;k++){
+     var a=(k/(n-1)-0.5)*2.30;
+     var centro=Math.cos(a),ladoA=Math.sin(a);
+     var comp=(0.028+centro*0.026+((k*29+camada*13)%7)*0.0018)*(1-camada*0.07);
+     var mecha=mechaMacia(comp,0.031-camada*0.002,k*1.37+camada*2.4,
+      matsBarba[(k+camada)%5],ladoA*0.008,0.010,0.0034);
+     mecha.position.set(ladoA*(0.068-camada*0.004),
+      -0.042+Math.abs(ladoA)*0.054-camada*0.004,
+      centro*(0.070-camada*0.003)+0.014+camada*0.006);
+     mecha.rotation.y=a*0.80;mecha.rotation.x=0.10+centro*0.08;HC.add(mecha);
+    }
+   }
+   [-0.020,-0.010,0,0.010,0.020].forEach(function(dx,i){
+    var ponta=mechaMacia(0.058-Math.abs(dx)*0.55,0.029,i*2.2,matsBarba[i%5],dx*0.35,0.013,0.004);
+    ponta.position.set(dx,-0.042,0.078-Math.abs(dx)*0.35);
+    ponta.rotation.x=0.15;HC.add(ponta);
+   });
+   [-1,1].forEach(function(lado){
+    for(var f2=0;f2<4;f2++){
+     var cost=mechaMacia(0.118-f2*0.011,0.026,f2*1.9+lado,matsBarba[f2%5],
+      lado*0.003,0.006,0.005);
+     cost.position.set(lado*(0.088-f2*0.004),0.078-f2*0.008,0.034-f2*0.013);
+     cost.rotation.y=lado*(0.55-f2*0.10);HC.add(cost);
+    }
+   });
+  })();
+
+  // cabelo: casca MAIOR que a cabeça cobrindo o topo inteiro, sem vão
+  // de pele; risca ao meio; mechas estreitas onduladas na frente,
+  // laterais e costas caindo até o peito/meio das costas
+  (function(){
+   var cascaGeo=new THREE.SphereGeometry(0.119,40,28);
+   var pos=cascaGeo.attributes.position;
+   function ss2(a,b,x){var t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
+   for(var i=0;i<pos.count;i++){
+    var x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+    var nx=x/0.119,ny=y/0.119,nz=z/0.119;
+    var linha;
+    if(nz>=0)linha=-0.10+0.92*Math.pow(nz,1.35)+0.07*Math.max(0,1-Math.abs(nx)/0.38)*Math.pow(nz,2);
+    else linha=-0.10+0.58*nz;
+    if(nz>0.15)linha+=Math.sin(nx*15.0+nz*7.0)*0.028+Math.sin(nx*31.0)*0.012;
+    var emerge=ss2(linha-0.20,linha+0.045,ny);
+    var escala=0.74+0.26*emerge;
+    x*=escala;y*=escala;z*=escala;
+    var sulco=(Math.sin(Math.atan2(nx,Math.max(ny,0.10))*11.0+nz*2.4)*0.0026
+     +Math.sin(nx*26.0-nz*7.0+ny*4.0)*0.0013)*emerge;
+    var r=Math.hypot(x,y,z)||1;
+    x+=x/r*sulco;y+=y/r*sulco;z+=z/r*sulco;
+    if(ny>0.72)y-=0.0045*(ny-0.72)/0.28*emerge;
+    pos.setXYZ(i,x,y,z);
+   }
+   cascaGeo.computeVertexNormals();
+   var casca=new THREE.Mesh(cascaGeo,cabelo);
+   casca.scale.set(0.962,1.145,1.018);casca.position.set(0,0.088,-0.010);HC.add(casca);
+   var risca=esf(0.026,cabeloEscuro,0.15,0.10,2.10);
+   risca.position.set(0,0.2175,0.006);risca.rotation.x=0.16;HC.add(risca);
+  })();
+  // mechas varrendo da risca ao meio, da testa até a nuca
+  [-1,1].forEach(function(lado){
+   for(var f=0;f<9;f++){
+    var t=f/8;
+    var topo=mechaMacia(0.46+((f*41)%9)*0.011,0.044,f*0.72+lado*0.7,matsFios[f%5],
+     lado*-0.050,-0.012-t*0.018,0.027,lado*0.052,0.010);
+    topo.position.set(lado*(0.004+t*0.036),0.224-t*t*0.040,0.052-t*0.138);
+    topo.rotation.z=lado*(0.42-t*0.20);
+    topo.rotation.y=lado*(0.08+t*0.60);HC.add(topo);
+   }
+  });
+  // mechas da linha do cabelo emoldurando a testa e as têmporas
+  [-1,1].forEach(function(lado){
+   for(var f=0;f<6;f++){
+    var t=f/5;
+    var frente=mechaMacia(0.43-t*0.020+((f*31)%7)*0.010,0.040,f*0.75+lado*0.5,
+     matsFios[(f+2)%5],lado*-0.036,-0.010,0.028,lado*0.046,0.010);
+    frente.position.set(lado*(0.054+t*0.040),0.210-t*0.048,0.046-t*0.038);
+    frente.rotation.z=lado*(0.32-t*0.16);
+    frente.rotation.y=lado*(0.05+t*0.45);HC.add(frente);
+   }
+  });
+  // laterais: mechas estreitas em camadas ao redor da cabeça
+  [-1,1].forEach(function(lado){
+   for(var camada=0;camada<2;camada++){
+    for(var f=0;f<9;f++){
+     var t=f/8;
+     var phi=0.34+t*2.26;
+     var grupo=mechaMacia(0.395+((f*37+camada*17)%11)/10*0.095,
+      0.033-(f%3)*0.002,f*0.85+lado*1.1+camada*1.7,matsFios[(f+camada)%5],
+      0,-0.030-t*0.008,0.036,0,0.010-camada*0.004);
+     grupo.position.set(
+      lado*(0.090+camada*0.007)*Math.sin(phi),
+      0.192-Math.sin(phi)*0.034-camada*0.010,
+      0.095*Math.cos(phi)-0.012+camada*0.004);
+     grupo.rotation.y=lado*phi*0.94;
+     grupo.rotation.z=lado*0.02;HC.add(grupo);
+    }
+   }
+   for(var s2=0;s2<7;s2++){
+    var t2=s2/6,phi2=0.52+t2*1.95;
+    var fino=mechaMacia(0.42+((s2*53)%10)/10*0.075,0.015,s2*2.9+lado,
+     matsFios[(s2+1)%5],0,-0.026-t2*0.008,0.020,0,0.012);
+    fino.position.set(lado*0.100*Math.sin(phi2),0.184-Math.sin(phi2)*0.030,
+     0.100*Math.cos(phi2)-0.010);
+    fino.rotation.y=lado*phi2*0.94;
+    fino.rotation.z=lado*0.015;HC.add(fino);
+   }
+  });
+  // costas: mechas onduladas escalonadas até o meio das costas
+  var cabeloCostas=new THREE.Group();
+  cabeloCostas.position.set(0,0.132,-0.098);HC.add(cabeloCostas);
+  (function(){
+   for(var camada=0;camada<2;camada++){
+    for(var i=0;i<10;i++){
+     var x=(i/9-0.5)*(0.172-camada*0.018);
+     var mecha=mechaMacia(0.49+Math.cos(x*7)*0.035+((i*31+camada*13)%7)*0.011,
+      0.040,i*0.85+camada*1.6,matsFios[(i+camada)%5],x*0.30,-0.018,0.026,0,0.011-camada*0.004);
+     mecha.position.set(x,0.016-camada*0.014,-Math.abs(x)*0.24+camada*0.008);
+     mecha.rotation.y=-x*1.25;cabeloCostas.add(mecha);
+    }
+   }
+  })();
+
+  // ---- braços v9: manga larga de sino até o pulso, mão alongada com
+  // palma, 4 dedos em 3 falanges com juntas e unhas, polegar oposto ----
   function mao(lado){
    var g=new THREE.Group();
-   peca(g,new THREE.BoxGeometry(0.11,0.13,0.045),pele,0,-0.05,0);
+   var punho=new THREE.Mesh(new THREE.TorusGeometry(0.094,0.008,10,32),tunicaSombra);
+   punho.rotation.x=Math.PI/2;punho.position.y=0.012;g.add(punho);
+   var interior=new THREE.Mesh(new THREE.CircleGeometry(0.088,24),
+    material(0xbfae8e,{roughness:0.95,side:THREE.DoubleSide}));
+   interior.rotation.x=Math.PI/2;interior.position.y=0.006;g.add(interior);
+   var pulsoM=new THREE.Mesh(membroGeo(0.027,0.030),pele);
+   pulsoM.scale.y=0.075;pulsoM.scale.z=0.82;pulsoM.position.y=0.012;g.add(pulsoM);
+   var palma=esf(0.044,pele,0.80,1.32,0.40);
+   palma.position.set(0,-0.072,0.002);g.add(palma);
+   var dorsoMao=esf(0.038,pele,0.86,1.22,0.36);
+   dorsoMao.position.set(0,-0.068,0.012);g.add(dorsoMao);
+   var tenar=esf(0.026,pele,0.78,1.25,0.62);
+   tenar.position.set(lado*-0.026,-0.062,0.010);tenar.rotation.z=lado*0.35;g.add(tenar);
+   var hipotenar=esf(0.022,pele,0.70,1.20,0.55);
+   hipotenar.position.set(lado*0.028,-0.070,0.008);g.add(hipotenar);
+   var comprimentos=[0.078,0.090,0.084,0.064];
+   var raios=[0.0126,0.0130,0.0126,0.0112];
    for(var d=0;d<4;d++){
-    var dedo=peca(g,new THREE.CylinderGeometry(0.016,0.014,0.11,6),pele,
-     -0.04+d*0.027,-0.16,0);
-    dedo.rotation.x=0.12;
+    var bx=-0.0345+d*0.023;
+    var dedoG=new THREE.Group();
+    dedoG.position.set(bx,-0.122-Math.abs(d-1.5)*0.004,0.006);
+    dedoG.rotation.z=(d-1.5)*0.075;
+    dedoG.rotation.x=0.06;
+    g.add(dedoG);
+    var junta=esf(raios[d]*1.12,pele,1,0.9,0.92);dedoG.add(junta);
+    var y=0,curva=0.05;
+    var fracoes=[0.42,0.33,0.25];
+    for(var seg=0;seg<3;seg++){
+     var comp=comprimentos[d]*fracoes[seg];
+     var falange=cil(raios[d]*(1-seg*0.13)*0.92,raios[d]*(1-seg*0.13)*0.85,comp*0.82+raios[d],pele,8);
+     falange.scale.z=0.88;
+     falange.position.set(0,y-comp/2,Math.sin(curva)*comp*0.4);
+     falange.rotation.x=curva;
+     dedoG.add(falange);
+     if(seg<2){
+      var junta2=esf(raios[d]*(0.98-seg*0.12),pele,1,0.88,0.9);
+      junta2.position.set(0,y-comp,Math.sin(curva)*comp*0.8);
+      dedoG.add(junta2);
+     }
+     y-=comp;curva+=0.10;
+    }
+    var unha=esf(0.0082,unhaMat,0.82,1.25,0.34);
+    unha.position.set(0,y+0.010,0.0105);
+    unha.rotation.x=0.28;
+    dedoG.add(unha);
+    var pontaDedo=esf(raios[d]*0.80,pele,0.95,1.05,0.9);
+    pontaDedo.position.set(0,y+0.002,0.004);
+    dedoG.add(pontaDedo);
    }
-   var polegar=peca(g,new THREE.CylinderGeometry(0.018,0.015,0.09,6),pele,
-    0.07*lado,-0.08,0.01);
-   polegar.rotation.z=-0.7*lado;
+   // polegar oposto, afastado da palma, com unha
+   var polegarG=new THREE.Group();
+   polegarG.position.set(lado*-0.038,-0.058,0.014);
+   polegarG.rotation.z=lado*-0.58;
+   polegarG.rotation.x=-0.18;
+   polegarG.rotation.y=lado*0.25;
+   g.add(polegarG);
+   var metacarpo=cil(0.0150*0.92,0.0150*0.85,0.032+0.015,pele,8);
+   metacarpo.scale.z=0.85;metacarpo.position.y=-0.024;polegarG.add(metacarpo);
+   var juntaP=esf(0.0125,pele,1,0.9,0.9);juntaP.position.y=-0.050;polegarG.add(juntaP);
+   var falangeP=cil(0.0126*0.92,0.0126*0.85,0.030+0.0126,pele,8);
+   falangeP.scale.z=0.86;falangeP.position.set(0,-0.072,0.004);falangeP.rotation.x=0.14;
+   polegarG.add(falangeP);
+   var unhaP=esf(0.0088,unhaMat,0.85,1.2,0.34);
+   unhaP.position.set(0,-0.088,0.011);unhaP.rotation.x=0.3;polegarG.add(unhaP);
    return g;
   }
   function braco(lado){
    var ombro=new THREE.Group();
    ombro.position.set(0.34*lado,0.42,0);tronco.add(ombro);
-   var manga=peca(ombro,new THREE.CylinderGeometry(0.13,0.16,0.42,10),tunica,0.03*lado,-0.18,0);
-   manga.rotation.z=0.1*lado;
-   peca(ombro,new THREE.CylinderGeometry(0.075,0.065,0.4,8),pele,0.05*lado,-0.34,0);
+   var ombroCap=esf(0.14,tunica,1.0,0.75,0.9);ombroCap.position.set(0,0.02,0);ombro.add(ombroCap);
+   var mangaCima=new THREE.Mesh(mangaGeo(
+    [[0.13,0.05],[0.135,-0.15],[0.14,-0.30],[0.15,-0.45],[0.155,-0.54]],0.004),tunica);
+   ombro.add(mangaCima);
    var cotovelo=new THREE.Group();
    cotovelo.position.set(0.06*lado,-0.54,0);ombro.add(cotovelo);
-   peca(cotovelo,new THREE.CylinderGeometry(0.062,0.052,0.4,8),pele,0,-0.18,0);
+   var cotoveloCap=esf(0.085,tunica,1,0.9,1);cotovelo.add(cotoveloCap);
+   var mangaBaixo=new THREE.Mesh(mangaGeo(
+    [[0.10,0.05],[0.105,-0.12],[0.12,-0.25],[0.14,-0.33],[0.15,-0.38]],0.005),tunica);
+   cotovelo.add(mangaBaixo);
    var pulso=new THREE.Group();pulso.position.set(0,-0.38,0);cotovelo.add(pulso);
    var m=mao(lado);pulso.add(m);
    return {ombro:ombro,cotovelo:cotovelo,pulso:pulso,mao:m};
@@ -640,9 +1207,8 @@ function montar(S,carregando){
   return {raiz:raiz,corpo:corpo,tronco:tronco,cabeca:cabeca,
    pernaE:pernaE,pernaD:pernaD,bracoE:bracoE,bracoD:bracoD,
    paoMao:paoMao,maco:maco,saia:saia,
-   faixa:faixaMesh,faixaCostas:faixaCostas,corda:cintura};
+   faixa:faixaMesh,faixaCostas:faixaCostas,corda:corda};
  }
-
  // Controles padrão: joystick 132, botões na caixa 132
  var pauseBtn=el('button','jfab-pause','❚❚');
  pauseBtn.type='button';pauseBtn.setAttribute('aria-label','Menu Cristão');

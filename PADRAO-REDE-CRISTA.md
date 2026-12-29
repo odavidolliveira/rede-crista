@@ -12,9 +12,32 @@ ele e não quebre o que já está certo nele.
 
 ## Estado atual (atualizar a cada pacote)
 
-- **Publicado: v1.10 oficial** (29/12/2026). Histórico completo em
+- **Publicado: v1.11 oficial** (29/12/2026). Histórico completo em
   "Versão oficial" abaixo. Número do SW/cache é interno, nunca é
   nome de versão.
+- **Subiu junto na v1.11**: **Jesus Test v9 no Fabricando** (David,
+  29/12/2026): a aparência do Personagem Jesus Test v9 entrou no
+  `jogo-fabricando.js` (só `criarJesus` mudou; poses, física Prime,
+  joystick, botões, câmera e Mapa 1 intactos) — rosto oval esculpido,
+  pescoço afunilado, nariz em grupo (ponte + dorso + ponta + asas +
+  narinas + columela), olhos amendoados com íris âmbar, pálpebras,
+  cílios e sobrancelhas, boca serena livre da barba, bigode e barba
+  em mechas, cabelo com casca maior que a cabeça cobrindo o topo
+  inteiro sem mancha careca + mechas onduladas até o peito/meio das
+  costas com risca ao meio, túnica em lathe com dobras verticais até
+  o tornozelo, mangas largas de sino, faixa vermelha com barra
+  dourada e cauda longa até a panturrilha, corda com 2 voltas, nó e
+  borlas, mãos com palma alongada e 4 dedos em falanges com unhas e
+  polegar oposto, pés com 5 dedos e sandálias de tiras. Gramado do
+  Mapa 1 bem mais verde, como no teste (grama #5d9447 do Test).
+  Prime guardado intacto, nada dele mexido. SW interno
+  `rede-crista-v144`.
+  **Falhas conhecidas, sem esconder**: ainda é boneco 3D estilizado,
+  não fotorrealista; cabelo e rosto confirmados só em captura do jogo
+  rodando — o teste no celular do David confirma. A v9 NÃO foi
+  aprovada no teste (o David avaliou o Test em 55% e pediu mais
+  lapidação); se alguma mecha, dobra ou feição parecer errada no jogo
+  rodando, corrige-se esse item, não se baixa o padrão.
 - **Subiu junto na v1.10**: **Combo top — Jesus atual com o ajuste Prime
   no Fabricando** (David, 29/12/2026: "Solta logo mano" — postar agora
   com o que temos, v8, sem esperar a v9): o ajuste Prime que já estava
@@ -292,7 +315,7 @@ caminho de outro tipo nem inventa etapa.
 
 ## Modelo do site hoje atual (David, 28/12/2026)
 
-Foto do site como ele está hoje — **publicado v1.10 oficial**
+Foto do site como ele está hoje — **publicado v1.11 oficial**
 (ver "Estado atual"). É o modelo
 que manda: tela/aba nova nasce copiando este desenho, não
 inventando outro. Mudou o site, atualizar esta seção no mesmo
@@ -1318,6 +1341,18 @@ desabilitados, igual antes.
   atualização depois. Falhas conhecidas registradas no "Estado atual"
   acima (careca, cabelo em placas, olhos, barba, nariz, faixa).
   Prime guardado intacto. SW interno `rede-crista-v143`.
+- **v1.11 — 29/12/2026**: **Jesus Test v9 no Fabricando**: aparência do
+  Personagem Jesus Test v9 portada para o `jogo-fabricando.js` (só
+  `criarJesus` + paleta do gramado; poses, física Prime, joystick,
+  botões, câmera e Mapa 1 intactos) — rosto esculpido, nariz em grupo,
+  olhos amendoados com íris, cabelo em mechas sem careca, túnica em
+  lathe com dobras, faixa vermelha com barra dourada e cauda longa,
+  corda com 2 voltas e borlas, mãos com dedos e pés com sandálias de
+  tiras; gramado bem mais verde (grama #5d9447 do Test). Falhas
+  conhecidas registradas no "Estado atual" acima (ainda é boneco 3D
+  estilizado, não fotorrealista; cabelo/rosto só confirmados em
+  captura do jogo rodando, no teste do David). Prime guardado intacto.
+  SW interno `rede-crista-v144`.
 - Próxima: pacote segurado novo — só quando o David mandar
   subir junto.
 
