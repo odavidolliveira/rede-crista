@@ -31,6 +31,9 @@
 //   3. Do Precipício: do centro (0,40) até o precipício (-70,330), ao sul.
 //   O terreno é achatado junto da estrada (como no TerrenoPrime) e o
 //   chão fica de terra batida junto dela (cor por vértice).
+//   v1.24 AC (29/12/2026): faixa de terra batida mais larga (8 m, visível
+//   de longe como rota) e luz de filme só em cor por vértice — topo das
+//   colinas quente, encosta norte e barrancos frios (ver construir).
 //
 // CÉU AZUL: o céu é o do artefato (esfera em degradê azul, já no jogo e
 // seguindo a câmera) — aqui só se acrescentam nuvens e sol em sprite,
@@ -42,7 +45,8 @@
 //   var nz = NazarePrime.construir(THREE, cena, {texSuave: texSuave});
 //   var h = NazarePrime.altura(x, z);          // altura do chão
 //   var d = NazarePrime.distEstrada(x, z);     // distância à estrada-mãe
-//   // a cada quadro: nz.atualizar(dt, tempo, vento);
+//   // a cada quadro: nz.atualizar(dt, tempo, vento, J.x, J.z);
+//   // a cada passo: nz.grama.passo(J.x, J.z, forca); // grama abre e volta
 //   // para sair da cidade: nz.remover(cena); (descarrega, não pesa)
 // ============================================================================
 (function (global) {
@@ -176,7 +180,8 @@
     var pos = geo.attributes.position;
     var cores = new Float32Array(pos.count * 3);
     var cor = new THREE.Color(), verde = new THREE.Color(), terra = new THREE.Color(0x8a6b46),
-      pedra = new THREE.Color(0x8d8578);
+      pedra = new THREE.Color(0x8d8578),
+      frio = new THREE.Color(0x6d8296), topoQuente = new THREE.Color(0xcfa96b);
     var rndC = rndSemente(777);
     var hMin = 999, hMax = -999, declMax = 0;
     for (var i = 0; i < pos.count; i++) {
@@ -192,8 +197,19 @@
         0.28 + rndC() * 0.07 + h * 0.0015);
       cor.copy(verde);
       var dE = distEstrada(x, z);
-      if (dE < 5) cor.lerp(terra, 1 - suave(2.5, 5, dE));
+      // v1.24 AC — rota legível de longe: terra batida até 8 m da estrada
+      // (antes 5 m), cheia até 4 m; sem árvore, sem bicho, sem estrutura.
+      if (dE < 8) cor.lerp(terra, 1 - suave(4, 8, dE));
       if (dec > 0.5 || z > 300) cor.lerp(pedra, clamp((dec - 0.5) * 1.6, 0, 0.8));
+      // v1.24 AC — luz de filme no chão (só cor por vértice, sem pesar):
+      // topo das colinas quente (sol), encosta norte e barrancos frios
+      // (sombra), como o dentro/fora do AC. O céu continua azul.
+      if (h > 14) cor.lerp(topoQuente, clamp((h - 14) * 0.05, 0, 0.22));
+      if (z < -180) cor.lerp(frio, suave(-180, -320, z) * 0.20);
+      var b1 = Math.abs(x - (-120 + 40 * Math.sin(z * 0.01)));
+      var b2 = Math.abs(z - (120 + 30 * Math.sin(x * 0.012)));
+      var bM = Math.min(b1, b2);
+      if (bM < 9) cor.lerp(frio, (1 - suave(4, 9, bM)) * 0.18);
       cores[i * 3] = cor.r; cores[i * 3 + 1] = cor.g; cores[i * 3 + 2] = cor.b;
     }
     geo.setAttribute('color', new THREE.BufferAttribute(cores, 3));
@@ -241,7 +257,7 @@
     };
     return {
       grupo: grupo, grama: grama, stats: stats,
-      atualizar: function (dt, tempo, vento) { grama.atualizar(dt, tempo, vento); },
+      atualizar: function (dt, tempo, vento, peX, peZ) { grama.atualizar(dt, tempo, vento, peX, peZ); },
       remover: function (c) {
         c.remove(grupo);
         geo.dispose(); chao.material.dispose();
@@ -268,11 +284,20 @@
     mat.onBeforeCompile = function (shader) {
       shader.uniforms.uTempo = { value: 0 };
       shader.uniforms.uVento = { value: 0 };
+      shader.uniforms.uPassoX = { value: 0 };
+      shader.uniforms.uPassoZ = { value: 0 };
+      shader.uniforms.uPassoT = { value: -99 };
+      shader.uniforms.uPassoF = { value: 0 };
+      shader.uniforms.uPeX = { value: 0 };
+      shader.uniforms.uPeZ = { value: 0 };
+      shader.uniforms.uPeF = { value: 0 };
       shader.uniforms.uAmp = { value: 0.05 };
       shader.uniforms.uFreq = { value: 1.3 };
       mat.userData.shader = shader;
       shader.vertexShader = 'uniform float uTempo;\nuniform float uVento;\n' +
-        'uniform float uAmp;\nuniform float uFreq;\n' + shader.vertexShader;
+        'uniform float uAmp;\nuniform float uFreq;\n' +
+        'uniform float uPassoX;\nuniform float uPassoZ;\nuniform float uPassoT;\nuniform float uPassoF;\n' +
+        'uniform float uPeX;\nuniform float uPeZ;\nuniform float uPeF;\n' + shader.vertexShader;
       shader.vertexShader = shader.vertexShader.replace(
         '#include <begin_vertex>',
         '#include <begin_vertex>\n' +
@@ -284,6 +309,15 @@
         '    * uAmp + sin(uTempo * uFreq * 2.1 + gFase * 1.7) * uAmp * 0.15;\n' +
         '  transformed.x += gBala * gAlt * gAlt;\n' +
         '  transformed.z += gBala * 0.6 * gAlt * gAlt;\n' +
+        '  float pDist = distance(gPos.xz, vec2(uPassoX, uPassoZ));\n' +
+        '  float pDec = exp(-(uTempo - uPassoT) * 1.6) * exp(-pDist * pDist / 0.45) * uPassoF;\n' +
+        '  vec2 pDir = (gPos.xz - vec2(uPassoX, uPassoZ)) / max(pDist, 0.05);\n' +
+        '  transformed.x += pDir.x * 0.12 * pDec * gAlt;\n' +
+        '  transformed.z += pDir.y * 0.12 * pDec * gAlt;\n' +
+        '  transformed.y *= (1.0 - 0.50 * pDec * gAlt);\n' +
+        '  float peDist = distance(gPos.xz, vec2(uPeX, uPeZ));\n' +
+        '  float pe = exp(-peDist * peDist / 0.12) * uPeF;\n' +
+        '  transformed.y *= (1.0 - 0.45 * pe * gAlt);\n' +
         '#endif\n'
       );
     };
@@ -297,7 +331,7 @@
     while (plantadas < total && tentativas++ < total * 20) {
       var x = -METADE + rnd() * TAM;
       var z = -METADE + rnd() * TAM;
-      if (distEstrada(x, z) < 2.5) continue; // fora da estrada-mãe
+      if (distEstrada(x, z) < 4) continue; // fora da estrada-mãe (faixa de terra v1.24 AC)
       var y = altura(x, z);
       var esc = 0.7 + rnd() * 0.7;
       e.set((rnd() - 0.5) * 0.25, rnd() * Math.PI * 2, (rnd() - 0.5) * 0.25);
@@ -316,9 +350,15 @@
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     grupo.add(mesh);
     // Vento com a mola Prime (k=18, c=5): rajada não dá tranco na grama.
-    var estado = { vento: 0, vel: 0 };
-    function atualizar(dt, tempo, vento) {
+    var estado = { vento: 0, vel: 0, tempo: 0,
+      passo: { x: 0, z: 0, t: -99, f: 0 }, pe: { x: 0, z: 0, f: 0 } };
+    // atualizar(dt, tempo, vento, peX, peZ): peX/peZ = posicao de Jesus
+    // (a grama debaixo do pe dele fica amassada enquanto ele esta ali);
+    // passo(x, z, forca) marca o ultimo passo (a grama abre e volta).
+    function atualizar(dt, tempo, vento, peX, peZ) {
       vento = vento || 0;
+      estado.tempo = tempo;
+      if (peX !== undefined) { estado.pe.x = peX; estado.pe.z = peZ; estado.pe.f = 1; }
       if (dt > 0.05) dt = 0.05;
       var acc = -18 * (estado.vento - vento) - 5 * estado.vel;
       estado.vel += acc * dt;
@@ -327,10 +367,18 @@
       if (shader) {
         shader.uniforms.uTempo.value = tempo;
         shader.uniforms.uVento.value = estado.vento;
+        shader.uniforms.uPassoX.value = estado.passo.x;
+        shader.uniforms.uPassoZ.value = estado.passo.z;
+        shader.uniforms.uPassoT.value = estado.passo.t;
+        shader.uniforms.uPassoF.value = estado.passo.f;
+        shader.uniforms.uPeX.value = estado.pe.x;
+        shader.uniforms.uPeZ.value = estado.pe.z;
+        shader.uniforms.uPeF.value = estado.pe.f;
       }
     }
     return {
       mesh: mesh, quantidade: plantadas, atualizar: atualizar,
+      passo: function (x, z, forca) { estado.passo = { x: x, z: z, t: estado.tempo, f: forca || 0.65 }; },
       remover: function () { folhaGeo.dispose(); mat.dispose(); }
     };
   }
