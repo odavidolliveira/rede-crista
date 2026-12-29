@@ -36,16 +36,19 @@
     '.cd-card-mais{border-style:dashed;display:flex;flex-direction:column}',
     '.cd-mais-area{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;background:var(--fundo-suave)}',
     '.cd-mais-circulo{width:76px;height:76px;border-radius:50%;background:var(--primaria);color:var(--sobre-primaria);display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:900;line-height:1;box-shadow:0 6px 16px rgba(0,0,0,.18)}',
-    '.cd-seta{position:absolute;top:38%;z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid var(--borda);background:var(--cartao);color:var(--titulo);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}',
+    '.cd-seta{display:none;position:absolute;top:38%;transform:translateY(-50%);z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid var(--borda);background:var(--cartao);color:var(--titulo);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2);align-items:center;justify-content:center;padding:0}',
+    '@media (hover:hover) and (pointer:fine) and (min-width:769px){.cd-seta{display:flex}}',
     '.cd-seta.esq{left:-4px}.cd-seta.dir{right:-4px}',
-    '.cd-suaves{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}',
-    '.cd-suaves button{flex:1;min-height:44px;border-radius:999px;border:1.5px solid var(--borda);background:transparent;color:var(--titulo);font-size:13.5px;font-weight:800;cursor:pointer;font-family:var(--fonte-app);padding:6px 10px}',
+    '.cd-suaves{display:flex;gap:8px;flex-wrap:nowrap;align-items:stretch;margin-top:12px}',
+    '.cd-suaves button{flex:1 1 0;min-width:0;min-height:44px;border-radius:999px;border:1.5px solid var(--borda);background:transparent;color:var(--titulo);font-size:11.5px;line-height:1.25;font-weight:800;cursor:pointer;font-family:var(--fonte-app);padding:6px 8px;display:flex;align-items:center;justify-content:center;text-align:center}',
     /* Desafios: vitrine igual à biblioteca de jogos */
     '.cd-des-palco{position:relative;height:300px;perspective:900px;overflow:hidden;touch-action:pan-y;cursor:grab;margin-top:6px}',
     '.cd-des-palco:active{cursor:grabbing}',
     '.cd-des-card{position:absolute;left:50%;top:6px;width:min(210px,58vw);margin-left:min(-105px,-29vw);border-radius:18px;overflow:hidden;padding:0;border:2px solid var(--borda);background:var(--cartao);cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.22);transition:transform .35s ease,opacity .35s ease}',
     '.cd-des-card.meio{border-color:var(--destaque)}',
     '.cd-des-card img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}',
+    /* Descrição do desafio: padrão de uma linha só */
+    '.cd-des-info .muted{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '@media (prefers-reduced-motion:reduce){.cd-des-card{transition:none}}'
   ].join('');
   var estilo = document.createElement('style');
@@ -203,16 +206,16 @@
   // ---------- Desafios: só o selecionado embaixo ----------
   var DESAFIOS = [
     { nome: 'Enem bíblico', simbolo: '🎓', cor1: '#123f6e', cor2: '#2e86d6',
-      desc: '66 provas, uma por livro da Bíblia, 30 perguntas cada.',
+      desc: '66 livros, 30 perguntas cada.',
       alvo: 'enem-biblico' },
     { nome: 'Mestre da Palavra', simbolo: '🏆', cor1: '#6e4a12', cor2: '#d6a42e',
-      desc: '10 perguntas por rodada: cada acerto vale 1 ponto.',
+      desc: '10 perguntas por rodada.',
       alvo: 'desafio-conteudo' },
     { nome: 'Leitura — 365 dias', simbolo: '📖', cor1: '#123f2e', cor2: '#2ea36b',
-      desc: 'A Bíblia inteira em 365 dias, com prova e certificado.',
+      desc: 'A Bíblia inteira em um ano.',
       alvo: 'desafio-leitura-card' },
     { nome: 'Compartilhar o app', simbolo: '📣', cor1: '#3b2f63', cor2: '#7c5cd6',
-      desc: 'Chame mais gente pra rede: pescadores de homens.',
+      desc: 'Chame mais gente pra rede.',
       alvo: 'desafio-compartilhar-card' }
   ];
 
@@ -238,7 +241,7 @@
       palco.appendChild(card);
       return card;
     });
-    var info = el('div', 'jogos-giro-info');
+    var info = el('div', 'jogos-giro-info cd-des-info');
     var nome = el('b', '', DESAFIOS[0].nome);
     var desc = el('span', 'muted', DESAFIOS[0].desc);
     info.append(nome, desc);

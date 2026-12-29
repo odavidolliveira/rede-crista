@@ -441,29 +441,27 @@
     return [
       post('ig-seed-feed', 'feed', '',
         '“Eis quão bom e quão suave é que os irmãos vivam em união!”\n— Salmos 133:1\n\n' +
-        'Bem-vindo à Igreja Rede Cristã! Esta é a igreja de exemplo do sistema, ' +
-        'feita para ensinar como tudo funciona.\n\n' +
-        'Aqui é o Feed da igreja: qualquer pessoa pode publicar, dar Amém, ' +
-        'comentar e compartilhar. Na sua igreja de verdade, os pastores cuidam ' +
-        'do feed e podem remover o que não for bom. ❤️‍🔥', capaPadrao()),
+        'Bem-vindo à Igreja Rede Cristã! Esta é a igreja de exemplo, ' +
+        'feita para você aprender como tudo funciona.\n\n' +
+        'No Feed, as ovelhas compartilham a Palavra, testemunhos e ' +
+        'pedidos de oração. Você pode dar Amém, comentar e compartilhar. ' +
+        'Na sua igreja, os pastores cuidam do feed. ❤️‍🔥', capaPadrao()),
       post('ig-seed-feed-ovelha', 'feed', '',
         'Como ser ovelha de uma igreja 🐑\n\n' +
-        'Numa igreja de verdade, aperte o botão Ovelha ' +
-        '(ou o redondo com desenho de ovelha na capa) e pronto: ' +
-        'aprovação na hora, sem esperar ninguém. Você só pode ser ' +
-        'ovelha de uma igreja. Se apertar de novo, ou no botão Sair, ' +
-        'você deixa de ser ovelha. No botão Ovelhas você ' +
-        'vê quem são as ovelhas da igreja.'),
+        'Escolha a sua igreja no carrossel e toque no botão Ovelha. ' +
+        'Entra na hora, sem esperar aprovação. Você é ovelha de uma ' +
+        'igreja só: para trocar, toque em Sair na atual e entre na outra. ' +
+        'No botão Ovelhas você vê quem faz parte da sua igreja.'),
       post('ig-seed-c1', 'comunicado', 'Culto hoje 19:00',
-        'Exemplo de anúncio: venha adorar com a gente. Traga sua Bíblia e um amigo!',
+        'Exemplo de anúncio: culto de adoração hoje às 19h. Traga sua Bíblia e convide um amigo!',
         capaPadrao()),
       post('ig-seed-c2', 'comunicado', 'Escola Bíblica',
-        'Exemplo de anúncio: domingo às 8h30. Um tempo para aprender a Palavra juntos.'),
+        'Exemplo de anúncio: Escola Bíblica domingo às 8h30. Venha aprender a Palavra com a gente.'),
       post('ig-seed-c3', 'comunicado', 'Como funcionam os Anúncios',
-        'Nos Anúncios só os pastores da igreja publicam: culto, escola bíblica, ' +
-        'campanha, pedido de oração. Para criar a sua igreja, toque no ' +
-        'botão Criar igreja embaixo do carrossel. Lá você coloca ' +
-        'nome, capa, endereço, cidade, ministério e os pastores (até 4).')
+        'Nos Anúncios, só os pastores publicam: cultos, Escola Bíblica, ' +
+        'campanhas e avisos da igreja. Toque num anúncio para ler tudo.\n\n' +
+        'Sua igreja ainda não está aqui? Toque em Criar igreja, embaixo ' +
+        'do carrossel, e cadastre o ministério, o endereço e os pastores.')
     ];
   }
   function seed() {
@@ -1144,7 +1142,7 @@
     topo.append(el('span', 'ig-topo-icone', '❤️‍🔥'), el('h2', '', 'Igreja'));
     caixa.appendChild(topo);
     caixa.appendChild(el('p', 'ig-slogan',
-      'Sua igreja na Rede Cristã: feed, anúncios e as ovelhas da sua fé.'));
+      'Encontre uma igreja perto de você. Acompanhe o feed e os anúncios, e seja ovelha da sua igreja.'));
     if (!carregou) { caixa.appendChild(el('p', 'ig-vazio', 'Carregando igrejas…')); return; }
     ligarKmAutomatico();
 
@@ -1278,10 +1276,9 @@
 
     if (ehSistema(igreja)) {
       corpo.appendChild(el('div', 'ig-ensino',
-        '⛪ Esta é a igreja de exemplo do sistema, feita para ensinar ' +
-        'como funciona — principalmente quem está chegando agora. ' +
-        'Olhe o Feed e os Anúncios aqui embaixo e, quando quiser a sua, ' +
-        'toque no botão Criar igreja embaixo do carrossel.'));
+        '⛪ Esta é a igreja de exemplo, para você aprender sem medo de errar. ' +
+        'Toque em Feed, Anúncios e Ovelhas aqui embaixo para ver como é. ' +
+        'Depois, cadastre a sua igreja no botão Criar igreja.'));
     }
 
     if (podeGerenciar(igreja)) {
@@ -1396,16 +1393,15 @@
     var gaveta = el('div', 'ig-gaveta');
     if (ehSistema(igreja)) {
       gaveta.appendChild(el('p', 'ig-vazio',
-        'Essa igreja é só um exemplo. Ser ovelha funciona ' +
-        'nas igrejas de verdade: escolha uma no carrossel ou crie ' +
-        'a sua no card de +.'));
+        'Na igreja de exemplo não tem ovelha. Escolha a sua igreja ' +
+        'no carrossel, ou cadastre a sua no botão Criar igreja.'));
       gaveta.appendChild(botaoRecolher());
       return gaveta;
     }
     var estado = estadoOvelha(igreja);
     if (estado.souOvelha)
       gaveta.appendChild(el('p', 'ig-vazio',
-        '🐑 Esta é a sua igreja. Você é ovelha dela.'));
+        '🐑 Esta é a sua igreja. Você faz parte do rebanho dela.'));
     var lista = [];
     try {
       if (window.RC_SELOS && RC_SELOS.ovelhasDe)
@@ -1413,8 +1409,8 @@
     } catch (e) {}
     if (!lista.length) {
       gaveta.appendChild(el('p', 'ig-vazio',
-        'Ainda não tem ovelha aqui. Aperte o botão Ovelha ' +
-        'e seja a primeira!'));
+        'Ainda não tem ovelha aqui. Toque no botão Ovelha ' +
+        'e seja a primeira a entrar.'));
     }
     // Você primeiro sempre; depois online, depois offline.
     ordenarOvelhas(lista).forEach(function (ovelha) {
@@ -1449,13 +1445,12 @@
       // posta aqui. Sem balao/compositor; so leitura do feed.
       compositorAberto = false;
       gaveta.appendChild(el('div', 'ig-feed-exemplo',
-        'Esta igreja é só um exemplo para ensinar. Aqui não ' +
-        'dá para publicar: crie a sua igreja para postar no ' +
-        'feed dela.'));
+        'Aqui é só para olhar e aprender. Para publicar, ' +
+        'entre no feed da sua igreja.'));
     } else if (!compositorAberto) {
       var balao = el('button', 'ig-balao'); balao.type = 'button';
       balao.append(avatarEl(c ? c.nome : '?', c ? c.foto : ''),
-        el('span', '', 'O que você está pensando?'));
+        el('span', '', 'Compartilhe com a sua igreja…'));
       balao.onclick = function () {
         if (!exigirConta('publicar no feed da igreja')) return;
         compositorAberto = true; fotoPostPendente = ''; renderizar();
@@ -1465,7 +1460,7 @@
     } else {
       var comp = el('div', 'ig-compositor');
       var area = el('textarea'); area.id = 'ig-post-texto';
-      area.placeholder = 'O que você está pensando?';
+      area.placeholder = 'Compartilhe uma palavra, um testemunho ou um pedido de oração…';
       area.maxLength = 2000;
       var arquivo = el('input'); arquivo.type = 'file'; arquivo.accept = 'image/*';
       arquivo.style.display = 'none';
@@ -1509,7 +1504,7 @@
       return p.igreja_id === igreja.id && p.tipo === 'feed';
     });
     if (!lista.length) gaveta.appendChild(el('p', 'ig-vazio',
-      'Ainda não tem publicação aqui. Seja o primeiro a compartilhar a Palavra.'));
+      'Ainda não tem publicação aqui. Compartilhe a primeira palavra com a sua igreja.'));
     lista.forEach(function (post) { gaveta.appendChild(cartaoPost(igreja, post)); });
     gaveta.appendChild(botaoRecolher());
     return gaveta;
@@ -1763,15 +1758,15 @@
     });
     gaveta.appendChild(fileira);
     if (!lista.length)
-      gaveta.appendChild(el('p', 'ig-vazio', 'Ainda não tem anúncio aqui.'));
+      gaveta.appendChild(el('p', 'ig-vazio', 'Ainda não tem anúncio aqui. Os pastores avisam os cultos e eventos neste espaço.'));
     var leitor = leitorAnuncios(igreja, lista);
     if (leitor) gaveta.appendChild(leitor);
     if (podeGerenciar(igreja)) {
       var form = el('div', 'ig-form'); form.id = 'ig-comunicado-form';
       form.style.display = 'none';
       form.appendChild(el('label', '', 'Novo anúncio'));
-      var titulo = el('input'); titulo.placeholder = 'Ex.: Culto hoje 19:00'; titulo.maxLength = 80;
-      var texto = el('textarea'); texto.placeholder = 'Texto do anúncio'; texto.maxLength = 1000;
+      var titulo = el('input'); titulo.placeholder = 'Título — Ex.: Culto hoje às 19h'; titulo.maxLength = 80;
+      var texto = el('textarea'); texto.placeholder = 'Escreva o anúncio: dia, hora, lugar e o convite para as ovelhas…'; texto.maxLength = 1000;
       var arquivo = el('input'); arquivo.type = 'file'; arquivo.accept = 'image/*';
       arquivo.style.display = 'none';
       var previa = el('img', 'ig-previa'); previa.style.display = 'none';
@@ -1807,8 +1802,8 @@
     } else {
       gaveta.appendChild(el('p', 'ig-vazio',
         ehSistema(igreja)
-          ? 'Esta é a igreja de exemplo: toque num anúncio para abrir e ler tudo.'
-          : 'Só os pastores da igreja postam nos Anúncios.'));
+          ? 'Toque num anúncio para abrir e ler tudo.'
+          : 'Só os pastores da igreja publicam nos Anúncios.'));
     }
     gaveta.appendChild(botaoRecolher());
     return gaveta;
@@ -1842,7 +1837,12 @@
     form.id = 'ig-formulario';
     form.appendChild(el('h3', '', ehExemplo
       ? 'Editar igreja de exemplo'
-      : editando ? 'Editar igreja' : 'Criar igreja digital'));
+      : editando ? 'Editar igreja' : 'Cadastrar minha igreja'));
+    if (!editando)
+      form.appendChild(el('p', 'ig-vazio',
+        'Cadastre a sua igreja para as ovelhas encontrarem vocês: ' +
+        'nome, ministério, endereço e pastores. Depois de criar, ' +
+        'a igreja ganha Feed, Anúncios e a lista de Ovelhas.'));
     if (ehExemplo)
       form.appendChild(el('p', 'ig-vazio',
         'Ela continua sendo a igreja de exemplo: 4 pastores ' +
@@ -1859,7 +1859,7 @@
     }
     var nome = campo('Nome da igreja', editando ? editando.nome : '',
       'Ex.: Igreja Adventista do Jardim', 80);
-    var ministerio = campo('Ministério', editando ? editando.ministerio : '',
+    var ministerio = campo('Ministério (denominação)', editando ? editando.ministerio : '',
       'Ex.: Assembleia de Deus, Adventista, Batista…', 80);
     var endereco = campo('Endereço', editando ? editando.endereco : '',
       'Ex.: Rua das Flores, 123 — Jardim São Lourenço', 140);
@@ -1929,7 +1929,7 @@
         'Os 4 lugares de pastor ficam vazios na igreja de exemplo.'));
     } else {
     form.appendChild(el('p', 'ig-vazio',
-      'Só os pastores cadastrados aqui editam a igreja e postam nos Anúncios.'));
+      'Cadastre até 4 pastores. Só eles editam a igreja e publicam nos Anúncios.'));
     var primeiro = editando && editando.responsaveis[0]
       ? editando.responsaveis[0]
       : { nome: c ? c.nome : '', usuario: c ? c.usuario : '', titulo: '' };
@@ -1942,9 +1942,9 @@
     for (var idx = 1; idx < 4; idx++) {
       var atual = editando ? editando.responsaveis[idx] : null;
       var caixaResp = el('div', 'ig-resp-form');
-      var campoNome = el('input'); campoNome.placeholder = (idx + 1) + '. Nome do pastor';
+      var campoNome = el('input'); campoNome.placeholder = (idx + 1) + '. Nome do pastor (se tiver)';
       campoNome.value = atual ? atual.nome : ''; campoNome.maxLength = 60;
-      var campoUsuario = el('input'); campoUsuario.placeholder = '@usuario';
+      var campoUsuario = el('input'); campoUsuario.placeholder = '@usuario dele na Rede Cristã';
       campoUsuario.value = atual && atual.usuario ? '@' + atual.usuario : '';
       campoUsuario.maxLength = 40;
       var campoTitulo = seletorTitulo(atual ? atual.titulo : '');

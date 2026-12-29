@@ -3,13 +3,13 @@
 // A) "Leia a Bíblia em 365 dias!" na aba Bíblia (pra baixo): gabarito
 //    com o texto do dia (plano determinístico pelos 66 livros,
 //    ~3-4 capítulos/dia), calendário completando (marcar dia lido),
-//    barra de progresso, prova final (quiz) -> certificado digital
-//    baixável/compartilhável (layout padrão igual ao do Enem:
+//    barra de progresso, prova final (quiz) -> certificado
+//    baixável (layout padrão igual ao do Enem:
 //    slogan e data sempre no mesmo lugar; antes de gerar, um
 //    bloco pede o nome e o certificado sai com ele) e botão da
-//    camisa 2027 (R$ 59,90 +
-//    frete, P/M/G/GG) liberado só com certificado, sem checkout
-//    agora ("em breve").
+//    camisa 2027 (P/M/G/GG, sem preco na tela) liberada só com
+//    certificado; arte entra depois ("Arte em breve", criador
+//    adiciona pelo +; imagem adicionada expande com X e setas).
 // B) Diário dela: abre por cima da aba atual com efeito de livro
 //    (sobe e abre; fecha e desce), folhas virando, zoom, teclado
 //    removível (mostrar/esconder área de escrever), fita 🎀,
@@ -227,7 +227,6 @@
   var css = [
     '.b365{background:linear-gradient(160deg,var(--fundo-suave),var(--cartao) 55%);border:1px solid var(--borda);border-top:4px solid var(--primaria);border-radius:20px;padding:16px 14px;margin:14px 0;color:var(--texto);box-shadow:0 6px 20px rgba(11,47,82,.12)}',
     '.b365-topo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
-    '.b365-novo{background:var(--primaria);color:var(--sobre-primaria);font-size:11px;font-weight:900;letter-spacing:1.2px;border-radius:999px;padding:4px 10px}',
     '.b365-hoje{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;text-align:left;background:var(--cartao);border:1px solid var(--borda);border-radius:14px;padding:12px;margin:10px 0 2px;color:var(--titulo);font:inherit;font-weight:800;font-size:15px;cursor:pointer}',
     '.b365-hoje span{flex:1}',
     '.b365-hoje i{font-style:normal;color:var(--primaria);font-size:18px}',
@@ -301,6 +300,18 @@
     '.b365-tamanhos button{flex:1;padding:10px 0;border-radius:12px;border:1px solid var(--borda);background:var(--fundo-suave);color:var(--texto);font-weight:800;min-height:44px}',
     '.b365-tamanhos button.sel{background:var(--primaria);color:var(--sobre-primaria);border-color:var(--primaria)}',
     '.b365-aviso{color:var(--texto-suave);font-size:13px;line-height:1.45}',
+    '.b365-camisa-arte{display:block;width:100%;box-sizing:border-box;border:1px solid var(--borda);border-radius:16px;background:linear-gradient(160deg,#12568f,#0b2f52);padding:10px;cursor:pointer}',
+    '.b365-camisa-arte svg,.b365-camisa-arte img{display:block;width:100%;height:auto;border-radius:10px}',
+    '.b365-arte-breve{display:flex;align-items:center;justify-content:center;min-height:180px;border:1px dashed var(--borda);border-radius:16px;color:var(--texto-suave);font-weight:800;font-size:17px;margin:8px 0}',
+    '.b365-mais{width:52px;height:52px;border-radius:50%;border:2px solid #d9a93f;background:var(--cartao);color:var(--titulo);font-size:28px;font-weight:900;line-height:1;cursor:pointer}',
+    '.b365-arte-ampliada{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;background:rgba(6,16,30,.88);padding:18px;box-sizing:border-box}',
+    '.b365-arte-cartao{position:relative;width:min(440px,100%);max-height:92dvh;background:linear-gradient(160deg,#12568f,#0b2f52);border:2px solid #d9a93f;border-radius:20px;padding:14px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.5)}',
+    '.b365-arte-cartao svg,.b365-arte-cartao img{display:block;width:100%;height:auto;max-height:74dvh;object-fit:contain;border-radius:12px}',
+    '.b365-arte-fechar{position:absolute;top:-16px;right:-10px;width:44px;height:44px;border-radius:50%;border:2px solid #d9a93f;background:#0b2f52;color:#fff;font-size:20px;font-weight:900;line-height:1;cursor:pointer;z-index:2}',
+    '.b365-arte-seta{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:2px solid #d9a93f;background:rgba(11,47,82,.92);color:#fff;font-size:24px;font-weight:900;line-height:1;cursor:pointer;z-index:2}',
+    '.b365-arte-seta.ant{left:-12px}',
+    '.b365-arte-seta.prox{right:-12px}',
+    '.b365-arte-titulo{color:#fff;font-weight:800;text-align:center;margin:10px 0 0;font-size:15px}',
     // Diário-livro: sobe e abre por cima da aba atual.
     '#rc-diario-livro{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;visibility:hidden}',
     '#rc-diario-livro .dl-fundo{position:absolute;inset:0;background:rgba(10,20,35,.55);opacity:0;transition:opacity .35s ease}',
@@ -398,7 +409,7 @@
     ctx.strokeRect(56, 56, 968, 648);
     ctx.textAlign = 'center'; ctx.fillStyle = '#0b2f52';
     ctx.font = '700 34px Georgia,serif';
-    ctx.fillText('📖 Rede Cristã', 540, 128);
+    ctx.fillText('Rede Cristã', 540, 128);
     ctx.font = '700 58px Georgia,serif';
     ctx.fillText('Certificado', 540, 202);
     ctx.font = '700 25px Georgia,serif'; ctx.fillStyle = '#8a5a1e';
@@ -481,9 +492,125 @@
     return caixa;
   }
 
+
+  // Camisa: a arte entra depois. Por enquanto so "Arte em
+  // breve" para quem ve, e o criador adiciona pelo botao +.
+  function artesCamisa(estado) {
+    var lista = [];
+    ((estado && estado.camisaArtes) || []).forEach(function (img, i) {
+      if (img) lista.push({ titulo: 'Arte ' + (i + 1), img: img });
+    });
+    return lista;
+  }
+  function noDaArte(arte) {
+    if (arte.img) {
+      var img = document.createElement('img');
+      img.src = arte.img; img.alt = arte.titulo;
+      return img;
+    }
+    return el('div');
+  }
+  // Expande por cima da tela, estilo visualizando a carta:
+  // X para fechar e setas para passar as artes.
+  function ampliarArteCamisa(estado, indice) {
+    var artes = artesCamisa(estado), atual = indice || 0;
+    var fundo = el('div', 'b365-arte-ampliada');
+    fundo.setAttribute('role', 'dialog');
+    fundo.setAttribute('aria-label', 'Arte da camisa ampliada');
+    var cartao = el('div', 'b365-arte-cartao');
+    var fechar = el('button', 'b365-arte-fechar', '×');
+    fechar.type = 'button';
+    fechar.setAttribute('aria-label', 'Fechar');
+    var ant = el('button', 'b365-arte-seta ant', '‹');
+    ant.type = 'button'; ant.setAttribute('aria-label', 'Arte anterior');
+    var prox = el('button', 'b365-arte-seta prox', '›');
+    prox.type = 'button'; prox.setAttribute('aria-label', 'Próxima arte');
+    var palco = el('div');
+    var titulo = el('p', 'b365-arte-titulo');
+    function mostrar() {
+      atual = (atual + artes.length) % artes.length;
+      palco.textContent = '';
+      palco.appendChild(noDaArte(artes[atual]));
+      titulo.textContent = artes[atual].titulo + ' · ' +
+        (atual + 1) + ' de ' + artes.length;
+      ant.style.display = prox.style.display =
+        artes.length > 1 ? '' : 'none';
+    }
+    function fecharTudo() {
+      document.removeEventListener('keydown', tecla);
+      fundo.remove();
+    }
+    function tecla(ev) {
+      if (ev.key === 'Escape') fecharTudo();
+      else if (ev.key === 'ArrowLeft') { atual--; mostrar(); }
+      else if (ev.key === 'ArrowRight') { atual++; mostrar(); }
+    }
+    fechar.onclick = fecharTudo;
+    ant.onclick = function () { atual--; mostrar(); };
+    prox.onclick = function () { atual++; mostrar(); };
+    fundo.onclick = function (ev) { if (ev.target === fundo) fecharTudo(); };
+    document.addEventListener('keydown', tecla);
+    cartao.append(fechar, ant, palco, prox, titulo);
+    fundo.appendChild(cartao);
+    document.body.appendChild(fundo);
+    mostrar();
+    fechar.focus();
+  }
+  // So o perfil do criador adiciona/edita imagem da camisa.
+  function botoesArteCriador(estado) {
+    var caixa = el('div');
+    if (!ehContaCriador365()) return caixa;
+    var entrada = document.createElement('input');
+    entrada.type = 'file'; entrada.accept = 'image/*';
+    entrada.style.display = 'none';
+    var modo = 'adicionar';
+    entrada.onchange = function () {
+      var arquivo = entrada.files && entrada.files[0];
+      entrada.value = '';
+      if (!arquivo) return;
+      var url = URL.createObjectURL(arquivo);
+      var img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var escala = Math.min(1, 900 / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.width * escala);
+        c.height = Math.round(img.height * escala);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        var e = estado365();
+        e.camisaArtes = e.camisaArtes || [];
+        if (modo === 'editar' && e.camisaArtes.length)
+          e.camisaArtes[e.camisaArtes.length - 1] =
+            c.toDataURL('image/jpeg', .85);
+        else e.camisaArtes.push(c.toDataURL('image/jpeg', .85));
+        salvar365(e);
+        avisoTela365('Imagem da camisa guardada neste aparelho.');
+        renderizar365();
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        avisoTela365('Não consegui abrir essa imagem.');
+      };
+      img.src = url;
+    };
+    var acoes = el('div', 'b365-acoes');
+    var adicionar = el('button', 'b365-mais', '+');
+    adicionar.type = 'button';
+    adicionar.setAttribute('aria-label', 'Adicionar imagem da camisa');
+    adicionar.onclick = function () { modo = 'adicionar'; entrada.click(); };
+    acoes.appendChild(adicionar);
+    if ((estado.camisaArtes || []).length) {
+      var editar = el('button', 'b365-secundario', 'Editar imagem');
+      editar.type = 'button';
+      editar.onclick = function () { modo = 'editar'; entrada.click(); };
+      acoes.appendChild(editar);
+    }
+    caixa.append(acoes, entrada);
+    return caixa;
+  }
+
   function blocoCertificado(estado) {
     var caixa = el('div');
-    caixa.appendChild(el('h3', null, 'Certificado digital'));
     var confirmado = !!(estado.certificado &&
       estado.certificado.nomeConfirmado);
     if (!confirmado || editandoNomeCertificado)
@@ -494,7 +621,7 @@
     desenharCertificado(canvas, estado);
     caixa.appendChild(canvas);
     var acoes = el('div', 'b365-acoes');
-    var baixar = el('button', 'b365-principal', '⬇ Baixar certificado');
+    var baixar = el('button', 'b365-principal', 'Baixar certificado');
     baixar.type = 'button';
     baixar.onclick = function () {
       var a = document.createElement('a');
@@ -502,29 +629,32 @@
       a.download = 'certificado-biblia-365-dias.png';
       a.click();
     };
-    var compartilhar = el('button', 'b365-secundario', 'Compartilhar');
-    compartilhar.type = 'button';
-    compartilhar.onclick = function () {
-      canvas.toBlob(function (blob) {
-        var arquivo = blob && new File([blob], 'certificado-biblia-365-dias.png',
-          { type: 'image/png' });
-        if (arquivo && navigator.canShare && navigator.canShare({ files: [arquivo] })) {
-          navigator.share({ files: [arquivo],
-            title: 'Li a Bíblia em 365 dias! 📖' }).catch(function () {});
-        } else baixar.click();
-      }, 'image/png');
-    };
     var corrigir = el('button', 'b365-secundario', 'Corrigir nome');
     corrigir.type = 'button';
     corrigir.onclick = function () {
       editandoNomeCertificado = true;
       renderizar365();
     };
-    acoes.append(baixar, compartilhar, corrigir);
+    acoes.append(baixar, corrigir);
     caixa.appendChild(acoes);
     }
-    // Camisa: só com certificado; sem checkout agora.
+    // Camisa: só com certificado; sem preco na tela e sem texto
+    // explicativo. Arte entra depois: por enquanto "Arte em
+    // breve"; so o criador ve o botao + para adicionar.
     caixa.appendChild(el('h3', null, 'Camisa 2027'));
+    var artes = artesCamisa(estado);
+    if (artes.length) {
+      var arteBotao = el('button', 'b365-camisa-arte');
+      arteBotao.type = 'button';
+      arteBotao.setAttribute('aria-label',
+        'Ver a arte da camisa ampliada');
+      arteBotao.appendChild(noDaArte(artes[0]));
+      arteBotao.onclick = function () { ampliarArteCamisa(estado, 0); };
+      caixa.appendChild(arteBotao);
+    } else {
+      caixa.appendChild(el('div', 'b365-arte-breve', 'Arte em breve'));
+    }
+    caixa.appendChild(botoesArteCriador(estado));
     var tamanhos = el('div', 'b365-tamanhos');
     ['P', 'M', 'G', 'GG'].forEach(function (t) {
       var b = el('button', tamanhoCamisa === t ? 'sel' : '', t);
@@ -534,23 +664,22 @@
     });
     caixa.appendChild(tamanhos);
     var camisa = el('button', 'b365-principal',
-      'Receber camisa 2027 — R$ 59,90 + frete');
+      'Quero a camisa 2027');
     camisa.type = 'button';
     camisa.onclick = function () {
       if (!tamanhoCamisa) { avisoTela365('Escolha o tamanho da camisa (P, M, G ou GG).'); return; }
       var e = estado365();
       e.camisa = { tamanho: tamanhoCamisa, pedidoEm: new Date().toISOString() };
       salvar365(e);
-      avisoTela365('Tamanho ' + tamanhoCamisa + ' guardado! A camisa 2027 está ' +
-        'em breve: a arte e o pagamento chegam depois, e avisamos você aqui.');
+      avisoTela365('Tamanho ' + tamanhoCamisa + ' guardado! ' +
+        'Avisamos você aqui quando a camisa estiver pronta.');
       renderizar365();
     };
     var linha = el('div', 'b365-acoes'); linha.appendChild(camisa);
     caixa.appendChild(linha);
     if (estado.camisa)
       caixa.appendChild(el('p', 'b365-aviso',
-        'Tamanho guardado: ' + estado.camisa.tamanho +
-        '. Pagamento e envio: em breve.'));
+        'Tamanho guardado: ' + estado.camisa.tamanho + '.'));
     return caixa;
   }
 
@@ -627,12 +756,8 @@
     caixa.innerHTML = '';
     var card = el('div', 'b365');
     var topo365 = el('div', 'b365-topo');
-    topo365.appendChild(el('span', 'b365-novo', 'NOVO'));
     topo365.appendChild(el('h3', null, 'Leia a Bíblia em 365 dias!'));
     card.appendChild(topo365);
-    card.appendChild(el('p', 'b365-sub',
-      'Os 66 livros em um ano, de 3 a 4 capítulos por dia. ' +
-      'Marque cada dia lido e complete o calendário.'));
     // Card de destaque (esboco aprovado): Hoje + progresso.
     var planoHoje = planoDoDia(hoje);
     var hojeBtn = el('button', 'b365-hoje');
@@ -746,9 +871,6 @@
       });
     }
     card.appendChild(el('div', 'b365-cal-titulo', 'Calendário'));
-    card.appendChild(el('p', 'b365-sub',
-      'Passe o dedo ou use as setas para trocar de mês. ' +
-      'Toque num dia para ver o texto dele.'));
     var idx = mesAberto365;
     var m = meses[idx];
     var totalMes = new Date(m.ano, m.mes + 1, 0).getDate();
@@ -877,7 +999,7 @@
       // Recompensas do esboco, sem prometer o que nao existe:
       // certificado e real (ao passar na prova); camisa so com
       // certificado e ainda em breve (sem checkout agora).
-      [['Certificado digital', 'No final'],
+      [['Certificado', 'No final'],
        ['Camisa 2027', 'Em breve']]
         .forEach(function (item) {
           var linha = el('div', 'b365-item');
