@@ -4,7 +4,7 @@
 // troca de versao, senao o download some a cada atualizacao.
 // Estratégia: rede primeiro para a página e os arquivos do site, para nunca
 // prender ninguém numa versão velha; o cache só entra quando está offline.
-const CACHE = 'rede-crista-v159';
+const CACHE = 'rede-crista-v160';
 // Jogos (jogo-*.js) NAO entram no essencial: eles carregam
 // sob demanda (ver carregarJogoSobDemanda no
 // index.html) e o fetch abaixo guarda cada um no cache depois
@@ -20,7 +20,7 @@ const ESSENCIAL = [
   './icone-512.svg',
   './icone-maskable-512.svg',
   './tela-entrar.svg',
-  './capas-jogos.js?v=159',
+  './capas-jogos.js?v=160',
  './playerzinho.js?v=104',
   './notificacoes-push.js?v=97',
   './biblia-365.js?v=158',
