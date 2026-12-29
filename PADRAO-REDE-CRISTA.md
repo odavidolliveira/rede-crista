@@ -12,20 +12,19 @@ ele e não quebre o que já está certo nele.
 
 ## Estado atual (atualizar a cada pacote)
 
-- **Publicado: v1.17 oficial** (29/12/2026): pacote segurado
-  junto — **capas grandes e bonitas, cada uma do seu jeito**
-  igual à plataforma de hoje (tile do carrossel maior,
-  198px/54vw, cena inteira sem sobra desfocada), **slogan em
-  cima** integrado à arte e **sem título do jogo** nas
-  demais; **Pedras da Fé 2048** aprovada no esboço v6 e
-  postada como aprovada. Selo de autenticidade Rede Cristã
-  no canto. Contagem **7** Jogando e aprendendo + **5**
-  Arcade + **1** Manutenção (Fabricando, só criador, capa
-  neutra escrita mantida). Junto: gavetas/reciclado fora do
-  app, teste de entrada isolado fora do site, card vazio do
-  Arcade fora, certificado modelo novo HD, Louvor player
-  com 5 botões alinhados e pasta desenhada sem emoji.
-  Padrão completo em **Modelo — Sistema de Capas**.
+- **Publicado: v1.18 oficial** (29/12/2026): **capas v10
+  aprovadas postadas todas** — só o **título/nome bonito
+  casado na arte** da capa que já estava no ar, igual ao
+  exemplo do Stop, **sem slogan pintado na capa** e sem
+  título escrito à mão; selo Rede Cristã integrado no topo
+  (livro + cruz dourado, sem círculo). Foram 11 capas:
+  Casais, OvelhaDoku, Quem Sou Eu, Mapa, Cartas, Siga o
+  Profeta, Desenho, Stop, Uno, Salve e Jesus; Pedras 2048
+  e Infiltrado mantidas como aprovadas. A **capa do Jesus
+  entrou no Fabricando** (Manutenção, só criador entra).
+  Contagem **7** Jogando e aprendendo + **5** Arcade + **1**
+  Manutenção. Padrão completo em **Modelo — Sistema de
+  Capas**.
 
 - **Segurado local, sem publicar — certificado modelo novo**
   (29/12/2026): modelo atualizado aprovado por enquanto
@@ -418,9 +417,10 @@ caminho de outro tipo nem inventa etapa.
   segue a mesma proporção, cena em 100%.
 - **Objetivo**: capa bonita e nítida já visível ao entrar
   em Jogos, com o tema e a jogatina do jogo reconhecíveis
-  de olhar, **sem título do jogo pintado** e só o **nome
-  Rede Cristã no topo** (faixa azul-marinho fina, emblema
-  livro + cruz, linha dourada). Contagem: **7** Jogando e
+  de olhar, **só o título/nome bonito casado na arte**
+  (igual ao Stop), **sem slogan pintado na capa**, sem
+  título escrito à mão e com o **selo Rede Cristã
+  integrado no topo** (livro + cruz dourado, sem círculo). Contagem: **7** Jogando e
   aprendendo + **5** Arcade + **1** Manutenção (só o
   criador usando).
 - **Referência**: a arte de cena salva de cada jogo (a que
@@ -438,17 +438,23 @@ caminho de outro tipo nem inventa etapa.
   desfocada (era o defeito de Mapa/Pedras/Quem Sou Eu no
   ar, 29/12/2026). Tirar o título é estender a cena, não
   cortar a faixa do título e dar zoom no resto.
-- **Capas v7 aprovadas e publicadas na v1.17**
-  (29/12/2026): 13 capas em `workspace/projects/capas-v7/`
-  (`capas/*.jpg` 576×950, `esboco-celular.jpg`,
-  `todas-as-capas.jpg`), aplicadas em `capas-jogos.js`
-  (320×528) com cache/query subindo junto. Esboços
-  rejeitados (`capas-sem-titulo/`, `capas-sem-titulo-v2/`,
-  `capas-suaves-v3/`, v4/v5/v6 como folha) não são
-  referência; só a capa 2048 da v6 foi aprovada como está. Desenho reserva de capa que não
-  carregou é o do próprio jogo, nunca o do Jesus
-  (corrigido segurado: Pedras/Quem/Mapa/Cartas/Carro caíam
-  no desenho do Jesus e pareciam 6 Jesus ao carregar).
+- **Capas v10 aprovadas e publicadas na v1.18**
+  (29/12/2026): esboço em
+  `workspace/projects/capas-v10-titulo/`, 11 capas trocadas
+  em `capas-jogos.js` (320×528, cache/query subindo junto):
+  Casais da Arca, OvelhaDoku, Quem Sou Eu Bíblico, Mapa
+  Bíblico, Cartas Bíblicas, Siga o Profeta, Que Desenho É
+  Esse?, Stop Bíblico, Uno de Jesus, Salve a Ovelha e
+  Ministério de Jesus. Pedras 2048 e Infiltrado não foram
+  mexidas. Regra corrigida pelo David: **só o título/nome
+  casado com a capa que já está no ar**; slogan fica na
+  intro, não vai pintado na capa; slogan/título escrito à
+  mão sai de todas. Selo redondo feio saiu; selo integrado
+  igual ao exemplo das Cartas. A capa do Jesus também é a
+  capa do Fabricando em Manutenção (só criador entra).
+  Esboços rejeitados não são referência. Desenho reserva
+  de capa que não carregou é o do próprio jogo, nunca o do
+  Jesus.
 
 ### Modelo — Sistema de Introdução
 
@@ -1630,6 +1636,7 @@ desabilitados, igual antes.
 - **v1.15 — 29/12/2026 (publicada, oficial)**: **Modelo 3D direto do artefato — Personagem Jesus Test v9, sem adaptar**: o `jogo-fabricando.js` passa a ser a cópia direta do artefato (script, HTML e CSS byte a byte); motor Three.js r186 do artefato (`three-r186.min.js`, arquivo novo), com efeito filme (ACESFilmicToneMapping, exposição 1.06, SRGBColorSpace, sol quente, luz de céu e de contorno, nevoeiro, céu em degradê, vinheta), sem sombra no chão; física 3D do artefato (andar 2.6 / correr 5.4, gravidade 8.8, pulo vy 3.45, buffer 0.15 s, coyote 0.12 s, mistura taxa 4.6); cenário campo verde limpo do artefato (o Mapa 1 adaptado sai). Na plataforma continuam só Jesus Fabricando em Manutenção e os 12 ativos listados; os 7 fora da lista continuam fora. SW interno `rede-crista-v148`. Falhas conhecidas herdadas: v9 NÃO foi aprovada (55%); vermelho do manto é textura em degradê, não 0xa31621; nada conferido em captura do jogo rodando. Prime guardado intacto.
 - **v1.16 — 29/12/2026 (publicada, oficial)**: pacote das abas junto (Comunidade, Igreja, Bíblia, Louvor, Cursos, Desafios, Perfil).
 - **v1.17 — 29/12/2026 (publicada, oficial)**: capas grandes, slogan em cima sem título (2048 aprovada), gavetas/reciclado, card vazio do Arcade fora, certificado HD novo, Louvor 5 botões alinhados. SW interno `rede-crista-v159`.
+- **v1.18 — 29/12/2026 (publicada, oficial)**: capas v10 aprovadas postadas todas, só título casado na capa do ar sem slogan pintado, selo integrado e capa do Jesus no Fabricando. SW interno `rede-crista-v160`.
 - **v1.11 — 29/12/2026**: **Jesus Test v9 no Fabricando**: aparência do
   Personagem Jesus Test v9 portada para o `jogo-fabricando.js` (só
   `criarJesus` + paleta do gramado; poses, física Prime, joystick,
