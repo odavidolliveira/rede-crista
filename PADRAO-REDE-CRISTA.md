@@ -12,9 +12,28 @@ ele e não quebre o que já está certo nele.
 
 ## Estado atual (atualizar a cada pacote)
 
-- **Publicado: v1.9 oficial** (29/12/2026). Histórico completo em
+- **Publicado: v1.10 oficial** (29/12/2026). Histórico completo em
   "Versão oficial" abaixo. Número do SW/cache é interno, nunca é
   nome de versão.
+- **Subiu junto na v1.10**: **Combo top — Jesus atual com o ajuste Prime
+  no Fabricando** (David, 29/12/2026: "Solta logo mano" — postar agora
+  com o que temos, v8, sem esperar a v9): o ajuste Prime que já estava
+  na pasta entrou no `jogo-fabricando.js` — pulo vy 3,6 / gravidade 7,5,
+  pouso com squash 0,88 por 160 ms, controle no ar 60%, buffer de pulo
+  120 ms, mistura entre estados ~280 ms, respiro 1,2% que não zera
+  andando, roupa em 4 peças com atraso, **sem sombra** embaixo do Jesus,
+  faixa **vermelha** com barra dourada (o azul claro fica só como opção
+  guardada). Mapa 1, joystick 132×132 em cima na frente, tela limpa,
+  só 1 Jesus, só criador em Manutenção. Prime guardado intacto, nada
+  dele mexido. SW interno `rede-crista-v143`.
+  **Falhas conhecidas, sem esconder (Jesus Test v8; a correção v9 vira
+  outra atualização depois, não travou esta)**: careca no topo (mancha
+  clara no meio do cabelo, vista nos prints do David), cabelo em
+  placas / mechas rígidas escuras, olhos pequenos e pouco definidos,
+  barba parecendo bloco escuro, nariz com pouca leitura, faixa torta
+  e dura. No Fabricando, o topo é esfera de cabelo cobrindo o rosto
+  por construção, mas não foi conferido em captura do jogo rodando:
+  o teste no celular do David confirma.
 - **Subiu junto na v1.7**: **Jesus fiel à
   imagem, detalhe por detalhe** (David, 28/12/2026: "tá indo
   bem, porém o personagem está bug; não fiel imagem
@@ -273,7 +292,7 @@ caminho de outro tipo nem inventa etapa.
 
 ## Modelo do site hoje atual (David, 28/12/2026)
 
-Foto do site como ele está hoje — **publicado v1.8 oficial**
+Foto do site como ele está hoje — **publicado v1.10 oficial**
 (ver "Estado atual"). É o modelo
 que manda: tela/aba nova nasce copiando este desenho, não
 inventando outro. Mudou o site, atualizar esta seção no mesmo
@@ -1288,6 +1307,17 @@ desabilitados, igual antes.
   nuvens) com o Jesus aprimorado dos ajustes novos e botão
   Ação múltipla (Comer/Trabalhar/Ensinar). Prime guardado
   intacto. SW interno `rede-crista-v142`.
+- **v1.10 — 29/12/2026**: **Combo top — Jesus atual com o ajuste Prime
+  no Fabricando**: pulo vy 3,6 / gravidade 7,5, squash 0,88 por 160 ms,
+  controle no ar 60%, buffer 120 ms, mistura ~280 ms, respiro que não
+  zera andando, roupa em 4 peças com atraso, sem sombra embaixo do
+  Jesus, faixa vermelha com barra dourada (azul só como opção
+  guardada), Mapa 1, joystick 132×132 em cima na frente, tela limpa,
+  só 1 Jesus, só criador em Manutenção. Postado agora com o Jesus
+  Test v8, sem esperar a v9 (David, 29/12/2026); a v9 vira outra
+  atualização depois. Falhas conhecidas registradas no "Estado atual"
+  acima (careca, cabelo em placas, olhos, barba, nariz, faixa).
+  Prime guardado intacto. SW interno `rede-crista-v143`.
 - Próxima: pacote segurado novo — só quando o David mandar
   subir junto.
 

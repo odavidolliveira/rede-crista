@@ -2,7 +2,7 @@
 // Entrada duplicada do Ministério de Jesus (David, 29/12/2026):
 // Mapa 1 teste (grama, caminho de terra, 50 oliveiras, morros,
 // 1 montanha, céu azul, sol com brilho e nuvens) + Jesus dos
-// ajustes novos (Prime ajuste extras: mão detalhada, comer sem
+// ajustes novos (combo v1.10, Prime: mão detalhada, comer sem
 // levantar a mão acima da boca, martelar com maço de madeira do
 // tempo de Jesus, orar de palmas juntas, ensinar de palma pra
 // cima). Só o criador entra; fica em Manutenção, sem capa de
@@ -10,6 +10,19 @@
 // guardado na matriz continua intacto: aqui é cópia de teste.
 (function(){
 'use strict';
+// v1.10 — COMBO TOP (David, 29/12/2026: "Solta logo mano"): ajuste Prime
+// portado da pasta ~/workspace/jesus-fisica-prime/ (CONGELADA, nunca
+// editada; sha256 764197c7e508e84108145ead99f64185dce72c917f9fadb036634dc5a2ef0fbe).
+// Números de tempo/física portam direto; amplitudes de roupa são adaptação
+// de unidade (ver RESUMO-PUBLICAR.md). Jesus modelo atual v8; correção v9
+// (careca/faixa/nariz) pendente e registrada na matriz.
+var FABRICANDO_PRIME={
+ vyPulo:3.6,gravidade:7.5,pousoMs:160,squashPouso:0.88,controleAr:0.6,bufferPuloMs:120,
+ misturaEstado:6,respiroParado:0.03,respiroAndando:0.015,
+ faseManto:0.9,faseBarra:0.9,faseCabelo:1.4,faseCorda:0.5,roupaParado:0.6,
+ saiaAmp:0.05,faixaAmp:0.02,cordaAmp:0.03,
+ faixaVermelha:0xa31621,faixaDourado:0xd4af37
+};
 var THREE_CDN='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 var sessao=null;
 
@@ -76,7 +89,7 @@ function iniciarJogoFabricando(container,callbacks){
   joy:{x:0,y:0,id:null},teclas:{},correndo:false,
   jogador:{x:0,z:58,y:0,giro:Math.PI,vy:0,noAr:false,passo:0,vel:0},
   camGiro:0,camAltura:0.34,camDist:12.5,
-  estado:'parado',acao:null,tempo:0,quadros:0,tempoQualidade:0,
+  estado:'parado',acao:null,tempo:0,quadros:0,tempoQualidade:0,bufferPuloAte:0,squashAte:0,
   raf:0,ultimoSalvar:0,dedos:new Map(),pincaAnt:0
  };
  var restaurar=callbacks.restaurarEstado;
@@ -493,13 +506,14 @@ function montar(S,carregando){
  })();
 
  // Jesus aprimorado dos ajustes: túnica longa creme com dobras,
- // faixa azul claro sem dourado, corda com borlas, cabelo
+ // faixa vermelha com barra dourada, corda com borlas, cabelo
  // ondulado, barba, mãos com dedos e sandálias de tiras.
  var J=criarJesus(THREE,material,peca);
  scene.add(J.raiz);
+ J.raiz.traverse(function(o){if(o.isMesh)o.castShadow=false;}); // sem sombra embaixo do Jesus (Prime)
  function criarJesus(THREE,material,peca){
   var pele=material(0xc98d64),tunica=material(0xf3ead6),
-   tunicaSombra=material(0xe2d4b8),faixa=material(0x7ec8e3),
+   tunicaSombra=material(0xe2d4b8),faixa=material(0xa31621), // faixa vermelha (David, 29/12/2026); azul claro fica só como opção guardada
    cabelo=material(0x4a2f1d),corda=material(0x9a743f),
    couro=material(0x7a4a21);
   var raiz=new THREE.Group();
@@ -536,9 +550,11 @@ function montar(S,carregando){
   var tronco=new THREE.Group();tronco.position.set(0,1.18,0);corpo.add(tronco);
   var peito=peca(tronco,new THREE.CylinderGeometry(0.3,0.36,0.62,14),tunica,0,0.22,0);
   peito.scale.z=0.8;
-  // faixa azul claro diagonal, sem dourado, ponta longa atrás
+  // faixa vermelha diagonal, com barra dourada, ponta longa atrás
   var faixaMesh=peca(tronco,new THREE.BoxGeometry(0.24,0.95,0.05),faixa,-0.05,0.2,0.25);
   faixaMesh.rotation.z=0.62;
+  var barraFaixa=peca(tronco,new THREE.BoxGeometry(0.26,0.06,0.06),material(0xd4af37),-0.05,-0.26,0.26);
+  barraFaixa.rotation.z=0.62; // barra dourada da faixa vermelha
   var faixaCostas=peca(tronco,new THREE.BoxGeometry(0.24,1.15,0.05),faixa,0.12,-0.05,-0.27);
   faixaCostas.rotation.z=0.35;
   // corda na cintura com nó e borlas
@@ -552,9 +568,12 @@ function montar(S,carregando){
   // cabeça: rosto, cabelo ondulado, barba
   var cabeca=new THREE.Group();cabeca.position.set(0,0.62,0);tronco.add(cabeca);
   peca(cabeca,new THREE.SphereGeometry(0.21,18,14),pele,0,0.14,0);
-  peca(cabeca,new THREE.SphereGeometry(0.035,8,7),pele,0,0.1,0.21);
+  var nariz=new THREE.Group();nariz.position.set(0,0.1,0.19);cabeca.add(nariz);
+  peca(nariz,new THREE.BoxGeometry(0.05,0.12,0.05),pele,0,0.03,0);
+  peca(nariz,new THREE.SphereGeometry(0.035,8,7),pele,0,-0.04,0.02);
+  [-1,1].forEach(function(l){peca(nariz,new THREE.SphereGeometry(0.02,8,7),pele,0.035*l,-0.05,0.01);}); // ponte + ponta + asas
   [-1,1].forEach(function(lado){
-   peca(cabeca,new THREE.SphereGeometry(0.028,8,7),material(0x2b1a10),0.075*lado,0.18,0.19);
+   peca(cabeca,new THREE.SphereGeometry(0.034,8,7),material(0x2b1a10),0.075*lado,0.18,0.19); // olhos maiores (v1.10)
    var sobrancelha=peca(cabeca,new THREE.BoxGeometry(0.09,0.02,0.02),cabelo,0.075*lado,0.245,0.2);
    sobrancelha.rotation.z=-0.12*lado;
    peca(cabeca,new THREE.SphereGeometry(0.045,8,7),pele,0.21*lado,0.13,0);
@@ -574,7 +593,7 @@ function montar(S,carregando){
   var costas=peca(cabeca,new THREE.BoxGeometry(0.34,0.62,0.1),cabelo,0,-0.12,-0.17);
   costas.rotation.x=0.06;
   var barba=peca(cabeca,new THREE.SphereGeometry(0.16,14,11),cabelo,0,-0.03,0.1);
-  barba.scale.set(0.92,1.15,0.78);
+  barba.scale.set(0.88,1.05,0.72); // barba afinada, sem cobrir a boca (v1.10)
   var queixo=peca(cabeca,new THREE.ConeGeometry(0.1,0.3,10),cabelo,0,-0.24,0.1);
   queixo.rotation.x=Math.PI;
   // braços articulados com mão detalhada (palma, dedos, polegar)
@@ -620,7 +639,8 @@ function montar(S,carregando){
    material(0x8a5a33),0,-0.48,0.02).rotation.z=Math.PI/2;
   return {raiz:raiz,corpo:corpo,tronco:tronco,cabeca:cabeca,
    pernaE:pernaE,pernaD:pernaD,bracoE:bracoE,bracoD:bracoD,
-   paoMao:paoMao,maco:maco,saia:saia};
+   paoMao:paoMao,maco:maco,saia:saia,
+   faixa:faixaMesh,faixaCostas:faixaCostas,corda:cintura};
  }
 
  // Controles padrão: joystick 132, botões na caixa 132
@@ -678,9 +698,10 @@ function montar(S,carregando){
    S.correndo=false;btnCorrer.classList.remove('ativo');});});
  function pular(){
   var j=S.jogador;
-  if(S.pausado||j.noAr)return;
+  if(S.pausado)return;
+  if(j.noAr){S.bufferPuloAte=S.tempo+0.12;return;} // buffer 120 ms (Prime)
   S.acao=null;S.estado='parado';
-  j.vy=4.4;j.noAr=true;
+  j.vy=FABRICANDO_PRIME.vyPulo;j.noAr=true;
   atualizarBotaoAcao();
  }
  btnPular.addEventListener('pointerdown',function(e){
@@ -814,9 +835,11 @@ function montar(S,carregando){
    alvo.coxaE=balanco*amp;alvo.coxaD=-balanco*amp;
    alvo.joelhoE=Math.max(0,-Math.cos(j.passo))*0.9+0.08;
    alvo.joelhoD=Math.max(0,Math.cos(j.passo))*0.9+0.08;
-   alvo.ombroEX=-balanco*amp*0.8;alvo.ombroDX=balanco*amp*0.8;
+   alvo.ombroEX=-balanco*amp*0.8+0.03*Math.sin(t*1.6);
+   alvo.ombroDX=balanco*amp*0.8-0.03*Math.sin(t*1.6);
    alvo.cotoveloE=-0.45;alvo.cotoveloD=-0.45;
-   alvo.troncoX=S.estado==='correr'?0.22:0.1;
+   alvo.troncoX=(S.estado==='correr'?0.22:0.1)
+    +FABRICANDO_PRIME.respiroAndando*Math.sin(t*1.6); // respiro 0,5x andando (Prime)
    alvo.corpoY=Math.abs(Math.cos(j.passo))*0.06;
   }
   if(j.noAr){
@@ -874,7 +897,7 @@ function montar(S,carregando){
    alvo.pulsoE=-0.7;alvo.pulsoD=-0.7;
    alvo.cabecaX=-0.06;alvo.troncoX=0.02;
   }
-  var k=Math.min(1,dt*10);
+  var k=Math.min(1,dt*FABRICANDO_PRIME.misturaEstado); // ~280 ms (Prime)
   function mistura(obj,prop,valor){
    obj[prop]+=(valor-obj[prop])*k;
   }
@@ -895,10 +918,16 @@ function montar(S,carregando){
   mistura(J.bracoD.cotovelo.rotation,'x',alvo.cotoveloD);
   mistura(J.bracoE.pulso.rotation,'x',alvo.pulsoE);
   mistura(J.bracoD.pulso.rotation,'x',alvo.pulsoD);
+  var squash=(S.squashAte&&S.tempo<S.squashAte)?0.88:1;
+  J.corpo.scale.y+=(squash-J.corpo.scale.y)*k; // amasso 0,88 por 160 ms no pouso (Prime)
   J.paoMao.visible=S.estado==='comer';
   J.maco.visible=S.estado==='trabalhar';
   // roupa balança depois do passo, sem distorcer
-  J.saia.rotation.x=andando?Math.sin(j.passo-0.7)*0.05:0.015*Math.sin(t*1.6);
+  var balRoupa=andando?1:0.6; // roupa parada 0,6x (Prime)
+  J.saia.rotation.x=balRoupa*Math.sin(j.passo-0.9)*0.05; // barra
+  J.faixa.rotation.x=balRoupa*Math.sin(j.passo-0.9)*0.02; // manto
+  J.faixaCostas.rotation.x=balRoupa*Math.sin(j.passo-0.9)*0.02;
+  J.corda.rotation.z=balRoupa*Math.sin(j.passo-0.5)*0.03; // corda
  }
 
  var j=S.jogador;
@@ -934,6 +963,7 @@ function montar(S,carregando){
    j.vel+=(velAlvo-j.vel)*Math.min(1,dt*8);
    var sen=Math.sin(S.camGiro),cos=Math.cos(S.camGiro);
    var vx=(nx*cos-nz*sen),vz=(-nx*sen-nz*cos);
+   if(j.noAr){vx*=0.6;vz*=0.6;} // joystick vale 60% no ar (Prime)
    j.x=clamp(j.x+vx*j.vel*dt,-84,84);
    j.z=clamp(j.z+vz*j.vel*dt,-84,84);
    for(var i=0;i<arvores.length;i++){
@@ -955,9 +985,11 @@ function montar(S,carregando){
   }
   var chao=altura(j.x,j.z);
   if(j.noAr){
-   j.vy-=11.5*dt;
+   j.vy-=FABRICANDO_PRIME.gravidade*dt;
    j.y+=j.vy*dt;
-   if(j.y<=chao){j.y=chao;j.vy=0;j.noAr=false;}
+   if(j.y<=chao){j.y=chao;j.vy=0;j.noAr=false;
+   S.squashAte=S.tempo+0.16; // squash 160 ms (Prime)
+   if(S.tempo<S.bufferPuloAte){S.bufferPuloAte=0;pular();}}
   }else j.y=chao;
   J.raiz.position.set(j.x,j.y,j.z);
   J.raiz.rotation.y=j.giro;
