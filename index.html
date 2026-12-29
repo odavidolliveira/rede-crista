@@ -14441,8 +14441,11 @@ window.addEventListener('pagehide',()=>{
 // Azeite tambem entram em Manutencao (bugados no teste dele):
 // congelados pro publico, criador entra pra testar. Preferencia
 // da matriz: jogo com bug congela em Manutencao ate corrigir.
-const JOGOS_EM_ATUALIZACAO={escolhe:1,golias:1,davi:1,jesus:1,
- arca:1,egito:1,viuva:1,fabricando:1};
+// v1.13 (David, 29/12/2026): só Jesus Fabricando em Manutenção.
+// Saíram da Manutenção (reativados, arquivos guardados, nada apagado):
+// escolhe, golias, davi, jesus (o Jesus original, jogo-jesus.js),
+// arca, egito, viuva. Registro completo na matriz (v1.13) e em RESUMO-V113.md.
+const JOGOS_EM_ATUALIZACAO={fabricando:1};
 window.RC_JOGOS_EM_ATUALIZACAO=JOGOS_EM_ATUALIZACAO;
 // Acesso interno do criador (David, 28/12/2026): jogo em
 // Manutencao continua congelado pro publico, mas a conta do
@@ -14485,7 +14488,7 @@ const ARQUIVOS_JOGOS={
 // na PRIMEIRA abertura (sem query, o cache servia o jogo
 // antigo uma vez e atualizava em segundo plano — HUD antigo
 // do Jesus na foto do David, 28/12/2026).
-const VERSAO_ARQUIVOS_JOGOS=144;
+const VERSAO_ARQUIVOS_JOGOS=146;
 window.VERSAO_ARQUIVOS_JOGOS=VERSAO_ARQUIVOS_JOGOS;
 const promessasArquivosJogos={};
 let aberturaJogoPendente=0;
@@ -16365,7 +16368,7 @@ function renderizarJogoDavi(){
 // verde Entrar. Tocar no do meio abre a tela do jogo; tocar no
 // do lado traz pro meio. A selecao nao refaz as capas (so troca
 // transform/info), entao o primeiro toque nunca se perde.
-let selecaoJogosGiro={aprendendo:'memoria',arcade:'infiltrado',manutencao:'jesus'};
+let selecaoJogosGiro={aprendendo:'memoria',arcade:'infiltrado',manutencao:'fabricando'};
 let jogoSelecionadoGiro='memoria', abaJogosGiro='aprendendo', arrastouJogosAte=0;
 let giroJogosInicializado={};
 const DESCRICOES_JOGOS_GIRO={

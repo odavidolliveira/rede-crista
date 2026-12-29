@@ -10,8 +10,17 @@
 // guardado na matriz continua intacto: aqui é cópia de teste.
 (function(){
 'use strict';
-// v1.11 — JESUS TEST v9 (David, 29/12/2026): aparência do Personagem Jesus Test v9
-// portada para o Fabricando; ajuste Prime da v1.10 mantido intacto abaixo.
+// v1.13 — JESUS LIMPO (David, 29/12/2026) — PREPARADO, NÃO PUBLICADO.
+// Este arquivo limpo é o único Jesus do Fabricando: 1 só criarJesus,
+// 1 só Jesus na cena, sem imagem por cima, sem seguidores, sem sombra.
+// Junta em uma só, limpando: Prime congelado (só referência, nunca editado),
+// Jesus Test v9 (aparência) e Fabricando v1.11 + v1.12 (movimento aprimorado).
+// Base: v1.12 segurada local. Limpeza feita aqui: (1) ss/ss2 unificados em
+// suave() — mesma fórmula, 2 definições repetidas removidas; (2) os dois
+// rnd() com sementes diferentes renomeados para rndChao/rndMundo, sem mudar
+// nenhum número; (3) campo morto respiroParado removido (nunca era lido).
+// Nenhum número de física, vértice, cor ou posição mudou. Ver
+// RESUMO-CODIGO-UNICO.md. Prime: sha256 764197c7e508e84108145ead99f64185dce72c917f9fadb036634dc5a2ef0fbe.
 // portado da pasta ~/workspace/jesus-fisica-prime/ (CONGELADA, nunca
 // editada; sha256 764197c7e508e84108145ead99f64185dce72c917f9fadb036634dc5a2ef0fbe).
 // Números de tempo/física portam direto; amplitudes de roupa são adaptação
@@ -20,7 +29,11 @@
 // sheen, sem texturas externas — só cores); ver RESUMO-V111.md.
 var FABRICANDO_PRIME={
  vyPulo:3.6,gravidade:7.5,pousoMs:160,squashPouso:0.88,controleAr:0.6,bufferPuloMs:120,
- misturaEstado:6,respiroParado:0.03,respiroAndando:0.015,
+ misturaEstado:6,respiroAndando:0.015, // respiroParado removido: campo morto, nunca era lido
+ respiroAmp:0.012, // respiro 1,2% da altura (Prime §13E), 0,5x andando, nunca zera
+ molaRoupaK:18,molaRoupaC:5, // mola macia da roupa e do cabelo (Prime §9F)
+ cabeloAmp:0.05, // balanço do cabelo de trás, com atraso faseCabelo 1,4
+ acelSuave:6,freioSuave:7,giroSuave:7, // aceleração e freio leves (v1.12)
  faseManto:0.9,faseBarra:0.9,faseCabelo:1.4,faseCorda:0.5,roupaParado:0.6,
  saiaAmp:0.05,faixaAmp:0.02,cordaAmp:0.03,
  faixaVermelha:0xa31621,faixaDourado:0xd4af37
@@ -258,16 +271,16 @@ function montar(S,carregando){
  (function chao(){
   var c=document.createElement('canvas');c.width=c.height=512;
   var g=c.getContext('2d');g.fillStyle='#dcefc6';g.fillRect(0,0,512,512);
-  var s=1234567;function rnd(){return (s=(s*16807)%2147483647)/2147483647;}
+  var s=1234567;function rndChao(){return (s=(s*16807)%2147483647)/2147483647;}
   for(var i=0;i<26000;i++){
-   var v=205+Math.floor(rnd()*50);
-   g.fillStyle='rgba('+(v-70)+','+(v-10)+','+(v-85)+','+(0.16+rnd()*0.25)+')';
-   g.fillRect(rnd()*512,rnd()*512,1+rnd()*2.4,1+rnd()*3.2);
+   var v=205+Math.floor(rndChao()*50);
+   g.fillStyle='rgba('+(v-70)+','+(v-10)+','+(v-85)+','+(0.16+rndChao()*0.25)+')';
+   g.fillRect(rndChao()*512,rndChao()*512,1+rndChao()*2.4,1+rndChao()*3.2);
   }
   for(i=0;i<2600;i++){
-   g.strokeStyle='rgba('+(90+rnd()*70|0)+','+(120+rnd()*70|0)+',50,'+(0.25+rnd()*0.3)+')';
-   var x=rnd()*512,y=rnd()*512;
-   g.beginPath();g.moveTo(x,y);g.lineTo(x+(rnd()-0.5)*3,y-3-rnd()*5);g.stroke();
+   g.strokeStyle='rgba('+(90+rndChao()*70|0)+','+(120+rndChao()*70|0)+',50,'+(0.25+rndChao()*0.3)+')';
+   var x=rndChao()*512,y=rndChao()*512;
+   g.beginPath();g.moveTo(x,y);g.lineTo(x+(rndChao()-0.5)*3,y-3-rndChao()*5);g.stroke();
   }
   var tex=new THREE.CanvasTexture(c);
   tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(46,46);
@@ -302,8 +315,8 @@ function montar(S,carregando){
  })();
 
  var semente=20261229;
- function rnd(){return (semente=(semente*16807)%2147483647)/2147483647;}
- function entre(a,b){return a+rnd()*(b-a);}
+ function rndMundo(){return (semente=(semente*16807)%2147483647)/2147483647;}
+ function entre(a,b){return a+rndMundo()*(b-a);}
  var dummy=new THREE.Object3D(),corTmp=new THREE.Color();
 
  // 50 oliveiras instanciadas
@@ -314,7 +327,7 @@ function montar(S,carregando){
   var ay=altura(ax,az);
   if(ay>19)continue;
   if(arvores.some(function(a){return (a.x-ax)*(a.x-ax)+(a.z-az)*(a.z-az)<64;}))continue;
-  arvores.push({x:ax,z:az,y:ay,esc:entre(0.85,1.45),giro:rnd()*Math.PI*2,tom:rnd()});
+  arvores.push({x:ax,z:az,y:ay,esc:entre(0.85,1.45),giro:rndMundo()*Math.PI*2,tom:rndMundo()});
  }
  S.arvores=arvores;
  (function plantar(){
@@ -365,7 +378,7 @@ function montar(S,carregando){
     dummy.position.set(a.x+Math.cos(ang)*raio,
      a.y+(3.55+entre(-0.25,0.55)+(k===0?0.55:0))*a.esc,
      a.z+Math.sin(ang)*raio);
-    dummy.rotation.set(0,rnd()*Math.PI*2,0);
+    dummy.rotation.set(0,rndMundo()*Math.PI*2,0);
     dummy.quaternion.setFromEuler(dummy.rotation);
     var e=(k===0?1.55:entre(0.95,1.3))*a.esc;
     dummy.scale.set(e,e*0.82,e);dummy.updateMatrix();
@@ -391,7 +404,7 @@ function montar(S,carregando){
    if(distCaminho(x,z)<3.4)continue;
    var y=altura(x,z);if(y>23)continue;
    dummy.position.set(x,y,z);
-   dummy.rotation.set(entre(-0.18,0.18),rnd()*Math.PI,entre(-0.18,0.18));
+   dummy.rotation.set(entre(-0.18,0.18),rndMundo()*Math.PI,entre(-0.18,0.18));
    dummy.quaternion.setFromEuler(dummy.rotation);
    dummy.scale.setScalar(entre(0.8,1.9));dummy.updateMatrix();
    grama.setMatrixAt(n,dummy.matrix);
@@ -421,7 +434,7 @@ function montar(S,carregando){
    if(distCaminho(x,z)<4.6)x+=x<caminhoX(z)?-7:7;
    var e=entre(0.25,1.5);
    dummy.position.set(x,altura(x,z)+e*0.25,z);
-   dummy.rotation.set(rnd()*3,rnd()*3,rnd()*3);
+   dummy.rotation.set(rndMundo()*3,rndMundo()*3,rndMundo()*3);
    dummy.quaternion.setFromEuler(dummy.rotation);
    dummy.scale.set(e,e*entre(0.55,0.85),e);dummy.updateMatrix();
    pedras.setMatrixAt(i,dummy.matrix);
@@ -433,7 +446,7 @@ function montar(S,carregando){
   for(i=0;i<420;i++){
    z=entre(-86,86);x=caminhoX(z)+entre(-2.6,2.6);
    dummy.position.set(x,altura(x,z)+0.05,z);
-   dummy.rotation.set(rnd()*3,rnd()*3,rnd()*3);
+   dummy.rotation.set(rndMundo()*3,rndMundo()*3,rndMundo()*3);
    dummy.quaternion.setFromEuler(dummy.rotation);
    dummy.scale.set(entre(0.6,1.6),0.55,entre(0.6,1.6));dummy.updateMatrix();
    miudas.setMatrixAt(i,dummy.matrix);
@@ -450,7 +463,7 @@ function montar(S,carregando){
    for(var k=0;k<6;k++){
     dummy.position.set(cx+entre(-1,1)*base*1.15,
      cy+entre(-0.16,0.3)*base*0.4,cz+entre(-0.5,0.5)*base*0.5);
-    dummy.rotation.set(0,rnd()*3,0);
+    dummy.rotation.set(0,rndMundo()*3,0);
     dummy.quaternion.setFromEuler(dummy.rotation);
     var e=base*entre(0.55,1);
     dummy.scale.set(e,e*0.42,e*0.72);dummy.updateMatrix();
@@ -828,14 +841,13 @@ function montar(S,carregando){
   // rosto oval esculpido: testa suave, maçãs, mandíbula que afina
   var rostoGeo=(function(){
    var g=new THREE.SphereGeometry(0.118,40,28),pos=g.attributes.position;
-   function ss(a,b,x){var t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
    for(var i=0;i<pos.count;i++){
     var x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
     var nx=x/0.118,ny=y/0.118,nz=z/0.118;
     var largura=0.90+0.055*Math.exp(-Math.pow((ny+0.04)/0.30,2))
-     -0.24*ss(-0.22,-0.95,ny)+0.015*ss(0.45,0.95,ny);
+     -0.24*suave(-0.22,-0.95,ny)+0.015*suave(0.45,0.95,ny);
     x*=largura;
-    z*=0.94-0.05*ss(0,-0.9,ny);
+    z*=0.94-0.05*suave(0,-0.9,ny);
     if(nz>0.15){
      z+=0.0038*Math.exp(-Math.pow((ny-0.32)/0.15,2))*nz;
      z-=0.0036*Math.exp(-Math.pow((Math.abs(nx)-0.33)/0.19,2))
@@ -843,7 +855,7 @@ function montar(S,carregando){
      z+=0.0042*Math.exp(-Math.pow((Math.abs(nx)-0.56)/0.23,2))
       *Math.exp(-Math.pow((ny+0.04)/0.23,2))*nz;
      z-=0.0022*Math.exp(-Math.pow((ny+0.36)/0.12,2))*nz;
-     if(ny<-0.74)z+=0.006*ss(-0.74,-1,ny)*nz;
+     if(ny<-0.74)z+=0.006*suave(-0.74,-1,ny)*nz;
      if(ny>0.40)z*=0.975;
     }
     if(ny<0)y*=1.08;
@@ -1015,7 +1027,6 @@ function montar(S,carregando){
   (function(){
    var cascaGeo=new THREE.SphereGeometry(0.119,40,28);
    var pos=cascaGeo.attributes.position;
-   function ss2(a,b,x){var t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
    for(var i=0;i<pos.count;i++){
     var x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
     var nx=x/0.119,ny=y/0.119,nz=z/0.119;
@@ -1023,7 +1034,7 @@ function montar(S,carregando){
     if(nz>=0)linha=-0.10+0.92*Math.pow(nz,1.35)+0.07*Math.max(0,1-Math.abs(nx)/0.38)*Math.pow(nz,2);
     else linha=-0.10+0.58*nz;
     if(nz>0.15)linha+=Math.sin(nx*15.0+nz*7.0)*0.028+Math.sin(nx*31.0)*0.012;
-    var emerge=ss2(linha-0.20,linha+0.045,ny);
+    var emerge=suave(linha-0.20,linha+0.045,ny);
     var escala=0.74+0.26*emerge;
     x*=escala;y*=escala;z*=escala;
     var sulco=(Math.sin(Math.atan2(nx,Math.max(ny,0.10))*11.0+nz*2.4)*0.0026
@@ -1206,7 +1217,7 @@ function montar(S,carregando){
    material(0x8a5a33),0,-0.48,0.02).rotation.z=Math.PI/2;
   return {raiz:raiz,corpo:corpo,tronco:tronco,cabeca:cabeca,
    pernaE:pernaE,pernaD:pernaD,bracoE:bracoE,bracoD:bracoD,
-   paoMao:paoMao,maco:maco,saia:saia,
+   paoMao:paoMao,maco:maco,saia:saia,cabeloCostas:cabeloCostas,
    faixa:faixaMesh,faixaCostas:faixaCostas,corda:corda};
  }
  // Controles padrão: joystick 132, botões na caixa 132
@@ -1262,7 +1273,7 @@ function montar(S,carregando){
  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
   btnCorrer.addEventListener(ev,function(){
    S.correndo=false;btnCorrer.classList.remove('ativo');});});
- function pular(){
+ function pular(){ // pulo instantâneo (o buffer no pouso chama este)
   var j=S.jogador;
   if(S.pausado)return;
   if(j.noAr){S.bufferPuloAte=S.tempo+0.12;return;} // buffer 120 ms (Prime)
@@ -1270,8 +1281,21 @@ function montar(S,carregando){
   j.vy=FABRICANDO_PRIME.vyPulo;j.noAr=true;
   atualizarBotaoAcao();
  }
+ function prepararPulo(){ // segurar Pular: agacha (v1.12); soltar: pula
+  var j=S.jogador;
+  if(S.pausado||j.noAr){pular();return;}
+  if(S.estado==='agachar')return;
+  S.acao=null;S.estado='agachar';
+  atualizarBotaoAcao();
+ }
+ function soltarPulo(){
+  if(S.pausado)return;
+  if(S.estado==='agachar')pular();
+ }
  btnPular.addEventListener('pointerdown',function(e){
-  e.preventDefault();pular();});
+  e.preventDefault();prepararPulo();});
+ ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+  btnPular.addEventListener(ev,function(){soltarPulo();});});
 
  function soltarJoy(){
   S.joy.x=0;S.joy.y=0;S.joy.id=null;
@@ -1384,41 +1408,69 @@ function montar(S,carregando){
  pauseBtn.onclick=abrirMenu;
 
  // Poses dos ajustes novos
+ // molas da roupa e do cabelo (Prime §9F: k 18, c 5 — tecido solto,
+ // chega depois do pé, continua balançando um pouco depois de parar e assenta)
+ var MOLA={saia:{x:0,v:0},faixa:{x:0,v:0},corda:{x:0,v:0},cabelo:{x:0,v:0}};
  function pose(dt){
   var j=S.jogador,t=S.tempo;
   var andando=S.estado==='andar'||S.estado==='correr';
+  var correndo=S.estado==='correr';
   var balanco=andando?Math.sin(j.passo):0;
-  var amp=S.estado==='correr'?0.85:0.6;
+  var amp=correndo?0.85:0.6;
+  // respiro 1,2% da altura (Prime §13E): nunca zera andando (0,5x)
+  var respiro=FABRICANDO_PRIME.respiroAmp*(andando?0.5:1)*Math.sin(t*1.6);
   // padrão parado respirando
   var alvo={
-   corpoY:0,troncoX:0.03*Math.sin(t*1.6),cabecaX:0,
+   corpoY:0,corpoX:0,troncoX:0.03*Math.sin(t*1.6),troncoZ:0,
+   cabecaX:0.02*Math.sin(t*1.6),cabecaZ:0.03*Math.sin(t*0.8),
    coxaE:0,coxaD:0,joelhoE:0.05,joelhoD:0.05,
-   coxaEZ:0,coxaDZ:0,
+   coxaEZ:0,coxaDZ:0,peE:-0.05,peD:-0.05,
    ombroEX:0.06*Math.sin(t*1.6),ombroDX:-0.06*Math.sin(t*1.6),
    ombroEZ:-0.14,ombroDZ:0.14,cotoveloE:-0.25,cotoveloD:-0.25,
    pulsoE:0,pulsoD:0};
   if(andando){
+   // andar perna a perna: coxa alterna, joelho dobra no balanço,
+   // pé levanta na ponta no balanço e apoia na batida
    alvo.coxaE=balanco*amp;alvo.coxaD=-balanco*amp;
    alvo.joelhoE=Math.max(0,-Math.cos(j.passo))*0.9+0.08;
    alvo.joelhoD=Math.max(0,Math.cos(j.passo))*0.9+0.08;
+   alvo.peE=0.28*Math.sin(j.passo-0.6);
+   alvo.peD=0.28*Math.sin(j.passo+Math.PI-0.6);
+   // balanço lateral para o lado do pé que apoia + tronco acompanha
+   alvo.corpoX=Math.sin(j.passo)*(correndo?0.045:0.03);
+   alvo.troncoZ=-Math.sin(j.passo)*(correndo?0.07:0.05);
+   // braços em oposição, com o cotovelo balançando junto
    alvo.ombroEX=-balanco*amp*0.8+0.03*Math.sin(t*1.6);
    alvo.ombroDX=balanco*amp*0.8-0.03*Math.sin(t*1.6);
-   alvo.cotoveloE=-0.45;alvo.cotoveloD=-0.45;
-   alvo.troncoX=(S.estado==='correr'?0.22:0.1)
+   alvo.cotoveloE=-0.45-balanco*0.12;alvo.cotoveloD=-0.45+balanco*0.12;
+   alvo.troncoX=(correndo?0.22:0.1)
     +FABRICANDO_PRIME.respiroAndando*Math.sin(t*1.6); // respiro 0,5x andando (Prime)
-   alvo.corpoY=Math.abs(Math.cos(j.passo))*0.06;
+   alvo.corpoY=Math.abs(Math.cos(j.passo))*(correndo?0.08:0.06);
+  }
+  if(S.estado==='agachar'){
+   // agachar: quadril baixa, joelhos dobram, tronco inclina,
+   // cabeça olha para frente — preparação do pulo (segurar Pular)
+   alvo.corpoY=-0.18;alvo.troncoX=0.28;alvo.cabecaX=0.12;
+   alvo.coxaE=0.55;alvo.coxaD=0.5;
+   alvo.joelhoE=1.15;alvo.joelhoD=1.1;
+   alvo.ombroEX=-0.3;alvo.ombroDX=-0.3;
+   alvo.cotoveloE=-0.5;alvo.cotoveloD=-0.5;
   }
   if(j.noAr){
-   alvo.coxaE=0.55;alvo.coxaD=-0.35;
-   alvo.joelhoE=1.0;alvo.joelhoD=0.55;
+   // pular: subindo, pernas encolhem; caindo, pernas estendem para o pouso
+   if(j.vy>0.5){alvo.coxaE=0.6;alvo.coxaD=-0.4;alvo.joelhoE=1.1;alvo.joelhoD=0.6;}
+   else{alvo.coxaE=0.35;alvo.coxaD=-0.2;alvo.joelhoE=0.7;alvo.joelhoD=0.45;}
+   alvo.peE=-0.3;alvo.peD=-0.3;
    alvo.ombroEX=-2.4;alvo.ombroDX=-2.4;
    alvo.ombroEZ=-0.5;alvo.ombroDZ=0.5;
    alvo.cotoveloE=-0.3;alvo.cotoveloD=-0.3;
    alvo.troncoX=0.12;
   }
   if(S.estado==='orar'){
-   // ajoelhar: dois joelhos, palmas juntas, cabeça baixa
-   alvo.corpoY=-0.52;alvo.troncoX=0.3;alvo.cabecaX=0.42;
+   // ajoelhar: dois joelhos, palmas juntas, cabeça baixa; respiro continua
+   alvo.corpoY=-0.52;
+   alvo.troncoX=0.3+0.012*Math.sin(t*1.6);
+   alvo.cabecaX=0.42+0.02*Math.sin(t*1.6);
    alvo.coxaE=-1.45;alvo.coxaD=-1.45;
    alvo.joelhoE=2.25;alvo.joelhoD=2.25;
    alvo.ombroEX=-0.85;alvo.ombroDX=-0.85;
@@ -1432,7 +1484,8 @@ function montar(S,carregando){
    var ciclo=(t%1.6)/1.6;
    var leva=ciclo<0.4?suave(0,0.4,ciclo):
     ciclo<0.55?1:1-suave(0.55,1,ciclo);
-   alvo.corpoY=-0.58;alvo.troncoX=0.14;alvo.cabecaX=0.16-0.12*leva;
+   alvo.corpoY=-0.58;alvo.troncoX=0.14+0.008*Math.sin(t*1.6);
+   alvo.cabecaX=0.16-0.12*leva;
    alvo.coxaE=-1.35;alvo.coxaD=-1.35;
    alvo.coxaEZ=0.75;alvo.coxaDZ=-0.75;
    alvo.joelhoE=2.1;alvo.joelhoD=2.1;
@@ -1447,7 +1500,9 @@ function montar(S,carregando){
    var golpe=(t%0.9)/0.9;
    var sobe=golpe<0.55?suave(0,0.55,golpe):
     golpe<0.68?1-(golpe-0.55)/0.13:0.12*Math.sin((golpe-0.68)/0.32*Math.PI);
-   alvo.troncoX=0.34+0.14*sobe;alvo.cabecaX=0.3;
+   alvo.troncoX=0.34+0.14*sobe+0.008*Math.sin(t*1.6);
+   alvo.troncoZ=0.04*Math.sin(golpe*Math.PI*2); // peso passa de um lado ao outro
+   alvo.cabecaX=0.3;
    alvo.coxaE=0.18;alvo.coxaD=-0.22;
    alvo.joelhoE=0.25;alvo.joelhoD=0.3;
    alvo.ombroDX=-0.75-0.95*sobe;
@@ -1455,27 +1510,38 @@ function montar(S,carregando){
    alvo.ombroEX=-0.95;alvo.ombroEZ=0.25;alvo.cotoveloE=-0.25;
   }
   if(S.estado==='ensinar'){
-   // braços abertos 46–55°, palma pra cima, sem T-pose
+   // levantar a mão: a mão direita sobe primeiro (0,45 s), a esquerda
+   // acompanha 0,15 s depois, e as duas abrem — sem T-pose
+   var tA=S.tempoAcao||0;
+   var sobeD=suave(0,0.45,tA),sobeE=suave(0.15,0.6,tA);
+   var abre=suave(0.45,0.9,tA);
    var gesto=Math.sin(t*1.8)*0.08;
-   alvo.ombroEZ=-0.9+gesto;alvo.ombroDZ=0.9-gesto;
-   alvo.ombroEX=-0.35;alvo.ombroDX=-0.35;
+   alvo.ombroEZ=-0.14-0.76*sobeE+gesto;alvo.ombroDZ=0.14+0.76*sobeD-gesto;
+   alvo.ombroEX=-0.35-1.45*sobeE*(1-abre);
+   alvo.ombroDX=-0.35-1.45*sobeD*(1-abre);
    alvo.cotoveloE=-0.35;alvo.cotoveloD=-0.35;
    alvo.pulsoE=-0.7;alvo.pulsoD=-0.7;
-   alvo.cabecaX=-0.06;alvo.troncoX=0.02;
+   alvo.cabecaX=-0.06;alvo.troncoX=0.02+0.01*Math.sin(t*1.6);
   }
-  var k=Math.min(1,dt*FABRICANDO_PRIME.misturaEstado); // ~280 ms (Prime)
+  // mistura suave ~280 ms (Prime): um estado por vez, sem tranco
+  var k=Math.min(1,dt*FABRICANDO_PRIME.misturaEstado);
   function mistura(obj,prop,valor){
    obj[prop]+=(valor-obj[prop])*k;
   }
   mistura(J.corpo.position,'y',alvo.corpoY);
+  mistura(J.corpo.position,'x',alvo.corpoX);
   mistura(J.tronco.rotation,'x',alvo.troncoX);
+  mistura(J.tronco.rotation,'z',alvo.troncoZ);
   mistura(J.cabeca.rotation,'x',alvo.cabecaX);
+  mistura(J.cabeca.rotation,'z',alvo.cabecaZ);
   mistura(J.pernaE.quadril.rotation,'x',alvo.coxaE);
   mistura(J.pernaD.quadril.rotation,'x',alvo.coxaD);
   mistura(J.pernaE.quadril.rotation,'z',alvo.coxaEZ);
   mistura(J.pernaD.quadril.rotation,'z',alvo.coxaDZ);
   mistura(J.pernaE.joelho.rotation,'x',alvo.joelhoE);
   mistura(J.pernaD.joelho.rotation,'x',alvo.joelhoD);
+  mistura(J.pernaE.pe.rotation,'x',alvo.peE);
+  mistura(J.pernaD.pe.rotation,'x',alvo.peD);
   mistura(J.bracoE.ombro.rotation,'x',alvo.ombroEX);
   mistura(J.bracoD.ombro.rotation,'x',alvo.ombroDX);
   mistura(J.bracoE.ombro.rotation,'z',alvo.ombroEZ);
@@ -1484,16 +1550,38 @@ function montar(S,carregando){
   mistura(J.bracoD.cotovelo.rotation,'x',alvo.cotoveloD);
   mistura(J.bracoE.pulso.rotation,'x',alvo.pulsoE);
   mistura(J.bracoD.pulso.rotation,'x',alvo.pulsoD);
+  // respiro 1,2%: o peito expande e afina (escala do tronco)
+  var escResp=1+respiro;
+  J.tronco.scale.y+=(escResp-J.tronco.scale.y)*k;
+  J.tronco.scale.x+=((1-respiro*0.5)-J.tronco.scale.x)*k;
+  J.tronco.scale.z+=((1-respiro*0.5)-J.tronco.scale.z)*k;
   var squash=(S.squashAte&&S.tempo<S.squashAte)?0.88:1;
   J.corpo.scale.y+=(squash-J.corpo.scale.y)*k; // amasso 0,88 por 160 ms no pouso (Prime)
   J.paoMao.visible=S.estado==='comer';
   J.maco.visible=S.estado==='trabalhar';
-  // roupa balança depois do passo, sem distorcer
-  var balRoupa=andando?1:0.6; // roupa parada 0,6x (Prime)
-  J.saia.rotation.x=balRoupa*Math.sin(j.passo-0.9)*0.05; // barra
-  J.faixa.rotation.x=balRoupa*Math.sin(j.passo-0.9)*0.02; // manto
-  J.faixaCostas.rotation.x=balRoupa*Math.sin(j.passo-0.9)*0.02;
-  J.corda.rotation.z=balRoupa*Math.sin(j.passo-0.5)*0.03; // corda
+  // roupa e cabelo com mola macia (Prime k 18, c 5): chegam depois do
+  // passo, continuam um pouco depois de parar e assentam devagar
+  function mola(m,alvoV){
+   var a=FABRICANDO_PRIME.molaRoupaK*(alvoV-m.x)-FABRICANDO_PRIME.molaRoupaC*m.v;
+   m.v+=a*dt;m.x+=m.v*dt;
+   m.x=clamp(m.x,-0.06,0.06); // trava total ±0,06 rad (Prime §9C)
+   return m.x;
+  }
+  var alvoSaia=andando?Math.sin(j.passo-0.9)*FABRICANDO_PRIME.saiaAmp
+   :Math.sin(t*1.2)*FABRICANDO_PRIME.saiaAmp*0.15;
+  var alvoFaixa=andando?Math.sin(j.passo-0.9)*FABRICANDO_PRIME.faixaAmp
+   :Math.sin(t*1.2+0.7)*FABRICANDO_PRIME.faixaAmp*0.15;
+  var alvoCorda=andando?Math.sin(j.passo-0.5)*FABRICANDO_PRIME.cordaAmp
+   :Math.sin(t*1.2+1.3)*FABRICANDO_PRIME.cordaAmp*0.15;
+  var alvoCabelo=andando?Math.sin(j.passo-1.4)*FABRICANDO_PRIME.cabeloAmp
+   :Math.sin(t*1.2+2.0)*FABRICANDO_PRIME.cabeloAmp*0.2;
+  var angFaixa=mola(MOLA.faixa,alvoFaixa);
+  J.saia.rotation.x=mola(MOLA.saia,alvoSaia); // barra
+  J.faixa.rotation.x=angFaixa; // manto
+  J.faixaCostas.rotation.x=angFaixa;
+  J.corda.rotation.z=mola(MOLA.corda,alvoCorda); // corda
+  J.cabeloCostas.rotation.x=mola(MOLA.cabelo,alvoCabelo); // cabelo de trás
+  J.cabeloCostas.rotation.z=-Math.sin(j.passo)*(andando?0.02:0);
  }
 
  var j=S.jogador;
@@ -1506,6 +1594,7 @@ function montar(S,carregando){
   var dt=Math.min(relogio.getDelta(),0.05);
   if(S.pausado){renderer.render(scene,camera);return;}
   S.tempo+=dt;
+  if(S.acao)S.tempoAcao=(S.tempoAcao||0)+dt; // relógio da ação (ensinar levanta a mão)
   S.quadros++;S.tempoQualidade+=dt;
   if(S.tempoQualidade>3){
    if(S.quadros/S.tempoQualidade<26&&renderer.getPixelRatio()>1.15)
@@ -1522,11 +1611,12 @@ function montar(S,carregando){
   if(querAndar&&(S.acao||S.estado==='orar')){
    S.acao=null;S.estado='parado';atualizarBotaoAcao();
   }
+  if(querAndar&&S.estado==='agachar'){S.estado='parado';atualizarBotaoAcao();} // andar cancela o agachar do pulo
   if(querAndar){
    var nx=mx/Math.max(1,mag),nz=mz/Math.max(1,mag);
    var correndo=S.correndo||S.teclas['shift'];
    var velAlvo=(correndo?10.5:6.2)*Math.min(1,mag);
-   j.vel+=(velAlvo-j.vel)*Math.min(1,dt*8);
+   j.vel+=(velAlvo-j.vel)*Math.min(1,dt*FABRICANDO_PRIME.acelSuave); // aceleração leve (v1.12)
    var sen=Math.sin(S.camGiro),cos=Math.cos(S.camGiro);
    var vx=(nx*cos-nz*sen),vz=(-nx*sen-nz*cos);
    if(j.noAr){vx*=0.6;vz*=0.6;} // joystick vale 60% no ar (Prime)
@@ -1542,11 +1632,11 @@ function montar(S,carregando){
    var alvoGiro=Math.atan2(vx,vz),dif=alvoGiro-j.giro;
    while(dif>Math.PI)dif-=Math.PI*2;
    while(dif<-Math.PI)dif+=Math.PI*2;
-   j.giro+=dif*Math.min(1,dt*10);
+   j.giro+=dif*Math.min(1,dt*FABRICANDO_PRIME.giroSuave); // giro suave, com peso (v1.12)
    j.passo+=dt*(correndo?11.5:8.2);
    S.estado=correndo?'correr':'andar';
   }else{
-   j.vel+=(0-j.vel)*Math.min(1,dt*10);
+   j.vel+=(0-j.vel)*Math.min(1,dt*FABRICANDO_PRIME.freioSuave); // freio leve, sem parada brusca (v1.12)
    if(S.estado==='andar'||S.estado==='correr')S.estado='parado';
   }
   var chao=altura(j.x,j.z);

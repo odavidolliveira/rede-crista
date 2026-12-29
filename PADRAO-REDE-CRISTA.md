@@ -12,9 +12,40 @@ ele e não quebre o que já está certo nele.
 
 ## Estado atual (atualizar a cada pacote)
 
-- **Publicado: v1.11 oficial** (29/12/2026). Histórico completo em
+- **Publicado: v1.13 oficial** (29/12/2026). **v1.12 preparada, NÃO publicada.** Histórico completo em
   "Versão oficial" abaixo. Número do SW/cache é interno, nunca é
   nome de versão.
+- **Preparado na v1.12 (não subiu)**: **Aprimoramento de movimento** (David,
+  29/12/2026): só os movimentos do Personagem Jesus Test, com base
+  no Prime congelado — andar perna a perna com pé levantando na
+  ponta, correr, pular (segurar Pular agacha, soltar pula), ajoelhar
+  para orar, agachar, levantar a mão (mão direita sobe primeiro ao
+  ensinar), levar à boca (mão pára na boca, sem agachar), trabalhar
+  e ensinar; movimento macio e fluido, transição ~280 ms, aceleração
+  e freio leves, respiro visível 1,2% que não zera andando, roupa
+  solta e cabelo de trás com mola macia (k 18, c 5), tudo casando com
+  a física, peso e inércia estilo Assassin's Creed / filme, sem
+  duplicar, sem fantasma ao girar 360°, sem sombra, só 1 Jesus.
+  Aparência v9 intacta, Prime guardado intacto, nada dele mexido.
+  SW interno `rede-crista-v145`. **Falhas conhecidas, sem esconder**:
+  mechas da frente/laterais do cabelo continuam estáticas (só o
+  cabelo de trás tem física); a v9 NÃO foi aprovada no teste (o David
+  avaliou o Test em 55% e pediu mais lapidação); movimento só
+  confirmado no teste do celular do David, como criador.
+- **Subiu junto na v1.13**: **Jesus limpo + só Jesus Fabricando em Manutenção** (David,
+  29/12/2026): o `jogo-fabricando.js` passa a ser o código único limpo — 1 só
+  `criarJesus`, 1 só Jesus na cena, sem imagem por cima, sem seguidores, sem
+  sombra, `suave()` única, `rndChao`/`rndMundo`, campo morto removido; o
+  modelo antigo/duplicado (v1.9, simples) já tinha saído na v1.11 e não volta.
+  Em Manutenção fica só o Fabricando: saíram da lista `escolhe, golias, davi,
+  jesus, arca, egito, viuva` — reativados, arquivos guardados, nada apagado
+  (o Jesus original, `jogo-jesus.js`, não foi apagado). SW interno
+  `rede-crista-v146`. **Falhas conhecidas, sem esconder**: a v9 NÃO foi
+  aprovada no teste (o David avaliou o Test em 55% e pediu mais lapidação);
+  mechas da frente/laterais do cabelo continuam estáticas; nada conferido em
+  captura do jogo rodando. **Atenção do David antes de subir**: tirar o
+  `jesus` original da Manutenção reativa o jogo antigo pro público — ele
+  estava congelado por bug. **Forma A, por ordem do David (29/12/2026, "Pública")**: os 7 jogos saíram de `JOGOS_EM_ATUALIZACAO` e voltaram ativos pro público — incluindo o `jesus` original, que estava congelado por bug, e `egito`/`viuva`, bugados no teste do David. Eles voltam sem correção.
 - **Subiu junto na v1.11**: **Jesus Test v9 no Fabricando** (David,
   29/12/2026): a aparência do Personagem Jesus Test v9 entrou no
   `jogo-fabricando.js` (só `criarJesus` mudou; poses, física Prime,
@@ -142,15 +173,18 @@ ele e não quebre o que já está certo nele.
   (física/câmera nele; na foto são três, um de cada lado, mas
   secundário não anda com ele nem é controlado) subiram juntos
   na v1.4. SW interno `rede-crista-v134`.
-- **Jogos: 19 no total — 12 ativos e 7 em Manutenção.**
+- **Jogos: 20 no total — 19 ativos e 1 em Manutenção.**
   - Ativos: Casais da Arca, OvelhaDoku, Pedras da Fé, Quem Sou Eu
-    Bíblico, Mapa Bíblico, Cartas Bíblicas, Siga o Profeta
+    Bíblico, Mapa Bíblico, Cartas Bíblicas, Siga o Profeta,
+    Fugindo do Egito, A Viúva e o Azeite
     (Jogando e aprendendo); Infiltrado, Desenho, Stop Bíblico,
-    Uno de Jesus, Salve a Ovelha (Arcade).
+    Uno de Jesus, Salve a Ovelha, Ministério de Jesus (o original),
+    Deus escolhe Davi, Davi contra o Gigante, Davi fugindo de Saul,
+    De dois em dois (Arcade).
   - Manutenção (público congelado, criador `@odavidolliveira`
-    entra pra testar): Ministério de Jesus, Deus escolhe Davi,
-    Davi fugindo de Saul, Davi contra o Gigante, De dois em
-    dois, Fugindo do Egito e A Viúva e o Azeite.
+    entra pra testar): só Jesus Fabricando (Ministério de Jesus,
+    Mapa 1). Os outros 7 saíram da Manutenção na v1.13
+    (reativados — ver "Estado atual" e "Versão oficial").
 - Jogo com bug congela em Manutenção até corrigir pela matriz,
   passar no teste de entrada e no A12.
 
@@ -315,7 +349,7 @@ caminho de outro tipo nem inventa etapa.
 
 ## Modelo do site hoje atual (David, 28/12/2026)
 
-Foto do site como ele está hoje — **publicado v1.11 oficial**
+Foto do site como ele está hoje — **publicado v1.13 oficial** (a v1.12 está preparada, não publicada)
 (ver "Estado atual"). É o modelo
 que manda: tela/aba nova nasce copiando este desenho, não
 inventando outro. Mudou o site, atualizar esta seção no mesmo
@@ -341,7 +375,7 @@ pacote.
   rótulos (Cartas/Tema/Bloquear/Apagar), microfone igual zap,
   áudio pausa os demais sons; **Louvor**: playerzinho com
   canguru de pular anúncio (cronômetro, acende ao zerar).
-- **Jogos hoje: 19 — 12 ativos + 7 em Manutenção** (lista no
+- **Jogos hoje: 20 — 19 ativos + 1 em Manutenção** (lista no
   "Estado atual"), carrosséis **Jogando e aprendendo / Arcade /
   Manutenção**, capa de foto 288×475 com logotipo já visível,
   entrada sempre pela intro, Menu Cristão/pause apenas,
@@ -910,7 +944,7 @@ eram `inset:0` (fullscreen deitado só no joystick deles).
   Arca, OvelhaDoku, Pedras da Fé, Quem Sou Eu Bíblico, Mapa
   Bíblico, Cartas Bíblicas e Siga o Profeta), **Arcade** (jogos
   de sala: Infiltrado, Desenho, Stop, Uno, Salve a Ovelha) e
-  **Manutenção** (7 jogos congelados pro público — lista no
+  **Manutenção** (1 jogo congelado pro público — só Fabricando — lista no
   "Estado atual" no topo: capa/intro ficam, Jogar vira
   "Em manutenção", Baixar visível desabilitado; criador entra).
   Salão de Jogos recolhido por padrão, capa lateral só
@@ -1341,6 +1375,18 @@ desabilitados, igual antes.
   atualização depois. Falhas conhecidas registradas no "Estado atual"
   acima (careca, cabelo em placas, olhos, barba, nariz, faixa).
   Prime guardado intacto. SW interno `rede-crista-v143`.
+- **v1.12 — 29/12/2026 (preparada, NÃO publicada)**: **Aprimoramento de movimento + código único limpo**: só os movimentos
+  do Personagem Jesus Test, com base no Prime congelado — andar perna a
+  perna com pé na ponta, correr, pular com agachar (segurar Pular, soltar
+  pula), ajoelhar para orar, agachar, levantar a mão ao ensinar, levar à
+  boca, trabalhar e ensinar; transição ~280 ms, aceleração e freio leves,
+  respiro visível 1,2% que não zera andando, roupa e cabelo de trás com
+  mola macia (k 18, c 5), peso e inércia estilo Assassin's Creed / filme,
+  sem sombra, só 1 Jesus. Aparência v9 intacta, Prime intacto. SW interno
+  `rede-crista-v145`. Falhas conhecidas registradas no "Estado atual" acima
+  (mechas da frente/laterais do cabelo estáticas; movimento só confirmado
+  no teste do celular do David).
+- **v1.13 — 29/12/2026 (publicada, oficial)**: **Jesus limpo + só Jesus Fabricando em Manutenção**: o `jogo-fabricando.js` passa a ser o código único limpo (v1.12: 1 só `criarJesus`, 1 só Jesus na cena, sem imagem por cima, sem seguidores, sem sombra, `suave()` única, `rndChao`/`rndMundo`, campo morto removido); o modelo antigo/duplicado (v1.9, simples) já tinha saído na v1.11 e não volta. Em Manutenção fica só o Fabricando: saíram da lista `escolhe, golias, davi, jesus, arca, egito, viuva` — reativados, arquivos guardados, nada apagado (o Jesus original, `jogo-jesus.js`, não foi apagado). **Atenção do David antes de subir**: tirar o `jesus` original da Manutenção reativa o jogo antigo pro público — ele estava congelado por bug. **Forma A, por ordem do David (29/12/2026, "Pública")**: os 7 voltaram ativos pro público, incluindo o `jesus` original bugado, sem correção. SW interno `rede-crista-v146`. Falhas conhecidas herdadas: v9 NÃO foi aprovada (55%); mechas da frente/laterais estáticas; nada conferido em captura do jogo rodando. Prime guardado intacto.
 - **v1.11 — 29/12/2026**: **Jesus Test v9 no Fabricando**: aparência do
   Personagem Jesus Test v9 portada para o `jogo-fabricando.js` (só
   `criarJesus` + paleta do gramado; poses, física Prime, joystick,
@@ -1700,7 +1746,7 @@ lacuna, moeda) nasce copiando esta formação do Siga o Profeta
 - **Deitar é SÓ dos jogos de virar tela (David, 28/12/2026):**
   `tentarDeitado()`/fullscreen/`orientation.lock('landscape')`
   só existem nos jogos deitados (joystick/carro: Siga o
-  Profeta e os 7 em Manutenção). Jogo em pé (solo, sala,
+  Profeta e os jogos de joystick (na v1.13 só Fabricando segue em Manutenção). Jogo em pé (solo, sala,
   cartas) **nunca** trava orientação nem força fullscreen —
   senão todos voltam virados/dobrados ao sair e voltar. Ao sair
   de jogo deitado, `exitFullscreen` + `orientation.unlock()`
