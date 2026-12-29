@@ -154,6 +154,24 @@ var ICONE_ENGRENAGEM='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12
 var ICONE_PESSOAS='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.7-3 2.8-4.5 5.5-4.5S13.8 16 14.5 19M16 5.4a3.2 3.2 0 010 5.9M17.8 14.7c1.5.6 2.4 1.9 2.8 4.3"/></svg>';
 var ICONE_ESTRELA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/></svg>';
 var ICONE_CASA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg>';
+// Icones desenhados da tela final (David, 29/12/2026): sem emoji.
+var ICONE_TROFEU='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.8 1.8 4.6 4.4 4.9M17 6h3a1 1 0 0 1 1 1c0 2.8-1.8 4.6-4.4 4.9"/></svg>';
+var ICONE_REPETIR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg>';
+var ICONE_CURTIR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM7 11l4.2-7.2c1.7 0 2.8 1.1 2.8 2.8L13.4 10H20a1 1 0 0 1 1 1.2l-1.2 7A2 2 0 0 1 17.8 20H7"/></svg>';
+var ICONE_DENUNCIAR='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>';
+var ICONE_BOT='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9 4h6"/><circle cx="9.5" cy="13" r=".8"/><circle cx="14.5" cy="13" r=".8"/><path d="M9.5 16.5h5"/></svg>';
+var ICONE_CONFIRMAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+function iconeFinal(svg,classe){
+ var span=el('span','jdes-icone-final '+(classe||''));
+ span.innerHTML=svg;
+ return span;
+}
+function nomeFinal(jogador){
+ var nome=el('span','jdes-nome-final');
+ nome.appendChild(el('span','',primeiroNome(jogador.nome)));
+ if(jogador.bot) nome.appendChild(iconeFinal(ICONE_BOT,'jdes-icone-bot'));
+ return nome;
+}
 var ICONE_SETA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 var ICONE_CADEADO='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 var ICONE_LIXEIRA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
@@ -287,6 +305,9 @@ var CSS_JD=[
 '.jdes-mesa-redonda .jdes-assento.meu .jdes-avatar{outline:2px solid #e8c56a;outline-offset:2px}',
 '.jdes-mesa-redonda .jdes-assento.anfitriao .jdes-avatar{box-shadow:0 0 0 2px #fff,0 6px 14px rgba(4,18,38,.35)}',
 '.jdes-mesa-redonda .jdes-nome{color:#fff;font-size:10.5px;font-weight:700;max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 auto}',
+'.jdes-mesa-redonda .jdes-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}',
+'.jdes-levantar-btn{display:block;width:100%;border:0;border-radius:14px;padding:13px 10px;margin-top:10px;background:rgba(255,255,255,.96);color:#123a6d;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.22)}',
+'.jdes-levantar-btn:disabled{opacity:.65;cursor:default}',
 '.jdes-assento-status{display:inline-block;margin-top:2px;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:900;background:rgba(255,255,255,.88);color:#8a4b12}',
 '.jdes-assento-status.pronto{background:#22b573;color:#fff}',
 '.jdes-assento-status.fechado{background:rgba(0,0,0,.45);color:#fff}',
@@ -390,6 +411,20 @@ var CSS_JD=[
 '.jdes-like{background:#2e8a4f}.jdes-denunciar{background:#c92b3a}',
 '.jdes-avaliacao-botoes button:disabled{opacity:.5;cursor:default}',
 '.jdes-avaliacao-botoes button.escolhido{outline:3px solid #ffd94d;opacity:1}',
+'.jdes-icone-final{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:0}',
+'.jdes-icone-final svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}',
+'.jdes-titulo-final,.jdes-titulo-avaliacao{display:flex;align-items:center;gap:9px}',
+'.jdes-titulo-final .jdes-icone-final{color:#c98a12}.jdes-titulo-final .jdes-icone-final svg{width:30px;height:30px}',
+'.jdes-titulo-avaliacao .jdes-icone-final{color:#e8a90c}.jdes-titulo-avaliacao .jdes-icone-final svg{width:26px;height:26px;fill:#ffd94d}',
+'.jdes-texto .jdes-icone-final{vertical-align:-4px;margin:0 1px}.jdes-texto .jdes-icone-final svg{width:19px;height:19px}',
+'.jdes-icone-curtir{color:#2e8a4f}.jdes-icone-denunciar{color:#c92b3a}',
+'.jdes-nome-final{display:inline-flex;align-items:center;gap:6px;min-width:0}.jdes-icone-bot{color:#7a5a12}.jdes-icone-bot svg{width:20px;height:20px}',
+'.jdes-placar-linha .jdes-avatar,.jdes-avaliacao-linha .jdes-avatar{font-size:19px;font-weight:900;color:#8a4b12}',
+'.jdes-fim .jdes-linha-botoes button{display:flex;align-items:center;justify-content:center;gap:9px}',
+'.jdes-fim .jdes-linha-botoes button svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}',
+'.jdes-avaliacao-botoes button{display:inline-flex;align-items:center;justify-content:center;gap:6px}',
+'.jdes-avaliacao-botoes button svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
+'.jdes-titulo-jogo{display:flex;align-items:center;gap:7px}.jdes-titulo-jogo>svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}',
 '.jdes-bloqueio-tempo{font-size:clamp(34px,11vw,54px);font-weight:800;text-align:center;color:#c92b3a;margin:12px 0;font-variant-numeric:tabular-nums}',
 '.jdes-motivo-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}',
 '.jdes-motivo-chips button{border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:8px 13px;font-size:14px;cursor:pointer}',
@@ -669,6 +704,27 @@ var CSS_LIMPO_SALA_PARTIDA=[
 '.jdes-teclado-aberto .jdes-partida .jdes-quadro{flex:1 1 auto;min-height:120px}',
 '.jdes-teclado-aberto .jdes-partida .jdes-canvas{width:min(100cqw,133.33cqh);max-height:100%}',
 '.jdes-teclado-aberto .jdes-partida .jdes-palpite-linha{margin-top:auto}',
+// David 29/12: topo modelo Infiltrado (cronometro em circulo
+// a esquerda, Menu Cristao no canto direito, card colado no
+// topo) e so a lousa, sem o excesso branco em volta dela.
+// O espaco que sobra vai pro chat, pra mensagem nova (ex.:
+// "liberou a dica") aparecer sozinha, sem clicar no chat.
+'.jdes-tela:has(.jdes-partida-limpa) .jdes-topo{position:absolute;top:6px;right:max(8px,calc(50% - 252px));left:auto;padding:0;z-index:6}',
+'.jdes-em-partida .jdes-corpo{padding-top:6px}',
+'.jdes-partida .jdes-cartao{position:relative;padding:8px 62px}',
+'.jdes-partida .jdes-tag{justify-content:center;text-align:center}',
+'.jdes-partida #jdes-tempo{position:absolute;left:10px;top:10px;width:44px;height:44px;border-radius:50%;border:3px solid #57b6f2;background:#eaf6ff;color:#144a86;display:flex;align-items:center;justify-content:center;padding:0;font-size:14px;font-weight:900;box-sizing:border-box}',
+'.jdes-partida .jdes-quadro,.jdes-partida:not(.jdes-desenhando) .jdes-quadro{flex:0 1 auto;width:100%;aspect-ratio:4/3;min-height:0;padding:0;background:transparent;box-shadow:none;container-type:normal}',
+'.jdes-partida .jdes-canvas,.jdes-partida:not(.jdes-desenhando) .jdes-canvas,.jdes-partida.jdes-desenhando .jdes-canvas{width:100%;height:100%;max-width:100%;max-height:100%;aspect-ratio:auto;margin:0;box-sizing:border-box}',
+'.jdes-partida:not(.jdes-desenhando) .jdes-chat{flex:1 1 auto;min-height:44px}',
+'.jdes-partida .jdes-acertaram{background:transparent;box-shadow:none;padding:0}',
+ // David 29/12: quem desenha nao via QUEM acertou (so carinha
+ // pequena sem nome). Agora cada acerto e uma etiqueta com
+ // fotinha + primeiro nome, visivel tambem pro desenhista.
+ '.jdes-partida .jdes-acertou-carinha{display:flex;align-items:center;gap:5px;background:#e7f8ee;border:1.5px solid #2ecc71;border-radius:999px;padding:2px 9px 2px 2px}',
+ '.jdes-partida .jdes-acertou-nome{font-size:12.5px;font-weight:900;color:#14532d;line-height:1;white-space:nowrap}',
+ '.jdes-partida .jdes-acertou-check{background:#2ecc71;color:#fff;border-radius:50%;width:14px;height:14px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;top:-4px;right:-4px}',
+'.jdes-teclado-aberto .jdes-partida .jdes-quadro{min-height:0}',
 // Lobby rolavel ate o fim (David, 27/12/2026): mesa,
 // quantos jogadores, bots e chat alcancaveis rolando na
 // vertical, sem rolagem horizontal.
@@ -924,8 +980,8 @@ function avaliarJogador(jogador,tipo,motivo){
   var dados=resp.data||{};
   E.avaliacao.votos[chave]=dados.tipo||tipo;
   E.avaliacao.aviso=(dados.tipo||tipo)==='like'?
-   '👍 Você marcou que '+jogador.nome+' jogou bem.':
-   '🚫 Denúncia de '+jogador.nome+' registrada com o motivo. '+
+   'Você marcou que '+jogador.nome+' jogou bem.':
+   'Denúncia de '+jogador.nome+' registrada com o motivo. '+
    'Vai para a moderação e o criador avaliarem no painel.';
   desenhar();
  },function(){
@@ -939,7 +995,10 @@ function avaliarJogador(jogador,tipo,motivo){
 function abrirDenuncia(jogador){
  var caixa=caixaPainel();
  caixa.appendChild(el('p','jdes-tag','DENUNCIAR JOGADOR'));
- caixa.appendChild(el('h3','','🚫 Denunciar '+jogador.nome));
+ var tituloDenuncia=el('h3','jdes-titulo-avaliacao');
+ tituloDenuncia.appendChild(iconeFinal(ICONE_DENUNCIAR,'jdes-icone-denunciar'));
+ tituloDenuncia.appendChild(el('span','','Denunciar '+primeiroNome(jogador.nome)));
+ caixa.appendChild(tituloDenuncia);
  caixa.appendChild(el('p','',
   'Conte o motivo: a denúncia vai para a moderação e o criador '+
   'avaliarem no painel. Com 10 denúncias de pessoas diferentes, '+
@@ -979,19 +1038,28 @@ function abrirDenuncia(jogador){
 }
 function desenharAvaliacaoFinal(corpo,publica){
  var cartao=el('div','jdes-cartao');
- cartao.appendChild(el('h3','','⭐ Como foi jogar com cada um?'));
- cartao.appendChild(el('p','jdes-texto',
-  'Dê 👍 para quem jogou bem ou 🚫 denuncie quem desrespeitou. '+
-  'Um voto por pessoa nesta partida. Denúncia pede o motivo e '+
-  'vai para a moderação e o criador avaliarem no painel; com 10 '+
-  'denúncias de pessoas diferentes, o jogador fica 24 horas sem '+
-  'poder jogar.'));
+ var titulo=el('h3','jdes-titulo-avaliacao');
+ titulo.appendChild(iconeFinal(ICONE_ESTRELA));
+ titulo.appendChild(el('span','','Como foi jogar com cada um?'));
+ cartao.appendChild(titulo);
+ var explicacao=el('p','jdes-texto');
+ explicacao.appendChild(document.createTextNode('Dê '));
+ explicacao.appendChild(iconeFinal(ICONE_CURTIR,'jdes-icone-curtir'));
+ explicacao.appendChild(document.createTextNode(
+  ' para quem jogou bem ou '));
+ explicacao.appendChild(iconeFinal(ICONE_DENUNCIAR,'jdes-icone-denunciar'));
+ explicacao.appendChild(document.createTextNode(
+  ' denuncie quem desrespeitou. Um voto por pessoa nesta '+
+  'partida. Denúncia pede o motivo e vai para a moderação e '+
+  'o criador avaliarem no painel; com 10 denúncias de pessoas '+
+  'diferentes, o jogador fica 24 horas sem poder jogar.'));
+ cartao.appendChild(explicacao);
  if(E.avaliacao.estado==='carregando')
-  cartao.appendChild(el('p','jdes-objetivo','Conferindo... 🙏'));
+  cartao.appendChild(el('p','jdes-objetivo','Conferindo...'));
  else if(E.avaliacao.estado!=='pronto')
   cartao.appendChild(el('p','jdes-objetivo',
-   '👍/🚫 ainda está sendo ligado pelo criador. Por enquanto '+
-   'ninguém é denunciado nem bloqueado por aqui.'));
+   'A avaliação ainda está sendo ligada pelo criador. Por '+
+   'enquanto ninguém é denunciado nem bloqueado por aqui.'));
  if(E.avaliacao.aviso)
   cartao.appendChild(el('p','jdes-objetivo',E.avaliacao.aviso));
  if(E.avaliacao.erro)
@@ -999,10 +1067,11 @@ function desenharAvaliacaoFinal(corpo,publica){
  var lista=el('div','jdes-avaliacao-lista');
  publica.jogadores.forEach(function(j){
   var linha=el('div','jdes-avaliacao-linha');
-  linha.appendChild(el('div','jdes-avatar',j.emoji));
+  linha.appendChild(avatarJogador(j,true));
   var info=el('div','jdes-avaliacao-info');
-  info.appendChild(el('div','jdes-avaliacao-nome',
-   primeiroNome(j.nome)+(j.bot?' 🤖':'')));
+  var nome=el('div','jdes-avaliacao-nome');
+  nome.appendChild(nomeFinal(j));
+  info.appendChild(nome);
   info.appendChild(el('div','jdes-avaliacao-sub',
    ((j.pontos||0)+' pontos · '+(j.acertos||0)+' acertos')+
    (j.bot?' · bot não recebe avaliação':
@@ -1013,16 +1082,21 @@ function desenharAvaliacaoFinal(corpo,publica){
    var voto=E.avaliacao.votos[chave];
    var enviando=!!E.avaliacao.enviando[chave];
    var botoes=el('div','jdes-avaliacao-botoes');
-   var like=el('button','jdes-like'+(voto==='like'?' escolhido':''),
-    voto==='like'?'👍 Jogou bem ✓':'👍 Jogou bem');
+   var like=el('button','jdes-like'+(voto==='like'?' escolhido':''));
    like.type='button';
+   like.innerHTML=ICONE_CURTIR;
+   like.appendChild(el('span','',voto==='like'?'Jogou bem':'Jogou bem'));
+   if(voto==='like') like.innerHTML+=ICONE_CONFIRMAR;
    like.disabled=!!voto||enviando||E.avaliacao.estado!=='pronto'||
     !uuidValido(j.id);
    like.onclick=function(){ avaliarJogador(j,'like'); };
    var denunciar=el('button',
-    'jdes-denunciar'+(voto==='denuncia'?' escolhido':''),
-    voto==='denuncia'?'🚫 Denunciado ✓':'🚫 Denunciar');
+    'jdes-denunciar'+(voto==='denuncia'?' escolhido':''));
    denunciar.type='button';
+   denunciar.innerHTML=ICONE_DENUNCIAR;
+   denunciar.appendChild(el('span','',
+    voto==='denuncia'?'Denunciado':'Denunciar'));
+   if(voto==='denuncia') denunciar.innerHTML+=ICONE_CONFIRMAR;
    denunciar.disabled=!!voto||enviando||
     E.avaliacao.estado!=='pronto'||!uuidValido(j.id);
    denunciar.onclick=function(){ abrirDenuncia(j); };
@@ -1889,6 +1963,7 @@ function palpiteDoBot(jogador){
 function tick(){
  if(!E) return;
  atualizarTempoTela();
+ if(E.modo==='partida') atualizarMascaraTela();
  if(E.modo==='bloqueado'){
   var relogio=document.getElementById('jdes-bloqueio-tempo');
   if(relogio) relogio.textContent=
@@ -1963,11 +2038,19 @@ function atualizarTempoTela(){
  tempo.textContent=Math.max(0,Math.ceil((fim-Date.now())/1000))+'s';
 }
 function atualizarMascaraTela(){
+ // Dica liberada aparece sozinha na tela (David, 29/12): sem
+ // precisar clicar no texto do chat pra ver. Atualiza mascara
+ // e versiculo direto no lugar, sem redesenhar a tela toda
+ // (nao atrapalha quem esta digitando o palpite).
+ if(!E||!E.publica) return;
  var mascara=document.getElementById('jdes-mascara');
- if(mascara&&E.publica) mascara.textContent=E.publica.mascara||'';
+ if(mascara&&mascara.textContent!==(E.publica.mascara||''))
+  mascara.textContent=E.publica.mascara||'';
  var dica=document.getElementById('jdes-dica-versiculo');
- if(dica&&E.publica&&E.publica.dica&&!dica.textContent)
-  desenhar();
+ if(dica&&E.publica.dica){
+  var texto='📖 '+E.publica.dica.trecho+' — '+E.publica.dica.ref;
+  if(dica.textContent!==texto) dica.textContent=texto;
+ }
 }
 
 // ===== Sala multiplayer (Supabase Realtime broadcast + presence) =====
@@ -3311,15 +3394,25 @@ function atualizarBotaoMusicaDesenho(){
  b.title=estado?(estado.tocando?'Pausar o louvor':'Retomar o louvor'):
   'Nenhum louvor tocando';
 }
+function atualizarTituloTopo(){
+ if(!E||!E.tituloJogo) return;
+ var final=E.modo==='partida'&&E.publica&&E.publica.fase==='fim';
+ if(final){
+  E.tituloJogo.innerHTML=ICONE_TEMA_MESA;
+  E.tituloJogo.appendChild(el('span','',TITULO));
+ }else E.tituloJogo.textContent='🎨 '+TITULO;
+}
 function desenhar(){
  if(!E||!E.corpo) return;
  // David: "nao da pra desenhar" — palpite de bot/gente e
  // presenca chamavam desenhar() no meio do arrasto, o canvas
  // era trocado e o dedo perdia o traco (so ficava o pontinho).
  // Com o dedo na lousa, a tela espera soltar pra redesenhar.
- if(E.desenhandoAgora){ E.redesenharPendente=true; return; }
+ if(E.desenhandoAgora){ E.redesenharPendente=true;
+  atualizarAcertaramAoVivo(); return; }
  if(E.tela) E.tela.classList.toggle('jdes-em-partida',
   E.modo==='partida'&&!!E.publica&&E.publica.fase!=='fim');
+ atualizarTituloTopo();
  var corpo=E.corpo;
  var focoPalpite=document.activeElement&&
   document.activeElement.id==='jdes-palpite';
@@ -3632,8 +3725,26 @@ function desenharAssentosLobby(corpo){
     ('Assento '+numero+': '+ocupante.nome+
      (meu?' (você, toque para levantar)':'')):
     ('Assento '+numero+' vazio, toque para sentar'));
-   var avatar=el('div','jdes-avatar',
-    ocupante?String(ocupante.nome||'?').trim().charAt(0).toUpperCase():'+');
+   var avatar=el('div','jdes-avatar');
+   // Foto de perfil no meu assento da mesa, igual em todos
+   // os jogos que sentam na mesa (David, 29/12/2026). A foto
+   // dos outros nao trafega na presenca (data URI pesado):
+   // fica a inicial dourada, como ja era.
+   var fotoMesa='';
+   if(meu){
+    var uFoto=obterUsuario();
+    fotoMesa=(uFoto&&uFoto.foto)||'';
+    if(!fotoMesa&&typeof contaAtual==='function'){
+     try{ var cFoto=contaAtual();
+      fotoMesa=(cFoto&&cFoto.foto)||''; }catch(e){}
+    }
+   }
+   if(fotoMesa&&/^data:image\//.test(fotoMesa)){
+    var imgMesa=document.createElement('img');
+    imgMesa.src=fotoMesa; imgMesa.alt='';
+    avatar.appendChild(imgMesa);
+   }else avatar.textContent=ocupante?
+    String(ocupante.nome||'?').trim().charAt(0).toUpperCase():'+';
    botao.appendChild(avatar);
    botao.appendChild(el('div','jdes-nome',
     ocupante?primeiroNome(ocupante.nome):
@@ -3667,7 +3778,23 @@ function desenharLobby(corpo){
  if(lotada)
   caixa.appendChild(el('p','jdes-sala-info',
    'Sala lotada — aguardando um lugar.'));
- /*limpo: o lugar vazio ja diz + sentar*/
+ // Botao Levantar na sala (David, 29/12/2026): sentado,
+ // levanta da mesa; em pe, o mesmo botao senta de novo no
+ // primeiro lugar livre. Tocar no proprio assento tambem
+ // levanta, como ja era.
+ var levantar=el('button','jdes-levantar-btn',
+  E.multi.sentado?'Levantar da mesa':'Sentar na mesa');
+ levantar.type='button';
+ levantar.disabled=!E.multi.conectado||
+  (!E.multi.sentado&&lotada);
+ levantar.onclick=function(){
+  if(E.multi.sentado) alternarAssento(E.multi.assento);
+  else{
+   E.multi.levantouManual=false;
+   sentarAutomatico(); desenhar();
+  }
+ };
+ caixa.appendChild(levantar);
  var dupla=el('div','jdes-sala-dupla');
  var convidar=el('button','',
   'Convidar amigos');
@@ -3733,7 +3860,7 @@ function desenharLobby(corpo){
  corpo.appendChild(caixa);
 }
 
-function avatarJogador(j){
+function avatarJogador(j,semEmoji){
  // Item 7 (David): no codigo so aparecia o emoji como
  // "fotinha" — foto de perfil nao vinha no callback nem na
  // presenca. A minha foto (conta local) aparece de verdade;
@@ -3752,7 +3879,8 @@ function avatarJogador(j){
   var img=document.createElement('img');
   img.src=foto; img.alt='';
   avatar.appendChild(img);
- }else avatar.textContent=j.emoji;
+ }else avatar.textContent=semEmoji?
+  String(primeiroNome(j.nome)||'?').trim().charAt(0).toUpperCase():j.emoji;
  avatar.title=j.nome+(j.id===E.multi.meuId?' (você)':'');
  return avatar;
 }
@@ -3780,24 +3908,38 @@ function desenharJogadores(corpo,publica){
  });
  corpo.appendChild(faixa);
 }
-function desenharAcertaram(corpo,publica){
- // Fileira de carinhas de quem ja acertou, acima da lousa,
- // com o check junto da carinha. O desenhista tambem ve as
- // carinhas (sem ver os chutes/comentarios).
+function preencherAcertaram(faixa,publica){
+ faixa.innerHTML='';
  var acertaram=publica.jogadores.filter(function(j){
   return publica.acertaram&&publica.acertaram[j.id]!==undefined; });
- var faixa=el('div','jdes-acertaram');
- faixa.setAttribute('aria-label','Quem já acertou');
  acertaram.forEach(function(j){
   var caixa=el('div','jdes-acertou-carinha');
   caixa.setAttribute('data-jdes-acertou',j.id);
   var avatar=avatarJogador(j);
   caixa.setAttribute('aria-label',avatar.title+' acertou');
-  avatar.appendChild(el('span','jdes-acertou-check','✅'));
+  avatar.appendChild(el('span','jdes-acertou-check','\u2713'));
   caixa.appendChild(avatar);
+  caixa.appendChild(el('span','jdes-acertou-nome',
+   primeiroNome(j.nome)));
   faixa.appendChild(caixa);
  });
+}
+function desenharAcertaram(corpo,publica){
+ // Etiquetas de quem ja acertou (fotinha + primeiro nome),
+ // acima da lousa. O desenhista tambem ve quem acertou
+ // (sem ver os chutes/comentarios).
+ var faixa=el('div','jdes-acertaram');
+ faixa.setAttribute('aria-label','Quem já acertou');
+ preencherAcertaram(faixa,publica);
  corpo.appendChild(faixa);
+}
+function atualizarAcertaramAoVivo(){
+ // Com o dedo na lousa a tela nao redesenha (senao o traco
+ // cai), mas quem acertou aparece na hora: so a faixa de
+ // etiquetas e refeita, sem tocar no canvas.
+ if(!E||!E.publica||E.publica.fase!=='desenho') return;
+ var faixa=document.querySelector('.jdes-partida .jdes-acertaram');
+ if(faixa) preencherAcertaram(faixa,E.publica);
 }
 function desenharCanvas(){
  var canvas=document.getElementById('jdes-canvas');
@@ -4028,6 +4170,13 @@ function desenharChat(corpo,publica){
   chat.appendChild(msg);
  });
  corpo.appendChild(chat);
+ // Mensagem nova aparece sozinha (David, 29/12): rola pro fim
+ // depois que a tela monta, sem precisar clicar no chat.
+ var rolarFim=function(){ chat.scrollTop=chat.scrollHeight; };
+ rolarFim();
+ if(window.requestAnimationFrame)
+  requestAnimationFrame(rolarFim);
+ setTimeout(rolarFim,60);
  return chat;
 }
 function desenharPartida(corpo){
@@ -4255,16 +4404,24 @@ function desenharFim(corpo,publica){
  var campeao=ordenados[0];
  var cartao=el('div','jdes-cartao jdes-fim');
  cartao.appendChild(el('p','jdes-tag','FIM DE JOGO'));
- cartao.appendChild(el('h3','','🏆 '+
+ var titulo=el('h3','jdes-titulo-final');
+ titulo.appendChild(iconeFinal(ICONE_TROFEU));
+ titulo.appendChild(el('span','',
   (campeao?primeiroNome(campeao.nome):'')+' venceu!'));
+ cartao.appendChild(titulo);
  cartao.appendChild(el('p','jdes-texto',
   '“Escreve a visão, e torna-a bem legível sobre tábuas, '+
   'para que a possa ler quem passa correndo.” — '+FINAL_REF));
  var placar=el('div','jdes-placar');
  ordenados.forEach(function(j,i){
   var linha=el('div','jdes-placar-linha'+(i===0?' campeao':''));
-  linha.appendChild(el('span','jdes-posicao',(i+1)+'º'));
-  linha.appendChild(el('span','',j.emoji+' '+primeiroNome(j.nome)+(j.bot?' 🤖':'')));
+  linha.appendChild(el('span','jdes-placar-pos',(i+1)+'º'));
+  linha.appendChild(avatarJogador(j,true));
+  var info=el('div','jdes-placar-info');
+  var nome=el('div','jdes-placar-nome');
+  nome.appendChild(nomeFinal(j));
+  info.appendChild(nome);
+  linha.appendChild(info);
   linha.appendChild(el('span','jdes-placar-pontos',
    (j.pontos||0)+' pts · '+(j.acertos||0)+' acertos'));
   placar.appendChild(linha);
@@ -4272,13 +4429,22 @@ function desenharFim(corpo,publica){
  cartao.appendChild(placar);
  var botoes=[];
  if(!E.multi.ativo||E.multi.host) botoes.push({
-  texto:'🔄 Jogar de novo',classe:'jdes-verde',fn:function(){
+  texto:'Jogar de novo',icone:ICONE_REPETIR,classe:'jdes-verde',fn:function(){
    E.avaliacao.avaliados={};
    if(E.multi.ativo) comecarPartidaSala();
    else comecarPartidaSolo();
   }});
- botoes.push({texto:'Sair',classe:'jdes-preto',
-  fn:function(){ sairDoJogo(); }});
+ // Sair do final em sala volta pra sala (David, 29/12/2026):
+ // lobby da mesma sala, nunca aba Jogos. Sozinho com bots,
+ // Sair fecha o jogo como antes.
+ botoes.push(E.multi.ativo?
+  {texto:'Voltar para a sala',classe:'jdes-preto',
+   fn:function(){
+    E.partida=null; E.publica=null; E.segredo=null;
+    E.modo='lobby'; anunciarSalaAberta(); desenhar();
+   }}:
+  {texto:'Sair',classe:'jdes-preto',
+   fn:function(){ sairDoJogo(); }});
  linhaBotoes(cartao,botoes);
  corpo.appendChild(cartao);
  desenharAvaliacaoFinal(corpo,publica);
@@ -4602,7 +4768,9 @@ function iniciarJogoDesenho(container,callbacks){
  voltar.setAttribute('aria-label','Voltar');
  voltar.onclick=function(){ sairDoJogo(); };
  var titulo=el('div','jdes-titulo');
- titulo.appendChild(el('span','','🎨 '+TITULO));
+ var tituloJogo=el('span','jdes-titulo-jogo','🎨 '+TITULO);
+ E.tituloJogo=tituloJogo;
+ titulo.appendChild(tituloJogo);
  titulo.appendChild(el('span','jdes-subtitulo',
   'Objetos da Bíblia · 2 a 10 jogadores'));
  var menu=el('button','jdes-menu-btn jdes-menu-cristao-btn','⋮');
