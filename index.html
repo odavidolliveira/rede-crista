@@ -14495,7 +14495,7 @@ const ARQUIVOS_JOGOS={
 // na PRIMEIRA abertura (sem query, o cache servia o jogo
 // antigo uma vez e atualizava em segundo plano — HUD antigo
 // do Jesus na foto do David, 28/12/2026).
-const VERSAO_ARQUIVOS_JOGOS=161;
+const VERSAO_ARQUIVOS_JOGOS=162;
 window.VERSAO_ARQUIVOS_JOGOS=VERSAO_ARQUIVOS_JOGOS;
 const promessasArquivosJogos={};
 let aberturaJogoPendente=0;
@@ -23627,7 +23627,7 @@ document.addEventListener('visibilitychange',function(){
  // lobby), a volta e para a intro desse jogo, nao para a
  // grade da aba Jogos (David, 27/12/2026).
  var aberto=null;
- var IDS_ABERTO={jesus:1,escolhe:1,golias:1,davi:1,arca:1,
+ var IDS_ABERTO={jesus:1,fabricando:1,escolhe:1,golias:1,davi:1,arca:1,
   egito:1,viuva:1,memoria:1,ovelhadoku:1,infiltrado:1,
   desenho:1,stop:1,uno:1,salve:1,pedras:1,quemsoueu:1,mapa:1,cartas:1,carro:1};
  try{ aberto=JSON.parse(localStorage.getItem(
@@ -23707,7 +23707,7 @@ document.addEventListener('visibilitychange',function(){
    else{
     var abaAberto=abaAtiva2();
     var telaAberta=document.getElementById('jogo-tela-conteudo');
-    if(document.querySelector('.jj-tela,.jd-tela,.jg-tela,.ja-tela,.je-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela')||
+    if(document.querySelector('.jj-tela,.jd-tela,.jg-tela,.ja-tela,.je-tela,.jv-tela,.jm-tela,.ji-tela,.jo-tela,.jdes-tela,.jstop-tela,.juno-tela,.jsalve-tela,#jfab-v15')||
        (telaAberta&&!telaAberta.hidden&&telaAberta.children.length))
      return; // ja tem jogo/intro aberto
     if(abaAberto&&abaAberto!=='inicio'&&abaAberto!=='jogos'){
