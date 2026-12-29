@@ -12,6 +12,16 @@ ele e não quebre o que já está certo nele.
 
 ## Estado atual (atualizar a cada pacote)
 
+- **Publicado: v1.21 oficial** (29/12/2026): no Fabricando,
+  a descrição do que o Jesus está fazendo ("Parado,
+  respirando", "Ajoelhado, orando") fica **bem no cantinho
+  superior direito**, pequena e longe dos botões de cima;
+  entrou na matriz a pasta **Modelo — Sistema de Jogos 3D
+  (esboço Prime)**, com botão/descrição da ação, botões em
+  cima, joystick, botões do personagem, pause, câmera 360°,
+  zoom e saída/volta deitado só no mobile (PC não tem esse
+  sistema), para criar e articular jogo 3D a partir do
+  modelo Prime sem trabalhar direto nele.
 - **Publicado: v1.20 oficial** (29/12/2026): Fabricando sem
   o balão amarelo do título — botões de teste
   (Campo/Mesa/Bancada/Agachar) no lugar dele e estado
@@ -610,6 +620,133 @@ caminho de outro tipo nem inventa etapa.
   acompanhando o teclado. Detalhe em "Pause / Menu Cristão"
   e "Botões — padrão armazenado pra todos".
 
+### Modelo — Sistema de Jogos 3D (esboço Prime) (David, 29/12/2026)
+
+Pasta-mestre dos jogos 3D de personagem controlado. Jogo 3D
+novo nasce copiando este sistema inteiro — botão, descrição
+da ação, botões em cima, joystick, botões do personagem,
+pause, câmera 360°, zoom e saída/volta deitado no mobile —
+e articulando o personagem a partir do **modelo Prime**.
+Referência viva hoje: **Ministério de Jesus Fabricando**
+(`jogo-fabricando.js`, em Manutenção, só o criador entra
+para testar). Detalhe do boneco/movimentos continua em
+**Personagens — 2D e 3D separados**; detalhe do jogo Jesus
+continua na **Pasta Jesus**; enquadramento geral continua
+em **Tela gamer — personagem controlado**. Esta pasta junta
+o sistema para ninguém montar jogo 3D solto de outro jeito.
+
+- **Esboço Prime — criar e articular a partir dele**: o
+  Prime fica **guardado e intacto**; nunca trabalhar direto
+  nele. Copiar/estudar o Prime e ajustar só em pasta
+  secundária/de teste. O esboço que manda é a folha 360 do
+  mesmo Jesus (costas, perfil, frente, três quartos) em
+  `workspace/imagine_media/media-generation-esbo-o-360-melhorado-imagem-to-0-6c6d5b3f-87dc-4e9a-b8d3-7d3216a319b9.webp`,
+  com frente
+  `workspace/imagine_media/media-generation-esbo-o-ilustrado-s-do-personag-0-26a38ff6-c80f-41b5-b5cd-82f095997dd4.webp`
+  e costas
+  `workspace/imagine_media/media-generation-esbo-o-ilustrado-s-do-personag-0-1b4033b8-742a-4259-8711-88d4ab0cf011.webp`.
+  Tela e botões de referência em fundo branco:
+  `workspace/imagine_media/tela-padrao-fundo-branco.png` e
+  `workspace/imagine_media/botoes-padrao-fundo-branco.png`.
+  Pastas do personagem só rotuladas **2D**, **3D** e
+  **Ajuste** em `workspace/projects/jesus/`.
+- **Articulação do modelo Prime**: um boneco só, articulado
+  em hierarquia (quadril → tronco → cabeça; ombro →
+  cotovelo → mão; quadril → joelho → pé), com roupa/cabelo
+  acompanhando o corpo. Movimentos são **estados do mesmo
+  boneco**, por `dt`, com mistura suave entre poses: parado
+  respirando, andar perna a perna, correr, pular/pousar,
+  agachar, ajoelhar/orar, levar à boca, trabalhar,
+  ensinar e falar. Personagem novo troca túnica, manto,
+  véu, cabelo/barba, altura e voz no mesmo boneco; não
+  inventa outro esqueleto nem outra física. Só **1
+  personagem controlado**; secundário fica parado no mundo
+  e não anda grudado nele. **Sem sombra** embaixo do Jesus.
+  Fidelidade é voltar ao esboço Prime detalhe por detalhe,
+  sem redesenhar outro personagem por cima.
+- **Botão — descrição da ação**: o que o personagem está
+  fazendo aparece em pílula pequena azul-marinho/dourada,
+  **bem no cantinho superior direito** da tela (ex.:
+  "Parado, respirando", "Ajoelhado, orando"), longe dos
+  botões de cima e sem bloquear toque. Não volta o balão
+  amarelo de título na tela de jogar. A descrição muda
+  junto com o estado real do boneco; não é texto fixo.
+- **Botões em cima**: no topo centro, no lugar onde ficava
+  o balão amarelo, ficam os botões de situação/teste do
+  Fabricando — **Campo**, **Mesa**, **Bancada** e
+  **Agachar** — em pílulas alinhadas, escolhida
+  azul-marinho e as outras creme com borda dourada. Eles
+  trocam a situação que o botão **Ação** enxerga; não são
+  título, não viram caixa grande e não empurram a
+  descrição da ação para o meio.
+- **Joystick**: embaixo à esquerda, transparente
+  **132×132**, knob **58**, zona morta **0,12** reescalada.
+  Anda **em relação à câmera**: cima é frente, longe da
+  câmera; baixo vem para a câmera; esquerda/direita nunca
+  invertidas. O corpo vira para o lado que anda pelo
+  caminho curto. Nunca preso: solta e zera em
+  `pointerup`, `pointercancel`, `lostpointercapture`,
+  blur, esconder a página, pause/Menu Cristão e sair.
+  Segundo dedo não rouba o primeiro.
+- **Botões do personagem**: embaixo à direita, na mesma
+  caixa **132×132** do joystick e com a mesma margem.
+  São **3 a 4 botões**, nunca 5 no HUD: **Ação** grande
+  70px superior esquerdo, **Orar** pequeno 52px superior
+  direito, **Correr** pequeno 52px inferior esquerdo e
+  **Pular** grande 70px inferior direito. Círculos azuis
+  sólidos com borda dourada, ícone desenhado + nome, sem
+  emoji. **Ação é múltipla/contextual**: muda rótulo,
+  ícone e efeito conforme a situação perto (mesa/pão →
+  Comer/levar à boca; bancada/madeira → Trabalhar;
+  multidão → Ensinar; pessoa → Falar; doente → Curar;
+  item → Pegar; entrega → Entregar; sem situação, fica
+  Ação e ensina de braços abertos). Correr é segurado;
+  Orar ajoelha; Pular tem gravidade, buffer/coyote e
+  pouso com amasso. Ação extra não vira botão fixo nem
+  entra escondida no menu.
+- **Pause**: em cima à esquerda, **pause apenas** ❚❚ em
+  círculo branco puro, sem ⋮ e sem botão duplicado,
+  abrindo o **Menu Cristão** original (só Continuar
+  dourado). Abrir o pause solta joystick, correr, câmera
+  e teclas; fechar volta para a mesma partida. Pause não
+  pode bugar em nenhuma situação.
+- **Câmera 360°**: terceira pessoa distante, corpo inteiro
+  e profundidade. Arrastar **1 dedo** na cena gira a
+  câmera **360° em volta do personagem**; arrastar para
+  cima/baixo sobe e desce o olhar, com inércia suave ao
+  soltar. A câmera é livre e **não gira sozinha atrás**
+  dele. Joystick e botões têm dedo próprio e não brigam
+  com a câmera.
+- **Zoom**: **pinça de 2 dedos** aproxima e afasta a
+  câmera entre **0,6** (longe) e **1,7** (perto), sem
+  pular quando o segundo dedo entra ou sai. Posição,
+  direção, câmera e zoom ficam no snapshot para sair e
+  voltar no mesmo lugar.
+- **Saída e volta deitado — sistema só mobile**: jogo 3D
+  de virar a tela pede fullscreen + deitado **já no toque
+  que abre o jogo**, porque depois do carregamento o
+  Chrome pode recusar e abrir em pé. Se sair para outro
+  app e voltar sem toque, o marcador/snapshot reabre o
+  mesmo jogo; se abrir em pé, aparece **"Toque para
+  voltar deitado"** e o primeiro toque na tela tenta
+  deitar de novo. Ao sair de verdade, desfaz fullscreen e
+  destrava a orientação. Esse sistema é **só do celular**:
+  **PC não tem isso** — no PC não forçar deitado, não
+  travar orientação e não fingir que o botão de voltar
+  deitado é o caminho; teclado/mouse, quando existirem,
+  são só apoio e não substituem joystick, botões, câmera
+  no dedo e pinça do mobile. Código de deitar só entra em
+  jogo de virar a tela; jogo em pé nunca recebe esse
+  código, senão todos voltam virados.
+- **Conferência do sistema 3D antes de publicar**: capa →
+  intro → partida deitada → joystick nas quatro direções
+  sem inverter/prender → Ação/Orar/Correr/Pular →
+  botões de cima e descrição no cantinho → câmera 360° →
+  pinça de zoom → pause/Menu Cristão → sair para outro
+  app e voltar deitado no mesmo lugar → sair de verdade
+  e reentrar. Bugou, congela em Manutenção: público não
+  abre e só o criador testa.
+
 ## Modelo do site hoje atual (David, 28/12/2026)
 
 Foto do site como ele está hoje — **publicado v1.15 oficial**
@@ -717,6 +854,10 @@ detalhe não se repete fora da seção dele.
 - **Modelo — Sistema de Jogo** — arquivo do jogo, baixar, offline
 - **Modelo — Vozes** — narrador suave, voz dos personagens
 - **Modelo — Botão Pause** — pause apenas, Menu Cristão
+- **Modelo — Sistema de Jogos 3D (esboço Prime)** — pasta 3D,
+  botão, descrição da ação, botões em cima, joystick, botões
+  do personagem, pause, câmera 360°, zoom, sair e voltar
+  deitado só mobile, PC não tem, criar/articular pelo Prime
 - **Intro dos jogos** — Jogar, Continuar, Belém, Nazaré, Itens
 - **Sala / lobby e mesa** — cadeiras, esferas, quantos jogadores
 - **Pause / Menu Cristão** — Continuar dourado, Sair, não bugar
@@ -1804,6 +1945,8 @@ desabilitados, igual antes.
 - **v1.17 — 29/12/2026 (publicada, oficial)**: capas grandes, slogan em cima sem título (2048 aprovada), gavetas/reciclado, card vazio do Arcade fora, certificado HD novo, Louvor 5 botões alinhados. SW interno `rede-crista-v159`.
 - **v1.18 — 29/12/2026 (publicada, oficial)**: capas v10 aprovadas postadas todas, só título casado na capa do ar sem slogan pintado, selo integrado e capa do Jesus no Fabricando. SW interno `rede-crista-v160`.
 - **v1.19 — 29/12/2026 (publicada, oficial)**: pacote dos testes nos jogos junto (molde de capa, intro Siga o Profeta, 2048 fluido, Casais espiada, Funcionamento de jogo, Itens baixinho, voz suave Quem Sou Eu/Mapa/Siga, artes pacotes Cartas, Infiltrado Desistir/poder/diário, Que Desenho limpo, sair do final volta pra sala, Levantar da mesa com foto). SW interno `rede-crista-v161`.
+- **v1.20 — 29/12/2026 (publicada, oficial)**: Fabricando sem balão amarelo, botões de teste em cima, descrição da ação no cantinho, sair e voltar deitado e capa nova do Infiltrado. SW interno `rede-crista-v162`.
+- **v1.21 — 29/12/2026 (publicada, oficial)**: descrição da ação bem no cantinho superior direito, longe dos botões de cima, e pasta **Modelo — Sistema de Jogos 3D (esboço Prime)** na matriz. SW interno `rede-crista-v163`.
 - **v1.11 — 29/12/2026**: **Jesus Test v9 no Fabricando**: aparência do
   Personagem Jesus Test v9 portada para o `jogo-fabricando.js` (só
   `criarJesus` + paleta do gramado; poses, física Prime, joystick,
