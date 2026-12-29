@@ -184,6 +184,16 @@ function salvarProgressoJesus(p){if(typeof dadosDesafio!=='function')return;migr
 function pontosNormalizados(p){if(!p)return 0;if(p.pontosV3)return Math.max(0,p.pontos||0);var c=p.concluiu>0?MISSOES.length:Math.min(MISSOES.length,p.faseMaxima||0),t=0;for(var i=0;i<c;i++)t+=1+(VALOR_CATEGORIA[MISSOES[i].categoria]||0);t+=(p.perguntas||[]).length+(p.sermoes||[]).length*3;return t;}
 function renderizarCardJesus(){
  var caixa=document.getElementById('jogo-jesus-conteudo');if(!caixa)return;
+ // Jesus original fora da lista (v1.14): nenhum card dele na
+ // grade. Antes este caminho reinseria um card vazio/escuro no
+ // Arcade (1 de 6) mesmo guardado; David mandou pro reciclado
+ // (29/12/2026). O jogo continua guardado e congelado.
+ if(typeof window.RC_JOGO_FORA_DA_LISTA==='function'&&
+    window.RC_JOGO_FORA_DA_LISTA('jesus')){
+  document.querySelectorAll('#jogos .jogo-tile[data-jogo="jesus"]')
+   .forEach(function(c){c.remove();});
+  caixa.innerHTML='';caixa.dataset.rotulo='';return;
+ }
  var p0=progressoJesus();
  var rotulo=(p0.faseMaxima>0&&!p0.concluiu?'Continuar a jornada':'Entrar');
  var existente=document.querySelector('#jogos-conteudo .jogo-tile[data-jogo="jesus"],#jogos-manutencao-conteudo .jogo-tile[data-jogo="jesus"]')||document.querySelector('#jogos .jogo-tile[data-jogo="jesus"]');
@@ -195,10 +205,16 @@ function renderizarCardJesus(){
  var arteSvg=el('span','capa-jogo-arte');
  var imgCapa=(window.CAPAS_JOGOS_IMG||{}).jesus;
  if(imgCapa){var im=document.createElement('img');im.className='capa-jogo-img';im.src=imgCapa;im.alt='';im.loading='lazy';im.decoding='async';im.draggable=false;arteSvg.appendChild(im);}
+ arte.appendChild(arteSvg);
+ var titulo=el('h3','', 'Ministério de Jesus');
  var entrar=el('button','jogo-entrar');entrar.type='button';
  entrar.innerHTML='<span class="play-tri" aria-hidden="true"></span>'+rotulo;
+ card.append(arte,titulo,entrar);
  if(existente&&existente.parentNode){card.style.cssText=existente.style.cssText;['selecionado','meio','fora-tela'].forEach(function(c){if(existente.classList.contains(c))card.classList.add(c);});existente.parentNode.replaceChild(card,existente);}
- else{var palco=document.getElementById('jogos-conteudo');if(palco&&palco.classList.contains('grade-jogos'))palco.insertBefore(card,palco.firstChild);else{caixa.style.display='none';caixa.appendChild(card);}}
+ else{var emManutencao=window.RC_JOGOS_EM_ATUALIZACAO&&window.RC_JOGOS_EM_ATUALIZACAO.jesus;
+  var palco=document.getElementById(emManutencao?'jogos-manutencao-conteudo':'jogos-conteudo');
+  if(palco&&palco.classList.contains('grade-jogos'))palco.insertBefore(card,palco.firstChild);
+  else{caixa.style.display='none';caixa.appendChild(card);}}
 }
 function renderizarAvisosCriador(){}
 // ----- narrador voz suave da matriz + vozes dos personagens -----

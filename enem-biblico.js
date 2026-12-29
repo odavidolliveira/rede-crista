@@ -612,51 +612,205 @@
     c.appendChild(card);
     card.scrollIntoView({ block: 'start' });
   }
-  // LAYOUT PADRÃO dos certificados da Rede (365 dias e Enem
-  // bíblico): mesmo desenho e mesmas coordenadas nos dois —
-  // slogan sempre em y=590 e data sempre em y=680, sem um ficar
-  // embaixo e o outro em cima da linha. Só mudam a conquista,
-  // a narrativa, o detalhe, o slogan e o versículo.
-  function desenharCertificado(canvas, e) {
+  // MODELO APROVADO dos certificados da Rede (29/12/2026,
+  // por enquanto): vertical HD full 2400x3000, papel creme,
+  // margem dupla azul-marinho/dourada com cantos ornamentados,
+  // selo da Rede (cruz dourada com pomba) no topo e no selo
+  // com fita, letras elegantes em serifada e assinatura
+  // elegante com floreio dourado. Sem emoji. O mesmo desenho
+  // nos dois certificados; so mudam conquista e textos.
+  function desenharCertificado(canvas, dados) {
     var ctx = canvas.getContext('2d');
-    canvas.width = 1080; canvas.height = 760;
-    var g = ctx.createLinearGradient(0, 0, 1080, 760);
-    g.addColorStop(0, '#0b2f52'); g.addColorStop(1, '#12568f');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 760);
-    ctx.fillStyle = '#fffdf4'; ctx.fillRect(36, 36, 1008, 688);
-    ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 4;
-    ctx.strokeRect(56, 56, 968, 648);
-    ctx.textAlign = 'center'; ctx.fillStyle = '#0b2f52';
-    ctx.font = '700 34px Georgia,serif';
-    ctx.fillText('Rede Cristã', 540, 128);
-    ctx.font = '700 58px Georgia,serif';
-    ctx.fillText('Certificado', 540, 202);
-    ctx.font = '700 25px Georgia,serif'; ctx.fillStyle = '#8a5a1e';
-    ctx.fillText('ENEM BÍBLICO', 540, 248);
-    ctx.font = '26px Georgia,serif'; ctx.fillStyle = '#40536b';
-    ctx.fillText('A Rede Cristã concede a', 540, 302);
-    var nome = (e.certificado && e.certificado.nome) || nomeDaConta();
-    var fonteNome = nome.length > 36 ? 36 : nome.length > 28 ? 42 : 52;
-    ctx.font = '700 ' + fonteNome + 'px Georgia,serif';
-    ctx.fillStyle = '#12568f';
-    ctx.fillText(nome, 540, 372, 920);
-    ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(280, 394); ctx.lineTo(800, 394); ctx.stroke();
-    ctx.font = '27px Georgia,serif'; ctx.fillStyle = '#40536b';
-    ctx.fillText('que atravessou as Escrituras de Gênesis a Apocalipse,',
-      540, 444, 920);
-    ctx.fillText('venceu as 66 provas, uma para cada livro,',
-      540, 486, 920);
-    ctx.fillText('e alcançou 1.980 respostas corretas.', 540, 534, 920);
-    ctx.font = '700 30px Georgia,serif'; ctx.fillStyle = '#8a5a1e';
-    ctx.fillText('100% em comunhão com a Palavra', 540, 590, 920);
-    ctx.font = 'italic 24px Georgia,serif';
-    ctx.fillText('“Escondi a tua palavra no meu coração.” ' +
-      '(Salmos 119:11)', 540, 634, 920);
+    canvas.width = 2400; canvas.height = 3000;
+    var NAVY = '#0b2f52', OURO = '#b98a1e', OURO2 = '#d9b64a';
+    function ret(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+    function losango(x, y, t, cor) {
+      ctx.fillStyle = cor; ctx.beginPath();
+      ctx.moveTo(x, y - t); ctx.lineTo(x + t, y);
+      ctx.lineTo(x, y + t); ctx.lineTo(x - t, y);
+      ctx.closePath(); ctx.fill();
+    }
+    function pomba(cx, cy, s) {
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+      ctx.fillStyle = '#fffdf4'; ctx.strokeStyle = '#c9b98a';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); // corpo
+      ctx.ellipse(0, 0, 62, 30, -0.35, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath(); // asa
+      ctx.moveTo(-8, -12);
+      ctx.quadraticCurveTo(28, -78, 78, -70);
+      ctx.quadraticCurveTo(42, -28, 18, 2);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); // cabeca
+      ctx.arc(58, -28, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#33302a'; ctx.beginPath();
+      ctx.arc(64, -34, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fffdf4';
+      ctx.beginPath(); // bico
+      ctx.moveTo(76, -30); ctx.lineTo(104, -20); ctx.lineTo(76, -14);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath(); // cauda
+      ctx.moveTo(-52, 8); ctx.lineTo(-118, 34); ctx.lineTo(-104, 2);
+      ctx.lineTo(-122, -14); ctx.lineTo(-56, -14);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#7a9a4e'; ctx.lineWidth = 7; // ramo
+      ctx.beginPath(); ctx.moveTo(96, -16);
+      ctx.quadraticCurveTo(128, 2, 150, 22); ctx.stroke();
+      ctx.fillStyle = '#7a9a4e';
+      [[118, 0], [134, 12], [108, 14]].forEach(function (p) {
+        ctx.beginPath(); ctx.ellipse(p[0], p[1], 17, 8, 0.7, 0,
+          Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+    }
+    function selo(cx, cy, r, fita) {
+      if (fita) {
+        ctx.fillStyle = OURO2;
+        for (var i = 0; i < 28; i++) {
+          var a = i / 28 * Math.PI * 2;
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
+          ctx.fillRect(r * 0.96, -r * 0.055, r * 0.20, r * 0.11);
+          ctx.restore();
+        }
+        ctx.fillStyle = NAVY;
+        [[-1, 0], [1, 0]].forEach(function (lado) {
+          ctx.beginPath();
+          ctx.moveTo(cx + lado[0] * r * 0.18, cy + r * 0.72);
+          ctx.lineTo(cx + lado[0] * r * 0.72, cy + r * 0.72);
+          ctx.lineTo(cx + lado[0] * r * 0.92, cy + r * 1.85);
+          ctx.lineTo(cx + lado[0] * r * 0.45, cy + r * 1.55);
+          ctx.lineTo(cx + lado[0] * r * 0.08, cy + r * 1.92);
+          ctx.closePath(); ctx.fill();
+        });
+      }
+      var g = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r);
+      g.addColorStop(0, '#174a7c'); g.addColorStop(1, '#061d38');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = OURO2; ctx.lineWidth = r * 0.035;
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.97, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.lineWidth = r * 0.016;
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.88, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.87, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(217,182,74,.35)';
+      ctx.lineWidth = r * 0.018;
+      for (var j = 0; j < 24; j++) {
+        var ang = j / 24 * Math.PI * 2;
+        ctx.beginPath(); ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
+        ctx.stroke();
+      }
+      ctx.restore();
+      var gc = ctx.createLinearGradient(cx, cy - r * 0.45, cx,
+        cy + r * 0.45);
+      gc.addColorStop(0, '#f3d67c'); gc.addColorStop(1, '#b98a1e');
+      ctx.fillStyle = gc;
+      ctx.fillRect(cx - r * 0.09, cy - r * 0.42, r * 0.18, r * 0.84);
+      ctx.fillRect(cx - r * 0.34, cy - r * 0.16, r * 0.68, r * 0.17);
+      pomba(cx + r * 0.16, cy - r * 0.84, r / 235);
+    }
+    function texto(t, y, fonte, cor, max) {
+      ctx.font = fonte; ctx.fillStyle = cor;
+      ctx.fillText(t, 1200, y, max || 1960);
+    }
+    function linha(x1, x2, y, cor, larg) {
+      ctx.strokeStyle = cor; ctx.lineWidth = larg || 4;
+      ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+    }
+
+    ctx.fillStyle = '#fffaf0'; ctx.fillRect(0, 0, 2400, 3000);
+    ctx.strokeStyle = NAVY; ctx.lineWidth = 10;
+    ret(55, 55, 2290, 2890, 58); ctx.stroke();
+    ctx.strokeStyle = OURO; ctx.lineWidth = 4;
+    ret(92, 92, 2216, 2816, 44); ctx.stroke();
+    ctx.lineWidth = 2;
+    ret(114, 114, 2172, 2772, 36); ctx.stroke();
+    // Cantos ornamentados (arcos + losango), espelhados.
+    [[250, 250, 1, 1], [2150, 250, -1, 1],
+     [250, 2750, 1, -1], [2245, 2845, -1, -1]].forEach(function (c) {
+      ctx.save(); ctx.translate(c[0], c[1]); ctx.scale(c[2], c[3]);
+      ctx.strokeStyle = OURO; ctx.lineWidth = 5;
+      [150, 105].forEach(function (r) {
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI / 2); ctx.stroke();
+      });
+      losango(185, 185, 20, OURO);
+      ctx.restore();
+    });
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    selo(1200, 435, 255, false);
+    texto('R E D E   C R I S T Ã', 835,
+      '700 92px Georgia,serif', NAVY);
+    texto('Certificado', 1075, '700 252px Georgia,serif', NAVY);
+    linha(650, 1125, 1150, OURO); linha(1275, 1750, 1150, OURO);
+    losango(1200, 1150, 24, OURO);
+    texto(dados.conquista, 1275, '700 74px Georgia,serif', OURO);
+    texto('A Rede Cristã concede a', 1445,
+      'italic 82px Georgia,serif', '#33302a');
+    var tamNome = 158;
+    ctx.font = '700 ' + tamNome + 'px Georgia,serif';
+    while (ctx.measureText(dados.nome).width > 1780 && tamNome > 62) {
+      tamNome -= 6;
+      ctx.font = '700 ' + tamNome + 'px Georgia,serif';
+    }
+    texto(dados.nome, 1635, ctx.font, '#123f6e', 1820);
+    linha(470, 1930, 1705, OURO, 4);
+    dados.linhas.forEach(function (l, i) {
+      texto(l, 1865 + i * 118, '80px Georgia,serif', '#33302a');
+    });
+    var tamSlogan = 98;
+    ctx.font = '700 ' + tamSlogan + 'px Georgia,serif';
+    while (ctx.measureText(dados.slogan).width > 1780 && tamSlogan > 58) {
+      tamSlogan -= 6;
+      ctx.font = '700 ' + tamSlogan + 'px Georgia,serif';
+    }
+    texto(dados.slogan, 2295, ctx.font, OURO, 1820);
+    texto(dados.versiculo, 2425, 'italic 78px Georgia,serif', '#33302a');
+    texto(dados.referencia, 2515, '62px Georgia,serif', '#6b6250');
+    selo(435, 2595, 142, true);
+    ctx.font = 'italic 700 108px Georgia,serif'; ctx.fillStyle = NAVY;
+    ctx.fillText('Rede Cristã', 1770, 2675);
+    // Assinatura elegante: floreio dourado sob o nome.
+    ctx.strokeStyle = OURO; ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(1430, 2715);
+    ctx.bezierCurveTo(1650, 2665, 1900, 2765, 2110, 2700);
+    ctx.stroke();
+    linha(1430, 2110, 2765, OURO, 3);
+    losango(2145, 2765, 17, OURO);
+    ctx.font = '64px Georgia,serif'; ctx.fillStyle = '#33302a';
+    ctx.fillText(dados.data, 1770, 2855);
+  }
+
+  function certificadoEnem(canvas, e) {
     var quando = e.certificado && e.certificado.data
       ? new Date(e.certificado.data) : new Date();
-    ctx.font = '23px Georgia,serif'; ctx.fillStyle = '#40536b';
-    ctx.fillText(quando.toLocaleDateString('pt-BR'), 540, 680);
+    desenharCertificado(canvas, {
+      conquista: 'E N E M   B Í B L I C O',
+      nome: (e.certificado && e.certificado.nome) || nomeDaConta(),
+      linhas: [
+        'que atravessou as Escrituras de Gênesis a Apocalipse,',
+        'venceu as 66 provas, uma para cada livro,',
+        'e alcançou 1.980 respostas corretas.'
+      ],
+      slogan: '100% em comunhão com a Palavra',
+      versiculo: '“Escondi a tua palavra no meu coração.”',
+      referencia: 'Salmos 119:11',
+      data: quando.toLocaleDateString('pt-BR')
+    });
   }
 
   // Antes de gerar, um bloco pede o nome: o certificado sai
@@ -722,7 +876,7 @@
     var canvas = el('canvas', 'enem-cert');
     canvas.setAttribute('aria-label',
       'Certificado do Enem bíblico: ' + TEXTO_CERTIFICADO);
-    desenharCertificado(canvas, e);
+    certificadoEnem(canvas, e);
     caixaCert.appendChild(canvas);
     var baixar = botao('Baixar certificado', true, function () {
       var a = document.createElement('a');
