@@ -43,6 +43,23 @@
 // Prime original trancado intacto, sha256
 // 764197c7e508e84108145ead99f64185dce72c917f9fadb036634dc5a2ef0fbe.
 // v1.15 — PREPARADA, NAO PUBLICADA (ate subir).
+// v1.23 — PREPARADA, NAO PUBLICADA (ate subir). Integracao v1.23
+// (FORA do bloco do artefato): Mapa da Galileia como introducao —
+// ao clicar na capa do jogo, o Fabricando abre e ja cai no mapa
+// (tela deitada, mapa grande para arrastar); cada cidade carrega
+// individual quando o David mandar construir. NAZARÉ PRONTA (29/12):
+// primeira cidade jogável, 720 m, grama, colinas, barrancos, precipício,
+// 3 estradas-mãe e céu azul — arquivo cidade-nazare.js (cópia do Prime),
+// baixado SÓ ao entrar em Nazaré, sem pesar o jogo. Sem árvore, sem
+// bicho, sem estrutura ainda.
+// NITIDEZ DO BONECO (29/12/2026, David — "só nitidez agora"): o bloco
+// do artefato DEIXOU de ser cópia byte a byte do v9, por ordem dele:
+// só íris (512, mais estrias, anel mais nítido), pele da cabeça
+// (roughness 0.50→0.44) e contraste das linhas de nariz/olho/boca.
+// NADA de geometria do rosto, cabelo ou movimento foi mexido.
+// Novo hash do bloco: 544ea89648a6541a24376d14b3ec9b6e81554a0784b0641241b94b4f7f5e0fd6.
+// Topo, deitado, luz, cabelo e fisica NAO tocados; o modelo só mudou
+// na nitidez do rosto (ver acima), por ordem do David.
 (function(){
 'use strict';
 var sessao=null;
@@ -1076,22 +1093,22 @@ function matBarba(cor){
     alphaTest:0.20,side:THREE.DoubleSide,roughness:0.62,metalness:0});
 }
 var matsBarba=[matBarba(0xe8d0ac),matBarba(0xf2e0c2),matBarba(0xd8bc94),matBarba(0xe8d0ac),matBarba(0xf2e0c2)];
-var peleCabeca=new THREE.MeshPhysicalMaterial({color:0xdcb088,roughness:0.50,metalness:0,
+var peleCabeca=new THREE.MeshPhysicalMaterial({color:0xdcb088,roughness:0.44,metalness:0,
   sheen:0.38,sheenRoughness:0.55,sheenColor:new THREE.Color(0xffd9ae),
   clearcoat:0.07,clearcoatRoughness:0.65});
 var peleCabecaS=mat(0xcf9a68,0.56);
 var cabeloMassa=mat(0xe2cdb0,0.72,{map:texCabelo,bumpMap:texCabelo,bumpScale:0.020,side:THREE.DoubleSide});
 var cabeloMassaEscura=mat(0xd3bda0,0.74,{map:texCabelo,bumpMap:texCabelo,bumpScale:0.018,side:THREE.DoubleSide});
 /* íris desenhada: anel límbico, raios âmbar, pupila — olho definido */
-var texIris=texturaCanvas(256,256,function(g,w,h){
+var texIris=texturaCanvas(512,512,function(g,w,h){
   var cx=w/2,cy=h/2;
-  var gr=g.createRadialGradient(cx,cy,8,cx,cy,126);
+  var gr=g.createRadialGradient(cx,cy,16,cx,cy,252);
   gr.addColorStop(0,'#331c0a');gr.addColorStop(0.30,'#5f3a18');
   gr.addColorStop(0.55,'#96662e');gr.addColorStop(0.78,'#b98544');
   gr.addColorStop(0.93,'#6e4823');gr.addColorStop(1,'#38200e');
-  g.fillStyle=gr;g.beginPath();g.arc(cx,cy,127,0,7);g.fill();
-  for(var i=0;i<220;i++){
-    var a=Math.random()*6.283,r0=30+Math.random()*22,r1=86+Math.random()*34;
+  g.fillStyle=gr;g.beginPath();g.arc(cx,cy,254,0,7);g.fill();
+  for(var i=0;i<420;i++){
+    var a=Math.random()*6.283,r0=60+Math.random()*44,r1=172+Math.random()*68;
     g.strokeStyle=Math.random()<0.5?'rgba(216,164,92,'+(0.25+Math.random()*0.5)+')'
       :'rgba(46,24,10,'+(0.3+Math.random()*0.45)+')';
     g.lineWidth=1+Math.random()*1.8;
@@ -1101,9 +1118,9 @@ var texIris=texturaCanvas(256,256,function(g,w,h){
       cx+Math.cos(a+0.03)*r1,cy+Math.sin(a+0.03)*r1);
     g.stroke();
   }
-  g.strokeStyle='rgba(24,12,5,0.95)';g.lineWidth=13;
-  g.beginPath();g.arc(cx,cy,120,0,7);g.stroke();
-  g.fillStyle='#0d0603';g.beginPath();g.arc(cx,cy,34,0,7);g.fill();
+  g.strokeStyle='rgba(24,12,5,0.95)';g.lineWidth=18;
+  g.beginPath();g.arc(cx,cy,240,0,7);g.stroke();
+  g.fillStyle='#0d0603';g.beginPath();g.arc(cx,cy,60,0,7);g.fill();
 });
 /* --- mecha macia: fita ondulada em S que afina na ponta --- */
 function mechaMacia(comprimento,largura,fase,material,curvaX,curvaZ,onda,arcoX,arcoZ){
@@ -1271,13 +1288,13 @@ luzTesta.position.set(0,0.168,0.082);HC.add(luzTesta);
   supraponta.position.set(0,0.056,0.110);HC.add(supraponta);
   var ponta=esfera(0.0142,peleCabeca,1.10,0.86,0.96);
   ponta.position.set(0,0.045,0.115);HC.add(ponta);
-  var luzPonta=esfera(0.0062,mat(0xf4cf9e,0.42,{transparent:true,opacity:0.20}),1.10,0.68,0.48);
+  var luzPonta=esfera(0.0062,mat(0xf4cf9e,0.42,{transparent:true,opacity:0.32}),1.10,0.68,0.48);
   luzPonta.position.set(0,0.051,0.125);HC.add(luzPonta);
   var luzPonte=esfera(0.0072,mat(0xf2c896,0.5,{transparent:true,opacity:0.06}),0.34,2.2,0.36);
   luzPonte.position.set(0,0.084,0.113);luzPonte.rotation.x=0.09;HC.add(luzPonte);
   var columela=esfera(0.0068,peleCabeca,0.78,1.20,0.78);
   columela.position.set(0,0.033,0.109);HC.add(columela);
-  var baseSombra=esfera(0.0095,mat(0x9a6238,0.8,{transparent:true,opacity:0.30}),1.55,0.42,0.55);
+  var baseSombra=esfera(0.0095,mat(0x9a6238,0.8,{transparent:true,opacity:0.38}),1.55,0.42,0.55);
   baseSombra.position.set(0,0.027,0.104);HC.add(baseSombra);
   [-1,1].forEach(function(lado){
     var asa=esfera(0.0112,peleCabeca,1.14,0.88,0.96);
@@ -1289,14 +1306,14 @@ luzTesta.position.set(0,0.168,0.082);HC.add(luzTesta);
     var sulcoAlar=tuboCurvo([new THREE.Vector3(lado*0.0195,0.049,0.103),
       new THREE.Vector3(lado*0.0235,0.039,0.101),
       new THREE.Vector3(lado*0.0225,0.029,0.098)],0.0018,
-      mat(0x85522c,0.8,{transparent:true,opacity:0.70}));
+      mat(0x85522c,0.8,{transparent:true,opacity:0.85}));
     HC.add(sulcoAlar);
     var sulco=tuboCurvo([new THREE.Vector3(lado*0.0205,0.035,0.100),
       new THREE.Vector3(lado*0.0255,0.020,0.098),
       new THREE.Vector3(lado*0.0280,0.006,0.095)],0.0016,
-      mat(0x8f5a34,0.8,{transparent:true,opacity:0.58}));
+      mat(0x8f5a34,0.8,{transparent:true,opacity:0.70}));
     HC.add(sulco);
-    var sombraLado=esfera(0.0105,mat(0xa87044,0.8,{transparent:true,opacity:0.15}),0.55,2.0,0.48);
+    var sombraLado=esfera(0.0105,mat(0xa87044,0.8,{transparent:true,opacity:0.28}),0.55,2.0,0.48);
     sombraLado.position.set(lado*0.0145,0.074,0.099);sombraLado.rotation.x=0.08;HC.add(sombraLado);
   });
   var filtro=esfera(0.0072,peleCabecaS,0.52,1.1,0.40);
@@ -1314,7 +1331,7 @@ var olhos=[];
   cavidade.position.set(0,0.001,0.094);cavidade.rotation.y=lado*-0.10;olhoG.add(cavidade);
   var branco=esfera(0.0184,mat(0xf6ecd8,0.24),1.42,0.74,0.42);
   branco.position.set(0,0,0.0985);branco.rotation.y=lado*-0.08;olhoG.add(branco);
-  var iris=new THREE.Mesh(new THREE.CircleGeometry(0.0119,44),
+  var iris=new THREE.Mesh(new THREE.CircleGeometry(0.0119,64),
     new THREE.MeshPhysicalMaterial({map:texIris,roughness:0.22,metalness:0,
       clearcoat:0.7,clearcoatRoughness:0.25}));
   iris.position.set(0,-0.0004,0.1078);olhoG.add(iris);
@@ -1333,7 +1350,7 @@ var olhos=[];
     new THREE.Vector3(-lado*0.010,0.0138,0.102),
     new THREE.Vector3(lado*0.008,0.0142,0.101),
     new THREE.Vector3(lado*0.023,0.0094,0.094)],0.0014,
-    mat(0x8a5630,0.8,{transparent:true,opacity:0.72}));
+    mat(0x8a5630,0.8,{transparent:true,opacity:0.80}));
   olhoG.add(vinco);
   /* linha de cílios acompanhando a amêndoa, cantos afilados */
   var cilios=tuboCurvo([new THREE.Vector3(-lado*0.0272,0.0006,0.0995),
@@ -1368,7 +1385,7 @@ var olhos=[];
 /* --- boca serena e cheia, lábios naturais visíveis, arco do cupido,
        cantos definidos, livre da barba e do bigode --- */
 (function(){
-  var matLabioSup=mat(0xa55a40,0.48),matLabioInf=mat(0xbc7754,0.46);
+  var matLabioSup=mat(0x9e5240,0.48),matLabioInf=mat(0xbc7754,0.46);
   [-1,1].forEach(function(lado){
     var lobo=esfera(0.0146,matLabioSup,1.52,0.50,0.60);
     lobo.position.set(lado*0.0130,0.0134,0.0976);lobo.rotation.z=lado*-0.10;HC.add(lobo);
@@ -1376,14 +1393,14 @@ var olhos=[];
     canto.position.set(lado*0.0292,0.0104,0.0926);HC.add(canto);
     var vincoCanto=tuboCurvo([new THREE.Vector3(lado*0.0292,0.0104,0.0940),
       new THREE.Vector3(lado*0.0328,0.0062,0.0908)],0.0014,
-      mat(0x7c4630,0.7,{transparent:true,opacity:0.55}));
+      mat(0x7c4630,0.7,{transparent:true,opacity:0.68}));
     HC.add(vincoCanto);
   });
   var cupido=esfera(0.0062,matLabioSup,1.15,0.55,0.55);
   cupido.position.set(0,0.0152,0.0985);HC.add(cupido);
   var labioInf=esfera(0.0156,matLabioInf,1.70,0.66,0.62);
   labioInf.position.set(0,0.0018,0.0976);HC.add(labioInf);
-  var luzLabio=esfera(0.0078,mat(0xd09672,0.42,{transparent:true,opacity:0.62}),1.5,0.40,0.40);
+  var luzLabio=esfera(0.0078,mat(0xd09672,0.42,{transparent:true,opacity:0.72}),1.5,0.40,0.40);
   luzLabio.position.set(0,0.0008,0.103);HC.add(luzLabio);
   var linha=tuboCurvo([new THREE.Vector3(-0.0292,0.0116,0.0946),
     new THREE.Vector3(-0.0145,0.0074,0.1016),
@@ -2166,10 +2183,302 @@ requestAnimationFrame(quadro);
  S.intervalo=setInterval(function(){
   if(!S.fechado)S.salvarSnapshot();
  },2000);
+ // v1.23 — Mapa da Galileia como introducao (só acrescentar).
+ // Ao clicar na capa do jogo, o Fabricando abre e ja cai no mapa:
+ // tela deitada, mapa grande para arrastar (efeito de mapa gigante),
+ // cidades no ponto certo (dados Prime, mapa-galileia/mapa-mae:
+ // x_km/y_km a partir do centro do Mar da Galileia; svg 10 px/km).
+ // Cada cidade carrega individual: mgCarregarCidade(id) procura um
+ // carregador em MAPA_GALILEIA_CARREGADORES; Nazaré já tem o dela
+ // (cidade-nazare.js, baixado só ao entrar); as outras 9 ainda não
+ // estão construídas — Entrar nelas só avisa. Nada do topo, do
+ // deitado, do modelo 3D ou da física foi tocado. Botão Mapa no topo
+ // reabre o mapa depois.
+ var MAPA_GALILEIA_CIDADES=[
+  {id:'nazare',nome:'Nazaré',x:-26.5,y:-13.1,alt:320,titulo:'Infância de Jesus',ref:'Lc 2,39-40.51-52',nota:'Jesus cresce em Nazaré.',rot:'d'},
+  {id:'cafarnaum',nome:'Cafarnaum',x:-0.5,y:6.7,alt:-210,titulo:'Chamar Pedro, André, Tiago e João',ref:'Mt 4,18-22',nota:'À beira do lago.',rot:'e'},
+  {id:'betsaida',nome:'Betsaida',x:4.4,y:9.8,alt:-200,titulo:'Pesca dos discípulos',ref:'Jo 1,44',nota:'Pedro, André e Filipe são de Betsaida.',rot:'d'},
+  {id:'magdala',nome:'Magdala',x:-6.2,y:0.6,alt:-210,titulo:'Maria Madalena',ref:'Lc 8,2',nota:'Maria, chamada Madalena, de Magdala.',rot:'e'},
+  {id:'corazim',nome:'Corazim',x:-1.4,y:10.1,alt:null,titulo:'O lamento de Jesus sobre Corazim',ref:'Mt 11,20-24; Lc 10,13-15',nota:'Cidade que viu milagres e não se converteu.',rot:'c'},
+  {id:'cana',nome:'Caná da Galileia',x:-22.3,y:-7.9,alt:250,titulo:'Bodas — água em vinho, primeiro sinal',ref:'Jo 2,1-11',nota:'As bodas de Caná.',rot:'d'},
+  {id:'tiberiades',nome:'Tiberíades',x:-5.1,y:-3.0,alt:-210,titulo:'Cidade romana na beira do lago',ref:'',nota:'Porto, mercado, termas; centro de Herodes Antipas.',rot:'e'},
+  {id:'naim',nome:'Naím',x:-21.6,y:-23.4,alt:200,titulo:'Ressurreição do filho da viúva',ref:'Lc 7,11-17',nota:'À porta da cidade.',rot:'d'},
+  {id:'monte-tabor',nome:'Monte Tabor',x:-17.8,y:-14.8,alt:588,titulo:'Transfiguração, segundo a tradição',ref:'Mt 17,1-9',nota:'Ponto alto: ver o lago ao longe.',monte:true,rot:'e'},
+  {id:'gadara',nome:'Gadara',x:9.9,y:-18.6,alt:350,titulo:'Libertação do homem entre os sepulcros',ref:'Mt 8,28-34; Mc 5,1-20; Lc 8,26-39',nota:'Os porcos descem a encosta para o lago.',rot:'d'}
+ ];
+ var MAPA_GALILEIA_CARREGADORES={
+  // Nazaré: primeira cidade jogável (cidade-nazare.js, cópia do Prime).
+  // O arquivo NÃO vem junto com o jogo: só é baixado quando o David
+  // entra em Nazaré (carregar individual, sem pesar o resto).
+  nazare:function(){carregarNazare();}
+ };
+ // --- Nazaré dentro do jogo (só acrescentar, fora do artefato) ---------
+ // O artefato vive dentro de um try, em strict mode: as FUNÇÕES dele
+ // (pose3d, poseCamera, passoFisica) NÃO são visíveis aqui fora — só
+ // os var (J, raiz, cam3d, cena, chao, renderer...). Por isso a cidade
+ // NÃO reescreve a física: ela envolve o renderer.render (S.renderer),
+ // que roda depois de pose3d/poseCamera a cada quadro, e soma a altura
+ // do chão de Nazaré (NazarePrime.altura) ao Jesus, à câmera, às luzes
+ // e às partículas, antes de desenhar. O artefato continua byte a byte.
+ var nazareAtivo=null; // {np, c} quando dentro de Nazaré
+ var nazareRenderOriginal=null, nazareUltimoTempo=0;
+ function carregarNazare(){
+  if(nazareAtivo){nazareIrParaCentro();return;}
+  if(window.NazarePrime){montarNazare();return;}
+  var sc=document.createElement('script');
+  sc.src='cidade-nazare.js';
+  sc.onload=function(){
+   if(window.NazarePrime)montarNazare();
+   else{mgNota.textContent='Nazaré não carregou. Tente de novo.';mgNota.style.display='block';}
+  };
+  sc.onerror=function(){
+   mgNota.textContent='Não consegui baixar o mapa de Nazaré. Confira a conexão e tente de novo.';
+   mgNota.style.display='block';
+  };
+  document.head.appendChild(sc);
+ }
+ function montarNazare(){
+  var NP=window.NazarePrime;
+  var construido=NP.construir(THREE, cena, {texSuave:(typeof texSuave!=='undefined'?texSuave:null)});
+  nazareAtivo={np:NP,c:construido};
+  chao.visible=false; tufos.visible=false; grupoLonge.visible=false;
+  if(!nazareRenderOriginal&&S.renderer){
+   nazareRenderOriginal=S.renderer.render.bind(S.renderer);
+   var rend=S.renderer;
+   rend.render=function(cenaRender,camRender){
+    if(nazareAtivo){
+     var g=NP.altura(J.x,J.z);
+     // Jesus no chão de Nazaré (pose3d pôs y=J.altura, chão plano).
+     raiz.position.y=g+J.altura;
+     brilhoOrar.position.y=1.5+J.altura+g;
+     // Câmera: poseCamera olhou para ty sem o chão; olhar de novo com o chão.
+     cam3d.position.y+=g;
+     cam3d.lookAt(camera.tx,camera.ty+g,camera.tz);
+     sol.position.y=20+g; sol.target.position.set(J.x,g,J.z);
+     luzFrente.position.y+=g; luzFrente.target.position.set(J.x,1.25+g,J.z);
+     contorno.position.y=7+g; contorno.target.position.set(J.x,1.2+g,J.z);
+     // Poeira/serragem/luz no chão de Nazaré (não enterradas no plano).
+     var n=Math.min(particulas.length,MAXP);
+     for(var i=0;i<n;i++)
+      pPos[i*3+1]+=NP.altura(pPos[i*3],pPos[i*3+2]);
+     pGeo.attributes.position.needsUpdate=true;
+     // Limite do mapa: não sair de Nazaré andando.
+     if(J.x>352){J.x=352;if(J.vx>0)J.vx=0;}
+     if(J.x<-352){J.x=-352;if(J.vx<0)J.vx=0;}
+     if(J.z>352){J.z=352;if(J.vz>0)J.vz=0;}
+     if(J.z<-352){J.z=-352;if(J.vz<0)J.vz=0;}
+     // Grama balançando (vento Prime, mola k=18 c=5 dentro do módulo).
+     var agora=performance.now();
+     var dt=nazareUltimoTempo?Math.min(0.05,(agora-nazareUltimoTempo)/1000):0.016;
+     nazareUltimoTempo=agora;
+     nazareAtivo.c.atualizar(dt,J.tempo,0.3+0.2*Math.sin(J.tempo*0.1));
+    }
+    nazareRenderOriginal(cenaRender,camRender);
+   };
+  }
+  nazareIrParaCentro();
+  if(typeof btnSairNazare!=='undefined'&&btnSairNazare)btnSairNazare.style.display='inline-block';
+ }
+ function nazareIrParaCentro(){
+  J.x=0;J.z=40;J.vx=0;J.vz=0;J.dir=0.35;
+  camera.tx=0;camera.tz=40;camera.yaw=0.55;camera.pitch=0.16;
+  fecharMapaGalileia();
+ }
+ function sairNazare(){
+  if(!nazareAtivo)return;
+  nazareAtivo.c.remover(cena);
+  nazareAtivo=null;
+  chao.visible=true; tufos.visible=true; grupoLonge.visible=true;
+  J.x=0;J.z=0;J.vx=0;J.vz=0;J.dir=0.35;
+  camera.tx=0;camera.tz=0;
+  if(typeof btnSairNazare!=='undefined'&&btnSairNazare)btnSairNazare.style.display='none';
+  abrirMapaGalileia();
+ }
+ function mapaSvgXY(xKm,yKm){return [(xKm+45)*10,(25-yKm)*10];}
+ function mgCidade(id){
+  for(var i=0;i<MAPA_GALILEIA_CIDADES.length;i++)
+   if(MAPA_GALILEIA_CIDADES[i].id===id)return MAPA_GALILEIA_CIDADES[i];
+  return null;
+ }
+ function mgSvgMapa(){
+  var p=[],i,c,xy,lx,ly,anc;
+  p.push('<svg width="1700" height="1100" viewBox="0 0 850 550" role="img" aria-label="Mapa da Galileia">');
+  p.push('<rect x="0" y="0" width="850" height="550" fill="#e8dfc8"/>');
+  p.push('<rect x="0" y="0" width="50" height="550" fill="#7fb3d5"/>');
+  p.push('<text x="25" y="280" text-anchor="middle" fill="#1d4e6b" font-size="13" transform="rotate(-90 25 280)">Mediterrâneo</text>');
+  p.push('<polyline points="480,0 470,130 450,145 450,355 440,450 430,550" fill="none" stroke="#4a90c2" stroke-width="3"/>');
+  p.push('<text x="485" y="60" fill="#1d4e6b" font-size="12">Rio Jordão</text>');
+  p.push('<ellipse cx="450" cy="250" rx="65" ry="105" fill="#8fc3e8" stroke="#4a90c2" stroke-width="2"/>');
+  p.push('<text x="450" y="246" text-anchor="middle" fill="#1d4e6b" font-size="13" font-weight="700">Mar da Galileia</text>');
+  p.push('<text x="450" y="262" text-anchor="middle" fill="#1d4e6b" font-size="11">lago, 21 x 13 km, -210 m</text>');
+  for(i=0;i<MAPA_GALILEIA_CIDADES.length;i++){
+   c=MAPA_GALILEIA_CIDADES[i];xy=mapaSvgXY(c.x,c.y);
+   if(c.rot==='e'){lx=xy[0]-13;ly=xy[1]+4;anc='end';}
+   else if(c.rot==='c'){lx=xy[0];ly=xy[1]-13;anc='middle';}
+   else{lx=xy[0]+13;ly=xy[1]+4;anc='start';}
+   p.push('<g data-cidade="'+c.id+'" data-sel="0" style="cursor:pointer"><circle cx="'+xy[0]+'" cy="'+xy[1]+'" r="9" fill="'+(c.monte?'#2a6b2a':'#d9a62e')+'" stroke="#fff" stroke-width="2"/><text x="'+lx+'" y="'+ly+'" text-anchor="'+anc+'" font-size="13" font-weight="700" fill="#2b2118">'+c.nome+'</text></g>');
+  }
+  p.push('<text x="107" y="540" fill="#6b3a2a" font-size="12">Jerusalém — 105 km ao sul (mapa separado)</text>');
+  p.push('</svg>');
+  return p.join('');
+ }
+ var mapaOv=el('div');
+ mapaOv.id='mapaGalileia';
+ mapaOv.style.cssText='position:absolute;inset:0;z-index:35;display:none;flex-direction:column;background:#0d2a52;color:#fdf6e9;font-family:inherit';
+ var mgEstilo=el('style');
+ mgEstilo.textContent='#mapaGalileia [data-sel="1"] circle{stroke:#a31621;stroke-width:4}';
+ mapaOv.appendChild(mgEstilo);
+ var mgTopo=el('div');
+ mgTopo.style.cssText='display:flex;align-items:center;gap:10px;padding:10px 12px;flex:none';
+ var mgTitulo=el('div',null,'Mapa da Galileia');
+ mgTitulo.style.cssText='font-weight:800;font-size:17px;flex:1';
+ var mgSub=el('div',null,'Arraste para ver as cidades');
+ mgSub.style.cssText='font-size:11px;opacity:.8;flex:1;text-align:center';
+ var mgFechar=el('button',null,'Voltar ao campo');
+ mgFechar.id='btnFecharMapaGalileia';mgFechar.type='button';
+ mgFechar.style.cssText='flex:none;border:2px solid #d9a62e;border-radius:999px;background:linear-gradient(180deg,#f2c14e,#d9a62e);color:#3a2a05;font:800 13px inherit;padding:8px 14px;cursor:pointer';
+ mgTopo.appendChild(mgTitulo);mgTopo.appendChild(mgSub);mgTopo.appendChild(mgFechar);
+ mapaOv.appendChild(mgTopo);
+ var mgVista=el('div');
+ mgVista.style.cssText='position:relative;flex:1;overflow:hidden;background:#e8dfc8;touch-action:none';
+ var mgMundo=el('div');
+ mgMundo.style.cssText='position:absolute;left:0;top:0;width:1700px;height:1100px;will-change:transform';
+ mgMundo.innerHTML=mgSvgMapa();
+ mgVista.appendChild(mgMundo);
+ var mgZoomMais=el('button',null,'+');
+ mgZoomMais.type='button';mgZoomMais.setAttribute('aria-label','Aproximar o mapa');
+ mgZoomMais.style.cssText='position:absolute;right:10px;bottom:52px;z-index:2;width:44px;height:44px;border-radius:50%;border:2px solid #d9a62e;background:#123a6d;color:#fdf6e9;font:800 22px inherit;cursor:pointer';
+ var mgZoomMenos=el('button',null,'−');
+ mgZoomMenos.type='button';mgZoomMenos.setAttribute('aria-label','Afastar o mapa');
+ mgZoomMenos.style.cssText='position:absolute;right:10px;bottom:6px;z-index:2;width:44px;height:44px;border-radius:50%;border:2px solid #d9a62e;background:#123a6d;color:#fdf6e9;font:800 22px inherit;cursor:pointer';
+ mgVista.appendChild(mgZoomMais);mgVista.appendChild(mgZoomMenos);
+ mapaOv.appendChild(mgVista);
+ var mgPainel=el('div');
+ mgPainel.style.cssText='flex:none;background:#f4efe4;color:#2b2118;padding:10px 14px 12px;max-height:38%;overflow:auto';
+ var mgPainelTitulo=el('h3',null,'Toque numa cidade');
+ mgPainelTitulo.style.cssText='margin:0 0 4px;font-size:16px';
+ var mgPainelTexto=el('p',null,'Cada cidade está no seu lugar no mapa. Toque num ponto dourado para ver o que aconteceu lá — e entrar, quando a cidade estiver construída.');
+ mgPainelTexto.style.cssText='margin:0 0 4px;font-size:13px;line-height:1.45';
+ var mgPainelAlt=el('p',null,'Mar da Galileia é lago de água doce. Mar Vermelho não fica aqui — mapa separado (Êxodo). Jerusalém e Belém são mapas separados.');
+ mgPainelAlt.style.cssText='margin:0 0 8px;font-size:12px;line-height:1.45;opacity:.75';
+ var mgBtnEntrar=el('button',null,'Entrar');
+ mgBtnEntrar.id='btnEntrarCidade';mgBtnEntrar.type='button';
+ mgBtnEntrar.style.cssText='display:none;border:2px solid #d9a62e;border-radius:999px;background:linear-gradient(180deg,#f2c14e,#d9a62e);color:#3a2a05;font:800 14px inherit;padding:10px 18px;cursor:pointer';
+ var mgNota=el('p',null,'');
+ mgNota.style.cssText='margin:8px 0 0;font-size:12.5px;line-height:1.45;display:none';
+ mgPainel.appendChild(mgPainelTitulo);mgPainel.appendChild(mgPainelTexto);
+ mgPainel.appendChild(mgPainelAlt);mgPainel.appendChild(mgBtnEntrar);mgPainel.appendChild(mgNota);
+ mapaOv.appendChild(mgPainel);
+ tela.appendChild(mapaOv);
+ var mg={tx:0,ty:0,s:1,arrastando:false,ix:0,iy:0,tx0:0,ty0:0,mexeu:0,sel:null};
+ function mgAplicar(){mgMundo.style.transform='translate('+mg.tx+'px,'+mg.ty+'px) scale('+mg.s+')';}
+ function mgLimites(){
+  var vw=mgVista.clientWidth||800,vh=mgVista.clientHeight||400;
+  var w=1700*mg.s,h=1100*mg.s;
+  if(w<=vw)mg.tx=(vw-w)/2;else mg.tx=Math.max(vw-w,Math.min(0,mg.tx));
+  if(h<=vh)mg.ty=(vh-h)/2;else mg.ty=Math.max(vh-h,Math.min(0,mg.ty));
+ }
+ function mgZoom(ns,cx,cy){
+  var os=mg.s;
+  ns=Math.max(0.5,Math.min(2.4,ns));
+  if(cx==null)cx=mgVista.clientWidth/2;
+  if(cy==null)cy=mgVista.clientHeight/2;
+  mg.tx=cx-(cx-mg.tx)*(ns/os);mg.ty=cy-(cy-mg.ty)*(ns/os);mg.s=ns;
+  mgLimites();mgAplicar();
+ }
+ function mgCentrar(xKm,yKm){
+  var p=mapaSvgXY(xKm,yKm);
+  mg.tx=(mgVista.clientWidth/2)-p[0]*2*mg.s;
+  mg.ty=(mgVista.clientHeight/2)-p[1]*2*mg.s;
+  mgLimites();mgAplicar();
+ }
+ function mgAbrirInicial(){
+  var vw=mgVista.clientWidth||800,vh=mgVista.clientHeight||400;
+  mg.s=Math.min(2.4,Math.max(vw/1700,vh/1100)*1.5);
+  mgCentrar(0,0);
+ }
+ function mgSelecionar(id,centrar){
+  var c=mgCidade(id);if(!c)return;
+  mg.sel=id;
+  var pts=mgMundo.querySelectorAll('[data-cidade]');
+  for(var i=0;i<pts.length;i++)
+   pts[i].setAttribute('data-sel',pts[i].getAttribute('data-cidade')===id?'1':'0');
+  mgPainelTitulo.textContent=c.nome;
+  mgPainelTexto.textContent=c.titulo+(c.ref?' — '+c.ref:'')+' '+c.nota;
+  mgPainelAlt.textContent=(c.alt==null?'Altitude a confirmar.':'Altitude '+c.alt+' m.')+' Escala comprimida: o mapa inteiro é uma miniatura, cada cidade vira um mapa próprio quando construída.'+(c.id==='nazare'?' Nazaré já está construída — dá para entrar e andar nela.':'');
+  mgBtnEntrar.textContent='Entrar em '+c.nome;
+  mgBtnEntrar.style.display='inline-block';
+  mgNota.style.display='none';mgNota.textContent='';
+  if(centrar)mgCentrar(c.x,c.y);
+ }
+ function mgCarregarCidade(id){
+  var c=mgCidade(id);if(!c)return;
+  var fn=MAPA_GALILEIA_CARREGADORES[id];
+  if(typeof fn==='function'){fn();return;}
+  mgNota.textContent=c.nome+' ainda não está construída. Ela vai carregar individual quando o David mandar construir — por enquanto, volte ao campo.';
+  mgNota.style.display='block';
+ }
+ function abrirMapaGalileia(){
+  mapaOv.style.display='flex';
+  mgAbrirInicial();
+ }
+ function fecharMapaGalileia(){mapaOv.style.display='none';}
+ S.abrirMapaGalileia=abrirMapaGalileia;
+ S.fecharMapaGalileia=fecharMapaGalileia;
+ S.carregarCidadeGalileia=mgCarregarCidade;
+ mgFechar.addEventListener('click',function(){fecharMapaGalileia();});
+ mgBtnEntrar.addEventListener('click',function(){if(mg.sel)mgCarregarCidade(mg.sel);});
+ mgZoomMais.addEventListener('click',function(){mgZoom(mg.s+0.25);});
+ mgZoomMenos.addEventListener('click',function(){mgZoom(mg.s-0.25);});
+ mgVista.addEventListener('pointerdown',function(e){
+  if(e.target&&e.target.tagName==='BUTTON')return;
+  mg.arrastando=true;mg.mexeu=0;
+  mg.ix=e.clientX;mg.iy=e.clientY;mg.tx0=mg.tx;mg.ty0=mg.ty;
+  try{mgVista.setPointerCapture(e.pointerId);}catch(err){}
+ });
+ mgVista.addEventListener('pointermove',function(e){
+  if(!mg.arrastando)return;
+  var dx=e.clientX-mg.ix,dy=e.clientY-mg.iy;
+  mg.mexeu=Math.max(mg.mexeu,Math.abs(dx)+Math.abs(dy));
+  mg.tx=mg.tx0+dx;mg.ty=mg.ty0+dy;
+  mgLimites();mgAplicar();
+ });
+ function mgFimPonteiro(e){
+  if(!mg.arrastando)return;
+  mg.arrastando=false;
+  if(mg.mexeu<8&&e.target){
+   var n=e.target;
+   while(n&&n!==mgVista){
+    if(n.getAttribute&&n.getAttribute('data-cidade')){mgSelecionar(n.getAttribute('data-cidade'),false);break;}
+    n=n.parentNode;
+   }
+  }
+ }
+ mgVista.addEventListener('pointerup',mgFimPonteiro);
+ mgVista.addEventListener('pointercancel',function(){mg.arrastando=false;});
+ function mgTecla(e){
+  if(e&&e.key==='Escape'&&mapaOv.style.display!=='none')fecharMapaGalileia();
+ }
+ document.addEventListener('keydown',mgTecla);
+ S.ouvintes.push({alvo:document,tipo:'keydown',fn:mgTecla});
+ // Botão Mapa no topo, junto de Campo/Mesa/Bancada/Agachar — sem
+ // data-situacao, para selecionarSituacao não mexer nele.
+ var btnMapa=el('button',null,'Mapa');
+ btnMapa.id='btnMapaGalileia';btnMapa.type='button';
+ btnMapa.addEventListener('click',function(){abrirMapaGalileia();});
+ var grupoSit=document.querySelector('#jfab-v15 .situacoes');
+ if(grupoSit)grupoSit.appendChild(btnMapa);
+ // Sair de Nazaré: só aparece dentro da cidade; volta ao campo e ao mapa.
+ var btnSairNazare=el('button',null,'Sair de Nazaré');
+ btnSairNazare.id='btnSairNazare';btnSairNazare.type='button';
+ btnSairNazare.style.display='none';
+ btnSairNazare.addEventListener('click',function(){sairNazare();});
+ if(grupoSit)grupoSit.appendChild(btnSairNazare);
  S.salvarSnapshot();
  if(S.carregando)S.carregando.remove();
  S.tentarDeitado();
  if(S.conferirDeitado)setTimeout(S.conferirDeitado,600);
+ abrirMapaGalileia(); // v1.23 — a introdução é o mapa: ao clicar na capa, ele já vê a Galileia.
  window.__FABRICANDO__={artefato:'Personagem Jesus Test v9',three:'r186',
   estado:function(){return S.estadoJogo();},
   fechar:function(){S.fechar(false);}};

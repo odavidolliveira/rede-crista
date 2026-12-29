@@ -1,0 +1,345 @@
+// ============================================================================
+// MAPA PRIME — NAZARÉ (primeira cidade jogável da Galileia)
+// Biblioteca Prime — mapa-galileia/cidades/nazare/mapa-nazare-prime.js
+// Motor: Three.js r186.
+//
+// O QUE É: o mapa da cidade de Nazaré para ANDAR dentro dele. Só terreno:
+// grama, montanhas/colinas, declives, barrancos, estradas-mãe e céu azul.
+// NÃO tem: árvore, bicho, casa, poço, sinagoga, NPC, missão. Isso é outra
+// etapa, com o David mandando, um item por vez, para o jogo não pesar.
+//
+// ORIGEM: TerrenoPrime (03-cenario-prime, Mapa 1, v1.14) como base — mesmas
+// fórmulas (suave, caminho, altura com seno + morros gaussianos) — mas com
+// números NOVOS, de Nazaré: colinas da Baixa Galileia, altitude 320 m
+// (cidade.json), sem lago, sem praia, com o precipício ao sul (Lc 4,29).
+// A grama é a GramaPrime (itens/grama) adaptada para este terreno.
+//
+// TAMANHO (David, 29/12/2026): nem pequenininho, nem gigantesco — um mapa
+// para passar uma hora jogando ali dentro, andando de um canto a outro.
+//   TAM = 720 m de lado (-360..+360). Andar 2,6 m/s, correr 5,4 m/s:
+//   atravessar a pé = 720 / 2,6 = 277 s (~4,6 min); correndo ~2,2 min;
+//   diagonal 1018 m a pé ~6,5 min. Uma hora NÃO é a travessia em linha
+//   reta — é explorar: 3 estradas-mãe, 8 colinas, 2 barrancos, o
+//   precipício ao sul e a crista ao norte, indo e voltando. Um mapa de
+//   9 km (1 h em linha reta) seria vazio e pesado; 720 m cabe no nevoeiro
+//   do artefato (34–115 m) e o jogador nunca vê a borda.
+//   Se o David quiser maior, muda-se SÓ o TAM e os números abaixo.
+//
+// ESTRADAS-MÃE (estradas padrão, onde a cidade vai ser construída):
+//   1. Norte–Sul (principal): x = estradaNS_X(z), de -360 a +360.
+//   2. Leste–Oeste: z = estradaLO_Z(x), de -360 a +360.
+//   3. Do Precipício: do centro (0,40) até o precipício (-70,330), ao sul.
+//   O terreno é achatado junto da estrada (como no TerrenoPrime) e o
+//   chão fica de terra batida junto dela (cor por vértice).
+//
+// CÉU AZUL: o céu é o do artefato (esfera em degradê azul, já no jogo e
+// seguindo a câmera) — aqui só se acrescentam nuvens e sol em sprite,
+// para o céu continuar azul em 360° quando gira a câmera.
+//
+// COMO USAR (copiar, nunca editar este arquivo):
+//   <script src="three-r186.min.js"></script>
+//   <script src="mapa-nazare-prime.js"></script>
+//   var nz = NazarePrime.construir(THREE, cena, {texSuave: texSuave});
+//   var h = NazarePrime.altura(x, z);          // altura do chão
+//   var d = NazarePrime.distEstrada(x, z);     // distância à estrada-mãe
+//   // a cada quadro: nz.atualizar(dt, tempo, vento);
+//   // para sair da cidade: nz.remover(cena); (descarrega, não pesa)
+// ============================================================================
+(function (global) {
+  'use strict';
+
+  var DADOS = {
+    id: 'nazare', nome: 'Nazaré', lat: 32.702, lon: 35.297, altitude_m: 320,
+    x_km: -26.5, y_km: -13.1, TAM: 720, metade: 360,
+    andar_ms: 2.6, correr_ms: 5.4,
+    travessia_andar_s: 277, travessia_correr_s: 133, diagonal_andar_s: 392
+  };
+  var TAM = 720, METADE = 360;
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function suave(a, b, v) {
+    var t = clamp((v - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  // --- Estradas-mãe -------------------------------------------------------
+  // A estrada SEGUE o terreno (a altura dela é a altura do chão na
+  // linha da estrada, suavizada): achatar para um valor fixo criava
+  // um muro ao lado da estrada onde ela passava por uma colina
+  // (teste 29/12/2026: declive 3,7 e salto de 2,8 m em 5 m — corrigido).
+  function estradaNS_X(z) { return 18 * Math.sin(z * 0.008) + 8 * Math.sin(z * 0.021 + 1.2); }
+  function estradaLO_Z(x) { return 14 * Math.sin(x * 0.009) + 6 * Math.sin(x * 0.02 + 0.6); }
+  function estradaP_X(z) { return -70 * suave(60, 320, z); } // só vale para z > 40
+  function alturaBase(x, z) {
+    var h = alturaBruta(x, z);
+    // Praça central achatada (onde a cidade vai ser construída depois):
+    // mistura para 6,5 m num raio de 90–150 m do centro.
+    var r = Math.sqrt(x * x + z * z);
+    var f = 1 - suave(90, 150, r);
+    return h * (1 - f) + 6.5 * f;
+  }
+  // Altura da estrada = média do chão ao longo dela (±20 m): segue as
+  // colinas, sem degrau e sem muro.
+  function estradaNS_Y(z) {
+    var s = 0;
+    for (var k = -20; k <= 20; k += 10) s += alturaBase(estradaNS_X(z), z + k);
+    return s / 5;
+  }
+  function estradaLO_Y(x) {
+    var s = 0;
+    for (var k = -20; k <= 20; k += 10) s += alturaBase(x + k, estradaLO_Z(x));
+    return s / 5;
+  }
+  function estradaP_Y(z) {
+    var s = 0;
+    for (var k = -20; k <= 20; k += 10) s += alturaBase(estradaP_X(z), z + k);
+    return s / 5;
+  }
+  // Distância à estrada-mãe mais próxima (m). Grama não nasce em cima.
+  function distEstrada(x, z) {
+    var d1 = Math.abs(x - estradaNS_X(z));
+    var d2 = Math.abs(z - estradaLO_Z(x));
+    var d3 = z > 40 ? Math.abs(x - estradaP_X(z)) : 999;
+    return Math.min(d1, d2, d3);
+  }
+  function estradaMaisProxima(x, z) {
+    var d1 = Math.abs(x - estradaNS_X(z));
+    var d2 = Math.abs(z - estradaLO_Z(x));
+    var d3 = z > 40 ? Math.abs(x - estradaP_X(z)) : 999;
+    if (d1 <= d2 && d1 <= d3) return { d: d1, y: estradaNS_Y(z) };
+    if (d2 <= d3) return { d: d2, y: estradaLO_Y(x) };
+    return { d: d3, y: estradaP_Y(z) };
+  }
+
+  // --- Relevo de Nazaré ---------------------------------------------------
+  // Colinas: [x, z, raio, altura]. Longe do centro e das estradas-mãe.
+  var COLINAS = [
+    [-180, -140, 90, 14], [150, -190, 100, 16], [-220, 120, 110, 15],
+    [190, 150, 95, 13], [60, 210, 80, 11], [-60, -260, 120, 12],
+    [260, -40, 90, 12], [-280, -220, 100, 13]
+  ];
+  function alturaBruta(x, z) {
+    var h = 5.5 * Math.sin(x * 0.021 + 1.7) * Math.cos(z * 0.019)
+      + 3.5 * Math.sin(x * 0.043) * Math.sin(z * 0.037 + 2.1)
+      + 1.2 * Math.sin(x * 0.09 + z * 0.07);
+    var i, dx, dz, c;
+    for (i = 0; i < COLINAS.length; i++) {
+      c = COLINAS[i]; dx = x - c[0]; dz = z - c[1];
+      h += c[3] * Math.exp(-(dx * dx + dz * dz) / (2 * c[2] * c[2]));
+    }
+    h += 14 * suave(200, 340, -z);      // crista ao norte (colinas subindo)
+    h -= 16 * suave(290, 345, z);       // precipício ao sul (Lc 4,29)
+    // Barrancos (valas suaves, dá para andar dentro e sair):
+    h -= 4 * Math.exp(-Math.pow(x - (-120 + 40 * Math.sin(z * 0.01)), 2) / (2 * 9 * 9));
+    h -= 3.5 * Math.exp(-Math.pow(z - (120 + 30 * Math.sin(x * 0.012)), 2) / (2 * 9 * 9));
+    return h;
+  }
+  function altura(x, z) {
+    // Mistura SEQUENCIAL com cada estrada (não "a mais próxima"):
+    // trocar de estrada no cruzamento criava salto — misturar uma por
+    // vez, com fator suave, é contínuo em todo o mapa.
+    var h = alturaBase(x, z);
+    // f = 1 junto da estrada, 0 a 10 m dela — mistura suave, sem degrau.
+    var f1 = 1 - suave(3, 10, Math.abs(x - estradaNS_X(z)));
+    h = h * (1 - f1) + estradaNS_Y(z) * f1;
+    var f2 = 1 - suave(3, 10, Math.abs(z - estradaLO_Z(x)));
+    h = h * (1 - f2) + estradaLO_Y(x) * f2;
+    if (z > 40) {
+      var f3 = 1 - suave(3, 10, Math.abs(x - estradaP_X(z)));
+      h = h * (1 - f3) + estradaP_Y(z) * f3;
+    }
+    return h;
+  }
+  // Declive (0 = plano, 1 = 45°). Para cor de pedra e para teste.
+  function declive(x, z) {
+    var dx = (altura(x + 1, z) - altura(x - 1, z)) / 2;
+    var dz = (altura(x, z + 1) - altura(x, z - 1)) / 2;
+    return Math.sqrt(dx * dx + dz * dz);
+  }
+
+  function rndSemente(semente) {
+    var s = semente;
+    return function () { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  }
+
+  // --- Construir o mapa na cena -------------------------------------------
+  // opcoes: {texSuave, gramaQuantidade:6000, semente:20261229, vento:0}
+  // Devolve {grupo, grama, atualizar, remover, stats}.
+  function construir(THREE, cena, opcoes) {
+    opcoes = opcoes || {};
+    var grupo = new THREE.Group();
+    grupo.name = 'NazarePrime';
+    var SEG = 144; // 145x145 vértices, ~41 mil triângulos de chão
+    var geo = new THREE.PlaneGeometry(TAM, TAM, SEG, SEG);
+    geo.rotateX(-Math.PI / 2);
+    var pos = geo.attributes.position;
+    var cores = new Float32Array(pos.count * 3);
+    var cor = new THREE.Color(), verde = new THREE.Color(), terra = new THREE.Color(0x8a6b46),
+      pedra = new THREE.Color(0x8d8578);
+    var rndC = rndSemente(777);
+    var hMin = 999, hMax = -999, declMax = 0;
+    for (var i = 0; i < pos.count; i++) {
+      var x = pos.getX(i), z = pos.getZ(i);
+      var h = altura(x, z);
+      pos.setY(i, h);
+      if (h < hMin) hMin = h;
+      if (h > hMax) hMax = h;
+      var dec = declive(x, z);
+      if (dec > declMax) declMax = dec;
+      // Verde por altura + ruído; terra junto da estrada; pedra no íngreme.
+      verde.setHSL(0.26 + (rndC() - 0.5) * 0.02, 0.42 + rndC() * 0.14,
+        0.28 + rndC() * 0.07 + h * 0.0015);
+      cor.copy(verde);
+      var dE = distEstrada(x, z);
+      if (dE < 5) cor.lerp(terra, 1 - suave(2.5, 5, dE));
+      if (dec > 0.5 || z > 300) cor.lerp(pedra, clamp((dec - 0.5) * 1.6, 0, 0.8));
+      cores[i * 3] = cor.r; cores[i * 3 + 1] = cor.g; cores[i * 3 + 2] = cor.b;
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(cores, 3));
+    geo.computeVertexNormals();
+    var chao = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+      vertexColors: true, roughness: 1, metalness: 0
+    }));
+    chao.castShadow = false; chao.receiveShadow = false;
+    grupo.add(chao);
+
+    // Grama Prime (mesma fórmula de itens/grama, sem árvore e sem bicho).
+    var grama = plantarGrama(THREE, grupo, opcoes);
+
+    // Nuvens + sol em sprite (o céu azul em degradê já é o do artefato,
+    // que segue a câmera; aqui só as nuvens, fixas no mapa).
+    var nuvens = new THREE.Group();
+    if (opcoes.texSuave) {
+      var rndN = rndSemente(4242);
+      for (var n = 0; n < 12; n++) {
+        var a = (n / 12) * Math.PI * 2 + 0.4;
+        var rN = 150 + rndN() * 170;
+        var nuvem = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: opcoes.texSuave, color: 0xffffff, transparent: true,
+          opacity: 0.75, depthWrite: false, fog: false
+        }));
+        nuvem.position.set(Math.sin(a) * rN, 70 + rndN() * 40, Math.cos(a) * rN);
+        nuvem.scale.set(60 + rndN() * 50, 18 + rndN() * 12, 1);
+        nuvens.add(nuvem);
+      }
+      var solSp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: opcoes.texSuave, color: 0xfff0bc, transparent: true,
+        opacity: 0.95, depthWrite: false, fog: false
+      }));
+      solSp.position.set(200, 120, 120); solSp.scale.set(70, 70, 1);
+      nuvens.add(solSp);
+    }
+    grupo.add(nuvens);
+    cena.add(grupo);
+
+    var stats = {
+      TAM: TAM, verticesChao: pos.count, triangulosChao: SEG * SEG * 2,
+      gramaFolhas: grama.quantidade, triangulosGrama: grama.quantidade * 6,
+      alturaMin: +hMin.toFixed(2), alturaMax: +hMax.toFixed(2),
+      decliveMax: +declMax.toFixed(2)
+    };
+    return {
+      grupo: grupo, grama: grama, stats: stats,
+      atualizar: function (dt, tempo, vento) { grama.atualizar(dt, tempo, vento); },
+      remover: function (c) {
+        c.remove(grupo);
+        geo.dispose(); chao.material.dispose();
+        grama.remover();
+      }
+    };
+  }
+
+  // Grama: 1 InstancedMesh = 1 draw call (fórmula da GramaPrime).
+  function plantarGrama(THREE, grupo, opcoes) {
+    var total = opcoes.gramaQuantidade || 6000;
+    var rnd = rndSemente(opcoes.semente || 20261229);
+    var folhaGeo = new THREE.PlaneGeometry(0.09, 0.55, 1, 3);
+    var fp = folhaGeo.attributes.position;
+    for (var i = 0; i < fp.count; i++) {
+      var fx = fp.getX(i), fy = fp.getY(i);
+      var t = (fy + 0.275) / 0.55;
+      fp.setX(i, fx * (1 - t * 0.85));
+      fp.setZ(i, 0.06 * t * t);
+      fp.setY(i, fy + 0.275);
+    }
+    folhaGeo.computeVertexNormals();
+    var mat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
+    mat.onBeforeCompile = function (shader) {
+      shader.uniforms.uTempo = { value: 0 };
+      shader.uniforms.uVento = { value: 0 };
+      shader.uniforms.uAmp = { value: 0.05 };
+      shader.uniforms.uFreq = { value: 1.3 };
+      mat.userData.shader = shader;
+      shader.vertexShader = 'uniform float uTempo;\nuniform float uVento;\n' +
+        'uniform float uAmp;\nuniform float uFreq;\n' + shader.vertexShader;
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n' +
+        '#ifdef USE_INSTANCING\n' +
+        '  vec4 gPos = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);\n' +
+        '  float gFase = gPos.x * 0.35 + gPos.z * 0.53;\n' +
+        '  float gAlt = clamp(transformed.y / 0.55, 0.0, 1.0);\n' +
+        '  float gBala = sin(uTempo * uFreq + gFase) * (0.25 + uVento)\n' +
+        '    * uAmp + sin(uTempo * uFreq * 2.1 + gFase * 1.7) * uAmp * 0.15;\n' +
+        '  transformed.x += gBala * gAlt * gAlt;\n' +
+        '  transformed.z += gBala * 0.6 * gAlt * gAlt;\n' +
+        '#endif\n'
+      );
+    };
+    var mesh = new THREE.InstancedMesh(folhaGeo, mat, total);
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.castShadow = false; mesh.receiveShadow = false;
+    var m = new THREE.Matrix4(), q = new THREE.Quaternion(),
+      e = new THREE.Euler(), s = new THREE.Vector3(),
+      v = new THREE.Vector3(), cor = new THREE.Color();
+    var plantadas = 0, tentativas = 0;
+    while (plantadas < total && tentativas++ < total * 20) {
+      var x = -METADE + rnd() * TAM;
+      var z = -METADE + rnd() * TAM;
+      if (distEstrada(x, z) < 2.5) continue; // fora da estrada-mãe
+      var y = altura(x, z);
+      var esc = 0.7 + rnd() * 0.7;
+      e.set((rnd() - 0.5) * 0.25, rnd() * Math.PI * 2, (rnd() - 0.5) * 0.25);
+      q.setFromEuler(e);
+      s.set(esc * (0.8 + rnd() * 0.4), esc, esc * (0.8 + rnd() * 0.4));
+      v.set(x, y, z);
+      m.compose(v, q, s);
+      mesh.setMatrixAt(plantadas, m);
+      cor.setHSL(0.27 + (rnd() - 0.5) * 0.04,
+        0.42 + rnd() * 0.20, 0.24 + rnd() * 0.16);
+      mesh.setColorAt(plantadas, cor);
+      plantadas++;
+    }
+    mesh.count = plantadas;
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    grupo.add(mesh);
+    // Vento com a mola Prime (k=18, c=5): rajada não dá tranco na grama.
+    var estado = { vento: 0, vel: 0 };
+    function atualizar(dt, tempo, vento) {
+      vento = vento || 0;
+      if (dt > 0.05) dt = 0.05;
+      var acc = -18 * (estado.vento - vento) - 5 * estado.vel;
+      estado.vel += acc * dt;
+      estado.vento += estado.vel * dt;
+      var shader = mat.userData.shader;
+      if (shader) {
+        shader.uniforms.uTempo.value = tempo;
+        shader.uniforms.uVento.value = estado.vento;
+      }
+    }
+    return {
+      mesh: mesh, quantidade: plantadas, atualizar: atualizar,
+      remover: function () { folhaGeo.dispose(); mat.dispose(); }
+    };
+  }
+
+  global.NazarePrime = {
+    DADOS: DADOS, TAM: TAM, METADE: METADE, COLINAS: COLINAS,
+    altura: altura, alturaBruta: alturaBruta, declive: declive,
+    distEstrada: distEstrada, estradaMaisProxima: estradaMaisProxima,
+    estradaNS_X: estradaNS_X, estradaLO_Z: estradaLO_Z, estradaP_X: estradaP_X,
+    construir: construir
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

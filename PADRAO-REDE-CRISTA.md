@@ -12,6 +12,20 @@ ele e não quebre o que já está certo nele.
 
 ## Estado atual (atualizar a cada pacote)
 
+- **Publicado: v1.23 oficial** (29/12/2026): Fabricando abre no
+  **Mapa da Galileia como introdução** — ao clicar na capa do jogo,
+  ele já cai no mapa (tela deitada, mapa grande para arrastar, com
+  zoom +/−, cidades no ponto certo, dados Prime `mapa-galileia/mapa-mae`);
+  tocar numa cidade mostra o que aconteceu lá e o botão Entrar; cada
+  cidade carrega individual (`MAPA_GALILEIA_CARREGADORES`).
+  **Nazaré jogável**: primeira cidade, 720 m, grama, colinas,
+  barrancos, precipício, 3 estradas-mãe e céu azul, em
+  `cidade-nazare.js` (cópia do Prime, baixado só ao entrar); botão
+  Mapa no topo reabre o mapa, Voltar ao campo volta ao campo 3D,
+  Sair de Nazaré descarrega a cidade. **Nitidez do rosto**: só íris,
+  pele da cabeça e contraste de nariz/olho/boca — o bloco do artefato
+  deixou de ser cópia byte a byte do v9 (hash novo `544ea896…`).
+  Versão 165, cache `rede-crista-v165`.
 - **Publicado: v1.22 oficial — fluidez geral e liberação
   de dados na matriz** (29/12/2026): análise organizada por gaveta,
   abertura, aba, carrossel, movimento/ação e sob demanda,
@@ -2023,6 +2037,7 @@ desabilitados, igual antes.
 - **v1.20 — 29/12/2026 (publicada, oficial)**: Fabricando sem balão amarelo, botões de teste em cima, descrição da ação no cantinho, sair e voltar deitado e capa nova do Infiltrado. SW interno `rede-crista-v162`.
 - **v1.21 — 29/12/2026 (publicada, oficial)**: descrição da ação bem no cantinho superior direito, longe dos botões de cima, e pasta **Modelo — Sistema de Jogos 3D (esboço Prime)** na matriz. SW interno `rede-crista-v163`.
 - **v1.22 — 29/12/2026 (publicada, oficial)**: só matriz — seção **Fluidez geral — script, etapas e protocolo**, com análise/liberação de dados organizada por gaveta, abertura, aba, carrossel, movimento/ação e sob demanda; script fora do site roda sempre antes de publicar. Nada do app mudou; SW interno continua `rede-crista-v163`.
+- **v1.23 — 29/12/2026 (publicada, oficial)**: Fabricando abre no **Mapa da Galileia como introdução** — ao clicar na capa do jogo, ele já cai no mapa (tela deitada, mapa grande para arrastar, com zoom +/−, cidades no ponto certo, dados Prime `mapa-galileia/mapa-mae`); tocar numa cidade mostra o que aconteceu lá e o botão Entrar; cada cidade carrega individual (`MAPA_GALILEIA_CARREGADORES`). **Nazaré jogável** (29/12, tarde): primeira cidade, 720 m, grama, colinas, barrancos, precipício, 3 estradas-mãe e céu azul, em `cidade-nazare.js` (cópia do Prime, baixado só ao entrar); botão Mapa no topo reabre o mapa, Voltar ao campo volta ao campo 3D, Sair de Nazaré descarrega a cidade. **Nitidez do rosto** (29/12, tarde, por ordem do David): só íris, pele da cabeça e contraste de nariz/olho/boca — o bloco do artefato deixou de ser cópia byte a byte do v9 (hash novo `544ea896…`). Só `jogo-fabricando.js` + `cidade-nazare.js`, versão e cache. SW interno `rede-crista-v165`.
 - **v1.11 — 29/12/2026**: **Jesus Test v9 no Fabricando**: aparência do
   Personagem Jesus Test v9 portada para o `jogo-fabricando.js` (só
   `criarJesus` + paleta do gramado; poses, física Prime, joystick,
