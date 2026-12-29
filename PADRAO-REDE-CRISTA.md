@@ -12,7 +12,7 @@ ele e não quebre o que já está certo nele.
 
 ## Estado atual (atualizar a cada pacote)
 
-- **Publicado: v1.14 oficial** (29/12/2026). Histórico completo em
+- **Publicado: v1.15 oficial** (29/12/2026). Histórico completo em
   "Versão oficial" abaixo. Número do SW/cache é interno, nunca é
   nome de versão.
 - **Preparado na v1.12 (não subiu)**: **Aprimoramento de movimento** (David,
@@ -57,6 +57,25 @@ ele e não quebre o que já está certo nele.
   ativos listados. SW interno `rede-crista-v147`. **Falhas conhecidas, sem esconder**: a v9 NÃO foi
   aprovada no teste (o David avaliou o Test em 55% e pediu mais lapidação); mechas da frente/laterais
   do cabelo continuam estáticas; nada conferido em captura do jogo rodando.
+- **Subiu junto na v1.15**: **Modelo 3D direto do artefato — Personagem Jesus Test v9, sem adaptar** (David,
+  29/12/2026, "não tá efeito filme lá" / "copie direto, sem adaptar"): o `jogo-fabricando.js` passa a ser
+  a cópia direta do artefato Personagem Jesus Test v9 (combo top) — script, HTML e CSS copiados byte a byte,
+  sem reescrever para a versão antiga do motor; o motor passa a ser o Three.js r186 do artefato
+  (`three-r186.min.js`, arquivo novo no repositório), não a versão antiga da cdnjs. Efeito filme do
+  artefato: ACESFilmicToneMapping, exposição 1.06, SRGBColorSpace, sol quente, luz de preenchimento do céu,
+  luz de contorno, nevoeiro, céu em degradê com sol e nuvens, vinheta suave; sem sombra no chão (regra do
+  Prime). Física 3D do artefato: andar 2.6 / correr 5.4, gravidade 8.8, pulo vy 3.45, buffer 0.15 s,
+  coyote 0.12 s, mistura dos estados taxa 4.6, joystick 132×132 knob 58 zona morta 0.12, zoom 0.6–1.7,
+  câmera 360° com inércia. O cenário passa a ser o campo verde limpo do artefato (céu, morros, grama) — o
+  Mapa 1 adaptado (50 oliveiras, caminho de terra, 1 montanha) sai junto com a adaptação. Na plataforma
+  continuam só Jesus Fabricando em Manutenção e os 12 ativos listados; os 7 fora da lista continuam fora.
+  SW interno `rede-crista-v148`. **Falhas conhecidas, sem esconder**: a v9 NÃO foi aprovada no teste (o
+  David avaliou o Test em 55% e pediu mais lapidação); o vermelho do manto no artefato é textura em
+  degradê, não a constante 0xa31621 da adaptação; nada conferido em captura do jogo rodando; abrir
+  Davi/Golias/Arca na mesma sessão depois do Fabricando faz eles reutilizarem o motor r186 (o loader
+  deles reaproveita `window.THREE`) — o único uso incompatível conhecido é `outputEncoding`/`sRGBEncoding`,
+  que no r186 vira atribuição sem efeito: o jogo abre, mas a cor pode ficar levemente diferente;
+  recarregar a página volta à versão antiga. Prime guardado intacto.
 - **Subiu junto na v1.11**: **Jesus Test v9 no Fabricando** (David,
   29/12/2026): a aparência do Personagem Jesus Test v9 entrou no
   `jogo-fabricando.js` (só `criarJesus` mudou; poses, física Prime,
@@ -195,7 +214,7 @@ ele e não quebre o que já está certo nele.
     Davi contra o Gigante, Davi fugindo de Saul, De dois em dois.
   - Manutenção (público congelado, criador `@odavidolliveira`
     entra pra testar): só Jesus Fabricando (Ministério de Jesus,
-    Mapa 1) aparece na lista. Os outros 7 voltaram a ficar congelados
+    campo verde) aparece na lista. Os outros 7 voltaram a ficar congelados
     na v1.14 (a v1.13 tinha reativado eles — ver "Estado atual" e
     "Versão oficial") e saíram da grade com `JOGOS_FORA_DA_LISTA`.
 - Jogo com bug congela em Manutenção até corrigir pela matriz,
@@ -362,7 +381,7 @@ caminho de outro tipo nem inventa etapa.
 
 ## Modelo do site hoje atual (David, 28/12/2026)
 
-Foto do site como ele está hoje — **publicado v1.14 oficial**
+Foto do site como ele está hoje — **publicado v1.15 oficial**
 (ver "Estado atual"). É o modelo
 que manda: tela/aba nova nasce copiando este desenho, não
 inventando outro. Mudou o site, atualizar esta seção no mesmo
@@ -1403,6 +1422,7 @@ desabilitados, igual antes.
   no teste do celular do David).
 - **v1.13 — 29/12/2026 (publicada, oficial)**: **Jesus limpo + só Jesus Fabricando em Manutenção**: o `jogo-fabricando.js` passa a ser o código único limpo (v1.12: 1 só `criarJesus`, 1 só Jesus na cena, sem imagem por cima, sem seguidores, sem sombra, `suave()` única, `rndChao`/`rndMundo`, campo morto removido); o modelo antigo/duplicado (v1.9, simples) já tinha saído na v1.11 e não volta. Em Manutenção fica só o Fabricando: saíram da lista `escolhe, golias, davi, jesus, arca, egito, viuva` — reativados, arquivos guardados, nada apagado (o Jesus original, `jogo-jesus.js`, não foi apagado). **Atenção do David antes de subir**: tirar o `jesus` original da Manutenção reativa o jogo antigo pro público — ele estava congelado por bug. **Forma A, por ordem do David (29/12/2026, "Pública")**: os 7 voltaram ativos pro público, incluindo o `jesus` original bugado, sem correção. SW interno `rede-crista-v146`. Falhas conhecidas herdadas: v9 NÃO foi aprovada (55%); mechas da frente/laterais estáticas; nada conferido em captura do jogo rodando. Prime guardado intacto.
 - **v1.14 — 29/12/2026 (publicada, oficial)**: **Os 7 fora da plataforma — só Jesus Fabricando na lista**: os 7 (`escolhe, golias, davi, jesus, arca, egito, viuva`) voltam a ficar congelados em `JOGOS_EM_ATUALIZACAO` (a v1.13 tinha reativado eles, forma A) e somem da plataforma com `JOGOS_FORA_DA_LISTA` (forma B): grade, carrosséis (Manutenção, Arcade, Jogando e aprendendo), card do Jesus original e Salão de Jogos (a `arca` tinha sala padrão no Salão). Arquivos `.js` guardados, nada apagado, nada apagado da matriz, Jesus original não apagado, criador continua entrando pra testar. Na plataforma ficam só Jesus Fabricando em Manutenção e os 12 ativos listados. SW interno `rede-crista-v147`. Falhas conhecidas herdadas: v9 NÃO foi aprovada (55%); mechas da frente/laterais estáticas; nada conferido em captura do jogo rodando. Prime guardado intacto.
+- **v1.15 — 29/12/2026 (publicada, oficial)**: **Modelo 3D direto do artefato — Personagem Jesus Test v9, sem adaptar**: o `jogo-fabricando.js` passa a ser a cópia direta do artefato (script, HTML e CSS byte a byte); motor Three.js r186 do artefato (`three-r186.min.js`, arquivo novo), com efeito filme (ACESFilmicToneMapping, exposição 1.06, SRGBColorSpace, sol quente, luz de céu e de contorno, nevoeiro, céu em degradê, vinheta), sem sombra no chão; física 3D do artefato (andar 2.6 / correr 5.4, gravidade 8.8, pulo vy 3.45, buffer 0.15 s, coyote 0.12 s, mistura taxa 4.6); cenário campo verde limpo do artefato (o Mapa 1 adaptado sai). Na plataforma continuam só Jesus Fabricando em Manutenção e os 12 ativos listados; os 7 fora da lista continuam fora. SW interno `rede-crista-v148`. Falhas conhecidas herdadas: v9 NÃO foi aprovada (55%); vermelho do manto é textura em degradê, não 0xa31621; nada conferido em captura do jogo rodando. Prime guardado intacto.
 - **v1.11 — 29/12/2026**: **Jesus Test v9 no Fabricando**: aparência do
   Personagem Jesus Test v9 portada para o `jogo-fabricando.js` (só
   `criarJesus` + paleta do gramado; poses, física Prime, joystick,

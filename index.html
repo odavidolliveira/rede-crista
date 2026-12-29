@@ -13829,9 +13829,9 @@ function finalizarRodada(){
 // anda pelo cenário até a bandeira dourada e escolhe o que aconteceu na Bíblia.
 const JOGOS_BIBLICOS={
  fabricando:{titulo:'Ministério de Jesus',
-  descricao:'Fabricando: Mapa 1 com o Jesus dos ajustes novos. Teste só do criador, em manutenção.',
+  descricao:'Fabricando: modelo 3D Personagem Jesus Test v9, direto do artefato, com efeito filme. Teste só do criador, em manutenção.',
   finalTitulo:'Fabricando',finalTexto:'Teste do criador.',finalRef:'',
-  fases:[{titulo:'Mapa 1',cenario:'galileia',ref:'',historia:'',pergunta:'',opcoes:[]}]},
+  fases:[{titulo:'Campo verde',cenario:'galileia',ref:'',historia:'',pergunta:'',opcoes:[]}]},
  escolhe:{titulo:'Deus escolhe Davi',
   descricao:'Você é Davi, o pastorzinho que Deus escolheu para ser rei. Encare o leão e o urso!',
   finalTitulo:'Davi foi ungido rei!',
@@ -14502,7 +14502,7 @@ const ARQUIVOS_JOGOS={
 // na PRIMEIRA abertura (sem query, o cache servia o jogo
 // antigo uma vez e atualizava em segundo plano — HUD antigo
 // do Jesus na foto do David, 28/12/2026).
-const VERSAO_ARQUIVOS_JOGOS=147;
+const VERSAO_ARQUIVOS_JOGOS=148;
 window.VERSAO_ARQUIVOS_JOGOS=VERSAO_ARQUIVOS_JOGOS;
 const promessasArquivosJogos={};
 let aberturaJogoPendente=0;
@@ -15074,8 +15074,8 @@ const CENAS_JOGOS={
 // Jogar entra no jogo; voltar retorna pra grade.
 const TELAS_JOGOS={
  fabricando:{titulo:'Ministério de Jesus',secao:'Manutenção · só o criador',emoji:[],selo:'',classe:'',
-  descricao:'Fabricando: Mapa 1 (grama, caminho de terra, 50 oliveiras, morros e 1 montanha) com o Jesus aprimorado dos ajustes novos.',
-  como:['Ande pelo Mapa 1 com o joystick: pra cima é pra onde a câmera olha.','Arraste o dedo para girar a câmera 360° e use dois dedos para o zoom.','Botão Ação muda conforme a situação: Comer na mesa, Trabalhar na bancada, Ensinar longe.'],
+  descricao:'Fabricando: campo verde com o modelo 3D Personagem Jesus Test v9, direto do artefato, com efeito filme (luz, cor e câmera de filme).',
+  como:['Ande pelo campo com o joystick: pra cima é pra onde a câmera olha.','Arraste o dedo para girar a câmera 360° e use dois dedos para o zoom.','Botão Ação muda conforme a situação: Comer na mesa, Trabalhar na bancada, Ensinar longe.'],
   regras:['Entrada duplicada do Ministério de Jesus, só para o criador testar.','Fica em Manutenção, sem capa de foto: só cor, escrito Fabricando e o nome do jogo.','Sair e voltar permanece no jogo.']},
  jesus:{titulo:'Ministério de Jesus',secao:'🎮 Jogos em 3D',emoji:['✝️','🐑','☀️'],selo:'Popular',classe:'popular',
   descricao:'Ande com Jesus pelo mapa livre, com a câmera girando em volta dele.',
@@ -15223,7 +15223,7 @@ const JOGOS_ENTRADA_SALAS={infiltrado:1,desenho:1,stop:1,
  uno:1,salve:1,arca:1};
 const SLOGANS_JOGOS_SOLO={
  jesus:'Do batismo no Jordão à Santa Ceia',
- fabricando:'Fabricando · Mapa 1',
+ fabricando:'Fabricando · Campo verde',
  escolhe:'O pastorzinho que Deus escolheu',
  golias:'Uma pedra, uma funda e muita fé',
  davi:'Fugindo de Saul, sem se vingar',
@@ -15272,6 +15272,9 @@ const ARTES_TITULO_JOGOS={
 const CACHE_JOGOS_BAIXADOS='rede-crista-jogos-baixados-v1';
 const THREE_BAIXAR_JOGO=
  'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+// Fabricando v1.15: motor do artefato (Three.js r186, arquivo local
+// three-r186.min.js), nao o r128 da cdnjs — o modelo v9 precisa dele.
+const THREE_BAIXAR_FABRICANDO='three-r186.min.js';
 // Jesus leve (canvas 2D, sem Three.js) nao baixa motor 3D.
 const JOGOS_3D_BAIXAR={escolhe:1,davi:1,golias:1,arca:1,fabricando:1};
 const VOZES_BAIXAR_JOGO={
@@ -15283,7 +15286,8 @@ const ARQUIVOS_BAIXAR_JOGO={};
 Object.keys(ARQUIVOS_JOGOS).forEach(id=>{
  ARQUIVOS_BAIXAR_JOGO[id]=[ARQUIVOS_JOGOS[id][0]]
   .concat(VOZES_BAIXAR_JOGO[id]||[])
-  .concat(JOGOS_3D_BAIXAR[id]?[THREE_BAIXAR_JOGO]:[]);
+  .concat(id==='fabricando'?[THREE_BAIXAR_FABRICANDO]
+   :JOGOS_3D_BAIXAR[id]?[THREE_BAIXAR_JOGO]:[]);
 });
 function urlsBaixarJogo(id){
  // Base robusta (PC, 27/12/2026): se o endereco vier sem a
@@ -16389,7 +16393,7 @@ let selecaoJogosGiro={aprendendo:'memoria',arcade:'infiltrado',manutencao:'fabri
 let jogoSelecionadoGiro='memoria', abaJogosGiro='aprendendo', arrastouJogosAte=0;
 let giroJogosInicializado={};
 const DESCRICOES_JOGOS_GIRO={
- fabricando:'Fabricando: Mapa 1 com o Jesus aprimorado. Teste só do criador.',
+ fabricando:'Fabricando: modelo 3D Personagem Jesus Test v9, direto do artefato. Teste só do criador.',
  jesus:'Ande com Jesus pelos 3 anos do ministério dele, do batismo no Jordão à Santa Ceia.',
  escolhe:'Você é Davi, o pastorzinho que Deus escolheu para ser rei. Mapa grande, eggs escondidos!',
  golias:'Do recado de Jessé à pedra na testa do gigante: seis fases em 1 Samuel 17.',
