@@ -14445,8 +14445,22 @@ window.addEventListener('pagehide',()=>{
 // Saíram da Manutenção (reativados, arquivos guardados, nada apagado):
 // escolhe, golias, davi, jesus (o Jesus original, jogo-jesus.js),
 // arca, egito, viuva. Registro completo na matriz (v1.13) e em RESUMO-V113.md.
-const JOGOS_EM_ATUALIZACAO={fabricando:1};
+// v1.14 (David, 29/12/2026): os 7 voltam a ficar CONGELADOS em
+// Manutencao (a v1.13 tinha reativado eles — forma A — e o David
+// mandou remover da plataforma). Eles NAO sao apagados e NAO voltam
+// ativos: JOGOS_FORA_DA_LISTA abaixo tira eles da grade, do Salao
+// e do card do Jesus original, mas o criador continua entrando pra
+// testar (jogoBloqueadoManutencao libera o criador).
+const JOGOS_EM_ATUALIZACAO={escolhe:1,golias:1,davi:1,jesus:1,arca:1,egito:1,viuva:1,fabricando:1};
 window.RC_JOGOS_EM_ATUALIZACAO=JOGOS_EM_ATUALIZACAO;
+// David, 29/12/2026 (v1.14, forma B): so Jesus Fabricando fica na lista do
+// site. Os outros 7 jogos em Manutencao saem da grade, mas NAO sao
+// apagados: os arquivos .js continuam no repositorio, continuam
+// congelados em JOGOS_EM_ATUALIZACAO (publico bloqueado, criador
+// entra pra testar) e o registro deles continua na matriz. Para
+// trazer um de volta pra lista, basta tirar o id desta lista.
+const JOGOS_FORA_DA_LISTA={escolhe:1,golias:1,davi:1,jesus:1,arca:1,egito:1,viuva:1};
+function jogoForaDaLista(id){return !!JOGOS_FORA_DA_LISTA[id];}
 // Acesso interno do criador (David, 28/12/2026): jogo em
 // Manutencao continua congelado pro publico, mas a conta do
 // criador (@odavidolliveira, ehCriador) entra, joga e baixa
@@ -14488,7 +14502,7 @@ const ARQUIVOS_JOGOS={
 // na PRIMEIRA abertura (sem query, o cache servia o jogo
 // antigo uma vez e atualizava em segundo plano — HUD antigo
 // do Jesus na foto do David, 28/12/2026).
-const VERSAO_ARQUIVOS_JOGOS=146;
+const VERSAO_ARQUIVOS_JOGOS=147;
 window.VERSAO_ARQUIVOS_JOGOS=VERSAO_ARQUIVOS_JOGOS;
 const promessasArquivosJogos={};
 let aberturaJogoPendente=0;
@@ -16019,6 +16033,7 @@ function atualizarSalasSalao(jogoId){
 function salasDoSalao(){
  const todas=[];
  Object.keys(SALAO_JOGOS).forEach(jogoId=>{
+  if(jogoForaDaLista(jogoId)) return; // v1.14: arca fora da lista — sala padrao nao aparece no Salao
   const anunciadas=salaoSalas[jogoId]||[];
   {
    // salas padrão sempre no Salão, mesmo vazias (arca idem)
@@ -16247,6 +16262,7 @@ function renderizarJogoDavi(){
  const contaGrade=contaAtual();
  const assinaturaGrade=[
   'categorias:aprendendo/arcade/manutencao:'+Object.keys(JOGOS_EM_ATUALIZACAO).sort().join(','),
+  'fora-da-lista:'+Object.keys(JOGOS_FORA_DA_LISTA).sort().join(','),
   'capas:'+(window.CAPAS_JOGOS_IMG?Object.keys(window.CAPAS_JOGOS_IMG).length:0),
   contaGrade?(contaGrade.id||contaGrade.usuario):'visitante',
   (typeof ehCriador==='function'&&ehCriador())?'criador':'publico',
@@ -16282,7 +16298,8 @@ function renderizarJogoDavi(){
  // Reativar um jogo (tirar de JOGOS_EM_ATUALIZACAO) move ele
  // pra categoria dele sozinho (grupoCarrosselJogo).
  const idsGrade=Object.keys(JOGOS_BIBLICOS).filter(id=>
-  id!=='fabricando'||(typeof ehCriador==='function'&&ehCriador()));
+  !jogoForaDaLista(id)&&
+  (id!=='fabricando'||(typeof ehCriador==='function'&&ehCriador())));
  idsGrade.forEach(id=>{
   const secaoJogo=(id==='egito'||id==='viuva'||id==='memoria'||id==='infiltrado'||id==='ovelhadoku'||id==='desenho'||id==='stop'||id==='uno'||id==='salve'||id==='pedras'||id==='quemsoueu'||id==='mapa'||id==='cartas'||id==='carro')?'animados':'3d';
   const jogo=JOGOS_BIBLICOS[id];
@@ -16329,7 +16346,7 @@ function renderizarJogoDavi(){
  // a grade monta o card dele aqui (mesma estrutura do
  // renderizarCardJesus). Quando jogo-jesus.js entrar, ele
  // troca este card no mesmo lugar, sem mudar o giro.
- if(!document.querySelector('#jogos .jogo-tile[data-jogo="jesus"]')){
+ if(!jogoForaDaLista('jesus')&&!document.querySelector('#jogos .jogo-tile[data-jogo="jesus"]')){
   const cardJesus=document.createElement('article');
   cardJesus.className='jogo-tile cor-jesus';
   cardJesus.dataset.jogo='jesus'; cardJesus.dataset.secao='3d';
@@ -16591,7 +16608,7 @@ function montarJogosGirando(caixa,grupo){
  // (Manutencao hoje; reativar move pra categoria dele),
  // sem duplicar se a grade ja montou o card dele.
  const destaque=document.querySelector('#jogo-jesus-conteudo .jogo-tile');
- if(destaque&&grupoCarrosselJogo('jesus')===grupo&&
+ if(destaque&&!jogoForaDaLista('jesus')&&grupoCarrosselJogo('jesus')===grupo&&
     destaque.parentNode!==caixa&&
     !caixa.querySelector('.jogo-tile[data-jogo="jesus"]'))
   caixa.prepend(destaque);

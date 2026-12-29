@@ -12,7 +12,7 @@ ele e não quebre o que já está certo nele.
 
 ## Estado atual (atualizar a cada pacote)
 
-- **Publicado: v1.13 oficial** (29/12/2026). **v1.12 preparada, NÃO publicada.** Histórico completo em
+- **Publicado: v1.14 oficial** (29/12/2026). Histórico completo em
   "Versão oficial" abaixo. Número do SW/cache é interno, nunca é
   nome de versão.
 - **Preparado na v1.12 (não subiu)**: **Aprimoramento de movimento** (David,
@@ -46,6 +46,17 @@ ele e não quebre o que já está certo nele.
   captura do jogo rodando. **Atenção do David antes de subir**: tirar o
   `jesus` original da Manutenção reativa o jogo antigo pro público — ele
   estava congelado por bug. **Forma A, por ordem do David (29/12/2026, "Pública")**: os 7 jogos saíram de `JOGOS_EM_ATUALIZACAO` e voltaram ativos pro público — incluindo o `jesus` original, que estava congelado por bug, e `egito`/`viuva`, bugados no teste do David. Eles voltam sem correção.
+- **Subiu junto na v1.14**: **Os 7 fora da plataforma — só Jesus Fabricando na lista** (David,
+  29/12/2026, "Man, remover da plataforma"): os 7 (`escolhe, golias, davi, jesus, arca, egito, viuva`)
+  voltam a ficar congelados em `JOGOS_EM_ATUALIZACAO` (a v1.13 tinha reativado eles — forma A) e somem
+  da plataforma com `JOGOS_FORA_DA_LISTA` (forma B): não aparecem na grade, em nenhum carrossel
+  (Manutenção, Arcade, Jogando e aprendendo), no card do Jesus original nem no Salão de Jogos (a `arca`
+  tinha sala padrão no Salão). Os arquivos `.js` continuam no repositório, nada apagado, nada apagado
+  da matriz, o Jesus original (`jogo-jesus.js`) não foi apagado, o criador continua entrando pra testar
+  (jogo em Manutenção libera o criador). Na plataforma ficam só Jesus Fabricando em Manutenção e os 12
+  ativos listados. SW interno `rede-crista-v147`. **Falhas conhecidas, sem esconder**: a v9 NÃO foi
+  aprovada no teste (o David avaliou o Test em 55% e pediu mais lapidação); mechas da frente/laterais
+  do cabelo continuam estáticas; nada conferido em captura do jogo rodando.
 - **Subiu junto na v1.11**: **Jesus Test v9 no Fabricando** (David,
   29/12/2026): a aparência do Personagem Jesus Test v9 entrou no
   `jogo-fabricando.js` (só `criarJesus` mudou; poses, física Prime,
@@ -173,18 +184,20 @@ ele e não quebre o que já está certo nele.
   (física/câmera nele; na foto são três, um de cada lado, mas
   secundário não anda com ele nem é controlado) subiram juntos
   na v1.4. SW interno `rede-crista-v134`.
-- **Jogos: 20 no total — 19 ativos e 1 em Manutenção.**
-  - Ativos: Casais da Arca, OvelhaDoku, Pedras da Fé, Quem Sou Eu
-    Bíblico, Mapa Bíblico, Cartas Bíblicas, Siga o Profeta,
-    Fugindo do Egito, A Viúva e o Azeite
-    (Jogando e aprendendo); Infiltrado, Desenho, Stop Bíblico,
-    Uno de Jesus, Salve a Ovelha, Ministério de Jesus (o original),
-    Deus escolhe Davi, Davi contra o Gigante, Davi fugindo de Saul,
-    De dois em dois (Arcade).
+- **Jogos: 20 no total — 12 ativos listados + 1 em Manutenção listado + 7 fora da lista (guardados, congelados).**
+  - Ativos listados: Casais da Arca, OvelhaDoku, Pedras da Fé, Quem Sou Eu
+    Bíblico, Mapa Bíblico, Cartas Bíblicas, Siga o Profeta
+    (Jogando e aprendendo); Infiltrado, Desenho, Stop, Uno, Salve a Ovelha
+    (Arcade).
+  - Fora da lista (guardados, congelados em Manutenção, criador entra pra
+    testar; arquivos `.js` no repositório, nada apagado): Fugindo do Egito,
+    A Viúva e o Azeite, Ministério de Jesus (o original), Deus escolhe Davi,
+    Davi contra o Gigante, Davi fugindo de Saul, De dois em dois.
   - Manutenção (público congelado, criador `@odavidolliveira`
     entra pra testar): só Jesus Fabricando (Ministério de Jesus,
-    Mapa 1). Os outros 7 saíram da Manutenção na v1.13
-    (reativados — ver "Estado atual" e "Versão oficial").
+    Mapa 1) aparece na lista. Os outros 7 voltaram a ficar congelados
+    na v1.14 (a v1.13 tinha reativado eles — ver "Estado atual" e
+    "Versão oficial") e saíram da grade com `JOGOS_FORA_DA_LISTA`.
 - Jogo com bug congela em Manutenção até corrigir pela matriz,
   passar no teste de entrada e no A12.
 
@@ -349,7 +362,7 @@ caminho de outro tipo nem inventa etapa.
 
 ## Modelo do site hoje atual (David, 28/12/2026)
 
-Foto do site como ele está hoje — **publicado v1.13 oficial** (a v1.12 está preparada, não publicada)
+Foto do site como ele está hoje — **publicado v1.14 oficial**
 (ver "Estado atual"). É o modelo
 que manda: tela/aba nova nasce copiando este desenho, não
 inventando outro. Mudou o site, atualizar esta seção no mesmo
@@ -375,7 +388,7 @@ pacote.
   rótulos (Cartas/Tema/Bloquear/Apagar), microfone igual zap,
   áudio pausa os demais sons; **Louvor**: playerzinho com
   canguru de pular anúncio (cronômetro, acende ao zerar).
-- **Jogos hoje: 20 — 19 ativos + 1 em Manutenção** (lista no
+- **Jogos hoje: 20 — 12 ativos listados + 1 em Manutenção listado + 7 fora da lista** (lista no
   "Estado atual"), carrosséis **Jogando e aprendendo / Arcade /
   Manutenção**, capa de foto 288×475 com logotipo já visível,
   entrada sempre pela intro, Menu Cristão/pause apenas,
@@ -947,6 +960,8 @@ eram `inset:0` (fullscreen deitado só no joystick deles).
   **Manutenção** (1 jogo congelado pro público — só Fabricando — lista no
   "Estado atual" no topo: capa/intro ficam, Jogar vira
   "Em manutenção", Baixar visível desabilitado; criador entra).
+  Os 7 fora da lista (v1.14) não aparecem em nenhum carrossel nem
+  no Salão de Jogos; seguem congelados, criador entra pra testar.
   Salão de Jogos recolhido por padrão, capa lateral só
   centraliza (nunca abre), sem linha/letrinhas/pontos no topo.
 
@@ -1387,6 +1402,7 @@ desabilitados, igual antes.
   (mechas da frente/laterais do cabelo estáticas; movimento só confirmado
   no teste do celular do David).
 - **v1.13 — 29/12/2026 (publicada, oficial)**: **Jesus limpo + só Jesus Fabricando em Manutenção**: o `jogo-fabricando.js` passa a ser o código único limpo (v1.12: 1 só `criarJesus`, 1 só Jesus na cena, sem imagem por cima, sem seguidores, sem sombra, `suave()` única, `rndChao`/`rndMundo`, campo morto removido); o modelo antigo/duplicado (v1.9, simples) já tinha saído na v1.11 e não volta. Em Manutenção fica só o Fabricando: saíram da lista `escolhe, golias, davi, jesus, arca, egito, viuva` — reativados, arquivos guardados, nada apagado (o Jesus original, `jogo-jesus.js`, não foi apagado). **Atenção do David antes de subir**: tirar o `jesus` original da Manutenção reativa o jogo antigo pro público — ele estava congelado por bug. **Forma A, por ordem do David (29/12/2026, "Pública")**: os 7 voltaram ativos pro público, incluindo o `jesus` original bugado, sem correção. SW interno `rede-crista-v146`. Falhas conhecidas herdadas: v9 NÃO foi aprovada (55%); mechas da frente/laterais estáticas; nada conferido em captura do jogo rodando. Prime guardado intacto.
+- **v1.14 — 29/12/2026 (publicada, oficial)**: **Os 7 fora da plataforma — só Jesus Fabricando na lista**: os 7 (`escolhe, golias, davi, jesus, arca, egito, viuva`) voltam a ficar congelados em `JOGOS_EM_ATUALIZACAO` (a v1.13 tinha reativado eles, forma A) e somem da plataforma com `JOGOS_FORA_DA_LISTA` (forma B): grade, carrosséis (Manutenção, Arcade, Jogando e aprendendo), card do Jesus original e Salão de Jogos (a `arca` tinha sala padrão no Salão). Arquivos `.js` guardados, nada apagado, nada apagado da matriz, Jesus original não apagado, criador continua entrando pra testar. Na plataforma ficam só Jesus Fabricando em Manutenção e os 12 ativos listados. SW interno `rede-crista-v147`. Falhas conhecidas herdadas: v9 NÃO foi aprovada (55%); mechas da frente/laterais estáticas; nada conferido em captura do jogo rodando. Prime guardado intacto.
 - **v1.11 — 29/12/2026**: **Jesus Test v9 no Fabricando**: aparência do
   Personagem Jesus Test v9 portada para o `jogo-fabricando.js` (só
   `criarJesus` + paleta do gramado; poses, física Prime, joystick,

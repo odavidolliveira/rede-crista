@@ -10,7 +10,7 @@
 // guardado na matriz continua intacto: aqui é cópia de teste.
 (function(){
 'use strict';
-// v1.13 — JESUS LIMPO (David, 29/12/2026) — PREPARADO, NÃO PUBLICADO.
+// v1.14 — FORA DA LISTA (David, 29/12/2026) — PREPARADO, NÃO PUBLICADO.
 // Este arquivo limpo é o único Jesus do Fabricando: 1 só criarJesus,
 // 1 só Jesus na cena, sem imagem por cima, sem seguidores, sem sombra.
 // Junta em uma só, limpando: Prime congelado (só referência, nunca editado),
