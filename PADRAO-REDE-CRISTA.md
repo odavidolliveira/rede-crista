@@ -12,6 +12,15 @@ ele e não quebre o que já está certo nele.
 
 ## Estado atual (atualizar a cada pacote)
 
+- **Publicado: v1.20 oficial** (29/12/2026): Fabricando sem
+  o balão amarelo do título — botões de teste
+  (Campo/Mesa/Bancada/Agachar) no lugar dele e estado
+  ("Ajoelhado, orando") pequeno no cantinho superior
+  direito; sair e voltar entra **deitado** (deitado pedido
+  já no toque de entrada, botão "Toque para voltar deitado"
+  se abrir em pé, e o Fabricando entrou no marcador de jogo
+  aberto para a volta cair nele); **capa nova do Infiltrado**
+  aprovada postada junto (título casado, selo do molde).
 - **Publicado: v1.19 oficial** (29/12/2026): pacote dos
   testes nos jogos junto — molde de capa transparente na
   matriz (selo atual sempre no mesmo local, título no lugar
